@@ -1,0 +1,41 @@
+name: Sync backend branch into main/Backend
+
+on:
+  push:
+    branches: [backend]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch backend branch
+        run: git fetch origin backend
+
+      - name: Verify Backend folder exists on backend branch
+        run: |
+          if ! git cat-file -e origin/backend:Backend 2>/dev/null; then
+            echo "::error::Backend/ folder not found on 'backend' branch. Aborting sync to avoid wiping main/Backend."
+            exit 1
+          fi
+
+      - name: Replace Backend/ with latest Backend/ from backend branch
+        run: |
+          rm -rf Backend
+          mkdir Backend
+          git archive origin/backend -- Backend | tar -x -C Backend --strip-components=1
+
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Backend
+          git diff --staged --quiet || git commit -m "chore: sync backend branch into Backend/ [skip ci]"
+          git push origin main
