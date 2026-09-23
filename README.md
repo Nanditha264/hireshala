@@ -152,13 +152,13 @@ If you are a **Frontend Developer**, you must work with the `frontend` branch.
 Clone the repository directly with the `frontend` branch:
 
 ```bash
-git clone -b frontend <REPOSITORY_URL>
+git clone -b frontend https://github.com/wyreflowtechnologies/HS_203.git
 ```
 
 Then enter the project directory:
 
 ```bash
-cd <PROJECT_NAME>
+cd /HS_203/Frontend
 ```
 
 ### Verify Your Branch
@@ -337,13 +337,13 @@ If you are a **Backend Developer**, you must work with the `backend` branch.
 Clone the repository directly with the `backend` branch:
 
 ```bash
-git clone -b backend <REPOSITORY_URL>
+git clone -b backend https://github.com/wyreflowtechnologies/HS_203.git
 ```
 
 Then enter the project directory:
 
 ```bash
-cd <PROJECT_NAME>
+cd /HS_203/Backend
 ```
 
 ### Verify Your Branch
