@@ -1,0 +1,284 @@
+export const formatLocation = (location) => {
+  if (!location) return "India";
+  if (typeof location === "string") return location;
+  const city = location.city || "";
+  const state = location.state || "";
+  if (city && state) return `${city}, ${state}`;
+  return city || state || "India";
+};
+
+export const formatWorkMode = (mode) => {
+  if (mode === "REMOTE") return "Remote";
+  if (mode === "HYBRID") return "Hybrid";
+  return "On-site";
+};
+
+const formatObjectStipend = (stipend, unit) => {
+  if (stipend.isNotDisclosed) return "Not Disclosed";
+  const minVal = stipend.min ?? stipend.minCTC;
+  const maxVal = stipend.max ?? stipend.maxCTC;
+  if (minVal == null && maxVal == null) return "Not Disclosed";
+  const nMin = minVal != null ? Number(minVal) : null;
+  const nMax = maxVal != null ? Number(maxVal) : null;
+  if (nMin === 0 && nMax === 0) return "Unpaid";
+
+  const suffix = unit ? `/${unit}` : "";
+  if (nMin != null && nMax != null) {
+    if (nMin === nMax) return `₹${nMin.toLocaleString("en-IN")}${suffix}`;
+    return `₹${nMin.toLocaleString("en-IN")} - ₹${nMax.toLocaleString("en-IN")}${suffix}`;
+  }
+  const val = nMin ?? nMax;
+  return `₹${val.toLocaleString("en-IN")}${suffix}`;
+};
+
+const formatPrimitiveStipendOrSalary = (stipend, unit) => {
+  const sStr = String(stipend).trim();
+  if (!sStr || sStr.toLowerCase() === "not disclosed") return "Not Disclosed";
+  if (sStr.toLowerCase() === "unpaid") return "Unpaid";
+  if (sStr.includes("₹") || sStr.toLowerCase().includes("lpa") || sStr.includes("/month") || sStr.includes("/mo")) return sStr;
+  const num = Number(sStr);
+  if (!Number.isNaN(num)) {
+    if (num === 0) return "Unpaid";
+    const suffix = unit ? `/${unit}` : "";
+    return `₹${num.toLocaleString("en-IN")}${suffix}`;
+  }
+  return sStr;
+};
+
+export const formatStipendOrSalary = (stipend, unit = "", internshipType = "") => {
+  if (String(internshipType || "").toLowerCase() === "unpaid") return "Unpaid";
+  if (!stipend) return "Not Disclosed";
+  if (typeof stipend === "object") return formatObjectStipend(stipend, unit);
+  return formatPrimitiveStipendOrSalary(stipend, unit);
+};
+
+export const toArray = (val) => {
+  if (Array.isArray(val)) return val;
+  return val ? [val] : [];
+};
+
+export const extractLogoUrl = (val) => {
+  if (!val) return null;
+  if (typeof val === "string") return val;
+  if (typeof val === "object") {
+    return val.url || val.secure_url || val.src || null;
+  }
+  return null;
+};
+
+export const getOpportunityDeadline = (item) => {
+  if (!item) return null;
+  if (typeof item === "string" || typeof item === "number" || item instanceof Date) {
+    return item;
+  }
+  return (
+    item.applicationEndDate ||
+    item.applicationDeadline ||
+    item.deadline ||
+    item.applicationEnd ||
+    item.endDate ||
+    item.expiryDate ||
+    item.rawJob?.applicationEndDate ||
+    item.rawJob?.applicationDeadline ||
+    item.rawJob?.deadline ||
+    item.rawJob?.applicationEnd ||
+    item.rawJob?.endDate
+  );
+};
+
+export const isDeadlineExpired = (deadlineVal) => {
+  if (!deadlineVal) return false;
+
+  let val = deadlineVal;
+  if (typeof deadlineVal === "object" && !(deadlineVal instanceof Date)) {
+    val = getOpportunityDeadline(deadlineVal);
+    if (!val) return false;
+  }
+
+  let deadlineDate = null;
+  if (val instanceof Date) {
+    deadlineDate = new Date(val.getTime());
+  } else if (typeof val === "number") {
+    deadlineDate = new Date(val);
+  } else if (typeof val === "string") {
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === "N/A" || trimmed === "Recently") return false;
+
+    if (trimmed.match(/^\d{4}-\d{2}-\d{2}/)) {
+      const parts = trimmed.split("T")[0].split("-").map(Number);
+      deadlineDate = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999);
+    } else if (trimmed.match(/^\d{1,2}[-/]\d{1,2}[-/]\d{4}/)) {
+      const parts = trimmed.split(/[-/]/).map(Number);
+      const day = parts[0];
+      const month = parts[1];
+      const year = parts[2];
+      deadlineDate = new Date(year, month - 1, day, 23, 59, 59, 999);
+    } else {
+      const d = new Date(trimmed);
+      if (!Number.isNaN(d.getTime())) {
+        if (!trimmed.includes(":") && !trimmed.includes("T")) {
+          d.setHours(23, 59, 59, 999);
+        }
+        deadlineDate = d;
+      }
+    }
+  }
+
+  if (!deadlineDate || Number.isNaN(deadlineDate.getTime())) return false;
+
+  const now = new Date();
+  return now > deadlineDate;
+};
+
+export const formatDate = (dateVal, fallback = "N/A") => {
+  if (!dateVal) return fallback;
+  if (typeof dateVal === "string") {
+    const trimmed = dateVal.trim();
+    if (!trimmed || trimmed === "Recently" || trimmed === "N/A") return fallback;
+    const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      const day = String(dmyMatch[1]).padStart(2, "0");
+      const month = String(dmyMatch[2]).padStart(2, "0");
+      const year = dmyMatch[3];
+      return `${day}/${month}/${year}`;
+    }
+    const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymdMatch) {
+      const year = ymdMatch[1];
+      const month = String(ymdMatch[2]).padStart(2, "0");
+      const day = String(ymdMatch[3]).padStart(2, "0");
+      return `${day}/${month}/${year}`;
+    }
+  }
+
+  const d = new Date(dateVal);
+  if (!Number.isNaN(d.getTime())) {
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  return fallback;
+};
+
+export const resolveCompanyLogo = (item) => {
+  if (!item) return null;
+  const candidates = [
+    item.companyId?.companyLogo,
+    item.companyId?.logo,
+    item.companyId?.logoUrl,
+    item.companyLogo,
+    item.logo,
+    item.logoUrl,
+    item.companyDetails?.companyLogo,
+    item.companyDetails?.logo,
+    item.companyDetails?.logoUrl,
+    item.recruiterId?.companyLogo,
+    item.recruiterId?.logo,
+    item.recruiterId?.logoUrl,
+  ];
+
+  for (const c of candidates) {
+    const extracted = extractLogoUrl(c);
+    if (extracted && typeof extracted === "string" && extracted.trim()) {
+      return extracted.trim();
+    }
+  }
+  return null;
+};
+
+const resolveCompanyName = (item) => {
+  const companyIdName = item.companyId?.companyName || item.companyId?.organizationName || item.companyId?.name;
+  if (companyIdName) return companyIdName;
+  if (item.companyName) return item.companyName;
+  if (item.company && item.company !== "HireShala Partner") return item.company;
+  if (item.companyDetails?.companyName) return item.companyDetails.companyName;
+  if (item.recruiterId?.companyName) return item.recruiterId.companyName;
+  if (item.organizationName) return item.organizationName;
+  return "HireShala";
+};
+
+export const buildOpportunityObject = (item, slug, type = "job") => {
+  const id = item._id || slug;
+  const company = resolveCompanyName(item);
+  const logo = resolveCompanyLogo(item);
+
+  const location = formatLocation(item.location || item.companyId?.location);
+  const workMode = formatWorkMode(item.workMode);
+  const isJob = type === "job" || item.opportunityType === "JOB";
+  const compValue = isJob
+    ? formatStipendOrSalary(item.package, "", item.internshipType)
+    : formatStipendOrSalary(item.stipend, "month", item.internshipType);
+  const duration = isJob ? (item.duration || undefined) : (item.internshipDuration || item.duration || "3 Months");
+  const experience = isJob ? (item.experience || "0-1 Years") : (item.experience || undefined);
+  const displayType = isJob
+    ? item.employmentType === "FULL_TIME" ? "Full-Time" : item.employmentType || "Full-Time"
+    : "Internship";
+
+  const isManaged = item.postedByType === "MANAGED_BY_HIRESHALA";
+  const badge = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+  const skills = item.skills || [];
+  const aboutText = item.aboutRole || item.aboutTheRole || (isJob ? "Join our team to build scalable, high-quality software products." : "Join our team for an exciting internship experience.");
+  const responsibilities = toArray(item.rolesAndResponsibilities || item.roleResponsibilities);
+  const requirements = toArray(item.requirements);
+  const preferred = toArray(item.preferredQualification || item.preferredQualifications);
+  const eligibility = toArray(item.eligibility);
+  const perks = item.perks || item.employeeBenefits || [];
+
+  const rawPostDate = item.createdAt || item.publishedAt || item.datePosted || item.postedDate || item.postDate || item.created_at;
+  const rawDeadline = item.applicationDeadline || item.applicationEndDate || item.deadline;
+  const todayStr = formatDate(new Date());
+
+  const postedDate = formatDate(rawPostDate, todayStr);
+  const postDate = postedDate;
+  const deadline = formatDate(rawDeadline, "N/A");
+
+  return {
+    id,
+    _id: id,
+    slug: id,
+    title: item.title,
+    company,
+    logo,
+    companyLogo: logo,
+    location,
+    workMode,
+    package: isJob ? compValue : undefined,
+    stipend: isJob ? undefined : compValue,
+    salary: compValue,
+    compensation: compValue,
+    duration,
+    experience,
+    type: displayType,
+    opportunityType: isJob ? "JOB" : "INTERNSHIP",
+    badge,
+    isManaged,
+    tags: skills,
+    skills,
+    aboutTheRole: aboutText,
+    about: aboutText,
+    description: aboutText,
+    roleResponsibilities: responsibilities,
+    responsibilities,
+    requirements,
+    preferredQualifications: preferred,
+    preferred,
+    eligibility,
+    employeeBenefits: perks,
+    benefits: perks,
+    perks,
+    additionalEmployeeBenefits: item.additionalPerks || item.additionalEmployeeBenefits || "",
+    additionalCompensation: item.additionalCompensation || "",
+    additionalInfo: item.additionalInfo || "",
+    hiringHighlights: item.hiringHighlights || [],
+    numberOfOpenings: item.numberOfOpenings || 1,
+    openings: item.numberOfOpenings || 1,
+    datePosted: postedDate,
+    postedDate,
+    postDate,
+    applicationDeadline: deadline,
+    deadline,
+    rawJob: item,
+  };
+};

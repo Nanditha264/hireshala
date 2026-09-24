@@ -1,17 +1,28 @@
-import { useState } from 'react'
+import { Routes, Route } from "react-router-dom";
+import PublicRoute from "./routes/PublicRoute";
+import { Toaster } from "react-hot-toast";
+import RecuriterRoute from "./routes/RecuriterRoute";
+import ScrollToTop from "./components/Common_ui/ScrollToTop";
+import AdminRouter from "./routes/AdminRoute";
 
-
-import './App.css'
-import Navbar from './components/layout/Navbar/Navbar'
-
+// apps
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-   <>
-   <Navbar/>
-   </>
-  )
-}
+    <>
+      <ScrollToTop />
+      {/* init */}
+      <Routes>
+        <Route path="/recruiter/*" element={<RecuriterRoute />} />
+        <Route path="/admin/*" element={<AdminRouter />} />
+        <Route path="/*" element={<PublicRoute />} />
+      </Routes>
 
-export default App
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        containerStyle={{ zIndex: 9999999 }}
+      />
+    </>
+  );
+}
+export default App;

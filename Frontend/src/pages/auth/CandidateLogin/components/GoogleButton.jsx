@@ -1,0 +1,114 @@
+import React from "react";
+import { GoogleLogin } from "@react-oauth/google";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+
+import {
+  googleLoginHandler,
+} from "../../../../services/candidate/candidate-auth/candidate-authentication";
+
+import { safeSetItem } from "../../../../utils/helper/storageHelper";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import { handleCandidateLoginRedirect } from "../../../../utils/helper/candidateLoginRedirect";
+import Google from "../../../../assets/svg/Google";
+import defaultAvatar from "../../../../assets/images/avatar.png";
+
+export default function GoogleButton({
+  className = "",
+}) {
+  const navigate = useNavigate();
+
+
+  const handleSuccess = async (credentialResponse) => {
+    try {
+      const idToken = credentialResponse?.credential;
+
+      if (!idToken) {
+        toast.error("Failed to get Google token");
+        return;
+      }
+
+      // Send Google ID Token JWT to backend (Exact original working flow)
+      const response = await googleLoginHandler(idToken);
+
+      if (response.success) {
+        // Get user data
+        const user = response.data?.data?.user;
+        const accessToken = response.data?.data?.accessToken;
+
+        // Save access token
+        if (accessToken) {
+          tokenStorage.setToken(accessToken);
+        }
+
+        // Save user data
+        if (user) {
+          const fName = user.firstName || user.givenName || user.name?.split(" ")[0] || user.email?.split("@")[0] || "User";
+          const lName = user.lastName || user.familyName || user.name?.split(" ").slice(1).join(" ") || "";
+
+          const userData = {
+            name: user.name || `${fName} ${lName}`.trim() || fName,
+            firstName: fName,
+            lastName: lName,
+            role: user.role || "student",
+            type: user.provider || "GOOGLE",
+            email: user.email,
+            id: user.id,
+            avatar: user.picture || user.avatar || defaultAvatar,
+          };
+
+          safeSetItem("user", JSON.stringify(userData));
+          safeSetItem("userRole", user.role || "student");
+          safeSetItem("userType", user.provider || "GOOGLE");
+          tokenStorage.setCandidateSignupInfo(fName, lName, user.email || "");
+        }
+
+        toast.success("Login successful!");
+        await handleCandidateLoginRedirect(navigate, response);
+      } else {
+        toast.error(response.message || "Google login failed");
+      }
+    } catch (error) {
+      console.error("Google login error:", error);
+      toast.error("An error occurred during Google login");
+    }
+  };
+
+  return (
+    <div className={`w-full flex items-center justify-center my-2 sm:my-3 ${className}`}>
+      {/* Container with Custom UI Visual Pill Button */}
+      <div className="relative w-full h-[48px] sm:h-[52px] px-6 flex items-center justify-center rounded-[8px] border-2 border-[#C3C6D7] bg-white hover:bg-blue-50/40  transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer select-none overflow-hidden group">
+
+        {/* Custom Visual Card (pointer-events-none so click passes through to Google iframe) */}
+        <div className="flex items-center justify-center gap-3 w-full h-full pointer-events-none z-0">
+          {/* Left: Google Multicolor Logo */}
+          <div className="flex-shrink-0 flex items-center justify-center">
+            <Google />
+          </div>
+
+          {/* Text: LOG IN WITH GOOGLE */}
+          <span className="text-[14px] sm:text-[14px] font-bold text-[#191C1E]  tracking-wide font-inter">
+            Continue with Google
+          </span>
+        </div>
+
+        {/* Real Google Login Iframe Overlay (opacity-[0.001] receives mouse click and issues valid ID Token JWT) */}
+        <div className="absolute inset-0 z-10 opacity-[0.001] cursor-pointer overflow-hidden [&>div]:w-full [&>div]:h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-150 [&>div>iframe]:cursor-pointer">
+          <GoogleLogin
+            onSuccess={handleSuccess}
+            onError={() => {
+              toast.error("Google login failed");
+            }}
+            theme="outline"
+            size="large"
+            shape="pill"
+            width="100%"
+            text="continue_with"
+            logo_alignment="center"
+          />
+        </div>
+
+      </div>
+    </div>
+  );
+}

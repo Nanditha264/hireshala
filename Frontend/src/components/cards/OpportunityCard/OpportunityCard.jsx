@@ -1,0 +1,332 @@
+import React, { memo } from "react";
+import { Link, useLocation } from "react-router-dom";
+import CompanyLogo from "../../../features/internships/components/CompanyLogo";
+import Badge from "../../Common_ui/Badge/Badge";
+
+import jobIcon from "../../../assets/icons/job_blue.svg";
+import locationIcon from "../../../assets/icons/location.svg";
+import rsIcon from "../../../assets/icons/rs.svg";
+
+import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
+
+const OpportunityCard = memo(function OpportunityCard({
+  opportunity,
+  type = "internship",
+  onClick,
+}) {
+  const { pathname } = useLocation();
+
+  const {
+    slug,
+    title,
+    company,
+    location,
+    workMode,
+    badge,
+  } = opportunity;
+
+  const isManaged = Boolean(
+    badge?.toLowerCase().includes("managed")
+  );
+  const isInternship = type === "internship" || Boolean(opportunity.stipend || opportunity.internshipDuration || opportunity.internshipType);
+  const isJob = !isInternship;
+
+  const durationOrExperience = isJob
+    ? opportunity.experience
+    : opportunity.duration;
+
+  const labelDurationOrExperience = isJob
+    ? "Experience"
+    : "Duration";
+
+  const stipendOrPackage = formatPackageStr(
+    opportunity.package,
+    opportunity.stipend,
+    opportunity.internshipType
+  );
+
+  const labelStipendOrPackage = isJob
+    ? "Package"
+    : "Stipend";
+
+  const isStudentPortal =
+    pathname.startsWith("/student") &&
+    !pathname.includes("/student/opportunities/explore");
+
+  const getToUrl = () => {
+    if (isStudentPortal) {
+      return isJob
+        ? "/student/opportunities/explore-job"
+        : "/student/opportunities/explore-opprtunity";
+    }
+
+    return isJob
+      ? `/jobs/${slug || "Explore-job"}`
+      : `/internships/${slug || "explore-internship"}`;
+  };
+
+  const toUrl = getToUrl();
+
+  const handleClick = (e) => {
+    if (onClick) {
+      if (window.innerWidth < 768) {
+        // On mobile, bypass the modal and navigate to the details page directly
+        return;
+      }
+      e.preventDefault();
+      onClick(opportunity);
+    }
+  };
+
+  return (
+    <Link
+      to={toUrl}
+      state={isStudentPortal ? { selectedSlug: slug } : undefined}
+      onClick={handleClick}
+      className="
+        group
+        relative
+        flex
+        w-full
+        shrink-0
+        cursor-pointer
+        select-none
+        flex-col
+        rounded-[16px]
+        border
+        border-[#DCE7F5]
+        p-4
+        transition-all
+        duration-300
+        hover:-translate-y-1
+        hover:shadow-[0_6px_14px_rgba(77,167,251,0.25)]
+        hover:border-[#93C5FD]
+      "
+      style={{
+        background:
+          "linear-gradient(180deg, #BFDBFE 0%, #FFFFFF 100%)",
+      }}
+    >
+      {/* ================= TOP ================= */}
+
+      <div className="flex items-start justify-between">
+        {/* Company Logo */}
+        <CompanyLogo
+          company={company}
+          logo={opportunity.logo || opportunity.companyLogo || opportunity.companyId?.logo || opportunity.companyId?.companyLogo}
+          item={opportunity}
+          className="
+            h-[60px]
+            w-[60px]
+            rounded-[12px]
+            object-contain
+            bg-white
+            shadow-sm
+          "
+        />
+
+        {/* Work Mode */}
+        <span
+          className="
+            inline-flex
+            h-[24px]
+            items-center
+            justify-center
+            rounded-[6px]
+            border
+            border-white
+            bg-white/60
+            px-2
+            text-[10px]
+            font-bold
+            uppercase
+            tracking-[0.4px]
+            text-[#2563EB]
+            whitespace-nowrap
+          "
+        >
+          {workMode || "HYBRID"}
+        </span>
+      </div>
+
+      {/* ================= BADGE ================= */}
+
+      <div className="mt-3 mb-2">
+        <Badge
+          type="managed"
+          isManaged={isManaged}
+          className=""
+        />
+      </div>
+
+      {/* ================= TITLE ================= */}
+
+      <h3
+        title={title}
+        className="
+          w-full
+          truncate
+          text-[16px]
+          font-extrabold
+          leading-tight
+          text-[#0B1220]
+          transition-colors
+          group-hover:text-[#003270]
+        "
+      >
+        {title}
+      </h3>
+
+      {/* Company */}
+
+      <p
+        title={company}
+        className="
+          mt-1
+          w-full
+          truncate
+          text-[13px]
+          font-medium
+          leading-tight
+          text-[#9CA3AF]
+        "
+      >
+        {company}
+      </p>
+
+      {/* ================= DETAILS ================= */}
+
+      <div className="mt-5 flex flex-col gap-3">
+
+        {/* Duration / Experience */}
+
+        <div className="flex min-w-0 items-center gap-2">
+          <img
+            src={jobIcon}
+            loading="lazy"
+            className="h-4 w-4 shrink-0 object-contain"
+            alt="Duration/Experience"
+          />
+
+          <span
+            className="
+              truncate
+              text-[13px]
+              font-normal
+              text-[#334155]
+            "
+          >
+            {labelDurationOrExperience}:{" "}
+            <strong className="font-bold text-[#4B5563]">
+              {durationOrExperience}
+            </strong>
+          </span>
+        </div>
+
+        {/* Location */}
+
+        <div className="flex min-w-0 items-center gap-2">
+          <img
+            src={locationIcon}
+            loading="lazy"
+            className="h-4 w-4 shrink-0 object-contain"
+            alt="Location"
+          />
+
+          <span
+            title={`Location: ${location}`}
+            className="
+              truncate
+              text-[13px]
+              font-normal
+              text-[#334155]
+            "
+          >
+            Location:{" "}
+            <strong className="font-bold text-[#4B5563]">
+              {location}
+            </strong>
+          </span>
+        </div>
+
+        {/* Package / Stipend */}
+
+        <div className="flex min-w-0 items-center gap-2">
+          <img
+            src={rsIcon}
+            loading="lazy"
+            className="h-4 w-4 shrink-0 object-contain"
+            alt="Stipend/Package"
+          />
+
+          <span
+            className="
+              truncate
+              text-[13px]
+              font-normal
+              text-[#334155]
+            "
+          >
+            {labelStipendOrPackage}:{" "}
+            <strong className="font-bold text-[#4B5563]">
+              {stipendOrPackage}
+            </strong>
+          </span>
+        </div>
+      </div>
+
+      {/* ================= CTA ================= */}
+
+      <div className="mt-6">
+        <div
+          className="
+            flex
+            h-[46px]
+            w-full
+            items-center
+            justify-center
+            rounded-[14px]
+            bg-[#F9FAFB]
+          "
+        >
+          <span
+            className="
+              flex
+              items-center
+              justify-center
+              gap-2
+              text-[12px]
+              font-bold
+              text-[#2563EB]
+            "
+          >
+            Explore Opportunity
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              className="
+                h-4
+                w-4
+                shrink-0
+                transition-transform
+                duration-300
+                group-hover:translate-x-1
+              "
+            >
+              <path
+                d="M5 12h14M12 5l7 7-7 7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+});
+
+export default OpportunityCard;

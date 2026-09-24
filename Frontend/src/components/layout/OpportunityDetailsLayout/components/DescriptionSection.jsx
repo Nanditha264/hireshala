@@ -1,0 +1,101 @@
+import React from "react";
+
+const renderHtmlOrList = (content) => {
+  if (!content) return null;
+
+  if (Array.isArray(content)) {
+    const joined = content.join("");
+    if (/<[a-z][\s\S]*>/i.test(joined)) {
+      return (
+        <div
+          className="text-[#334155] font-medium leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_li]:mb-1 [&_p]:mb-2"
+          dangerouslySetInnerHTML={{ __html: joined }}
+        />
+      );
+    }
+    return (
+      <ul className="list-disc sm:list-none pl-5 sm:pl-0 marker:text-[#0D6EFD] space-y-3 text-[#334155] font-medium text-left">
+        {content.map((item) => {
+          const itemKey = typeof item === "string" && item ? item : JSON.stringify(item);
+          return <li key={itemKey}>{item}</li>;
+        })}
+      </ul>
+    );
+  }
+
+  const str = String(content);
+  if (/<[a-z][\s\S]*>/i.test(str)) {
+    return (
+      <div
+        className="text-[#334155] font-medium leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_li]:mb-1 [&_p]:mb-2"
+        dangerouslySetInnerHTML={{ __html: str }}
+      />
+    );
+  }
+
+  return <p className="text-[#334155] font-medium whitespace-pre-line">{str}</p>;
+};
+
+export default function DescriptionSection({
+  description,
+  responsibilities,
+  qualifications,
+  eligibility,
+  skills,
+}) {
+  return (
+    <div className="mt-10 space-y-8 text-slate-700 leading-relaxed text-[15px]">
+      {/* About the Role */}
+      {description && (
+        <div className="flex flex-col gap-2">
+          <h2 className="text-lg font-bold text-[#0D1B3E]">About the Role</h2>
+          {renderHtmlOrList(description)}
+        </div>
+      )}
+
+      {/* Responsibilities */}
+      {responsibilities && (Array.isArray(responsibilities) ? responsibilities.length > 0 : Boolean(responsibilities)) && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Role Responsibilities</h2>
+          {renderHtmlOrList(responsibilities)}
+        </div>
+      )}
+
+      {/* Qualifications */}
+      {qualifications && (Array.isArray(qualifications) ? qualifications.length > 0 : Boolean(qualifications)) && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Preferred Qualifications</h2>
+          {renderHtmlOrList(qualifications)}
+        </div>
+      )}
+
+      {/* Eligibility */}
+      {eligibility && (Array.isArray(eligibility) ? eligibility.length > 0 : Boolean(eligibility)) && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Eligibility</h2>
+          {renderHtmlOrList(eligibility)}
+        </div>
+      )}
+
+      {/* Requirements & Skills (Pills) */}
+      {skills && skills.length > 0 && (
+        <div className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Requirements & Skills</h2>
+          <div className="flex flex-wrap gap-2.5">
+            {skills.map((skill) => (
+              <span
+                key={skill}
+                className="px-4 py-1.5 bg-[#E8F1FF] text-[#0D6EFD] border border-[#BBD9FF] text-xs font-semibold rounded-full select-none flex items-center gap-1.5"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="#0D6EFD" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                {skill}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

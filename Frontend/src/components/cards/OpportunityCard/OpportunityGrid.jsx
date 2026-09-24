@@ -1,0 +1,161 @@
+import React from "react";
+import OpportunityCard from "./OpportunityCard";
+import SkeletonCard from "../InternshipCard/SkeletonCard";
+
+const SKELETON_KEYS = ["skel-1", "skel-2", "skel-3", "skel-4"];
+const TOTAL_ROWS = 5;
+
+function HorizontalScrollRow({ children, label = "Scrollable opportunity list" }) {
+  const scrollRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    let isDragging = false;
+    let startX = 0;
+    let scrollLeftState = 0;
+
+    const handleMouseDown = (e) => {
+      isDragging = true;
+      startX = e.pageX - el.offsetLeft;
+      scrollLeftState = el.scrollLeft;
+    };
+
+    const handleMouseLeaveOrUp = () => {
+      isDragging = false;
+    };
+
+    const handleMouseMove = (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - el.offsetLeft;
+      const walk = (x - startX) * 1.5;
+      el.scrollLeft = scrollLeftState - walk;
+    };
+
+    const handleKeyDown = (e) => {
+      const scrollAmount = 200;
+      if (e.key === "ArrowRight") {
+        el.scrollBy({ left: scrollAmount, behavior: "smooth" });
+      } else if (e.key === "ArrowLeft") {
+        el.scrollBy({ left: -scrollAmount, behavior: "smooth" });
+      }
+    };
+
+    el.addEventListener("mousedown", handleMouseDown);
+    el.addEventListener("mouseleave", handleMouseLeaveOrUp);
+    el.addEventListener("mouseup", handleMouseLeaveOrUp);
+    el.addEventListener("mousemove", handleMouseMove);
+    el.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      el.removeEventListener("mousedown", handleMouseDown);
+      el.removeEventListener("mouseleave", handleMouseLeaveOrUp);
+      el.removeEventListener("mouseup", handleMouseLeaveOrUp);
+      el.removeEventListener("mousemove", handleMouseMove);
+      el.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={scrollRef}
+      className="flex w-full overflow-x-auto scroll-auto touch-pan-x scrollbar-hide gap-4 pb-2 px-3 justify-start items-center cursor-grab active:cursor-grabbing select-none rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+    >
+      {children}
+    </div>
+  );
+}
+
+export default function OpportunityGrid({
+  items = [],
+  type = "internship",
+  isLoadingMore = false,
+  gridCols = "",
+  gridGap = "",
+  cardFix = "",
+  onCardClick,
+  emptyTitle = "No opportunities found",
+  searchVal = ""
+}) {
+  if (items.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 px-4 sm:py-16 sm:px-6 lg:py-20 bg-white border border-[#E9F2FF] rounded-2xl text-center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.5" className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 mb-4 opacity-50">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="8" y1="12" x2="16" y2="12" />
+        </svg>
+        <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 mb-1">{emptyTitle}</h3>
+        <p className="text-slate-500 text-[13px] sm:text-sm max-w-sm">
+          We couldn't find any opportunities matching "{searchVal}". Try modifying your keywords or clearing the filters.
+        </p>
+      </div>
+    );
+  }
+
+  const itemsPerRow = Math.max(1, Math.ceil(items.length / TOTAL_ROWS));
+  const rows = Array.from(
+    { length: Math.min(TOTAL_ROWS, items.length) },
+    (_, i) => items.slice(i * itemsPerRow, (i + 1) * itemsPerRow)
+  );
+
+  return (
+    <>
+      {/* Mobile View: 5 Horizontal sliding rows of cards, center-aligned  ff*/}
+    
+
+      <div className="flex flex-col gap-6 sm:hidden w-full items-center justify-center">
+        {rows.map((rowCards, idx) => {
+          const rowKey = rowCards[0]?.id ? `${type}-row-${rowCards[0].id}` : `${type}-row-empty`;
+          return (
+            <HorizontalScrollRow key={rowKey} label={`Opportunity row ${idx + 1}`}>
+              {rowCards.map((item) => (
+                <div
+                  key={item.id}
+                  className={`min-w-[85vw] max-w-[320px] shrink-0 flex justify-center items-center mx-auto [&>a]:transition-none! [&>a]:transform-none! ${cardFix}`}
+                >
+                  <OpportunityCard
+                    opportunity={item}
+                    type={type}
+                    onClick={onCardClick}
+                  />
+                </div>
+              ))}
+            </HorizontalScrollRow>
+          );
+        })}
+
+        {isLoadingMore && (
+          <HorizontalScrollRow>
+            {SKELETON_KEYS.map((skelKey) => (
+              <div key={`mobile-${skelKey}`} className="min-w-[85vw] max-w-[320px] shrink-0 flex justify-center items-center">
+                <SkeletonCard />
+              </div>
+            ))}
+          </HorizontalScrollRow>
+        )}
+      </div>
+
+      {/* Desktop View: Grid layout */}
+      <div className={`hidden sm:grid ${gridCols} justify-items-center ${gridGap} ${cardFix}`}>
+        {items.map((item) => (
+          <OpportunityCard
+            key={item.id}
+            opportunity={item}
+            type={type}
+            onClick={onCardClick}
+          />
+        ))}
+
+        {isLoadingMore && (
+          <>
+            {SKELETON_KEYS.map((skelKey) => (
+              <SkeletonCard key={`desktop-${skelKey}`} />
+            ))}
+          </>
+        )}
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,97 @@
+import { lazy, Suspense } from "react";
+import { Route, Routes } from "react-router-dom";
+
+import RecruiterLayout from "../layouts/RecruiterLayout";
+import ProtectedRoute from "./ProtectedRoute";
+import Loader from "../components/Common_ui/Loader/Loader";
+import Setings from "../pages/recruiter/Settings/Setings";
+import InternshipDetails from "../pages/recruiter/Internships/InternshipDetails/InternshipDetails";
+import PostInternshipOpportunity from "../pages/recruiter/PostOpportunity/PostInternshipOpportunity";
+
+// Lazy-loaded pages
+const PostOpportunity = lazy(
+  () => import("../pages/recruiter/PostOpportunity/PostOpportunity"),
+);
+const RecuriterDashboard = lazy(
+  () => import("../pages/recruiter/Dashboard/component/RecuriterDashboard"),
+);
+const Candidates = lazy(
+  () => import("../pages/recruiter/Candidates/Candidates"),
+);
+const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
+const PostInternship = lazy(
+  () => import("../pages/recruiter/PostOpportunity/PostInternship"),
+);
+const PostJob = lazy(
+  () => import("../pages/recruiter/PostOpportunity/PostJob"),
+);
+const CommunicationLogs = lazy(
+  () => import("../pages/recruiter/CommunicationLogs/CommunicationLogs"),
+);
+const RecruiterProfile = lazy(
+  () => import("../pages/recruiter/RecruiterProfile/RecruiterProfile"),
+);
+const RecruiterInfo = lazy(
+  () => import("../pages/recruiter/recruiterInfo/recruiterInfo/RecruiterInfo"),
+);
+const CompanyInfo = lazy(
+  () => import("../pages/recruiter/recruiterInfo/companyInfo/CompanyInfo"),
+);
+const OffersOnboarding = lazy(
+  () => import("../pages/recruiter/OffersOnboarding/OffersOnboarding"),
+);
+const UnderReviewListings = lazy(
+  () => import("../pages/recruiter/Jobs/UnderReviewListings"),
+);
+const JobDetails = lazy(
+  () => import("../pages/recruiter/Jobs/JobDetails/JobDetails"),
+);
+const NotificationPage = lazy(
+  () => import("../pages/recruiter/Notifications/NotificationPage"),
+);
+
+// import ProtectedRoute from "./ProtectedRoute";
+
+const RecuriterRoute = () => {
+  return (
+    <Suspense fallback={<Loader fullscreen />}>
+      <Routes>
+        <Route  element={<ProtectedRoute redirectTo="/recruiter-login" allowedRoles={["recruiter", "employer"]} />}>
+          {/* Recruiter Details Routes */}
+          <Route path="info" element={<RecruiterInfo />} />
+          <Route path="company-info" element={<CompanyInfo />} />
+
+        {/* Post-opportunity pages - Outside RecruiterLayout */}
+        <Route path="post-internship" element={<PostInternship />} />
+        <Route path="post-job" element={<PostJob />} />
+
+        {/* Protected Recruiter Layout Routes */}
+        <Route element={<RecruiterLayout />}>
+          <Route path="profile" element={<RecruiterProfile />} />
+          <Route path="dashboard" element={<RecuriterDashboard />} />
+          <Route path="notifications" element={<NotificationPage />} />
+          <Route path="jobs" element={<PostOpportunity />} />
+          <Route path="jobs/details" element={<JobDetails />} />
+
+          <Route path="internships" element={<PostInternshipOpportunity />} />
+          <Route path="internships/details" element={<InternshipDetails />} />
+
+
+          {/* UnderReview Jobs PAGE ROUTE */}
+          <Route path="jobs/under-review" element={<UnderReviewListings />} />
+
+            <Route path="candidates" element={<Candidates />} />
+
+            <Route path="communication-logs" element={<CommunicationLogs />} />
+
+            <Route path="offers" element={<OffersOnboarding />} />
+            <Route path="settings" element={<Setings />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+};
+
+export default RecuriterRoute;

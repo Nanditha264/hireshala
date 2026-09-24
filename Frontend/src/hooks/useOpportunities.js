@@ -1,0 +1,422 @@
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { getPublicJobs } from "../services/jobs/publicJobService";
+import { formatStipendOrSalary, isDeadlineExpired, getOpportunityDeadline } from "../utils/helper/opportunityFormatter";
+
+function isPublishedStatus(j) {
+  if (!j) return false;
+  const s = j?.status || j?.rawJob?.status;
+  const isStatusPublished = !s || s === "PUBLISHED" || s === "Accepted" || s === "Published";
+  if (!isStatusPublished) return false;
+
+  const rawDeadline = getOpportunityDeadline(j);
+
+  if (isDeadlineExpired(rawDeadline)) return false;
+
+  return true;
+}
+
+const DEFAULT_SKILLS = ["React.js", "JavaScript", "Node.js", "AWS"];
+const DEFAULT_RESPONSIBILITIES = [
+  "Design, develop, and maintain scalable web applications.",
+  "Collaborate with cross-functional teams to define and ship new features.",
+  "Write clean, maintainable code and participate in code reviews.",
+];
+const DEFAULT_REQUIREMENTS = [
+  "Bachelor's degree in Computer Science or related field.",
+  "Familiarity with JavaScript, React and Node.js.",
+];
+const DEFAULT_PREFERRED = [
+  "Internship or project experience building web apps.",
+];
+const DEFAULT_ELIGIBILITY = [
+  "Open to freshers and early-career engineers.",
+];
+const DEFAULT_BENEFITS = [
+  "Health Insurance",
+  "Flexible Work Hours",
+  "Certificate",
+];
+const DEFAULT_GAINS = [
+  "Full-time product development experience",
+  "Mentorship and growth opportunities",
+];
+
+function formatOpportunityWorkMode(workMode) {
+  if (workMode === "REMOTE") return "Remote";
+  if (workMode === "HYBRID") return "Hybrid";
+  return "On-site";
+}
+
+function formatOpportunitySalary(j, isInternship) {
+  if (isInternship) {
+    return formatStipendOrSalary(j?.stipend, "month", j?.internshipType);
+  }
+  return formatStipendOrSalary(j?.package, "", j?.internshipType);
+}
+
+function resolveListField(fieldVal, defaultList) {
+  if (Array.isArray(fieldVal) && fieldVal.length > 0) return fieldVal;
+  if (typeof fieldVal === "string" && fieldVal.trim()) return [fieldVal.trim()];
+  return defaultList;
+}
+
+function resolveArrayField(val, defaultVal) {
+  if (Array.isArray(val) && val.length > 0) return val;
+  return defaultVal;
+}
+
+function parseCustomDateString(str) {
+  const trimmed = str.trim();
+  const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    const day = String(dmyMatch[1]).padStart(2, "0");
+    const month = String(dmyMatch[2]).padStart(2, "0");
+    const year = dmyMatch[3];
+    return `${day}/${month}/${year}`;
+  }
+  const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (ymdMatch) {
+    const year = ymdMatch[1];
+    const month = String(ymdMatch[2]).padStart(2, "0");
+    const day = String(ymdMatch[3]).padStart(2, "0");
+    return `${day}/${month}/${year}`;
+  }
+  return null;
+}
+
+function formatItemDate(dateVal, fallbackVal) {
+  if (!dateVal) return fallbackVal;
+  if (typeof dateVal === "string") {
+    if (!dateVal.trim() || dateVal === "Recently" || dateVal === "N/A") return fallbackVal;
+    const parsed = parseCustomDateString(dateVal);
+    if (parsed) return parsed;
+  }
+  const d = new Date(dateVal);
+  if (!Number.isNaN(d.getTime())) {
+    const day = String(d.getDate()).padStart(2, "0");
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+  return fallbackVal;
+}
+
+function formatLocationString(location) {
+  if (!location) return "India";
+  if (typeof location === "string") return location;
+  const city = location.city || "";
+  const state = location.state ? `, ${location.state}` : "";
+  const result = `${city}${state}`;
+  return result || "India";
+}
+
+function resolveBenefits(perks, employeeBenefits) {
+  if (Array.isArray(perks) && perks.length > 0) return perks;
+  if (Array.isArray(employeeBenefits) && employeeBenefits.length > 0) return employeeBenefits;
+  return DEFAULT_BENEFITS;
+}
+
+function resolveDisplayType(isInternship, employmentType) {
+  if (isInternship) return "Internship";
+  if (employmentType === "FULL_TIME") return "Full-Time";
+  return employmentType || "Full-Time";
+}
+
+function extractRawJobs(data) {
+  if (!data) return [];
+  if (Array.isArray(data.jobs)) return data.jobs;
+  if (Array.isArray(data.internships)) return data.internships;
+  if (!data.data) return [];
+  if (Array.isArray(data.data.jobs)) return data.data.jobs;
+  if (Array.isArray(data.data.internships)) return data.data.internships;
+  if (Array.isArray(data.data)) return data.data;
+  return [];
+}
+
+function checkIsInternship(j, fetchFn) {
+  if (fetchFn?.name === "getPublicInternships") return true;
+  if (j.stipend || j.internshipDuration || j.internshipType) return true;
+  return false;
+}
+
+function resolveCompanyLogo(j) {
+  const candidates = [
+    j.companyId?.logo,
+    j.companyId?.companyLogo,
+    j.companyId?.logoUrl,
+    j.companyLogo,
+    j.logo,
+    j.logoUrl,
+    j.companyDetails?.logo,
+    j.companyDetails?.companyLogo,
+    j.recruiterId?.companyLogo,
+    j.recruiterId?.logo,
+  ];
+  for (const c of candidates) {
+    if (typeof c === "string" && c.trim()) return c.trim();
+    if (c && typeof c === "object") {
+      const url = c.url || c.secure_url || c.src;
+      if (typeof url === "string" && url.trim()) return url.trim();
+    }
+  }
+  return null;
+}
+
+function resolveCompanyDetails(j) {
+  const company =
+    j.companyId?.companyName ||
+    j.companyId?.organizationName ||
+    j.companyId?.name ||
+    j.companyName ||
+    (j.company !== "HireShala Partner" ? j.company : null) ||
+    j.companyDetails?.companyName ||
+    j.recruiterId?.companyName ||
+    j.organizationName ||
+    "HireShala";
+  const isManaged = j.postedByType === "MANAGED_BY_HIRESHALA";
+  const badge = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+  return { company, isManaged, badge };
+}
+
+function resolveLists(j) {
+  const skls = resolveArrayField(j.skills, DEFAULT_SKILLS);
+  const resp = resolveListField(j.rolesAndResponsibilities || j.roleResponsibilities, DEFAULT_RESPONSIBILITIES);
+  const reqs = resolveListField(j.requirements, DEFAULT_REQUIREMENTS);
+  const pref = resolveListField(j.preferredQualification || j.preferredQualifications, DEFAULT_PREFERRED);
+  const elig = resolveListField(j.eligibility, DEFAULT_ELIGIBILITY);
+  const bnft = resolveBenefits(j.perks, j.employeeBenefits);
+  const gns = resolveArrayField(j.gains, DEFAULT_GAINS);
+  return { skls, resp, reqs, pref, elig, bnft, gns };
+}
+
+function resolveAboutRole(j, isInternship) {
+  if (j.aboutRole) return j.aboutRole;
+  if (j.aboutTheRole) return j.aboutTheRole;
+  return isInternship
+    ? "Join our team for an exciting internship experience."
+    : "Join our team to build scalable, high-quality software products.";
+}
+
+function resolveDatesAndTerms(j, isInternship) {
+  const rawPostDate = j.createdAt || j.publishedAt || j.datePosted || j.postedDate || j.postDate || j.created_at;
+  const rawDeadline = j.applicationDeadline || j.applicationEndDate || j.deadline;
+  const todayStr = formatItemDate(new Date());
+
+  const postedDate = formatItemDate(rawPostDate, todayStr);
+  const postDate = postedDate;
+  const deadline = formatItemDate(rawDeadline, "N/A");
+
+  let duration;
+  let experience;
+  if (isInternship) {
+    duration = j.internshipDuration || j.duration || "3 Months";
+  } else {
+    experience = j.experience || "0-1 Years";
+  }
+
+  return { postedDate, postDate, deadline, duration, experience };
+}
+
+function formatRawOpportunity(j, fetchFn) {
+  const isInternship = checkIsInternship(j, fetchFn);
+  const wm = formatOpportunityWorkMode(j.workMode);
+  const sal = formatOpportunitySalary(j, isInternship);
+  const loc = formatLocationString(j.location);
+  const { company, isManaged, badge } = resolveCompanyDetails(j);
+  const { skls, resp, reqs, pref, elig, bnft, gns } = resolveLists(j);
+  const roleAbout = resolveAboutRole(j, isInternship);
+  const displayType = resolveDisplayType(isInternship, j.employmentType);
+  const { postedDate, postDate, deadline, duration, experience } = resolveDatesAndTerms(j, isInternship);
+
+  const additionalPerks = j.additionalPerks || j.additionalEmployeeBenefits || "";
+  const openings = j.numberOfOpenings || 1;
+
+  const companyLogo = resolveCompanyLogo(j);
+
+  return {
+    id: j._id,
+    _id: j._id,
+    slug: j._id,
+    title: j.title,
+    company,
+    companyId: j.companyId,
+    logo: companyLogo,
+    companyLogo,
+    location: loc,
+    workMode: wm,
+    salary: sal,
+    package: isInternship ? undefined : sal,
+    stipend: isInternship ? sal : undefined,
+    compensation: sal,
+    duration,
+    experience,
+    type: displayType,
+    opportunityType: isInternship ? "INTERNSHIP" : "JOB",
+    badge,
+    isManaged,
+    tags: skls,
+    skills: skls,
+    aboutTheRole: roleAbout,
+    about: roleAbout,
+    description: roleAbout,
+    roleResponsibilities: resp,
+    responsibilities: resp,
+    requirements: reqs,
+    preferredQualifications: pref,
+    preferred: pref,
+    eligibility: elig,
+    employeeBenefits: bnft,
+    benefits: bnft,
+    perks: bnft,
+    gains: gns,
+    additionalEmployeeBenefits: additionalPerks,
+    additionalCompensation: j.additionalCompensation || "",
+    additionalInfo: j.additionalInfo || "",
+    hiringHighlights: j.hiringHighlights || [],
+    numberOfOpenings: openings,
+    openings,
+    postedDate,
+    postDate,
+    deadline,
+    rawJob: j,
+  };
+}
+
+
+
+function isWorkModeOnsite(itemMode) {
+  return itemMode === "onsite" || itemMode === "work from office" || itemMode === "on-site";
+}
+
+function matchesWorkMode(itemMode, workMode) {
+  if (workMode === "All") return true;
+  const filterMode = workMode.toLowerCase();
+  if (filterMode === "onsite") {
+    return isWorkModeOnsite(itemMode);
+  }
+  return itemMode === filterMode;
+}
+
+function isNormalizedOnsite(mode) {
+  return mode === "work from office" || mode === "on-site";
+}
+
+function matchesSearchQuery(item, query) {
+  if (!query) return true;
+  const q = query.toLowerCase().trim();
+  const itemMode = (item.workMode || "").toLowerCase();
+  const normalizedMode = isNormalizedOnsite(itemMode) ? "onsite" : itemMode;
+
+  const searchableFields = [
+    item.title,
+    item.company,
+    item.location,
+    normalizedMode,
+    itemMode,
+  ];
+
+  return searchableFields.some((field) => (field || "").toLowerCase().includes(q));
+}
+
+export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
+  const [apiJobs, setApiJobs] = useState(null);
+  const [searchVal, setSearchVal] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [workMode, setWorkMode] = useState("All");
+  const [visibleCount, setVisibleCount] = useState(8);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    fetchFn({ limit: 50, status: "PUBLISHED" }).then((res) => {
+      if (res?.success) {
+        const rawJobs = extractRawJobs(res.data);
+        if (Array.isArray(rawJobs)) {
+          const published = rawJobs.filter(isPublishedStatus);
+          setApiJobs(published.map((j) => formatRawOpportunity(j, fetchFn)));
+        }
+      }
+    });
+  }, [fetchFn]);
+
+  const activeData = useMemo(() => {
+    const list = apiJobs !== null ? apiJobs : mockData;
+    return list.filter(isPublishedStatus);
+  }, [apiJobs, mockData]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchVal);
+    }, 300);
+
+    return () => clearTimeout(handler);
+  }, [searchVal]);
+
+  const filteredOpportunities = useMemo(() => {
+    return activeData.filter((item) => {
+      const itemMode = (item.workMode || "").toLowerCase();
+      return matchesWorkMode(itemMode, workMode) && matchesSearchQuery(item, debouncedSearch);
+    });
+  }, [debouncedSearch, workMode, activeData]);
+
+  const visibleOpportunities = useMemo(() => {
+    return filteredOpportunities.slice(0, visibleCount);
+  }, [filteredOpportunities, visibleCount]);
+
+  const hasMore = visibleCount < filteredOpportunities.length;
+
+  const loadMore = useCallback(() => {
+    if (!hasMore || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      setVisibleCount((prev) => prev + 8);
+      setIsLoadingMore(false);
+    }, 600);
+  }, [hasMore, isLoadingMore]);
+
+  const handleSearchChange = useCallback((e) => {
+    const val = e.target.value;
+    setSearchVal(val);
+    setVisibleCount(8);
+    setIsLoadingMore(false);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+  }, []);
+
+  const handleWorkModeChange = useCallback((mode) => {
+    setWorkMode(mode);
+    setVisibleCount(8);
+    setIsLoadingMore(false);
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+  }, []);
+
+  return {
+    searchVal,
+    debouncedSearch,
+    workMode,
+    visibleOpportunities,
+    allOpportunities: activeData,
+    filteredCount: filteredOpportunities.length,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+    handleSearchChange,
+    handleWorkModeChange,
+  };
+}
+

@@ -1,0 +1,354 @@
+import { Suspense, lazy } from "react";
+import { Route, Routes, Navigate, useParams } from "react-router-dom";
+
+import PublicLayout from "../layouts/PublicLayout";
+import CandidateLayout from "../layouts/CandidateLayout";
+import ProtectedRoute, { GuestRoute, isTokenValid, getUserRole } from "./ProtectedRoute";
+import Loader from "../components/Common_ui/Loader/Loader";
+import { tokenStorage } from "../utils/helper/tokenStorage";
+
+// Helper Root Component to redirect logged-in users away from landing page
+const RootIndexRoute = () => {
+  const token = tokenStorage.getToken();
+  if (token && isTokenValid(token)) {
+    const activeRole = String(getUserRole() || "").toLowerCase();
+    if (activeRole === "recruiter" || activeRole === "employer") {
+      return <Navigate to="/recruiter/dashboard" replace />;
+    }
+    if (activeRole === "candidate" || activeRole === "student") {
+      return <Navigate to="/student/dashboard" replace />;
+    }
+    if (activeRole === "admin" || activeRole === "sub-admin") {
+      return <Navigate to="/admin/dashboard" replace />;
+    }
+  }
+  return <Home />;
+};
+
+// 1. Lazy Loaded Landing Page Components
+const Home = lazy(() => import("../pages/landing_page/Home/Home"));
+const InternshipList = lazy(
+  () => import("../pages/landing_page/Internships/InternshipList"),
+);
+const InternshipDetails = lazy(
+  () => import("../pages/landing_page/Internships/InternshipDetails"),
+);
+const Jobs = lazy(() => import("../pages/landing_page/Jobs/JobsList"));
+const JobDetails = lazy(() => import("../pages/landing_page/Jobs/JobDetails"));
+const PremiumInternship = lazy(
+  () => import("../pages/landing_page/Premium/PremiumInternship"),
+);
+const CorporateLaunchpadLanding = lazy(
+  () => import("../pages/landing_page/Premium/CorporateLaunchpad"),
+);
+const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
+
+// 2. Lazy Loaded Recruiter Auth Components
+const RecruiterLogin = lazy(
+  () => import("../pages/auth/RecruiterLogin/RecruiterLogin"),
+);
+const RecruiterSignup = lazy(
+  () => import("../pages/auth/RecruiterSignup/RecruiterSignup"),
+);
+const RecruiterEmailVerification = lazy(
+  () =>
+    import("../pages/auth/RecruiterEmailVerification/RecruiterEmailVerification"),
+);
+
+// 3. Lazy Loaded Candidate Auth & Verification Components
+const CandidateLogin = lazy(
+  () => import("../pages/auth/CandidateLogin/CandidateLogin"),
+);
+const CandidateSignup = lazy(
+  () => import("../pages/auth/CandidateSignup/CandidateSignup"),
+);
+const CandidateVerification = lazy(
+  () => import("../pages/auth/CandidateSignup/CandidateVerification"),
+);
+const StudentEmailVerification = lazy(
+  () => import("../pages/auth/UpdateEmail/StudentEmailVerification"),
+);
+
+// 4. Lazy Loaded Candidate Onboarding Components
+const PersonalInfo = lazy(
+  () => import("../pages/Candidate/Onboarding/steps/PersonalInfo"),
+);
+const AcademicCredentials = lazy(
+  () => import("../pages/Candidate/Onboarding/steps/AcademicCredentials"),
+);
+const ResumeUpload = lazy(
+  () => import("../pages/Candidate/Onboarding/steps/ResumeUpload"),
+);
+const WorkExperience = lazy(
+  () => import("../pages/Candidate/Onboarding/steps/WorkExperience"),
+);
+const CareerPreferences = lazy(
+  () => import("../pages/Candidate/Onboarding/steps/CareerPreferences"),
+);
+
+// 5. Lazy Loaded Student Post-Login & Dashboard Components
+const CandidateDashboard = lazy(
+  () => import("../pages/Candidate/Dashboard/Dashboard"),
+);
+const StudentPostLoginDashboard = lazy(
+  () => import("../pages/Candidate/Dashboard/Dashboard"),
+);
+const Settings = lazy(() => import("../pages/Candidate/Settings/Settings"));
+const CareerGuidance = lazy(
+  () => import("../pages/Candidate/CareerGuidance/CareerGuidance"),
+);
+const BookingTimeline = lazy(
+  () => import("../pages/Candidate/CareerGuidance/BookingTimeline"),
+);
+const CorporateLaunchpadApplication = lazy(
+  () =>
+    import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpadApplication"),
+);
+const PlaceholderBlankPage = lazy(
+  () => import("../pages/Candidate/Dashboard/component/PlaceholderBlankPage"),
+);
+const StudentInternshipList = lazy(
+  () => import("../pages/Candidate/Internships/StudentInternshipList"),
+);
+const CorporateLaunchpad = lazy(
+  () =>
+    import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpad"),
+);
+const StudentJobOpenings = lazy(
+  () => import("../pages/Candidate/Jobs/StudentJobOpenings"),
+);
+const InternshipsBrowse = lazy(
+  () =>
+    import("../pages/Candidate/Internships/ExploreInternship/InternshipsBrowse"),
+);
+const Job = lazy(() => import("../pages/Candidate/Jobs/ExploreJob/Job"));
+const StudentInternshipProgram = lazy(
+  () =>
+    import("../pages/Candidate/Premium/PremiumInternshipProgram/StudentInternshipProgram"),
+);
+const PremiumInternshipApplicationForm = lazy(
+  () =>
+    import("../pages/Candidate/Premium/PremiumInternshipProgram/PremiumInternshipApplicationForm"),
+);
+const MyProfile = lazy(() => import("../pages/Candidate/Profile/MyProfile"));
+const NotificationPage = lazy(
+  () => import("../pages/Candidate/Notifications/NotificationPage"),
+);
+const ApplyInternship = lazy(
+  () =>
+    import("../pages/Candidate/Internships/ApplyInternship/ApplyInternship"),
+);
+const ApplyJobs = lazy(
+  () => import("../pages/Candidate/Jobs/ApplyJobs/ApplyJobs"),
+);
+const Application = lazy(
+  () => import("../pages/Candidate/Applications/Application"),
+);
+
+// Helper Redirect Components
+const ExploreOpportunityRedirect = () => {
+  const { slug } = useParams();
+
+  return (
+    <Navigate
+      to="/student/opportunities/explore-opprtunity"
+      replace
+      state={{ selectedSlug: slug }}
+    />
+  );
+};
+
+const ExploreJobRedirect = () => {
+  const { slug } = useParams();
+
+  return (
+    <Navigate
+      to="/student/opportunities/explore-job"
+      replace
+      state={{ selectedSlug: slug }}
+    />
+  );
+};
+
+const PublicRoute = () => {
+  return (
+    <Suspense fallback={<Loader fullscreen />}>
+      <Routes>
+        {/* ================= SECTION 1: PUBLIC LANDING PAGES ================= */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<RootIndexRoute />} />
+          <Route path="/internships" element={<InternshipList />} />
+          <Route
+            path="/internships/explore-internship"
+            element={<InternshipDetails />}
+          />
+          <Route path="/internships/:slug" element={<InternshipDetails />} />
+
+          <Route path="/jobs" element={<Jobs />} />
+          <Route path="/jobs/Explore-job" element={<JobDetails />} />
+          <Route path="/jobs/explore-job" element={<JobDetails />} />
+          <Route path="/jobs/:slug" element={<JobDetails />} />
+
+          <Route
+            path="/premium"
+            element={<Navigate to="/premium/internship" replace />}
+          />
+          <Route path="/premium/internship" element={<PremiumInternship />} />
+          <Route
+            path="/premium/corporate-launchpad"
+            element={<CorporateLaunchpadLanding />}
+          />
+        </Route>
+
+        {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
+        <Route element={<GuestRoute />}>
+          {/* Recruiter Auth */}
+          <Route path="/recruiter-login" element={<RecruiterLogin />} />
+          <Route path="/recruiter-signup" element={<RecruiterSignup />} />
+          <Route
+            path="/recruiter-email-verification"
+            element={<RecruiterEmailVerification />}
+          />
+
+          {/* Candidate Auth */}
+          <Route path="/candidate-login" element={<CandidateLogin />} />
+          <Route path="/student-login" element={<CandidateLogin />} />
+          <Route path="/candidate-signup" element={<CandidateSignup />} />
+          <Route path="/student-signup" element={<CandidateSignup />} />
+          <Route
+            path="/candidate-signup/verify"
+            element={<CandidateVerification />}
+          />
+          <Route
+            path="/student-email-verification"
+            element={<StudentEmailVerification />}
+          />
+        </Route>
+
+        {/* ================= SECTION 3: PROTECTED CANDIDATE / STUDENT ROUTES ================= */}
+        <Route element={<ProtectedRoute redirectTo="/candidate-login" 
+        allowedRoles={["candidate", "student"]} />}>
+          {/* Candidate Layout (Header + Sidebar) */}
+          <Route element={<CandidateLayout />}>
+            <Route
+              path="/candidate"
+              element={<Navigate to="/candidate/dashboard" replace />}
+            />
+            <Route path="/Candidate/dashboard" element={<CandidateDashboard />} />
+            <Route path="/candidate/settings" element={<Settings />} />
+
+            {/* Student Post-Login Dashboard & Feature Pages */}
+            <Route
+              path="/student"
+              element={<Navigate to="/student/dashboard" replace />}
+            />
+            <Route
+              path="/student/dashboard"
+              element={<StudentPostLoginDashboard />}
+            />
+            <Route path="/student/career-guidance" element={<CareerGuidance />} />
+            <Route path="/student/applications" element={<Application />} />
+            <Route path="/student/profile" element={<MyProfile />} />
+            <Route path="/student/notifications" element={<NotificationPage />} />
+
+            <Route
+              path="/my-profile"
+              element={<Navigate to="/student/profile" replace />}
+            />
+            <Route
+              path="/candidate/profile"
+              element={<Navigate to="/student/profile" replace />}
+            />
+
+            {/* Student Premium Programs */}
+            <Route
+              path="/student/go-premium"
+              element={<PlaceholderBlankPage pageName="go premium" />}
+            />
+            <Route
+              path="/student/go-premium/internship-program"
+              element={<StudentInternshipProgram />}
+            />
+            <Route
+              path="/student/go-premium/corporate-launchpad"
+              element={<CorporateLaunchpad />}
+            />
+            <Route
+              path="/student/go-premium/corporate-launchpad/apply"
+              element={<CorporateLaunchpadApplication />}
+            />
+            <Route
+              path="/student/go-premium/corporate-launchpad/CorporateLaunchpadStudent"
+              element={<CorporateLaunchpadApplication />}
+            />
+            <Route
+              path="/student/settings"
+              element={<PlaceholderBlankPage pageName="settings" />}
+            />
+            <Route
+              path="/student/placeholder"
+              element={<PlaceholderBlankPage pageName="placeholder" />}
+            />
+
+            {/* Student Opportunities & Applications */}
+            <Route
+              path="/student/opportunities/internships"
+              element={<StudentInternshipList />}
+            />
+            <Route
+              path="/student/opportunities/job-openings"
+              element={<StudentJobOpenings />}
+            />
+            <Route
+              path="/student/opportunities/explore-opprtunity"
+              element={<InternshipsBrowse />}
+            />
+            <Route
+              path="/student/opportunities/internships/:slug"
+              element={<ExploreOpportunityRedirect />}
+            />
+            <Route
+              path="/opportunities/explore-opprtunity"
+              element={<Navigate to="/student/opportunities/explore-opprtunity" replace />}
+            />
+            <Route
+              path="/opportunities/explore-job"
+              element={<Navigate to="/student/opportunities/explore-job" replace />}
+            />
+            <Route path="/student/opportunities/explore-job" element={<Job />} />
+            <Route
+              path="/student/opportunities/job-openings/:slug"
+              element={<ExploreJobRedirect />}
+            />
+            <Route
+              path="/student/opportunities/explore-opprtunity/apply"
+              element={<ApplyInternship />}
+            />
+            <Route
+              path="/student/opportunities/explore-job/apply"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/candidate/premium/internship-program/apply"
+              element={<PremiumInternshipApplicationForm />}
+            />
+          </Route>
+
+          {/* Candidate Onboarding Steps */}
+          <Route path="/personal-info" element={<PersonalInfo />} />
+          <Route path="/academic-credentials" element={<AcademicCredentials />} />
+          <Route path="/work-experience" element={<WorkExperience />} />
+          <Route path="/resume-upload" element={<ResumeUpload />} />
+          <Route path="/career-preferences" element={<CareerPreferences />} />
+          <Route
+            path="/student/career-guidance/booking"
+            element={<BookingTimeline />}
+          />
+        </Route>
+        {/* ================= SECTION 4: 404 NOT FOUND ROUTE ================= */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+};
+export default PublicRoute;

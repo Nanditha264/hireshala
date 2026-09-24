@@ -13,8 +13,7 @@ import {
   Building2,
   UserPlus,
 } from "lucide-react";
-// import Logo from "../../../assets/icons/main_logo.svg";
-import Logo from "../../../assets/logo/MainLogo.svg"
+import Logo from "../../../assets/icons/main_logo.svg";
 
 export default function Navbar() {
   const location = useLocation();

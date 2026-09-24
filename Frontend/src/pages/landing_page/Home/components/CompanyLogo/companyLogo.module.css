@@ -1,0 +1,4 @@
+/* CSS module for CompanyLogo.jsx component styling, layout overrides if needed. */
+.logoWrapper {
+  display: block;
+}

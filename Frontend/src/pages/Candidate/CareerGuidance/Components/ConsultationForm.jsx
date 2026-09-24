@@ -1,0 +1,503 @@
+import { useEffect, useState } from "react";
+import {
+  ClipboardList,
+  UserRound,
+  Phone,
+  Mail,
+  FileText,
+  ArrowRight,
+} from "lucide-react";
+
+import CareerGuidancePopup from "./CareerGuidancePopup";
+import { useNavigate } from "react-router-dom";
+import { createConsultationDetails } from "../../../../services/candidate/careerGuidanceApi";
+import {
+  createPaymentOrder,  verifyPayment,
+} from "../../../../services/candidate/careerGuidanceApi";
+
+// Only these domain endings are accepted. Any provider is fine
+// (gmail, yahoo, a company domain) as long as it ends in one of these.
+// A Set rather than an array — .has() is a direct lookup instead of a scan.
+const ALLOWED_TLDS = new Set(["com", "in"]);
+
+const ConsultationForm = ({ candidateId }) => {
+  const [formData, setFormData] = useState({
+    fullName: "",
+    mobile: "",
+    email: "",
+    goals: "",
+  });
+
+  useEffect(() => {
+  const script = document.createElement("script");
+
+  script.src = "https://checkout.razorpay.com/v1/checkout.js";
+  script.async = true;
+
+  script.onload = () => {
+    console.log("✅ Razorpay SDK loaded");
+  };
+
+  script.onerror = () => {
+    console.error("❌ Failed to load Razorpay SDK");
+  };
+
+  document.body.appendChild(script);
+
+  return () => {
+    document.body.removeChild(script);
+  };
+}, []);
+
+  const [errors, setErrors] = useState({});
+  const [showPopup, setShowPopup] = useState(false);
+
+  const navigate = useNavigate();
+
+  // ================= CHANGE HANDLER =================
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    let newValue = value;
+
+    // Full name -> only letters and spaces
+    if (name === "fullName") {
+      newValue = value.replace(/[^a-zA-Z\s]/g, "");
+    }
+
+    // Mobile -> only numbers, must start with 6-9, maximum 10 digits
+    if (name === "mobile") {
+      newValue = value.replace(/\D/g, "").slice(0, 10);
+
+      // reject a first digit that isn't 6, 7, 8 or 9
+      if (newValue && !/^[6-9]/.test(newValue)) {
+        newValue = "";
+      }
+    }
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]: newValue,
+    }));
+
+    // Clear field error when user starts fixing it
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
+  };
+
+  // ================= VALIDATION =================
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Full name
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = "Full name is required.";
+    } else if (formData.fullName.trim().length < 2) {
+      newErrors.fullName = "Please enter a valid name.";
+    }
+
+    // Mobile
+    if (!formData.mobile.trim()) {
+      newErrors.mobile = "Mobile number is required.";
+    } else if (!/^[6-9]\d{9}$/.test(formData.mobile)) {
+      newErrors.mobile =
+        "Enter a valid 10-digit mobile number starting with 6-9.";
+    }
+
+    // Email
+    if (!formData.email.trim()) {
+      newErrors.email = "Email address is required.";
+    } else if (
+      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(
+        formData.email.trim()
+      )
+    ) {
+      newErrors.email = "Enter a valid email address.";
+    } else {
+      // Everything after the last dot — "com" in mail.yahoo.com, "in" in company.in
+      const tld = formData.email.trim().split("@")[1]?.toLowerCase().split(".").pop();
+      if (!ALLOWED_TLDS.has(tld)) {
+        newErrors.email = "Email must end in .com or .in";
+      }
+    }
+
+    // Goals
+    if (!formData.goals.trim()) {
+      newErrors.goals = "Please tell us about your goals.";
+    } else if (formData.goals.trim().length < 10) {
+      newErrors.goals = "Please provide a little more detail.";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
+
+  // ================= PAYMENT =================
+
+const handlePayment = async () => {
+  const isValid = validateForm();
+
+  if (!isValid) {
+    return;
+  }
+
+  try {
+    const response = await createConsultationDetails({
+       candidateId,
+      fullName: formData.fullName,
+      mobileNumber: formData.mobile,
+      emailAddress: formData.email,
+      goalsAndChallenges: formData.goals,
+    });
+
+    console.log("Backend Response:", response);
+
+    if (!response.success) {
+      console.error("Consultation creation failed:", response);
+      return;
+    }
+
+    const consultationId = response.data?.data?._id;
+
+    console.log("Consultation ID:", consultationId);
+
+    if (!consultationId) {
+      console.error("No consultation ID returned by backend");
+      return;
+    }
+
+    // Create Razorpay order
+    const paymentResponse = await createPaymentOrder(consultationId);
+
+    console.log("Payment Order Response:", paymentResponse);
+
+    if (!paymentResponse.success) {
+      console.error("Payment order creation failed:", paymentResponse);
+      return;
+    }
+
+    const order = paymentResponse.data?.data;
+
+    if (!order?.id) {
+      console.error("No Razorpay order ID returned");
+      return;
+    }
+
+    // Open Razorpay
+    const options = {
+      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: order.currency,
+      name: "Hireshala",
+      description: "Career Guidance Consultation",
+      order_id: order.id,
+
+      prefill: {
+        name: formData.fullName,
+        email: formData.email,
+        contact: formData.mobile,
+      },
+
+      handler: async (razorpayResponse) => {
+        console.log("Razorpay Success:", razorpayResponse);
+
+        const verificationResponse = await verifyPayment({
+          consultationId,
+          razorpay_order_id: razorpayResponse.razorpay_order_id,
+          razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+          razorpay_signature: razorpayResponse.razorpay_signature,
+        });
+
+        console.log(
+          "Payment Verification Response:",
+          verificationResponse
+        );
+
+        if (!verificationResponse.success) {
+          console.error(
+            "Payment verification failed:",
+            verificationResponse
+          );
+          return;
+        }
+
+        console.log("✅ Payment verified successfully");
+
+        // Show confirmation popup
+        setShowPopup(true);
+
+        setTimeout(() => {
+          setShowPopup(false);
+
+          navigate("/student/career-guidance/booking", {
+            state: {
+              bookedAt: new Date().toISOString(),
+              formData,
+              consultationId,
+            },
+          });
+        }, 2000);
+      },
+
+      theme: {
+        color: "#0055FF",
+      },
+    };
+
+    if (!window.Razorpay) {
+      console.error("Razorpay SDK is not loaded");
+      return;
+    }
+
+    const razorpay = new window.Razorpay(options);
+
+    razorpay.on("payment.failed", (response) => {
+      console.error("❌ Razorpay payment failed:", response.error);
+    });
+
+    razorpay.open();
+
+  } catch (error) {
+    console.error("Payment flow failed:", error);
+  }
+};
+  return (
+    <>
+      {/* ================= FORM CARD ================= */}
+
+      <div className="rounded-[24px] border border-[#C7D0E0] bg-white p-5">
+
+        {/* ================= HEADER ================= */}
+
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E2E9FF] text-[#0048B5]">
+            <ClipboardList size={23} />
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold text-[#172033]">
+              Consultation Details
+            </h2>
+
+            <p className="mt-1 text-xs text-[#667085]">
+              Provide your profile coordinates and schedule your preferred
+              timeline below.
+            </p>
+          </div>
+        </div>
+
+        {/* ================= NAME + MOBILE ================= */}
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+
+          <InputField
+            label="FULL NAME"
+            name="fullName"
+            value={formData.fullName}
+            onChange={handleChange}
+            placeholder="Harsh Kanojiya"
+            icon={<UserRound size={17} />}
+            error={errors.fullName}
+          />
+
+          <InputField
+            label="MOBILE NUMBER"
+            name="mobile"
+            value={formData.mobile}
+            onChange={handleChange}
+            placeholder="9876543210"
+            icon={<Phone size={17} />}
+            error={errors.mobile}
+            type="tel"
+          />
+
+        </div>
+
+        {/* ================= EMAIL ================= */}
+
+        <div className="mt-4">
+          <InputField
+            label="EMAIL ADDRESS"
+            name="email"
+            type="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="harsh.kanojiya@example.com"
+            icon={<Mail size={17} />}
+            error={errors.email}
+          />
+        </div>
+
+        {/* ================= GOALS ================= */}
+
+        <div className="mt-4">
+
+          <label
+            htmlFor="goals"
+            className="mb-2 block text-xs font-semibold tracking-wide text-[#526078]"
+          >
+            TELL US ABOUT YOUR GOALS & CHALLENGES
+          </label>
+
+          <div className="relative">
+
+            <FileText
+              size={18}
+              className="absolute left-4 top-4 text-[#72798A]"
+            />
+
+            <textarea
+              id="goals"
+              name="goals"
+              value={formData.goals}
+              onChange={handleChange}
+              maxLength={500}
+              placeholder="I am a 2nd-year student looking for guidance on skills, projects, internships, and career planning."
+              className={`
+                min-h-[145px]
+                w-full
+                resize-none
+                rounded-xl
+                border
+                ${
+                  errors.goals
+                    ? "border-red-500"
+                    : "border-[#BCC6DA]"
+                }
+                bg-[#F4F5FF]
+                py-4 pl-12 pr-4
+                text-sm
+                text-[#667085]
+                outline-none
+                focus:border-[#0055FF]
+              `}
+            />
+
+            <span className="absolute bottom-3 right-4 text-[10px] text-[#667085]">
+              {formData.goals.length} / 500
+            </span>
+
+          </div>
+
+          {errors.goals && (
+            <p className="mt-1.5 text-xs font-medium text-red-500">
+              {errors.goals}
+            </p>
+          )}
+
+        </div>
+
+        {/* ================= PAYMENT ================= */}
+
+        <button
+          type="button"
+          onClick={handlePayment}
+          className="
+            mt-5
+            flex w-full
+            items-center justify-center
+            gap-4
+            rounded-xl
+            bg-gradient-to-r
+            from-[#0868ED]
+            to-[#0036A7]
+            px-6 py-4
+            text-base font-medium
+            text-white
+            transition
+            hover:opacity-90
+          "
+        >
+          Proceed to Payment
+
+          <ArrowRight size={21} />
+        </button>
+
+      </div>
+
+      {/* ================= POPUP ================= */}
+
+      {showPopup && (
+        <CareerGuidancePopup
+          onClose={() => setShowPopup(false)}
+        />
+      )}
+    </>
+  );
+};
+
+/* =========================================================
+   INPUT COMPONENT
+========================================================= */
+
+const InputField = ({
+  label,
+  icon,
+  name,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  error,
+}) => {
+  return (
+    <div>
+
+      {/* name is unique per field, so it doubles as the input's id */}
+      <label
+        htmlFor={name}
+        className="mb-2 block text-xs font-semibold tracking-wide text-[#526078]"
+      >
+        {label}
+      </label>
+
+      <div className="relative">
+
+        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#72798A]">
+          {icon}
+        </span>
+
+        <input
+          id={name}
+          type={type}
+          name={name}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder}
+          className={`
+            w-full
+            rounded-xl
+            border
+            ${
+              error
+                ? "border-red-500"
+                : "border-[#BCC6DA]"
+            }
+            bg-[#F4F5FF]
+            py-3.5
+            pl-12
+            pr-4
+            text-sm
+            outline-none
+            focus:border-[#0055FF]
+          `}
+        />
+
+      </div>
+
+      {error && (
+        <p className="mt-1.5 text-xs font-medium text-red-500">
+          {error}
+        </p>
+      )}
+
+    </div>
+  );
+};
+
+export default ConsultationForm;

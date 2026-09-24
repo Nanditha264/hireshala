@@ -1,0 +1,221 @@
+import React, { useEffect, useState } from "react";
+import { Link, useOutletContext } from "react-router-dom";
+import { useTokenValidation } from "../../../hooks/useTokenValidation";
+import ProfileCompletionCard from "./component/ProfileCompletionCard";
+import AnimatedPromoBanner from "./component/AnimatedPromoBanner";
+import OpportunityCard from "../../../components/cards/OpportunityCard/OpportunityCard";
+import { getOpportunityGridConfig } from "../../../components/cards/OpportunityCard/opportunityUtils";
+import { tokenStorage } from "../../../utils/helper/tokenStorage";
+import { getCandidateProfile, getCandidateDashboard } from "../../../services/candidate/candidateServices";
+import { mockInternships, mockJobs } from "./mockDashboardData";
+import { useJobs } from "../../../features/jobs/hooks/useJobs";
+import { useInternships } from "../../../features/internships/hooks/useInternships";
+import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+
+function CardWrapper({ item, type, isMobile, cardFix }) {
+  // cardFix targets the card's <a> as a DIRECT child — no extra div in between
+  if (isMobile) {
+    return (
+      <div className="w-full shrink-0 snap-center flex justify-center">
+        <div className="w-[280px] flex justify-center">
+          <OpportunityCard opportunity={item} type={type} />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`w-full min-w-0 flex justify-center ${cardFix}`}>
+      <OpportunityCard opportunity={item} type={type} />
+    </div>
+  );
+}
+
+/* ── Responsive Card Section Component ── */
+function CardCarouselSection({
+  title,
+  subtitle,
+  viewAllLink,
+  items,
+  type,
+  isSidebarOpen,
+}) {
+  // Same columns / gap / card styling the internships page uses
+  const { gridCols, gridGap, cardFix } = getOpportunityGridConfig(isSidebarOpen);
+
+  // Sidebar open → 3 cards, sidebar collapsed → 4 cards
+  const cardCount = isSidebarOpen ? 3 : 4;
+  const desktopItems = items.slice(0, cardCount);
+
+  return (
+    <section className="mt-6 md:mt-8 w-full flex flex-col shrink-0 transition-all duration-300">
+      {/* Header */}
+      <div className="mb-4 md:mb-6 w-full shrink-0">
+        <div className="flex items-center justify-between w-full">
+          <h2 className="text-[18px] sm:text-[22px] font-bold leading-[28px] text-[#1E293B]">
+            {title}
+          </h2>
+          <Link
+            to={viewAllLink}
+            className="text-[14px] sm:text-[16px] font-semibold leading-[28px] text-[#003366] hover:text-[#002244] flex items-center gap-1 transition-colors shrink-0"
+          >
+            <span>View All</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+        <p className="text-[12px] sm:text-[14px] font-normal leading-[16px] text-[#64748B] mt-1">
+          {subtitle}
+        </p>
+      </div>
+
+      {/* Mobile View (< sm): Render 1 card at a time with scroll snap */}
+      <div
+        className="flex sm:hidden w-full items-center justify-start overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden py-2 pb-4"
+        style={{
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        }}
+      >
+        {items.slice(0, 4).map((item) => (
+          <CardWrapper
+            key={`${type}-mobile-${item.title}`}
+            item={item}
+            type={type}
+            isMobile
+          />
+        ))}
+      </div>
+
+            {/* Tablet & Desktop View (sm+): same grid the internships page uses */}
+      <div className={`hidden sm:grid w-full py-2 pb-4 ${gridCols} ${gridGap}`}>
+        {desktopItems.map((item) => (
+          <CardWrapper
+            key={`${type}-desktop-${item.title}`}
+            item={item}
+            type={type}
+            isMobile={false}
+            cardFix={cardFix}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/**
+ * StudentPostLoginDashboard
+ */
+export default function StudentPostLoginDashboard() {
+  const context = useOutletContext();
+  const isSidebarOpen = context?.isSidebarOpen ?? true;
+  // Validate token on component mount
+  useTokenValidation();
+
+  const { allJobs } = useJobs();
+  const { allInternships } = useInternships();
+  const candidateJobs = (Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs).filter((j) => !isDeadlineExpired(j));
+  const candidateInternships = (Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships).filter((j) => !isDeadlineExpired(j));
+
+  const [completionPercentage, setCompletionPercentage] = useState(0);
+  const [candidateFirstName, setCandidateFirstName] = useState(() => {
+    return typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
+  });
+
+  useEffect(() => {
+    console.log("[Dashboard] 📊 useEffect running - about to fetch dashboard data...");
+    const fetchProgress = async () => {
+      try {
+        console.log("[Dashboard] Calling getCandidateDashboard()...");
+        const result = await getCandidateDashboard();
+        console.log("[Dashboard] getCandidateDashboard result:", result?.success ? "SUCCESS" : "FAILED");
+        
+        if (result?.success) {
+          const dashboardObj = result.data?.data || result.data;
+          const fetchedPercentage =
+            dashboardObj?.profileCompletionPercentage ??
+            dashboardObj?.completionPercentage ??
+            dashboardObj?.percentage;
+
+          if (dashboardObj?.firstName) {
+            setCandidateFirstName(dashboardObj.firstName);
+          }
+
+          if (fetchedPercentage !== undefined) {
+            setCompletionPercentage(fetchedPercentage);
+            return;
+          }
+        }
+
+        // Fallback to getCandidateProfile
+        console.log("[Dashboard] Fallback: Calling getCandidateProfile()...");
+        const profileResult = await getCandidateProfile();
+        console.log("[Dashboard] getCandidateProfile result:", profileResult?.success ? "SUCCESS" : "FAILED");
+        
+        if (profileResult?.success) {
+          const candidateObj = profileResult.data?.data || profileResult.data;
+          setCompletionPercentage(candidateObj?.profileCompletionPercentage || 0);
+          if (candidateObj?.firstName) {
+            setCandidateFirstName(candidateObj.firstName);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch profile completion:", error);
+      }
+    };
+    fetchProgress();
+  }, []);
+
+  const storedName = typeof tokenStorage?.getUserName === "function" ? tokenStorage.getUserName() : "";
+  const firstName = candidateFirstName || (storedName ? storedName.split(" ")[0] : "Candidate");
+
+  return (
+    <div className="flex-1 min-h-screen bg-white py-4 sm:py-8 px-4 sm:px-8 lg:px-[48px] w-full flex flex-col items-center overflow-x-hidden">
+      {/* Separate Full-Width Stretched Container for Welcome Heading */}
+      <div className="w-full mb-4 sm:mb-6">
+        <div className="w-full flex flex-col gap-1.5 shrink-0">
+          <h1 className="w-full text-left text-[24px] sm:text-[36px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0F172A]">
+            Welcome back, {firstName} 👋
+          </h1>
+          <p className="w-full text-left text-[14px] sm:text-[17px] font-normal leading-[1.5] text-[#64748B]">
+            We're excited to have you here. Let's take the next step toward
+            building your career.
+          </p>
+        </div>
+      </div>
+
+      {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
+      <div className="w-full mb-6">
+        <ProfileCompletionCard percentage={completionPercentage} />
+      </div>
+
+      {/* Separate Full-Width Stretched Container for Promotional Banner */}
+      <div className="w-full mb-6">
+        <AnimatedPromoBanner />
+      </div>
+
+      {/* Internships Row */}
+      <div className="w-full">
+        <CardCarouselSection
+          title="Internships for you"
+          subtitle="Recommended based on your profile and skills."
+          viewAllLink="/student/opportunities/internships"
+          items={candidateInternships}
+          type="internship"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+
+      {/* Jobs Row */}
+      <div className="w-full mb-12">
+        <CardCarouselSection
+          title="Jobs for you"
+          subtitle="Recommended based on your profile and skills."
+          viewAllLink="/student/opportunities/job-openings"
+          items={candidateJobs}
+          type="job"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+    </div>
+  );
+}

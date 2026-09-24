@@ -1,46 +1,28 @@
 <svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <radialGradient id="navyDepth" cx="35%" cy="28%" r="80%">
-      <stop offset="0%" stop-color="#233B82"/>
-      <stop offset="55%" stop-color="#152459"/>
-      <stop offset="100%" stop-color="#0A1230"/>
-    </radialGradient>
-
-    <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F4E0A8"/>
-      <stop offset="50%" stop-color="#CFA054"/>
-      <stop offset="100%" stop-color="#9C6E2E"/>
+    <linearGradient id="navy2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1B2E6E"/>
+      <stop offset="100%" stop-color="#0B142F"/>
     </linearGradient>
-
-    <linearGradient id="goldLetter" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F8ECC8"/>
-      <stop offset="45%" stop-color="#E4C077"/>
-      <stop offset="100%" stop-color="#B0813C"/>
+    <linearGradient id="goldText" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F3DA9A"/>
+      <stop offset="100%" stop-color="#C89A45"/>
     </linearGradient>
-
-    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.35"/>
-    </filter>
   </defs>
 
-  <!-- badge base -->
-  <g filter="url(#softShadow)">
-    <circle cx="128" cy="128" r="126" fill="url(#navyDepth)"/>
-  </g>
+  <!-- Circular badge, corporate feel -->
+  <circle cx="128" cy="128" r="128" fill="url(#navy2)"/>
 
-  <!-- outer hairline -->
-  <circle cx="128" cy="128" r="118" fill="none" stroke="url(#goldRing)" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Outer hairline -->
+  <circle cx="128" cy="128" r="122" fill="none" stroke="#D9B25C" stroke-opacity="0.25" stroke-width="1"/>
 
-  <!-- main ring -->
-  <circle cx="128" cy="128" r="106" fill="none" stroke="url(#goldRing)" stroke-width="2.5"/>
+  <!-- Thin inner ring for a refined, seal-like finish -->
+  <circle cx="128" cy="128" r="104" fill="none" stroke="#D9B25C" stroke-opacity="0.6" stroke-width="1.5"/>
 
-  <!-- inner hairline -->
-  <circle cx="128" cy="128" r="96" fill="none" stroke="url(#goldRing)" stroke-opacity="0.4" stroke-width="1"/>
-
-  <!-- HS monogram -->
-  <text x="128" y="156" text-anchor="middle"
+  <!-- HS monogram, clean serif -->
+  <text x="128" y="158" text-anchor="middle"
         font-family="Georgia, 'Times New Roman', serif"
-        font-size="88" font-weight="700"
-        letter-spacing="-2"
-        fill="url(#goldLetter)">HS</text>
+        font-size="94" font-weight="700"
+        letter-spacing="-4"
+        fill="url(#goldText)">HS</text>
 </svg>

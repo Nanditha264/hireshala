@@ -1,0 +1,228 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Button from "../../../../components/Common_ui/Button/Button";
+import { CheckCircle, AlertCircle } from "lucide-react";
+import { getCandidateDashboard } from "../../../../services/candidate/candidateServices";
+
+function ProfileBadgeItem({ label, completed }) {
+  const bgClass = completed ? "bg-[#DFE9FA]" : "bg-[#FFDAD64D]";
+  const textClass = completed ? "text-[#003180]" : "text-[#BA1A1A]";
+
+  return (
+    <span className={`inline-flex items-center justify-center gap-[4px] px-[10px] sm:px-[12px] py-[4px] h-[28px] sm:h-[32px] rounded-full ${bgClass}`}>
+      {completed ? (
+        <CheckCircle size={14} className="text-[#003180]" />
+      ) : (
+        <AlertCircle size={14} className="text-[#BA1A1A]" />
+      )}
+      <span className={`text-[14px] sm:text-[16px] font-normal ${textClass}`}>
+        {label}
+      </span>
+    </span>
+  );
+}
+
+const formatSectionLabel = (secKey) => {
+  const map = {
+    personal: "Personal Info",
+    academics: "Education",
+    experience: "Experience",
+    preferences: "Preferences",
+    resume: "Resume",
+  };
+  return map[secKey] || (typeof secKey === "string" ? secKey.charAt(0).toUpperCase() + secKey.slice(1) : String(secKey));
+};
+
+export default function ProfileCompletionCard({ percentage: propPercentage }) {
+  const navigate = useNavigate();
+  const [completionPercentage, setCompletionPercentage] = useState(propPercentage ?? 0);
+  const [profileCompleted, setProfileCompleted] = useState(false);
+  const [incompleteSections, setIncompleteSections] = useState([]);
+  const [badges, setBadges] = useState([
+    { label: "Education", completed: true },
+    { label: "Projects", completed: true },
+  ]);
+
+  useEffect(() => {
+    if (propPercentage !== undefined && propPercentage !== null) {
+      setCompletionPercentage(propPercentage);
+      if (propPercentage >= 100) {
+        setProfileCompleted(true);
+      }
+    }
+  }, [propPercentage]);
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const result = await getCandidateDashboard();
+        if (result?.success) {
+          const data = result.data?.data || result.data;
+          
+          const fetchedPercentage = 
+            data?.profileCompletionPercentage ?? 
+            data?.completionPercentage ?? 
+            data?.percentage;
+          if (fetchedPercentage !== undefined && propPercentage === undefined) {
+            setCompletionPercentage(fetchedPercentage);
+          }
+
+          if (data?.profileCompleted !== undefined) {
+            setProfileCompleted(data.profileCompleted);
+          } else if (fetchedPercentage >= 100) {
+            setProfileCompleted(true);
+          }
+
+          if (data?.sections && typeof data.sections === "object" && !Array.isArray(data.sections)) {
+            const newBadges = [];
+            const incSections = [];
+
+            if (Array.isArray(data.sections.completed)) {
+              data.sections.completed.forEach((sec) => {
+                newBadges.push({ label: formatSectionLabel(sec), completed: true });
+              });
+            }
+            if (Array.isArray(data.sections.incomplete)) {
+              data.sections.incomplete.forEach((sec) => {
+                incSections.push(sec);
+                newBadges.push({ label: formatSectionLabel(sec), completed: false });
+              });
+            }
+            
+            setIncompleteSections(incSections);
+            if (newBadges.length > 0) {
+              setBadges(newBadges);
+            }
+          } else if (data?.badges && Array.isArray(data.badges)) {
+            setBadges(data.badges);
+            const inc = data.badges.filter(b => !b.completed).map(b => b.label);
+            setIncompleteSections(inc);
+          } else if (Array.isArray(data?.sections)) {
+            setBadges(data.sections.map(s => ({
+              label: s.name || s.label || formatSectionLabel(s),
+              completed: Boolean(s.completed)
+            })));
+            const inc = data.sections.filter(s => !s.completed).map(s => s.name || s.label || s);
+            setIncompleteSections(inc);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch candidate dashboard in ProfileCompletionCard:", error);
+      }
+    };
+
+    fetchDashboard();
+  }, [propPercentage]);
+
+  const displayPercentage = completionPercentage ?? 0;
+  const radius = 38;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (displayPercentage / 100) * circumference;
+  const isComplete = profileCompleted || displayPercentage >= 100;
+
+  const getDynamicTitle = () => {
+    if (isComplete) {
+      return "Profile Completed!";
+    }
+    if (displayPercentage > 0) {
+      return `Your profile is ${displayPercentage}% complete`;
+    }
+    return "Complete your profile";
+  };
+
+  const getDynamicDescription = () => {
+    if (isComplete) {
+      return "Great job! Your profile is 100% complete. Keep your information up to date to get the best personalized opportunities.";
+    }
+    if (incompleteSections.length > 0) {
+      const sectionNames = incompleteSections.map(formatSectionLabel).join(", ");
+      return `Your profile is almost ready. Complete your ${sectionNames} section to unlock personalized opportunities and recommendations.`;
+    }
+    return "Your profile is almost ready. Complete your profile to unlock personalized opportunities and recommendations.";
+  };
+
+  const getButtonText = () => {
+    return isComplete ? "View Profile" : "Update Now";
+  };
+
+  return (
+    <div 
+      className="bg-[#FFFFFF] rounded-[16px] border border-[#C3C6D5] shadow-[0px_1px_2px_0px_#0000000D] p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between font-inter w-full min-h-[177px] relative overflow-hidden shrink-0 opacity-100 gap-4 md:gap-[10px]"
+      style={{ transform: "rotate(0deg)" }}
+    >
+      <div 
+        className="hidden md:block absolute rounded-full pointer-events-none z-0"
+        style={{
+          width: '256px',
+          height: '256px',
+          top: '-79px',
+          right: '-79px',
+          background: '#0031801A',
+          filter: 'blur(64px)',
+          WebkitFilter: 'blur(64px)'
+        }}
+      />
+
+      <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 sm:gap-6 z-10 relative w-full md:w-auto">
+        <div className="relative w-[100px] h-[100px] sm:w-[128px] sm:h-[128px] flex items-center justify-center shrink-0">
+          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+            <circle
+              cx="50"
+              cy="50"
+              r={radius}
+              className="stroke-[#E5E7EB]"
+              strokeWidth="8"
+              fill="transparent"
+            />
+            <circle
+              cx="50"
+              cy="50"
+              r={radius}
+              className="stroke-[#0A2665]"
+              strokeWidth="8"
+              fill="transparent"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              strokeLinecap="round"
+              style={{ transition: "stroke-dashoffset 1.5s ease-out" }}
+            />
+          </svg>
+          <div className="absolute flex items-center justify-center font-bold text-sm text-[#0A2665]">
+            {displayPercentage}%
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center sm:items-start">
+          <h2 className="w-full text-[16px] font-bold leading-[24px] text-[#121C28] mb-[4px] sm:mb-[8px] flex items-center justify-center sm:justify-start">
+            {getDynamicTitle()}
+          </h2>
+          <p className="w-full sm:w-[396px] max-w-[448px] text-[13px] sm:text-[14px] font-medium leading-[18px] sm:leading-[20px] text-[#1F2630AD]">
+            {getDynamicDescription()}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-[21px] mt-3 sm:mt-[16px]">
+            {badges.map((badge) => (
+              <ProfileBadgeItem key={badge.label} label={badge.label} completed={badge.completed} />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-3 md:mt-0 w-full md:w-auto shrink-0 z-10 relative flex justify-center">
+        <Button 
+          variant="primary" 
+          onClick={() => navigate('/student/profile')}
+          className="w-full md:w-[160px] h-[48px] md:h-[56px] px-[32px] py-[16px] rounded-[12px] font-semibold text-white flex items-center justify-center cursor-pointer hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-2 hover:ring-white/90"
+          style={{ 
+            background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+            transition: "all 300ms linear"
+          }}
+        >
+          <span className="text-[15px] sm:text-[16px] font-bold text-white text-center flex items-center justify-center">
+            {getButtonText()}
+          </span>
+        </Button>
+      </div>
+    </div>
+  );
+}
