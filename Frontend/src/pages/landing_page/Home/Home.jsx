@@ -11,6 +11,9 @@ import { mockJobs } from '../../../features/jobs/mock/jobs';
 import { useJobs } from '../../../features/jobs/hooks/useJobs';
 import { useInternships } from '../../../features/internships/hooks/useInternships';
 import { isDeadlineExpired } from '../../../utils/helper/opportunityFormatter';
+import ForCompanies from './components/ForCompanies';
+import CareerProgram from './components/CareerProgram';
+import Forcandidates from './components/Forcandidates';
 
 const OpportunityModal = lazy(
   () => import('./components/OpportunityModal')
@@ -50,9 +53,12 @@ const Home = () => {
         onCardClick={setSelectedOpportunity}
       />
 
-      <GuidanceSection />
+      {/* <GuidanceSection /> */}
 
-      <AboveFooterSection />
+      {/* <AboveFooterSection /> */}
+      <ForCompanies/>
+      <CareerProgram/>
+      <Forcandidates/>
 
       <Suspense fallback={null}>
 
