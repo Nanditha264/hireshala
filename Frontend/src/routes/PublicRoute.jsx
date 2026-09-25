@@ -6,6 +6,7 @@ import CandidateLayout from "../layouts/CandidateLayout";
 import ProtectedRoute, { GuestRoute, isTokenValid, getUserRole } from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
+import CollageTpo from "../pages/landing_page/collage&tpo/CollageTpo";
 
 // Helper Root Component to redirect logged-in users away from landing page
 const RootIndexRoute = () => {
@@ -188,7 +189,7 @@ const PublicRoute = () => {
           <Route path="/jobs/Explore-job" element={<JobDetails />} />
           <Route path="/jobs/explore-job" element={<JobDetails />} />
           <Route path="/jobs/:slug" element={<JobDetails />} />
-
+<Route path="/colleges&tpos" element={<CollageTpo/>}/>
           <Route
             path="/premium"
             element={<Navigate to="/premium/internship" replace />}

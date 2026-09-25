@@ -80,6 +80,10 @@ export default function Footer() {
           label: "Terms of Services",
           to: "#",
         },
+        {
+          label: "For Colleges & TPOs",
+          to: "/colleges&tpos",
+        },
       ],
     },
   ];
