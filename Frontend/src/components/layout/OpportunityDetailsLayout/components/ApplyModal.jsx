@@ -23,6 +23,18 @@ const saveAppliedIdToLocalStorage = (opportunityId) => {
 };
 
 const processResumeUpload = async (formResume) => {
+  if (typeof formResume === "string" && formResume.trim()) {
+    let url = formResume.trim();
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    return {
+      success: true,
+      data: {
+        url,
+        fileName: "Resume Link",
+        fileType: "link",
+      },
+    };
+  }
   if (!(formResume instanceof File)) return { success: true, data: null };
 
   const uploadRes = await uploadFileToCloudinary(formResume);
@@ -186,10 +198,13 @@ export default function ApplyModal({ isOpen, onClose, title, company, opportunit
               placeholder="you@example.com"
             />
 
-            <FileUpload
-              label="Upload Resume"
-              file={formResume}
-              onChange={(e) => setFormResume(e.target.files[0])}
+            <Input
+              label="Resume URL (Google Drive / Public Link)"
+              type="url"
+              required
+              value={formResume}
+              onChange={(e) => setFormResume(e.target.value)}
+              placeholder="https://drive.google.com/file/d/... or https://..."
             />
 
             <div className="pt-2">

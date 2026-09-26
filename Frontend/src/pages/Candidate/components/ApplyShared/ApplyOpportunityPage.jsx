@@ -26,6 +26,17 @@ const saveAppliedIdToLocalStorage = (targetId) => {
 };
 
 const processResumeUpload = async (resume) => {
+  if (typeof resume === "string" || (resume && resume.url)) {
+    const url = typeof resume === "string" ? resume : resume.url;
+    return {
+      success: true,
+      data: {
+        url,
+        fileName: "Resume Link",
+        fileType: "link",
+      },
+    };
+  }
   if (!(resume instanceof File)) return { success: true, data: null };
 
   const uploadRes = await uploadFileToCloudinary(resume);
@@ -86,12 +97,22 @@ const ApplyOpportunityPage = ({
         if (typeof pct === "number") {
           setProfileProgress(pct);
         }
-        if (p?.resume?.url || p?.resume?.fileName) {
+        const savedUrl = localStorage.getItem("candidateResumeUrl");
+        if (savedUrl && !savedUrl.includes("cloudinary.com")) {
           setResume({
-            name: p.resume.fileName || "Uploaded Resume.pdf",
-            url: p.resume.url,
+            url: savedUrl,
+            name: "Resume Link",
             isExisting: true,
           });
+        } else {
+          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || "");
+          if (existingUrl && !existingUrl.includes("cloudinary.com")) {
+            setResume({
+              url: existingUrl,
+              name: "Resume Link",
+              isExisting: true,
+            });
+          }
         }
       }
     });
