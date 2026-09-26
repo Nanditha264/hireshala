@@ -28,6 +28,7 @@ export default function StudentOpportunityListPage({
   handleWorkModeChange,
   onCardClick,
   emptyTitle,
+  tabs,
 }) {
   const context = useOutletContext();
   const isSidebarOpen = context?.isSidebarOpen ?? true;
@@ -61,6 +62,7 @@ export default function StudentOpportunityListPage({
                 workMode={workMode}
                 onWorkModeChange={handleWorkModeChange}
                 type={type}
+                tabs={tabs}
               />
             </div>
 

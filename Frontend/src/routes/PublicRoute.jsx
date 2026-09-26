@@ -111,6 +111,9 @@ const PlaceholderBlankPage = lazy(
 const StudentInternshipList = lazy(
   () => import("../pages/Candidate/Internships/StudentInternshipList"),
 );
+const ManagedHiring = lazy(
+  () => import("../pages/Candidate/managedhiring/ManagedHiring"),
+);
 const CorporateLaunchpad = lazy(
   () =>
     import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpad"),
@@ -299,10 +302,11 @@ const PublicRoute = () => {
             <Route
               path="/student/opportunities/job-openings"
               element={<StudentJobOpenings />}
-            /><Route
-            path="/student/managed-hiring"
-            element={<div> managed hiring</div>}
-          />
+            />
+            <Route
+              path="/student/managed-hiring"
+              element={<ManagedHiring />}
+            />
             <Route
               path="/student/opportunities/explore-opprtunity"
               element={<InternshipsBrowse />}

@@ -28,22 +28,24 @@ const OpportunityCard = memo(function OpportunityCard({
   const isManaged = Boolean(
     badge?.toLowerCase().includes("managed")
   );
-  const isInternship = type === "internship" || Boolean(opportunity.stipend || opportunity.internshipDuration || opportunity.internshipType);
-  const isJob = !isInternship;
+  const isJob =
+    opportunity.opportunityType === "JOB" ||
+    Boolean(opportunity.package || opportunity.experience) ||
+    (type === "job" && !opportunity.stipend);
+
+  const isInternship = !isJob;
 
   const durationOrExperience = isJob
-    ? opportunity.experience
-    : opportunity.duration;
+    ? opportunity.experience || "0-1 Year"
+    : opportunity.duration || "3 Months";
 
   const labelDurationOrExperience = isJob
     ? "Experience"
     : "Duration";
 
-  const stipendOrPackage = formatPackageStr(
-    opportunity.package,
-    opportunity.stipend,
-    opportunity.internshipType
-  );
+  const stipendOrPackage = isJob
+    ? opportunity.package || formatPackageStr(opportunity.package, null, null)
+    : formatPackageStr(opportunity.package, opportunity.stipend, opportunity.internshipType);
 
   const labelStipendOrPackage = isJob
     ? "Package"

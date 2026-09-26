@@ -8,7 +8,8 @@ export default function OpportunitySearch({
   onSearchChange,
   workMode,
   onWorkModeChange,
-  type = "internship"
+  type = "internship",
+  tabs
 }) {
   return (
     <section className="relative z-20 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-12 mb-7 sm:mb-12">
@@ -26,7 +27,7 @@ export default function OpportunitySearch({
 
         {/* Reusable Filter Tabs */}
         <FilterTabs
-          tabs={WORK_MODE_TABS}
+          tabs={tabs || WORK_MODE_TABS}
           activeTab={workMode}
           onChange={onWorkModeChange}
           type={type}
