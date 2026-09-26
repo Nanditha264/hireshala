@@ -13,7 +13,7 @@ export default function PlaceholderBlankPage({ pageName }) {
   const getDerivedName = () => {
     if (pageName) return pageName;
     const p = location.pathname;
-    if (p.includes("career-guidance")) return "career guidance";
+    if (p.includes("career-support")) return "career guidance";
     if (p.includes("applications")) return "applications";
     if (p.includes("internships")) return "internships";
     if (p.includes("job-openings")) return "job openings";

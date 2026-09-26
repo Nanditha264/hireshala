@@ -234,7 +234,7 @@ const handlePayment = async () => {
         setTimeout(() => {
           setShowPopup(false);
 
-          navigate("/student/career-guidance/booking", {
+          navigate("/student/career-support/booking", {
             state: {
               bookedAt: new Date().toISOString(),
               formData,

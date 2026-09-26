@@ -315,7 +315,7 @@ const exportSessionsToCsv = (rows) => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "career-guidance-sessions.csv";
+  link.download = "career-support-sessions.csv";
 
   document.body.appendChild(link);
   link.click();

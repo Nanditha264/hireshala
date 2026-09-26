@@ -1,7 +1,16 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Briefcase, Calendar, FileText, Settings, Star, ChevronDown, Menu } from "lucide-react";
-import Logo from "../../../../assets/images/Hireshala_Logo.svg";
+import {
+  LayoutDashboard,
+  Briefcase,
+  Calendar,
+  FileText,
+  Settings,
+  Star,
+  ChevronDown,
+  Menu,
+  UserRoundCheck,
+} from "lucide-react";import Logo from "../../../../assets/images/Hireshala_Logo.svg";
 
 /* --- PURE STYLE HELPERS --- */
 function getItemClass(open, isPremiumTheme, isActive) {
@@ -282,11 +291,11 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isInternshipsActive = path.includes("/internships");
   const isJobsActive = path.includes("/job-openings");
   const isOppActive = isInternshipsActive || isJobsActive;
-  const isCareerGuidanceActive = path.includes("/career-guidance");
+  const isCareerGuidanceActive = path.includes("/career-support");
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");
-
-  const handleNavClick = () => {
+  const isManagedHiring = path.includes("/managed-hiring");
+      const handleNavClick = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768 && open) {
       toggle();
     }
@@ -294,7 +303,12 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
 
   const navItems = [
     { to: "/student/dashboard", label: "Dashboard", Icon: LayoutDashboard, isActive: isDashboardActive },
-    { to: "/student/career-guidance", label: "Career Guidance", Icon: Calendar, isActive: isCareerGuidanceActive },
+    {
+      to: "/student/managed-hiring",
+      label: "Managed Hiring",
+      Icon: UserRoundCheck,
+      isActive: isManagedHiring,
+    },    { to: "/student/career-support", label: "Career Support", Icon: Calendar, isActive: isCareerGuidanceActive },
     { to: "/student/applications", label: "Applications", Icon: FileText, isActive: isApplicationsActive },
   ];
 

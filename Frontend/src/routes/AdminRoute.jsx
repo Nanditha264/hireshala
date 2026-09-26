@@ -49,7 +49,7 @@ const AdminRouter = () => {
             }
           />
           <Route path="content-management" element={<ContentManagement />} />
-          <Route path="career-guidance" element={<CareerGuidance />} />
+          <Route path="career-support" element={<CareerGuidance />} />
           <Route
             path="recruiter-account-status"
             element={<RecruiterAccountStatus />}

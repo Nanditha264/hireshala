@@ -247,7 +247,7 @@ const PublicRoute = () => {
               path="/student/dashboard"
               element={<StudentPostLoginDashboard />}
             />
-            <Route path="/student/career-guidance" element={<CareerGuidance />} />
+            <Route path="/student/career-support" element={<CareerGuidance />} />
             <Route path="/student/applications" element={<Application />} />
             <Route path="/student/profile" element={<MyProfile />} />
             <Route path="/student/notifications" element={<NotificationPage />} />
@@ -299,7 +299,10 @@ const PublicRoute = () => {
             <Route
               path="/student/opportunities/job-openings"
               element={<StudentJobOpenings />}
-            />
+            /><Route
+            path="/student/managed-hiring"
+            element={<div> managed hiring</div>}
+          />
             <Route
               path="/student/opportunities/explore-opprtunity"
               element={<InternshipsBrowse />}
@@ -342,7 +345,7 @@ const PublicRoute = () => {
           <Route path="/resume-upload" element={<ResumeUpload />} />
           <Route path="/career-preferences" element={<CareerPreferences />} />
           <Route
-            path="/student/career-guidance/booking"
+            path="/student/career-support/booking"
             element={<BookingTimeline />}
           />
         </Route>

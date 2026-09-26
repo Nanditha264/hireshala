@@ -40,7 +40,7 @@ const AdminSidebar = ({ closeSidebar }) => {
     },
     {
       name: "Career Guidance",
-      path: "/admin/career-guidance",
+      path: "/admin/career-support",
       icon: Compass,
     },
     {

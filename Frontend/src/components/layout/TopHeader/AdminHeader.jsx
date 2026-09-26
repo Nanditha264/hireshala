@@ -24,7 +24,7 @@ export default function AdminHeader({ toggleSidebar }) {
     "/admin/dashboard": "Admin Dashboard",
     "/admin/industry-partners": "Industry Partners Management",
     "/admin/content-management": "Content Management",
-    "/admin/career-guidance": "Career Guidance",
+    "/admin/career-support": "Career Support",
     "/admin/recruiter-account-status": "Recruiter Account Status",
     "/admin/internship-posted-list": "Internship Posted List",
     "/admin/job-posted-list": "Job Posted List",
