@@ -10,8 +10,7 @@ import {
 
 export default function CollegePartnersHero() {
   return (
-    <div className="min-h-screen bg-[#F8F9FF] px-4 py-16 font-sans text-[#002068] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-7xl">
+<div className="min-h-screen bg-[linear-gradient(180deg,#0047C0_0%,#012C95_100%)] px-4 py-16 font-sans text-white sm:px-6 lg:px-8">      <div className="mx-auto w-full max-w-7xl">
 
         {/* Hero Content */}
         <div className="mx-auto max-w-4xl text-center">
@@ -23,12 +22,12 @@ export default function CollegePartnersHero() {
           </div>
 
           {/* Heading */}
-          <h1 className="text-xl font-extrabold leading-tight tracking-tight text-[#002068] sm:text-5xl lg:text-5xl">
-            Build Stronger Career Opportunities for Your Students
+          <h1 className="text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+            Build Stronger Career Opportunities for <br className="hidden sm:block"/> Your Students
           </h1>
 
           {/* Description */}
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white sm:text-lg">
             Connect your students with jobs, internships, campus placements
             and industry programs through HireShala.
           </p>
@@ -66,41 +65,41 @@ export default function CollegePartnersHero() {
         </div>
 
         {/* Stats */}
-        <div className="mx-auto mt-16 max-w-5xl border-y border-[#DCE5F2] bg-white">
+        <div className="mx-auto mt-16 max-w-5xl  ">
           <div className="grid grid-cols-2 md:grid-cols-4">
 
-            <div className="border-b border-[#DCE5F2] px-6 py-7 text-center md:border-b-0 md:border-r">
-              <div className="text-3xl font-extrabold text-[#002068] sm:text-4xl">
+            <div className=" px-6 py-7 text-center ">
+              <div className="text-3xl font-extrabold text-white sm:text-4xl">
                 500+
               </div>
-              <div className="mt-1 text-xs text-slate-500 sm:text-sm">
+              <div className="mt-1 text-xs text-white sm:text-sm">
                 Colleges Partnered
               </div>
             </div>
 
-            <div className="border-b border-[#DCE5F2] px-6 py-7 text-center md:border-b-0 md:border-r">
-              <div className="text-3xl font-extrabold text-[#002068] sm:text-4xl">
+            <div className=" px-6 py-7 text-center ">
+              <div className="text-3xl font-extrabold text-white sm:text-4xl">
                 50K+
               </div>
-              <div className="mt-1 text-xs text-slate-500 sm:text-sm">
+              <div className="mt-1 text-xs text-white sm:text-sm">
                 Students Placed
               </div>
             </div>
 
-            <div className="border-b border-[#DCE5F2] px-6 py-7 text-center md:border-b-0 md:border-r">
-              <div className="text-3xl font-extrabold text-[#002068] sm:text-4xl">
+            <div className=" px-6 py-7 text-center ">
+              <div className="text-3xl font-extrabold text-white sm:text-4xl">
                 1,200+
               </div>
-              <div className="mt-1 text-xs text-slate-500 sm:text-sm">
+              <div className="mt-1 text-xs text-white sm:text-sm">
                 Hiring Companies
               </div>
             </div>
 
             <div className="px-6 py-7 text-center">
-              <div className="text-3xl font-extrabold text-[#002068] sm:text-4xl">
+              <div className="text-3xl font-extrabold text-white sm:text-4xl">
                 98%
               </div>
-              <div className="mt-1 text-xs text-slate-500 sm:text-sm">
+              <div className="mt-1 text-xs text-white sm:text-sm">
                 Placement Success
               </div>
             </div>
