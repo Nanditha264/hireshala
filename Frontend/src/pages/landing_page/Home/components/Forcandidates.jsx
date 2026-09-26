@@ -147,37 +147,41 @@ import {
                   </div>
   
                   <span className="rounded-md bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800">
-                    ₹999 / SESSION
+                  ₹999 / YEAR
                   </span>
                 </div>
   
                 <h3 className="text-lg font-bold text-slate-900">
-                  Career Guidance
+                Career Support
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                  Get personalized career support.
+                Get 1-year support for your job & internship journey.
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Expert mentors
+                    Find your career gaps
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Personalized guidance
+                    Resume & profile support
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Actionable roadmap
+                    Job & internship guidance
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Career growth support
+                    Direct call if shortlisted
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
+                    Interview support
                   </li>
                 </ul>
               </div>
@@ -187,7 +191,7 @@ import {
                   href="#"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
                 >
-                  <span>Book Guidance</span>
+                  <span>Get Career Support</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </a>
               </div>
