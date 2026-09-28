@@ -6,6 +6,7 @@ import OpportunityCard from "../../../components/cards/OpportunityCard/Opportuni
 import SkeletonCard from "../../../components/cards/InternshipCard/SkeletonCard";
 import OpportunityHero from "../../../components/cards/OpportunityCard/OpportunityHero";
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
+import { PUBLIC_WORK_MODE_TABS } from "../../../constants/constants";
 
 export default function InternshipList() {
   const {
@@ -45,6 +46,7 @@ export default function InternshipList() {
         workMode={workMode}
         onWorkModeChange={handleWorkModeChange}
         type="internship"
+        tabs={PUBLIC_WORK_MODE_TABS}
       />
 
       {/* 3. Internship Grid */}

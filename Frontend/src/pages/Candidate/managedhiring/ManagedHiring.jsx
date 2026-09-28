@@ -2,6 +2,8 @@ import React, { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { mockInternships } from "../../../features/internships/mock/internships";
 import { mockJobs } from "../../../features/jobs/mock/jobs";
+import { useJobs } from "../../../features/jobs/hooks/useJobs";
+import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "../Internships/StudentOpportunityListPage";
 
 const MANAGED_HIRING_SEO = {
@@ -39,14 +41,49 @@ const managedMockData = [
   );
 });
 
+function isManagedOpportunity(item) {
+  if (!item) return false;
+  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
+  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
+  return (
+    item.isManaged === true ||
+    item.badge === "Managed by HireShala" ||
+    item.badge === "MANAGED" ||
+    badgeLower.includes("managed") ||
+    item.postedBy === "HireShala" ||
+    item.postedByType === "MANAGED_BY_HIRESHALA" ||
+    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
+    comp.includes("hireshala")
+  );
+}
+
 export default function ManagedHiring() {
   const navigate = useNavigate();
+  const { allJobs } = useJobs();
+  const { allInternships } = useInternships();
   const [searchVal, setSearchVal] = useState("");
   const [activeTab, setActiveTab] = useState("All Internships");
   const [visibleCount, setVisibleCount] = useState(8);
 
+  const activeManagedData = useMemo(() => {
+    const jobsList = Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs;
+    const internshipsList = Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships;
+
+    const managedInt = internshipsList.map((item) => ({
+      ...item,
+      opportunityType: "INTERNSHIP",
+    })).filter(isManagedOpportunity);
+
+    const managedJbs = jobsList.map((item) => ({
+      ...item,
+      opportunityType: "JOB",
+    })).filter(isManagedOpportunity);
+
+    return [...managedInt, ...managedJbs];
+  }, [allJobs, allInternships]);
+
   const filteredOpportunities = useMemo(() => {
-    return managedMockData.filter((item) => {
+    return activeManagedData.filter((item) => {
       // 1. Tab filter
       const tabLower = activeTab.toLowerCase();
       if (tabLower === "all internships") {
@@ -75,7 +112,7 @@ export default function ManagedHiring() {
 
       return true;
     });
-  }, [searchVal, activeTab]);
+  }, [searchVal, activeTab, activeManagedData]);
 
   const visibleOpportunities = useMemo(() => {
     return filteredOpportunities.slice(0, visibleCount);

@@ -11,21 +11,7 @@ import { formatStipendOrSalary, isDeadlineExpired } from "../../../../../utils/h
 // --- HELPER UTILITIES ---
 const matchesSearchFilter = (entry, filter, search, searchFields) => {
   if (isDeadlineExpired(entry)) return false;
-  let matchesFilter = filter === "all";
-  if (!matchesFilter) {
-    if (filter === "MANAGED" || filter === "Managed Hiring") {
-      const comp = typeof entry.company === "string" ? entry.company.toLowerCase() : "";
-      matchesFilter =
-        entry.isManaged === true ||
-        entry.badge === "Managed by HireShala" ||
-        entry.badge === "MANAGED" ||
-        entry.postedBy === "HireShala" ||
-        entry.postedByType === "MANAGED_BY_HIRESHALA" ||
-        comp.includes("hireshala");
-    } else {
-      matchesFilter = workModeBucket(entry.workMode) === filter;
-    }
-  }
+  const matchesFilter = filter === "all" || workModeBucket(entry.workMode) === filter;
   const rawQuery = search.trim().toLowerCase();
   if (!rawQuery) return matchesFilter;
 

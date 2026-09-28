@@ -389,7 +389,6 @@ export const INTERNSHIPS = [
 
 export const FILTERS = [
   { key: "all", label: "All Internships" },
-  { key: "MANAGED", label: "Managed Hiring" },
   { key: "REMOTE", label: "Remote" },
   { key: "HYBRID", label: "Hybrid" },
   { key: "ONSITE", label: "Onsite" },

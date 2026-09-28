@@ -3,7 +3,6 @@ import { Search } from "lucide-react";
 // exact figma text-node widths for each filter pill's label
 const LABEL_WIDTH = {
   all: 17,
-  MANAGED: 95,
   REMOTE: 48,
   HYBRID: 44,
   ONSITE: 41.13,
@@ -143,7 +142,8 @@ export default function SearchFilter({
             Row: width 332, height 36. Each label span uses its exact figma
             text-node width + Inter 600 12px/12px letter-spacing 0.6px. */}
         <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar mx-auto w-full max-w-[360px] px-2 h-9 mt-10"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar mx-auto"
+          style={{ width: 332, height: 36, marginTop: 40 }}
         >
           {filters.map((f) => {
             const isActive = activeFilter === f.key;
