@@ -321,7 +321,7 @@ export default function Footer() {
             DESKTOP FOOTER
         ====================================================== */}
 
-        <div className="mb-12 hidden grid-cols-4 sm:grid lg:gap-20">
+        <div className="mb-12 hidden grid-cols-4 md:grid lg:gap-20">
           {navigationColumns.map((col, colIdx) => (
             <div
               key={colIdx}
