@@ -173,7 +173,14 @@ function resolveCompanyDetails(j) {
     j.recruiterId?.companyName ||
     j.organizationName ||
     "HireShala";
-  const isManaged = j.postedByType === "MANAGED_BY_HIRESHALA";
+  const compStr = typeof company === "string" ? company.toLowerCase() : "";
+  const isManaged =
+    j.postedByType === "MANAGED_BY_HIRESHALA" ||
+    j.badge === "Managed by HireShala" ||
+    j.badge === "MANAGED" ||
+    j.isManaged === true ||
+    j.postedBy === "HireShala" ||
+    compStr.includes("hireshala");
   const badge = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
   return { company, isManaged, badge };
 }
@@ -288,8 +295,26 @@ function isWorkModeOnsite(itemMode) {
   return itemMode === "onsite" || itemMode === "work from office" || itemMode === "on-site";
 }
 
-function matchesWorkMode(itemMode, workMode) {
+function isManagedOpportunity(item) {
+  if (!item) return false;
+  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
+  return (
+    item.isManaged === true ||
+    item.badge === "Managed by HireShala" ||
+    item.badge === "MANAGED" ||
+    item.postedBy === "HireShala" ||
+    item.postedByType === "MANAGED_BY_HIRESHALA" ||
+    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
+    comp.includes("hireshala")
+  );
+}
+
+function matchesWorkMode(item, workMode) {
   if (workMode === "All") return true;
+  if (workMode === "Managed Hiring" || workMode === "MANAGED") {
+    return isManagedOpportunity(item);
+  }
+  const itemMode = (item.workMode || "").toLowerCase();
   const filterMode = workMode.toLowerCase();
   if (filterMode === "onsite") {
     return isWorkModeOnsite(itemMode);
@@ -363,8 +388,7 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
 
   const filteredOpportunities = useMemo(() => {
     return activeData.filter((item) => {
-      const itemMode = (item.workMode || "").toLowerCase();
-      return matchesWorkMode(itemMode, workMode) && matchesSearchQuery(item, debouncedSearch);
+      return matchesWorkMode(item, workMode) && matchesSearchQuery(item, debouncedSearch);
     });
   }, [debouncedSearch, workMode, activeData]);
 

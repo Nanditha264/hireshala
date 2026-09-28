@@ -19,7 +19,7 @@ export default function FilterTabs({
           <button
             key={mode}
             onClick={() => onChange(mode)}
-            className={`flex-1 sm:flex-none sm:w-[105px] h-8 sm:h-10 px-1 sm:px-0 rounded-md sm:rounded-[8px] text-[11px] sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
+            className={`flex-1 sm:flex-none sm:min-w-[100px] h-8 sm:h-10 px-2.5 sm:px-4 rounded-md sm:rounded-[8px] text-[11px] sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
               isActive
                 ? "text-white bg-[#012C95] border border-[#012C95] sm:text-[#2563EB] sm:bg-[#F0F4FF] sm:border-transparent"
                 : "text-slate-500 bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC]"

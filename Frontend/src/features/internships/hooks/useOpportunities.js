@@ -32,15 +32,26 @@ export function useOpportunities({ mockData }) {
     return mockData.filter((item) => {
       // 1. Filter by work mode (supports "All", "Remote", "Hybrid", "Onsite" case insensitively)
       if (workMode !== "All") {
-        const itemMode = item.workMode.toLowerCase();
-        const filterMode = workMode.toLowerCase();
-        // Support 'work from office' as 'onsite' mapping
-        if (filterMode === "onsite") {
-          if (itemMode !== "onsite" && itemMode !== "work from office") {
+        if (workMode === "Managed Hiring" || workMode === "MANAGED") {
+          const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
+          const isManaged =
+            item.isManaged === true ||
+            item.badge === "Managed by HireShala" ||
+            item.badge === "MANAGED" ||
+            item.postedBy === "HireShala" ||
+            comp.includes("hireshala");
+          if (!isManaged) return false;
+        } else {
+          const itemMode = (item.workMode || "").toLowerCase();
+          const filterMode = workMode.toLowerCase();
+          // Support 'work from office' as 'onsite' mapping
+          if (filterMode === "onsite") {
+            if (itemMode !== "onsite" && itemMode !== "work from office") {
+              return false;
+            }
+          } else if (itemMode !== filterMode) {
             return false;
           }
-        } else if (itemMode !== filterMode) {
-          return false;
         }
       }
 
