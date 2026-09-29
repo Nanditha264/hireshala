@@ -21,10 +21,9 @@ function isManagedOpportunity(item) {
 
 export default function InternshipsBrowse() {
   const { allInternships } = useInternships();
-  const validMockInternships = INTERNSHIPS.filter((item) => !isDeadlineExpired(item));
-  const rawItemsToDisplay = Array.isArray(allInternships) && allInternships.length > 0
+  const rawItemsToDisplay = Array.isArray(allInternships)
     ? allInternships.filter((item) => !isDeadlineExpired(item))
-    : validMockInternships;
+    : [];
   const itemsToDisplay = rawItemsToDisplay.filter((item) => !isManagedOpportunity(item));
 
   return (

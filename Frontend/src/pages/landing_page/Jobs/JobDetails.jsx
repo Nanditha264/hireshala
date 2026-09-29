@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
-import { mockJobs } from "../../../features/jobs/mock/jobs";
 import OpportunityDetailsLayout from "../../../components/layout/OpportunityDetailsLayout/OpportunityDetailsLayout";
-import {getPublicJobById} from "../../../services/jobs/publicJobService";
+import { getPublicJobById } from "../../../services/jobs/publicJobService";
 import { buildOpportunityObject, isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
 
 export default function JobDetails() {
@@ -29,8 +28,7 @@ export default function JobDetails() {
     };
   }, [slug]);
 
-  const fallbackJob = mockJobs.find((item) => item.slug === slug || String(item.id) === String(slug) || item._id === slug);
-  const rawJobData = liveJob || location.state?.jobData || fallbackJob;
+  const rawJobData = liveJob || location.state?.jobData;
   const jobData = (rawJobData && !isDeadlineExpired(rawJobData)) ? rawJobData : null;
 
   return <OpportunityDetailsLayout opportunity={jobData} type="job" />;

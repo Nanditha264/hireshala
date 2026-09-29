@@ -275,6 +275,7 @@ const JobDetails = ({ jobDetails }) => {
           company={data.company}
           location={data.locationStr}
           datePosted={data.datePosted}
+          status={isExpired ? "Expired" : (job.status || "Under Review")}
           onBack={handleBack}
           onEdit={handleEdit}
           onDelete={handleDelete}

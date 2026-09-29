@@ -65,11 +65,11 @@ export const statsData = [
 
   {
     id: 4,
-    label: "Jobs Closed",
+    label: "Jobs Expired",
     value: "366",
     icon: "close",
 
-    // Light red background for the Jobs Closed icon.
+    // Light red background for the Jobs Expired icon.
     iconBackground: "bg-red-50",
 
     // Red color for the close icon.

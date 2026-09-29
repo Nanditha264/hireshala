@@ -150,6 +150,7 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
 
   const currentId = String(item._id || item.id || item.slug || "");
   const isApplied = Boolean(item.isApplied || item.hasApplied || appliedIds.has(currentId));
+  const isExpired = isDeadlineExpired(item);
 
   const normalizedWorkMode = formatWorkModeDisplay(item.workMode);
   const keyFacts = getKeyFacts(item, isJob, normalizedWorkMode);
@@ -337,7 +338,15 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
         </div>
       </div>
       <div className="flex flex-col gap-1.5 md:gap-2 flex-shrink-0">
-        {isApplied ? (
+        {isExpired ? (
+          <button
+            disabled
+            type="button"
+            className="text-gray-500 bg-gray-100 border border-gray-300 text-[11px] md:text-sm font-semibold px-2.5 md:px-4 py-1.5 md:py-2 rounded-lg whitespace-nowrap cursor-not-allowed opacity-80"
+          >
+            Closed
+          </button>
+        ) : isApplied ? (
           <button
             disabled
             type="button"
@@ -484,7 +493,15 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
 
               {/* Apply Now + Share stacked */}
               <div className="flex flex-col gap-2 flex-shrink-0 w-[80px]">
-                {isApplied ? (
+                {isExpired ? (
+                  <button
+                    disabled
+                    type="button"
+                    className="flex items-center justify-center text-gray-500 bg-gray-100 border border-gray-300 font-semibold text-[11px] w-[80px] h-[30px] rounded-[6px] cursor-not-allowed opacity-80"
+                  >
+                    Closed
+                  </button>
+                ) : isApplied ? (
                   <button
                     disabled
                     type="button"

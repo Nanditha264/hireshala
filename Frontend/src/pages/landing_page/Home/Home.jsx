@@ -29,8 +29,8 @@ const Home = () => {
   const { allJobs } = useJobs();
   const { allInternships } = useInternships();
 
-  const filteredInternships = (Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships).filter((item) => !isDeadlineExpired(item));
-  const filteredJobs = (Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs).filter((item) => !isDeadlineExpired(item));
+  const filteredInternships = (Array.isArray(allInternships) ? allInternships : []).filter((item) => !isDeadlineExpired(item));
+  const filteredJobs = (Array.isArray(allJobs) ? allJobs : []).filter((item) => !isDeadlineExpired(item));
 
   return (
     <div

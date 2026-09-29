@@ -21,10 +21,9 @@ function isManagedOpportunity(item) {
 
 export default function Job() {
   const { allJobs } = useJobs();
-  const validMockJobs = JOB_OPENINGS.filter((item) => !isDeadlineExpired(item));
-  const rawItemsToDisplay = Array.isArray(allJobs) && allJobs.length > 0
+  const rawItemsToDisplay = Array.isArray(allJobs)
     ? allJobs.filter((item) => !isDeadlineExpired(item))
-    : validMockJobs;
+    : [];
   const itemsToDisplay = rawItemsToDisplay.filter((item) => !isManagedOpportunity(item));
 
   return (

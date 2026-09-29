@@ -4,7 +4,7 @@ import { getPublicInternships } from "../../../services/internship/publicInterns
 
 export function useInternships() {
   const result = useOpportunities({
-    mockData: mockInternships,
+    mockData: [],
     fetchFn: getPublicInternships,
   });
 

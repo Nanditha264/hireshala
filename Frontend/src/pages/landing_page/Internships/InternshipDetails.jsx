@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { mockInternships } from "../../../features/internships/mock/internships";
 import { getPublicInternshipById } from "../../../services/internship/publicInternshipService";
 import OpportunityDetailsLayout from "../../../components/layout/OpportunityDetailsLayout/OpportunityDetailsLayout";
 import { buildOpportunityObject, isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
@@ -27,8 +26,7 @@ export default function InternshipDetails() {
     };
   }, [slug]);
 
-  const fallback = mockInternships.find((item) => item.slug === slug || String(item.id) === String(slug) || item._id === slug);
-  const rawInternship = internshipData || fallback;
+  const rawInternship = internshipData;
   const internship = (rawInternship && !isDeadlineExpired(rawInternship)) ? rawInternship : null;
 
   return <OpportunityDetailsLayout opportunity={internship} type="internship" />;

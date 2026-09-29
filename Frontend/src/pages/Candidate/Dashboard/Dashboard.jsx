@@ -113,8 +113,8 @@ export default function StudentPostLoginDashboard() {
 
   const { allJobs } = useJobs();
   const { allInternships } = useInternships();
-  const candidateJobs = (Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs).filter((j) => !isDeadlineExpired(j));
-  const candidateInternships = (Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships).filter((j) => !isDeadlineExpired(j));
+  const candidateJobs = (Array.isArray(allJobs) ? allJobs : []).filter((j) => !isDeadlineExpired(j));
+  const candidateInternships = (Array.isArray(allInternships) ? allInternships : []).filter((j) => !isDeadlineExpired(j));
 
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [candidateFirstName, setCandidateFirstName] = useState(() => {

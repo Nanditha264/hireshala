@@ -26,6 +26,7 @@ const JobHeader = ({
   company = "HireShala",
   location = "",
   datePosted = "",
+  status = "",
   onBack = noop,
   onEdit = noop,
   onDelete = noop,
@@ -77,9 +78,24 @@ const JobHeader = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Title and Metadata */}
         <div>
-          <h1 className="font-inter font-semibold text-[24px] leading-[28px] sm:leading-[16px] tracking-normal text-[#000000]">
-            {displayTitle}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-inter font-semibold text-[24px] leading-[28px] sm:leading-[16px] tracking-normal text-[#000000]">
+              {displayTitle}
+            </h1>
+            {status && (
+              <span className={`inline-flex items-center px-3 py-0.5 text-xs font-semibold rounded-full border ${
+                status === "Closed" || status === "CLOSED" || status === "EXPIRED" || status === "Expired"
+                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                  : status === "Accepted" || status === "PUBLISHED"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                  : status === "Under Review" || status === "UNDER_REVIEW"
+                  ? "bg-amber-50 text-amber-700 border-amber-300"
+                  : "bg-gray-100 text-gray-700 border-gray-300"
+              }`}>
+                {status === "CLOSED" || status === "EXPIRED" || status === "Closed" || status === "Expired" ? "Expired" : status}
+              </span>
+            )}
+          </div>
 
           {/* Subtitle Metadata Container (Remote & HireShala & Date Posted) */}
           <div className="flex flex-wrap items-center gap-[12px] sm:gap-[20px] mt-2.5 min-h-[16px]">

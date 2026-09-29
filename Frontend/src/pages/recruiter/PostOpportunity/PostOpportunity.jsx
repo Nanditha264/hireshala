@@ -23,16 +23,20 @@ const STATUS_FILTER_MAP = {
   Accepted: "PUBLISHED",
   Published: "PUBLISHED",
   Draft: "DRAFT",
-  Closed: "CLOSED",
+  Closed: "EXPIRED",
+  Expired: "EXPIRED",
   Rejected: "REJECTED",
 };
 
 const DISPLAY_STATUS_MAP = {
   PUBLISHED: "Accepted",
+  ACCEPTED: "Accepted",
   ON_HOLD: "Onhold",
+  ONHOLD: "Onhold",
   REJECTED: "Rejected",
   DRAFT: "Draft",
-  CLOSED: "Closed",
+  CLOSED: "Expired",
+  EXPIRED: "Expired",
   UNDER_REVIEW: "Under Review",
 };
 
@@ -43,40 +47,45 @@ const getActiveLabel = (isInternshipView, isAllView) => {
 };
 
 const getClosedLabel = (isInternshipView, isAllView) => {
-  if (isInternshipView) return "Internships Closed";
-  if (isAllView) return "Closed Opportunities";
-  return "Jobs Closed";
+  if (isInternshipView) return "Internships Expired";
+  if (isAllView) return "Expired Opportunities";
+  return "Jobs Expired";
 };
 
 const formatListingItem = (item, isInternship) => {
+  if (!item) return null;
+
   const rawDeadline =
     item.applicationDeadline ||
     item.applicationEndDate ||
     item.deadline;
 
-  const isExpired = isDeadlineExpired(rawDeadline);
+  const isExpired = isDeadlineExpired(item) || isDeadlineExpired(rawDeadline);
+  const rawStatusUpper = String(item.status || "").toUpperCase();
 
-  const statusKey =
-    isExpired || item.status === "CLOSED"
-      ? "CLOSED"
-      : item.status;
+  const isClosedStatus =
+    isExpired ||
+    rawStatusUpper === "CLOSED" ||
+    rawStatusUpper === "EXPIRED";
+
+  const statusKey = isClosedStatus ? "EXPIRED" : (rawStatusUpper || "UNDER_REVIEW");
 
   return {
-    id: item._id,
-    _id: item._id,
+    id: item._id || item.id,
+    _id: item._id || item.id,
 
-    jobTitle: item.title,
+    jobTitle: item.title || item.jobTitle || item.roleTitle || "Untitled Opportunity",
 
     status:
       DISPLAY_STATUS_MAP[statusKey] ||
-      (isExpired ? "Closed" : "Under Review"),
+      (isClosedStatus ? "Expired" : "Under Review"),
 
     rawStatus: statusKey,
 
-    views: item.views || 0,
+    views: item.views || item.viewsCount || 0,
 
-    datePosted: item.createdAt
-      ? new Date(item.createdAt).toISOString().split("T")[0]
+    datePosted: item.createdAt || item.publishedAt || item.datePosted
+      ? new Date(item.createdAt || item.publishedAt || item.datePosted).toISOString().split("T")[0]
       : "N/A",
 
     rawJob: {
@@ -89,9 +98,34 @@ const formatListingItem = (item, isInternship) => {
 };
 
 const processListingResult = (result) => {
-  const d = result.res?.data?.data || result.res?.data || {};
-  const items = d.jobs || d.internships || (Array.isArray(d) ? d : []);
+  const resData = result.res?.data;
+  let items = [];
+
+  if (Array.isArray(resData)) {
+    items = resData;
+  } else if (resData && typeof resData === "object") {
+    const innerData = resData.data || resData;
+    if (Array.isArray(innerData)) {
+      items = innerData;
+    } else if (innerData && typeof innerData === "object") {
+      const candidates =
+        innerData.jobs ||
+        innerData.internships ||
+        innerData.opportunities ||
+        innerData.items ||
+        innerData.listings ||
+        innerData.data;
+
+      if (Array.isArray(candidates)) {
+        items = candidates;
+      } else if (candidates && typeof candidates === "object" && Array.isArray(candidates.data)) {
+        items = candidates.data;
+      }
+    }
+  }
+
   const isInternship = result.type === "internship";
+  const d = resData?.data || resData || {};
 
   const count =
     d.pagination?.totalJobs ||
@@ -102,7 +136,10 @@ const processListingResult = (result) => {
     items.length;
   const pages = d.pagination?.totalPages || Math.ceil(count / 10) || 1;
 
-  const formatted = items.map((item) => formatListingItem(item, isInternship));
+  const formatted = items
+    .map((item) => formatListingItem(item, isInternship))
+    .filter(Boolean);
+
   return { formatted, count, pages };
 };
 
@@ -171,7 +208,14 @@ const PostOpportunity = ({ listType = "jobs" }) => {
         const totalListings = rData.totalListings ?? ((jData.totalListings || 0) + (iData.totalListings || 0));
         const activeCount = (jData.activeJobs || 0) + (iData.activeInternships || 0);
         const underReviewCount = (jData.underReview || 0) + (iData.underReview || 0);
-        const closedCount = (jData.closedJobs || 0) + (iData.closedInternships || 0);
+        
+        const rawClosedJob = jData.closedJobs ?? jData.expiredJobs ?? jData.expiredCount ?? jData.closedCount ?? 0;
+        const rawClosedIntern = iData.closedInternships ?? iData.expiredInternships ?? iData.expiredCount ?? iData.closedCount ?? 0;
+        let closedCount = (rData.closedJobs || rData.closedListings || rData.expiredListings || rData.expiredCount || 0) || (rawClosedJob + rawClosedIntern);
+
+        if (closedCount === 0 && totalListings > (activeCount + underReviewCount)) {
+          closedCount = Math.max(0, totalListings - (activeCount + underReviewCount));
+        }
 
         setStats([
           {
@@ -200,7 +244,7 @@ const PostOpportunity = ({ listType = "jobs" }) => {
           },
           {
             id: 4,
-            label: "Closed Opportunities",
+            label: "Expired Opportunities",
             value: String(closedCount).padStart(2, "0"),
             icon: "close",
             iconBackground: "bg-red-50",
@@ -216,18 +260,26 @@ const PostOpportunity = ({ listType = "jobs" }) => {
 
       const d = res.data?.data || res.data || {};
       if (res.success && d) {
+        const totalCount = d.totalListings ?? d.totalInternships ?? d.totalJobs ?? d.total ?? 0;
         const activeVal = isInternshipView
           ? (d.activeInternships ?? d.activeInternship ?? 0)
           : (d.activeJobs ?? 0);
-        const closedVal = isInternshipView
-          ? (d.closedInternships ?? 0)
-          : (d.closedJobs || 0);
+        const underReviewVal = d.underReview || 0;
+
+        const rawClosedVal = isInternshipView
+          ? (d.closedInternships ?? d.expiredInternships ?? d.closedInternship ?? d.expiredCount ?? d.closedCount ?? 0)
+          : (d.closedJobs ?? d.expiredJobs ?? d.closedJob ?? d.expiredCount ?? d.closedCount ?? 0);
+
+        let closedVal = rawClosedVal;
+        if (closedVal === 0 && totalCount > (activeVal + underReviewVal)) {
+          closedVal = Math.max(0, totalCount - (activeVal + underReviewVal));
+        }
 
         setStats([
           {
             id: 1,
             label: "Total Listings",
-            value: String(d.totalListings || d.totalInternships || d.totalJobs || d.total || 0).padStart(2, "0"),
+            value: String(totalCount).padStart(2, "0"),
             icon: "briefcase",
             iconBackground: "bg-blue-50",
             iconColor: "text-blue-600",
@@ -243,14 +295,14 @@ const PostOpportunity = ({ listType = "jobs" }) => {
           {
             id: 3,
             label: "Under Review",
-            value: String(d.underReview || 0).padStart(2, "0"),
+            value: String(underReviewVal).padStart(2, "0"),
             icon: "clock",
             iconBackground: "bg-amber-50",
             iconColor: "text-amber-500",
           },
           {
             id: 4,
-            label: isInternshipView ? "Internships Closed" : "Jobs Closed",
+            label: isInternshipView ? "Internships Expired" : "Jobs Expired",
             value: String(closedVal).padStart(2, "0"),
             icon: "close",
             iconBackground: "bg-red-50",
@@ -265,9 +317,9 @@ const PostOpportunity = ({ listType = "jobs" }) => {
 
   const fetchJobs = useCallback(async () => {
     setLoading(true);
-    const params = { page: currentPage, limit: 10 };
+    const params = { page: currentPage, limit: 50 };
 
-    if (statusFilter && statusFilter !== "All") {
+    if (statusFilter && statusFilter !== "All" && statusFilter !== "Closed" && statusFilter !== "Expired") {
       params.status = STATUS_FILTER_MAP[statusFilter] || statusFilter.toUpperCase();
     }
 
@@ -294,6 +346,23 @@ const PostOpportunity = ({ listType = "jobs" }) => {
 
       setListings(combinedListings);
       setPagination({ total: totalCount, totalPages: totalPagesCount });
+
+      const loadedExpiredCount = combinedListings.filter(
+        (l) => l.status === "Expired" || l.rawStatus === "EXPIRED" || l.rawStatus === "CLOSED"
+      ).length;
+
+      if (loadedExpiredCount > 0) {
+        setStats((prevStats) =>
+          prevStats.map((stat) => {
+            if (stat.id === 4) {
+              const currentVal = parseInt(stat.value, 10) || 0;
+              const nextVal = Math.max(currentVal, loadedExpiredCount);
+              return { ...stat, value: String(nextVal).padStart(2, "0") };
+            }
+            return stat;
+          })
+        );
+      }
     } catch (err) {
       console.error("Error fetching recruiter listings:", err);
       setListings([]);

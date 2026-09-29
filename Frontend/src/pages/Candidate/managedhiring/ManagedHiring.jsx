@@ -67,8 +67,8 @@ export default function ManagedHiring() {
   const [visibleCount, setVisibleCount] = useState(8);
 
   const activeManagedData = useMemo(() => {
-    const jobsList = Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs;
-    const internshipsList = Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships;
+    const jobsList = Array.isArray(allJobs) ? allJobs : [];
+    const internshipsList = Array.isArray(allInternships) ? allInternships : [];
 
     const managedInt = internshipsList
       .map((item) => ({

@@ -41,8 +41,13 @@ const statusStyles = {
   },
 
   Closed: {
-    background: "bg-slate-100",
-    text: "text-slate-600",
+    background: "bg-rose-50",
+    text: "text-rose-600",
+  },
+
+  Expired: {
+    background: "bg-rose-50",
+    text: "text-rose-600",
   },
 
   Rejected: {
@@ -84,10 +89,10 @@ const statusOptions = [
     hover: "hover:bg-gray-50",
   },
   {
-    value: "Closed",
-    label: "Closed",
-    color: "text-slate-600",
-    hover: "hover:bg-slate-50",
+    value: "Expired",
+    label: "Expired",
+    color: "text-rose-600",
+    hover: "hover:bg-rose-50",
   },
   {
     value: "Rejected",
@@ -176,9 +181,10 @@ const ListingsTable = ({
       return listings;
     }
     return listings.filter((listing) => {
-      if (selectedStatus === "Accepted" && listing.status === "Published") return true;
-      if (selectedStatus === "Published" && listing.status === "Accepted") return true;
-      return listing.status === selectedStatus;
+      if (selectedStatus === "Accepted" && (listing.status === "Published" || listing.status === "Accepted")) return true;
+      if (selectedStatus === "Published" && (listing.status === "Accepted" || listing.status === "Published")) return true;
+      if (selectedStatus === "Closed" && (listing.status === "Closed" || listing.rawStatus === "CLOSED" || listing.rawStatus === "EXPIRED")) return true;
+      return listing.status === selectedStatus || listing.rawStatus === selectedStatus;
     });
   }, [listings, selectedStatus]);
 

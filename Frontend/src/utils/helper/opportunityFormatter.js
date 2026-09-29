@@ -78,12 +78,83 @@ export const getOpportunityDeadline = (item) => {
     item.applicationEnd ||
     item.endDate ||
     item.expiryDate ||
+    item.expireDate ||
+    item.expirationDate ||
+    item.lastDateToApply ||
+    item.applyBy ||
+    item.validTill ||
+    item.validThrough ||
+    item.closeDate ||
     item.rawJob?.applicationEndDate ||
     item.rawJob?.applicationDeadline ||
     item.rawJob?.deadline ||
     item.rawJob?.applicationEnd ||
-    item.rawJob?.endDate
+    item.rawJob?.endDate ||
+    item.rawJob?.expiryDate ||
+    item.rawJob?.expireDate ||
+    item.rawJob?.expirationDate ||
+    item.rawJob?.lastDateToApply ||
+    item.rawJob?.applyBy
   );
+};
+
+export const parseDeadlineDate = (val) => {
+  if (!val) return null;
+  if (val instanceof Date) return Number.isNaN(val.getTime()) ? null : val;
+  if (typeof val === "number") {
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === "N/A" || trimmed === "Recently" || trimmed === "Invalid Date") return null;
+
+    // ISO format YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss
+    if (/^\d{4}[-/]\d{1,2}[-/]\d{1,2}/.test(trimmed)) {
+      const datePart = trimmed.split("T")[0].split(" ")[0];
+      const parts = datePart.split(/[-/]/).map(Number);
+      const year = parts[0];
+      const month = parts[1] - 1;
+      const day = parts[2];
+
+      if (trimmed.includes("T") || trimmed.includes(":")) {
+        const d = new Date(trimmed);
+        if (!Number.isNaN(d.getTime())) return d;
+      }
+      return new Date(year, month, day, 23, 59, 59, 999);
+    }
+
+    // Format DD-MM-YYYY or MM-DD-YYYY or D/M/YYYY
+    if (/^\d{1,2}[-/]\d{1,2}[-/]\d{4}/.test(trimmed)) {
+      const datePart = trimmed.split("T")[0].split(" ")[0];
+      const parts = datePart.split(/[-/]/).map(Number);
+      let p1 = parts[0];
+      let p2 = parts[1];
+      const year = parts[2];
+
+      let day, month;
+      if (p2 > 12) {
+        // MM/DD/YYYY format e.g. 09/24/2026
+        month = p1 - 1;
+        day = p2;
+      } else {
+        // DD/MM/YYYY format e.g. 24/09/2026
+        day = p1;
+        month = p2 - 1;
+      }
+      return new Date(year, month, day, 23, 59, 59, 999);
+    }
+
+    // Generic Date fallback
+    const d = new Date(trimmed);
+    if (!Number.isNaN(d.getTime())) {
+      if (!trimmed.includes(":") && !trimmed.includes("T")) {
+        d.setHours(23, 59, 59, 999);
+      }
+      return d;
+    }
+  }
+  return null;
 };
 
 export const isDeadlineExpired = (deadlineVal) => {
@@ -91,40 +162,16 @@ export const isDeadlineExpired = (deadlineVal) => {
 
   let val = deadlineVal;
   if (typeof deadlineVal === "object" && !(deadlineVal instanceof Date)) {
+    const status = String(deadlineVal.status || deadlineVal.rawJob?.status || "").toUpperCase();
+    if (status === "CLOSED" || status === "EXPIRED") {
+      return true;
+    }
     val = getOpportunityDeadline(deadlineVal);
     if (!val) return false;
   }
 
-  let deadlineDate = null;
-  if (val instanceof Date) {
-    deadlineDate = new Date(val.getTime());
-  } else if (typeof val === "number") {
-    deadlineDate = new Date(val);
-  } else if (typeof val === "string") {
-    const trimmed = val.trim();
-    if (!trimmed || trimmed === "N/A" || trimmed === "Recently") return false;
-
-    if (trimmed.match(/^\d{4}-\d{2}-\d{2}/)) {
-      const parts = trimmed.split("T")[0].split("-").map(Number);
-      deadlineDate = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59, 999);
-    } else if (trimmed.match(/^\d{1,2}[-/]\d{1,2}[-/]\d{4}/)) {
-      const parts = trimmed.split(/[-/]/).map(Number);
-      const day = parts[0];
-      const month = parts[1];
-      const year = parts[2];
-      deadlineDate = new Date(year, month - 1, day, 23, 59, 59, 999);
-    } else {
-      const d = new Date(trimmed);
-      if (!Number.isNaN(d.getTime())) {
-        if (!trimmed.includes(":") && !trimmed.includes("T")) {
-          d.setHours(23, 59, 59, 999);
-        }
-        deadlineDate = d;
-      }
-    }
-  }
-
-  if (!deadlineDate || Number.isNaN(deadlineDate.getTime())) return false;
+  const deadlineDate = parseDeadlineDate(val);
+  if (!deadlineDate) return false;
 
   const now = new Date();
   return now > deadlineDate;

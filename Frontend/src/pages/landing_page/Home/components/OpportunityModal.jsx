@@ -167,7 +167,7 @@ const OpportunityModal = ({ isOpen, onClose }) => {
     injectModalStyles();
   }, []);
 
-  const internshipList = Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships;
+  const internshipList = Array.isArray(allInternships) ? allInternships : [];
 
   const { visibleCards, hasMore, isLoadingMore, sentinelRef } = useInfiniteOpportunityCards(internshipList, isOpen);
 

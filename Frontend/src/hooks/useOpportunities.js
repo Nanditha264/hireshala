@@ -366,7 +366,7 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
   }, [fetchFn]);
 
   const activeData = useMemo(() => {
-    const list = apiJobs !== null ? apiJobs : mockData;
+    const list = apiJobs !== null ? apiJobs : (mockData || []);
     return list.filter(isPublishedStatus);
   }, [apiJobs, mockData]);
 
