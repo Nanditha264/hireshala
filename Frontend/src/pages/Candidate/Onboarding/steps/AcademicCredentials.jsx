@@ -13,6 +13,7 @@ import {
   PERCENTAGE_RANGES,
   DEGREES,
   BRANCHES,
+  INDIAN_STATES,
 } from "../../../Candidate/Onboarding/constants/onboarding";
 
 import { updateCandidateAcademics } from "../../../../services/candidate/candidateServices";
@@ -103,11 +104,10 @@ const RadioOption = ({
       />
 
       <span
-        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition ${
-          checked
+        className={`w-[22px] h-[22px] rounded-full flex items-center justify-center transition ${checked
             ? "bg-[#0B63F6]"
             : "bg-white border-2 border-[#C3C6D5]"
-        }`}
+          }`}
       >
         {checked && (
           <span className="w-[8px] h-[8px] rounded-full bg-white" />
@@ -206,6 +206,7 @@ const assignSelectWithOther = (
   }
 };
 
+
 // ---------- Main Component ----------
 
 function AcademicCredentials() {
@@ -265,51 +266,16 @@ function AcademicCredentials() {
     }
   }, [formData]);
 
-  // ---------- Input Handlers ----------
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    let nextValue = value;
-
-    switch (name) {
-      case "collegeName":
-        nextValue = value
-          .replace(/[^a-zA-Z\s'.-]/g, "")
-          .slice(0, 60);
-        break;
-
-      case "collegeLocation":
-        nextValue = value
-          .replace(/[^a-zA-Z\s,-]/g, "")
-          .slice(0, 50);
-        break;
-
-      case "customDegree":
-        nextValue = value
-          .replace(/[^a-zA-Z\s.-]/g, "")
-          .slice(0, 40);
-        break;
-
-      case "customBranch":
-        nextValue = value
-          .replace(/[^a-zA-Z\s.-]/g, "")
-          .slice(0, 40);
-        break;
-
-      case "passingYear":
-        nextValue = value
-          .replace(/\D/g, "")
-          .slice(0, 4);
-        break;
-
-      default:
-        nextValue = value;
-    }
+    const cleanFn = FIELD_SANITIZERS[name];
+    const cleanVal = cleanFn ? cleanFn(value) : value;
 
     setFormData((prev) => ({
       ...prev,
-      [name]: nextValue,
+      [name]: cleanVal,
     }));
 
     if (errors[name]) {
@@ -338,11 +304,14 @@ function AcademicCredentials() {
     const f = formData;
     const newErrors = {};
 
+    const assign = (field, err) => {
+      if (err) newErrors[field] = err;
+    };
+
     if (!f.tenthPercentage) {
       newErrors.tenthPercentage =
         "10th percentage range is required";
     }
-
     if (!f.twelfthPercentage) {
       newErrors.twelfthPercentage =
         `${f.twelfthType} percentage range is required`;
@@ -501,227 +470,227 @@ function AcademicCredentials() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#F6F8FC]">
-      <Header />
+    return (
+      <div className="min-h-screen bg-[#F6F8FC]">
+        <Header />
 
-      <div className="max-w-[1120px] w-full min-w-0 mx-auto py-4 md:py-8 px-4">
-        <Stepper currentStep={1} />
+        <div className="max-w-[1120px] w-full min-w-0 mx-auto py-4 md:py-8 px-4">
+          <Stepper currentStep={1} />
 
-        <div className="bg-white rounded-2xl md:rounded-[28px] border border-[#C3C6D5] px-4 py-5 md:px-10 md:py-8">
+          <div className="bg-white rounded-2xl md:rounded-[28px] border border-[#C3C6D5] px-4 py-5 md:px-10 md:py-8">
 
-          {/* Header */}
-          <div className="flex items-center gap-3">
-            <GraduationCapIcon
-              className="w-[30px] h-[30px] md:w-[34px] md:h-[34px] shrink-0 text-[#012C95]"
-            />
-
-            <h2 className="text-[18px] md:text-[20px] font-semibold text-[#171E21]">
-              Academic Credentials
-            </h2>
-          </div>
-
-          <p className="text-sm text-[#64748B] mt-1 pb-4 border-b border-[#E2E8F0]">
-            Add your degree, branch details, graduation
-            timeline and verified grades
-          </p>
-
-          {/* ================= SCHOOL EDUCATION ================= */}
-
-          <h3
-            className={`${sectionHeading} mt-4 md:mt-5`}
-          >
-            School Education
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mt-4 md:items-end">
-
-            {/* 10th */}
-            <Field
-              label="10th Standard"
-              required
-              error={errors.tenthPercentage}
-            >
-              <CustomSelect
-                name="tenthPercentage"
-                value={formData.tenthPercentage}
-                onChange={handleChange}
-                options={PERCENTAGE_RANGES}
-                placeholder="Select an option"
-                innerLabel="Percentage Range"
-                error={errors.tenthPercentage}
+            {/* Header */}
+            <div className="flex items-center gap-3">
+              <GraduationCapIcon
+                className="w-[30px] h-[30px] md:w-[34px] md:h-[34px] shrink-0 text-[#012C95]"
               />
-            </Field>
 
-            {/* 12th / Diploma */}
-            <Field
-              label="12th Standard / Diploma"
-              required
-              error={errors.twelfthPercentage}
+              <h2 className="text-[18px] md:text-[20px] font-semibold text-[#171E21]">
+                Academic Credentials
+              </h2>
+            </div>
+
+            <p className="text-sm text-[#64748B] mt-1 pb-4 border-b border-[#E2E8F0]">
+              Add your degree, branch details, graduation
+              timeline and verified grades
+            </p>
+
+            {/* ================= SCHOOL EDUCATION ================= */}
+
+            <h3
+              className={`${sectionHeading} mt-4 md:mt-5`}
             >
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 md:gap-8 mt-2 mb-1">
-                {TWELFTH_TYPES.map((type) => (
-                  <RadioOption
-                    key={type}
-                    name="twelfthType"
-                    value={type}
-                    label={type}
-                    checked={
-                      formData.twelfthType === type
-                    }
-                    onChange={() =>
-                      setTwelfthType(type)
-                    }
+              School Education
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mt-4 md:items-end">
+
+              {/* 10th */}
+              <Field
+                label="10th Standard"
+                required
+                error={errors.tenthPercentage}
+              >
+                <CustomSelect
+                  name="tenthPercentage"
+                  value={formData.tenthPercentage}
+                  onChange={handleChange}
+                  options={PERCENTAGE_RANGES}
+                  placeholder="Select an option"
+                  innerLabel="Percentage Range"
+                  error={errors.tenthPercentage}
+                />
+              </Field>
+
+              {/* 12th / Diploma */}
+              <Field
+                label="12th Standard / Diploma"
+                required
+                error={errors.twelfthPercentage}
+              >
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 md:gap-8 mt-2 mb-1">
+                  {TWELFTH_TYPES.map((type) => (
+                    <RadioOption
+                      key={type}
+                      name="twelfthType"
+                      value={type}
+                      label={type}
+                      checked={
+                        formData.twelfthType === type
+                      }
+                      onChange={() =>
+                        setTwelfthType(type)
+                      }
+                    />
+                  ))}
+                </div>
+
+                <CustomSelect
+                  name="twelfthPercentage"
+                  value={formData.twelfthPercentage}
+                  onChange={handleChange}
+                  options={PERCENTAGE_RANGES}
+                  placeholder="Select an option"
+                  innerLabel="Percentage Range"
+                  error={errors.twelfthPercentage}
+                />
+              </Field>
+            </div>
+
+            {/* ================= HIGHER EDUCATION ================= */}
+
+            <h3
+              className={`${sectionHeading} mt-8 md:mt-9`}
+            >
+              Higher Education
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 md:gap-y-5 mt-4">
+              <div className="md:col-span-2">
+                <Field
+                  label="College / Institute Name"
+                  required
+                  error={errors.collegeName}
+                >
+                  <TextField
+                    name="collegeName"
+                    value={formData.collegeName}
+                    onChange={handleChange}
+                    maxLength={60}
+                    placeholder="Enter college or institute name"
                   />
-                ))}
+                </Field>
               </div>
 
-              <CustomSelect
-                name="twelfthPercentage"
-                value={formData.twelfthPercentage}
-                onChange={handleChange}
-                options={PERCENTAGE_RANGES}
-                placeholder="Select an option"
-                innerLabel="Percentage Range"
-                error={errors.twelfthPercentage}
-              />
-            </Field>
-          </div>
-
-          {/* ================= HIGHER EDUCATION ================= */}
-
-          <h3
-            className={`${sectionHeading} mt-8 md:mt-9`}
-          >
-            Higher Education
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 md:gap-y-5 mt-4">
-            <div className="md:col-span-2">
-              <Field
-                label="College / Institute Name"
-                required
-                error={errors.collegeName}
-              >
-                <TextField
-                  name="collegeName"
-                  value={formData.collegeName}
+              <div className="md:col-span-1">
+                <CustomSelect
+                  label="College State"
+                  required
+                  name="collegeLocation"
+                  value={formData.collegeLocation}
                   onChange={handleChange}
-                  maxLength={60}
-                  placeholder="Enter college or institute name"
+                  options={INDIAN_STATES}
+                  placeholder="Select college state"
+                  error={errors.collegeLocation}
                 />
-              </Field>
-            </div>
+              </div>
 
-            <div className="md:col-span-1">
-              <CustomSelect
-                label="College State"
-                required
-                name="collegeLocation"
-                value={formData.collegeLocation}
-                onChange={handleChange}
-                options={INDIAN_STATES}
-                placeholder="Select college state"
-                error={errors.collegeLocation}
-              />
-            </div>
-
-            {/* Degree */}
-            <div className="md:col-span-1">
-              <CustomSelect
-                label="Degree"
-                required
-                name="degree"
-                value={formData.degree}
-                onChange={handleChange}
-                options={DEGREES}
-                placeholder="Select your degree"
-                error={errors.degree}
-              />
-
-              {formData.degree === "Other" && (
-                <div className="mt-2">
-                  <TextField
-                    name="customDegree"
-                    value={formData.customDegree}
-                    onChange={handleChange}
-                    maxLength={40}
-                    placeholder="Specify your degree (e.g. B.Voc)"
-                  />
-
-                  {errors.customDegree && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.customDegree}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Branch */}
-            <div className="md:col-span-1">
-              <CustomSelect
-                label="Branch / Specialization"
-                required
-                name="branch"
-                value={formData.branch}
-                onChange={handleChange}
-                options={BRANCHES}
-                placeholder="Select your Branch / Specialization"
-                error={errors.branch}
-              />
-
-              {formData.branch === "Other" && (
-                <div className="mt-2">
-                  <TextField
-                    name="customBranch"
-                    value={formData.customBranch}
-                    onChange={handleChange}
-                    maxLength={40}
-                    placeholder="Specify your specialization"
-                  />
-
-                  {errors.customBranch && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.customBranch}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Passing Year */}
-            <div className="md:col-span-1">
-              <Field
-                label="Passing Year"
-                required
-                error={errors.passingYear}
-              >
-                <TextField
-                  name="passingYear"
-                  value={formData.passingYear}
+              {/* Degree */}
+              <div className="md:col-span-1">
+                <CustomSelect
+                  label="Degree"
+                  required
+                  name="degree"
+                  value={formData.degree}
                   onChange={handleChange}
-                  placeholder="Enter Passing Year"
-                  inputMode="numeric"
-                  maxLength={4}
+                  options={DEGREES}
+                  placeholder="Select your degree"
+                  error={errors.degree}
                 />
-              </Field>
+
+                {formData.degree === "Other" && (
+                  <div className="mt-2">
+                    <TextField
+                      name="customDegree"
+                      value={formData.customDegree}
+                      onChange={handleChange}
+                      maxLength={40}
+                      placeholder="Specify your degree (e.g. B.Voc)"
+                    />
+
+                    {errors.customDegree && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.customDegree}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Branch */}
+              <div className="md:col-span-1">
+                <CustomSelect
+                  label="Branch / Specialization"
+                  required
+                  name="branch"
+                  value={formData.branch}
+                  onChange={handleChange}
+                  options={BRANCHES}
+                  placeholder="Select your Branch / Specialization"
+                  error={errors.branch}
+                />
+
+                {formData.branch === "Other" && (
+                  <div className="mt-2">
+                    <TextField
+                      name="customBranch"
+                      value={formData.customBranch}
+                      onChange={handleChange}
+                      maxLength={40}
+                      placeholder="Specify your specialization"
+                    />
+
+                    {errors.customBranch && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.customBranch}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Passing Year */}
+              <div className="md:col-span-1">
+                <Field
+                  label="Passing Year"
+                  required
+                  error={errors.passingYear}
+                >
+                  <TextField
+                    name="passingYear"
+                    value={formData.passingYear}
+                    onChange={handleChange}
+                    placeholder="Enter Passing Year"
+                    inputMode="numeric"
+                    maxLength={4}
+                  />
+                </Field>
+              </div>
             </div>
+
+
+
+            <SaveAndContinue
+              onClick={handleSubmit}
+              onBack={() =>
+                navigate("/personal-info")
+              }
+              isLoading={isLoading}
+            />
           </div>
-
-          {/* ================= SAVE ================= */}
-
-          <SaveAndContinue
-            onClick={handleSubmit}
-            onBack={() =>
-              navigate("/personal-info")
-            }
-            isLoading={isLoading}
-          />
         </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
 export default AcademicCredentials;
