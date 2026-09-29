@@ -19,7 +19,7 @@ import { updateCandidateAcademics } from "../../../../services/candidate/candida
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
 
 const CURRENT_YEAR = new Date().getFullYear();
-const MIN_YEAR = 1960;
+const MIN_YEAR = 2000;
 const MAX_YEAR = CURRENT_YEAR + 6;
 
 const TWELFTH_TYPES = ["12th Standard", "Diploma"];
