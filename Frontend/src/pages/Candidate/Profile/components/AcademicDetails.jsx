@@ -101,12 +101,7 @@ const AcademicDetails = ({ profileData }) => {
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 mt-2.5">
-                <div className="col-span-1 sm:order-1">
-                  <p className="text-[11px] sm:text-[12px] text-[#94A3B8]">Degree</p>
-                  <p className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words">
-                    {academicDetails.postGraduation?.degree || "NA"}
-                  </p>
-                </div>
+                
 
                 <div className="col-span-1 sm:order-3 ml-2 sm:ml-6">
                   <p className="text-[11px] sm:text-[12px] text-[#94A3B8]">Year Of Passing</p>
@@ -127,41 +122,7 @@ const AcademicDetails = ({ profileData }) => {
         </div>
       )}
 
-      {/* Languages */}
-      <div className="px-3 sm:px-6 py-3 sm:py-3.5">
-        <div className="flex items-start gap-2 sm:gap-3">
-          <ProfileFieldIcon icon={Languages} mobileSize={18} desktopSize={21} marginTop="mt-0.5 sm:mt-1" />
-
-          <div className="flex-1 min-w-0">
-            <h3 className="text-[13.5px] sm:text-[14px] font-semibold text-[#334155]">Languages</h3>
-
-            <div className="flex flex-wrap gap-2 mt-2">
-              {(academicDetails.languages && academicDetails.languages.length > 0
-                ? academicDetails.languages
-                : [{ language: "English", proficiency: "Fluent" }]
-              ).map((langItem, idx) => {
-                const name = typeof langItem === "string" ? langItem : (langItem.language || langItem.name);
-                const level = typeof langItem === "object" ? (langItem.proficiency || langItem.level) : "";
-                return (
-                  <div
-                    key={name || idx}
-                    className="flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 sm:px-3 py-1"
-                  >
-                    <span className="text-[12px] sm:text-[13px] font-semibold text-[#334155]">
-                      {name}
-                    </span>
-                    {level && (
-                      <span className="text-[10.5px] sm:text-[11.5px] text-[#94A3B8] font-normal">
-                        ({level})
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
+      
     </CandidateProfileSection>
   );
 };
