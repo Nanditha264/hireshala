@@ -5,6 +5,7 @@ import { mockJobs } from "../../../features/jobs/mock/jobs";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "../Internships/StudentOpportunityListPage";
+import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
 
 const MANAGED_HIRING_SEO = {
   title: "Managed Hiring | HireShala Student Portal",
@@ -69,15 +70,21 @@ export default function ManagedHiring() {
     const jobsList = Array.isArray(allJobs) && allJobs.length > 0 ? allJobs : mockJobs;
     const internshipsList = Array.isArray(allInternships) && allInternships.length > 0 ? allInternships : mockInternships;
 
-    const managedInt = internshipsList.map((item) => ({
-      ...item,
-      opportunityType: "INTERNSHIP",
-    })).filter(isManagedOpportunity);
+    const managedInt = internshipsList
+      .map((item) => ({
+        ...item,
+        opportunityType: "INTERNSHIP",
+      }))
+      .filter(isManagedOpportunity)
+      .filter((item) => !isDeadlineExpired(item));
 
-    const managedJbs = jobsList.map((item) => ({
-      ...item,
-      opportunityType: "JOB",
-    })).filter(isManagedOpportunity);
+    const managedJbs = jobsList
+      .map((item) => ({
+        ...item,
+        opportunityType: "JOB",
+      }))
+      .filter(isManagedOpportunity)
+      .filter((item) => !isDeadlineExpired(item));
 
     return [...managedInt, ...managedJbs];
   }, [allJobs, allInternships]);

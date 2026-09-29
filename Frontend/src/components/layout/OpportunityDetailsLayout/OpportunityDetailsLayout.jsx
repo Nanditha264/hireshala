@@ -12,6 +12,7 @@ import HiringHighlights from "./components/HiringHighlights";
 import ApplyModal from "./components/ApplyModal";
 import Button from "../../Common_ui/Button/Button";
 import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
+import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
 
 const ShareApplyModal = React.lazy(() => import("../../Common_ui/Modal/ShareApplyModal"));
 
@@ -131,7 +132,7 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
   const jobSchema = getJobSchema(opportunity, isJob, window.location.origin);
   useSEO(getSEOConfig(opportunity, isJob, window.location.href, jobSchema));
 
-  if (!opportunity) {
+  if (!opportunity || isDeadlineExpired(opportunity)) {
     const listUrl = isJob ? "/jobs" : "/internships";
     return <OpportunityNotFound isJob={isJob} onBackClick={() => navigate(listUrl)} />;
   }

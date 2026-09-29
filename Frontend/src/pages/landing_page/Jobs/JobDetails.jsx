@@ -10,8 +10,6 @@ export default function JobDetails() {
   const location = useLocation();
   const [liveJob, setLiveJob] = useState(null);
 
-  const fallbackJob = mockJobs.find((item) => item.slug === slug) || mockJobs[0];
-
   useEffect(() => {
     const isValidSlug = Boolean(slug && /^[0-9a-fA-F]{24}$/.test(slug));
     if (!isValidSlug) return;
@@ -31,7 +29,9 @@ export default function JobDetails() {
     };
   }, [slug]);
 
-  const jobData = liveJob || location.state?.jobData || fallbackJob;
+  const fallbackJob = mockJobs.find((item) => item.slug === slug || String(item.id) === String(slug) || item._id === slug);
+  const rawJobData = liveJob || location.state?.jobData || fallbackJob;
+  const jobData = (rawJobData && !isDeadlineExpired(rawJobData)) ? rawJobData : null;
 
   return <OpportunityDetailsLayout opportunity={jobData} type="job" />;
 }
