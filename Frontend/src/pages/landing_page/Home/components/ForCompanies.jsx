@@ -70,7 +70,7 @@ const ForCompanies = () => {
               <button
                 type="button"
                 onClick={() => navigate("/recruiter-login")}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700 sm:w-auto"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700 sm:w-auto"
               >
                 <span>Post a Job Free</span>
                 <ArrowRight className="h-4 w-4" />
@@ -117,7 +117,7 @@ const ForCompanies = () => {
                 </li>
 
                 <li className="flex items-center">
-                  <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mr-2.5 h-4 w-4  flex-shrink-0 text-emerald-400" />
                   Offer & joining assistance
                 </li>
               </ul>
@@ -127,7 +127,7 @@ const ForCompanies = () => {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
-                  className="flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-slate-100"
+                  className="flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-white px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-slate-100"
                 >
                   <span>Talk to Hiring Team</span>
                   <ArrowRight className="h-4 w-4" />

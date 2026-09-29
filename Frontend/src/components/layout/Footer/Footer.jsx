@@ -7,6 +7,7 @@ import igIcon from "../../../assets/icons/ig.svg";
 import LinkedinIcon from "../../../assets/icons/linkedin.svg";
 import WhatsappIcon from "../../../assets/icons/whatsapp.svg";
 import XIcon from "../../../assets/icons/x.svg";
+import { FaWhatsapp } from "react-icons/fa";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -38,52 +39,25 @@ export default function Footer() {
       links: [
         { label: "Jobs", to: "/jobs" },
         { label: "Internships", to: "/internships" },
-        {
-          label: "Premium Internship Program",
-          to: "/premium",
-        },
-        {
-          label: "Premium Corporate Launchpad",
-          to: "/premium/corporate-launchpad",
-        },
-        {
-          label: "Career Guidance",
-          to: "/candidate-login",
-        },
+        { label: "Premium Internship Program", to: "/premium" },
+        { label: "Premium Corporate Launchpad", to: "/premium/corporate-launchpad" },
+        { label: "Career Guidance", to: "/candidate-login" },
       ],
     },
     {
       title: "For Companies",
       links: [
-        {
-          label: "Post a Job",
-          to: "/recruiter-login",
-        },
-        {
-          label: "Post an Internship",
-          to: "/recruiter-login",
-        },
+        { label: "Post a Job", to: "/recruiter-login" },
+        { label: "Post an Internship", to: "/recruiter-login" },
       ],
     },
     {
       title: "Resources",
       links: [
-        {
-          label: "Grievance Redressal",
-          to: "#",
-        },
-        {
-          label: "Privacy Policy",
-          to: "#",
-        },
-        {
-          label: "Terms of Services",
-          to: "#",
-        },
-        {
-          label: "Colleges & TPOs",
-          to: "/colleges&tpos",
-        },
+        { label: "Grievance Redressal", to: "/grievance-redressal" },
+        { label: "Privacy Policy", to: "/privacy-policy" },
+        { label: "Terms of Services", to: "/terms&services" },
+        { label: "Colleges & TPOs", to: "/colleges&tpos" },
       ],
     },
   ];
@@ -104,95 +78,59 @@ export default function Footer() {
   const socialLinks = [
     {
       label: "Instagram",
-      href: "#",
+      href: "https://instagram.com",
       icon: igIcon,
-      size: "w-10 h-10",
     },
     {
       label: "LinkedIn",
-      href: "#",
+      href: "https://linkedin.com",
       icon: LinkedinIcon,
-      size: "w-6 h-6",
     },
     {
       label: "WhatsApp",
-      href: "#",
+      href: "https://whatsapp.com",
       icon: WhatsappIcon,
-      size: "w-15 h-15",
     },
     {
       label: "X",
-      href: "#",
+      href: "https://x.com",
       icon: XIcon,
-      size: "w-6 h-6",
     },
   ];
 
   return (
-    <footer className="w-full bg-gradient-to-b from-[#0047C0] to-[#012C78] text-white">
+    <footer className="w-full bg-gradient-to-b from-[#0047C0] to-[#012C78] text-white font-inter">
       {/* =====================================================
           UPPER FOOTER
       ====================================================== */}
-
-      <div className="mx-auto max-w-7xl px-6 pb-8 pt-10 md:pb-10 md:pt-16">
-        {/* =====================================================
-            LOGO
-            (main_logo.svg already contains the "RECRUIT. CONNECT.
-            GROW." tagline baked into the artwork — do NOT add a
-            second text element here, it duplicates the image.)
-        ====================================================== */}
-
-        <div
-          className="mb-8 flex flex-col items-start md:mb-12"
-          style={{ marginLeft: "-10px" }}
-        >
-          <Link
-            to="/"
-            className="flex items-center justify-start"
-          >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-8 pt-10 md:pb-12 md:pt-14">
+        {/* LOGO */}
+        <div className="mb-8 md:mb-10 flex items-center justify-start">
+          <Link to="/" className="inline-block transition-opacity hover:opacity-95">
             <img
               src={Logo}
               alt="Hireshala - Recruit. Connect. Grow."
-              className="block h-10 w-auto object-contain md:h-[46px] -ml-5 "
+              className="h-10 w-auto object-contain md:h-12"
             />
           </Link>
         </div>
 
-        {/* =====================================================
-            MOBILE ACCORDION
-        ====================================================== */}
-
+        {/* MOBILE ACCORDION */}
         <div className="mb-8 block space-y-3 md:hidden">
           {navigationColumns.map((col, colIdx) => {
             const isOpen = openAccordion === col.title;
 
             return (
-              <div
-                key={colIdx}
-                className="border-b border-white/15 pb-3"
-              >
+              <div key={colIdx} className="border-b border-white/15 pb-3">
                 <button
+                  type="button"
                   onClick={() => toggleAccordion(col.title)}
-                  className="
-                    flex
-                    w-full
-                    items-center
-                    justify-between
-                    py-1
-                    text-left
-                    text-base
-                    font-bold
-                    text-white
-                    focus:outline-none
-                  "
+                  className="flex w-full items-center justify-between py-1 text-left text-base font-bold text-white focus:outline-none"
                 >
                   <span>{col.title}</span>
-
                   <ChevronDown
                     size={20}
-                    className={`transition-transform duration-200 ${isOpen
-                      ? "rotate-180 text-yellow-400"
-                      : "text-white/80"
+                    className={`transition-transform duration-200 ${isOpen ? "rotate-180 text-yellow-400" : "text-white/80"
                       }`}
                   />
                 </button>
@@ -202,18 +140,13 @@ export default function Footer() {
                     <ul className="space-y-2.5 text-sm text-white/90">
                       {col.links.map((link, linkIdx) => {
                         const isInternal = link.to.startsWith("/");
-
                         return (
                           <li key={linkIdx}>
                             {isInternal ? (
                               <Link
                                 to={link.to}
                                 onClick={(e) => handleLinkClick(e, link.to)}
-                                className="
-                                  inline-block
-                                  transition-colors
-                                  hover:text-yellow-400
-                                "
+                                className="inline-block transition-colors hover:text-yellow-400"
                               >
                                 {link.label}
                               </Link>
@@ -221,11 +154,7 @@ export default function Footer() {
                               <a
                                 href={link.to}
                                 onClick={(e) => handleLinkClick(e, link.to)}
-                                className="
-                                  inline-block
-                                  transition-colors
-                                  hover:text-yellow-400
-                                "
+                                className="inline-block transition-colors hover:text-yellow-400"
                               >
                                 {link.label}
                               </a>
@@ -240,54 +169,30 @@ export default function Footer() {
             );
           })}
 
-          {/* Contact Us */}
+          {/* Contact Us (Mobile) */}
           <div className="border-b border-white/15 pb-3">
             <button
+              type="button"
               onClick={() => toggleAccordion("Contact Us")}
-              className="
-                flex
-                w-full
-                items-center
-                justify-between
-                py-1
-                text-left
-                text-base
-                font-bold
-                text-white
-                focus:outline-none
-              "
+              className="flex w-full items-center justify-between py-1 text-left text-base font-bold text-white focus:outline-none"
             >
               <span>Contact Us</span>
-
               <ChevronDown
                 size={20}
-                className={`transition-transform duration-200 ${openAccordion === "Contact Us"
-                  ? "rotate-180 text-yellow-400"
-                  : "text-white/80"
+                className={`transition-transform duration-200 ${openAccordion === "Contact Us" ? "rotate-180 text-yellow-400" : "text-white/80"
                   }`}
               />
             </button>
 
             {openAccordion === "Contact Us" && (
               <div className="mt-2 rounded-xl bg-[#012C95]/50 p-3.5">
-                <ul className="mb-4 space-y-3 text-sm text-white/90">
+                <ul className="space-y-3 text-sm text-white/90">
                   {contactInfo.map((info, infoIdx) => {
                     const IconComponent = info.icon;
-
                     return (
-                      <li
-                        key={infoIdx}
-                        className="flex items-center gap-3"
-                      >
-                        <IconComponent
-                          size={18}
-                          className="shrink-0 text-white/90"
-                        />
-
-                        <a
-                          href={info.href}
-                          className="transition-colors hover:text-yellow-400"
-                        >
+                      <li key={infoIdx} className="flex items-center gap-3">
+                        <IconComponent size={18} className="shrink-0 text-white/90" />
+                        <a href={info.href} className="transition-colors hover:text-yellow-400">
                           {info.label}
                         </a>
                       </li>
@@ -298,14 +203,16 @@ export default function Footer() {
             )}
           </div>
 
-          {/* Social Icons */}
-          <div className="flex items-center justify-start gap-5 pt-4">
+          {/* Social Icons (Mobile) */}
+          <div className="flex items-center justify-start gap-4 pt-4">
             {socialLinks.map((social, index) => (
               <a
                 key={index}
                 href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label={social.label}
-                className="transition-transform duration-300 hover:scale-110"
+                className="transition-transform duration-200 hover:scale-110"
               >
                 <img
                   src={social.icon}
@@ -317,50 +224,18 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* =====================================================
-            DESKTOP FOOTER
-        ====================================================== */}
-
-        <div className="mb-12 hidden grid-cols-4 md:grid lg:gap-20">
+        {/* DESKTOP FOOTER GRID */}
+        <div className="mb-10 hidden grid-cols-1 md:grid md:grid-cols-4 gap-8 lg:gap-12">
           {navigationColumns.map((col, colIdx) => (
-            <div
-              key={colIdx}
-              className={colIdx !== 0 ? "md:ml-12" : ""}
-            >
-              <h5
-                className="
-                  relative
-                  mb-4
-                  inline-block
-                  pb-2
-                  text-base
-                  font-bold
-                  tracking-wide
-                  text-white
-                  md:text-lg
-                "
-              >
+            <div key={colIdx}>
+              <h5 className="relative mb-4 inline-block pb-2 text-base font-bold tracking-wide text-white md:text-lg">
                 {col.title}
-
-                <span
-                  className="
-                    absolute
-                    bottom-0
-                    left-0
-                    h-px
-                    w-8
-                    bg-gradient-to-r
-                    from-white
-                    via-white/60
-                    to-transparent
-                  "
-                />
+                <span className="absolute bottom-0 left-0 h-[2px] w-8 bg-gradient-to-r from-white via-white/60 to-transparent" />
               </h5>
 
               <ul className="space-y-2.5 text-sm text-white/80">
                 {col.links.map((link, linkIdx) => {
                   const isInternal = link.to.startsWith("/");
-
                   return (
                     <li key={linkIdx}>
                       {isInternal ? (
@@ -387,66 +262,22 @@ export default function Footer() {
             </div>
           ))}
 
-          {/* Contact */}
-          <div className="md:ml-15">
-            <h5
-              className="
-                relative
-                mb-3
-                pb-2
-                text-base
-                font-bold
-                tracking-wide
-                text-white
-                md:text-lg
-              "
-            >
+          {/* Contact (Desktop) */}
+          <div>
+            <h5 className="relative mb-4 inline-block pb-2 text-base font-bold tracking-wide text-white md:text-lg">
               Contact us
-
-              <span
-                className="
-                  absolute
-                  bottom-0
-                  left-0
-                  h-px
-                  w-8
-                  bg-gradient-to-r
-                  from-white
-                  via-white/60
-                  to-transparent
-                "
-              />
+              <span className="absolute bottom-0 left-0 h-[2px] w-8 bg-gradient-to-r from-white via-white/60 to-transparent" />
             </h5>
 
             <ul className="mb-6 space-y-3.5 text-sm text-white/80">
               {contactInfo.map((info, infoIdx) => {
                 const IconComponent = info.icon;
-
                 return (
-                  <li
-                    key={infoIdx}
-                    className="flex items-center gap-3"
-                  >
-                    <IconComponent
-                      size={18}
-                      className="text-white/90"
-                    />
-
+                  <li key={infoIdx} className="flex items-center gap-3">
+                    <IconComponent size={18} className="shrink-0 text-white/90" />
                     <a
                       href={info.href}
-                      className="
-                        min-w-0
-                        flex-1
-                        break-all
-                        whitespace-normal
-                        text-[12px]
-                        leading-5
-                        transition-colors
-                        hover:text-white
-                        sm:text-[13px]
-                        md:text-[13px]
-                        lg:text-sm
-                      "
+                      className="min-w-0 flex-1 break-all text-sm transition-colors hover:text-white"
                     >
                       {info.label}
                     </a>
@@ -455,51 +286,60 @@ export default function Footer() {
               })}
             </ul>
 
-            {/* Social Icons */}
+            {/* Social Icons (Desktop) */}
             <div className="flex items-center gap-4">
               {socialLinks.map((social, index) => (
                 <a
                   key={index}
                   href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   aria-label={social.label}
-                  className="transition-transform duration-300 hover:scale-110"
+                  className="transition-transform duration-200 hover:scale-110"
                 >
                   <img
                     src={social.icon}
                     alt={social.label}
-                    className="h-8 w-8 object-contain"
+                    className="h-7 w-7 object-contain"
                   />
                 </a>
               ))}
             </div>
           </div>
         </div>
+
+        {/* WHATSAPP CHANNEL BANNER */}
+        <div className="mt-8 flex flex-col items-center justify-center  border-white/15 pt-8 px-4 text-center">
+          <h4 className="text-sm font-semibold text-white md:text-lg">
+            Stay Updated with HireShala
+          </h4>
+
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-white/80">
+            Join our WhatsApp Channel for the latest job & internship opportunities.
+          </p>
+
+          <a
+            href="https://whatsapp.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/80 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#012C95] hover:shadow-lg focus:outline-none"
+          >
+            <FaWhatsapp className="shrink-0 text-xl " />
+            <span>Join WhatsApp Channel</span>
+          </a>
+        </div>
       </div>
 
       {/* =====================================================
           BOTTOM FOOTER
       ====================================================== */}
-
-      <div className="w-full border-t border-white bg-[#012C95]">
-        <div
-          className="
-            mx-auto
-            flex
-            max-w-7xl
-            flex-col
-            items-center
-            justify-between
-            gap-4
-            px-6
-            py-4
-            sm:flex-row
-          "
-        >
+      <div className="w-full border-t border-white/20 bg-[#012C95]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:px-6 py-4 sm:flex-row">
           {/* Verified Hiring Partners */}
           <div className="flex items-center gap-2 text-sm font-semibold text-white/95">
             <svg
-              width="26"
-              height="29"
+              width="24"
+              height="26"
               viewBox="0 0 28 32"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -508,7 +348,6 @@ export default function Footer() {
                 d="M14 1L26 5.5V14C26 21 21 26.5 14 30C7 26.5 2 21 2 14V5.5L14 1Z"
                 fill="white"
               />
-
               <path
                 d="M8 15.5L12 19.5L20 11.5"
                 stroke="#012C95"
@@ -517,12 +356,11 @@ export default function Footer() {
                 strokeLinejoin="round"
               />
             </svg>
-
             <span>Verified Hiring Partners</span>
           </div>
 
           {/* Copyright */}
-          <div className="text-sm font-light text-white">
+          <div className="text-sm font-light text-white/90">
             © {currentYear} HireShala. All rights reserved.
           </div>
         </div>

@@ -70,7 +70,7 @@ const CareerProgram = () => {
               <button
               onClick={() => navigate("/candidate-login")}
                 type="button"
-                className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700"
               >
                 <span>Get Started</span>
                 <ArrowRight className="h-4 w-4" />
@@ -135,7 +135,7 @@ const CareerProgram = () => {
               <button
               onClick={() => navigate("/candidate-login")}
                 type="button"
-                className="flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-amber-500"
+                className="flex items-center cursor-pointer gap-2 rounded-xl bg-amber-400 px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-amber-500"
               >
                 <span>Explore Program</span>
                 <ArrowRight className="h-4 w-4" />

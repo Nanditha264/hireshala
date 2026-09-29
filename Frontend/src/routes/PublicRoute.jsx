@@ -192,7 +192,15 @@ const PublicRoute = () => {
           <Route path="/jobs/Explore-job" element={<JobDetails />} />
           <Route path="/jobs/explore-job" element={<JobDetails />} />
           <Route path="/jobs/:slug" element={<JobDetails />} />
-<Route path="/colleges&tpos" element={<CollageTpo/>}/>
+          <Route path="/colleges&tpos" element={<CollageTpo />} />
+
+          <Route path="/grievance-redressal" element={<div>grievance-redressal</div>} />
+
+          <Route path="/privacy-policy" element={<div>privacy-policy</div>} />
+
+          <Route path="/terms&services" element={<div>terms&services</div>} />
+
+
           <Route
             path="/premium"
             element={<Navigate to="/premium/internship" replace />}
@@ -230,8 +238,8 @@ const PublicRoute = () => {
         </Route>
 
         {/* ================= SECTION 3: PROTECTED CANDIDATE / STUDENT ROUTES ================= */}
-        <Route element={<ProtectedRoute redirectTo="/candidate-login" 
-        allowedRoles={["candidate", "student"]} />}>
+        <Route element={<ProtectedRoute redirectTo="/candidate-login"
+          allowedRoles={["candidate", "student"]} />}>
           {/* Candidate Layout (Header + Sidebar) */}
           <Route element={<CandidateLayout />}>
             <Route
