@@ -1,7 +1,12 @@
+import { useState } from "react";
 import { CheckCircle2, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import TalkToHiringTeamModal from "./TalkToHiringTeamModal";
+
 const ForCompanies = () => {
   const navigate = useNavigate();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <div className="mt-12 bg-slate-50 px-4 font-sans sm:px-6 lg:px-6">
       <section className="mx-auto max-w-7xl">
@@ -127,6 +132,7 @@ const ForCompanies = () => {
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
+                  onClick={() => setIsModalOpen(true)}
                   className="flex items-center cursor-pointer justify-center gap-2 rounded-xl bg-white px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-slate-100"
                 >
                   <span>Talk to Hiring Team</span>
@@ -143,6 +149,12 @@ const ForCompanies = () => {
           </div>
         </div>
       </section>
+
+      {/* Modal */}
+      <TalkToHiringTeamModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
   );
 };
