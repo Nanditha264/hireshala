@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BriefcaseBusiness, X } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { BriefcaseBusiness, X, ChevronDown } from "lucide-react";
 
 import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
@@ -16,8 +16,12 @@ const CareerPreferences = () => {
   const { percentage, setPercentage } = useProfilePercentage();
   const { isLoading, handleSubmit } = useSubmitHandler();
 
-  const [opportunity, setOpportunity] = useState("");
-  const [workMode, setWorkMode] = useState("");
+  const dropdownRef = useRef(null);
+  const workModeDropdownRef = useRef(null);
+  const [isOpportunityOpen, setIsOpportunityOpen] = useState(false);
+  const [isWorkModeOpen, setIsWorkModeOpen] = useState(false);
+  const [opportunity, setOpportunity] = useState([]);
+  const [workMode, setWorkMode] = useState([]);
   const [availability, setAvailability] = useState("");
   const [relocate, setRelocate] = useState(false);
 
@@ -47,6 +51,42 @@ const CareerPreferences = () => {
   // LOAD SAVED DATA
   // =========================================================
 
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpportunityOpen(false);
+      }
+      if (workModeDropdownRef.current && !workModeDropdownRef.current.contains(event.target)) {
+        setIsWorkModeOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const normalizeOpportunity = (val) => {
+    if (Array.isArray(val)) return val;
+    if (val === "both") return ["internship", "job"];
+    if (val === "internship") return ["internship"];
+    if (val === "job") return ["job"];
+    if (val) return [val];
+    return [];
+  };
+
+  const normalizeWorkMode = (val) => {
+    if (Array.isArray(val)) return val;
+    if (typeof val === "string" && val) {
+      const lower = val.toLowerCase();
+      const result = [];
+      if (lower.includes("remote")) result.push("remote");
+      if (lower.includes("onsite") || lower.includes("on-site")) result.push("onsite");
+      if (lower.includes("hybrid")) result.push("hybrid");
+      return result.length > 0 ? result : [val];
+    }
+    return [];
+  };
+
   useEffect(() => {
     const savedData = formDataStorage.get("careerPreferences");
     if (!savedData) return;
@@ -54,8 +94,8 @@ const CareerPreferences = () => {
     try {
       const data = savedData;
 
-      setOpportunity(data.opportunity || "");
-      setWorkMode(data.workMode || "");
+      setOpportunity(normalizeOpportunity(data.opportunity));
+      setWorkMode(normalizeWorkMode(data.workMode));
       setAvailability(data.availability || "");
       setRelocate(data.relocate || false);
 
@@ -93,6 +133,64 @@ const CareerPreferences = () => {
           }
         : prev,
     );
+  };
+
+  const toggleOpportunity = (optionId) => {
+    setOpportunity((prev) => {
+      const current = Array.isArray(prev) ? [...prev] : normalizeOpportunity(prev);
+      let updated;
+      if (optionId === "both") {
+        if (current.includes("internship") && current.includes("job")) {
+          updated = [];
+        } else {
+          updated = ["internship", "job"];
+        }
+      } else {
+        if (current.includes(optionId)) {
+          updated = current.filter((id) => id !== optionId);
+        } else {
+          updated = [...current, optionId];
+        }
+      }
+      clearError("opportunity");
+      return updated;
+    });
+  };
+
+  const getOpportunityDisplayText = () => {
+    const arr = Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity);
+    const hasInternship = arr.includes("internship");
+    const hasJob = arr.includes("job") || arr.includes("full-time job");
+
+    if (hasInternship && hasJob) return "Internship, Full-Time Job";
+    if (hasInternship) return "Internship";
+    if (hasJob) return "Full-Time Job";
+    return "Select an option";
+  };
+
+  const toggleWorkMode = (optionId) => {
+    setWorkMode((prev) => {
+      const current = Array.isArray(prev) ? [...prev] : normalizeWorkMode(prev);
+      let updated;
+      if (current.includes(optionId)) {
+        updated = current.filter((id) => id !== optionId);
+      } else {
+        updated = [...current, optionId];
+      }
+      clearError("workMode");
+      return updated;
+    });
+  };
+
+  const getWorkModeDisplayText = () => {
+    const arr = Array.isArray(workMode) ? workMode : normalizeWorkMode(workMode);
+    const labels = [];
+    if (arr.includes("remote")) labels.push("Remote");
+    if (arr.includes("onsite")) labels.push("On-site");
+    if (arr.includes("hybrid")) labels.push("Hybrid");
+
+    if (labels.length > 0) return labels.join(", ");
+    return "Select an option";
   };
 
   // =========================================================
@@ -230,9 +328,15 @@ const CareerPreferences = () => {
   // =========================================================
 
   const onSubmit = async () => {
+    const oppArr = Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity);
+    const hasOpportunity = oppArr.length > 0;
+
+    const workModeArr = Array.isArray(workMode) ? workMode : normalizeWorkMode(workMode);
+    const hasWorkMode = workModeArr.length > 0;
+
     const newErrors = {
-      opportunity: opportunity ? "" : "Please choose an opportunity.",
-      workMode: workMode ? "" : "Please select a preferred work mode.",
+      opportunity: hasOpportunity ? "" : "Please choose an opportunity.",
+      workMode: hasWorkMode ? "" : "Please select a preferred work mode.",
       cities: cities.length > 0 ? "" : "Please add at least one city.",
       availability: availability
         ? ""
@@ -248,13 +352,6 @@ const CareerPreferences = () => {
     if (!isValid) return;
 
     // Prepare career preferences data in the format expected by backend
-    // Map frontend values to backend enum values
-    const workModeMap = {
-      remote: "Remote",
-      onsite: "On-site",
-      hybrid: "Hybrid",
-    };
-
     const availabilityMap = {
       immediate: "Immediate",
       "1-month": "Within a Month",
@@ -262,15 +359,25 @@ const CareerPreferences = () => {
       "3-months": "2-3 Months",
     };
 
+    let selectedJobTypes = ["Both"];
+    if (oppArr.includes("internship") && oppArr.includes("job")) {
+      selectedJobTypes = ["Both"];
+    } else if (oppArr.includes("internship")) {
+      selectedJobTypes = ["Internship"];
+    } else if (oppArr.includes("job")) {
+      selectedJobTypes = ["Full-Time Job"];
+    }
+
+    const workModeLabelMap = {
+      remote: "Remote",
+      onsite: "On-site",
+      hybrid: "Hybrid",
+    };
+    const formattedWorkMode = workModeArr.map((m) => workModeLabelMap[m] || m).join(", ");
+
     const preferencesData = {
-      preferredJobTypes: [
-        opportunity === "both"
-          ? "Both"
-          : opportunity === "internship"
-            ? "Internship"
-            : "Full-Time Job",
-      ],
-      workMode: workModeMap[workMode] || workMode,
+      preferredJobTypes: selectedJobTypes,
+      workMode: formattedWorkMode,
       availabilityToJoin: availabilityMap[availability] || availability,
       willingToRelocate: relocate,
       preferredLocations: cities,
@@ -335,30 +442,70 @@ const CareerPreferences = () => {
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
             {/* OPPORTUNITY */}
 
-            <div className="min-w-0">
+            <div className="min-w-0 relative" ref={dropdownRef}>
               <label className="mb-2 block text-sm font-medium">
                 Choose an opportunity
                 <span className="text-red-500"> *</span>
               </label>
 
-              <select
-                value={opportunity}
-                onChange={(e) => {
-                  setOpportunity(e.target.value);
-                  clearError("opportunity");
-                }}
-                className={`w-full rounded-lg border px-3 py-3 text-sm outline-none focus:border-[#0055FF] sm:px-4 ${
+              <button
+                type="button"
+                onClick={() => setIsOpportunityOpen((prev) => !prev)}
+                className={`w-full rounded-lg border px-3 py-3 text-sm text-left outline-none bg-white flex items-center justify-between focus:border-[#0055FF] sm:px-4 cursor-pointer ${
                   errors.opportunity ? "border-red-500" : "border-[#D5DAE3]"
                 }`}
               >
-                <option value="">Select an option</option>
+                <span className={getOpportunityDisplayText() === "Select an option" ? "text-gray-400" : "text-[#20242A] font-medium"}>
+                  {getOpportunityDisplayText()}
+                </span>
+                <ChevronDown size={18} className="text-gray-500 shrink-0 ml-2" />
+              </button>
 
-                <option value="internship">Internship</option>
+              {isOpportunityOpen && (
+                <div className="absolute z-30 mt-1 w-full rounded-lg border border-[#D5DAE3] bg-white p-2 shadow-lg flex flex-col gap-1">
+                  <div
+                    onClick={() => toggleOpportunity("internship")}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={(Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity)).includes("internship")}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">Internship</span>
+                  </div>
 
-                <option value="job">Full-Time Job</option>
+                  <div
+                    onClick={() => toggleOpportunity("job")}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={(Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity)).includes("job")}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">Full-Time Job</span>
+                  </div>
 
-                <option value="both">Both</option>
-              </select>
+                  <div
+                    onClick={() => toggleOpportunity("both")}
+                    className="flex items-center gap-3 rounded-md border-t border-gray-100 px-3 py-2.5 mt-1 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={
+                        (Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity)).includes("internship") &&
+                        (Array.isArray(opportunity) ? opportunity : normalizeOpportunity(opportunity)).includes("job")
+                      }
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">Both (Internship & Full-Time Job)</span>
+                  </div>
+                </div>
+              )}
 
               {errors.opportunity && (
                 <p className="mt-1 text-xs font-medium text-red-600">
@@ -369,30 +516,67 @@ const CareerPreferences = () => {
 
             {/* WORK MODE */}
 
-            <div className="min-w-0">
+            <div className="min-w-0 relative" ref={workModeDropdownRef}>
               <label className="mb-2 block text-sm font-medium">
                 Preferred Work Mode
                 <span className="text-red-500"> *</span>
               </label>
 
-              <select
-                value={workMode}
-                onChange={(e) => {
-                  setWorkMode(e.target.value);
-                  clearError("workMode");
-                }}
-                className={`w-full rounded-lg border px-3 py-3 text-sm outline-none focus:border-[#0055FF] sm:px-4 ${
+              <button
+                type="button"
+                onClick={() => setIsWorkModeOpen((prev) => !prev)}
+                className={`w-full rounded-lg border px-3 py-3 text-sm text-left outline-none bg-white flex items-center justify-between focus:border-[#0055FF] sm:px-4 cursor-pointer ${
                   errors.workMode ? "border-red-500" : "border-[#D5DAE3]"
                 }`}
               >
-                <option value="">Select an option</option>
+                <span className={getWorkModeDisplayText() === "Select an option" ? "text-gray-400" : "text-[#20242A] font-medium"}>
+                  {getWorkModeDisplayText()}
+                </span>
+                <ChevronDown size={18} className="text-gray-500 shrink-0 ml-2" />
+              </button>
 
-                <option value="remote">Remote</option>
+              {isWorkModeOpen && (
+                <div className="absolute z-30 mt-1 w-full rounded-lg border border-[#D5DAE3] bg-white p-2 shadow-lg flex flex-col gap-1">
+                  <div
+                    onClick={() => toggleWorkMode("remote")}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={(Array.isArray(workMode) ? workMode : normalizeWorkMode(workMode)).includes("remote")}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">Remote</span>
+                  </div>
 
-                <option value="onsite">On-site</option>
+                  <div
+                    onClick={() => toggleWorkMode("onsite")}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={(Array.isArray(workMode) ? workMode : normalizeWorkMode(workMode)).includes("onsite")}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">On-site</span>
+                  </div>
 
-                <option value="hybrid">Hybrid</option>
-              </select>
+                  <div
+                    onClick={() => toggleWorkMode("hybrid")}
+                    className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm hover:bg-[#F0F5FF] cursor-pointer select-none"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={(Array.isArray(workMode) ? workMode : normalizeWorkMode(workMode)).includes("hybrid")}
+                      onChange={() => {}}
+                      className="h-4 w-4 rounded border-gray-300 text-[#0055FF] accent-[#0055FF] cursor-pointer"
+                    />
+                    <span className="font-medium text-[#20242A]">Hybrid</span>
+                  </div>
+                </div>
+              )}
 
               {errors.workMode && (
                 <p className="mt-1 text-xs font-medium text-red-600">

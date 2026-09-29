@@ -597,7 +597,37 @@ function AcademicCredentials() {
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 md:gap-y-5 mt-4">
-          <div className="md:col-span-1">
+            <div className="md:col-span-2">
+              <Field
+                label="College / Institute Name"
+                required
+                error={errors.collegeName}
+              >
+                <TextField
+                  name="collegeName"
+                  value={formData.collegeName}
+                  onChange={handleChange}
+                  maxLength={60}
+                  placeholder="Enter college or institute name"
+                />
+              </Field>
+            </div>
+
+            <div className="md:col-span-1">
+              <CustomSelect
+                label="College State"
+                required
+                name="collegeLocation"
+                value={formData.collegeLocation}
+                onChange={handleChange}
+                options={INDIAN_STATES}
+                placeholder="Select college state"
+                error={errors.collegeLocation}
+              />
+            </div>
+
+            {/* Degree */}
+            <div className="md:col-span-1">
               <CustomSelect
                 label="Degree"
                 required
@@ -659,118 +689,24 @@ function AcademicCredentials() {
                 </div>
               )}
             </div>
-            {/* College Name */}
-            <Field
-              label="College / Institute Name"
-              required
-              error={errors.collegeName}
-            >
-              <TextField
-                name="collegeName"
-                value={formData.collegeName}
-                onChange={handleChange}
-                maxLength={60}
-                placeholder="Enter college or institute name"
-              />
-            </Field>
-
-            {/* College State */}
-            <Field
-              label="College State"
-              required
-              error={errors.collegeLocation}
-            >
-              <TextField
-                name="collegeLocation"
-                value={formData.collegeLocation}
-                onChange={handleChange}
-                maxLength={50}
-                placeholder="Enter college state"
-                icon={
-                  <MapPin className="w-[16px] h-[16px] text-[#64748B]" />
-                }
-              />
-            </Field>
-
-            {/* Degree */}
-            {/* <div className="md:col-span-1">
-              <CustomSelect
-                label="Degree"
-                required
-                name="degree"
-                value={formData.degree}
-                onChange={handleChange}
-                options={DEGREES}
-                placeholder="Select your degree"
-                error={errors.degree}
-              />
-
-              {formData.degree === "Other" && (
-                <div className="mt-2">
-                  <TextField
-                    name="customDegree"
-                    value={formData.customDegree}
-                    onChange={handleChange}
-                    maxLength={40}
-                    placeholder="Specify your degree (e.g. B.Voc)"
-                  />
-
-                  {errors.customDegree && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.customDegree}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Branch */}
-            {/* <div className="md:col-span-1">
-              <CustomSelect
-                label="Branch / Specialization"
-                required
-                name="branch"
-                value={formData.branch}
-                onChange={handleChange}
-                options={BRANCHES}
-                placeholder="Select your Branch / Specialization"
-                error={errors.branch}
-              />
-
-              {formData.branch === "Other" && (
-                <div className="mt-2">
-                  <TextField
-                    name="customBranch"
-                    value={formData.customBranch}
-                    onChange={handleChange}
-                    maxLength={40}
-                    placeholder="Specify your specialization"
-                  />
-
-                  {errors.customBranch && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.customBranch}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div> */} 
 
             {/* Passing Year */}
-            <Field
-              label="Passing Year"
-              required
-              error={errors.passingYear}
-            >
-              <TextField
-                name="passingYear"
-                value={formData.passingYear}
-                onChange={handleChange}
-                placeholder="Enter Passing Year"
-                inputMode="numeric"
-                maxLength={4}
-              />
-            </Field>
+            <div className="md:col-span-1">
+              <Field
+                label="Passing Year"
+                required
+                error={errors.passingYear}
+              >
+                <TextField
+                  name="passingYear"
+                  value={formData.passingYear}
+                  onChange={handleChange}
+                  placeholder="Enter Passing Year"
+                  inputMode="numeric"
+                  maxLength={4}
+                />
+              </Field>
+            </div>
           </div>
 
           {/* ================= SAVE ================= */}
