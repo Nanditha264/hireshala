@@ -1,6 +1,6 @@
 import { useCallback, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { FileText, Calendar, ArrowRight } from "lucide-react";
+import { FileText, Calendar, ArrowRight, Loader2 } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaTwitter, FaFacebook } from "react-icons/fa";
 
 import InputField from "./components/InputField";
@@ -554,8 +554,17 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               : "hover:brightness-110 active:scale-[0.99]"
           }`}
         >
-          <span>{isApiSubmitting ? "Saving..." : "Save & Continue"}</span>
-          {!isApiSubmitting && <ArrowRight size={18} aria-hidden="true" />}
+          {isApiSubmitting ? (
+            <>
+              <Loader2 size={18} className="animate-spin shrink-0" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <span>Save & Continue</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </>
+          )}
         </button>
       </div>
     </form>

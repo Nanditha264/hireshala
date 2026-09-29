@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { getPremiumApplication, getCandidateEmail, updateCandidateEmail, updateCandidatePersonal, addPremiumApplication, uploadCandidateResume } from "../../../../services/candidate/candidateServices";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { PersonalInformationSection } from "./components/PersonalInformationSection";
 import { InternshipProgramSection } from "./components/InternshipProgramSection";
@@ -557,13 +557,21 @@ export default function PremiumInternshipApplicationForm() {
 
         <div className="flex flex-row flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-4 pt-2">
           <button type="button" onClick={handleSaveAsDraft} disabled={isSavingDraft || isProceedingToPayment} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl border-2 border-[#003EA8] cursor-pointer whitespace-nowrap hover:bg-gray-50 disabled:opacity-50">
+            {isSavingDraft && <Loader2 size={18} className="animate-spin text-[#003EA8]" />}
             <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-[#003EA8]">{isSavingDraft ? "Saving..." : "Save as Draft"}</span>
           </button>
           <button type="button" onClick={handleSaveAndContinue} disabled={isSavingDraft || isProceedingToPayment} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl bg-gradient-to-b from-[#003996] to-[#005DF6] hover:from-[#002e7a] hover:to-[#004bb5] cursor-pointer whitespace-nowrap disabled:opacity-50">
-            <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">
-              {isProceedingToPayment ? "Processing..." : "Proceed to Payment"}
-            </span>
-            {!isProceedingToPayment && <ArrowRight size={16} className="text-white sm:w-[18px] sm:h-[18px]" />}
+            {isProceedingToPayment ? (
+              <>
+                <Loader2 size={18} className="animate-spin text-white" />
+                <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">Processing...</span>
+              </>
+            ) : (
+              <>
+                <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">Proceed to Payment</span>
+                <ArrowRight size={16} className="text-white sm:w-[18px] sm:h-[18px]" />
+              </>
+            )}
           </button>
         </div>
       </main>

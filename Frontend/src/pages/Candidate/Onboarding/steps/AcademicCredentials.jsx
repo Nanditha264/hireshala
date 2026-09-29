@@ -52,6 +52,13 @@ const INITIAL_FORM_DATA = {
   cgpa: "",
 };
 
+const FIELD_SANITIZERS = {
+  collegeName: (v) => v.replace(/[^a-zA-Z\s'.-]/g, "").slice(0, 60),
+  customDegree: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 40),
+  customBranch: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 40),
+  passingYear: (v) => v.replace(/\D/g, "").slice(0, 4),
+};
+
 // ---------- Field Components ----------
 
 const Field = ({ label, required, error, children }) => (

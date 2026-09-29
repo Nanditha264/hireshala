@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Mail, Phone, Globe, Calendar, ArrowRight } from "lucide-react";
+import { Mail, Phone, Globe, Calendar, ArrowRight, Loader2 } from "lucide-react";
 import { recruiterProfileInfo } from "../../../../services/recuriter/recruiter-profile";
 
 import {
@@ -488,8 +488,17 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
               : "text-white hover:brightness-110 active:scale-[0.99] cursor-pointer shadow-md"
           }`}
         >
-          <span>{isApiSubmitting ? "Saving..." : "Save & Continue"}</span>
-          {!isApiSubmitting && <ArrowRight size={20} aria-hidden="true" />}
+          {isApiSubmitting ? (
+            <>
+              <Loader2 size={20} className="animate-spin shrink-0" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <span>Save & Continue</span>
+              <ArrowRight size={20} aria-hidden="true" />
+            </>
+          )}
         </button>
       </div>
     </form>
