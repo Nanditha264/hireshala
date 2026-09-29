@@ -49,7 +49,8 @@ const CorporateLaunchpadLanding = lazy(
   () => import("../pages/landing_page/Premium/CorporateLaunchpad"),
 );
 const ManagedHiringList = lazy(
-  () => import("../pages/landing_page/ManagedHiring/ManagedHiringList"),
+    () => import("../pages/landing_page/managedhiring/ManagedHiringList"),
+
 );
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 
