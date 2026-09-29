@@ -1,13 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import PostLoginHeader from "../pages/Candidate/Dashboard/component/PostLoginHeader";
 import PostLoginSidebar from "../pages/Candidate/Dashboard/component/PostLoginSidebar";
 
+const STORAGE_KEY = "hireshala_student_sidebar_open";
+
 export default function CandidateLayout() {
   const location = useLocation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
-  );
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        return saved === "true";
+      }
+      return window.innerWidth >= 1024;
+    }
+    return true;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(STORAGE_KEY, String(isSidebarOpen));
+    }
+  }, [isSidebarOpen]);
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 

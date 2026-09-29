@@ -67,9 +67,9 @@ const Home = () => {
       {/* <GuidanceSection /> */}
 
       {/* <AboveFooterSection /> */}
-      <ForCompanies/>
-      <CareerProgram/>
-      <Forcandidates/>
+      <ForCompanies />
+      <CareerProgram />
+      <Forcandidates />
 
       <Suspense fallback={null}>
 

@@ -90,7 +90,7 @@ export default function InternshipList() {
             </div>
 
             {/* Desktop View */}
-            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 lg:gap-10 w-full">
+            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-6 lg:gap-8 w-full">
               {visibleInternships.map((internship) => (
                 <OpportunityCard
                   key={internship.id}
