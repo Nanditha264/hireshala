@@ -328,7 +328,7 @@ const JobSection = ({ jobs, onCardClick }) => {
                 ))
               ) : (
                 <div className="flex min-h-[260px] w-full items-center justify-center rounded-[16px] border border-dashed border-[#93C5FD] bg-white/80 p-8 text-center text-sm font-medium text-slate-600">
-                  No jobs match the selected filter.
+                  No active jobs available at the moment.
                 </div>
               )}
             </div>

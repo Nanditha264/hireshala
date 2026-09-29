@@ -122,7 +122,7 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
                 ))
               ) : (
                 <div className="flex min-h-[260px] w-full items-center justify-center rounded-[16px] border border-dashed border-[#93C5FD] bg-white/80 p-8 text-center text-sm font-medium text-slate-600">
-                  No internships match the selected filter.
+                  No active internships available at the moment.
                 </div>
               )}
             </div>

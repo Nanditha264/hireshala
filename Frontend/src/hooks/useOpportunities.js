@@ -4,8 +4,8 @@ import { formatStipendOrSalary, isDeadlineExpired, getOpportunityDeadline } from
 
 function isPublishedStatus(j) {
   if (!j) return false;
-  const s = j?.status || j?.rawJob?.status;
-  const isStatusPublished = !s || s === "PUBLISHED" || s === "Accepted" || s === "Published";
+  const s = String(j?.status || j?.rawJob?.status || "").toUpperCase();
+  const isStatusPublished = !s || s === "PUBLISHED" || s === "ACCEPTED" || s === "ACTIVE" || s === "OPEN";
   if (!isStatusPublished) return false;
 
   const rawDeadline = getOpportunityDeadline(j);
@@ -354,7 +354,7 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
   const timeoutRef = useRef(null);
 
   useEffect(() => {
-    fetchFn({ limit: 50, status: "PUBLISHED" }).then((res) => {
+    fetchFn({ limit: 50 }).then((res) => {
       if (res?.success) {
         const rawJobs = extractRawJobs(res.data);
         if (Array.isArray(rawJobs)) {
