@@ -134,8 +134,17 @@ export function isValidationError(error) {
   );
 }
 
+export function isUserNotFoundError(error) {
+  const code = error?.response?.data?.code;
+  const msg = error?.response?.data?.message || error?.message;
+  return (
+    code === "USER_NOT_FOUND" ||
+    (typeof msg === "string" && msg.toLowerCase().includes("user not found"))
+  );
+}
+
 export function isAuthError(error) {
-  return error.response?.status === 401;
+  return error?.response?.status === 401 || isUserNotFoundError(error);
 }
 
 export function isPermissionError(error) {

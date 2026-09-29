@@ -95,7 +95,6 @@ async function getTokenForPrivateApi() {
         return refreshPromise;
       }
       refreshPromise = (async () => {
-        alert("token re-activate");
         try {
           const response = await API.post(
             "/auth/refresh-token",

@@ -1,6 +1,8 @@
 import axios from "axios";
 import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
+import { tokenStorage } from "./helper/tokenStorage";
+import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
   stopTokenExpirationWatcher,
@@ -61,10 +63,50 @@ PrivateApi.interceptors.request.use(
 
 PrivateApi.interceptors.response.use(
   (response) => {
+    // Check if backend returns 200 OK with success: false and USER_NOT_FOUND
+    if (
+      response?.data?.success === false &&
+      (response?.data?.code === "USER_NOT_FOUND" ||
+        response?.data?.message?.toLowerCase?.()?.includes("user not found"))
+    ) {
+      console.warn("[PrivateApi] USER_NOT_FOUND in response data. Logging out...");
+      tokenStorage.removeToken();
+      localStorage.removeItem("user");
+      localStorage.removeItem("userRole");
+      stopTokenExpirationWatcher();
+      toast.error("User session expired or user not found. Please log in again.", {
+        id: "user-not-found-toast",
+      });
+      setTimeout(() => {
+        window.location.replace("/");
+      }, 1000);
+      return response;
+    }
     return response;
   },
   async (error) => {
-    const originalConfig = error.config;
+    const originalConfig = error.config || {};
+    const errCode = error.response?.data?.code;
+    const errMsg = error.response?.data?.message || error?.message;
+
+    // Check for USER_NOT_FOUND in error response
+    if (
+      errCode === "USER_NOT_FOUND" ||
+      (typeof errMsg === "string" && errMsg.toLowerCase().includes("user not found"))
+    ) {
+      console.warn("[PrivateApi] USER_NOT_FOUND error response. Logging out...");
+      tokenStorage.removeToken();
+      localStorage.removeItem("user");
+      localStorage.removeItem("userRole");
+      stopTokenExpirationWatcher();
+      toast.error("User account not found or session invalid. Please log in again.", {
+        id: "user-not-found-toast",
+      });
+      setTimeout(() => {
+        window.location.replace("/");
+      }, 1000);
+      throw error;
+    }
 
     // Handle 401 Unauthorized - try to refresh token
     if (
@@ -82,7 +124,6 @@ PrivateApi.interceptors.response.use(
         originalConfig.headers.Authorization = `Bearer ${tokenData.token}`;
 
         // Reset the expiration watcher with the new token
-        // This will dismiss the old warning (if any) and schedule a new one
         startTokenExpirationWatcher(tokenData.token);
 
         // Retry the original request
@@ -93,16 +134,11 @@ PrivateApi.interceptors.response.use(
       const isRecoverable = tokenData?.response?.data?.isRecoverable;
 
       if (isRecoverable) {
-        // Invalid refresh token - let UI show message and wait for page refresh
-        // Stop the expiration watcher since session is ending
         stopTokenExpirationWatcher();
-
-        // Don't redirect yet, throw error to stop the request
         throw new Error("Invalid refresh token - please refresh the page");
       }
 
       // Refresh failed - redirect to login
-      // Stop the expiration watcher since session is ending
       stopTokenExpirationWatcher();
 
       setTimeout(() => {
@@ -113,7 +149,6 @@ PrivateApi.interceptors.response.use(
     }
 
     // Use global error handler for all other errors
-    // Skip toast for auth errors as they're handled above
     const isSkipToast = isAuthError(error) && originalConfig._retry;
 
     handleApiError(error, {

@@ -319,7 +319,7 @@ export default function Footer() {
           </p>
 
           <a
-            href="https://whatsapp.com"
+            href="https://whatsapp.com/channel/0029Vb7zrOT7IUYPl2N8Qc1a"
             target="_blank"
             rel="noopener noreferrer"
             className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/80 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#012C95] hover:shadow-lg focus:outline-none"
