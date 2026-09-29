@@ -36,35 +36,13 @@ const today = new Date().toISOString().split("T")[0];
         updated.lastWorkingDate = "";
       }
       
-      if (isInternship) {
-        if (field === "joiningDate" || field === "duration") {
-          if (updated.joiningDate && updated.duration) {
-            const months = parseInt(updated.duration);
-            if (!isNaN(months)) {
-              const date = new Date(updated.joiningDate);
-              date.setMonth(date.getMonth() + months);
-              updated.lastWorkingDate = date.toISOString().split("T")[0];
-            }
-          } else if (updated.joiningDate && updated.lastWorkingDate) {
-            const start = new Date(updated.joiningDate);
-            const end = new Date(updated.lastWorkingDate);
-            if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end > start) {
-              const m = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
-              if (m >= 1 && m <= 12) {
-                updated.duration = `${m} ${m === 1 ? "Month" : "Months"}`;
-              }
-            }
-          }
-        } else if (field === "lastWorkingDate") {
-          if (updated.joiningDate && updated.lastWorkingDate) {
-            const start = new Date(updated.joiningDate);
-            const end = new Date(updated.lastWorkingDate);
-            if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && end > start) {
-              const m = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
-              if (m >= 1 && m <= 12) {
-                updated.duration = `${m} ${m === 1 ? "Month" : "Months"}`;
-              }
-            }
+      if (isInternship && (field === "joiningDate" || field === "duration")) {
+        if (updated.joiningDate && updated.duration) {
+          const months = parseInt(updated.duration);
+          if (!isNaN(months)) {
+            const date = new Date(updated.joiningDate);
+            date.setMonth(date.getMonth() + months);
+            updated.lastWorkingDate = date.toISOString().split("T")[0];
           }
         }
       }
@@ -308,6 +286,7 @@ const today = new Date().toISOString().split("T")[0];
     handleInputChange("joiningDate", e.target.value)
   }
   min="1970-01-01"
+  max={new Date().toISOString().split("T")[0]}
   error={errors.joiningDate}
 />
 
@@ -338,14 +317,18 @@ const today = new Date().toISOString().split("T")[0];
                 <option value="" disabled className="text-[#94A3B8]">
                   Select duration
                 </option>
-                {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
-                  const label = `${m} ${m === 1 ? "Month" : "Months"}`;
-                  return (
-                    <option key={m} value={label} className="text-[#0F172A]">
-                      {label}
-                    </option>
-                  );
-                })}
+
+                <option value="2 Months" className="text-[#0F172A]">
+                  2 Months
+                </option>
+
+                <option value="3 Months" className="text-[#0F172A]">
+                  3 Months
+                </option>
+
+                <option value="6 Months" className="text-[#0F172A]">
+                  6 Months
+                </option>
               </select>
 
               <ChevronDown
