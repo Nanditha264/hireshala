@@ -6,6 +6,7 @@ import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "../Internships/StudentOpportunityListPage";
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import ManagedHiringBanner from "./ManagedHiringBanner";
 
 const MANAGED_HIRING_SEO = {
   title: "Managed Hiring | HireShala Student Portal",
@@ -144,8 +145,11 @@ export default function ManagedHiring() {
   return (
     <StudentOpportunityListPage
       seo={MANAGED_HIRING_SEO}
-      heroTitle="Explore Opportunities Tailored to you"
-      heroSubtitle="Discover internship and job  opportunities that help you apply your knowledge in real-world environments."
+      heroComponent={
+        <div className="">
+          <ManagedHiringBanner />
+        </div>
+      }
       type="internship"
       items={visibleOpportunities}
       searchVal={searchVal}

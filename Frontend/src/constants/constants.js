@@ -1,5 +1,5 @@
 export const WORK_MODE_TABS = ["All", "Remote", "Hybrid", "Onsite"];
-export const PUBLIC_WORK_MODE_TABS = ["All", "Managed Hiring", "Remote", "Hybrid", "Onsite"];
+export const PUBLIC_WORK_MODE_TABS = ["All",  "Remote", "Hybrid", "Onsite"];
 
 export const DEFAULT_VISIBLE_COUNT = 8;
 

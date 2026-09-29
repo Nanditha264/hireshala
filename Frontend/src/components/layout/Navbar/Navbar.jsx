@@ -17,7 +17,7 @@ import Logo from "../../../assets/icons/main_logo.svg";
 
 export default function Navbar() {
   const location = useLocation();
-  const [premiumOpen, setPremiumOpen] = useState(false);
+ 
   const [signupOpen, setSignupOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobilePremiumOpen, setMobilePremiumOpen] = useState(false);
@@ -72,18 +72,19 @@ export default function Navbar() {
       label: "Job Opportunities",
       path: "/jobs",
     },
+    {
+      label: "Managed Hiring",
+      path: "/managed-hiring",
+      icon: (
+        <Crown
+          size={18}
+          className="text-yellow-400 fill-yellow-400/20"
+        />
+      ),
+    },
   ];
 
-  const premiumLinks = [
-    {
-      label: "Internship Program",
-      path: "/premium/internship",
-    },
-    {
-      label: "Corporate Launchpad",
-      path: "/premium/corporate-launchpad",
-    },
-  ];
+  
 
   const signupLinks = [
     {
@@ -96,9 +97,7 @@ export default function Navbar() {
     },
   ];
 
-  const isPremiumActive = premiumLinks.some(
-    (item) => location.pathname === item.path,
-  );
+  
 
   return (
     <nav className="sticky top-0 z-50 w-full h-[69px] xl:h-[88px] bg-[#012C95] px-5 xl:px-6 flex items-center justify-between select-none rounded-b-[3px] xl:rounded-none text-white text-sm 2xl:text-lg font-normal">
@@ -112,78 +111,100 @@ export default function Navbar() {
           />
         </Link>
       </div>
-      
+
       {/* 2. Desktop Navigation & Action Items */}
       <div className="hidden xl:flex flex-1 items-center justify-between w-full ml-10 xl:ml-20 2xl:ml-32">
-        {navLinks.map((link) => (
-            <NavLink
-              key={link.label}
-              to={link.path}
-              className={({ isActive }) =>
-                `flex items-center text-white whitespace-nowrap transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white hover:font-medium origin-center ${
-                  isActive
-                    ? "underline underline-offset-6 font-semibold"
-                    : ""
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+      {navLinks.map((link) => (
+  <NavLink
+    key={link.label}
+    to={link.path}
+    className={({ isActive }) =>
+      `flex items-center gap-1.5 whitespace-nowrap text-white transition-all duration-200 ${
+        isActive
+          ? "font-semibold underline underline-offset-6"
+          : ""
+      }`
+    }
+  >
+    {link.icon && link.icon}
+    {link.label}
+  </NavLink>
+))}
 
-          {/* Premium Dropdown */}
+        {/* Premium Dropdown */}
+        
+
+        {/* Right Action Group */}
+        <div className="flex items-center gap-6 2xl:gap-8">
+          {/* Auth Links */}
+          <div className="flex items-center gap-4 2xl:gap-6">
+            {/* Candidate Login */}
+            <Link
+              to="/candidate-login"
+              className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
+            >
+              <User size={16} />
+              Candidate Login
+            </Link>
+
+            <span className="h-7 w-px bg-white shrink-0" />
+
+            {/* Recruiter Login */}
+            <Link
+              to="/recruiter-login"
+              className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
+            >
+              <Briefcase size={16} />
+              Recruiter Login
+            </Link>
+          </div>
+
+          {/* Sign Up Dropdown (Hover Trigger) */}
           <div
             className="relative"
-            ref={premiumRef}
-            onMouseEnter={() => setPremiumOpen(true)}
-            onMouseLeave={() => setPremiumOpen(false)}
+            ref={signupRef}
+            onMouseEnter={() => setSignupOpen(true)}
+            onMouseLeave={() => setSignupOpen(false)}
           >
             <button
               type="button"
-              onClick={() => setPremiumOpen((prev) => !prev)}
-              onFocus={() => setPremiumOpen(true)}
+              onClick={() => setSignupOpen((prev) => !prev)}
+              onFocus={() => setSignupOpen(true)}
               onBlur={(e) => {
-                if (!premiumRef.current.contains(e.relatedTarget)) {
-                  setPremiumOpen(false);
+                if (!signupRef.current.contains(e.relatedTarget)) {
+                  setSignupOpen(false);
                 }
               }}
-              className={`flex items-center gap-1 cursor-pointer text-white font-normal text-sm 2xl:text-lg focus:outline-none pb-1 transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center whitespace-nowrap ${
-                isPremiumActive
-                  ? "border-b-2 border-yellow-400 font-semibold"
-                  : ""
-              }`}
+              className="flex items-center gap-1 bg-linear-to-l from-[#C0DCFE] to-[#F8FBFE] text-[#012C95] px-4 py-2 rounded-lg font-normal cursor-pointer transform-gpu hover:scale-110 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-200 ease-out whitespace-nowrap"
               aria-haspopup="true"
-              aria-expanded={premiumOpen}
+              aria-expanded={signupOpen}
             >
-              <Crown size={16} className="text-yellow-400" />
-              Premium
+              <span className="text-[14px] 2xl:text-[16px] font-medium">
+                Sign Up
+              </span>
               <ChevronDown
-                size={18}
-                className={
-                  premiumOpen
-                    ? "rotate-180 transition-transform duration-200"
-                    : "transition-transform duration-200"
-                }
+                size={20}
+                className={`transition-transform duration-200 ${signupOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
             <div
-              className={`absolute top-full left-0 w-56 pt-2 z-50 transition-all duration-200 origin-top-left ${
-                premiumOpen
-                  ? "opacity-100 scale-100 pointer-events-auto translate-y-0"
-                  : "opacity-0 scale-95 pointer-events-none -translate-y-2"
-              }`}
+              className={`absolute top-full right-0 w-52 pt-2 z-50 transition-all duration-200 origin-top-right ${signupOpen
+                ? "opacity-100 scale-100 pointer-events-auto translate-y-0"
+                : "opacity-0 scale-95 pointer-events-none -translate-y-2"
+                }`}
             >
               <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-100">
-                {premiumLinks.map((item) => (
+                {signupLinks.map((item) => (
                   <Link
                     key={item.label}
                     to={item.path}
                     className="block px-4 py-3 text-sm text-[#012C95] font-medium hover:bg-gray-200 transition-colors focus:bg-gray-200 focus:outline-none"
-                    onClick={() => setPremiumOpen(false)}
+                    onClick={() => setSignupOpen(false)}
                     onBlur={(e) => {
-                      if (!premiumRef.current.contains(e.relatedTarget)) {
-                        setPremiumOpen(false);
+                      if (!signupRef.current.contains(e.relatedTarget)) {
+                        setSignupOpen(false);
                       }
                     }}
                   >
@@ -192,89 +213,6 @@ export default function Navbar() {
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Right Action Group */}
-          <div className="flex items-center gap-6 2xl:gap-8">
-            {/* Auth Links */}
-            <div className="flex items-center gap-4 2xl:gap-6">
-              {/* Candidate Login */}
-              <Link
-                to="/candidate-login"
-                className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
-              >
-                <User size={16} />
-                Candidate Login
-              </Link>
-
-              <span className="h-7 w-px bg-white shrink-0" />
-
-              {/* Recruiter Login */}
-              <Link
-                to="/recruiter-login"
-                className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
-              >
-                <Briefcase size={16} />
-                Recruiter Login
-              </Link>
-            </div>
-
-            {/* Sign Up Dropdown (Hover Trigger) */}
-            <div
-              className="relative"
-              ref={signupRef}
-              onMouseEnter={() => setSignupOpen(true)}
-              onMouseLeave={() => setSignupOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setSignupOpen((prev) => !prev)}
-                onFocus={() => setSignupOpen(true)}
-                onBlur={(e) => {
-                  if (!signupRef.current.contains(e.relatedTarget)) {
-                    setSignupOpen(false);
-                  }
-                }}
-                className="flex items-center gap-1 bg-linear-to-l from-[#C0DCFE] to-[#F8FBFE] text-[#012C95] px-4 py-2 rounded-lg font-normal cursor-pointer transform-gpu hover:scale-110 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-200 ease-out whitespace-nowrap"
-                aria-haspopup="true"
-                aria-expanded={signupOpen}
-              >
-                <span className="text-[14px] 2xl:text-[16px] font-medium">
-                  Sign Up
-                </span>
-                <ChevronDown
-                  size={20}
-                  className={`transition-transform duration-200 ${
-                    signupOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
-
-              <div
-                className={`absolute top-full right-0 w-52 pt-2 z-50 transition-all duration-200 origin-top-right ${
-                  signupOpen
-                    ? "opacity-100 scale-100 pointer-events-auto translate-y-0"
-                    : "opacity-0 scale-95 pointer-events-none -translate-y-2"
-                }`}
-              >
-                <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-100">
-                  {signupLinks.map((item) => (
-                    <Link
-                      key={item.label}
-                      to={item.path}
-                      className="block px-4 py-3 text-sm text-[#012C95] font-medium hover:bg-gray-200 transition-colors focus:bg-gray-200 focus:outline-none"
-                      onClick={() => setSignupOpen(false)}
-                      onBlur={(e) => {
-                        if (!signupRef.current.contains(e.relatedTarget)) {
-                          setSignupOpen(false);
-                        }
-                      }}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
           </div>
         </div>
       </div>
@@ -360,9 +298,8 @@ export default function Navbar() {
                     </div>
                     <ChevronRight
                       size={18}
-                      className={`text-gray-400 transition-transform duration-200 ${
-                        mobilePremiumOpen ? "rotate-90" : ""
-                      }`}
+                      className={`text-gray-400 transition-transform duration-200 ${mobilePremiumOpen ? "rotate-90" : ""
+                        }`}
                     />
                   </button>
 

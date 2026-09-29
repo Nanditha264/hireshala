@@ -193,8 +193,11 @@ const PublicRoute = () => {
             element={<PublicRouteGuard element={<InternshipDetails />} targetType="internships" />}
           />
           <Route path="/internships/:slug" element={<PublicRouteGuard element={<InternshipDetails />} targetType="internships" />} />
-
-          <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
+          <Route
+              path="/managed-hiring"
+              element={<ManagedHiring />}
+            />       
+               <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
           <Route path="/jobs/Explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
           <Route path="/jobs/explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
           <Route path="/jobs/:slug" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
