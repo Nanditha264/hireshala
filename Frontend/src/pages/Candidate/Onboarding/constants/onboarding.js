@@ -176,3 +176,12 @@ export const LANGUAGES = [
 ];
 
 export const PROFICIENCY_LEVELS = ["Basic", "Fluent", "Native"];
+
+const CURRENT_YEAR = new Date().getFullYear();
+const MIN_PASSING_YEAR = 2015;
+const MAX_PASSING_YEAR = CURRENT_YEAR + 6;
+
+export const PASSING_YEARS = Array.from(
+  { length: MAX_PASSING_YEAR - MIN_PASSING_YEAR + 1 },
+  (_, i) => String(MIN_PASSING_YEAR + i)
+);

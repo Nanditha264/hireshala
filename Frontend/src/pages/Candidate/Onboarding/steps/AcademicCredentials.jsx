@@ -14,13 +14,14 @@ import {
   DEGREES,
   BRANCHES,
   INDIAN_STATES,
+  PASSING_YEARS,
 } from "../../../Candidate/Onboarding/constants/onboarding";
 
 import { updateCandidateAcademics } from "../../../../services/candidate/candidateServices";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
 
 const CURRENT_YEAR = new Date().getFullYear();
-const MIN_YEAR = 2000;
+const MIN_YEAR = 2015;
 const MAX_YEAR = CURRENT_YEAR + 6;
 
 const TWELFTH_TYPES = ["12th Standard", "Diploma"];
@@ -167,20 +168,16 @@ const validateCollegeLocation = (value) => {
 };
 
 const validatePassingYear = (value) => {
-  const trimmed = value.trim();
+  const str = String(value || "").trim();
 
-  if (!trimmed) {
+  if (!str) {
     return "Passing Year is required";
   }
 
-  if (trimmed.length !== 4) {
-    return "Enter a 4 digit year";
-  }
+  const year = Number(str);
 
-  const year = Number(trimmed);
-
-  if (year < MIN_YEAR || year > MAX_YEAR) {
-    return `Enter a year between ${MIN_YEAR} and ${MAX_YEAR}`;
+  if (Number.isNaN(year) || year < MIN_YEAR || year > MAX_YEAR) {
+    return `Select a year between ${MIN_YEAR} and ${MAX_YEAR}`;
   }
 
   return "";
@@ -668,20 +665,16 @@ function AcademicCredentials() {
 
               {/* Passing Year */}
               <div className="md:col-span-1">
-                <Field
+                <CustomSelect
                   label="Passing Year"
                   required
+                  name="passingYear"
+                  value={formData.passingYear ? String(formData.passingYear) : ""}
+                  onChange={handleChange}
+                  options={PASSING_YEARS}
+                  placeholder="Select Passing Year"
                   error={errors.passingYear}
-                >
-                  <TextField
-                    name="passingYear"
-                    value={formData.passingYear}
-                    onChange={handleChange}
-                    placeholder="Enter Passing Year"
-                    inputMode="numeric"
-                    maxLength={4}
-                  />
-                </Field>
+                />
               </div>
             </div>
 
