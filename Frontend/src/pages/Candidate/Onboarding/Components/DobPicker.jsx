@@ -38,7 +38,10 @@ const splitDate = (str) => {
 // Day 0 of the next month is the last day of this one — handles leap years.
 const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
 
-function DobPicker({ name = "dob", value, onChange, min, max, error , disabled = false}) {
+const defaultMin = "1970-01-01";
+const defaultMax = `${new Date().getFullYear() + 25}-12-31`;
+
+function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = false }) {
   const wrapRef = useRef(null);
   const panelRef = useRef(null);
   const yearListRef = useRef(null);
@@ -49,14 +52,34 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
   // true = panel sits above the field, false = below
   const [dropUp, setDropUp] = useState(false);
 
+  const effectiveMin = min || defaultMin;
+  const effectiveMax = max || defaultMax;
+
   const sel = splitDate(value);
-  const minD = splitDate(min);
-  const maxD = splitDate(max);
+  const minD = splitDate(effectiveMin);
+  const maxD = splitDate(effectiveMax);
+
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth() + 1;
 
   // Which month the calendar is currently showing. Starts on the selected
-  // date, or on the newest allowed month when nothing is picked yet.
-  const [viewY, setViewY] = useState(sel.y || maxD.y);
-  const [viewM, setViewM] = useState(sel.m || maxD.m);
+  // date, or on current month/year if allowed.
+  const [viewY, setViewY] = useState(() => {
+    if (sel.y) return sel.y;
+    if (maxD.y >= currentYear && minD.y <= currentYear) return currentYear;
+    return maxD.y || currentYear;
+  });
+  const [viewM, setViewM] = useState(() => sel.m || currentMonth);
+
+  useEffect(() => {
+    if (value) {
+      const parsed = splitDate(value);
+      if (parsed.y && parsed.m) {
+        setViewY(parsed.y);
+        setViewM(parsed.m);
+      }
+    }
+  }, [value]);
 
   // Close on click outside or Escape
   useEffect(() => {
@@ -117,7 +140,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
   for (let y = maxD.y; y >= minD.y; y--) years.push(y);
 
   // ISO strings compare correctly as plain text, so < and > are enough here.
-  const outOfRange = (key) => (min && key < min) || (max && key > max);
+  const outOfRange = (key) => (effectiveMin && key < effectiveMin) || (effectiveMax && key > effectiveMax);
 
   const monthDisabled = (y, m) =>
     outOfRange(toKey(y, m, daysInMonth(y, m))) && outOfRange(toKey(y, m, 1));

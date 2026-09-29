@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, MapPin } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Header from "../../../Candidate/Onboarding/Components/Header";
@@ -12,7 +11,7 @@ import { GraduationCapIcon } from "../../../Candidate/Onboarding/Components/Icon
 import {
   PERCENTAGE_RANGES,
   DEGREES,
-  BRANCHES,
+  INDIAN_STATES,
 } from "../../../Candidate/Onboarding/constants/onboarding";
 
 import { updateCandidateAcademics } from "../../../../services/candidate/candidateServices";
@@ -21,7 +20,6 @@ import { formDataStorage } from "../../../../utils/helper/storageHelper";
 const CURRENT_YEAR = new Date().getFullYear();
 const MIN_YEAR = 2000;
 const MAX_YEAR = CURRENT_YEAR + 6;
-
 const TWELFTH_TYPES = ["12th Standard", "Diploma"];
 
 const LOCATION_REGEX = /^[a-zA-Z\s,-]+$/;
@@ -46,12 +44,71 @@ const INITIAL_FORM_DATA = {
   degree: "",
   customDegree: "",
   branch: "",
-  customBranch: "",
   passingYear: "",
-  cgpa: "",
 };
 
-// ---------- Field Components ----------
+// Per-field input cleaning — keyed by field name so handleChange stays flat.
+// Any field not listed here is stored exactly as typed.
+const FIELD_SANITIZERS = {
+  // letters, spaces, apostrophes, periods, hyphens only, max 60 chars
+  collegeName: (v) => v.replace(/[^a-zA-Z\s'.-]/g, "").slice(0, 60),
+  // letters, spaces, hyphens, dots only, max 40 chars
+  customDegree: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 40),
+  branch: (v) => v.replace(/[^a-zA-Z0-9\s.&/()'-]/g, "").slice(0, 60),
+  passingYear: (v) => v.replace(/\D/g, "").slice(0, 4),
+};
+
+// ---------- Validation helpers ----------
+// Each returns an error message, or "" when the value is fine.
+
+const validateCollegeName = (value) => {
+  if (!value.trim()) return "College / Institute Name is required";
+  if (!COLLEGE_NAME_REGEX.test(value.trim()))
+    return "College Name cannot contain numbers or special characters";
+  if (value.trim().length > 60)
+    return "College Name cannot exceed 60 characters";
+  return "";
+};
+
+const validateCollegeLocation = (value) => {
+  if (!value || !value.trim()) return "College State is required";
+  return "";
+};
+
+const validateBranch = (value) => {
+  if (!value.trim()) return "Branch / Specialization is required";
+  if (value.trim().length > 60)
+    return "Branch / Specialization cannot exceed 60 characters";
+  return "";
+};
+
+const validatePassingYear = (value) => {
+  if (!value.trim()) return "Passing Year is required";
+  if (value.length !== 4) return "Enter a 4 digit year";
+  if (Number(value) < MIN_YEAR || Number(value) > MAX_YEAR)
+    return `Enter a year between ${MIN_YEAR} and ${MAX_YEAR}`;
+  return "";
+};
+
+
+
+// Degree shares a shape: a select, plus a free-text box when "Other"
+// is picked. Writes into whichever of the two keys actually failed.
+const assignSelectWithOther = (newErrors, keys, values, messages) => {
+  if (!values.selected) {
+    newErrors[keys.select] = messages.required;
+    return;
+  }
+  if (values.selected !== "Other") return;
+
+  if (!values.custom.trim()) {
+    newErrors[keys.custom] = messages.customMissing;
+  } else if (!ALPHA_TEXT_REGEX.test(values.custom.trim())) {
+    newErrors[keys.custom] = messages.customInvalid;
+  }
+};
+
+// ---------- Shared pieces ----------
 
 const Field = ({ label, required, error, children }) => (
   <div className="md:col-span-1">
@@ -121,50 +178,7 @@ const RadioOption = ({
   </label>
 );
 
-// ---------- Validation ----------
 
-const validateCollegeName = (value) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    return "College / Institute Name is required";
-  }
-
-  if (!COLLEGE_NAME_REGEX.test(trimmed)) {
-    return "College Name cannot contain numbers or special characters";
-  }
-
-  if (trimmed.length > 60) {
-    return "College Name cannot exceed 60 characters";
-  }
-
-  return "";
-};
-
-const validateCollegeLocation = (value) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    return "College State is required";
-  }
-
-  if (!LOCATION_REGEX.test(trimmed)) {
-    return "College State cannot contain numbers or special characters";
-  }
-
-  if (trimmed.length > 50) {
-    return "College State cannot exceed 50 characters";
-  }
-
-  return "";
-};
-
-const validatePassingYear = (value) => {
-  const trimmed = value.trim();
-
-  if (!trimmed) {
-    return "Passing Year is required";
-  }
 
   if (trimmed.length !== 4) {
     return "Enter a 4 digit year";
@@ -216,10 +230,10 @@ function AcademicCredentials() {
       const saved = formDataStorage.get(FORM_STORAGE_KEY);
 
       if (saved) {
-        return {
-          ...INITIAL_FORM_DATA,
-          ...saved,
-        };
+        if (saved.branch === "Other" && saved.customBranch) {
+          saved.branch = saved.customBranch;
+        }
+        return { ...INITIAL_FORM_DATA, ...saved };
       }
     } catch (error) {
       console.error(
@@ -230,26 +244,17 @@ function AcademicCredentials() {
 
     return INITIAL_FORM_DATA;
   });
-
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
   // Restore saved form data
   useEffect(() => {
-    try {
-      const saved = formDataStorage.get(FORM_STORAGE_KEY);
-
-      if (saved) {
-        setFormData((prev) => ({
-          ...prev,
-          ...saved,
-        }));
+    const saved = formDataStorage.get(FORM_STORAGE_KEY);
+    if (saved) {
+      if (saved.branch === "Other" && saved.customBranch) {
+        saved.branch = saved.customBranch;
       }
-    } catch (error) {
-      console.error(
-        "Failed to restore academic credentials:",
-        error,
-      );
+      setFormData((prev) => ({ ...prev, ...saved }));
     }
   }, []);
 
@@ -265,74 +270,8 @@ function AcademicCredentials() {
     }
   }, [formData]);
 
-  // ---------- Input Handlers ----------
-
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    let nextValue = value;
-
-    switch (name) {
-      case "collegeName":
-        nextValue = value
-          .replace(/[^a-zA-Z\s'.-]/g, "")
-          .slice(0, 60);
-        break;
-
-      case "collegeLocation":
-        nextValue = value
-          .replace(/[^a-zA-Z\s,-]/g, "")
-          .slice(0, 50);
-        break;
-
-      case "customDegree":
-        nextValue = value
-          .replace(/[^a-zA-Z\s.-]/g, "")
-          .slice(0, 40);
-        break;
-
-      case "customBranch":
-        nextValue = value
-          .replace(/[^a-zA-Z\s.-]/g, "")
-          .slice(0, 40);
-        break;
-
-      case "passingYear":
-        nextValue = value
-          .replace(/\D/g, "")
-          .slice(0, 4);
-        break;
-
-      default:
-        nextValue = value;
-    }
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: nextValue,
-    }));
-
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
-    }
-  };
-
-  const setTwelfthType = (type) => {
-    setFormData((prev) => ({
-      ...prev,
-      twelfthType: type,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      twelfthPercentage: "",
-    }));
-  };
-
-  // ---------- Validation ----------
 
   const validateForm = () => {
     const f = formData;
@@ -381,38 +320,8 @@ function AcademicCredentials() {
       },
     );
 
-    assignSelectWithOther(
-      newErrors,
-      {
-        select: "branch",
-        custom: "customBranch",
-      },
-      {
-        selected: f.branch,
-        custom: f.customBranch,
-      },
-      {
-        required:
-          "Branch / Specialization is required",
-        customMissing:
-          "Please specify your specialization",
-        customInvalid:
-          "Specialization must contain only letters",
-      },
-    );
-
-    const passingYearError = validatePassingYear(
-      f.passingYear,
-    );
-
-    if (passingYearError) {
-      newErrors.passingYear = passingYearError;
-    }
-
-    /*
-      CGPA is currently removed from UI,
-      so don't validate it here.
-    */
+    assign("branch", validateBranch(f.branch));
+    assign("passingYear", validatePassingYear(f.passingYear));
 
     setErrors(newErrors);
 
@@ -454,16 +363,11 @@ function AcademicCredentials() {
             formData.degree === "Other"
               ? formData.customDegree.trim()
               : formData.degree,
-
-          branch:
-            formData.branch === "Other"
-              ? formData.customBranch.trim()
-              : formData.branch,
-
-          passingYear: Number(
-            formData.passingYear,
-          ),
+          branch: formData.branch.trim(),
+          passingYear: parseInt(formData.passingYear, 10),
+          ...(formData.cgpa ? { cgpa: parseFloat(formData.cgpa) } : {}),
         },
+
       };
 
       const response =
@@ -674,23 +578,18 @@ function AcademicCredentials() {
               />
             </Field>
 
-            {/* College State */}
-            <Field
-              label="College State"
-              required
-              error={errors.collegeLocation}
-            >
-              <TextField
+            <div className="md:col-span-1">
+              <CustomSelect
+                label="College State"
+                required
                 name="collegeLocation"
                 value={formData.collegeLocation}
                 onChange={handleChange}
-                maxLength={50}
-                placeholder="Enter college state"
-                icon={
-                  <MapPin className="w-[16px] h-[16px] text-[#64748B]" />
-                }
+                options={INDIAN_STATES}
+                placeholder="Select college state"
+                error={errors.collegeLocation}
               />
-            </Field>
+            </div>
 
             {/* Degree */}
             {/* <div className="md:col-span-1">
@@ -724,37 +623,19 @@ function AcademicCredentials() {
               )}
             </div>
 
-            {/* Branch */}
-            {/* <div className="md:col-span-1">
-              <CustomSelect
-                label="Branch / Specialization"
-                required
+            <Field
+              label="Branch / Specialization"
+              required
+              error={errors.branch}
+            >
+              <TextField
                 name="branch"
                 value={formData.branch}
                 onChange={handleChange}
-                options={BRANCHES}
-                placeholder="Select your Branch / Specialization"
-                error={errors.branch}
+                maxLength={60}
+                placeholder="Enter Branch / Specialization"
               />
-
-              {formData.branch === "Other" && (
-                <div className="mt-2">
-                  <TextField
-                    name="customBranch"
-                    value={formData.customBranch}
-                    onChange={handleChange}
-                    maxLength={40}
-                    placeholder="Specify your specialization"
-                  />
-
-                  {errors.customBranch && (
-                    <p className="text-red-500 text-sm mt-1">
-                      {errors.customBranch}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div> */} 
+            </Field>
 
             {/* Passing Year */}
             <Field
@@ -773,7 +654,7 @@ function AcademicCredentials() {
             </Field>
           </div>
 
-          {/* ================= SAVE ================= */}
+
 
           <SaveAndContinue
             onClick={handleSubmit}
@@ -789,3 +670,4 @@ function AcademicCredentials() {
 }
 
 export default AcademicCredentials;
+
