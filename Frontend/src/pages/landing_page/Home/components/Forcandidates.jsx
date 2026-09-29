@@ -43,32 +43,36 @@ import {
                 </div>
   
                 <h3 className="text-lg font-bold text-slate-900">
-                  Job Marketplace
+                Job & Internship Marketplace
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                  Find relevant jobs and apply directly.
+                Find jobs and internships and apply directly — completely free for candidates.
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Search jobs
+                    Search jobs & internships
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Apply directly
+                    Create your free account
+                  </li>
+  
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
+                    Apply directly to companies
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
                     Track your applications
                   </li>
-  
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Build your candidate profile
+                    No application fee
                   </li>
                 </ul>
               </div>
@@ -98,33 +102,38 @@ import {
                 </div>
   
                 <h3 className="text-lg font-bold text-slate-900">
-                  Managed Hiring
+                Managed Hiring
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                  Get support throughout the hiring process.
+                Get end-to-end hiring support from application to joining.
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Eligible for Hireshala Drive
+                    100% interview process support
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Fast application tracking
+                    Fast interview coordination
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Interview coordination
+                    Regular selection & rejection updates
                   </li>
   
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
+                    Clear communication throughout
+                  </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
                     Joining support
                   </li>
+                  
                 </ul>
               </div>
   
@@ -157,15 +166,10 @@ import {
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                Get 1-year support for your job & internship journey.
+                Get 1-year personalized support for your job & internship journey.
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
-                  <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Find your career gaps
-                  </li>
-  
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
                     Resume & profile support
@@ -178,11 +182,16 @@ import {
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Direct call if shortlisted
+                    Updates on relevant opportunities
+                  </li>
+  
+                  <li className="flex items-center">
+                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
+                    Get updates via Call, Email & WhatsApp
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Interview support
+                    Ongoing career guidance & support
                   </li>
                 </ul>
               </div>
