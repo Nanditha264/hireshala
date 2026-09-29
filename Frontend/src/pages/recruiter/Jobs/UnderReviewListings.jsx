@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 import { Clock, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import blueLeftArrow from "../../../assets/icons/blue-left-arrow.svg";
 import threeDotsIcon from "../../../assets/icons/three-dots.svg";
@@ -236,14 +237,20 @@ export default function UnderReviewListings({ listType = "jobs" }) {
 
   const handleConfirmDelete = async () => {
     if (deleteModalItem) {
-      const res = listType === "internships" 
-        ? await deleteInternship(deleteModalItem._id || deleteModalItem.id)
-        : await deleteJob(deleteModalItem._id || deleteModalItem.id);
-      if (res.success) {
+      const targetId = deleteModalItem._id || deleteModalItem.id;
+      const isIntern = listType === "internships" || Boolean(deleteModalItem.rawJob?.stipend || deleteModalItem.rawJob?.internshipDuration);
+      let res = isIntern ? await deleteInternship(targetId) : await deleteJob(targetId);
+
+      if (!res?.success) {
+        res = isIntern ? await deleteJob(targetId) : await deleteInternship(targetId);
+      }
+
+      if (res?.success) {
+        toast.success("Listing deleted successfully!");
         handleModalClose();
         fetchUnderReviewListings();
       } else {
-        alert(res.message || "Failed to delete item.");
+        toast.error(res?.message || "Failed to delete item.");
       }
     }
   };

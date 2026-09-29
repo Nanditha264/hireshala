@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import toast from "react-hot-toast";
 import VerificationPending from "./VerificationPending";
 import StatCards from "./StatCards";
 import ListingsTable from "./ListingsTable";
@@ -310,15 +311,19 @@ const PostOpportunity = ({ listType = "jobs" }) => {
   }, [fetchJobs]);
 
   const handleDeleteJob = async (jobId, isInternshipItem) => {
-    const res = (isInternshipItem || listType === "internships")
-      ? await deleteInternship(jobId)
-      : await deleteJob(jobId);
+    const isIntern = isInternshipItem || listType === "internships";
+    let res = isIntern ? await deleteInternship(jobId) : await deleteJob(jobId);
+
+    if (!res?.success) {
+      res = isIntern ? await deleteJob(jobId) : await deleteInternship(jobId);
+    }
 
     if (res?.success) {
+      toast.success("Opportunity deleted successfully!");
       fetchStats();
       fetchJobs();
     } else {
-      alert(res?.message || "Failed to delete item.");
+      toast.error(res?.message || "Failed to delete item.");
     }
   };
 

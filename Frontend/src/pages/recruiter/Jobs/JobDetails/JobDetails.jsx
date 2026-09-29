@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
+import toast from "react-hot-toast";
 
 // Import local components
 import JobHeader from "./Components/JobHeader";
@@ -228,13 +229,19 @@ const JobDetails = ({ jobDetails }) => {
 
   const handleDeleteConfirm = async () => {
     if (targetJobId) {
-      const isInternshipItem = Boolean(job?.stipend || job?.internshipDuration);
-      const res = isInternshipItem ? await deleteInternship(targetJobId) : await deleteJob(targetJobId);
+      const isInternshipItem = Boolean(job?.stipend || job?.internshipDuration || location.pathname.includes("internship"));
+      let res = isInternshipItem ? await deleteInternship(targetJobId) : await deleteJob(targetJobId);
+
+      if (!res?.success) {
+        res = isInternshipItem ? await deleteJob(targetJobId) : await deleteInternship(targetJobId);
+      }
+
       setShowDeleteModal(false);
-      if (res.success) {
-        navigate("/recruiter/jobs");
+      if (res?.success) {
+        toast.success("Listing deleted successfully!");
+        navigate(isInternshipItem ? "/recruiter/internships" : "/recruiter/jobs");
       } else {
-        alert(res.message || "Failed to delete item.");
+        toast.error(res?.message || "Failed to delete item.");
       }
     } else {
       setShowDeleteModal(false);
