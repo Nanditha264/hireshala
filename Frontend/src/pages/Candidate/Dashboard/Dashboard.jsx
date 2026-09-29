@@ -60,8 +60,8 @@ function CardCarouselSection({
 
   const safeItems = Array.isArray(items) ? items : [];
 
-  // Render 4 cards on desktop per row
-  const cardCount = 4;
+  // Sidebar open → 3 cards, sidebar collapsed → 4 cards
+  const cardCount = isSidebarOpen ? 3 : 4;
   const desktopItems = safeItems.slice(0, cardCount);
 
   return (
