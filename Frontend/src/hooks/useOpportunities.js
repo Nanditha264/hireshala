@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { getPublicJobs } from "../services/jobs/publicJobService";
-import { formatStipendOrSalary, isDeadlineExpired, getOpportunityDeadline } from "../utils/helper/opportunityFormatter";
+import { formatStipendOrSalary, isDeadlineExpired, getOpportunityDeadline, isManagedOpportunity } from "../utils/helper/opportunityFormatter";
+export { isManagedOpportunity };
 
 function isPublishedStatus(j) {
   if (!j) return false;
@@ -295,20 +296,6 @@ function isWorkModeOnsite(itemMode) {
   return itemMode === "onsite" || itemMode === "work from office" || itemMode === "on-site";
 }
 
-function isManagedOpportunity(item) {
-  if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
-    item.badge === "MANAGED" ||
-    item.postedBy === "HireShala" ||
-    item.postedByType === "MANAGED_BY_HIRESHALA" ||
-    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    comp.includes("hireshala")
-  );
-}
-
 function matchesWorkMode(item, workMode) {
   if (workMode === "All") return true;
   if (workMode === "Managed Hiring" || workMode === "MANAGED") {
@@ -343,7 +330,7 @@ function matchesSearchQuery(item, query) {
   return searchableFields.some((field) => (field || "").toLowerCase().includes(q));
 }
 
-export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
+export function useOpportunities({ mockData, fetchFn = getPublicJobs, excludeManaged = false }) {
   const [apiJobs, setApiJobs] = useState(null);
   const [searchVal, setSearchVal] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -388,9 +375,12 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs }) {
 
   const filteredOpportunities = useMemo(() => {
     return activeData.filter((item) => {
+      if (excludeManaged && isManagedOpportunity(item)) {
+        return false;
+      }
       return matchesWorkMode(item, workMode) && matchesSearchQuery(item, debouncedSearch);
     });
-  }, [debouncedSearch, workMode, activeData]);
+  }, [debouncedSearch, workMode, activeData, excludeManaged]);
 
   const visibleOpportunities = useMemo(() => {
     return filteredOpportunities.slice(0, visibleCount);

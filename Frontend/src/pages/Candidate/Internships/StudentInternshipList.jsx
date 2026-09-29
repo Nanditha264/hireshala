@@ -4,21 +4,7 @@ import { useInternships } from "../../../features/internships/hooks/useInternshi
 import StudentOpportunityListPage from "./StudentOpportunityListPage";
 import { INTERNSHIPS_SEO } from "./opportunitySeo";
 
-function isManagedOpportunity(item) {
-  if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
-  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
-    item.badge === "MANAGED" ||
-    badgeLower.includes("managed") ||
-    item.postedBy === "HireShala" ||
-    item.postedByType === "MANAGED_BY_HIRESHALA" ||
-    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    comp.includes("hireshala")
-  );
-}
+import { isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 
 export default function StudentInternshipList() {
   const navigate = useNavigate();

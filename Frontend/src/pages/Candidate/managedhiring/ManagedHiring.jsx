@@ -5,7 +5,7 @@ import { mockJobs } from "../../../features/jobs/mock/jobs";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "../Internships/StudentOpportunityListPage";
-import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 import ManagedHiringBanner from "./ManagedHiringBanner";
 
 const MANAGED_HIRING_SEO = {
@@ -16,53 +16,10 @@ const MANAGED_HIRING_SEO = {
 
 const MANAGED_TABS = ["All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];
 
-// Combine mock internships and jobs, filtering ONLY for Managed by HireShala opportunities
-const managedMockData = [
-  ...mockInternships.map((item) => ({
-    ...item,
-    opportunityType: "INTERNSHIP",
-    isManaged: true,
-    badge: "Managed by HireShala",
-  })),
-  ...mockJobs.map((item) => ({
-    ...item,
-    opportunityType: "JOB",
-    isManaged: true,
-    badge: "Managed by HireShala",
-  })),
-].filter((item) => {
-  const badgeLower = (item.badge || "").toLowerCase();
-  const postedByLower = (item.postedBy || "").toLowerCase();
-  const postedByTypeLower = (item.postedByType || "").toLowerCase();
-
-  return (
-    item.isManaged ||
-    badgeLower.includes("managed") ||
-    postedByTypeLower === "managed_by_hireshala" ||
-    postedByLower === "hireshala"
-  );
-});
-
-function isManagedOpportunity(item) {
-  if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
-  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
-    item.badge === "MANAGED" ||
-    badgeLower.includes("managed") ||
-    item.postedBy === "HireShala" ||
-    item.postedByType === "MANAGED_BY_HIRESHALA" ||
-    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    comp.includes("hireshala")
-  );
-}
-
 export default function ManagedHiring() {
   const navigate = useNavigate();
-  const { allJobs } = useJobs();
-  const { allInternships } = useInternships();
+  const { allJobs } = useJobs({ excludeManaged: false });
+  const { allInternships } = useInternships({ excludeManaged: false });
   const [searchVal, setSearchVal] = useState("");
   const [activeTab, setActiveTab] = useState("All Internships");
   const [visibleCount, setVisibleCount] = useState(8);

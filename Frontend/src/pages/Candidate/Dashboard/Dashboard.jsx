@@ -7,7 +7,6 @@ import OpportunityCard from "../../../components/cards/OpportunityCard/Opportuni
 import { getOpportunityGridConfig } from "../../../components/cards/OpportunityCard/opportunityUtils";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import { getCandidateProfile, getCandidateDashboard } from "../../../services/candidate/candidateServices";
-import { mockInternships, mockJobs } from "./mockDashboardData";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
@@ -61,8 +60,8 @@ function CardCarouselSection({
 
   const safeItems = Array.isArray(items) ? items : [];
 
-  // Sidebar open → 3 cards, sidebar collapsed → 4 cards
-  const cardCount = isSidebarOpen ? 3 : 4;
+  // Render 4 cards on desktop per row
+  const cardCount = 4;
   const desktopItems = safeItems.slice(0, cardCount);
 
   return (
@@ -141,21 +140,15 @@ export default function StudentPostLoginDashboard() {
   }, [allInternships]);
 
   const candidateInternships = useMemo(() => {
-    const filtered = activeInternships.filter((j) => !isManagedOpportunity(j));
-    if (filtered.length > 0) return filtered;
-    return mockInternships.filter((j) => !isManagedOpportunity(j));
+    return activeInternships.filter((j) => !isManagedOpportunity(j));
   }, [activeInternships]);
 
   const candidateJobs = useMemo(() => {
-    const filtered = activeJobs.filter((j) => !isManagedOpportunity(j));
-    if (filtered.length > 0) return filtered;
-    return mockJobs.filter((j) => !isManagedOpportunity(j));
+    return activeJobs.filter((j) => !isManagedOpportunity(j));
   }, [activeJobs]);
 
   const candidateManaged = useMemo(() => {
-    const filtered = [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
-    if (filtered.length > 0) return filtered;
-    return [...mockInternships, ...mockJobs].filter(isManagedOpportunity);
+    return [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
   }, [activeInternships, activeJobs]);
 
   const [completionPercentage, setCompletionPercentage] = useState(0);

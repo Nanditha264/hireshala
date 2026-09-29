@@ -1,23 +1,7 @@
 import OpportunityBrowse from "./components/OpportunityBrowse";
 import { INTERNSHIPS, FILTERS } from "./data/Internships";
 import { useInternships } from "../../../../features/internships/hooks/useInternships";
-import { isDeadlineExpired } from "../../../../utils/helper/opportunityFormatter";
-
-function isManagedOpportunity(item) {
-  if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
-  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
-    item.badge === "MANAGED" ||
-    badgeLower.includes("managed") ||
-    item.postedBy === "HireShala" ||
-    item.postedByType === "MANAGED_BY_HIRESHALA" ||
-    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    comp.includes("hireshala")
-  );
-}
+import { isDeadlineExpired, isManagedOpportunity } from "../../../../utils/helper/opportunityFormatter";
 
 export default function InternshipsBrowse() {
   const { allInternships } = useInternships();
