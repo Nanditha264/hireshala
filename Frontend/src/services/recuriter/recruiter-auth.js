@@ -50,6 +50,37 @@ async function recruiterSignup({
     return ApiResponseMessage.err(err);
   }
 }
+function extractUserRole(responseData, token) {
+  let role =
+    responseData?.data?.user?.role ||
+    responseData?.data?.user?.userRole ||
+    responseData?.data?.user?.type ||
+    responseData?.data?.user?.userType ||
+    responseData?.data?.user?.roleName ||
+    responseData?.data?.role ||
+    responseData?.data?.userRole ||
+    responseData?.data?.type ||
+    responseData?.data?.userType ||
+    responseData?.data?.roleName ||
+    responseData?.user?.role ||
+    responseData?.user?.userRole ||
+    responseData?.role;
+
+  if (!role && token) {
+    try {
+      const payloadObj = tokenStorage.getPayload(token);
+      if (payloadObj?.valid && payloadObj?.payload) {
+        const p = payloadObj.payload;
+        role = p.role || p.userRole || p.type || p.userType || p.roleName;
+      }
+    } catch (e) {
+      // Ignore payload decode errors
+    }
+  }
+
+  return role ? String(role).toLowerCase() : "";
+}
+
 //login
 async function recruiterLogin({ email, password }) {
   try {
@@ -60,63 +91,86 @@ async function recruiterLogin({ email, password }) {
       email,
       password,
     });
-    
+
     console.log("✅ [LOGIN] Login successful! Full Response:", response.data);
 
     if (response.data?.data?.accessToken) {
+      const token = response.data.data.accessToken;
+      const detectedRole = extractUserRole(response.data, token);
+
+      const isAllowedRecruiterRole =
+        detectedRole === "" ||
+        detectedRole === "recruiter" ||
+        detectedRole === "employer" ||
+        detectedRole === "company";
+
+      if (!isAllowedRecruiterRole) {
+        clearAuthStorage();
+        return ApiResponseMessage.err({
+          response: {
+            data: {
+              message:
+                "Access denied. Recruiter login is strictly for recruiter/employer accounts. Candidates cannot log in here.",
+            },
+          },
+        });
+      }
+
       clearAuthStorage();
-      tokenStorage.setToken(response.data.data.accessToken);
+      tokenStorage.setToken(token);
+      safeSetItem("userRole", detectedRole || "recruiter");
 
       // Fetch recruiter profile data after token is set
       try {
         console.log("📥 [LOGIN] Fetching recruiter profile...");
         const profileResponse = await PrivateApi.get("/recruiter/profile");
-        
+
         console.log("🔍 [LOGIN] Profile API full response:", profileResponse);
         console.log("🔍 [LOGIN] Profile data.data:", profileResponse.data?.data);
-        
+
         if (profileResponse.data?.data) {
           const recruiter = profileResponse.data.data;
+          recruiter.role = recruiter.role || detectedRole || "recruiter";
           console.log("👤 [LOGIN] Recruiter object:", recruiter);
-          console.log("  ✓ firstName:", recruiter.firstName);
-          console.log("  ✓ lastName:", recruiter.lastName);
-          console.log("  ✓ companyName:", recruiter.companyName);
-          
+
           // Store user data
           safeSetItem("user", JSON.stringify(recruiter));
-          
+
           // Store recruiter info
           const recruiterEmail = recruiter.email || recruiter.corporateEmail || email || "";
-          
+
           tokenStorage.setRecruiterSignupInfo?.(
             recruiter.firstName || "",
             recruiter.lastName || "",
             recruiterEmail,
             recruiter.companyName || "",
           );
-          
+
           console.log("✅ [LOGIN] Data stored in localStorage!");
-          console.log("  Check 'recruiter-signup-info':", localStorage.getItem("recruiter-signup-info"));
         } else {
           console.error("❌ [LOGIN] No data in profile response!");
+          clearAuthStorage();
+          return ApiResponseMessage.err({
+            response: {
+              data: {
+                message:
+                  "Access denied. Your account is not registered as a recruiter.",
+              },
+            },
+          });
         }
       } catch (profileError) {
         console.error("⚠️ [LOGIN] Profile fetch failed:", profileError);
-        console.error("  Status:", profileError.response?.status);
-        console.error("  Data:", profileError.response?.data);
-        
-        // Fallback: use login response data
-        if (response.data?.data?.user) {
-          const u = response.data.data.user;
-          console.log("🔄 [LOGIN] Using fallback from login response");
-          safeSetItem("user", JSON.stringify(u));
-          tokenStorage.setRecruiterSignupInfo?.(
-            u.firstName || "",
-            u.lastName || "",
-            u.email || email || "",
-            u.companyName || "",
-          );
-        }
+
+        clearAuthStorage();
+        return ApiResponseMessage.err({
+          response: {
+            data: {
+              message:
+                "Access denied. Your account is not registered as a recruiter.",
+            },
+          },
+        });
       }
     }
 

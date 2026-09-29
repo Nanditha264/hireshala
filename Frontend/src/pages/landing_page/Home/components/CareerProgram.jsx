@@ -1,6 +1,7 @@
 import { CheckCircle2, ArrowRight } from "lucide-react";
-
+import { useNavigate } from "react-router-dom";
 const CareerProgram = () => {
+  const navigate = useNavigate();
   return (
     <div className=" bg-slate-50 px-4  mt-12 font-sans sm:px-6 lg:px-8">
       <section className="mx-auto max-w-7xl">
@@ -11,12 +12,12 @@ const CareerProgram = () => {
           </span>
 
           <h2 className="mt-1 text-3xl font-extrabold text-slate-900">
-            Build your career.
+          Build Your Career.
           </h2>
 
           <p className="mt-1 text-sm text-slate-600">
-            Structured programs designed to help you gain skills, experience,
-            and career confidence.
+          Structured programs to help you gain skills, experience & opportunities.
+          Gain real-world experience and become industry-ready.
           </p>
         </div>
 
@@ -34,44 +35,44 @@ const CareerProgram = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-500">
-                Build practical skills and gain experience through a structured
-                internship program.
+              Get internship opportunities with our partner companies.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Gain practical experience
+                  Selection support within 30 days
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Professional resume building
+                  100% refund if not selected within 30 days
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Interview preparation
+                  Direct company internship opportunities
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Job-ready skill development
+                  Personalized selection support
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Job placement support
+                  ₹10,000 – Complete Program Fee
                 </li>
               </ul>
             </div>
 
             <div className="mt-8">
               <button
+              onClick={() => navigate("/candidate-login")}
                 type="button"
                 className="flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700"
               >
-                <span>Learn More</span>
+                <span>Get Started</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -95,40 +96,44 @@ const CareerProgram = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-300">
-                Gain real-world exposure and build the experience needed to
-                transition into professional roles.
+              A structured fresher program to learn, train, and work with partner companies on real-world projects.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-200">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Work on real projects
+                  Work on live projects
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Gain workplace experience
+                  Gain hands-on domain experience
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Get guidance from mentors
+                  Get industry-focused training
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Build your professional portfolio
+                  Work with partner companies
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Get career support
+                  Build professional experience & confidence
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
+                  Get career support throughout the program
                 </li>
               </ul>
             </div>
 
             <div className="mt-8">
               <button
+              onClick={() => navigate("/candidate-login")}
                 type="button"
                 className="flex items-center gap-2 rounded-xl bg-amber-400 px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-amber-500"
               >

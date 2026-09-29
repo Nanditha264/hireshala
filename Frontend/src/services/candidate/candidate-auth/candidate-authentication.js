@@ -72,6 +72,37 @@ async function attachProfilePercentage(responseData) {
   }
 }
 
+function extractUserRole(responseData, token) {
+  let role =
+    responseData?.data?.user?.role ||
+    responseData?.data?.user?.userRole ||
+    responseData?.data?.user?.type ||
+    responseData?.data?.user?.userType ||
+    responseData?.data?.user?.roleName ||
+    responseData?.data?.role ||
+    responseData?.data?.userRole ||
+    responseData?.data?.type ||
+    responseData?.data?.userType ||
+    responseData?.data?.roleName ||
+    responseData?.user?.role ||
+    responseData?.user?.userRole ||
+    responseData?.role;
+
+  if (!role && token) {
+    try {
+      const payloadObj = tokenStorage.getPayload(token);
+      if (payloadObj?.valid && payloadObj?.payload) {
+        const p = payloadObj.payload;
+        role = p.role || p.userRole || p.type || p.userType || p.roleName;
+      }
+    } catch (e) {
+      // Ignore payload decode errors
+    }
+  }
+
+  return role ? String(role).toLowerCase() : "";
+}
+
 async function candidateSignup({
   firstName,
   lastName,
@@ -101,12 +132,39 @@ async function candidateLogin({ email, password }) {
       password,
     });
     if (response.data?.data?.accessToken) {
+      const token = response.data.data.accessToken;
+      const detectedRole = extractUserRole(response.data, token);
+
+      const isAllowedCandidateRole =
+        detectedRole === "" ||
+        detectedRole === "candidate" ||
+        detectedRole === "student" ||
+        detectedRole === "user";
+
+      const hasRecruiterFields =
+        Boolean(response.data?.data?.user?.companyName) ||
+        Boolean(response.data?.data?.companyName) ||
+        Boolean(response.data?.user?.companyName) ||
+        Boolean(response.data?.data?.user?.corporateEmail);
+
+      if (!isAllowedCandidateRole || hasRecruiterFields) {
+        clearAuthStorage();
+        return ApiResponseMessage.err({
+          response: {
+            data: {
+              message:
+                "Access denied. Candidate login is only for candidate/student accounts. Recruiter and Admin users cannot log in here.",
+            },
+          },
+        });
+      }
+
       clearAuthStorage();
-      tokenStorage.setToken(response.data.data.accessToken);
-      safeSetItem("userRole", "candidate");
+      tokenStorage.setToken(token);
+      safeSetItem("userRole", detectedRole || "candidate");
       if (response.data?.data?.user) {
         const u = response.data.data.user;
-        u.role = u.role || "candidate";
+        u.role = u.role || detectedRole || "candidate";
         safeSetItem("user", JSON.stringify(u));
         tokenStorage.setCandidateSignupInfo(
           u.firstName || u.name?.split(" ")[0] || "",
@@ -141,12 +199,39 @@ async function googleLoginHandler(tokenInput) {
         typeof tokenInput === "object" ? tokenInput?.access_token : tokenVal,
     });
     if (response.data?.data?.accessToken) {
+      const token = response.data.data.accessToken;
+      const detectedRole = extractUserRole(response.data, token);
+
+      const isAllowedCandidateRole =
+        detectedRole === "" ||
+        detectedRole === "candidate" ||
+        detectedRole === "student" ||
+        detectedRole === "user";
+
+      const hasRecruiterFields =
+        Boolean(response.data?.data?.user?.companyName) ||
+        Boolean(response.data?.data?.companyName) ||
+        Boolean(response.data?.user?.companyName) ||
+        Boolean(response.data?.data?.user?.corporateEmail);
+
+      if (!isAllowedCandidateRole || hasRecruiterFields) {
+        clearAuthStorage();
+        return ApiResponseMessage.err({
+          response: {
+            data: {
+              message:
+                "Access denied. Candidate login is only for candidate/student accounts. Recruiter and Admin users cannot log in here.",
+            },
+          },
+        });
+      }
+
       clearAuthStorage();
-      tokenStorage.setToken(response.data.data.accessToken);
-      safeSetItem("userRole", "candidate");
+      tokenStorage.setToken(token);
+      safeSetItem("userRole", detectedRole || "candidate");
       if (response.data?.data?.user) {
         const u = response.data.data.user;
-        u.role = u.role || "candidate";
+        u.role = u.role || detectedRole || "candidate";
         safeSetItem("user", JSON.stringify(u));
         tokenStorage.setCandidateSignupInfo(
           u.firstName || u.name?.split(" ")[0] || "",
@@ -163,3 +248,4 @@ async function googleLoginHandler(tokenInput) {
 }
 
 export { candidateLogin, candidateSignup, googleLoginHandler };
+

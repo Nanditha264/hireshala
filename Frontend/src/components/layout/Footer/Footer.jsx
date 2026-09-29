@@ -48,7 +48,7 @@ export default function Footer() {
         },
         {
           label: "Career Guidance",
-          to: "/#guidance-and-support",
+          to: "/candidate-login",
         },
       ],
     },
@@ -81,7 +81,7 @@ export default function Footer() {
           to: "#",
         },
         {
-          label: "For Colleges & TPOs",
+          label: "Colleges & TPOs",
           to: "/colleges&tpos",
         },
       ],
@@ -191,8 +191,8 @@ export default function Footer() {
                   <ChevronDown
                     size={20}
                     className={`transition-transform duration-200 ${isOpen
-                        ? "rotate-180 text-yellow-400"
-                        : "text-white/80"
+                      ? "rotate-180 text-yellow-400"
+                      : "text-white/80"
                       }`}
                   />
                 </button>
@@ -262,8 +262,8 @@ export default function Footer() {
               <ChevronDown
                 size={20}
                 className={`transition-transform duration-200 ${openAccordion === "Contact Us"
-                    ? "rotate-180 text-yellow-400"
-                    : "text-white/80"
+                  ? "rotate-180 text-yellow-400"
+                  : "text-white/80"
                   }`}
               />
             </button>

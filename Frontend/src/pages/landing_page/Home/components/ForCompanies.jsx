@@ -1,6 +1,7 @@
 import { CheckCircle2, ArrowRight } from "lucide-react";
-
+import { useNavigate } from "react-router-dom";
 const ForCompanies = () => {
+  const navigate = useNavigate();
   return (
     <div className="mt-12 bg-slate-50 px-4 font-sans sm:px-6 lg:px-6">
       <section className="mx-auto max-w-7xl">
@@ -68,6 +69,7 @@ const ForCompanies = () => {
             <div className="mt-8">
               <button
                 type="button"
+                onClick={() => navigate("/recruiter-login")}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700 sm:w-auto"
               >
                 <span>Post a Job Free</span>

@@ -5,8 +5,9 @@ import {
     CheckCircle2,
     ArrowRight,
   } from "lucide-react";
-  
+  import { useNavigate } from "react-router-dom";
   const ForCandidates = () => {
+    const navigate = useNavigate();
     return (
       <div className=" bg-slate-50 px-4  py-12 font-sans sm:px-6 lg:px-8">
         <section className="mx-auto max-w-7xl">
@@ -74,7 +75,7 @@ import {
   
               <div className="mt-6">
                 <a
-                  href="#"
+                  href="/jobs"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
                 >
                   <span>Explore Jobs</span>
@@ -129,7 +130,7 @@ import {
   
               <div className="mt-6">
                 <a
-                  href="#"
+                  href="/candidate-login"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
                 >
                   <span>Get Support</span>
@@ -188,7 +189,7 @@ import {
   
               <div className="mt-6">
                 <a
-                  href="#"
+                  href="/candidate-login"
                   className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
                 >
                   <span>Get Career Support</span>
