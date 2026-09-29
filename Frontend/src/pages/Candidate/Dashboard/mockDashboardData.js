@@ -15,15 +15,22 @@ const RAW_JOBS = [
 ];
 
 const buildOppList = (tuples, isJob) =>
-  tuples.map(([title, company, location, workMode, val, det, badge]) => ({
-    slug: "placeholder",
+  tuples.map(([title, company, location, workMode, val, det, badge], index) => ({
+    id: `mock-${isJob ? "job" : "internship"}-${index}`,
+    slug: `mock-${isJob ? "job" : "internship"}-${index}`,
     title,
     company,
     location,
     workMode,
-    ...(isJob ? { experience: val, package: det } : { duration: val, stipend: det }),
+    ...(isJob
+      ? { experience: val, package: det, opportunityType: "JOB" }
+      : { duration: val, stipend: det, opportunityType: "INTERNSHIP" }),
     badge,
+    isManaged:
+      badge?.toLowerCase().includes("managed") ||
+      company?.toLowerCase().includes("hireshala"),
   }));
 
 export const mockInternships = buildOppList(RAW_INTERNSHIPS, false);
 export const mockJobs = buildOppList(RAW_JOBS, true);
+

@@ -88,7 +88,9 @@ export default function OpportunityGrid({
         </svg>
         <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 mb-1">{emptyTitle}</h3>
         <p className="text-slate-500 text-[13px] sm:text-sm max-w-sm">
-          We couldn't find any opportunities matching "{searchVal}". Try modifying your keywords or clearing the filters.
+          {searchVal && searchVal.trim()
+            ? `We couldn't find any opportunities matching "${searchVal.trim()}". Try modifying your keywords or clearing the filters.`
+            : "No opportunities found matching your criteria. Try modifying or clearing the filters."}
         </p>
       </div>
     );

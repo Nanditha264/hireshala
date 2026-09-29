@@ -60,7 +60,9 @@ export default function InternshipList() {
             </svg>
             <h3 className="text-xl font-bold text-slate-800 mb-1">No internships found</h3>
             <p className="text-slate-500 text-sm max-w-sm">
-              We couldn't find any opportunities matching "{searchVal}". Try modifying your keywords or clearing the filters.
+              {searchVal && searchVal.trim()
+                ? `We couldn't find any opportunities matching "${searchVal.trim()}". Try modifying your keywords or clearing the filters.`
+                : "No internship opportunities available matching your selected filters. Try clearing the filters or check back later."}
             </p>
           </div>
         ) : (

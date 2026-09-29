@@ -6,6 +6,7 @@ import BulletList from "./BulletList";
 import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareApplyModal";
 import { Link } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
+import { isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
 
 const loadAppliedIdsFromStorage = () => {
   try {

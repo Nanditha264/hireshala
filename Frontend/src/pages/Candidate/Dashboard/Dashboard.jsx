@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useTokenValidation } from "../../../hooks/useTokenValidation";
 import ProfileCompletionCard from "./component/ProfileCompletionCard";
@@ -11,6 +11,22 @@ import { mockInternships, mockJobs } from "./mockDashboardData";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+
+function isManagedOpportunity(item) {
+  if (!item) return false;
+  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
+  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
+  return (
+    item.isManaged === true ||
+    item.badge === "Managed by HireShala" ||
+    item.badge === "MANAGED" ||
+    badgeLower.includes("managed") ||
+    item.postedBy === "HireShala" ||
+    item.postedByType === "MANAGED_BY_HIRESHALA" ||
+    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
+    comp.includes("hireshala")
+  );
+}
 
 function CardWrapper({ item, type, isMobile, cardFix }) {
   // cardFix targets the card's <a> as a DIRECT child — no extra div in between
@@ -43,9 +59,11 @@ function CardCarouselSection({
   // Same columns / gap / card styling the internships page uses
   const { gridCols, gridGap, cardFix } = getOpportunityGridConfig(isSidebarOpen);
 
+  const safeItems = Array.isArray(items) ? items : [];
+
   // Sidebar open → 3 cards, sidebar collapsed → 4 cards
   const cardCount = isSidebarOpen ? 3 : 4;
-  const desktopItems = items.slice(0, cardCount);
+  const desktopItems = safeItems.slice(0, cardCount);
 
   return (
     <section className="mt-6 md:mt-8 w-full flex flex-col shrink-0 transition-all duration-300">
@@ -76,9 +94,9 @@ function CardCarouselSection({
           msOverflowStyle: "none",
         }}
       >
-        {items.slice(0, 4).map((item) => (
+        {safeItems.slice(0, 4).map((item, idx) => (
           <CardWrapper
-            key={`${type}-mobile-${item.title}`}
+            key={`${type}-mobile-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
             item={item}
             type={type}
             isMobile
@@ -86,11 +104,11 @@ function CardCarouselSection({
         ))}
       </div>
 
-            {/* Tablet & Desktop View (sm+): same grid the internships page uses */}
+      {/* Tablet & Desktop View (sm+): same grid the internships page uses */}
       <div className={`hidden sm:grid w-full py-2 pb-4 ${gridCols} ${gridGap}`}>
-        {desktopItems.map((item) => (
+        {desktopItems.map((item, idx) => (
           <CardWrapper
-            key={`${type}-desktop-${item.title}`}
+            key={`${type}-desktop-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
             item={item}
             type={type}
             isMobile={false}
@@ -113,8 +131,32 @@ export default function StudentPostLoginDashboard() {
 
   const { allJobs } = useJobs();
   const { allInternships } = useInternships();
-  const candidateJobs = (Array.isArray(allJobs) ? allJobs : []).filter((j) => !isDeadlineExpired(j));
-  const candidateInternships = (Array.isArray(allInternships) ? allInternships : []).filter((j) => !isDeadlineExpired(j));
+
+  const activeJobs = useMemo(() => {
+    return (Array.isArray(allJobs) ? allJobs : []).filter((j) => !isDeadlineExpired(j));
+  }, [allJobs]);
+
+  const activeInternships = useMemo(() => {
+    return (Array.isArray(allInternships) ? allInternships : []).filter((j) => !isDeadlineExpired(j));
+  }, [allInternships]);
+
+  const candidateInternships = useMemo(() => {
+    const filtered = activeInternships.filter((j) => !isManagedOpportunity(j));
+    if (filtered.length > 0) return filtered;
+    return mockInternships.filter((j) => !isManagedOpportunity(j));
+  }, [activeInternships]);
+
+  const candidateJobs = useMemo(() => {
+    const filtered = activeJobs.filter((j) => !isManagedOpportunity(j));
+    if (filtered.length > 0) return filtered;
+    return mockJobs.filter((j) => !isManagedOpportunity(j));
+  }, [activeJobs]);
+
+  const candidateManaged = useMemo(() => {
+    const filtered = [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
+    if (filtered.length > 0) return filtered;
+    return [...mockInternships, ...mockJobs].filter(isManagedOpportunity);
+  }, [activeInternships, activeJobs]);
 
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [candidateFirstName, setCandidateFirstName] = useState(() => {
@@ -206,13 +248,25 @@ export default function StudentPostLoginDashboard() {
       </div>
 
       {/* Jobs Row */}
-      <div className="w-full mb-12">
+      <div className="w-full mb-6">
         <CardCarouselSection
           title="Jobs for you"
           subtitle="Recommended based on your profile and skills."
           viewAllLink="/student/opportunities/job-openings"
           items={candidateJobs}
           type="job"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+
+      {/* Managed Hiring Row */}
+      <div className="w-full mb-12">
+        <CardCarouselSection
+          title="Managed Hiring for you"
+          subtitle="Recommended based on your profile and skills."
+          viewAllLink="/student/managed-hiring"
+          items={candidateManaged}
+          type="managed"
           isSidebarOpen={isSidebarOpen}
         />
       </div>

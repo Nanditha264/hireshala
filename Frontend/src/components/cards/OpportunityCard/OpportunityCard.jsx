@@ -56,15 +56,17 @@ const OpportunityCard = memo(function OpportunityCard({
     !pathname.includes("/student/opportunities/explore");
 
   const getToUrl = () => {
+    const oppId = opportunity._id || opportunity.id || slug;
     if (isStudentPortal) {
-      return isJob
+      const basePath = isJob
         ? "/student/opportunities/explore-job"
         : "/student/opportunities/explore-opprtunity";
+      return oppId ? `${basePath}?id=${oppId}` : basePath;
     }
 
     return isJob
-      ? `/jobs/${slug || "Explore-job"}`
-      : `/internships/${slug || "explore-internship"}`;
+      ? `/jobs/${oppId || "Explore-job"}`
+      : `/internships/${oppId || "explore-internship"}`;
   };
 
   const toUrl = getToUrl();

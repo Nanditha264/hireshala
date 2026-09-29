@@ -8,22 +8,28 @@ import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import CollageTpo from "../pages/landing_page/collage&tpo/CollageTpo";
 
-// Helper Root Component to redirect logged-in users away from landing page
-const RootIndexRoute = () => {
+// Helper Guard to redirect logged-in users away from landing pages directly to their portal
+const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
   const token = tokenStorage.getToken();
   if (token && isTokenValid(token)) {
     const activeRole = String(getUserRole() || "").toLowerCase();
     if (activeRole === "recruiter" || activeRole === "employer") {
       return <Navigate to="/recruiter/dashboard" replace />;
     }
-    if (activeRole === "candidate" || activeRole === "student") {
-      return <Navigate to="/student/dashboard" replace />;
-    }
     if (activeRole === "admin" || activeRole === "sub-admin") {
       return <Navigate to="/admin/dashboard" replace />;
     }
+    if (activeRole === "candidate" || activeRole === "student") {
+      if (targetType === "internships") {
+        return <Navigate to="/student/opportunities/explore-opprtunity" replace />;
+      }
+      if (targetType === "jobs") {
+        return <Navigate to="/student/opportunities/explore-job" replace />;
+      }
+      return <Navigate to="/student/dashboard" replace />;
+    }
   }
-  return <Home />;
+  return element;
 };
 
 // 1. Lazy Loaded Landing Page Components
@@ -180,19 +186,19 @@ const PublicRoute = () => {
       <Routes>
         {/* ================= SECTION 1: PUBLIC LANDING PAGES ================= */}
         <Route element={<PublicLayout />}>
-          <Route path="/" element={<RootIndexRoute />} />
-          <Route path="/internships" element={<InternshipList />} />
+          <Route path="/" element={<PublicRouteGuard element={<Home />} targetType="dashboard" />} />
+          <Route path="/internships" element={<PublicRouteGuard element={<InternshipList />} targetType="internships" />} />
           <Route
             path="/internships/explore-internship"
-            element={<InternshipDetails />}
+            element={<PublicRouteGuard element={<InternshipDetails />} targetType="internships" />}
           />
-          <Route path="/internships/:slug" element={<InternshipDetails />} />
+          <Route path="/internships/:slug" element={<PublicRouteGuard element={<InternshipDetails />} targetType="internships" />} />
 
-          <Route path="/jobs" element={<Jobs />} />
-          <Route path="/jobs/Explore-job" element={<JobDetails />} />
-          <Route path="/jobs/explore-job" element={<JobDetails />} />
-          <Route path="/jobs/:slug" element={<JobDetails />} />
-          <Route path="/colleges&tpos" element={<CollageTpo />} />
+          <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
+          <Route path="/jobs/Explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
+          <Route path="/jobs/explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
+          <Route path="/jobs/:slug" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
+          <Route path="/colleges&tpos" element={<PublicRouteGuard element={<CollageTpo />} targetType="dashboard" />} />
 
           <Route path="/grievance-redressal" element={<div>grievance-redressal</div>} />
 

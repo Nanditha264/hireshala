@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { workModeBucket } from "../data/Internships";
 import SearchFilter from "./SearchFilter";
 import InternshipListPanel from "./InternshipListPanel";
@@ -32,7 +32,8 @@ const findSelectedEntry = (filtered, selectedSlug) => {
 
   const slugStr = String(selectedSlug);
   const matched = filtered.find((entry) => {
-    if (entry.slug === selectedSlug || String(entry.id) === slugStr) return true;
+    const entryId = String(entry._id || entry.id || entry.slug || "");
+    if (entryId === slugStr || entry.slug === selectedSlug || String(entry.id) === slugStr) return true;
     const prefix = slugStr.split("-")[0];
     return prefix && entry.title?.toLowerCase().includes(prefix);
   });
@@ -289,10 +290,13 @@ export default function OpportunityBrowse({
 }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [detailedItem, setDetailedItem] = useState(null);
-  const selectedSlug = location.state?.selectedSlug;
+
+  const urlId = searchParams.get("id") || searchParams.get("slug");
+  const selectedSlug = urlId || location.state?.selectedSlug;
 
   const filtered = useMemo(() => {
     return (items || []).filter((entry) =>
@@ -303,6 +307,13 @@ export default function OpportunityBrowse({
   const selected = useMemo(() => {
     return findSelectedEntry(filtered, selectedSlug);
   }, [filtered, selectedSlug]);
+
+  useEffect(() => {
+    const targetId = selected?._id || selected?.id || selected?.slug;
+    if (targetId && String(searchParams.get("id")) !== String(targetId)) {
+      setSearchParams({ id: String(targetId) }, { replace: true });
+    }
+  }, [selected, searchParams, setSearchParams]);
 
   useEffect(() => {
     const targetId = selected?.id || selected?._id;
@@ -331,9 +342,15 @@ export default function OpportunityBrowse({
   }, [type, selected]);
 
   const handleSelect = (selectedId) => {
-    const nextSelected = filtered.find((entry) => entry.id === selectedId);
+    const nextSelected = filtered.find(
+      (entry) => String(entry.id) === String(selectedId) || String(entry._id) === String(selectedId) || String(entry.slug) === String(selectedId)
+    );
     if (!nextSelected) return;
-    navigate(navigatePath, { state: { selectedSlug: nextSelected.slug } });
+    const targetId = nextSelected._id || nextSelected.id || nextSelected.slug;
+    setSearchParams({ id: String(targetId) });
+    if (navigatePath) {
+      navigate(`${navigatePath}?id=${targetId}`, { replace: true, state: { selectedSlug: targetId } });
+    }
   };
 
   const isDetailedMatching = Boolean(
