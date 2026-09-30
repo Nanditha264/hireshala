@@ -81,47 +81,47 @@ const ManagedHiring = () => {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#003EAC] via-[#004CC4] to-[#012C7A] px-5 py-10 font-sans sm:px-8 lg:px-12 lg:py-8">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#003EAC] via-[#004CC4] to-[#012C7A] px-4 pt-6 pb-12 font-sans sm:px-8 sm:pt-8 sm:pb-16 lg:px-12 lg:pt-10 lg:pb-14">
       {/* Background */}
       <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-300/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 left-[35%] h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />
       <div className="pointer-events-none absolute right-[25%] top-20 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
 
       <div className="relative mx-auto max-w-7xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 mb-10 ">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_1fr] xl:grid-cols-[1.1fr_0.9fr] lg:gap-8 xl:gap-10 mb-2 sm:mb-6 lg:mb-10">
           {/* ================= LEFT ================= */}
           <div className="text-white">
             {/* Top Badge */}
-            <div className="mb-5 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-4 py-2 shadow-lg backdrop-blur-md">
-                <span className="flex  px-1 py-1 items-center justify-center rounded-full bg-white">
-                  <Users className="h-4 w-4 text-blue-600" />
+            <div className="mb-4 sm:mb-5 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 px-3.5 sm:px-4 py-1.5 sm:py-2 shadow-lg backdrop-blur-md">
+                <span className="flex px-1 py-1 items-center justify-center rounded-full bg-white">
+                  <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600" />
                 </span>
 
-                <span className="text-sm font-bold tracking-wide ">
+                <span className="text-xs sm:text-sm font-bold tracking-wide">
                   Managed Hiring
                 </span>
               </div>
 
-              <div className="flex  py-2 items-center rounded-full bg-[#FACC15] px-6 text-base font-extrabold text-[#173B86] shadow-lg">
+              <div className="flex py-1.5 sm:py-2 items-center rounded-full bg-[#FACC15] px-4 sm:px-6 text-xs sm:text-base font-extrabold text-[#173B86] shadow-lg">
                 ₹200
               </div>
             </div>
 
             {/* Heading */}
             <div className="max-w-3xl">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-blue-200">
+              <p className="mb-1.5 sm:mb-2 text-[10px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-blue-200">
                 HireShala Career Support
               </p>
 
-              <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl ">
+              <h1 className="text-2xl font-extrabold leading-[1.2] tracking-tight sm:text-3xl lg:text-4xl">
                 HireShala-managed hiring with{" "}
                 <span className="text-cyan-200">
                   client companies.
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-2xl text-sm md:text-base font-medium leading-7 text-blue-50 ">
+              <p className="mt-2.5 sm:mt-4 max-w-2xl text-xs sm:text-sm md:text-base font-medium leading-6 sm:leading-7 text-blue-50">
                 End-to-end hiring support from application to joining.
               </p>
             </div>
@@ -196,7 +196,7 @@ const ManagedHiring = () => {
           </div>
 
           {/* ================= RIGHT ================= */}
-          <div className="relative hidden h-[430px] w-full lg:block">
+          <div className="relative hidden lg:block h-[430px] w-full max-w-[550px] ml-auto scale-85 md:scale-90 lg:scale-85 xl:scale-100 origin-top-right transition-transform duration-200">
   {/* Background Circles */}
   <div className="absolute left-[5%] top-[35px] h-[330px] w-[330px] rounded-full border border-white/15" />
 
@@ -206,17 +206,17 @@ const ManagedHiring = () => {
   <img
   src={manImage}
   alt="Managed Hiring"
-  className="absolute left-[2%] top-[55px] z-20 h-[330px] w-auto object-contain"
+  className="absolute left-0 xl:left-[2%] top-[55px] z-10 h-[330px] w-auto object-contain"
 />
 
   {/* Hiring Status Card */}
-  <div className="absolute right-0 top-[10px] z-20 w-[255px] rounded-2xl bg-white p-5 shadow-2xl">
-    <div className="mb-4">
+  <div className="absolute right-0 top-[10px] z-20 w-[240px] xl:w-[255px] rounded-2xl bg-white p-4 xl:p-5 shadow-2xl">
+    <div className="mb-3 xl:mb-4">
       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
         Hiring Status
       </p>
 
-      <h3 className="mt-1 text-lg font-extrabold text-[#123B83]">
+      <h3 className="mt-0.5 xl:mt-1 text-base xl:text-lg font-extrabold text-[#123B83]">
         Application Progress
       </h3>
     </div>
@@ -225,14 +225,14 @@ const ManagedHiring = () => {
       const Icon = status.icon;
 
       return (
-        <div key={status.title} className="relative flex gap-3">
+        <div key={status.title} className="relative flex gap-2.5 xl:gap-3">
           <div className="flex flex-col items-center">
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 ${
+              className={`flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-full bg-slate-50 ${
                 status.color
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <Icon className="h-4 w-4 xl:h-5 xl:w-5" />
             </div>
 
             {index !== hiringStatus.length - 1 && (
@@ -244,12 +244,12 @@ const ManagedHiring = () => {
             )}
           </div>
 
-          <div className="pt-1">
+          <div className="pt-0.5 xl:pt-1">
             <h4 className="whitespace-nowrap text-xs font-bold text-[#123B83]">
               {status.title}
             </h4>
 
-            <p className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500">
+            <p className="mt-0.5 whitespace-nowrap text-[10px] xl:text-[11px] text-slate-500">
               {status.description}
             </p>
           </div>
@@ -259,13 +259,13 @@ const ManagedHiring = () => {
   </div>
 
   {/* Interview Support */}
-  <div className="absolute right-0 top-[285px] z-20 flex w-[255px] items-center gap-3 rounded-2xl bg-[#0754C7] px-4 py-3.5 shadow-xl">
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white">
-      <BadgeCheck className="h-6 w-6 text-blue-600" />
+  <div className="absolute right-0 top-[275px] xl:top-[285px] z-20 flex w-[240px] xl:w-[255px] items-center gap-3 rounded-2xl bg-[#0754C7] px-3.5 xl:px-4 py-3 xl:py-3.5 shadow-xl">
+    <div className="flex h-10 w-10 xl:h-11 xl:w-11 shrink-0 items-center justify-center rounded-xl bg-white">
+      <BadgeCheck className="h-5 w-5 xl:h-6 xl:w-6 text-blue-600" />
     </div>
 
     <div className="text-white">
-      <p className="text-xl font-extrabold leading-none">
+      <p className="text-lg xl:text-xl font-extrabold leading-none">
         100%
       </p>
 
@@ -276,17 +276,17 @@ const ManagedHiring = () => {
   </div>
 
   {/* Company Card */}
-  <div className="absolute bottom-0 left-0 z-20 flex w-[260px] items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-2xl">
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50">
-      <Handshake className="h-6 w-6 text-blue-600" />
+  <div className="absolute bottom-0 left-0 z-20 flex w-[240px] xl:w-[260px] items-center gap-3 rounded-2xl bg-white px-3.5 xl:px-4 py-3 xl:py-3.5 shadow-2xl">
+    <div className="flex h-10 w-10 xl:h-11 xl:w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+      <Handshake className="h-5 w-5 xl:h-6 xl:w-6 text-blue-600" />
     </div>
 
     <div>
-      <p className="text-base font-extrabold text-blue-600">
+      <p className="text-sm xl:text-base font-extrabold text-blue-600">
         HireShala
       </p>
 
-      <p className="mt-0.5 text-xs font-semibold text-slate-500">
+      <p className="mt-0.5 text-[11px] xl:text-xs font-semibold text-slate-500">
         for Client Companies
       </p>
     </div>

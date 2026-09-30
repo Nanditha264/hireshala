@@ -9,19 +9,20 @@ export default function OpportunitySearch({
   workMode,
   onWorkModeChange,
   type = "internship",
-  tabs
+  tabs,
+  className,
 }) {
   return (
-    <section className="relative z-20 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 -mt-4 sm:-mt-12 mb-7 sm:mb-12">
-      <div className="w-full bg-transparent sm:bg-white sm:rounded-2xl sm:shadow-[0_15px_35px_-5px_rgba(1,44,149,0.08)] sm:border sm:border-[#E9F2FF] sm:p-4.5 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <section className={`relative z-20 max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8 ${className ? className : "-mt-6 sm:-mt-10 lg:-mt-12 mb-5 sm:mb-8"}`}>
+      <div className="w-full bg-white rounded-xl sm:rounded-2xl shadow-[0_10px_30px_-5px_rgba(1,44,149,0.08)] border border-[#E9F2FF] p-2.5 sm:p-4 lg:p-4.5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 sm:gap-4">
         
         {/* Reusable Search Bar */}
-        <div className="w-full sm:flex-1 shadow-[0_8px_30px_rgb(0,0,0,0.06)] sm:shadow-none rounded-lg sm:rounded-none">
+        <div className="w-full lg:flex-1">
           <SearchBar
             value={searchVal}
             onChange={onSearchChange}
             placeholder="Search by role, location, company..."
-            className="w-full [&_input]:bg-white sm:[&_input]:bg-[#F8FAFC] [&_input]:border-[#cbd5e1] sm:[&_input]:border-[#E2E8F0] [&_input]:rounded-lg sm:[&_input]:rounded-xl"
+            className="w-full [&_input]:bg-[#F8FAFC] [&_input]:border-[#E2E8F0] [&_input]:rounded-lg sm:[&_input]:rounded-xl text-sm"
           />
         </div>
 

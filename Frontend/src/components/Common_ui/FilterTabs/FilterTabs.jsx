@@ -8,7 +8,7 @@ export default function FilterTabs({
   className = "",
 }) {
   return (
-    <div className={`flex flex-nowrap sm:flex-wrap items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 w-full sm:w-auto ${className}`}>
+    <div className={`flex items-center overflow-x-auto hide-scrollbar sm:flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto pb-1 sm:pb-0 ${className}`}>
       {tabs.map((mode) => {
         const isActive = (mode === "All" && activeTab === "All") || (activeTab.toLowerCase() === mode.toLowerCase());
         let displayMode = mode;
@@ -18,11 +18,12 @@ export default function FilterTabs({
         return (
           <button
             key={mode}
+            type="button"
             onClick={() => onChange(mode)}
-            className={`flex-1 sm:flex-none sm:min-w-[100px] h-8 sm:h-10 px-2.5 sm:px-4 rounded-md sm:rounded-[8px] text-[11px] sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
+            className={`shrink-0 sm:shrink sm:min-w-[90px] h-8.5 sm:h-10 px-3 sm:px-4 rounded-lg text-[12px] sm:text-[13px] font-bold transition-all duration-200 whitespace-nowrap cursor-pointer ${
               isActive
-                ? "text-white bg-[#012C95] border border-[#012C95] sm:text-[#2563EB] sm:bg-[#F0F4FF] sm:border-transparent"
-                : "text-slate-500 bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC]"
+                ? "text-white bg-[#012C95] shadow-sm sm:text-[#2563EB] sm:bg-[#F0F4FF] sm:border-transparent"
+                : "text-slate-600 bg-white sm:bg-slate-50 border border-[#E2E8F0] hover:bg-[#F8FAFC]"
             }`}
           >
             {displayMode}
