@@ -17,7 +17,7 @@ import Logo from "../../../assets/icons/main_logo.svg";
 
 export default function Navbar() {
   const location = useLocation();
- 
+
   const [signupOpen, setSignupOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobilePremiumOpen, setMobilePremiumOpen] = useState(false);
@@ -84,7 +84,7 @@ export default function Navbar() {
     },
   ];
 
-  
+
 
   const signupLinks = [
     {
@@ -97,7 +97,7 @@ export default function Navbar() {
     },
   ];
 
-  
+
 
   return (
     <nav className="sticky top-0 z-50 w-full h-[69px] xl:h-[88px] bg-[#012C95] px-5 xl:px-6 flex items-center justify-between select-none rounded-b-[3px] xl:rounded-none text-white text-sm 2xl:text-lg font-normal">
@@ -114,25 +114,24 @@ export default function Navbar() {
 
       {/* 2. Desktop Navigation & Action Items */}
       <div className="hidden xl:flex flex-1 items-center justify-between w-full ml-10 xl:ml-20 2xl:ml-32">
-      {navLinks.map((link) => (
-  <NavLink
-    key={link.label}
-    to={link.path}
-    className={({ isActive }) =>
-      `flex items-center gap-1.5 whitespace-nowrap text-white transition-all duration-200 ${
-        isActive
-          ? "font-semibold underline underline-offset-6"
-          : ""
-      }`
-    }
-  >
-    {link.icon && link.icon}
-    {link.label}
-  </NavLink>
-))}
+        {navLinks.map((link) => (
+          <NavLink
+            key={link.label}
+            to={link.path}
+            className={({ isActive }) =>
+              `flex items-center gap-1.5 whitespace-nowrap text-white transition-all duration-200 ${isActive
+                ? "font-semibold underline underline-offset-6"
+                : ""
+              }`
+            }
+          >
+            {link.icon && link.icon}
+            {link.label}
+          </NavLink>
+        ))}
 
         {/* Premium Dropdown */}
-        
+
 
         {/* Right Action Group */}
         <div className="flex items-center gap-6 2xl:gap-8">
@@ -280,30 +279,28 @@ export default function Navbar() {
                   </span>
                 </Link>
 
-                {/* Premium */}
-                <div>
-                  <button
-                    type="button"
-                    onClick={() => setMobilePremiumOpen((prev) => !prev)}
-                    className="w-full flex items-center justify-between px-6 py-4.5 border-b border-gray-100 hover:bg-amber-50/40 transition-colors group cursor-pointer focus:outline-none"
-                  >
-                    <div className="flex items-center gap-4">
-                      <Crown
-                        size={22}
-                        className="text-[#F59E0B] fill-[#F59E0B] shrink-0"
-                      />
-                      <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#F59E0B]">
-                        Premium
-                      </span>
-                    </div>
-                    <ChevronRight
-                      size={18}
-                      className={`text-gray-400 transition-transform duration-200 ${mobilePremiumOpen ? "rotate-90" : ""
-                        }`}
-                    />
-                  </button>
 
-                  {mobilePremiumOpen && (
+                <Link
+                  to="/managed-hiring"
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setMobileSignupOpen(false);
+                  }}
+                  className="w-full flex items-center justify-between px-6 py-4.5 border-b border-gray-100 hover:bg-amber-50/40 transition-colors group cursor-pointer focus:outline-none"
+                >
+                  <div className="flex items-center gap-4">
+                    <Crown
+                      size={22}
+                      className="text-[#F59E0B] fill-[#F59E0B] shrink-0"
+                    />
+
+                    <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#F59E0B]">
+                      Managed Hiring
+                    </span>
+                  </div>
+                </Link>
+
+                {/* {mobilePremiumOpen && (
                     <div>
                       {premiumLinks.map((item) => (
                         <Link
@@ -319,8 +316,8 @@ export default function Navbar() {
                         </Link>
                       ))}
                     </div>
-                  )}
-                </div>
+                  )} */}
+
 
                 {/* Candidate Login */}
                 <Link
@@ -402,7 +399,8 @@ export default function Navbar() {
             </div>
           </div>
         </div>
-      )}
-    </nav>
+      )
+      }
+    </nav >
   );
 }

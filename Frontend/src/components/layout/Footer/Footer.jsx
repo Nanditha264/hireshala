@@ -39,8 +39,9 @@ export default function Footer() {
       links: [
         { label: "Jobs", to: "/jobs" },
         { label: "Internships", to: "/internships" },
-        { label: "Premium Internship Program", to: "/premium" },
-        { label: "Premium Corporate Launchpad", to: "/premium/corporate-launchpad" },
+        { label: "Managed Hiring", to: "/managed-hiring" },
+        { label: "Premium Internship Program", to: "/candidate-login" },
+        { label: "Premium Corporate Launchpad", to: "/candidate-login" },
         { label: "Career Guidance", to: "/candidate-login" },
       ],
     },
