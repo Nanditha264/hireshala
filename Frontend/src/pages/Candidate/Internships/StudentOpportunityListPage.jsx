@@ -59,10 +59,8 @@ export default function StudentOpportunityListPage({
               <StudentHero title={heroTitle} subtitle={heroSubtitle} />
             )}
 
-            {/* 2. Search — below the hero on phone/tablet, overlapping it from md if standard hero */}
-            <div className={`[&>section]:max-w-none [&>section]:px-3 [&>section]:mt-3 [&>section]:mb-0 sm:[&>section]:px-5 sm:[&>section]:mt-4 ${
-              heroComponent ? "md:[&>section]:mt-4" : "md:[&>section]:-mt-10"
-            } lg:[&>section]:px-6 [&>section>div]:min-w-0 [&>section>div]:p-3 sm:[&>section>div]:p-4 lg:[&>section>div]:p-4.5`}>
+            {/* 2. Search — overlapping bottom of the hero banner */}
+            <div className="relative z-20 [&>section]:max-w-none [&>section]:px-3 [&>section]:-mt-5 sm:[&>section]:px-5 sm:[&>section]:-mt-8 md:[&>section]:-mt-10 lg:[&>section]:px-6 lg:[&>section]:-mt-12 [&>section]:mb-0 [&>section>div]:min-w-0 [&>section>div]:p-3 sm:[&>section>div]:p-4 lg:[&>section>div]:p-4.5">
               <OpportunitySearch
                 searchVal={searchVal}
                 onSearchChange={handleSearchChange}

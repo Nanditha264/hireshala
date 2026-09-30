@@ -81,14 +81,14 @@ const ManagedHiring = () => {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#003EAC] via-[#004CC4] to-[#012C7A] px-5 py-10 font-sans sm:px-8 lg:px-12 lg:py-14">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#003EAC] via-[#004CC4] to-[#012C7A] px-5 py-10 font-sans sm:px-8 lg:px-12 lg:py-8">
       {/* Background */}
       <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-300/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 left-[35%] h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />
       <div className="pointer-events-none absolute right-[25%] top-20 h-32 w-32 rounded-full bg-white/5 blur-2xl" />
 
       <div className="relative mx-auto max-w-7xl">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10 mb-10 ">
           {/* ================= LEFT ================= */}
           <div className="text-white">
             {/* Top Badge */}
@@ -114,27 +114,27 @@ const ManagedHiring = () => {
                 HireShala Career Support
               </p>
 
-              <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl lg:text-[46px]">
+              <h1 className="text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl ">
                 HireShala-managed hiring with{" "}
                 <span className="text-cyan-200">
                   client companies.
                 </span>
               </h1>
 
-              <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-blue-50 sm:text-lg">
+              <p className="mt-4 max-w-2xl text-sm md:text-base font-medium leading-7 text-blue-50 ">
                 End-to-end hiring support from application to joining.
               </p>
             </div>
 
             {/* Support Features */}
-            <div className="mt-7 rounded-2xl border border-white/15 bg-white/[0.08] p-4 shadow-lg backdrop-blur-md">
+            <div className="mt-3 rounded-2xl border border-white/15 bg-white/[0.08] p-3 shadow-lg backdrop-blur-md">
               <div className="flex flex-wrap items-center gap-y-3">
                 {supportFeatures.map((feature, index) => {
                   const Icon = feature.icon;
 
                   return (
                     <React.Fragment key={feature.text}>
-                      <div className="flex items-center gap-2.5 px-1 text-xs font-semibold text-white sm:text-sm">
+                      <div className="flex items-center gap-2 px-1 text-xs font-semibold text-white ">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
                           <Icon className="h-4 w-4" />
                         </span>
@@ -152,7 +152,7 @@ const ManagedHiring = () => {
             </div>
 
             {/* Hiring Journey */}
-            <div className="mt-8">
+            <div className="mt-5">
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.15em] text-blue-200">
                 Your Hiring Journey
               </p>
@@ -165,7 +165,7 @@ const ManagedHiring = () => {
                     <React.Fragment key={step.title}>
                       <div className="flex min-w-0 flex-1 flex-col items-center text-center">
                         <div
-                          className={`flex h-11 w-11 items-center justify-center rounded-xl ${step.iconBg} shadow-md`}
+                          className={`flex h-9 w-9 items-center justify-center rounded-xl ${step.iconBg} shadow-md`}
                         >
                           <Icon
                             className={`h-5 w-5 ${step.iconColor} `}
@@ -204,13 +204,13 @@ const ManagedHiring = () => {
 
   {/* Person */}
   <img
-    src={manImage}
-    alt="Managed Hiring"
-    className="absolute left-[8%] top-[55px] z-20 h-[330px] w-auto object-contain"
-  />
+  src={manImage}
+  alt="Managed Hiring"
+  className="absolute left-[2%] top-[55px] z-20 h-[330px] w-auto object-contain"
+/>
 
   {/* Hiring Status Card */}
-  <div className="absolute right-0 top-[10px] z-30 w-[255px] rounded-2xl bg-white p-5 shadow-2xl">
+  <div className="absolute right-0 top-[10px] z-20 w-[255px] rounded-2xl bg-white p-5 shadow-2xl">
     <div className="mb-4">
       <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
         Hiring Status
@@ -259,7 +259,7 @@ const ManagedHiring = () => {
   </div>
 
   {/* Interview Support */}
-  <div className="absolute right-0 top-[285px] z-40 flex w-[255px] items-center gap-3 rounded-2xl bg-[#0754C7] px-4 py-3.5 shadow-xl">
+  <div className="absolute right-0 top-[285px] z-20 flex w-[255px] items-center gap-3 rounded-2xl bg-[#0754C7] px-4 py-3.5 shadow-xl">
     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white">
       <BadgeCheck className="h-6 w-6 text-blue-600" />
     </div>
@@ -276,7 +276,7 @@ const ManagedHiring = () => {
   </div>
 
   {/* Company Card */}
-  <div className="absolute bottom-0 left-0 z-40 flex w-[260px] items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-2xl">
+  <div className="absolute bottom-0 left-0 z-20 flex w-[260px] items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-2xl">
     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50">
       <Handshake className="h-6 w-6 text-blue-600" />
     </div>
