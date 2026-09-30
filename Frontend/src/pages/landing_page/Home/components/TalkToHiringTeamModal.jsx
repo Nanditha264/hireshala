@@ -167,7 +167,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <span className="inline-block px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full mb-2">Requirement Submitted</span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-hanken">Thank You! 🎉</h3>
           <p className="mt-2 text-xs sm:text-sm text-slate-600 font-inter leading-relaxed max-w-md mx-auto">
-            Your hiring requirement has been submitted successfully to HireShala. Our team will review details & contact you within 24 hours.
+            Your hiring requirement has been submitted successfully to HireShala. Our team will review details & contact you.
           </p>
           <div className="mt-5 p-4 bg-slate-50 border border-slate-200/70 rounded-2xl text-left space-y-2 text-xs text-slate-700 font-inter">
             <p className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">🚀 What happens next?</p>

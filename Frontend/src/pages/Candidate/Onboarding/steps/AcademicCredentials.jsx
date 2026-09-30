@@ -55,6 +55,7 @@ const INITIAL_FORM_DATA = {
 
 const FIELD_SANITIZERS = {
   collegeName: (v) => v.replace(/[^a-zA-Z\s'.-]/g, "").slice(0, 60),
+  branch: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 60),
   customDegree: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 40),
   customBranch: (v) => v.replace(/[^a-zA-Z\s.-]/g, "").slice(0, 40),
   passingYear: (v) => v.replace(/\D/g, "").slice(0, 4),
@@ -162,6 +163,24 @@ const validateCollegeLocation = (value) => {
 
   if (trimmed.length > 50) {
     return "College State cannot exceed 50 characters";
+  }
+
+  return "";
+};
+
+const validateBranch = (value) => {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return "Branch / Specialization is required";
+  }
+
+  if (!ALPHA_TEXT_REGEX.test(trimmed)) {
+    return "Branch / Specialization cannot contain numbers or special characters";
+  }
+
+  if (trimmed.length > 60) {
+    return "Branch / Specialization cannot exceed 60 characters";
   }
 
   return "";
@@ -354,25 +373,10 @@ function AcademicCredentials() {
       },
     );
 
-    assignSelectWithOther(
-      newErrors,
-      {
-        select: "branch",
-        custom: "customBranch",
-      },
-      {
-        selected: f.branch,
-        custom: f.customBranch,
-      },
-      {
-        required:
-          "Branch / Specialization is required",
-        customMissing:
-          "Please specify your specialization",
-        customInvalid:
-          "Specialization must contain only letters",
-      },
-    );
+    const branchError = validateBranch(f.branch);
+    if (branchError) {
+      newErrors.branch = branchError;
+    }
 
     const passingYearError = validatePassingYear(
       f.passingYear,
@@ -428,10 +432,7 @@ function AcademicCredentials() {
               ? formData.customDegree.trim()
               : formData.degree,
 
-          branch:
-            formData.branch === "Other"
-              ? formData.customBranch.trim()
-              : formData.branch,
+          branch: formData.branch.trim(),
 
           passingYear: Number(
             formData.passingYear,
@@ -632,36 +633,19 @@ function AcademicCredentials() {
               </div>
 
               {/* Branch */}
-              <div className="md:col-span-1">
-                <CustomSelect
-                  label="Branch / Specialization"
-                  required
+              <Field
+                label="Branch / Specialization"
+                required
+                error={errors.branch}
+              >
+                <TextField
                   name="branch"
                   value={formData.branch}
                   onChange={handleChange}
-                  options={BRANCHES}
-                  placeholder="Select your Branch / Specialization"
-                  error={errors.branch}
+                  maxLength={60}
+                  placeholder="Enter your Branch / Specialization"
                 />
-
-                {formData.branch === "Other" && (
-                  <div className="mt-2">
-                    <TextField
-                      name="customBranch"
-                      value={formData.customBranch}
-                      onChange={handleChange}
-                      maxLength={40}
-                      placeholder="Specify your specialization"
-                    />
-
-                    {errors.customBranch && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.customBranch}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
+              </Field>
 
               {/* Passing Year */}
               <div className="md:col-span-1">
