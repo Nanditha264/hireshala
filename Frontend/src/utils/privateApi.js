@@ -39,21 +39,17 @@ PrivateApi.interceptors.request.use(
 
     console.log("[PrivateApi] ❌ Failed to get token");
 
-    // Check if this is a recoverable error (invalid refresh token)
-    const isRecoverable = data?.response?.data?.isRecoverable;
+    // Stop the expiration watcher since session is ending
+    stopTokenExpirationWatcher();
 
-    if (!isRecoverable) {
-      // Non-recoverable error - redirect to login
-      // Stop the expiration watcher since session is ending
-      stopTokenExpirationWatcher();
+    // Redirect to home/login after a brief pause so user sees session expired toast
+    setTimeout(() => {
+      window.location.replace("/");
+    }, 1500);
 
-      setTimeout(() => {
-        window.location.replace("/");
-      }, 1500);
-    }
-    // For recoverable errors, don't redirect - let the UI handle it
-
-    throw new Error("No authentication token found");
+    const authErr = new Error("No authentication token found");
+    authErr.isAuthError = true;
+    throw authErr;
   },
   (error) => {
     console.log("[PrivateApi] ⚠️ Request interceptor error:", error);

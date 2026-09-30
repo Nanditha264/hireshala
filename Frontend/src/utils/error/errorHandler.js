@@ -55,6 +55,12 @@ function extractErrorMessage(error) {
   return null;
 }
 function determineErrorMessage(error) {
+  // If this error is an auth failure generated when token is missing/expired,
+  // do not trigger a generic network error toast.
+  if (isAuthError(error)) {
+    return null;
+  }
+
   // Network error - no response from server
   if (!error.response) {
     if (error.code === "ECONNABORTED") {
@@ -111,7 +117,10 @@ export function handleApiError(error, options = {}) {
 
   // Show toast notification
   if (showToast && errorMessage) {
+    // Stable toast ID prevents multiple identical toast popups from concurrent requests
+    const toastId = `api-err-${errorMessage.toLowerCase().replace(/[^a-z0-9]/g, "-").slice(0, 40)}`;
     toast.error(errorMessage, {
+      id: toastId,
       duration: 4000,
       position: "top-right",
     });
@@ -144,7 +153,15 @@ export function isUserNotFoundError(error) {
 }
 
 export function isAuthError(error) {
-  return error?.response?.status === 401 || isUserNotFoundError(error);
+  const code = error?.response?.data?.code;
+  const msg = error?.response?.data?.message || error?.message;
+  return (
+    error?.response?.status === 401 ||
+    isUserNotFoundError(error) ||
+    error?.isAuthError === true ||
+    msg === "No authentication token found" ||
+    msg === "Invalid refresh token - please refresh the page"
+  );
 }
 
 export function isPermissionError(error) {

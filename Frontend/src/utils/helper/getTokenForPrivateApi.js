@@ -139,9 +139,12 @@ async function getTokenForPrivateApi() {
             errorCode === "REFRESH_TOKEN_INVALID" ||
             errorCode === "REFRESH_TOKEN_EXPIRED"
           ) {
-            // Show a recoverable error - allow user to refresh page
+            // Remove token to break infinite refresh loop on subsequent requests
+            tokenStorage.removeToken();
+
             toast.error(
-              "Your session has expired. Please refresh the page to continue.",
+              "Your session has expired. Please log in again.",
+              { id: "session-expired-toast" }
             );
             return ApiResponseMessage.err({
               status: HttpStatusCode.Unauthorized,
@@ -149,7 +152,6 @@ async function getTokenForPrivateApi() {
               response: {
                 data: {
                   code: "REFRESH_TOKEN_INVALID",
-                  isRecoverable: true, // Flag indicating user can recover by refreshing
                 },
               },
             });
@@ -157,7 +159,9 @@ async function getTokenForPrivateApi() {
 
           // Other refresh errors - immediate logout
           tokenStorage.removeToken();
-          toast.error("Your session has expired. Please log in again.");
+          toast.error("Your session has expired. Please log in again.", {
+            id: "session-expired-login-toast",
+          });
           return ApiResponseMessage.err({
             status: HttpStatusCode.Unauthorized,
             message: "Failed to refresh token",
@@ -177,7 +181,9 @@ async function getTokenForPrivateApi() {
       response: { data: { code: "INVALID_TOKEN" } },
     });
   } catch (err) {
-    toast.error("An error occurred with your session. Please log in again.");
+    toast.error("An error occurred with your session. Please log in again.", {
+      id: "session-error-toast",
+    });
     return ApiResponseMessage.err(err);
   }
 }
