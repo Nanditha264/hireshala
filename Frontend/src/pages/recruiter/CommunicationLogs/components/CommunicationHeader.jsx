@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import  { useState, useEffect, useRef } from 'react';
 import { Search, ChevronDown, ChevronUp, X } from 'lucide-react';
 
 export default function CommunicationHeader({

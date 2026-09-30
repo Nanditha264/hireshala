@@ -1,11 +1,10 @@
-import React, { useState, lazy, Suspense, memo } from 'react';
+import  { useState, lazy, Suspense, memo } from 'react';
 import HeroSection from './components/HeroSection';
 import CompanyLogo from './components/CompanyLogo';
 import InternshipSection from './components/InternshipSection';
 import JobSection from './components/JobSection';
 import ManagedHiringSection from './components/ManagedHiringSection';
-import GuidanceSection from './components/GuidanceSection';
-import AboveFooterSection from './components/AboveFooterSection';
+
 
 import { useJobs } from '../../../features/jobs/hooks/useJobs';
 import { useInternships } from '../../../features/internships/hooks/useInternships';

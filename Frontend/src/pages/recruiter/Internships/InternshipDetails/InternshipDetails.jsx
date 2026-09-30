@@ -1,4 +1,3 @@
-import React from "react";
 import JobDetails from "../../Jobs/JobDetails/JobDetails";
 // import
 const InternshipDetails = (props) => {

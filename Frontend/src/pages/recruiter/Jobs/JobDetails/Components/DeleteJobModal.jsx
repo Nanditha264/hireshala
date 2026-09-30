@@ -1,29 +1,8 @@
-import React, { useEffect } from "react";
+import  { useEffect } from "react";
 import crossIcon from "../../../../../assets/images/cross.svg";
 
 /**
- * DeleteJobModal Component
- *
- * Figma Specs (exact, pixel-perfect):
- * Container:  width 227px, height 123px, border-radius 8px,
- *             border 1px solid #F1F5F9,
- *             box-shadow 0px 2px 8px -2px #0000000D, 0px 4px 20px -2px #0000001A
- *
- * Icon box:   36×33px, top 13px, left 24px, border-radius 28.5px,
- *             bg #FEF2F2, border 1px solid #E11D48,
- *             padding: 19px top/bottom, 18px left/right
- *
- * Title:      "Delete Job", 73×20px, top 20px, left 77px
- *             font-weight 600, font-size 14px, line-height 20px, color #334155
- *
- * Body text:  "Are you sure want to delete this job?", 188×20px
- *             font-weight 300, font-size 11px, line-height 20px, color #000000
- *
- * No button:  66×19px, border-radius 12px, border 1px solid #CCCCCC, bg #FFFFFF
- * Yes button: 66×19px, border-radius 12px, border 1px solid #E11D48, bg #FEF2F2
- *
- * Cross:      8×8px, top 13px, left 204px, from cross.svg
- *
+ 
  * @param {Object} props
  * @param {boolean} props.isOpen - Whether the modal is visible
  * @param {Function} props.onClose - Handler for "No" / close

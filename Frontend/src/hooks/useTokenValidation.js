@@ -2,13 +2,7 @@ import { useEffect } from "react";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import { getPayload } from "../utils/helper/jwtservice";
 
-/**
- * Hook to validate token on component mount
- * 
- * NOTE: This hook does NOT remove expired tokens or redirect.
- * The PrivateApi interceptor handles token refresh automatically on the first request.
- * This hook is kept for logging/debugging purposes only.
- */
+
 export const useTokenValidation = () => {
   useEffect(() => {
     const validateToken = async () => {

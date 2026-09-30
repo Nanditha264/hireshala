@@ -300,23 +300,7 @@ export default function Navbar() {
                   </div>
                 </Link>
 
-                {/* {mobilePremiumOpen && (
-                    <div>
-                      {premiumLinks.map((item) => (
-                        <Link
-                          key={item.label}
-                          to={item.path}
-                          onClick={() => {
-                            setIsMobileMenuOpen(false);
-                            setMobileSignupOpen(false);
-                          }}
-                          className="block pl-[62px] pr-6 py-3.5 border-b border-gray-100 text-[15px] font-semibold text-[#334155] hover:text-[#F59E0B] transition-colors"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )} */}
+               
 
 
                 {/* Candidate Login */}

@@ -7,7 +7,7 @@ import { LuFileText } from "react-icons/lu";
 import {
   LayoutDashboard,
   Briefcase,
-  ScrollText,
+  
   File,
   GraduationCap,
   Sparkles,

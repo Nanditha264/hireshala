@@ -6,9 +6,7 @@ import linePlusPeopleIcon from "../../../../../assets/images/line-plus-people.sv
 /**
  * CandidateStatCards Component
  *
- * Renders the top candidate summary cards with balanced vertical spacing:
- * 1. All Candidates (total applications received)
- * 2. New Candidates (fresh applications awaiting review)
+ *
  *
  * @param {Object} props
  * @param {number} [props.allCandidates=221] - Total candidate count

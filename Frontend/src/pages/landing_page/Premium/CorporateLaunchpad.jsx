@@ -26,9 +26,7 @@ import HelpModal from "./components/HelpModal";
  * DATA CONSTANTS & MAPPING
  * ============================================================================ */
 
-/** 
- * 4 Feature Cards for "ARE YOU A FRESHER ?" Section
- */
+
 const CORPORATE_FEATURES = [
   {
     icon: goldenCheckbox,

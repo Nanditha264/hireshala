@@ -1,4 +1,3 @@
-import React from 'react';
 import { Ticket, CheckCircle, Clock } from 'lucide-react';
 
 function StatCard({ icon, title, count, bg, isActive, onClick }) {

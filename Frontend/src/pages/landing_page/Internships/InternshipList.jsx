@@ -1,4 +1,3 @@
-import React from "react";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { useSEO } from "../../../hooks/useSEO";
 import { useIntersectionObserver } from "../../../hooks/useIntersectionObserver";
