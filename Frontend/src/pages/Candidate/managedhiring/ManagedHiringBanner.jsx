@@ -51,7 +51,7 @@ const ManagedHiring = () => {
           {/* Price */}
           <div className="inline-flex h-9 items-center rounded-full bg-[#FACC15] px-4 shadow-md sm:h-10 sm:px-5">
             <span className="text-[12px] font-extrabold tracking-tight text-[#173B86] sm:text-[14px]">
-              ₹200
+              ₹199
             </span>
           </div>
         </div>
