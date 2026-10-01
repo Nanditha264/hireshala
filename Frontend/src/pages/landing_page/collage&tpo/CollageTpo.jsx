@@ -5,9 +5,8 @@ import PartnerWithHireShalaForm from './PartnerWithHireShala'
 const CollageTpo = () => {
   return (
     <div>
-        <CollegePartnersHero/>
-        <PartnerWithHireShalaForm/>
-
+      <CollegePartnersHero />
+      <PartnerWithHireShalaForm />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,6 +12,10 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
+  ChevronDown,
+  Check,
+  Search,
+  Loader2,
 } from "lucide-react";
 
 /* =========================================================
@@ -263,11 +267,130 @@ const FieldError = ({ message }) => {
 };
 
 /* =========================================================
+   CUSTOM STATE SELECTOR UI
+========================================================= */
+
+const StateSelect = ({ value, onChange, error }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false);
+        setSearch("");
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 50);
+    }
+  }, [isOpen]);
+
+  const filteredStates = INDIAN_STATES.filter((st) =>
+    st.toLowerCase().includes(search.toLowerCase().trim())
+  );
+
+  return (
+    <div ref={dropdownRef} className="relative w-full">
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`${inputBase} ${error ? errorClass : "border-[#DCE5F2]"
+          } flex items-center justify-between text-left cursor-pointer`}
+      >
+        <span className={value ? "text-[#002068] font-medium" : "text-slate-400"}>
+          {value || "Select State"}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+            }`}
+        />
+      </button>
+
+      {isOpen && (
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-hidden rounded-xl border border-[#DCE5F2] bg-white shadow-xl">
+          <div className="border-b border-slate-100 p-2 bg-slate-50/60">
+            <div className="relative flex items-center">
+              <Search className="absolute left-3 h-3.5 w-3.5 text-slate-400" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search state..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full rounded-md border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-[#002068] outline-none focus:border-[#003399]"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-48 overflow-y-auto py-1">
+            {filteredStates.length > 0 ? (
+              filteredStates.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => {
+                    onChange(st);
+                    setIsOpen(false);
+                    setSearch("");
+                  }}
+                  className={`flex w-full items-center justify-between px-4 py-2.5 text-xs text-left transition hover:bg-[#EEF3FF] ${value === st
+                      ? "bg-[#EEF3FF] font-semibold text-[#003399]"
+                      : "text-[#002068]"
+                    }`}
+                >
+                  <span>{st}</span>
+                  {value === st && <Check className="h-4 w-4 text-[#003399]" />}
+                </button>
+              ))
+            ) : (
+              <div className="px-4 py-3 text-center text-xs text-slate-400">
+                No matching state found
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* =========================================================
    MAIN COMPONENT
 ========================================================= */
 
-export default function PartnerWithHireShalaForm() {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+export default function PartnerWithHireShalaForm({
+  onSubmitted,
+  isSubmitted: controlledIsSubmitted,
+  setIsSubmitted: controlledSetIsSubmitted,
+}) {
+  const [internalIsSubmitted, setInternalIsSubmitted] = useState(false);
+
+  const isSubmitted =
+    controlledIsSubmitted !== undefined
+      ? controlledIsSubmitted
+      : internalIsSubmitted;
+  const setIsSubmitted =
+    controlledSetIsSubmitted || setInternalIsSubmitted;
+
+  const successCardRef = useRef(null);
+  const formRef = useRef(null);
+
+  useEffect(() => {
+    if (isSubmitted && successCardRef.current) {
+      successCardRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [isSubmitted]);
 
   const {
     register,
@@ -304,6 +427,7 @@ export default function PartnerWithHireShalaForm() {
     mode: "onSubmit",
   });
 
+  const selectedState = watch("state") || "";
   const selectedCourses = watch("courses") || [];
   const selectedRequirements = watch("requirements") || [];
   const additionalRequirements =
@@ -344,13 +468,17 @@ export default function PartnerWithHireShalaForm() {
   ========================================================= */
 
   const onSubmit = async (data) => {
-    console.log(
-      "Form Data Validated Successfully:",
-      data
-    );
+    try {
+      console.log("Form Data Validated Successfully:", data);
 
-    // API call can be added here
-    setIsSubmitted(true);
+      // API call / network delay simulation
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
+      setIsSubmitted(true);
+      onSubmitted?.();
+    } catch (error) {
+      console.error("Enquiry submission failed:", error);
+    }
   };
 
   /* =========================================================
@@ -359,34 +487,52 @@ export default function PartnerWithHireShalaForm() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen bg-[#F8F9FF] px-4  font-sans sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-[#DCE5F2] bg-white p-8 shadow-[0_8px_30px_rgba(0,32,104,0.06)] sm:p-12">
-            <div className="py-12 text-center">
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
-                <CheckCircle2 className="h-9 w-9 text-emerald-600" />
-              </div>
+      <section
+        ref={successCardRef}
+        className="flex flex-1 min-h-[75vh] items-center justify-center bg-[#F8F9FF] px-4 py-16 sm:px-6 lg:px-8"
+      >
+        <div className="w-full max-w-3xl">
+          <div className="rounded-3xl border border-[#DCE5F2] bg-white px-6 py-14 text-center shadow-[0_20px_60px_rgba(0,32,104,0.08)] sm:px-12 sm:py-16">
 
-              <h2 className="text-2xl font-bold text-[#002068]">
-                Enquiry Submitted Successfully!
-              </h2>
-
-              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
-                Our team will reach out to your college
-                shortly.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setIsSubmitted(false)}
-                className="mt-7 inline-flex items-center justify-center rounded-lg bg-[#003399] px-6 py-3 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(0,51,153,0.16)] transition hover:bg-[#002776]"
-              >
-                Submit Another Enquiry
-              </button>
+            {/* Success Icon */}
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50">
+              <CheckCircle2 className="h-10 w-10 text-emerald-600" />
             </div>
+
+            {/* Label */}
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#003399]">
+              Enquiry Received
+            </p>
+
+            {/* Heading */}
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#002068] sm:text-3xl">
+              Thank You for Partnering With HireShala
+            </h2>
+
+            {/* Description */}
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+              Your college requirements have been submitted successfully.
+              Our partnership team will review the information and contact
+              you shortly.
+            </p>
+
+            {/* Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsSubmitted(false);
+                setTimeout(() => {
+                  formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 50);
+              }}
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#003399] px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#002776] hover:shadow-lg"
+            >
+              Submit Another Enquiry
+              <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
-      </div>
+      </section>
     );
   }
 
@@ -395,7 +541,7 @@ export default function PartnerWithHireShalaForm() {
   ========================================================= */
 
   return (
-    <div className="min-h-screen bg-[#F8F9FF] px-4 py-12 font-sans sm:px-6 lg:px-8">
+    <div ref={formRef} className="min-h-screen bg-[#F8F9FF] px-4 py-12 font-sans sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl space-y-8">
 
         {/* =================================================
@@ -457,11 +603,10 @@ export default function PartnerWithHireShalaForm() {
                   type="text"
                   placeholder="e.g. Indian Institute of Technology"
                   {...register("collegeName")}
-                  className={`${inputBase} ${
-                    errors.collegeName
+                  className={`${inputBase} ${errors.collegeName
                       ? errorClass
                       : "border-[#DCE5F2]"
-                  }`}
+                    }`}
                 />
 
                 <FieldError
@@ -478,21 +623,16 @@ export default function PartnerWithHireShalaForm() {
                     <span className="text-red-500">*</span>
                   </label>
 
-                  <select
-                    {...register("state")}
-                    className={`${inputBase} ${
-                      errors.state
-                        ? errorClass
-                        : "border-[#DCE5F2]"
-                    } text-slate-800 cursor-pointer`}
-                  >
-                    <option value="">Select State</option>
-                    {INDIAN_STATES.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
+                  <StateSelect
+                    value={selectedState}
+                    onChange={(st) =>
+                      setValue("state", st, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    error={errors.state}
+                  />
 
                   <FieldError
                     message={errors.state?.message}
@@ -517,11 +657,10 @@ export default function PartnerWithHireShalaForm() {
                           );
                       },
                     })}
-                    className={`${inputBase} ${
-                      errors.city
+                    className={`${inputBase} ${errors.city
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -554,11 +693,10 @@ export default function PartnerWithHireShalaForm() {
                             selectedCourses
                           )
                         }
-                        className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
-                          isSelected
+                        className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition ${isSelected
                             ? "border-[#003399] bg-[#003399] text-white shadow-sm"
                             : "border-[#DCE5F2] bg-white text-[#002068] hover:border-[#003399] hover:bg-[#EEF3FF]"
-                        }`}
+                          }`}
                       >
                         {course}
                       </button>
@@ -584,11 +722,10 @@ export default function PartnerWithHireShalaForm() {
                     type="email"
                     placeholder="info@college.edu"
                     {...register("collegeEmail")}
-                    className={`${inputBase} ${
-                      errors.collegeEmail
+                    className={`${inputBase} ${errors.collegeEmail
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -618,11 +755,10 @@ export default function PartnerWithHireShalaForm() {
                         },
                       }
                     )}
-                    className={`${inputBase} ${
-                      errors.collegeContactNumber
+                    className={`${inputBase} ${errors.collegeContactNumber
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -667,11 +803,10 @@ export default function PartnerWithHireShalaForm() {
                         );
                     },
                   })}
-                  className={`${inputBase} ${
-                    errors.tpoName
+                  className={`${inputBase} ${errors.tpoName
                       ? errorClass
                       : "border-[#DCE5F2]"
-                  }`}
+                    }`}
                 />
 
                 <FieldError
@@ -692,11 +827,10 @@ export default function PartnerWithHireShalaForm() {
                     type="email"
                     placeholder="tpo@college.edu"
                     {...register("tpoEmail")}
-                    className={`${inputBase} ${
-                      errors.tpoEmail
+                    className={`${inputBase} ${errors.tpoEmail
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -723,11 +857,10 @@ export default function PartnerWithHireShalaForm() {
                             .slice(0, 10);
                       },
                     })}
-                    className={`${inputBase} ${
-                      errors.tpoContactNumber
+                    className={`${inputBase} ${errors.tpoContactNumber
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -772,11 +905,10 @@ export default function PartnerWithHireShalaForm() {
                         );
                     },
                   })}
-                  className={`${inputBase} ${
-                    errors.coordinatorName
+                  className={`${inputBase} ${errors.coordinatorName
                       ? errorClass
                       : "border-[#DCE5F2]"
-                  }`}
+                    }`}
                 />
 
                 <FieldError
@@ -797,11 +929,10 @@ export default function PartnerWithHireShalaForm() {
                     type="email"
                     placeholder="coordinator@college.edu"
                     {...register("coordinatorEmail")}
-                    className={`${inputBase} ${
-                      errors.coordinatorEmail
+                    className={`${inputBase} ${errors.coordinatorEmail
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -833,11 +964,10 @@ export default function PartnerWithHireShalaForm() {
                         },
                       }
                     )}
-                    className={`${inputBase} ${
-                      errors.coordinatorContactNumber
+                    className={`${inputBase} ${errors.coordinatorContactNumber
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -882,11 +1012,10 @@ export default function PartnerWithHireShalaForm() {
                     {...register(
                       "studentsPlacementYear"
                     )}
-                    className={`${inputBase} ${
-                      errors.studentsPlacementYear
+                    className={`${inputBase} ${errors.studentsPlacementYear
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -913,11 +1042,10 @@ export default function PartnerWithHireShalaForm() {
                     inputMode="numeric"
                     placeholder="e.g. 180"
                     {...register("studentsInternship")}
-                    className={`${inputBase} ${
-                      errors.studentsInternship
+                    className={`${inputBase} ${errors.studentsInternship
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
+                      }`}
                   />
 
                   <FieldError
@@ -965,11 +1093,10 @@ export default function PartnerWithHireShalaForm() {
                           selectedRequirements
                         )
                       }
-                      className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition ${
-                        isSelected
+                      className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition ${isSelected
                           ? "border-[#003399] bg-[#003399] text-white shadow-sm"
                           : "border-[#DCE5F2] bg-white text-[#002068] hover:border-[#003399] hover:bg-[#EEF3FF]"
-                      }`}
+                        }`}
                     >
                       {requirement}
                     </button>
@@ -990,11 +1117,10 @@ export default function PartnerWithHireShalaForm() {
                   </label>
 
                   <span
-                    className={`text-xs ${
-                      additionalRequirements.length > 450
+                    className={`text-xs ${additionalRequirements.length > 450
                         ? "text-orange-500"
                         : "text-slate-400"
-                    }`}
+                      }`}
                   >
                     {additionalRequirements.length}/500
                   </span>
@@ -1024,16 +1150,18 @@ export default function PartnerWithHireShalaForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#003399] py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(0,51,153,0.18)] transition hover:bg-[#002776] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#003399] py-3.5 font-semibold text-white shadow-[0_8px_20px_rgba(0,51,153,0.18)] transition hover:bg-[#002776] disabled:cursor-not-allowed disabled:opacity-75"
               >
-                <span>
-                  {isSubmitting
-                    ? "Submitting..."
-                    : "Submit Enquiry"}
-                </span>
-
-                {!isSubmitting && (
-                  <ArrowRight className="h-4 w-4" />
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>Submitting Enquiry...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Submit Enquiry</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
                 )}
               </button>
 
