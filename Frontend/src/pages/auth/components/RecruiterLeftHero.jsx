@@ -1,4 +1,4 @@
-import React from "react";
+
 import HireShalaLogo from "../../../assets/icons/logo.webp";
 import ShieldIcon from "../../../assets/icons/shieldIcon.svg";
 import RocketIcon from "../../../assets/icons/rocketIcon.svg";

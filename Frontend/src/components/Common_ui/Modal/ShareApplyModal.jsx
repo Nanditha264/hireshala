@@ -1,4 +1,4 @@
-import React from "react";
+
 import toast from "react-hot-toast";
 import CompanyLogo from "../../../features/internships/components/CompanyLogo";
 import Modal from "./Modal";

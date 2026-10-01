@@ -1,4 +1,3 @@
-import React from 'react'
 import AccountCredentials from './components/AccountCredentials'
 import SecurityTicket from './components/SecurityTicket'
 

@@ -1,4 +1,4 @@
-import React from "react";
+
 import LogoOrbit from "./LogoOrbit";
 
 const CompanyLogo = () => {

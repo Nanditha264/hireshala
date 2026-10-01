@@ -1,4 +1,4 @@
-import React from "react";
+
 
 const AudienceSection = ({
   layout = "centered",

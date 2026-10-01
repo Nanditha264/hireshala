@@ -1,4 +1,4 @@
-import React from "react";
+
 import Button from "../../../Common_ui/Button/Button";
 
 export default function BackButton({ onClick }) {

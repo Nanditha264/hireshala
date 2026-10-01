@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { HelpCircle, MessageSquare, ChevronRight, Minus } from "lucide-react";
 import { FAQS } from "../constants/programContent";
 

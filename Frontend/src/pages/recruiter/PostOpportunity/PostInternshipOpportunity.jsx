@@ -1,4 +1,3 @@
-import React from "react";
 import PostOpportunity from "./PostOpportunity";
 
 const PostInternshipOpportunity = () => {

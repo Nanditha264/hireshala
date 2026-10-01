@@ -1,4 +1,4 @@
-import React from "react";
+
 import { CheckCircle2, Mail, Briefcase, Users, Folder, Calendar } from "lucide-react";
 import bluePeoplePlus from "../../../../../assets/images/blue-people-plus.svg";
 

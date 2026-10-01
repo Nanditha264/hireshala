@@ -1,4 +1,4 @@
-import React from "react";
+
 import { StepCard, Checkbox } from "./FormUI";
 
 export function DeclarationConsentSection({ consents, toggleConsent, consentError }) {

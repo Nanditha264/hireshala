@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import  { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Briefcase, Users, Clock, Building, Grid3X3, MapPin, Calendar } from 'lucide-react';
 import RecuriterNavbar from "../Navbar/RecuriterNavbar";

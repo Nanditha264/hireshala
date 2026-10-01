@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { Link } from 'react-router-dom';
 import girlWithTable from '../../../../assets/images/girlwith table.svg';
 import profile1 from '../../../../assets/images/profile1.svg';

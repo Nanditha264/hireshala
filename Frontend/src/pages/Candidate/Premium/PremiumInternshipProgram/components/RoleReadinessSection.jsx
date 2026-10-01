@@ -1,4 +1,4 @@
-import React from "react";
+
 import { StepCard, Dropdown, TextField } from "./FormUI";
 import linkIcon from "../../../../../assets/icons/link.svg";
 

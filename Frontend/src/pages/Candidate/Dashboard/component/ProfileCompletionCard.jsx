@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import  { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/Common_ui/Button/Button";
 import { CheckCircle, AlertCircle } from "lucide-react";

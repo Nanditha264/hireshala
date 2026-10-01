@@ -1,4 +1,4 @@
-import React from "react";
+
 import SearchBar from "../../Common_ui/SearchBar/SearchBar";
 import FilterTabs from "../../Common_ui/FilterTabs/FilterTabs";
 import { WORK_MODE_TABS } from "../../../constants/constants";

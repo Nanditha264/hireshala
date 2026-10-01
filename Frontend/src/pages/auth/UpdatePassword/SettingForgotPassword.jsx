@@ -1,4 +1,4 @@
-import React from "react";
+
 import { useNavigate } from "react-router-dom";
 import ForgotPasswordIllustration from "../../../assets/icons/forgot-password-illustration.png";
 import ForgotPasswordModalContent from "../components/ForgotPasswordModalContent";

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { X, ArrowRight, Loader2, CheckCircle2, Check, ChevronDown } from "lucide-react";
+import  { useState, useEffect, useRef } from "react";
+import { X, ArrowRight, Loader2, CheckCircle2,  } from "lucide-react";
 import toast from "react-hot-toast";
 
 const INITIAL_FORM = {

@@ -1,4 +1,4 @@
-import React, { useEffect, useCallback, useId } from 'react';
+import  { useEffect, useCallback, useId } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import  { useState, useMemo, useEffect } from 'react';
 import { getTickets ,getTicketStats } from '../../../services/candidate/recruiter-support-tickets';
 import CommunicationHeader from './components/CommunicationHeader';
 import CommunicationStats from './components/CommunicationStats';

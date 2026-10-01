@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, memo } from 'react';
+import  { useRef, useState, useEffect, memo } from 'react';
 import { Link } from 'react-router-dom';
 import OpportunityCard from '../../../../components/cards/OpportunityCard/OpportunityCard';
 

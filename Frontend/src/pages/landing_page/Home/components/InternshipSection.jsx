@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect, memo } from 'react';
+import  { useRef, useState, useEffect, memo } from 'react';
 import { Link } from 'react-router-dom';
 import InternshipCard from '../../../../components/cards/InternshipCard/InternshipCard';
 

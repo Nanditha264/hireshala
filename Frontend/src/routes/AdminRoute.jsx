@@ -1,5 +1,5 @@
 import { Routes, Route } from "react-router-dom";
-import React, { Suspense, lazy } from "react";
+import  { Suspense, lazy } from "react";
 import AdminLayout from "../layouts/AdminLayout";
 import Loader from "../components/Common_ui/Loader/Loader";
 import ProtectedRoute from "./ProtectedRoute";

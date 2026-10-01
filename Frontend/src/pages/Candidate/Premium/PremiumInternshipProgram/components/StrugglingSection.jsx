@@ -1,4 +1,4 @@
-import React from "react";
+
 import { HandHeart } from "lucide-react";
 import RotatingTiles from "./RotatingTiles";
 import { PROGRAM_CARDS } from "../constants/programContent";

@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { X, Ticket, Folder, FileText, Calendar, Activity } from 'lucide-react';
 
 export default function TicketDetailModal({ selectedTicket, onClose, getStatusBg, getStatusColor }) {

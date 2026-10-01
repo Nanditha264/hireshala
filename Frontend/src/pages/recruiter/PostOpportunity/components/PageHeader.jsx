@@ -1,4 +1,3 @@
-import React from 'react';
 /** * PageHeader — "Post an Opportunity" heading, subtitle, and Jobs/Internships tab switcher. * * Props: *  - activeTab: 'jobs' | 'internship' *  - subtitle: string shown below the heading *  - onTabChange: (tab: 'jobs' | 'internship') => void */
 const PageHeader = ({ activeTab, subtitle, onTabChange }) => {
   return ( 

@@ -1,4 +1,4 @@
-import React from "react";
+
 import { StepCard, SelectField, Dropdown } from "./FormUI";
 
 export function InternshipProgramSection({

@@ -1,4 +1,4 @@
-import React from "react";
+
 import { X, Mail, Eye, EyeOff } from "lucide-react";
 import PasswordRulesList from "./PasswordRulesList";
 import {

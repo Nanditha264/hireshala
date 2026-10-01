@@ -1,4 +1,4 @@
-import React from "react";
+
 import OpportunityCard from "../OpportunityCard/OpportunityCard";
 
 export default function InternshipCard({ internship, onClick, type = "internship" }) {

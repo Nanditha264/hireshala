@@ -1,4 +1,4 @@
-import React from "react";
+
 import BannerCTA from "./BannerCTA";
 
 import banner1Effect from "../../../../assets/icons/banner_1_effect.svg";

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import  { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "./StudentOpportunityListPage";

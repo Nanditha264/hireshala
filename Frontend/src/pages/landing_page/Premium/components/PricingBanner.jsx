@@ -1,4 +1,4 @@
-import React from "react";
+
 import FeatureColumn from "./FeatureColumn";
 
 const PricingBanner = ({

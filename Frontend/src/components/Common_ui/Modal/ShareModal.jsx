@@ -1,4 +1,4 @@
-import React from "react";
+
 import ShareApplyModal from "./ShareApplyModal";
 
 // Wrapper so this popup and the one on the opportunity detail page stay

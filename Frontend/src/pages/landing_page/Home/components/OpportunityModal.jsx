@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import { mockInternships } from '../../../../features/internships/mock/internships';
+
 import { useInternships } from '../../../../features/internships/hooks/useInternships';
 import InternshipCard from '../../../../components/cards/InternshipCard/InternshipCard';
 import SkeletonCard from '../../../../components/cards/InternshipCard/SkeletonCard';

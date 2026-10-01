@@ -1,4 +1,4 @@
-import React from "react";
+
 import { FileText, Bell, Megaphone, Wallet } from "lucide-react";
 
 const STATS_DATA = [

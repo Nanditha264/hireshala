@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { FileText, ChevronLeft, ChevronRight, ChevronDown, X } from 'lucide-react';
 
 export default function CommunicationTable({

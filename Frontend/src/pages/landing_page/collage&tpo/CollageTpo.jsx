@@ -1,4 +1,4 @@
-import React from 'react'
+
 import CollegePartnersHero from './CollegePartnersHero'
 import PartnerWithHireShalaForm from './PartnerWithHireShala'
 

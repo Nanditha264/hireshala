@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { X, Plus, CornerDownLeft } from 'lucide-react';
 /** * SkillsSection — Tag-style skill pills input + recommended skill chips. * * Props: *  - skills: string[] *  - skillInput: string *  - setSkillInput: (val: string) => void *  - addSkill: (skill: string) => void *  - removeSkill: (skill: string) => void *  - recommendedSkills: string[] *  - pillBorderColor (optional): e.g. 'border-[#165DFF]' or 'border-blue-200' */
 const SkillsSection = ({

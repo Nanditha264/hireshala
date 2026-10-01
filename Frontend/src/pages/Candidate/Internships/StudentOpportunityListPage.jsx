@@ -1,4 +1,4 @@
-import React from "react";
+
 import { useOutletContext } from "react-router-dom";
 import { useSEO } from "../../../hooks/useSEO";
 import { useIntersectionObserver } from "../../../hooks/useIntersectionObserver";

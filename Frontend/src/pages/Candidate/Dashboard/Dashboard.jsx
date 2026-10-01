@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import  { useEffect, useState, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useTokenValidation } from "../../../hooks/useTokenValidation";
 import ProfileCompletionCard from "./component/ProfileCompletionCard";

@@ -1,7 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
 import {
-  Check,
-  ChevronDown,
+  
   Clock3,
   Monitor,
   BriefcaseBusiness,

@@ -1,4 +1,3 @@
-import React from "react";
 import CandidateNotificationDrawer from "../../../Candidate/Notifications/components/NotificationDrawer";
 import {
   getRecruiterNotifications,

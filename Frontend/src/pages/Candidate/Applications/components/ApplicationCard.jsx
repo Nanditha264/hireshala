@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle, Ban, X } from "lucide-react";
 import CompanyLogo from "../../../../features/internships/components/CompanyLogo";

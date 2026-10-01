@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import  { useEffect, useState } from "react";
 import { statsCards as initialStatsCards } from "../data/applicationData";
 import { getApplicationSummary } from "../../../../services/candidate/applicationServices";
 

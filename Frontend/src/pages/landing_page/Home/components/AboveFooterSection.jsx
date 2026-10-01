@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import  { memo } from 'react';
 import girlWithTable from '../../../../assets/images/girlwith table.svg';
 import hireshala from "../../../../assets/icons/logo.webp";
 import profile1 from '../../../../assets/images/profile1.svg';

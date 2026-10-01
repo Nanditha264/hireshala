@@ -1,4 +1,4 @@
-import React from "react";
+
 
 /* One tile — 300x205, radius 16, 1.5px #EAB308 border */
 export default function Tile({ icon: Icon, title, subtitle, className = "" }) {

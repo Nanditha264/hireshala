@@ -1,4 +1,4 @@
-import React from "react";
+
 import { ArrowRight } from "lucide-react";
 import linePeopleIcon from "../../../../../assets/images/line-people.svg";
 import linePlusPeopleIcon from "../../../../../assets/images/line-plus-people.svg";

@@ -1,4 +1,4 @@
-import React from "react";
+
 import leftPanelSvg from "../../../../assets/icons/left_panel.svg";
 import leftPanelMobileSvg from "../../../../assets/icons/left_panel_mobile.svg";
 

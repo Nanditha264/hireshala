@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import  { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CompanyLogo from "../../../features/internships/components/CompanyLogo";
 import Badge from "../../Common_ui/Badge/Badge";

@@ -1,4 +1,4 @@
-import React from "react";
+
 
 const NotificationTabs = ({ activeTab = "all", setActiveTab }) => {
   return (

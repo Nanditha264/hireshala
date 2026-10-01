@@ -1,4 +1,4 @@
-import React from "react";
+
 import { Check } from "lucide-react";
 
 export default function FeatureColumn({ items, textColor = "text-[#001A3D]", fontClass = "font-medium" }) {

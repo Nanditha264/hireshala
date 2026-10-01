@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Megaphone } from 'lucide-react';
 import blueTick from '../../../../assets/webp/tick_logo.webp';

@@ -1,4 +1,4 @@
-import React from "react";
+
 
 const getHighlightIcon = (highlightName) => {
   const name = highlightName.toLowerCase();

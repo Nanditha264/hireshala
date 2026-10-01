@@ -1,4 +1,4 @@
-import React, { memo, useMemo } from "react";
+import  { memo, useMemo } from "react";
 import hireshalaIcon from "../../../assets/images/logo/correct_hireshala_logo.svg";
 import microsoftIcon from "../../../assets/icons/Company/microsoft_border.svg";
 import swiggyIcon from "../../../assets/images/logo/swiggy_correct_logo.svg";

@@ -1,4 +1,4 @@
-import React from "react";
+
 import { ArrowRight } from "lucide-react";
 import { PREMIUM_FEATURES } from "../constants/programContent";
 import FeatureColumn from "../../../../landing_page/Premium/components/FeatureColumn";

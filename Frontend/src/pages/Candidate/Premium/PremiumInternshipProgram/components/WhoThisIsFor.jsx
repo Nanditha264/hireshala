@@ -1,4 +1,4 @@
-import React from "react";
+
 import RotatingTiles from "./RotatingTiles";
 import { AUDIENCE_CARDS } from "../constants/programContent";
 

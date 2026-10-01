@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback } from "react";
+import  { useState, useMemo, useCallback } from "react";
 import {Users,CheckCircle2,Hourglass,CalendarDays,Search,ChevronDown,ChevronLeft,ChevronRight,Download,} from "lucide-react";
 
 import SessionDetails from "./SessionDetails";

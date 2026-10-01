@@ -1,4 +1,4 @@
-import React from 'react';
+
 import Select from '../../../../components/Common_ui/Select/Select';
 
 const CustomSelect = ({ label, value, onChange, placeholder, icon, options, required = false }) => {

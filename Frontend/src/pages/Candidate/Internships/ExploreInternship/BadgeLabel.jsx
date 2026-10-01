@@ -1,4 +1,4 @@
-import React from "react";
+
 
 /**
  * Small colored label shown above a listing title, e.g. "MANAGED" or "DIRECT".

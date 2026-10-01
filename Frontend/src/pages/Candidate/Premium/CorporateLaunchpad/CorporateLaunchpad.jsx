@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import {
-  Menu, ArrowRight, HelpCircle, Plus, Minus,
-  CheckCircle, Building2, Users, Briefcase, TrendingUp,
+  ArrowRight,  Plus, Minus,
+  CheckCircle, Building2,  Briefcase, TrendingUp,
   ShieldCheck, HelpCircle as QuestionIcon
 } from "lucide-react";
 import { Link } from "react-router-dom";
