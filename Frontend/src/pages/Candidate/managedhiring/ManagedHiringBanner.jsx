@@ -53,7 +53,7 @@ const ManagedHiring = () => {
           </div>
 
           {/* Heading */}
-          <h1 className="max-w-6xl text-[20px] font-extrabold leading-[1.12] tracking-[-0.02em] text-white sm:text-[42px] lg:text-[48px]">
+          <h1 className="max-w-6xl text-[18px] font-extrabold leading-[1.12] tracking-[-0.02em] text-white sm:text-[42px] lg:text-[48px]">
             HireShala-managed hiring with{" "}
             <span className="text-[#67E8F9]">client companies.</span>
           </h1>
