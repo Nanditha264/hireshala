@@ -41,107 +41,38 @@ const InputField = ({ label, name, type = "text", placeholder, required, value, 
   </div>
 );
 
+import Select from "../../../../components/Common_ui/Select/Select";
+import MultiSelect from "../../../../components/Common_ui/Select/MultiSelect";
+
 // Reusable Select Field Component
 const SelectField = ({ label, name, options, required, value, error, onChange }) => (
-  <div>
-    <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
-      {label} {required && <span className="text-red-500 ml-0.5">*</span>}
-    </label>
-    <select
-      name={name}
-      value={value}
-      onChange={onChange}
-      className={`w-full h-11 px-4 text-xs sm:text-sm border rounded-xl outline-none transition bg-slate-50/50 focus:bg-white focus:border-blue-600 text-slate-800 ${
-        error ? "border-red-500 bg-red-50/20" : "border-slate-200"
-      }`}
-    >
-      <option value="">{`Select ${label.toLowerCase()}`}</option>
-      {options.map((opt) => (
-        <option key={opt} value={opt}>
-          {opt}
-        </option>
-      ))}
-    </select>
-    {error && <p className="mt-1 text-xs text-red-500 font-medium">{error}</p>}
-  </div>
+  <Select
+    label={label}
+    name={name}
+    options={options}
+    required={required}
+    value={value}
+    error={error}
+    onChange={(val) => onChange({ target: { name, value: val } })}
+    placeholder={`Select ${label.toLowerCase()}`}
+    searchable={false}
+  />
 );
 
 // Reusable Custom Multi-Select Dropdown with Checkboxes inside Popup Menu
-const MultiSelectDropdown = ({ label, placeholder, options, required, selectedValues = [], onToggle, error, className = "" }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  const currentArray = Array.isArray(selectedValues)
-    ? selectedValues
-    : selectedValues
-    ? [selectedValues]
-    : [];
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  return (
-    <div className={`relative ${className}`} ref={dropdownRef}>
-      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
-        {label} {required && <span className="text-red-500 ml-0.5">*</span>}
-      </label>
-
-      {/* Select Box Trigger */}
-      <div
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full h-11 px-4 text-xs sm:text-sm border rounded-xl outline-none transition cursor-pointer flex items-center justify-between gap-2 bg-slate-50/50 hover:bg-white ${
-          error ? "border-red-500 bg-red-50/20" : isOpen ? "border-blue-600 bg-white ring-2 ring-blue-600/10" : "border-slate-200"
-        }`}
-      >
-        <div className="grow min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
-          {currentArray.length === 0 ? (
-            <span className="text-slate-400">{placeholder || `Select ${label.toLowerCase()}`}</span>
-          ) : (
-            <span className="text-slate-800 font-medium truncate">
-              {currentArray.join(", ")}
-            </span>
-          )}
-        </div>
-        <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180 text-blue-600" : ""}`} />
-      </div>
-
-      {/* Dropdown Menu Popup */}
-      {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 space-y-0.5 max-h-56 overflow-y-auto animate-in fade-in duration-150">
-          {options.map((opt) => {
-            const isChecked = currentArray.includes(opt);
-            return (
-              <div
-                key={opt}
-                onClick={() => onToggle(opt)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
-                  isChecked ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <div
-                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
-                    isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
-                  }`}
-                >
-                  {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                </div>
-                <span className="grow select-none">{opt}</span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-      {error && <p className="mt-1 text-xs text-red-500 font-medium">{error}</p>}
-    </div>
-  );
-};
+const MultiSelectDropdown = ({ label, placeholder, options, required, selectedValues = [], onToggle, error, className = "" }) => (
+  <MultiSelect
+    label={label}
+    placeholder={placeholder}
+    options={options}
+    required={required}
+    selectedValues={selectedValues}
+    onToggle={onToggle}
+    error={error}
+    className={className}
+    searchable={false}
+  />
+);
 
 const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState(INITIAL_FORM);

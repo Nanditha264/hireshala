@@ -10,6 +10,7 @@ import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useFormAutoSave } from "../hooks/useFormAutoSave";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
+import Select from "../../../../components/Common_ui/Select/Select";
 
 const CareerPreferences = () => {
   const navigate = useNavigate();
@@ -664,37 +665,23 @@ const CareerPreferences = () => {
             </label>
 
             {/* AVAILABILITY */}
-
             <div className="min-w-0">
-              <label className="mb-2 block text-sm font-medium">
-                Availability to Join
-                <span className="text-red-500"> *</span>
-              </label>
-
-              <select
+              <Select
+                label="Availability to Join"
+                required={true}
                 value={availability}
-                onChange={(e) => {
-                  setAvailability(e.target.value);
+                onChange={(val) => {
+                  setAvailability(val);
                   clearError("availability");
                 }}
-                className={`w-full rounded-lg border px-3 py-3 text-sm outline-none focus:border-[#0055FF] sm:px-4 ${
-                  errors.availability ? "border-red-500" : "border-[#D5DAE3]"
-                }`}
-              >
-                <option value="">Select Month</option>
-
-                <option value="immediate">Immediately</option>
-
-                <option value="1-month">Within a Month</option>
-
-                <option value="2-months">2-3 Months</option>
-              </select>
-
-              {errors.availability && (
-                <p className="mt-1 text-xs font-medium text-red-600">
-                  {errors.availability}
-                </p>
-              )}
+                options={[
+                  { label: "Immediately", value: "immediate" },
+                  { label: "Within a Month", value: "1-month" },
+                  { label: "2-3 Months", value: "2-months" },
+                ]}
+                placeholder="Select Month"
+                error={errors.availability}
+              />
             </div>
           </div>
 

@@ -1,0 +1,170 @@
+import React, { useState, useRef, useEffect } from "react";
+import { ChevronDown, Search, Check } from "lucide-react";
+
+/**
+ * Custom Select Component
+ * Modern HireShala UI Selector with optional search filtering.
+ */
+export default function Select({
+  label,
+  value,
+  onChange,
+  options = [],
+  placeholder = "Select an option",
+  searchable = false,
+  required = false,
+  error = "",
+  className = "",
+  disabled = false,
+  name = "",
+  icon: Icon = null,
+  innerLabel = "",
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const dropdownRef = useRef(null);
+
+  // Normalize options into { label, value } format
+  const normalizedOptions = options.map((opt) => {
+    if (typeof opt === "object" && opt !== null) {
+      return {
+        label: opt.label ?? opt.name ?? opt.value ?? "",
+        value: opt.value ?? opt.label ?? "",
+      };
+    }
+    return { label: String(opt), value: String(opt) };
+  });
+
+  // Find currently selected option
+  const selectedOption = normalizedOptions.find(
+    (opt) => String(opt.value) === String(value)
+  );
+
+  // Auto-enable search if searchable is true OR if list has 8 or more items
+  const shouldShowSearch = searchable || normalizedOptions.length >= 8;
+
+  // Filter options based on search term
+  const filteredOptions = normalizedOptions.filter((opt) =>
+    opt.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  // Close dropdown on click outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+        setSearchTerm("");
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleSelect = (optionValue) => {
+    if (disabled) return;
+    if (onChange) {
+      onChange(optionValue);
+    }
+    setIsOpen(false);
+    setSearchTerm("");
+  };
+
+  return (
+    <div className={`w-full flex flex-col gap-1.5 ${className}`} ref={dropdownRef}>
+      {label && (
+        <label className="block text-sm font-bold text-gray-800">
+          {label} {required && <span className="text-red-500">*</span>}
+        </label>
+      )}
+
+      <div className="relative w-full">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setIsOpen((prev) => !prev)}
+          className={`
+            w-full ${innerLabel ? "h-[54px]" : "h-12"} px-4 rounded-xl border text-left text-sm font-medium
+            flex items-center justify-between gap-2 transition-all duration-200
+            ${
+              disabled
+                ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                : error
+                ? "bg-red-50/30 border-red-500 text-gray-900 focus:ring-2 focus:ring-red-200"
+                : isOpen
+                ? "bg-white border-[#2563EB] ring-2 ring-[#2563EB]/20 text-gray-900 shadow-sm"
+                : "bg-white border-[#D1D5DB] text-gray-900 hover:border-[#9CA3AF]"
+            }
+          `}
+        >
+          <div className="flex items-center gap-2.5 truncate">
+            {Icon && <Icon size={18} className="shrink-0 text-gray-400 pointer-events-none" />}
+            <div className="flex flex-col truncate text-left">
+              {innerLabel && <span className="text-[11px] text-gray-400 font-normal leading-none mb-1">{innerLabel}</span>}
+              <span className={`truncate ${!selectedOption ? "text-gray-400 font-normal" : "text-gray-800 font-semibold"}`}>
+                {selectedOption ? selectedOption.label : placeholder}
+              </span>
+            </div>
+          </div>
+          <ChevronDown
+            size={18}
+            className={`shrink-0 text-gray-500 transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-[#2563EB]" : ""
+            }`}
+          />
+        </button>
+
+        {isOpen && !disabled && (
+          <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+            {shouldShowSearch && (
+              <div className="p-2 border-b border-slate-100 bg-slate-50/50">
+                <div className="relative flex items-center">
+                  <Search size={15} className="absolute left-3 text-slate-400 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search options..."
+                    className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all"
+                    autoFocus
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="max-h-60 overflow-y-auto p-1 scrollbar-thin scrollbar-thumb-slate-200">
+              {filteredOptions.length === 0 ? (
+                <div className="px-3 py-4 text-xs text-center text-slate-400">
+                  No matching options found
+                </div>
+              ) : (
+                filteredOptions.map((opt) => {
+                  const isSelected = String(opt.value) === String(value);
+                  return (
+                    <div
+                      key={opt.value}
+                      onClick={() => handleSelect(opt.value)}
+                      className={`
+                        px-3.5 py-2.5 rounded-lg text-xs sm:text-sm cursor-pointer
+                        flex items-center justify-between gap-2 transition-colors
+                        ${
+                          isSelected
+                            ? "bg-blue-50 text-[#2563EB] font-bold"
+                            : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                        }
+                      `}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      {isSelected && <Check size={16} className="shrink-0 text-[#2563EB]" />}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {error && <span className="text-xs text-red-500 font-medium mt-0.5">{error}</span>}
+    </div>
+  );
+}

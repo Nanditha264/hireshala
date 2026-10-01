@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Save,
 } from "lucide-react";
+import Select from "../../../../../components/Common_ui/Select/Select";
 
 // =====
 // SELECT FIELD (Custom Dropdown)
@@ -20,114 +21,16 @@ const SelectField = ({
   options = [],
   error,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleScroll = (event) => {
-      if (dropdownRef.current && dropdownRef.current.contains(event.target)) {
-        return;
-      }
-      setIsOpen(false);
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      window.addEventListener("scroll", handleScroll, true);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("scroll", handleScroll, true);
-    };
-  }, [isOpen]);
-
-  const handleSelect = (optionValue) => {
-    onChange(optionValue);
-    setIsOpen(false);
-  };
-
   return (
-    <div className="w-full relative" ref={dropdownRef}>
-      <label className="mb-2 block text-[12px] font-medium text-[#5E6B7E]">
-        {label}
-        <span className="ml-1 text-[#E02B2B]">*</span>
-      </label>
-
-      {/* TRIGGER BUTTON */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`
-          flex h-[48px] w-full items-center justify-between rounded-[8px] border bg-white px-3.5 text-left text-[14px] transition cursor-pointer outline-none
-          ${error
-            ? "border-[#E02B2B] focus:ring-1 focus:ring-[#E02B2B]/20"
-            : "border-[#D4DEEB]"
-          }
-        `}
-      >
-        <span className={value ? "text-[#1E293B] font-medium" : "text-[#98A2B3]"}>
-          {value || "Select an Option"}
-        </span>
-        <ChevronDown
-          size={18}
-          className={`text-[#64748B] transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-            }`}
-        />
-      </button>
-
-      {/* DROPDOWN MENU */}
-      {isOpen && (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-50 w-[72%] min-w-[190px] overflow-hidden rounded-[12px] border border-[#CBD5E1] bg-white shadow-[0_10px_25px_rgba(0,0,0,0.12)]">
-          {/* FIXED TOP HEADER: Select an Option */}
-          <div className="bg-white p-1.5 pb-0">
-            <button
-              type="button"
-              onClick={() => handleSelect("")}
-              className={`flex w-full cursor-pointer items-center gap-2 rounded-[8px] px-3 py-2 text-left text-[14px] text-[#64748B] transition hover:bg-[#F1F5F9] ${!value ? "bg-[#F1F5F9] font-medium text-[#1E293B]" : ""
-                }`}
-            >
-              <Check size={16} className="text-[#64748B]" />
-              <span>Select an Option</span>
-            </button>
-            <div className="mt-1 border-b-2 border-gray-400" />
-          </div>
-
-          {/* SCROLLABLE OPTIONS LIST */}
-          <div className="max-h-[210px] overflow-y-auto p-1.5 pt-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-gray-400">
-            {options.map((option, idx) => {
-              const isSelected = value === option;
-              return (
-                <button
-                  type="button"
-                  key={`${option}-${idx}`}
-                  onClick={() => handleSelect(option)}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-[8px] px-3 py-2 text-left text-[14px] transition ${isSelected
-                    ? "bg-[#EAF2FF] font-semibold text-[#2463E8]"
-                    : "text-[#1E293B] hover:bg-[#F8FAFC]"
-                    }`}
-                >
-                  <span>{option}</span>
-                  {isSelected && <Check size={16} className="text-[#2463E8]" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {error && (
-        <p className="mt-1.5 text-[12px] font-medium text-[#E02B2B]">
-          {error}
-        </p>
-      )}
-    </div>
+    <Select
+      label={label}
+      required
+      value={value}
+      onChange={onChange}
+      options={options}
+      placeholder="Select an Option"
+      error={error}
+    />
   );
 };
 

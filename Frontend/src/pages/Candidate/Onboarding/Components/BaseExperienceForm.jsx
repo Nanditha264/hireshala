@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Trash2, Edit2, ChevronDown } from "lucide-react";
 import DobPicker from "./DobPicker";
+import Select from "../../../../components/Common_ui/Select/Select";
 /**
  * BaseExperienceForm Component
  * Shared implementation for InternshipForm and FullTimeForm to eliminate code duplication for SonarQube quality gates.
@@ -300,48 +301,14 @@ const today = new Date().toISOString().split("T")[0];
         {/* Duration (Only for Internship) */}
         {isInternship && (
           <div className="flex flex-col min-w-0">
-            <label htmlFor={`${idPrefix}-duration`} className="mb-2 text-[14px] font-medium text-[#334155]">
-              Duration
-            </label>
-            <div className="relative">
-              <select
-                id={`${idPrefix}-duration`}
-                value={formData.duration}
-                onChange={(e) => handleInputChange("duration", e.target.value)}
-                className={`h-[46px] w-full appearance-none rounded-xl border ${
-                  errors.duration ? "border-red-500" : "border-[#CBD5E1]"
-                } bg-white px-4 text-[14px] font-inter font-normal ${
-                  formData.duration ? "text-[#0F172A]" : "text-[#94A3B8]"
-                } outline-none focus:border-[#155EEF] focus:ring-1 focus:ring-[#155EEF] transition-all cursor-pointer`}
-              >
-                <option value="" disabled className="text-[#94A3B8]">
-                  Select duration
-                </option>
-
-                <option value="2 Months" className="text-[#0F172A]">
-                  2 Months
-                </option>
-
-                <option value="3 Months" className="text-[#0F172A]">
-                  3 Months
-                </option>
-
-                <option value="6 Months" className="text-[#0F172A]">
-                  6 Months
-                </option>
-              </select>
-
-              <ChevronDown
-                size={18}
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#64748B]"
-              />
-            </div>
-
-            {errors.duration && (
-              <span className="mt-1 text-[12px] font-medium text-red-500">
-                {errors.duration}
-              </span>
-            )}
+            <Select
+              label="Duration"
+              value={formData.duration}
+              onChange={(val) => handleInputChange("duration", val)}
+              options={["2 Months", "3 Months", "6 Months"]}
+              placeholder="Select duration"
+              error={errors.duration}
+            />
           </div>
         )}
 

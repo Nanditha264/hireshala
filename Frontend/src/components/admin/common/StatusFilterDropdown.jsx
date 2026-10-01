@@ -9,6 +9,7 @@ export default function StatusFilterDropdown({
   allLabel = "Status",
   dropdownWidth = "w-[165px] sm:w-[185px]",
   buttonClassName = "",
+  title,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -37,6 +38,8 @@ export default function StatusFilterDropdown({
       ? allLabel
       : selectedOption?.label || value || placeholder;
 
+  const headerTitle = title || allLabel || placeholder || "Filter";
+
   return (
     <div
       className="relative flex-1 md:flex-none min-w-[120px] sm:min-w-[130px]"
@@ -44,7 +47,7 @@ export default function StatusFilterDropdown({
     >
       <button
         type="button"
-        aria-label="Filter by status"
+        aria-label={`Filter by ${headerTitle}`}
         onClick={() => setIsOpen((prev) => !prev)}
         className={
           buttonClassName ||
@@ -61,10 +64,10 @@ export default function StatusFilterDropdown({
 
       {isOpen && (
         <div
-          className={`absolute left-0 top-[calc(100%+6px)] z-50 ${dropdownWidth} rounded-[16px] border border-[#D8E1EF] bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
+          className={`absolute right-0 top-[calc(100%+6px)] z-50 ${dropdownWidth} max-w-[calc(100vw-2rem)] rounded-[16px] border border-[#D8E1EF] bg-white shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
         >
           <div className="border-b border-[#D8E1EF] px-4 py-3 bg-white">
-            <span className="text-[14px] font-bold text-[#18253A]">Status</span>
+            <span className="text-[14px] font-bold text-[#18253A]">{headerTitle}</span>
           </div>
 
           <div className="p-3 space-y-2.5 sm:p-4 sm:space-y-3 bg-white">

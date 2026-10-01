@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import Select from "../../../components/Common_ui/Select/Select";
 
 import {
   Building2,
@@ -271,97 +272,15 @@ const FieldError = ({ message }) => {
 ========================================================= */
 
 const StateSelect = ({ value, onChange, error }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const dropdownRef = useRef(null);
-  const searchInputRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setIsOpen(false);
-        setSearch("");
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 50);
-    }
-  }, [isOpen]);
-
-  const filteredStates = INDIAN_STATES.filter((st) =>
-    st.toLowerCase().includes(search.toLowerCase().trim())
-  );
-
   return (
-    <div ref={dropdownRef} className="relative w-full">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`${inputBase} ${error ? errorClass : "border-[#DCE5F2]"
-          } flex items-center justify-between text-left cursor-pointer`}
-      >
-        <span className={value ? "text-[#002068] font-medium" : "text-slate-400"}>
-          {value || "Select State"}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""
-            }`}
-        />
-      </button>
-
-      {isOpen && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-hidden rounded-xl border border-[#DCE5F2] bg-white shadow-xl">
-          <div className="border-b border-slate-100 p-2 bg-slate-50/60">
-            <div className="relative flex items-center">
-              <Search className="absolute left-3 h-3.5 w-3.5 text-slate-400" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Search state..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                onClick={(e) => e.stopPropagation()}
-                className="w-full rounded-md border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-[#002068] outline-none focus:border-[#003399]"
-              />
-            </div>
-          </div>
-
-          <div className="max-h-48 overflow-y-auto py-1">
-            {filteredStates.length > 0 ? (
-              filteredStates.map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => {
-                    onChange(st);
-                    setIsOpen(false);
-                    setSearch("");
-                  }}
-                  className={`flex w-full items-center justify-between px-4 py-2.5 text-xs text-left transition hover:bg-[#EEF3FF] ${value === st
-                      ? "bg-[#EEF3FF] font-semibold text-[#003399]"
-                      : "text-[#002068]"
-                    }`}
-                >
-                  <span>{st}</span>
-                  {value === st && <Check className="h-4 w-4 text-[#003399]" />}
-                </button>
-              ))
-            ) : (
-              <div className="px-4 py-3 text-center text-xs text-slate-400">
-                No matching state found
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+    <Select
+      value={value}
+      onChange={onChange}
+      options={INDIAN_STATES}
+      placeholder="Select State"
+      searchable={true}
+      error={error}
+    />
   );
 };
 

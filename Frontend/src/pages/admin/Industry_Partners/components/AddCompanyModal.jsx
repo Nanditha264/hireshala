@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Building2, Globe, Briefcase, Users, CheckCircle, Loader2 } from "lucide-react";
 import Modal from "../../../../components/Common_ui/Modal/Modal";
+import Select from "../../../../components/Common_ui/Select/Select";
 
 export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
   const [formData, setFormData] = useState({
@@ -121,39 +122,33 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase mb-1.5">
-                Industry <span className="text-red-500">*</span>
-              </label>
-              <select
-                name="industry"
+              <Select
+                label="Industry"
+                required
                 value={formData.industry}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              >
-                <option value="Technology">Technology</option>
-                <option value="IT Services">IT Services</option>
-                <option value="Automotive">Automotive</option>
-                <option value="Media & Entertainment">Media & Entertainment</option>
-                <option value="FoodTech & Delivery">FoodTech & Delivery</option>
-                <option value="E-Commerce">E-Commerce</option>
-                <option value="Finance & Banking">Finance & Banking</option>
-                <option value="Healthcare">Healthcare</option>
-              </select>
+                onChange={(val) => setFormData((prev) => ({ ...prev, industry: val }))}
+                options={[
+                  "Technology",
+                  "IT Services",
+                  "Automotive",
+                  "Media & Entertainment",
+                  "FoodTech & Delivery",
+                  "E-Commerce",
+                  "Finance & Banking",
+                  "Healthcare",
+                ]}
+                searchable={true}
+              />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 uppercase mb-1.5">
-                Verification Status
-              </label>
-              <select
-                name="status"
+              <Select
+                label="Verification Status"
                 value={formData.status}
-                onChange={handleChange}
-                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-              >
-                <option value="Verified">Verified</option>
-                <option value="Pending">Pending</option>
-              </select>
+                onChange={(val) => setFormData((prev) => ({ ...prev, status: val }))}
+                options={["Verified", "Pending"]}
+                searchable={false}
+              />
             </div>
           </div>
 

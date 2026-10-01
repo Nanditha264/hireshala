@@ -10,6 +10,13 @@ const STATUS_OPTIONS = [
     { label: "Deleted", value: "Deleted", color: "text-[#DC2626]" },
 ];
 
+const WORK_MODE_OPTIONS = [
+    { label: "All Modes", value: "All", color: "text-[#18253A]" },
+    { label: "Remote", value: "Remote", color: "text-[#2563EB]" },
+    { label: "Hybrid", value: "Hybrid", color: "text-[#D97706]" },
+    { label: "Onsite", value: "Onsite", color: "text-[#059669]" },
+];
+
 const InternshipTable = ({ internships = [], onStatusChange }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('All');
@@ -151,22 +158,17 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                     />
 
                     {/* Work Mode Dropdown */}
-                    <div className="relative flex-1 md:flex-none">
-                        <select 
-                            className="w-full appearance-none pl-4 pr-9 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-colors outline-none focus:border-blue-500 cursor-pointer md:min-w-[135px]"
-                            value={modeFilter}
-                            onChange={(e) => {
-                                setModeFilter(e.target.value);
-                                setCurrentPage(1);
-                            }}
-                        >
-                            <option value="All">Work Mode</option>
-                            <option value="Remote">Remote</option>
-                            <option value="Hybrid">Hybrid</option>
-                            <option value="Onsite">Onsite</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
+                    <StatusFilterDropdown
+                        value={modeFilter}
+                        onChange={(val) => {
+                            setModeFilter(val);
+                            setCurrentPage(1);
+                        }}
+                        options={WORK_MODE_OPTIONS}
+                        placeholder="Work Mode"
+                        allLabel="Work Mode"
+                        title="Work Mode"
+                    />
                 </div>
             </div>
 

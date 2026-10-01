@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { Send } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTicket } from "../../../../services/candidate/recruiter-support-tickets";
+import Select from "../../../../components/Common_ui/Select/Select";
 
 import SupportRequestSuccess from "./SupportRequestSuccess";
 
@@ -48,6 +49,7 @@ const RaiseNewTicket = ({ onTicketCreated }) => {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
@@ -140,53 +142,20 @@ onTicketCreated?.();
         >
           {/* Category */}
           <div className="w-full">
-            <label
-              htmlFor="category"
-              className="mb-2 block text-sm font-semibold text-[#414755]"
-            >
-              Category Issue
-            </label>
-
-            <div className="relative w-full">
-              <select
-                id="category"
-                {...register("category")}
-                aria-invalid={Boolean(errors.category)}
-                aria-describedby={
-                  errors.category ? "category-error" : undefined
-                }
-                className={`h-[60px] w-full appearance-none rounded-lg border bg-[#F8FAFC] px-4 pr-10 text-sm outline-none transition focus:ring-2 ${
-                  errors.category
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                    : "border-transparent text-[#6B7280] focus:border-[#0069DC] focus:ring-blue-100"
-                }`}
-              >
-                <option value="">Select a category</option>
-
-               {CATEGORIES.map((category) => (
-  <option key={category.value} value={category.value}>
-    {category.label}
-  </option>
-))}
-              </select>
-
-              <span
-                className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#6B7280]"
-                aria-hidden="true"
-              >
-                ▾
-              </span>
-            </div>
-
-            {errors.category && (
-              <p
-                id="category-error"
-                role="alert"
-                className="mt-1.5 text-xs font-medium text-red-600"
-              >
-                {errors.category.message}
-              </p>
-            )}
+            <Controller
+              name="category"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  label="Category Issue"
+                  value={field.value}
+                  onChange={(val) => field.onChange(val)}
+                  options={CATEGORIES}
+                  placeholder="Select a category"
+                  error={errors.category?.message}
+                />
+              )}
+            />
           </div>
 
           {/* Subject */}

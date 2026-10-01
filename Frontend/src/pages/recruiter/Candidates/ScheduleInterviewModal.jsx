@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { scheduleCandidateInterview } from "../../../services/recuriter/recruiter-candidate&interview";
+import Select from "../../../components/Common_ui/Select/Select";
 
 const INTERVIEW_TYPES = [
   "Technical Round",
@@ -552,23 +553,14 @@ const ScheduleInterviewModal = ({ candidate, onClose, onSuccess }) => {
 
           {/* Round / Interview Type */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-slate-400" />
-              Round / Interview Type
-            </label>
-            <select
+            <Select
+              label="Round / Interview Type"
+              icon={Sparkles}
               value={formData.interviewType}
-              onChange={(e) =>
-                setFormData({ ...formData, interviewType: e.target.value })
-              }
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none focus:border-[#1748E8] focus:ring-1 focus:ring-[#1748E8] bg-white transition-all cursor-pointer"
-            >
-              {INTERVIEW_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setFormData({ ...formData, interviewType: val })}
+              options={INTERVIEW_TYPES}
+              placeholder="Select interview round"
+            />
           </div>
 
           {/* Meeting Link */}
