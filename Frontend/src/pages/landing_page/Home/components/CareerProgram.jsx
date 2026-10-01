@@ -61,7 +61,7 @@ const CareerProgram = () => {
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  ₹10,000 – Complete Program Fee
+                  Complete 1-on-1 Mentorship & Guidance
                 </li>
               </ul>
             </div>

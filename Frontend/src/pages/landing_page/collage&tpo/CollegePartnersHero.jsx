@@ -32,48 +32,7 @@ export default function CollegePartnersHero() {
         </p>
       </div>
 
-      {/* Stats */}
-      <div className="mx-auto mt-6 max-w-5xl">
-        <div className="grid grid-cols-2 md:grid-cols-4">
 
-          <div className=" px-6 py-7 text-center ">
-            <div className="text-3xl font-extrabold text-white sm:text-4xl">
-              500+
-            </div>
-            <div className="mt-1 text-xs text-white sm:text-sm">
-              Colleges Partnered
-            </div>
-          </div>
-
-          <div className=" px-6 py-7 text-center ">
-            <div className="text-3xl font-extrabold text-white sm:text-4xl">
-              50K+
-            </div>
-            <div className="mt-1 text-xs text-white sm:text-sm">
-              Students Placed
-            </div>
-          </div>
-
-          <div className=" px-6 py-7 text-center ">
-            <div className="text-3xl font-extrabold text-white sm:text-4xl">
-              1,200+
-            </div>
-            <div className="mt-1 text-xs text-white sm:text-sm">
-              Hiring Companies
-            </div>
-          </div>
-
-          <div className="px-6 py-7 text-center">
-            <div className="text-3xl font-extrabold text-white sm:text-4xl">
-              98%
-            </div>
-            <div className="mt-1 text-xs text-white sm:text-sm">
-              Placement Success
-            </div>
-          </div>
-
-        </div>
-      </div>
 
       {/* Feature Cards */}
       <div className="mt-12 grid grid-cols-1 gap-5 text-left sm:grid-cols-2 lg:grid-cols-4">
