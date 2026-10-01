@@ -47,9 +47,9 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
             <div className="inline-block">
               <h2 className="font-inter text-[18px] min-[400px]:text-[20px] sm:text-[36px] font-bold text-[#0049C5] tracking-tight leading-none flex items-center gap-2.5">
                 <span>Managed Hiring</span>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-                  Managed by HireShala
-                </span>
+                <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+  Managed by HireShala
+</span>
               </h2>
               <div className="w-full h-[2.5px] sm:h-[3.5px] bg-[#005FF9] rounded-full mt-1.5 sm:mt-2.5"></div>
             </div>
