@@ -1,9 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { ChevronDown, Check, X, Search } from "lucide-react";
 
 /**
  * Custom MultiSelect Component
- * Premium HireShala UI multi-option dropdown with chips & checkboxes.
+ * High-performance, secure HireShala UI multi-option selector with memoization & ARIA roles.
  */
 export default function MultiSelect({
   label,
@@ -21,51 +21,75 @@ export default function MultiSelect({
   const [searchTerm, setSearchTerm] = useState("");
   const dropdownRef = useRef(null);
 
-  // Normalize options
-  const normalizedOptions = options.map((opt) => {
-    if (typeof opt === "object" && opt !== null) {
-      return {
-        label: opt.label ?? opt.name ?? opt.value ?? "",
-        value: opt.value ?? opt.label ?? "",
-      };
-    }
-    return { label: String(opt), value: String(opt) };
-  });
+  // Memoize option normalization for performance
+  const normalizedOptions = useMemo(() => {
+    if (!Array.isArray(options)) return [];
+    return options.map((opt) => {
+      if (typeof opt === "object" && opt !== null) {
+        return {
+          label: String(opt.label ?? opt.name ?? opt.value ?? ""),
+          value: String(opt.value ?? opt.label ?? opt.id ?? ""),
+        };
+      }
+      const strVal = String(opt ?? "");
+      return { label: strVal, value: strVal };
+    });
+  }, [options]);
 
   const shouldShowSearch = searchable || normalizedOptions.length >= 8;
 
-  const filteredOptions = normalizedOptions.filter((opt) =>
-    opt.label.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Memoize filtered options
+  const filteredOptions = useMemo(() => {
+    if (!searchTerm.trim()) return normalizedOptions;
+    const lowerSearch = searchTerm.toLowerCase();
+    return normalizedOptions.filter((opt) =>
+      opt.label.toLowerCase().includes(lowerSearch)
+    );
+  }, [normalizedOptions, searchTerm]);
 
+  // Conditional click-outside listener: Only active when open
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsOpen(false);
         setSearchTerm("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
-  const handleToggle = (val) => {
-    if (disabled) return;
-    if (onToggle) {
-      onToggle(val);
-    }
-  };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const handleToggle = useCallback(
+    (val) => {
+      if (disabled) return;
+      if (onToggle) {
+        onToggle(val);
+      }
+    },
+    [disabled, onToggle]
+  );
 
   return (
     <div className={`w-full flex flex-col gap-1.5 ${className}`} ref={dropdownRef}>
       {label && (
-        <label className="block text-sm font-bold text-gray-800">
+        <label className="block text-sm font-bold text-gray-800 select-none">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
 
       <div className="relative w-full">
         <div
+          role="button"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
           onClick={() => !disabled && setIsOpen((prev) => !prev)}
           className={`
             w-full min-h-[48px] px-3.5 py-2 rounded-xl border text-left text-sm font-medium
@@ -89,7 +113,7 @@ export default function MultiSelect({
                 const optObj = normalizedOptions.find(
                   (o) => String(o.value) === String(val)
                 );
-                const displayLabel = optObj ? optObj.label : val;
+                const displayLabel = optObj ? optObj.label : String(val);
                 return (
                   <span
                     key={val}
@@ -118,7 +142,10 @@ export default function MultiSelect({
         </div>
 
         {isOpen && !disabled && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+          <div
+            role="listbox"
+            className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+          >
             {shouldShowSearch && (
               <div className="p-2 border-b border-slate-100 bg-slate-50/50">
                 <div className="relative flex items-center">
@@ -141,13 +168,15 @@ export default function MultiSelect({
                   No matching options found
                 </div>
               ) : (
-                filteredOptions.map((opt) => {
+                filteredOptions.map((opt, idx) => {
                   const isChecked = selectedValues.some(
                     (v) => String(v) === String(opt.value)
                   );
                   return (
                     <div
-                      key={opt.value}
+                      key={`${opt.value}-${idx}`}
+                      role="option"
+                      aria-selected={isChecked}
                       onClick={() => handleToggle(opt.value)}
                       className={`
                         flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors

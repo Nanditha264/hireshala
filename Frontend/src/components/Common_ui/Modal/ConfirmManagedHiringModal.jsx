@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X, Briefcase, Check } from "lucide-react";
 import toast from "react-hot-toast";
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";

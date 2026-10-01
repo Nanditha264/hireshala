@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { ChevronDown, Search, Check } from "lucide-react";
 
 /**
  * Custom Select Component
- * Modern HireShala UI Selector with optional search filtering.
+ * High-performance, secure HireShala UI Selector with memoized filtering,
+ * WCAG accessibility, and click-outside optimization.
  */
 export default function Select({
   label,
@@ -24,55 +25,75 @@ export default function Select({
   const [searchTerm, setSearchTerm] = useState("");
   const dropdownRef = useRef(null);
 
-  // Normalize options into { label, value } format
-  const normalizedOptions = options.map((opt) => {
-    if (typeof opt === "object" && opt !== null) {
-      return {
-        label: opt.label ?? opt.name ?? opt.value ?? "",
-        value: opt.value ?? opt.label ?? "",
-      };
-    }
-    return { label: String(opt), value: String(opt) };
-  });
+  // Memoize option normalization for performance
+  const normalizedOptions = useMemo(() => {
+    if (!Array.isArray(options)) return [];
+    return options.map((opt) => {
+      if (typeof opt === "object" && opt !== null) {
+        return {
+          label: String(opt.label ?? opt.name ?? opt.value ?? ""),
+          value: String(opt.value ?? opt.label ?? opt.id ?? ""),
+        };
+      }
+      const strVal = String(opt ?? "");
+      return { label: strVal, value: strVal };
+    });
+  }, [options]);
 
-  // Find currently selected option
-  const selectedOption = normalizedOptions.find(
-    (opt) => String(opt.value) === String(value)
-  );
+  // Memoize currently selected option lookup
+  const selectedOption = useMemo(() => {
+    const targetVal = String(value ?? "");
+    return normalizedOptions.find((opt) => opt.value === targetVal);
+  }, [normalizedOptions, value]);
 
   // Auto-enable search if searchable is true OR if list has 8 or more items
   const shouldShowSearch = searchable || normalizedOptions.length >= 8;
 
-  // Filter options based on search term
-  const filteredOptions = normalizedOptions.filter((opt) =>
-    opt.label.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Memoize search-filtered options to prevent array re-allocations on un-related renders
+  const filteredOptions = useMemo(() => {
+    if (!searchTerm.trim()) return normalizedOptions;
+    const lowerSearch = searchTerm.toLowerCase();
+    return normalizedOptions.filter((opt) =>
+      opt.label.toLowerCase().includes(lowerSearch)
+    );
+  }, [normalizedOptions, searchTerm]);
 
-  // Close dropdown on click outside
+  // Optimized click-outside listener: Only attaches when open
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsOpen(false);
         setSearchTerm("");
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
-  const handleSelect = (optionValue) => {
-    if (disabled) return;
-    if (onChange) {
-      onChange(optionValue);
-    }
-    setIsOpen(false);
-    setSearchTerm("");
-  };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [isOpen]);
+
+  const handleSelect = useCallback(
+    (optionValue) => {
+      if (disabled) return;
+      if (onChange) {
+        onChange(optionValue);
+      }
+      setIsOpen(false);
+      setSearchTerm("");
+    },
+    [disabled, onChange]
+  );
 
   return (
     <div className={`w-full flex flex-col gap-1.5 ${className}`} ref={dropdownRef}>
       {label && (
-        <label className="block text-sm font-bold text-gray-800">
+        <label className="block text-sm font-bold text-gray-800 select-none">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -80,11 +101,14 @@ export default function Select({
       <div className="relative w-full">
         <button
           type="button"
+          name={name}
           disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
           className={`
             w-full ${innerLabel ? "h-[54px]" : "h-12"} px-4 rounded-xl border text-left text-sm font-medium
-            flex items-center justify-between gap-2 transition-all duration-200
+            flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer
             ${
               disabled
                 ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
@@ -99,8 +123,16 @@ export default function Select({
           <div className="flex items-center gap-2.5 truncate">
             {Icon && <Icon size={18} className="shrink-0 text-gray-400 pointer-events-none" />}
             <div className="flex flex-col truncate text-left">
-              {innerLabel && <span className="text-[11px] text-gray-400 font-normal leading-none mb-1">{innerLabel}</span>}
-              <span className={`truncate ${!selectedOption ? "text-gray-400 font-normal" : "text-gray-800 font-semibold"}`}>
+              {innerLabel && (
+                <span className="text-[11px] text-gray-400 font-normal leading-none mb-1">
+                  {innerLabel}
+                </span>
+              )}
+              <span
+                className={`truncate ${
+                  !selectedOption ? "text-gray-400 font-normal" : "text-gray-800 font-semibold"
+                }`}
+              >
                 {selectedOption ? selectedOption.label : placeholder}
               </span>
             </div>
@@ -114,7 +146,10 @@ export default function Select({
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150">
+          <div
+            role="listbox"
+            className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+          >
             {shouldShowSearch && (
               <div className="p-2 border-b border-slate-100 bg-slate-50/50">
                 <div className="relative flex items-center">
@@ -137,11 +172,13 @@ export default function Select({
                   No matching options found
                 </div>
               ) : (
-                filteredOptions.map((opt) => {
-                  const isSelected = String(opt.value) === String(value);
+                filteredOptions.map((opt, idx) => {
+                  const isSelected = String(opt.value) === String(value ?? "");
                   return (
                     <div
-                      key={opt.value}
+                      key={`${opt.value}-${idx}`}
+                      role="option"
+                      aria-selected={isSelected}
                       onClick={() => handleSelect(opt.value)}
                       className={`
                         px-3.5 py-2.5 rounded-lg text-xs sm:text-sm cursor-pointer
