@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { X, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { X, ArrowRight, Loader2, CheckCircle2, Check, ChevronDown } from "lucide-react";
 import toast from "react-hot-toast";
 
 const INITIAL_FORM = {
@@ -9,11 +9,12 @@ const INITIAL_FORM = {
   phone: "",
   website: "",
   companyAddress: "",
+  country: "",
   jobRole: "",
-  hiringType: "",
-  candidateType: "",
+  hiringType: [],
+  candidateType: [],
   numberOfOpenings: "",
-  jobLocation: "",
+  jobLocation: [],
   experienceRequired: "",
   salaryRange: "",
   hiringTimeline: "",
@@ -65,6 +66,83 @@ const SelectField = ({ label, name, options, required, value, error, onChange })
   </div>
 );
 
+// Reusable Custom Multi-Select Dropdown with Checkboxes inside Popup Menu
+const MultiSelectDropdown = ({ label, placeholder, options, required, selectedValues = [], onToggle, error, className = "" }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const currentArray = Array.isArray(selectedValues)
+    ? selectedValues
+    : selectedValues
+    ? [selectedValues]
+    : [];
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className={`relative ${className}`} ref={dropdownRef}>
+      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+        {label} {required && <span className="text-red-500 ml-0.5">*</span>}
+      </label>
+
+      {/* Select Box Trigger */}
+      <div
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`w-full h-11 px-4 text-xs sm:text-sm border rounded-xl outline-none transition cursor-pointer flex items-center justify-between gap-2 bg-slate-50/50 hover:bg-white ${
+          error ? "border-red-500 bg-red-50/20" : isOpen ? "border-blue-600 bg-white ring-2 ring-blue-600/10" : "border-slate-200"
+        }`}
+      >
+        <div className="grow min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+          {currentArray.length === 0 ? (
+            <span className="text-slate-400">{placeholder || `Select ${label.toLowerCase()}`}</span>
+          ) : (
+            <span className="text-slate-800 font-medium truncate">
+              {currentArray.join(", ")}
+            </span>
+          )}
+        </div>
+        <ChevronDown className={`w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180 text-blue-600" : ""}`} />
+      </div>
+
+      {/* Dropdown Menu Popup */}
+      {isOpen && (
+        <div className="absolute top-full left-0 right-0 mt-1 z-50 bg-white border border-slate-200 rounded-xl shadow-xl p-1.5 space-y-0.5 max-h-56 overflow-y-auto animate-in fade-in duration-150">
+          {options.map((opt) => {
+            const isChecked = currentArray.includes(opt);
+            return (
+              <div
+                key={opt}
+                onClick={() => onToggle(opt)}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer transition-colors ${
+                  isChecked ? "bg-blue-50 text-blue-700 font-semibold" : "text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <div
+                  className={`w-4 h-4 rounded border flex items-center justify-center transition-colors shrink-0 ${
+                    isChecked ? "bg-blue-600 border-blue-600 text-white" : "border-slate-300 bg-white"
+                  }`}
+                >
+                  {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
+                </div>
+                <span className="grow select-none">{opt}</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {error && <p className="mt-1 text-xs text-red-500 font-medium">{error}</p>}
+    </div>
+  );
+};
+
 const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
@@ -97,6 +175,17 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const handleChipToggle = (name, option) => {
+    setFormData((prev) => {
+      const current = Array.isArray(prev[name]) ? prev[name] : (prev[name] ? [prev[name]] : []);
+      const updated = current.includes(option)
+        ? current.filter((item) => item !== option)
+        : [...current, option];
+      return { ...prev, [name]: updated };
+    });
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
   const validate = () => {
     const errs = {};
     const f = formData;
@@ -114,19 +203,23 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (!f.phone.trim()) errs.phone = "Phone / WhatsApp number is required";
     else if (!/^[6-9]\d{9}$/.test(phoneDigits)) errs.phone = "Enter a valid 10-digit Indian phone number";
 
-    if (f.website.trim() && !/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(f.website.trim())) {
+    if (!f.website.trim()) errs.website = "Company Website is required";
+    else if (!/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(f.website.trim())) {
       errs.website = "Enter a valid website URL (e.g. https://company.com)";
     }
 
     if (!f.companyAddress.trim()) errs.companyAddress = "Company Address is required";
+    if (!f.country.trim()) errs.country = "Country is required";
     if (!f.jobRole.trim()) errs.jobRole = "Job Role / Position is required";
-    if (!f.hiringType) errs.hiringType = "Please select hiring type";
-    if (!f.candidateType) errs.candidateType = "Please select candidate type";
+
+    const isMultiEmpty = (val) => !val || (Array.isArray(val) && val.length === 0) || (typeof val === "string" && !val.trim());
+    if (isMultiEmpty(f.hiringType)) errs.hiringType = "Please select at least one hiring type";
+    if (isMultiEmpty(f.candidateType)) errs.candidateType = "Please select at least one candidate type";
 
     if (!f.numberOfOpenings.trim()) errs.numberOfOpenings = "Number of Openings is required";
     else if (!/^[1-9]\d*$/.test(f.numberOfOpenings.trim())) errs.numberOfOpenings = "Please enter a valid positive number";
 
-    if (!f.jobLocation) errs.jobLocation = "Please select location type";
+    if (isMultiEmpty(f.jobLocation)) errs.jobLocation = "Please select at least one location type";
     if (!f.salaryRange.trim()) errs.salaryRange = "Salary / Stipend Range is required";
     if (!f.hiringTimeline) errs.hiringTimeline = "Please select expected hiring timeline";
 
@@ -209,8 +302,9 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
                 <InputField label="Contact Person Name" name="contactPerson" placeholder="Enter contact person name" required value={formData.contactPerson} error={errors.contactPerson} onChange={handleChange} />
                 <InputField label="Work Email" name="workEmail" type="email" placeholder="name@company.com" required value={formData.workEmail} error={errors.workEmail} onChange={handleChange} />
                 <InputField label="Phone Number / WhatsApp" name="phone" type="tel" placeholder="+91 XXXXX XXXXX" required value={formData.phone} error={errors.phone} onChange={handleChange} />
-                <InputField label="Company Website" name="website" type="url" placeholder="https://company.com" value={formData.website} error={errors.website} onChange={handleChange} />
+                <InputField label="Company Website" name="website" type="url" placeholder="https://company.com" required value={formData.website} error={errors.website} onChange={handleChange} />
                 <InputField label="Company Address" name="companyAddress" placeholder="Enter company address" required value={formData.companyAddress} error={errors.companyAddress} onChange={handleChange} />
+                <InputField label="Country" name="country" placeholder="Enter country (e.g. India)" required value={formData.country} error={errors.country} onChange={handleChange} />
               </div>
             </div>
 
@@ -222,10 +316,10 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <InputField label="Job Role / Position" name="jobRole" placeholder="e.g. Software Developer" required value={formData.jobRole} error={errors.jobRole} onChange={handleChange} />
-                <SelectField label="Hiring Type" name="hiringType" required options={["Full-time", "Internship", "Contract", "Part-time"]} value={formData.hiringType} error={errors.hiringType} onChange={handleChange} />
-                <SelectField label="Candidate Type" name="candidateType" required options={["Fresher", "Experienced", "Both"]} value={formData.candidateType} error={errors.candidateType} onChange={handleChange} />
+                <MultiSelectDropdown label="Hiring Type" placeholder="Select hiring type" required options={["Full-time", "Internship", "Contract", "Part-time"]} selectedValues={formData.hiringType} error={errors.hiringType} onToggle={(opt) => handleChipToggle("hiringType", opt)} />
+                <MultiSelectDropdown label="Candidate Type" placeholder="Select candidate type" required options={["Fresher", "Experienced", "Both"]} selectedValues={formData.candidateType} error={errors.candidateType} onToggle={(opt) => handleChipToggle("candidateType", opt)} />
                 <InputField label="Number of Openings" name="numberOfOpenings" placeholder="e.g. 10" required value={formData.numberOfOpenings} error={errors.numberOfOpenings} onChange={handleChange} />
-                <SelectField label="Job Location" name="jobLocation" required options={["On-site", "Remote", "Hybrid"]} value={formData.jobLocation} error={errors.jobLocation} onChange={handleChange} />
+                <MultiSelectDropdown label="Job Location" placeholder="Select job location" required options={["On-site", "Remote", "Hybrid"]} selectedValues={formData.jobLocation} error={errors.jobLocation} onToggle={(opt) => handleChipToggle("jobLocation", opt)} />
                 <SelectField label="Experience Required" name="experienceRequired" options={["Fresher (0 Years)", "1-2 Years", "2-5 Years", "5+ Years"]} value={formData.experienceRequired} error={errors.experienceRequired} onChange={handleChange} />
                 <InputField label="Salary / Stipend Range" name="salaryRange" placeholder="e.g. ₹20,000–₹30,000 / month" required value={formData.salaryRange} error={errors.salaryRange} onChange={handleChange} />
                 <SelectField label="Expected Hiring Timeline" name="hiringTimeline" required options={["Immediate (Within 7 Days)", "Within 15 Days", "Within 30 Days", "More than 30 Days"]} value={formData.hiringTimeline} error={errors.hiringTimeline} onChange={handleChange} />

@@ -9,19 +9,19 @@ import {
   const ForCandidates = () => {
     const navigate = useNavigate();
     return (
-      <div className=" bg-slate-50 px-4  py-12 font-sans sm:px-6 lg:px-8">
+      <div className=" bg-slate-50 px-4  py-12 font-inter sm:px-6 lg:px-8">
         <section className="mx-auto max-w-7xl">
           {/* Section Header */}
           <div className="mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-blue-600 font-inter">
               For Candidates
             </span>
   
-            <h2 className="mt-1 text-3xl font-extrabold text-slate-900">
+            <h2 className="mt-1 text-3xl font-extrabold text-slate-900 font-inter">
               Choose the support you need.
             </h2>
   
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-slate-600 font-inter">
               Get the right support at every step — from finding jobs to building
               your career.
             </p>
@@ -80,10 +80,10 @@ import {
               <div className="mt-6">
                 <a
                   href="/jobs"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
                 >
-                  <span>Explore Jobs</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <span>Explore Jobs & Internships</span>
+                  <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
             </div>
@@ -144,10 +144,10 @@ import {
               <div className="mt-6">
                 <a
                   href="/candidate-login"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
                 >
                   <span>Get Support</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
             </div>
@@ -203,10 +203,10 @@ import {
               <div className="mt-6">
                 <a
                   href="/candidate-login"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:underline"
+                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
                 >
                   <span>Get Career Support</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
             </div>

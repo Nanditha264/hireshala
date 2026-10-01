@@ -24,6 +24,46 @@ const lettersOnlyRegex = /^[A-Za-z]+(?:\s+[A-Za-z]+)*$/;
 // Exactly 10 digits
 const phoneRegex = /^[0-9]{10}$/;
 
+const INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+  "Other",
+];
+
 /* =========================================================
    VALIDATION SCHEMA
 ========================================================= */
@@ -42,12 +82,7 @@ const schema = z.object({
   state: z
     .string()
     .trim()
-    .min(2, "State is required")
-    .max(50, "State name must not exceed 50 characters")
-    .regex(
-      lettersOnlyRegex,
-      "State can contain only letters and spaces"
-    ),
+    .min(1, "State is required"),
 
   city: z
     .string()
@@ -94,19 +129,16 @@ const schema = z.object({
   tpoEmail: z
     .string()
     .trim()
+    .min(1, "TPO email is required")
     .email("Please enter a valid TPO email")
-    .max(100, "Email address is too long")
-    .optional()
-    .or(z.literal("")),
+    .max(100, "Email address is too long"),
 
   tpoContactNumber: z
     .string()
     .regex(
       phoneRegex,
       "Contact number must contain exactly 10 digits"
-    )
-    .optional()
-    .or(z.literal("")),
+    ),
 
   /* =========================
      TPO COORDINATOR
@@ -115,30 +147,26 @@ const schema = z.object({
   coordinatorName: z
     .string()
     .trim()
+    .min(2, "Coordinator name is required")
     .max(100, "Name must not exceed 100 characters")
     .regex(
       lettersOnlyRegex,
       "Name can contain only letters and spaces"
-    )
-    .optional()
-    .or(z.literal("")),
+    ),
 
   coordinatorEmail: z
     .string()
     .trim()
+    .min(1, "Coordinator email is required")
     .email("Please enter a valid coordinator email")
-    .max(100, "Email address is too long")
-    .optional()
-    .or(z.literal("")),
+    .max(100, "Email address is too long"),
 
   coordinatorContactNumber: z
     .string()
     .regex(
       phoneRegex,
       "Contact number must contain exactly 10 digits"
-    )
-    .optional()
-    .or(z.literal("")),
+    ),
 
   /* =========================
      STUDENT STRENGTH
@@ -450,24 +478,21 @@ export default function PartnerWithHireShalaForm() {
                     <span className="text-red-500">*</span>
                   </label>
 
-                  <input
-                    type="text"
-                    placeholder="e.g. Madhya Pradesh"
-                    {...register("state", {
-                      onChange: (event) => {
-                        event.target.value =
-                          event.target.value.replace(
-                            /[^A-Za-z\s]/g,
-                            ""
-                          );
-                      },
-                    })}
+                  <select
+                    {...register("state")}
                     className={`${inputBase} ${
                       errors.state
                         ? errorClass
                         : "border-[#DCE5F2]"
-                    }`}
-                  />
+                    } text-slate-800 cursor-pointer`}
+                  >
+                    <option value="">Select State</option>
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
 
                   <FieldError
                     message={errors.state?.message}
@@ -659,14 +684,19 @@ export default function PartnerWithHireShalaForm() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label className={labelBase}>
-                    TPO Email
+                    TPO Email{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
                     type="email"
                     placeholder="tpo@college.edu"
                     {...register("tpoEmail")}
-                    className={`${inputBase} border-[#DCE5F2]`}
+                    className={`${inputBase} ${
+                      errors.tpoEmail
+                        ? errorClass
+                        : "border-[#DCE5F2]"
+                    }`}
                   />
 
                   <FieldError
@@ -676,7 +706,8 @@ export default function PartnerWithHireShalaForm() {
 
                 <div>
                   <label className={labelBase}>
-                    TPO Contact Number
+                    TPO Contact Number{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -692,7 +723,11 @@ export default function PartnerWithHireShalaForm() {
                             .slice(0, 10);
                       },
                     })}
-                    className={`${inputBase} border-[#DCE5F2]`}
+                    className={`${inputBase} ${
+                      errors.tpoContactNumber
+                        ? errorClass
+                        : "border-[#DCE5F2]"
+                    }`}
                   />
 
                   <FieldError
@@ -721,7 +756,8 @@ export default function PartnerWithHireShalaForm() {
 
               <div>
                 <label className={labelBase}>
-                  Coordinator Name
+                  Coordinator Name{" "}
+                  <span className="text-red-500">*</span>
                 </label>
 
                 <input
@@ -736,7 +772,11 @@ export default function PartnerWithHireShalaForm() {
                         );
                     },
                   })}
-                  className={`${inputBase} border-[#DCE5F2]`}
+                  className={`${inputBase} ${
+                    errors.coordinatorName
+                      ? errorClass
+                      : "border-[#DCE5F2]"
+                  }`}
                 />
 
                 <FieldError
@@ -749,14 +789,19 @@ export default function PartnerWithHireShalaForm() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label className={labelBase}>
-                    Coordinator Email
+                    Coordinator Email{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
                     type="email"
                     placeholder="coordinator@college.edu"
                     {...register("coordinatorEmail")}
-                    className={`${inputBase} border-[#DCE5F2]`}
+                    className={`${inputBase} ${
+                      errors.coordinatorEmail
+                        ? errorClass
+                        : "border-[#DCE5F2]"
+                    }`}
                   />
 
                   <FieldError
@@ -768,7 +813,8 @@ export default function PartnerWithHireShalaForm() {
 
                 <div>
                   <label className={labelBase}>
-                    Coordinator Contact Number
+                    Coordinator Contact Number{" "}
+                    <span className="text-red-500">*</span>
                   </label>
 
                   <input
@@ -787,7 +833,11 @@ export default function PartnerWithHireShalaForm() {
                         },
                       }
                     )}
-                    className={`${inputBase} border-[#DCE5F2]`}
+                    className={`${inputBase} ${
+                      errors.coordinatorContactNumber
+                        ? errorClass
+                        : "border-[#DCE5F2]"
+                    }`}
                   />
 
                   <FieldError

@@ -8,19 +8,19 @@ const ForCompanies = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
-    <div className="mt-12 bg-slate-50 px-4 font-sans sm:px-6 lg:px-6">
+    <div className="mt-12 bg-slate-50 px-4 font-inter sm:px-6 lg:px-6">
       <section className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-blue-600 font-inter">
             For Companies
           </span>
 
-          <h2 className="mt-1 text-3xl font-extrabold text-slate-900">
+          <h2 className="mt-1 text-3xl font-extrabold text-slate-900 font-inter">
             Choose how you want to hire.
           </h2>
 
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-slate-600 font-inter">
             Choose the hiring option that works best for your business.
           </p>
         </div>

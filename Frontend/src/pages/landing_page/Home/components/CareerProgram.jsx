@@ -3,21 +3,21 @@ import { useNavigate } from "react-router-dom";
 const CareerProgram = () => {
   const navigate = useNavigate();
   return (
-    <div className=" bg-slate-50 px-4  mt-12 font-sans sm:px-6 lg:px-8">
+    <div className=" bg-slate-50 px-4  mt-12 font-inter sm:px-6 lg:px-8">
       <section className="mx-auto max-w-7xl">
         {/* Section Header */}
         <div className="mb-8">
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+          <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-blue-600 font-inter">
             Career Programs
           </span>
 
-          <h2 className="mt-1 text-3xl font-extrabold text-slate-900">
-          Build Your Career.
+          <h2 className="mt-1 text-3xl font-extrabold text-slate-900 font-inter">
+            Build Your Career.
           </h2>
 
-          <p className="mt-1 text-sm text-slate-600">
-          Structured programs to help you gain skills, experience & opportunities.
-          Gain real-world experience and become industry-ready.
+          <p className="mt-1 text-sm text-slate-600 font-inter">
+            Structured programs to help you gain skills, experience & opportunities.
+            Gain real-world experience and become industry-ready.
           </p>
         </div>
 
@@ -35,7 +35,7 @@ const CareerProgram = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-500">
-              Get internship opportunities with our partner companies.
+                Get internship opportunities with our partner companies.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
@@ -68,7 +68,7 @@ const CareerProgram = () => {
 
             <div className="mt-8">
               <button
-              onClick={() => navigate("/candidate-login")}
+                onClick={() => navigate("/candidate-login")}
                 type="button"
                 className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition duration-200 hover:bg-blue-700"
               >
@@ -96,7 +96,7 @@ const CareerProgram = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-300">
-              A structured fresher program to learn, train, and work with partner companies on real-world projects.
+                A structured fresher program to learn, train, and work with partner companies on real-world projects.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-200">
@@ -133,7 +133,7 @@ const CareerProgram = () => {
 
             <div className="mt-8">
               <button
-              onClick={() => navigate("/candidate-login")}
+                onClick={() => navigate("/candidate-login")}
                 type="button"
                 className="flex items-center cursor-pointer gap-2 rounded-xl bg-amber-400 px-6 py-3 font-medium text-slate-900 transition duration-200 hover:bg-amber-500"
               >
