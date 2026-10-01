@@ -143,7 +143,7 @@ import {
   
               <div className="mt-6">
                 <a
-                  href="/candidate-login"
+                  href="/managed-hiring"
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition duration-200 cursor-pointer"
                 >
                   <span>Get Support</span>
