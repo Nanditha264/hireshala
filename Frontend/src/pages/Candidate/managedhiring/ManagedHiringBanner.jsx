@@ -29,8 +29,8 @@ const ManagedHiring = () => {
   
     <div className="pointer-events-none absolute -bottom-40 left-[35%] h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />
   
-    <div className="relative mx-auto max-w-7xl">
-      <div className="max-w-6xl">
+    <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-8">
+      <div className="max-w-3xl">
   
         {/* =========================
             TOP BADGE
@@ -59,7 +59,7 @@ const ManagedHiring = () => {
         {/* =========================
             HEADING
         ========================= */}
-        <h1 className="max-w-5xl text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[48px]">
+        <h1 className="max-w-4xl text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[48px]">
           Hireshala-managed hiring with{" "}
           <span className="text-[#67E8F9]">
             client companies.
@@ -95,6 +95,20 @@ const ManagedHiring = () => {
           })}
         </div>
   
+      </div>
+
+      {/* Right Glassmorphism Graphic (Visible Corner Lines & Translucent Overlay) */}
+      <div className="pointer-events-none relative hidden shrink-0 items-center justify-center md:flex lg:mr-6">
+        <div className="relative h-44 w-44 lg:h-52 lg:w-52">
+          {/* Main Base Translucent Square (Bigger) */}
+          <div className="absolute inset-0 z-0 rounded-2xl border border-white/30 bg-white/10 shadow-lg" />
+
+          {/* Top-Right Overlapping Translucent Square (Smaller - Layered ON TOP) */}
+          <div className="absolute -right-5 -top-6 z-10 h-28 w-28 rounded-2xl border border-white/30 bg-white/15 shadow-xl backdrop-blur-[1px] lg:h-34 lg:w-34" />
+
+          {/* Bottom-Left Overlapping Translucent Circle */}
+          <div className="absolute -bottom-4 -left-4 z-20 h-10 w-10 rounded-full border border-white/35 bg-white/20 shadow-md lg:h-12 lg:w-12" />
+        </div>
       </div>
     </div>
   </section>
