@@ -1,10 +1,26 @@
 export const formatLocation = (location) => {
   if (!location) return "India";
-  if (typeof location === "string") return location;
-  const city = location.city || "";
-  const state = location.state || "";
-  if (city && state) return `${city}, ${state}`;
-  return city || state || "India";
+  let rawStr = "";
+  if (typeof location === "string") {
+    rawStr = location;
+  } else {
+    const city = location.city || "";
+    const state = location.state || "";
+    if (city && state) {
+      rawStr = city.toLowerCase() === state.toLowerCase() ? city : `${city}, ${state}`;
+    } else {
+      rawStr = city || state || "India";
+    }
+  }
+
+  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  if (!cleaned) return "India";
+
+  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+  const uniqueParts = parts.filter(
+    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+  );
+  return uniqueParts.join(", ") || "India";
 };
 
 export const formatWorkMode = (mode) => {

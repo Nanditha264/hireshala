@@ -34,10 +34,20 @@ export const formatArrayText = (arr) => {
 
 export const formatLocationStr = (loc) => {
   if (!loc) return "";
-  if (typeof loc === "string") return loc;
-  const parts = [loc.city, loc.state, loc.country].filter(Boolean);
-  const uniqueParts = [...new Set(parts)];
-  return uniqueParts.join(", ");
+  let rawStr = "";
+  if (typeof loc === "string") {
+    rawStr = loc;
+  } else {
+    const parts = [loc.city, loc.state, loc.country].filter(Boolean);
+    const uniqueParts = [...new Set(parts)];
+    rawStr = uniqueParts.join(", ");
+  }
+  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+  const unique = parts.filter(
+    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+  );
+  return unique.join(", ");
 };
 
 export const formatWorkModeStr = (mode) => {

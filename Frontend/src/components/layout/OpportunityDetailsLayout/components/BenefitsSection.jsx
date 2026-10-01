@@ -84,51 +84,51 @@ export default function BenefitsSection({ isJob, benefits }) {
 
       {!isJob ? (
         /* Original Internship Perks & Benefits Cards Grid */
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
           {/* 1. Real-world Project Exposure */}
-          <div className="bg-white border border-slate-100/85 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
-            <div className="text-[#3B82F6] mb-2.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+          <div className="bg-white border border-slate-100/85 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 md:p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[72px] sm:min-h-[92px] md:min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
+            <div className="text-[#3B82F6] mb-1 sm:mb-2 md:mb-2.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6">
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                 <path d="M2 12h20" />
               </svg>
             </div>
-            <span className="text-[13.5px] font-bold text-[#334155] leading-snug max-w-[170px]">
+            <span className="text-[10.5px] sm:text-[12px] md:text-[13.5px] font-bold text-[#334155] leading-tight sm:leading-snug max-w-[170px]">
               Real-world Project Exposure
             </span>
           </div>
 
           {/* 2. Mentorship from Industry Experts */}
-          <div className="bg-white border border-slate-100/85 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
-            <div className="text-[#3B82F6] mb-2.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+          <div className="bg-white border border-slate-100/85 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 md:p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[72px] sm:min-h-[92px] md:min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
+            <div className="text-[#3B82F6] mb-1 sm:mb-2 md:mb-2.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                 <circle cx="12" cy="7" r="4" />
               </svg>
             </div>
-            <span className="text-[13.5px] font-bold text-[#334155] leading-snug max-w-[170px]">
+            <span className="text-[10.5px] sm:text-[12px] md:text-[13.5px] font-bold text-[#334155] leading-tight sm:leading-snug max-w-[170px]">
               Mentorship from Industry Experts
             </span>
           </div>
 
           {/* 3. Certificate of Internship */}
-          <div className="bg-white border border-slate-100/85 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
-            <div className="text-[#3B82F6] mb-2.5">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+          <div className="bg-white border border-slate-100/85 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 md:p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[72px] sm:min-h-[92px] md:min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
+            <div className="text-[#3B82F6] mb-1 sm:mb-2 md:mb-2.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 <polyline points="9 11 11 13 15 9" />
               </svg>
             </div>
-            <span className="text-[13.5px] font-bold text-[#334155] leading-snug max-w-[170px]">
+            <span className="text-[10.5px] sm:text-[12px] md:text-[13.5px] font-bold text-[#334155] leading-tight sm:leading-snug max-w-[170px]">
               Certificate of Internship
             </span>
           </div>
 
           {/* 4. Performance-based Stipend */}
-          <div className="bg-white border border-slate-100/85 rounded-2xl p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
-            <div className="text-[#003D9B] mb-2.5">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
+          <div className="bg-white border border-slate-100/85 rounded-xl sm:rounded-2xl p-2 sm:p-3.5 md:p-4 flex flex-col items-center justify-center text-center shadow-[0_4px_15px_rgba(1,44,149,0.02)] min-h-[72px] sm:min-h-[92px] md:min-h-[110px] hover:shadow-[0_6px_20px_rgba(1,44,149,0.04)] transition-all">
+            <div className="text-[#003D9B] mb-1 sm:mb-2 md:mb-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6">
                 <path d="M6 3h12"/>
                 <path d="M6 8h12"/>
                 <path d="m6 13 8.5 8"/>
@@ -136,7 +136,7 @@ export default function BenefitsSection({ isJob, benefits }) {
                 <path d="M9 13c6.667 0 6.667-10 0-10"/>
               </svg>
             </div>
-            <span className="text-[13.5px] font-bold text-[#334155] leading-snug max-w-[170px]">
+            <span className="text-[10.5px] sm:text-[12px] md:text-[13.5px] font-bold text-[#334155] leading-tight sm:leading-snug max-w-[170px]">
               Performance-based Stipend
             </span>
           </div>

@@ -137,7 +137,12 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
   const title = opp.title || (isJob ? "Software Development Engineer" : "Software Engineering Intern");
   const company = opp.company || "HireShala";
-  const location = opp.location || "India";
+  const rawLocStr = typeof opp.location === "string" ? opp.location : (opp.location?.city || "India");
+  const cleanedLocStr = rawLocStr.replace(/^location:\s*/i, "").trim();
+  const locParts = cleanedLocStr.split(",").map((p) => p.trim()).filter(Boolean);
+  const location = locParts.filter(
+    (p, index) => locParts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+  ).join(", ") || "India";
   const workMode = opp.workMode || "HYBRID";
   const badge = opp.badge || (opp.isManaged ? "Managed by HireShala" : "Posted Directly by Company");
 
@@ -1533,7 +1538,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
 
                   {defaultPerks.map((perk) => (
                     <div
@@ -1544,24 +1549,29 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                         border-slate-200/80
                         rounded-xl
                         sm:rounded-2xl
-                        p-3
-                        sm:p-4
+                        p-2
+                        sm:p-3
+                        md:p-4
                         flex
                         flex-col
                         items-center
                         text-center
                         justify-center
-                        gap-2
+                        gap-1.5
+                        sm:gap-2
                       "
                     >
 
                       <div
                         className="
-                          w-9
-                          h-9
-                          sm:w-10
-                          sm:h-10
-                          rounded-xl
+                          w-7
+                          h-7
+                          sm:w-9
+                          sm:h-9
+                          md:w-10
+                          md:h-10
+                          rounded-lg
+                          sm:rounded-xl
                           bg-blue-50
                           flex
                           items-center
@@ -1572,7 +1582,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                         <img
                           src={perk.icon}
                           alt={perk.title}
-                          className="w-5 h-5 object-contain"
+                          className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
                         />
 
                       </div>
@@ -1581,7 +1591,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                         className="
                           font-inter
                           font-bold
-                          text-[10px]
+                          text-[9.5px]
                           sm:text-xs
                           text-[#0F172A]
                           leading-tight

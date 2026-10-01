@@ -62,13 +62,26 @@ const parseItemLabel = (item) => {
   return String(item);
 };
 
+const cleanLocStr = (val) => {
+  if (!val || val === "-") return "-";
+  const rawStr = typeof val === "string" ? val : (val?.city || "-");
+  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  if (!cleaned) return "-";
+  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+  const unique = parts.filter(
+    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+  );
+  return unique.join(", ") || "-";
+};
+
 const getKeyFacts = (item, isJob, normalizedWorkMode) => {
+  const formattedLoc = cleanLocStr(item.location);
   if (isJob) {
     return [
       ["Position", item.title || "-"],
       ["Type", item.type || "Full-Time"],
       ["Compensation", item.compensation || "-"],
-      ["Location", item.location || "-"],
+      ["Location", formattedLoc],
       ["Work Mode", formatWorkModeDisplay(item.workMode)],
       ["Experience", item.experience || "-"],
       ["Job Category", item.jobCategory || "-"],
@@ -79,7 +92,7 @@ const getKeyFacts = (item, isJob, normalizedWorkMode) => {
     ["Position", item.title || "-"],
     ["Type", "Internship"],
     ["Stipend", item.stipend || "-"],
-    ["Location", item.location || "-"],
+    ["Location", formattedLoc],
     ["Work Mode", normalizedWorkMode],
     ["Duration", item.duration || "-"],
     ["Department", item.department || "-"],

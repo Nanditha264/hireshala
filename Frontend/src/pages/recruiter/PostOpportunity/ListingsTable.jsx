@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { mockJobDetailsData } from "../Jobs/JobDetails/MockJobDetails";
+import Loader from "../../../components/Common_ui/Loader/Loader";
 
 import {
   ChevronDown,
@@ -522,7 +523,13 @@ const ListingsTable = ({
 
           {/* Table body */}
           <tbody>
-            {currentListings.length > 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan="5" className="px-5 py-12 text-center">
+                  <Loader size="medium" text="Loading listings..." />
+                </td>
+              </tr>
+            ) : currentListings.length > 0 ? (
               currentListings.map((listing, index) => {
                 const status =
                   statusStyles[listing.status];

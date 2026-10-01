@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { reqEnq } from "../services/recuriter/recruiter-enq";
 
@@ -284,9 +284,16 @@ export default function ManagedHiringModal({ isOpen, onClose }) {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 h-[44px] rounded-lg bg-[#012C95] text-white font-semibold text-[15px] hover:bg-[#0142C8] transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 h-[44px] rounded-lg bg-[#012C95] text-white font-semibold text-[15px] hover:bg-[#0142C8] transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {isSubmitting ? "Submitting..." : "Submit Enquiry"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                "Submit Enquiry"
+              )}
             </button>
             <button
               type="button"

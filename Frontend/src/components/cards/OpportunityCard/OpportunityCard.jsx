@@ -82,6 +82,14 @@ const OpportunityCard = memo(function OpportunityCard({
     }
   };
 
+  const rawLocation = typeof location === "string" ? location : (location?.city || "India");
+  const cleanLocation = rawLocation
+    .replace(/^location:\s*/i, "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p, index, arr) => p && arr.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index)
+    .join(", ") || "India";
+
   return (
     <Link
       to={toUrl}
@@ -238,7 +246,7 @@ const OpportunityCard = memo(function OpportunityCard({
           />
 
           <span
-            title={`Location: ${location}`}
+            title={`Location: ${cleanLocation}`}
             className="
               truncate
               text-[13px]
@@ -248,7 +256,7 @@ const OpportunityCard = memo(function OpportunityCard({
           >
             Location:{" "}
             <strong className="font-bold text-[#4B5563]">
-              {location}
+              {cleanLocation}
             </strong>
           </span>
         </div>

@@ -104,11 +104,21 @@ function formatItemDate(dateVal, fallbackVal) {
 
 function formatLocationString(location) {
   if (!location) return "India";
-  if (typeof location === "string") return location;
-  const city = location.city || "";
-  const state = location.state ? `, ${location.state}` : "";
-  const result = `${city}${state}`;
-  return result || "India";
+  let rawStr = "";
+  if (typeof location === "string") {
+    rawStr = location;
+  } else {
+    const city = location.city || "";
+    const state = location.state ? `, ${location.state}` : "";
+    rawStr = `${city}${state}`;
+  }
+  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  if (!cleaned) return "India";
+  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+  const unique = parts.filter(
+    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+  );
+  return unique.join(", ") || "India";
 }
 
 function resolveBenefits(perks, employeeBenefits) {

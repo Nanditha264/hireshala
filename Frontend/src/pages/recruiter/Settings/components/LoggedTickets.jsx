@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getTickets } from "../../../../services/candidate/recruiter-support-tickets";
 import { GoArrowRight } from "react-icons/go";
 import { useNavigate } from "react-router-dom";
+import Loader from "../../../../components/Common_ui/Loader/Loader";
 
 const STATUS_STYLES = {
   OPEN: "bg-[#DCE6FF] text-[#006EDC]",
@@ -128,9 +129,9 @@ const LoggedTickets = ({ refreshTrigger }) => {
           Logged Tickets &amp; Telemetry Status
         </h1>
 
-        <p className="mt-6 text-sm text-[#717786]">
-          Loading tickets...
-        </p>
+        <div className="py-12 flex justify-center items-center">
+          <Loader size="large" text="Loading support tickets..." />
+        </div>
       </section>
     );
   }

@@ -309,8 +309,9 @@ export default function CandidateSignup() {
               className="mt-3 lg:mt-4"
               gradientClassName="bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)]"
               disabled={isSubmitting}
+              loading={isSubmitting}
             >
-              {isSubmitting ? "Creating Account..." : "SignUp"}
+              SignUp
             </PrimaryButton>
           </form>
 

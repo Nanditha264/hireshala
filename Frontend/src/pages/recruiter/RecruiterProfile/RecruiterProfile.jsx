@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import RecruiterDetails from "./components/RecruiterDetails";
 import CompanyDetails from "./components/CompanyDetails";
+import Loader from "../../../components/Common_ui/Loader/Loader";
 
 import recruiterProfileData from "./recruiterProfileData";
 import {
@@ -239,8 +240,8 @@ const RecruiterProfile = () => {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex justify-center items-center py-12">
-          <p className="text-[#64748B]">Loading profile...</p>
+        <div className="flex justify-center items-center py-16">
+          <Loader size="large" text="Loading recruiter profile..." />
         </div>
       ) : (
         /* Card Sections */

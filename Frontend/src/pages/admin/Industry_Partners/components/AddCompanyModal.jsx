@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Building2, Globe, Briefcase, Users, CheckCircle } from "lucide-react";
+import { X, Building2, Globe, Briefcase, Users, CheckCircle, Loader2 } from "lucide-react";
 import Modal from "../../../../components/Common_ui/Modal/Modal";
 
 export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
@@ -12,6 +12,7 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
     applications: 0,
     status: "Verified",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -21,35 +22,40 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.website.trim()) return;
 
+    setIsSubmitting(true);
     let cleanWebsite = formData.website.trim();
     if (!cleanWebsite.startsWith("http://") && !cleanWebsite.startsWith("https://") && !cleanWebsite.startsWith("www.")) {
       cleanWebsite = "www." + cleanWebsite;
     }
 
-    onAddCompany({
-      ...formData,
-      website: cleanWebsite,
-      recruiters: parseInt(formData.recruiters, 10) || 1,
-      activeJobs: parseInt(formData.activeJobs, 10) || 0,
-      applications: parseInt(formData.applications, 10) || 0,
-      lastActivity: "Today",
-      logoType: formData.name.toLowerCase(),
-    });
+    try {
+      await onAddCompany({
+        ...formData,
+        website: cleanWebsite,
+        recruiters: parseInt(formData.recruiters, 10) || 1,
+        activeJobs: parseInt(formData.activeJobs, 10) || 0,
+        applications: parseInt(formData.applications, 10) || 0,
+        lastActivity: "Today",
+        logoType: formData.name.toLowerCase(),
+      });
 
-    setFormData({
-      name: "",
-      website: "",
-      industry: "Technology",
-      recruiters: 1,
-      activeJobs: 1,
-      applications: 0,
-      status: "Verified",
-    });
-    onClose();
+      setFormData({
+        name: "",
+        website: "",
+        industry: "Technology",
+        recruiters: 1,
+        activeJobs: 1,
+        applications: 0,
+        status: "Verified",
+      });
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -198,10 +204,20 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1d4ed8] rounded-xl transition shadow-xs flex items-center gap-1.5"
+              disabled={isSubmitting}
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1d4ed8] rounded-xl transition shadow-xs flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <CheckCircle className="w-4 h-4" />
-              Add Partner
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Adding...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-4 h-4" />
+                  <span>Add Partner</span>
+                </>
+              )}
             </button>
           </div>
         </form>

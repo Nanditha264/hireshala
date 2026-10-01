@@ -258,8 +258,9 @@ function CandidateLogin() {
               className="mt-2.5 lg:mt-6"
               gradientClassName="bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)]"
               disabled={isSubmitting}
+              loading={isSubmitting}
             >
-              {isSubmitting ? "Logging in..." : "Log In"}
+              Log In
             </PrimaryButton>
           </form>
 

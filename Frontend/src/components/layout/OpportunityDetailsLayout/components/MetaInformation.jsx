@@ -31,7 +31,17 @@ export default function MetaInformation({
           <img src={locationIcon} alt="Location" className="block w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] shrink-0" />
           <div className="flex flex-col leading-tight pr-2">
             <span className="text-[9px] sm:text-[10px] lg:text-[11px] text-[#434654] font-bold uppercase tracking-wider whitespace-nowrap">Location</span>
-            <span className="text-[11px] sm:text-[13px] font-extrabold text-[#1F2937] mt-1">{location}</span>
+            <span className="text-[11px] sm:text-[13px] font-extrabold text-[#1F2937] mt-1">
+              {(() => {
+                const rawStr = typeof location === "string" ? location : (location?.city || "India");
+                const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+                const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+                const unique = parts.filter(
+                  (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+                );
+                return unique.join(", ") || "India";
+              })()}
+            </span>
           </div>
         </div>
 

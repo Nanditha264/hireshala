@@ -7,6 +7,7 @@ import threeDotsIcon from "../../../assets/icons/three-dots.svg";
 import deleteBinIcon from "../../../assets/icons/delete-bin.svg";
 import { getRecruiterPostedJobs, deleteJob } from "../../../services/recuriter/recruiter-job";
 import { getRecruiterPostedInternships, deleteInternship } from "../../../services/recuriter/recruiter-internship";
+import Loader from "../../../components/Common_ui/Loader/Loader";
 
 // Table headers configuration
 const TABLE_HEADERS = [
@@ -301,8 +302,8 @@ export default function UnderReviewListings({ listType = "jobs" }) {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="text-center py-8 text-sm text-gray-500">
-                    Loading under review jobs...
+                  <td colSpan="5" className="text-center py-12">
+                    <Loader size="medium" text="Loading under review jobs..." />
                   </td>
                 </tr>
               ) : listings.length > 0 ? (
