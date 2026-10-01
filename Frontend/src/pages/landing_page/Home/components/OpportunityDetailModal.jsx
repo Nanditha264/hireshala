@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CompanyLogo from '../../../../features/internships/components/CompanyLogo';
+import ConfirmManagedHiringModal from '../../../../components/Common_ui/Modal/ConfirmManagedHiringModal';
 import { formatPackageStr, cleanText, formatArrayText } from '../../../../utils/helper/detailsDataHelper';
 import { getPublicJobById } from '../../../../services/jobs/publicJobService';
 import { getPublicInternshipById } from '../../../../services/internship/publicInternshipService';
@@ -42,6 +43,7 @@ function formatDate(dateStr) {
 const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) => {
   const navigate = useNavigate();
   const [fullData, setFullData] = useState(null);
+  const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
 
   // Lock body scroll
   useEffect(() => {
@@ -1659,6 +1661,19 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
           <button
             onClick={() => {
+              const opp = fullData || opportunity || {};
+              const workModeStr = String(opp.workMode || opp.mode || "").toLowerCase();
+              const isManaged =
+                workModeStr.includes("managed") ||
+                Boolean(opp.isManaged) ||
+                String(opp.badge || "").toLowerCase().includes("managed") ||
+                String(type || "").toLowerCase().includes("managed");
+
+              if (isManaged) {
+                setIsConfirmManagedOpen(true);
+                return;
+              }
+
               onClose?.();
               const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
               if (token) {
@@ -1711,6 +1726,28 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
       </div>
 
+      <ConfirmManagedHiringModal
+        isOpen={isConfirmManagedOpen}
+        onClose={() => setIsConfirmManagedOpen(false)}
+        opportunity={fullData || opportunity}
+        onConfirmSuccess={(oppItem) => {
+          onClose?.();
+          const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
+          if (token) {
+            const applyPath = isJob
+              ? "/student/opportunities/explore-job/apply"
+              : "/student/opportunities/explore-opprtunity/apply";
+            navigate(applyPath, {
+              state: { selectedSlug: oppItem?._id || oppItem?.id || oppItem?.slug, jobData: oppItem, internshipData: oppItem }
+            });
+          } else {
+            const explorePath = isJob
+              ? `/jobs/${oppItem?.slug || oppItem?._id || oppItem?.id}`
+              : `/internships/${oppItem?.slug || oppItem?._id || oppItem?.id}`;
+            navigate(explorePath);
+          }
+        }}
+      />
     </div>
   );
 };

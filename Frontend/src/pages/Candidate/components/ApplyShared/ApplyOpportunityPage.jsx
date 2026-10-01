@@ -8,6 +8,8 @@ import ApplicationSuccessModal from "./ApplicationSuccessModal";
 import { createApplication, uploadFileToCloudinary } from "../../../../services/candidate/applicationServices";
 import { getCandidateProfile } from "../../../../services/candidate/candidateServices";
 
+import ConfirmManagedHiringModal from "../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
+
 const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 
 const saveAppliedIdToLocalStorage = (targetId) => {
@@ -121,12 +123,16 @@ const ApplyOpportunityPage = ({
   const isProfileComplete = profileProgress === null || profileProgress >= 80;
   const canSubmit = resume !== null && confirmInfo && shareProfile && !isSubmitting && isProfileComplete;
 
-  const handleSubmit = async () => {
-    if (!canSubmit) return;
-    if (profileProgress !== null && profileProgress < 80) {
-      setErrorMessage(`Your profile completion is ${profileProgress}%. You must have at least 80% profile completion to apply for opportunities.`);
-      return;
-    }
+  const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
+
+  const workModeStr = String(data?.workMode || infoCard?.mode || infoCard?.workMode || "").toLowerCase();
+  const isManagedHiring =
+    workModeStr.includes("managed") ||
+    Boolean(data?.isManaged) ||
+    String(data?.badge || "").toLowerCase().includes("managed") ||
+    String(type || "").toLowerCase().includes("managed");
+
+  const executeApplicationSubmission = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -156,6 +162,21 @@ const ApplyOpportunityPage = ({
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = async () => {
+    if (!canSubmit) return;
+    if (profileProgress !== null && profileProgress < 80) {
+      setErrorMessage(`Your profile completion is ${profileProgress}%. You must have at least 80% profile completion to apply for opportunities.`);
+      return;
+    }
+
+    if (isManagedHiring) {
+      setIsConfirmManagedOpen(true);
+      return;
+    }
+
+    await executeApplicationSubmission();
   };
 
   const handleCancel = () => {
@@ -245,6 +266,13 @@ const ApplyOpportunityPage = ({
         continuePath={continuePath}
         continueButtonText={continueButtonText}
         formattedDate={formattedDate}
+      />
+
+      <ConfirmManagedHiringModal
+        isOpen={isConfirmManagedOpen}
+        onClose={() => setIsConfirmManagedOpen(false)}
+        opportunity={data || infoCard}
+        onConfirmSuccess={executeApplicationSubmission}
       />
     </div>
   );
