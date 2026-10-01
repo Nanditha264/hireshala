@@ -5,12 +5,17 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
+  esbuild: {
+    drop: process.env.NODE_ENV === "production" ? ["console", "debugger"] : [],
+  },
+
   // Allow Cloudflare Tunnel URLs for testing
   server: {
     allowedHosts: true,
   },
 
   build: {
+    chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -32,6 +37,14 @@ export default defineConfig({
 
             if (id.includes("gsap")) {
               return "vendor-gsap";
+            }
+
+            if (id.includes("@tiptap")) {
+              return "vendor-editor";
+            }
+
+            if (id.includes("react-pdf") || id.includes("pdfjs-dist")) {
+              return "vendor-pdf";
             }
 
             if (

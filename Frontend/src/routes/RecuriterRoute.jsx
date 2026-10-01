@@ -4,11 +4,11 @@ import { Route, Routes } from "react-router-dom";
 import RecruiterLayout from "../layouts/RecruiterLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
-import Setings from "../pages/recruiter/Settings/Setings";
-import InternshipDetails from "../pages/recruiter/Internships/InternshipDetails/InternshipDetails";
-import PostInternshipOpportunity from "../pages/recruiter/PostOpportunity/PostInternshipOpportunity";
 
 // Lazy-loaded pages
+const Setings = lazy(() => import("../pages/recruiter/Settings/Setings"));
+const InternshipDetails = lazy(() => import("../pages/recruiter/Internships/InternshipDetails/InternshipDetails"));
+const PostInternshipOpportunity = lazy(() => import("../pages/recruiter/PostOpportunity/PostInternshipOpportunity"));
 const PostOpportunity = lazy(
   () => import("../pages/recruiter/PostOpportunity/PostOpportunity"),
 );

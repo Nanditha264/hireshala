@@ -1,93 +1,54 @@
 import { Routes, Route } from "react-router-dom";
-import React, { Suspense } from "react";
-import NotFound from "../pages/landing_page/NotFound/NotFound";
+import React, { Suspense, lazy } from "react";
 import AdminLayout from "../layouts/AdminLayout";
 import Loader from "../components/Common_ui/Loader/Loader";
-import IndustryPartners from "../pages/admin/Industry_Partners/Industry_Partners";
-import Dashboard from "../pages/admin/Dashboard/Dashboard";
-import CorporateLaunchpad from "../pages/admin/CorporateLaunchpad/CorporateLaunchpad";
-import EnrollLaunchpadProgram from "../pages/admin/EnrollLaunchpadProgram/EnrollLaunchpadProgram";
-import ContentManagement from "../pages/admin/ContentManagement/ContentManagement";
-import RecruiterManagement from "../pages/admin/RecruiterManagement/RecruiterManagement";
-import Refund from "../pages/admin/Dashboard/refund/Refund";
-import SupportTicketsPage from "../pages/admin/Dashboard/supporttickets/SupportTicketsPage";
-import AddEmployer from "../pages/admin/Dashboard/addemployer/AddEmployer";
-import InternshipPostListing from "../pages/admin/PostedInternshipListing/InternshipPostListing";
-import StudentAccountStatus from "../pages/admin/StudentManagement/StudentAccountStatus";
-import Settings from "../pages/admin/Settings/Settings";
-import PaymentManagement from "../pages/admin/PaymentManagement/PaymentManagement";
-import CareerGuidance from "../pages/admin/CareerGuidance/CareerGuidance";
-import MyProfile from "../pages/admin/MyProfile/MyProfile";
+import ProtectedRoute from "./ProtectedRoute";
 
-const JobsPostListing = React.lazy(
-  () => import("../pages/admin/PostedJobsListing/JobsPostListing"),
-);
-const RecruiterAccountStatus = React.lazy(
-  () => import("../pages/admin/RecruiterAccountStatus/RecruiterAccountStatus"),
-);
-const EnquiryPremiumInternship = React.lazy(
-  () => import("../pages/admin/EnquiryPremiumInternship/EnquiryPage"),
-);
-const EnrollInternshipProgram = React.lazy(
-  () => import("../pages/admin/EnrollInternship/EnrollInternshipProgram"),
-);
-import RoleandPermission from "../pages/admin/RoleAndPermission/RoleAndPermissionSecond";
-import RolePermission from "../pages/admin/RoleAndPermission/RoleAndPermssionfirst";
+// Lazy-loaded Admin pages for maximum code splitting & performance
+const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
+const IndustryPartners = lazy(() => import("../pages/admin/Industry_Partners/Industry_Partners"));
+const Dashboard = lazy(() => import("../pages/admin/Dashboard/Dashboard"));
+const CorporateLaunchpad = lazy(() => import("../pages/admin/CorporateLaunchpad/CorporateLaunchpad"));
+const EnrollLaunchpadProgram = lazy(() => import("../pages/admin/EnrollLaunchpadProgram/EnrollLaunchpadProgram"));
+const ContentManagement = lazy(() => import("../pages/admin/ContentManagement/ContentManagement"));
+const RecruiterManagement = lazy(() => import("../pages/admin/RecruiterManagement/RecruiterManagement"));
+const Refund = lazy(() => import("../pages/admin/Dashboard/refund/Refund"));
+const SupportTicketsPage = lazy(() => import("../pages/admin/Dashboard/supporttickets/SupportTicketsPage"));
+const AddEmployer = lazy(() => import("../pages/admin/Dashboard/addemployer/AddEmployer"));
+const InternshipPostListing = lazy(() => import("../pages/admin/PostedInternshipListing/InternshipPostListing"));
+const StudentAccountStatus = lazy(() => import("../pages/admin/StudentManagement/StudentAccountStatus"));
+const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
+const PaymentManagement = lazy(() => import("../pages/admin/PaymentManagement/PaymentManagement"));
+const CareerGuidance = lazy(() => import("../pages/admin/CareerGuidance/CareerGuidance"));
+const MyProfile = lazy(() => import("../pages/admin/MyProfile/MyProfile"));
+const JobsPostListing = lazy(() => import("../pages/admin/PostedJobsListing/JobsPostListing"));
+const RecruiterAccountStatus = lazy(() => import("../pages/admin/RecruiterAccountStatus/RecruiterAccountStatus"));
+const EnquiryPremiumInternship = lazy(() => import("../pages/admin/EnquiryPremiumInternship/EnquiryPage"));
+const EnrollInternshipProgram = lazy(() => import("../pages/admin/EnrollInternship/EnrollInternshipProgram"));
+const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermissionSecond"));
+const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
+
 const AdminRouter = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
+        {/* <Route element={<ProtectedRoute redirectTo="/candidate-login" allowedRoles={["admin", "sub-admin"]} />}> */}
         {/* Admin Layout */}
         <Route path="/" element={<AdminLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
-          <Route
-            path="industry-partners"
-            element={
-              <div>
-                <IndustryPartners />
-              </div>
-            }
-          />
+          <Route path="industry-partners" element={<IndustryPartners />} />
           <Route path="content-management" element={<ContentManagement />} />
           <Route path="career-support" element={<CareerGuidance />} />
-          <Route
-            path="recruiter-account-status"
-            element={<RecruiterAccountStatus />}
-          />
-          {/* =========================================================================
-                        Changes added by Masood:
-                        - Route for Internship Posted List
-                       ========================================================================= */}
-          <Route
-            path="internship-posted-list"
-            element={<InternshipPostListing />}
-          />
+          <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
+          <Route path="internship-posted-list" element={<InternshipPostListing />} />
           <Route path="job-posted-list" element={<JobsPostListing />} />
-          <Route
-            path="premium-internship-program"
-            element={<EnquiryPremiumInternship />}
-          />
-          <Route
-            path="enroll-internship-program"
-            element={<EnrollInternshipProgram />}
-          />
-          <Route
-            path="corporate-launchpad-program"
-            element={<CorporateLaunchpad />}
-          />
-          <Route
-            path="enroll-launchpad-program"
-            element={<EnrollLaunchpadProgram />}
-          />
-          <Route
-            path="account-status-student"
-            element={<StudentAccountStatus />}
-          />
+          <Route path="premium-internship-program" element={<EnquiryPremiumInternship />} />
+          <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
+          <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
+          <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
+          <Route path="account-status-student" element={<StudentAccountStatus />} />
           <Route path="payment-management" element={<PaymentManagement />} />
-          <Route
-            path="recruiter-account-management"
-            element={<RecruiterManagement />}
-          />
+          <Route path="recruiter-account-management" element={<RecruiterManagement />} />
           <Route path="role-and-permission" element={<RolePermission />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="settings" element={<Settings />} />
@@ -95,14 +56,9 @@ const AdminRouter = () => {
           <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
           <Route path="dashboard/add-employer" element={<AddEmployer />} />
           <Route path="dashboard/refunds" element={<Refund />} />
-          <Route path="dashboard/add-job-post" element={<div>add job </div>} />
-          <Route
-            path="dashboard/add-internship-post"
-            element={<div>add-internship-post </div>}
-          />
-          <Route path="dashboard/announcements" element={<div>announcements </div>} />
         </Route>
         <Route path="*" element={<NotFound />} />
+        {/* </Route> */}
       </Routes>
     </Suspense>
   );
