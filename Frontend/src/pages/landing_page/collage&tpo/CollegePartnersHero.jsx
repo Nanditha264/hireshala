@@ -33,7 +33,7 @@ export default function CollegePartnersHero() {
       </div>
 
       {/* Stats */}
-      <div className="mx-auto mt-16 max-w-5xl  ">
+      <div className="mx-auto mt-6 max-w-5xl">
         <div className="grid grid-cols-2 md:grid-cols-4">
 
           <div className=" px-6 py-7 text-center ">

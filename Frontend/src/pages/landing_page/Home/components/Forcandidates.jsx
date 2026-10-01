@@ -80,7 +80,7 @@ import {
               <div className="mt-6">
                 <a
                   href="/jobs"
-                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition duration-200 cursor-pointer"
                 >
                   <span>Explore Jobs & Internships</span>
                   <ArrowRight className="h-4 w-4" />
@@ -144,7 +144,7 @@ import {
               <div className="mt-6">
                 <a
                   href="/candidate-login"
-                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition duration-200 cursor-pointer"
                 >
                   <span>Get Support</span>
                   <ArrowRight className="h-4 w-4" />
@@ -203,7 +203,7 @@ import {
               <div className="mt-6">
                 <a
                   href="/candidate-login"
-                  className="inline-flex items-center justify-center gap-2 w-full py-3 px-5 rounded-xl bg-[#1D68F3] hover:bg-[#1554C8] text-white text-xs sm:text-sm font-bold transition duration-200 shadow-md hover:shadow-lg cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition duration-200 cursor-pointer"
                 >
                   <span>Get Career Support</span>
                   <ArrowRight className="h-4 w-4" />

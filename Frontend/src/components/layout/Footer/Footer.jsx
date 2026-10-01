@@ -79,22 +79,22 @@ export default function Footer() {
   const socialLinks = [
     {
       label: "Instagram",
-      href: "https://instagram.com",
+      href: "https://www.instagram.com/hireshala.india/",
       icon: igIcon,
     },
     {
       label: "LinkedIn",
-      href: "https://linkedin.com",
+      href: "https://www.linkedin.com/company/hireshala-india/about/",
       icon: LinkedinIcon,
     },
     {
       label: "WhatsApp",
-      href: "https://whatsapp.com",
+      href: "https://whatsapp.com/channel/0029Vb7zrOT7IUYPl2N8Qc1a",
       icon: WhatsappIcon,
     },
     {
       label: "X",
-      href: "https://x.com",
+      href: "https://x.com/Hireshala_india",
       icon: XIcon,
     },
   ];
