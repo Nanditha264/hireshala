@@ -4,7 +4,8 @@ import LogoAvatar from "./LogoAvatar";
 import Section from "./Section";
 import BulletList from "./BulletList";
 import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareApplyModal";
-import { Link } from "react-router-dom";
+import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
+import { Link, useNavigate } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
 import { isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
 
@@ -126,6 +127,15 @@ const getBenefitsList = (item) => {
 export default function OpportunityDetailPanel({ item, type = "internship" }) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [showFullDetails, setShowFullDetails] = useState(false);
+  const navigate = useNavigate();
+  const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
+
+  const workModeStr = String(item.workMode || item.mode || "").toLowerCase();
+  const isManagedHiring =
+    workModeStr.includes("managed") ||
+    Boolean(item.isManaged) ||
+    String(item.badge || "").toLowerCase().includes("managed");
+
   const [appliedIds, setAppliedIds] = useState(loadAppliedIdsFromStorage);
 
   useEffect(() => {
@@ -369,6 +379,14 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
             <Check className="w-4 h-4 text-emerald-600" />
             Applied
           </button>
+        ) : isManagedHiring ? (
+          <button
+            type="button"
+            onClick={() => setIsConfirmManagedOpen(true)}
+            className="text-white text-[11px] md:text-sm font-semibold px-2.5 md:px-4 py-1.5 md:py-2 rounded-lg whitespace-nowrap bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-center cursor-pointer"
+          >
+            Apply Now
+          </button>
         ) : (
           <Link
             to={applyPath}
@@ -524,6 +542,14 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
                     Applied
                   </button>
+                ) : isManagedHiring ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsConfirmManagedOpen(true)}
+                    className="flex items-center justify-center text-white w-[80px] h-[30px] bg-gradient-to-l from-[#005EF7] to-[#013997] shadow-xs rounded-[6px] font-inter font-semibold text-[12px] leading-[24px] cursor-pointer"
+                  >
+                    Apply Now
+                  </button>
                 ) : (
                   <Link
                     to={applyPath}
@@ -560,6 +586,17 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
         shareUrl={window.location.href}
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
+      />
+
+      <ConfirmManagedHiringModal
+        isOpen={isConfirmManagedOpen}
+        onClose={() => setIsConfirmManagedOpen(false)}
+        opportunity={item}
+        onConfirmSuccess={(oppItem) => {
+          navigate(applyPath, {
+            state: { selectedSlug: oppItem?.slug || oppItem?._id || oppItem?.id, jobData: oppItem, internshipData: oppItem }
+          });
+        }}
       />
     </div>
   );

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { X, Briefcase, Check } from "lucide-react";
 import toast from "react-hot-toast";
+import { getCandidateProfile } from "../../../services/candidate/candidateServices";
 
 /**
  * ConfirmManagedHiringModal
- * Exact high-converting Managed Hiring application & payment confirmation popup modal.
+ * Dynamic Managed Hiring application & payment confirmation popup modal.
  */
 export default function ConfirmManagedHiringModal({
   isOpen,
@@ -14,6 +15,7 @@ export default function ConfirmManagedHiringModal({
   onConfirmSuccess,
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [dynamicUserName, setDynamicUserName] = useState(userName || "");
 
   // Close modal on Escape key press
   useEffect(() => {
@@ -26,28 +28,99 @@ export default function ConfirmManagedHiringModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
+  // Dynamically load candidate profile name if not passed via props
+  useEffect(() => {
+    if (isOpen) {
+      if (userName) {
+        setDynamicUserName(userName);
+        return;
+      }
+
+      // Check localStorage first
+      const storedName =
+        localStorage.getItem("candidateName") ||
+        localStorage.getItem("userName");
+
+      if (storedName) {
+        setDynamicUserName(storedName);
+        return;
+      }
+
+      try {
+        const userObjStr =
+          localStorage.getItem("user") ||
+          localStorage.getItem("candidateProfile") ||
+          localStorage.getItem("candidate");
+        if (userObjStr) {
+          const userObj = JSON.parse(userObjStr);
+          const fullName =
+            userObj?.name ||
+            userObj?.fullName ||
+            `${userObj?.firstName || ""} ${userObj?.lastName || ""}`.trim();
+          if (fullName) {
+            setDynamicUserName(fullName);
+            return;
+          }
+        }
+      } catch (e) {
+        // Safe JSON parse fallback
+      }
+
+      // API fallback
+      getCandidateProfile()
+        .then((res) => {
+          if (res?.success) {
+            const p = res.data?.data || res.data;
+            const fetchedName =
+              p?.fullName ||
+              p?.name ||
+              `${p?.firstName || ""} ${p?.lastName || ""}`.trim();
+            if (fetchedName) {
+              setDynamicUserName(fetchedName);
+              localStorage.setItem("candidateName", fetchedName);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, [userName, isOpen]);
+
   if (!isOpen) return null;
 
-  // Extract details
+  // Extract dynamic opportunity details
   const roleTitle =
     opportunity?.title ||
     opportunity?.jobTitle ||
     opportunity?.internshipTitle ||
+    opportunity?.roleTitle ||
     opportunity?.role ||
+    opportunity?.profile ||
+    opportunity?.designation ||
     "Software Developer";
 
-  const applicantName =
-    userName ||
-    localStorage.getItem("candidateName") ||
-    localStorage.getItem("userName") ||
-    "Rahul Sharma";
+  const applicantName = dynamicUserName || "Candidate";
 
-  const isJob =
-    String(opportunity?.opportunityType || opportunity?.type || "").toLowerCase() === "job" ||
-    String(opportunity?.applicationType || "").toLowerCase() === "job";
+  const isJobType =
+    String(opportunity?.opportunityType || opportunity?.type || opportunity?.category || "")
+      .toLowerCase()
+      .includes("job") ||
+    String(opportunity?.applicationType || "")
+      .toLowerCase()
+      .includes("job");
 
-  const categoryText = isJob ? "JOB APPLICATION" : "INTERNSHIP APPLICATION";
-  const amount = opportunity?.price || 200;
+  const categoryText = isJobType ? "JOB APPLICATION" : "INTERNSHIP APPLICATION";
+  const amount = opportunity?.price || opportunity?.amount || opportunity?.fee || 200;
+
+  const benefitsList =
+    Array.isArray(opportunity?.benefits) && opportunity.benefits.length > 0
+      ? opportunity.benefits
+      : [
+          "100% Interview Support",
+          "Interview Scheduling",
+          "Selection / Rejection Updates",
+          "Clear Communication",
+          "Joining Support",
+        ];
 
   const handleContinueAndPay = async () => {
     setIsSubmitting(true);
@@ -149,13 +222,7 @@ export default function ConfirmManagedHiringModal({
             </h4>
 
             <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-              {[
-                "100% Interview Support",
-                "Interview Scheduling",
-                "Selection / Rejection Updates",
-                "Clear Communication",
-                "Joining Support",
-              ].map((benefit) => (
+              {benefitsList.map((benefit) => (
                 <div key={benefit} className="flex items-center gap-2">
                   <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                     <Check size={11} strokeWidth={3} />
