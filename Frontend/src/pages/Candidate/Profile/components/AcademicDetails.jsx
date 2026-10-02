@@ -53,9 +53,9 @@ const AcademicDetails = ({ profileData }) => {
               {higherEdu.collegeName || higherEdu.college || "NA"}
             </h3>
 
-            {higherEdu.collegeLocation || higherEdu.location ? (
+            {higherEdu.collegeLocation || higherEdu.collegeState || higherEdu.state || higherEdu.location ? (
               <p className="text-[11px] sm:text-[12px] text-[#64748B] mt-0.5">
-                {higherEdu.collegeLocation || higherEdu.location}
+                {higherEdu.collegeLocation || higherEdu.collegeState || higherEdu.state || higherEdu.location}
               </p>
             ) : null}
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, X, Eye, EyeOff } from "lucide-react";
+import { ShieldCheck, X, Eye, EyeOff, Loader2 } from "lucide-react";
 import { changePassword } from "../../../services/candidate/candidate-auth/candidate-change";
 
 // (ye ForgotPassword.jsx file jo tumne share ki thi, wahi component hai)
@@ -120,6 +120,7 @@ const UpdatePassword = ({ isOpen, onClose, onSubmit, onForgotPassword }) => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -160,33 +161,34 @@ const UpdatePassword = ({ isOpen, onClose, onSubmit, onForgotPassword }) => {
     return;
   }
 
+  setIsSubmitting(true);
   try {
     const response = await changePassword({
-  currentPassword,
-  newPassword,
-  confirmPassword,
-});
+      currentPassword,
+      newPassword,
+      confirmPassword,
+    });
 
-console.log("Change password response:", response);
+    console.log("Change password response:", response);
 
-if (!response.success) {
-  setError(
-    response.message ||
-    "Failed to update password. Please try again."
-  );
-  return;
-}
+    if (!response.success) {
+      setError(
+        response.message ||
+        "Failed to update password. Please try again."
+      );
+      return;
+    }
 
-onSubmit?.({
-  currentPassword,
-  newPassword,
-});
+    onSubmit?.({
+      currentPassword,
+      newPassword,
+    });
 
-setCurrentPassword("");
-setNewPassword("");
-setConfirmPassword("");
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
 
-onClose();
+    onClose();
 
   } catch (error) {
     console.error("Change password failed:", error);
@@ -195,6 +197,8 @@ onClose();
       error.response?.data?.message ||
       "Failed to update password. Please try again."
     );
+  } finally {
+    setIsSubmitting(false);
   }
 };
 
@@ -268,23 +272,32 @@ onClose();
           <div className="flex justify-end gap-[15px] pt-4">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
               style={{ width: 150, height: 44, borderRadius: 10 }}
-              className="border border-[#001D54] bg-white text-[13px] font-semibold text-[#001D54]"
+              className="border border-[#001D54] bg-white text-[13px] font-semibold text-[#001D54] cursor-pointer disabled:opacity-50"
             >
               CANCEL
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               style={{
-                width: 129,
+                minWidth: 140,
                 height: 44,
                 borderRadius: 10,
                 background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
               }}
-              className="text-[13px] font-semibold text-white"
+              className="text-[13px] font-semibold text-white px-4 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed transition-all"
             >
-              Update Password
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin text-white shrink-0" />
+                  <span>Updating...</span>
+                </>
+              ) : (
+                <span>Update Password</span>
+              )}
             </button>
           </div>
         </form>

@@ -108,6 +108,7 @@ export default function NotificationDrawer({
   const [unreadCount, setUnreadCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
 
   // Keep drawer mounted during closing animation
   const [shouldRender, setShouldRender] = useState(isOpen);
@@ -280,6 +281,7 @@ export default function NotificationDrawer({
   };
 
   const handleMarkAllAsRead = async () => {
+    setIsMarkingAllRead(true);
     setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
     setUnreadCount(0);
     if (isApiDriven && typeof markAllAsReadFn === "function") {
@@ -288,7 +290,11 @@ export default function NotificationDrawer({
         window.dispatchEvent(new CustomEvent("notification-updated"));
       } catch (err) {
         console.error("Failed to mark all as read:", err);
+      } finally {
+        setIsMarkingAllRead(false);
       }
+    } else {
+      setIsMarkingAllRead(false);
     }
   };
 
@@ -597,11 +603,16 @@ export default function NotificationDrawer({
           <button
             type="button"
             onClick={handleMarkAllAsRead}
-            className="text-[12px] font-medium text-[#0A4CB5] hover:underline flex items-center gap-1 cursor-pointer"
+            disabled={isMarkingAllRead}
+            className="text-[12px] font-medium text-[#0A4CB5] hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50"
             title="Mark all as read"
           >
-            <CheckCheck size={14} />
-            <span>Read all</span>
+            {isMarkingAllRead ? (
+              <Loader2 size={14} className="animate-spin text-[#0A4CB5]" />
+            ) : (
+              <CheckCheck size={14} />
+            )}
+            <span>{isMarkingAllRead ? "Reading..." : "Read all"}</span>
           </button>
         )}
       </div>

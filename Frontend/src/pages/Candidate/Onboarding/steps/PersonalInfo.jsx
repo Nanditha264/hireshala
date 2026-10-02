@@ -152,6 +152,58 @@ function PersonalInfo() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    let isMounted = true;
+
+    const loadProfileData = async () => {
+      try {
+        const res = await getCandidateProfile();
+        if (res?.success && isMounted) {
+          const c = res.data?.data || res.data || {};
+          const personal = c.personal || {};
+          const current = personal.currentAddress || {};
+          const permanent = personal.permanentAddress || {};
+
+          let dobStr = "";
+          if (personal.dateOfBirth) {
+            try {
+              dobStr = new Date(personal.dateOfBirth).toISOString().split("T")[0];
+            } catch (e) {
+              dobStr = String(personal.dateOfBirth).slice(0, 10);
+            }
+          }
+
+          setFormData((prev) => {
+            const updated = {
+              ...prev,
+              firstName: c.firstName || prev.firstName || "",
+              lastName: c.lastName || prev.lastName || "",
+              email: c.email || prev.email || "",
+              gender: personal.gender || prev.gender || "",
+              contactNumber: personal.contactNumber || prev.contactNumber || "",
+              whatsappNumber: personal.whatsappNumber || prev.whatsappNumber || "",
+              sameAsContact: Boolean(personal.contactNumber && personal.contactNumber === personal.whatsappNumber),
+              dob: dobStr || prev.dob || "",
+              currentState: current.state || prev.currentState || "",
+              currentCity: current.city || prev.currentCity || "",
+              currentPin: current.pincode || prev.currentPin || "",
+              currentAddress: current.addressLine1 || prev.currentAddress || "",
+              permanentState: permanent.state || prev.permanentState || "",
+              permanentCity: permanent.city || prev.permanentCity || "",
+              permanentPin: permanent.pincode || prev.permanentPin || "",
+              permanentAddress: permanent.addressLine1 || prev.permanentAddress || "",
+              sameAsCurrent: permanent.sameAsCurrent !== undefined ? permanent.sameAsCurrent : prev.sameAsCurrent,
+            };
+            try {
+              formDataStorage.save(STORAGE_KEY, updated);
+            } catch (err) {}
+            return updated;
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load candidate personal profile:", err);
+      }
+    };
+
     const signup = getSignupInfo();
     setFormData((prev) => ({
       ...prev,
@@ -159,6 +211,12 @@ function PersonalInfo() {
       lastName: signup.last || prev.lastName,
       email: signup.email || prev.email,
     }));
+
+    loadProfileData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   useEffect(() => {

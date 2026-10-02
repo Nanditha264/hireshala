@@ -14,9 +14,9 @@ export default function MetaInformation({
   return (
     <div className="w-full bg-[#FFFFFF80] border border-[#C6E2FF] rounded-2xl p-4 sm:p-5 mt-2 shadow-sm">
       <div className="grid grid-cols-2 sm:flex sm:flex-row sm:justify-between sm:flex-nowrap sm:items-center gap-y-4 gap-x-2 w-full text-slate-700">
-        
+
         {/* Duration/Experience */}
-        <div className="flex items-start sm:items-center gap-2 sm:gap-3">
+        <div className="flex items-start sm:items-center gap-2 ">
           <div className="flex w-8 h-8 sm:w-10 sm:h-10 bg-[#E8F1FF] rounded-[6px] sm:rounded-[8px] items-center justify-center flex-shrink-0">
             <img src={durationIcon} alt="Duration/Experience" className="w-[14px] h-[16px] sm:w-[18px] sm:h-[20px] object-contain" />
           </div>
@@ -27,7 +27,7 @@ export default function MetaInformation({
         </div>
 
         {/* Location */}
-        <div className="flex items-start sm:items-center gap-2 sm:gap-3">
+        <div className="flex items-start sm:items-center gap-2 ">
           <img src={locationIcon} alt="Location" className="block w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] shrink-0" />
           <div className="flex flex-col leading-tight pr-2">
             <span className="text-[9px] sm:text-[10px] lg:text-[11px] text-[#434654] font-bold uppercase tracking-wider whitespace-nowrap">Location</span>
@@ -46,7 +46,7 @@ export default function MetaInformation({
         </div>
 
         {/* Stipend/Package */}
-        <div className="flex items-start sm:items-center gap-2 sm:gap-3">
+        <div className="flex items-start sm:items-center gap-2 ">
           <img src={packageIcon} alt="Package" className="block w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] shrink-0" />
           <div className="flex flex-col leading-tight pr-2">
             <span className="text-[9px] sm:text-[10px] lg:text-[11px] text-[#434654] font-bold uppercase tracking-wider whitespace-nowrap">{labelStipendOrPackage}</span>
@@ -55,7 +55,7 @@ export default function MetaInformation({
         </div>
 
         {/* Openings */}
-        <div className="flex items-start sm:items-center gap-2 sm:gap-3">
+        <div className="flex items-start sm:items-center gap-2 ">
           <img src={openingsIcon} alt="Openings" className="block w-[32px] h-[32px] sm:w-[44px] sm:h-[44px] shrink-0" />
           <div className="flex flex-col leading-tight">
             <span className="text-[9px] sm:text-[10px] lg:text-[11px] text-[#434654] font-bold uppercase tracking-wider whitespace-nowrap">NUMBER OF OPENING</span>

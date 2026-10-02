@@ -7,6 +7,7 @@ import {
   MapPin,
   X,
   Check,
+  Loader2,
 } from "lucide-react";
 import { submitNeedHelp } from "../../../../services/candidate/candidate-needhelp";
 import toast from "react-hot-toast";
@@ -410,9 +411,10 @@ export default function ContactSupport({ isOpen, onClose }) {
                   type="button"
                   onClick={submit}
                   disabled={loading}
-                  className={`h-[34px] md:h-[40px] w-[105px] md:w-[160px] rounded-[8px] md:rounded-[10px] text-[12px] md:text-[15px] font-bold uppercase tracking-[0.03em] hover:opacity-90 ${BUTTON} ${loading ? "opacity-70 cursor-not-allowed" : ""}`}
+                  className={`h-[34px] md:h-[40px] min-w-[105px] md:min-w-[160px] px-4 rounded-[8px] md:rounded-[10px] text-[12px] md:text-[15px] font-bold uppercase tracking-[0.03em] hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer transition-all ${BUTTON} ${loading ? "opacity-70 cursor-not-allowed" : ""}`}
                 >
-                  {loading ? "Submitting..." : "Submit"}
+                  {loading && <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />}
+                  <span>{loading ? "Submitting..." : "Submit"}</span>
                 </button>
               </div>
             </div>

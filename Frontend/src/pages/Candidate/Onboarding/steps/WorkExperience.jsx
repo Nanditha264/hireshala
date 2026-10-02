@@ -9,7 +9,7 @@ import SaveAndContinue from "../Components/SaveAndContinue";
 import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useFormAutoSave } from "../hooks/useFormAutoSave";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
-import { updateCandidateExperience } from "../../../../services/candidate/candidateServices";
+import { updateCandidateExperience, getCandidateProfile } from "../../../../services/candidate/candidateServices";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
 
 const ExperienceChoice = ({
@@ -76,25 +76,74 @@ const WorkExperience = () => {
   // LOAD SAVED DATA
   // =========================================================
   useEffect(() => {
+    let isMounted = true;
+
+    const mapExpFromBackend = (item) => ({
+      company: item.companyName || item.company || "",
+      role: item.jobTitle || item.role || item.designation || "",
+      joiningDate: item.startDate ? String(item.startDate).slice(0, 10) : item.joiningDate || "",
+      lastWorkingDate: item.endDate ? String(item.endDate).slice(0, 10) : item.lastWorkingDate || "",
+      currentlyWorking: Boolean(item.currentlyWorking),
+      duration: item.duration || "",
+    });
+
+    const loadExperienceData = async () => {
+      try {
+        const res = await getCandidateProfile();
+        if (res?.success && isMounted) {
+          const c = res.data?.data || res.data || {};
+          const expObj = c.experience || {};
+
+          const rawInternships = expObj.internshipExperiences || expObj.internships || [];
+          const rawFullTimes = expObj.fullTimeExperiences || expObj.experiences || [];
+
+          const hasIntern =
+            expObj.hasInternshipExperience !== undefined
+              ? Boolean(expObj.hasInternshipExperience)
+              : rawInternships.length > 0
+              ? true
+              : null;
+
+          const hasWork =
+            expObj.hasFullTimeExperience !== undefined
+              ? Boolean(expObj.hasFullTimeExperience)
+              : rawFullTimes.length > 0
+              ? true
+              : null;
+
+          if (hasIntern !== null) setHasInternship(hasIntern);
+          if (hasWork !== null) setHasWorkExperience(hasWork);
+
+          if (rawInternships.length > 0) {
+            setInternships(rawInternships.map(mapExpFromBackend));
+          }
+          if (rawFullTimes.length > 0) {
+            setExperiences(rawFullTimes.map(mapExpFromBackend));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load candidate work experience:", err);
+      }
+    };
+
     const savedData = formDataStorage.get("workExperience");
-    if (!savedData) return;
-    try {
-      const data = savedData;
-      setHasInternship(
-        data.hasInternship !== undefined ? data.hasInternship : null,
-      );
-      setHasWorkExperience(
-        data.hasWorkExperience !== undefined ? data.hasWorkExperience : null,
-      );
-      if (data.internships?.length) {
-        setInternships(data.internships);
+    if (savedData) {
+      try {
+        const data = savedData;
+        if (data.hasInternship !== undefined) setHasInternship(data.hasInternship);
+        if (data.hasWorkExperience !== undefined) setHasWorkExperience(data.hasWorkExperience);
+        if (data.internships?.length) setInternships(data.internships);
+        if (data.experiences?.length) setExperiences(data.experiences);
+      } catch (error) {
+        console.error("Failed to load work experience from localStorage:", error);
       }
-      if (data.experiences?.length) {
-        setExperiences(data.experiences);
-      }
-    } catch (error) {
-      console.error("Failed to load work experience:", error);
     }
+
+    loadExperienceData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // =========================================================

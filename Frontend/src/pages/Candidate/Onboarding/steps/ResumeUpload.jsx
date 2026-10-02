@@ -17,16 +17,39 @@ const ResumeUpload = () => {
 
   const navigate = useNavigate();
 
-  // Load existing user-entered resume URL on mount if available (ignoring old file upload URLs)
+  // Load existing user-entered resume URL on mount if available
   useEffect(() => {
-    try {
-      const savedUrl = localStorage.getItem("candidateResumeUrl");
-      if (savedUrl && !savedUrl.includes("cloudinary.com")) {
-        setResumeUrl(savedUrl);
+    let isMounted = true;
+
+    const loadResumeData = async () => {
+      try {
+        const savedUrl = localStorage.getItem("candidateResumeUrl");
+        if (savedUrl && isMounted) {
+          setResumeUrl(savedUrl);
+        }
+
+        const res = await getCandidateProfile();
+        if (res?.success && isMounted) {
+          const c = res.data?.data || res.data || {};
+          const resume = c.resume;
+          const rUrl = typeof resume === "string" ? resume : (resume?.url || "");
+          if (rUrl) {
+            setResumeUrl(rUrl);
+            try {
+              localStorage.setItem("candidateResumeUrl", rUrl);
+            } catch (e) {}
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load resume URL:", err);
       }
-    } catch (err) {
-      console.error("Failed to load resume URL:", err);
-    }
+    };
+
+    loadResumeData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const validateUrl = (urlStr) => {

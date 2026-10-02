@@ -6,6 +6,7 @@ import {
   Mail,
   FileText,
   ArrowRight,
+  Loader2,
 } from "lucide-react";
 
 import CareerGuidancePopup from "./CareerGuidancePopup";
@@ -51,6 +52,7 @@ const ConsultationForm = ({ candidateId }) => {
 
   const [errors, setErrors] = useState({});
   const [showPopup, setShowPopup] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   const navigate = useNavigate();
 
@@ -146,6 +148,8 @@ const handlePayment = async () => {
     return;
   }
 
+  setIsProcessingPayment(true);
+
   try {
     const response = await createConsultationDetails({
        candidateId,
@@ -159,6 +163,7 @@ const handlePayment = async () => {
 
     if (!response.success) {
       console.error("Consultation creation failed:", response);
+      setIsProcessingPayment(false);
       return;
     }
 
@@ -168,6 +173,7 @@ const handlePayment = async () => {
 
     if (!consultationId) {
       console.error("No consultation ID returned by backend");
+      setIsProcessingPayment(false);
       return;
     }
 
@@ -178,6 +184,7 @@ const handlePayment = async () => {
 
     if (!paymentResponse.success) {
       console.error("Payment order creation failed:", paymentResponse);
+      setIsProcessingPayment(false);
       return;
     }
 
@@ -185,6 +192,7 @@ const handlePayment = async () => {
 
     if (!order?.id) {
       console.error("No Razorpay order ID returned");
+      setIsProcessingPayment(false);
       return;
     }
 
@@ -251,6 +259,7 @@ const handlePayment = async () => {
 
     if (!window.Razorpay) {
       console.error("Razorpay SDK is not loaded");
+      setIsProcessingPayment(false);
       return;
     }
 
@@ -258,12 +267,15 @@ const handlePayment = async () => {
 
     razorpay.on("payment.failed", (response) => {
       console.error("❌ Razorpay payment failed:", response.error);
+      setIsProcessingPayment(false);
     });
 
     razorpay.open();
+    setIsProcessingPayment(false);
 
   } catch (error) {
     console.error("Payment flow failed:", error);
+    setIsProcessingPayment(false);
   }
 };
   return (
@@ -397,6 +409,7 @@ const handlePayment = async () => {
         <button
           type="button"
           onClick={handlePayment}
+          disabled={isProcessingPayment}
           className="
             mt-5
             flex w-full
@@ -411,11 +424,20 @@ const handlePayment = async () => {
             text-white
             transition
             hover:opacity-90
+            disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer
           "
         >
-          Proceed to Payment
-
-          <ArrowRight size={21} />
+          {isProcessingPayment ? (
+            <>
+              <Loader2 size={21} className="animate-spin text-white shrink-0" />
+              <span>Processing Payment...</span>
+            </>
+          ) : (
+            <>
+              <span>Proceed to Payment</span>
+              <ArrowRight size={21} className="shrink-0" />
+            </>
+          )}
         </button>
 
       </div>

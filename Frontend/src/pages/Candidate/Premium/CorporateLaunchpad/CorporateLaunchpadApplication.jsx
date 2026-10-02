@@ -311,17 +311,21 @@ const CorporateLaunchpadApplication = () => {
   };
 
   // SAVE DRAFT
+  const [savingDraft, setSavingDraft] = useState(false);
   const handleSaveDraft = async () => {
+    setSavingDraft(true);
     try {
       localStorage.setItem(
         getUserStorageKey("draft"),
         JSON.stringify(formData)
       );
-      submitCorporateLaunchpadApplication(formData, true).catch(() => {});
+      await submitCorporateLaunchpadApplication(formData, true).catch(() => {});
       toast.success("Draft saved successfully.");
     } catch (error) {
       console.error("Unable to save draft:", error);
       toast.error("Failed to save draft.");
+    } finally {
+      setSavingDraft(false);
     }
   };
 
@@ -345,6 +349,7 @@ const CorporateLaunchpadApplication = () => {
       formData={formData}
       errors={errors}
       loading={loading}
+      savingDraft={savingDraft}
       onChange={handleChange}
       onSaveDraft={handleSaveDraft}
       onSubmit={handleSubmit}

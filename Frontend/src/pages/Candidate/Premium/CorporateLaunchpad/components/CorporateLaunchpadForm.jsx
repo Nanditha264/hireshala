@@ -1,11 +1,11 @@
 import {
-  
   Clock3,
   Monitor,
   BriefcaseBusiness,
   Headphones,
   ArrowRight,
   Save,
+  Loader2,
 } from "lucide-react";
 import Select from "../../../../../components/Common_ui/Select/Select";
 
@@ -203,6 +203,7 @@ const CorporateLaunchpadForm = ({
   formData,
   errors,
   loading,
+  savingDraft = false,
   onChange,
   onSaveDraft,
   onSubmit,
@@ -549,12 +550,17 @@ const CorporateLaunchpadForm = ({
               <button
                 type="button"
                 onClick={onSaveDraft}
-                className="flex min-h-[56px] items-center gap-3 rounded-[8px] border border-[#AEBED3] bg-white px-4 text-left transition hover:bg-[#F7F9FC] cursor-pointer"
+                disabled={loading || savingDraft}
+                className="flex min-h-[56px] items-center gap-3 rounded-[8px] border border-[#AEBED3] bg-white px-4 text-left transition hover:bg-[#F7F9FC] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Save size={17} className="shrink-0 text-[#637895]" />
+                {savingDraft ? (
+                  <Loader2 size={18} className="shrink-0 text-[#637895] animate-spin" />
+                ) : (
+                  <Save size={17} className="shrink-0 text-[#637895]" />
+                )}
                 <span className="flex flex-col">
                   <span className="text-[16px] font-semibold leading-5 text-[#39465A]">
-                    Save Draft
+                    {savingDraft ? "Saving Draft..." : "Save Draft"}
                   </span>
                   <span className="text-[12px] font-normal leading-5 text-[#A0AEC0]">
                     You can continue later
@@ -565,23 +571,28 @@ const CorporateLaunchpadForm = ({
               {/* SUBMIT */}
               <button
                 type="submit"
-                disabled={loading}
-                className={`flex min-h-[62px] items-center justify-center gap-2 rounded-[8px] bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)] px-5 text-white shadow-sm transition hover:brightness-105 sm:min-w-[225px] ${loading ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
-                  }`}
+                disabled={loading || savingDraft}
+                className={`flex min-h-[62px] items-center justify-center gap-3 rounded-[8px] bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)] px-5 text-white shadow-sm transition hover:brightness-105 sm:min-w-[225px] ${
+                  loading || savingDraft ? "opacity-70 cursor-not-allowed" : "cursor-pointer"
+                }`}
               >
-                <span className="flex flex-col items-start">
-                  <span className="text-[16px] font-semibold leading-5">
-                    {loading ? "Submitting..." : "Submit Application"}
-                  </span>
-                  <span className="text-[12px] font-normal leading-5 text-white/75">
-                    Review before final submission
-                  </span>
-                </span>
-
                 {loading ? (
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin text-white shrink-0" />
+                    <span className="text-[16px] font-semibold leading-5">Submitting...</span>
+                  </div>
                 ) : (
-                  <ArrowRight size={19} />
+                  <>
+                    <span className="flex flex-col items-start">
+                      <span className="text-[16px] font-semibold leading-5">
+                        Submit Application
+                      </span>
+                      <span className="text-[12px] font-normal leading-5 text-white/75">
+                        Review before final submission
+                      </span>
+                    </span>
+                    <ArrowRight size={19} className="shrink-0" />
+                  </>
                 )}
               </button>
             </div>

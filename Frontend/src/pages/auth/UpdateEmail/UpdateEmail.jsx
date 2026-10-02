@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ShieldCheck, X } from "lucide-react";
+import { ShieldCheck, X, Loader2 } from "lucide-react";
 import OtpInputGroup from "../components/OtpInputGroup";
 import { useOtp } from "../hooks/useOtp";
 
@@ -27,6 +27,9 @@ const UpdateEmail = ({ isOpen, onClose, onSendOtp, onVerifyOtp, onSubmit , curre
   const [otpVerified, setOtpVerified] = useState(false);
   const [error, setError] = useState("");
   const [showToast, setShowToast] = useState(false);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     otp,
@@ -71,6 +74,7 @@ const handleSendOtp = async () => {
     return;
   }
 
+  setIsSendingOtp(true);
   try {
     await onSendOtp?.(currentEmail);
 
@@ -84,6 +88,8 @@ const handleSendOtp = async () => {
       err?.message ||
       "Failed to send OTP."
     );
+  } finally {
+    setIsSendingOtp(false);
   }
 };
 
@@ -96,6 +102,7 @@ const handleSendOtp = async () => {
       return;
     }
 
+    setIsVerifyingOtp(true);
     try {
       const verified = await onVerifyOtp?.({
         email: currentEmail,
@@ -111,6 +118,8 @@ const handleSendOtp = async () => {
         err.message ||
         "OTP verification failed."
       );
+    } finally {
+      setIsVerifyingOtp(false);
     }
   };
   const handleCancel = () => {
@@ -141,6 +150,7 @@ const handleSendOtp = async () => {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await onSubmit?.({ currentEmail, newEmail });
 
@@ -152,8 +162,9 @@ const handleSendOtp = async () => {
         err.response?.data?.message ||
         err.message ||
         "Failed to update email."
-
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -215,28 +226,33 @@ const handleSendOtp = async () => {
                   className={inputClass}
                 />
       <button
-  type="button"
-  onClick={handleSendOtp}
-  disabled={resendTimer > 0}
-  style={{
-    width: 129,
-    height: 46,
-    borderRadius: 10,
-    background:
-      resendTimer > 0
-        ? "#CBD5E1"
-        : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
-  }}
-  className={`shrink-0 text-[14px] font-semibold text-white ${
-    resendTimer > 0
-      ? "cursor-not-allowed"
-      : "cursor-pointer"
-  }`}
->
-  {resendTimer > 0
-    ? `Send Otp`
-    : "Send Otp"}
-</button>
+        type="button"
+        onClick={handleSendOtp}
+        disabled={resendTimer > 0 || isSendingOtp}
+        style={{
+          minWidth: 129,
+          height: 46,
+          borderRadius: 10,
+          background:
+            resendTimer > 0 || isSendingOtp
+              ? "#CBD5E1"
+              : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+        }}
+        className={`shrink-0 px-3 text-[14px] font-semibold text-white flex items-center justify-center gap-1.5 transition ${
+          resendTimer > 0 || isSendingOtp
+            ? "cursor-not-allowed opacity-75"
+            : "cursor-pointer"
+        }`}
+      >
+        {isSendingOtp ? (
+          <>
+            <Loader2 size={16} className="animate-spin text-white shrink-0" />
+            <span>Sending...</span>
+          </>
+        ) : (
+          <span>Send Otp</span>
+        )}
+      </button>
               </div>
             </div>
 
@@ -285,16 +301,25 @@ const handleSendOtp = async () => {
                   <button
                     type="button"
                     onClick={handleVerifyOtp}
-                    disabled={!otpComplete || otpVerified}
+                    disabled={!otpComplete || otpVerified || isVerifyingOtp}
                     style={{
-                      width: 160,
+                      minWidth: 160,
                       height: 44,
                       borderRadius: 10,
                       background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
                     }}
-                    className="text-[14px] font-semibold text-white disabled:cursor-not-allowed cursor-pointer transition"
+                    className="text-[14px] font-semibold text-white px-3 flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer transition"
                   >
-                    {otpVerified ? "Verified ✓" : "Verify E-mail Id"}
+                    {isVerifyingOtp ? (
+                      <>
+                        <Loader2 size={16} className="animate-spin text-white shrink-0" />
+                        <span>Verifying...</span>
+                      </>
+                    ) : otpVerified ? (
+                      "Verified ✓"
+                    ) : (
+                      "Verify E-mail Id"
+                    )}
                   </button>
                 </div>
               </div>
@@ -318,23 +343,32 @@ const handleSendOtp = async () => {
           <div className="flex justify-end gap-[15px] pt-6">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={handleCancel}
               style={{ width: 150, height: 44, borderRadius: 10 }}
-              className="border border-[#001D54] bg-white text-[13px] font-semibold text-[#001D54]"
+              className="border border-[#001D54] bg-white text-[13px] font-semibold text-[#001D54] cursor-pointer disabled:opacity-50"
             >
               CANCEL
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               style={{
-                width: 180,
+                minWidth: 180,
                 height: 44,
                 borderRadius: 10,
                 background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
               }}
-              className="text-[13px] font-semibold text-white"
+              className="text-[13px] font-semibold text-white px-4 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed transition-all"
             >
-              UPDATE E-MAIL ID
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={16} className="animate-spin text-white shrink-0" />
+                  <span>UPDATING...</span>
+                </>
+              ) : (
+                <span>UPDATE E-MAIL ID</span>
+              )}
             </button>
           </div>
         </form>

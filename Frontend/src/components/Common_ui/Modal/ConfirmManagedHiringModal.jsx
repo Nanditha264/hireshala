@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { X, Briefcase, Check } from "lucide-react";
+import { X, Briefcase, Check, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";
 
@@ -258,12 +258,12 @@ export default function ConfirmManagedHiringModal({
               type="button"
               disabled={isSubmitting}
               onClick={handleContinueAndPay}
-              className="w-full h-12 bg-[#0066FF] hover:bg-[#0052D4] disabled:bg-blue-400 text-white font-bold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full h-12 bg-[#0066FF] hover:bg-[#0052D4] disabled:bg-blue-400 text-white font-bold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.99] transition-all cursor-pointer disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  Processing...
+                  <Loader2 size={18} className="animate-spin text-white shrink-0" />
+                  <span>Processing...</span>
                 </span>
               ) : (
                 <span>Continue & Pay ₹{amount} →</span>

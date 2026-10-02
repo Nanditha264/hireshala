@@ -17,7 +17,7 @@ import {
   PASSING_YEARS,
 } from "../../../Candidate/Onboarding/constants/onboarding";
 
-import { updateCandidateAcademics } from "../../../../services/candidate/candidateServices";
+import { updateCandidateAcademics, getCandidateProfile } from "../../../../services/candidate/candidateServices";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -260,9 +260,55 @@ function AcademicCredentials() {
 
   // Restore saved form data
   useEffect(() => {
+    let isMounted = true;
+
+    const loadAcademicData = async () => {
+      try {
+        const res = await getCandidateProfile();
+        if (res?.success && isMounted) {
+          const c = res.data?.data || res.data || {};
+          const academics = c.academics || {};
+          const higherEdu = academics.higherEducation || academics.graduation || {};
+          const schoolEdu = academics.schoolEducation || {};
+
+          const tenthPct = schoolEdu.tenth?.percentageRange || academics.school?.score || "";
+          const twelfthType = schoolEdu.twelfthOrDiploma?.type || "12th Standard";
+          const twelfthPct = schoolEdu.twelfthOrDiploma?.percentageRange || academics.diploma?.score || "";
+
+          const deg = higherEdu.degree || "";
+          const isStandardDegree = DEGREES.includes(deg);
+
+          const branchVal = higherEdu.branch || "";
+          const isStandardBranch = BRANCHES.includes(branchVal);
+
+          setFormData((prev) => {
+            const updated = {
+              ...prev,
+              tenthPercentage: tenthPct || prev.tenthPercentage || "",
+              twelfthType: twelfthType || prev.twelfthType || "12th Standard",
+              twelfthPercentage: twelfthPct || prev.twelfthPercentage || "",
+              collegeName: higherEdu.collegeName || higherEdu.college || prev.collegeName || "",
+              collegeLocation: higherEdu.collegeLocation || higherEdu.collegeState || higherEdu.state || higherEdu.location || prev.collegeLocation || "",
+              degree: isStandardDegree ? deg : (deg ? "Other" : prev.degree || ""),
+              customDegree: isStandardDegree ? "" : (deg || prev.customDegree || ""),
+              branch: isStandardBranch ? branchVal : (branchVal ? "Other" : prev.branch || ""),
+              customBranch: isStandardBranch ? "" : (branchVal || prev.customBranch || ""),
+              passingYear: higherEdu.passingYear ? String(higherEdu.passingYear) : prev.passingYear || "",
+              cgpa: higherEdu.cgpa ? String(higherEdu.cgpa) : prev.cgpa || "",
+            };
+            try {
+              formDataStorage.save(FORM_STORAGE_KEY, updated);
+            } catch (err) {}
+            return updated;
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load candidate academics:", err);
+      }
+    };
+
     try {
       const saved = formDataStorage.get(FORM_STORAGE_KEY);
-
       if (saved) {
         setFormData((prev) => ({
           ...prev,
@@ -275,6 +321,12 @@ function AcademicCredentials() {
         error,
       );
     }
+
+    loadAcademicData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // Save form data
@@ -425,6 +477,9 @@ function AcademicCredentials() {
             formData.collegeName.trim(),
 
           collegeLocation:
+            formData.collegeLocation.trim(),
+
+          collegeState:
             formData.collegeLocation.trim(),
 
           degree:

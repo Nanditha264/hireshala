@@ -5,7 +5,7 @@ import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
 import SaveAndContinue from "../Components/SaveAndContinue";
 import { useNavigate } from "react-router-dom";
-import { updateCandidatePreferences } from "../../../../services/candidate/candidateServices";
+import { updateCandidatePreferences, getCandidateProfile } from "../../../../services/candidate/candidateServices";
 import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useFormAutoSave } from "../hooks/useFormAutoSave";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
@@ -89,23 +89,57 @@ const CareerPreferences = () => {
   };
 
   useEffect(() => {
+    let isMounted = true;
+
+    const loadPreferencesData = async () => {
+      try {
+        const res = await getCandidateProfile();
+        if (res?.success && isMounted) {
+          const c = res.data?.data || res.data || {};
+          const prefs = c.preferences || {};
+
+          const rawJobTypes = prefs.preferredJobTypes || prefs.opportunity || [];
+          const rawWorkMode = prefs.workMode || prefs.preferredWorkModes || [];
+          const rawAvailability = prefs.availabilityToJoin || prefs.availability || "";
+          const rawRelocate = prefs.willingToRelocate !== undefined ? Boolean(prefs.willingToRelocate) : false;
+          const rawCities = prefs.preferredLocations || prefs.cities || [];
+          const rawDomains = prefs.preferredDomains || prefs.preferredRoles || prefs.domains || [];
+          const rawSkills = prefs.skills || [];
+
+          if (rawJobTypes.length > 0) setOpportunity(normalizeOpportunity(rawJobTypes));
+          if (rawWorkMode) setWorkMode(normalizeWorkMode(rawWorkMode));
+          if (rawAvailability) setAvailability(rawAvailability);
+          setRelocate(rawRelocate);
+          if (rawCities.length > 0) setCities(rawCities);
+          if (rawDomains.length > 0) setDomains(rawDomains);
+          if (rawSkills.length > 0) setSkills(rawSkills);
+        }
+      } catch (err) {
+        console.error("Failed to load candidate preferences from DB:", err);
+      }
+    };
+
     const savedData = formDataStorage.get("careerPreferences");
-    if (!savedData) return;
-
-    try {
-      const data = savedData;
-
-      setOpportunity(normalizeOpportunity(data.opportunity));
-      setWorkMode(normalizeWorkMode(data.workMode));
-      setAvailability(data.availability || "");
-      setRelocate(data.relocate || false);
-
-      setCities(Array.isArray(data.cities) ? data.cities : []);
-      setDomains(Array.isArray(data.domains) ? data.domains : []);
-      setSkills(Array.isArray(data.skills) ? data.skills : []);
-    } catch (error) {
-      console.error("Failed to load career preferences:", error);
+    if (savedData) {
+      try {
+        const data = savedData;
+        if (data.opportunity) setOpportunity(normalizeOpportunity(data.opportunity));
+        if (data.workMode) setWorkMode(normalizeWorkMode(data.workMode));
+        if (data.availability) setAvailability(data.availability);
+        if (data.relocate !== undefined) setRelocate(data.relocate);
+        if (Array.isArray(data.cities) && data.cities.length) setCities(data.cities);
+        if (Array.isArray(data.domains) && data.domains.length) setDomains(data.domains);
+        if (Array.isArray(data.skills) && data.skills.length) setSkills(data.skills);
+      } catch (error) {
+        console.error("Failed to load career preferences from localStorage:", error);
+      }
     }
+
+    loadPreferencesData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // =========================================================
