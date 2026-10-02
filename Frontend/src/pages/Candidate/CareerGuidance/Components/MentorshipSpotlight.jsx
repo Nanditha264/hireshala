@@ -11,7 +11,7 @@ const slides = [
     highlightedTitle: "Career Path",
     description:
       "Explore different domains and find the one that matches your skills and passion. Our mentors guide you through every milestone.",
-    price: "₹199",
+    price: "₹999",
   },
   {
     id: 2,
@@ -19,8 +19,8 @@ const slides = [
     badge: "STANDARDIZED 1-ON-1 CALL",
     title: "Get Career Clarity from Industry Experts",
     description:
-      "Receive personalized guidance on career planning, domain selection, resume improvement, and placement readiness through one-on-one mentorship sessions.",
-    price: "₹199",
+      "Receive personalized guidance on career planning, domain selection, resume improvement, and placement readiness through mentorship sessions.",
+    price: "₹999",
   },
   {
     id: 3,
@@ -30,7 +30,7 @@ const slides = [
     highlightedTitle: "Industry Experts",
     description:
       "Receive personalized guidance on career planning, domain selection, and resume improvement from our mentors.",
-    price: "₹199",
+    price: "₹999",
   },
 ];
 
@@ -147,9 +147,9 @@ const MentorshipSpotlight = () => {
 
                   <div className="absolute z-20 bottom-5 right-5 flex h-[72px] w-[160px] flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:relative sm:bottom-auto sm:right-auto sm:ml-auto sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7">
                     <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-ON-1 CAREER GUIDANCE
+                      1-YEAR CAREER
                       <br />
-                      SESSION
+                      SUPPORT
                     </span>
 
                     <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">
@@ -216,9 +216,9 @@ const MentorshipSpotlight = () => {
 
                   <div className="absolute z-30 bottom-[10px] right-[6px] flex h-[72px] w-[160px] flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:bottom-[10px] sm:right-[8px] sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7 lg:bottom-[17px] lg:right-[320px]">
                     <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-ON-1 CAREER GUIDANCE
+                      1-YEAR CAREER
                       <br />
-                      SESSION
+                      SUPPORT
                     </span>
 
                     <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">
@@ -263,9 +263,9 @@ const MentorshipSpotlight = () => {
 
                   <div className="absolute z-20 bottom-5 right-5 flex h-[72px] w-[160px] shrink-0 flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:relative sm:bottom-auto sm:right-auto sm:ml-auto sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7">
                     <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-ON-1 CAREER GUIDANCE
+                      1-YEAR CAREER
                       <br />
-                      SESSION
+                      SUPPORT
                     </span>
 
                     <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">

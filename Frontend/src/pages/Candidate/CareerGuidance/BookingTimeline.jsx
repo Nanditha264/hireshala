@@ -87,7 +87,7 @@ const step3 = timeline[2];
         {/* ================= RIGHT SIDE ================= */}
         <div className="flex min-w-0 flex-1 flex-col">
   
-          <PostLoginHeader title="Career Guidance" />
+          <PostLoginHeader title="Career Support" />
   
           {/* ================= PAGE CONTENT ================= */}
           <main className="flex-1 px-6 py-12 lg:px-20">

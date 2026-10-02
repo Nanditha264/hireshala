@@ -30,7 +30,7 @@ export default function CandidateLayout() {
     const p = location.pathname;
     if (p.includes("internship-program")) return "Premium Internship Program";
     if (p.includes("corporate-launchpad")) return "Corporate Launchpad";
-    if (p.includes("career-support")) return "Career Guidance";
+    if (p.includes("career-support")) return "Career Support";
     if (p.includes("applications")) return "";
     if (p.includes("internships")) return "Internships";
     if (p.includes("explore-opprtunity")) return "Internships";
