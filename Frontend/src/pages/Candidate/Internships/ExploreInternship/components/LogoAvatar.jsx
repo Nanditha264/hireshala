@@ -70,13 +70,13 @@ export default function LogoAvatar({
 
   return (
     <div
-      className={`flex items-center justify-center overflow-hidden shrink-0 rounded-xl bg-white border border-gray-100 shadow-2xs ${className}`}
+      className={`flex items-center justify-center overflow-hidden shrink-0 rounded-2xl bg-white border border-slate-200/80 p-1.5 shadow-sm ${className}`}
       style={{ width: size, height: size, ...style }}
     >
       <img
         src={finalSrc}
         alt={`${item?.company || "Company"} logo`}
-        className="w-full h-full object-contain "
+        className="w-full h-full object-contain rounded-xl"
         onError={(e) => {
           e.currentTarget.onerror = null;
           e.currentTarget.src = hireShalaLogo;

@@ -65,12 +65,12 @@ const CompanyLogo = memo(function CompanyLogo({ company, logo, item, className =
   }, [company, logo, item]);
 
   return (
-    <div className={`rounded-2xl overflow-hidden flex items-center justify-center ${className}`}>
+    <div className={`rounded-2xl overflow-hidden flex items-center justify-center bg-white border border-slate-200/80 p-1.5 shadow-sm shrink-0 ${className}`}>
       <img
         src={selectedIcon}
         alt={altText}
         loading="lazy"
-        className="w-full h-full object-contain"
+        className="w-full h-full object-contain rounded-xl"
         onError={(e) => {
           e.currentTarget.onerror = null;
           e.currentTarget.src = hireshalaIcon;
