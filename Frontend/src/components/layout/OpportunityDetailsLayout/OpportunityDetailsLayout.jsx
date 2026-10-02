@@ -1,4 +1,4 @@
-import  { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, Suspense, lazy } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSEO } from "../../../hooks/useSEO";
 
@@ -14,7 +14,7 @@ import Button from "../../Common_ui/Button/Button";
 import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
 
-const ShareApplyModal = React.lazy(() => import("../../Common_ui/Modal/ShareApplyModal"));
+const ShareApplyModal = lazy(() => import("../../Common_ui/Modal/ShareApplyModal"));
 
 
 function formatDateForSchema(dateStr) {
