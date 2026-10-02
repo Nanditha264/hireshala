@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import RecruiterLeftHero from "../components/RecruiterLeftHero";
 import { sendOtpHandler } from "../../../services/recuriter/recruiter-auth";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
+import BackButton from "../CandidateLogin/components/BackButton";
 
 import {
   Mail,
@@ -209,24 +210,9 @@ export default function RecruiterSignup() {
 
       <div className="flex w-full flex-1 lg:h-full lg:overflow-hidden">
         <div className="relative flex flex-1 items-start lg:items-center justify-center w-full lg:bg-white lg:w-1/2 px-0 lg:px-12 py-0 lg:py-8 overflow-visible lg:overflow-y-auto">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="hidden lg:flex absolute top-10 left-10 text-[#155EEF] hover:text-[#0a36a9] transition cursor-pointer p-1"
-            aria-label="Go back"
-          >
-            <ArrowLeft size={22} />
-          </button>
+          <BackButton onClick={() => navigate("/")} className="top-4 left-4 lg:top-8 lg:left-8 z-30" />
 
           <div className="w-full flex flex-col min-h-full lg:min-h-0 lg:justify-center max-w-full lg:max-w-md xl:max-w-[460px] -mt-16 sm:-mt-24 rounded-t-[32px] sm:rounded-t-[40px] bg-white px-6 py-8 sm:p-9 shadow-lg relative z-10 lg:mt-0 lg:rounded-none lg:p-0 lg:shadow-none lg:border-none">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="flex lg:hidden mb-6 text-[#004AC6] hover:text-[#003AA3] cursor-pointer -ml-1 w-fit transition-colors"
-              aria-label="Go back"
-            >
-              <ArrowLeft size={24} strokeWidth={3} />
-            </button>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#101828] leading-tight mb-2 lg:mb-3">
               Recruiter Registration

@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 
 import ForgotPassword from "../ForgotPassword/ForgotPassword";
 import RecruiterLeftHero from "../components/RecruiterLeftHero";
+import BackButton from "../CandidateLogin/components/BackButton";
 import {
   validateEmail,
   validatePassword,
@@ -121,25 +122,9 @@ export default function RecruiterLogin() {
 
         <div className="relative flex flex-1 items-start lg:items-center justify-center w-full lg:bg-white lg:w-1/2 px-0 lg:px-12 py-0 lg:py-8 overflow-visible lg:overflow-y-auto">
 
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="hidden lg:flex absolute top-8 left-8 text-[#155EEF] hover:text-[#0a36a9] transition cursor-pointer p-1"
-            aria-label="Go back"
-          >
-            <ArrowLeft size={22} />
-          </button>
+          <BackButton onClick={() => navigate("/")} className="top-4 left-4 lg:top-8 lg:left-8 z-30" />
 
           <div className="w-full flex flex-col min-h-full lg:min-h-0 lg:justify-center max-w-full lg:max-w-md xl:max-w-[440px] -mt-16 sm:-mt-24 rounded-t-[32px] sm:rounded-t-[40px] bg-white px-6 py-8 sm:p-9 shadow-lg relative z-10 lg:mt-0 lg:rounded-none lg:p-0 lg:shadow-none lg:border-none">
-
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="flex lg:hidden mb-5 text-[#004AC6] cursor-pointer -ml-1 w-fit"
-              aria-label="Go back"
-            >
-              <ArrowLeft size={24} strokeWidth={3} />
-            </button>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#191C1E] tracking-tight font-manrope mb-3 lg:mb-4">
               Welcome Recruiter
