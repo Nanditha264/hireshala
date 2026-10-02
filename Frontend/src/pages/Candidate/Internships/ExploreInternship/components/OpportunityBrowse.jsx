@@ -390,7 +390,7 @@ export default function OpportunityBrowse({
                   navigate(`/student/opportunities/job/${idStr}`, { replace: true });
                 }
               })
-              .catch(() => {});
+              .catch(() => { });
           }
         })
         .catch(() => {
@@ -407,7 +407,7 @@ export default function OpportunityBrowse({
                 navigate(`/student/opportunities/job/${idStr}`, { replace: true });
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         });
     } else if (type === "job") {
       // First check Job service!
@@ -440,7 +440,7 @@ export default function OpportunityBrowse({
                   navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
                 }
               })
-              .catch(() => {});
+              .catch(() => { });
           }
         })
         .catch(() => {
@@ -457,7 +457,7 @@ export default function OpportunityBrowse({
                 navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         });
     }
 
@@ -507,7 +507,7 @@ export default function OpportunityBrowse({
             setDetailedItem(buildDetailedJobItem(j, selected));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     } else if (type === "internship") {
       getPublicInternshipById(targetId)
         .then((res) => {
@@ -517,13 +517,21 @@ export default function OpportunityBrowse({
             setDetailedItem(buildDetailedInternshipItem(item, selected));
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     return () => {
       isMounted = false;
     };
   }, [type, selected, urlId]);
+
+  const [mobileTab, setMobileTab] = useState("list");
+
+  useEffect(() => {
+    if (urlId) {
+      setMobileTab("detail");
+    }
+  }, [urlId]);
 
   const handleSelect = (selectedId) => {
     const nextSelected = (displayItems || filtered).find(
@@ -537,6 +545,7 @@ export default function OpportunityBrowse({
 
     const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
     navigate(`${basePath}/${targetId}`, { replace: false, state: { selectedSlug: targetId } });
+    setMobileTab("detail");
   };
 
   const currentActiveId = String(urlId || selected?.id || selected?._id || selected?.slug || "");
@@ -549,7 +558,7 @@ export default function OpportunityBrowse({
   const itemToDisplay = isDetailedMatching ? detailedItem : (selected || detailedItem);
 
   return (
-    <main className="flex-1 bg-gray-50 w-full">
+    <main className="flex-1 bg-[#F8FAFC] w-full min-h-screen px-3 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col gap-4 font-sans">
       <SearchFilter
         type={type}
         search={search}
@@ -557,19 +566,26 @@ export default function OpportunityBrowse({
         filters={filters}
         activeFilter={filter}
         onFilterChange={setFilter}
-        heroTitle={heroTitle}
-        heroSubtitle={heroSubtitle}
       />
 
-      <div className="px-4 md:px-8 mt-4 sm:mt-6 lg:mt-6 relative z-10 pb-4 lg:pb-0 h-[calc(100vh-300px)] sm:h-[calc(100vh-320px)] lg:h-auto">
-        <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,437px)_minmax(0,1fr)] gap-4 lg:gap-4 items-stretch lg:h-[464px] min-h-0">
-          <InternshipListPanel
-            type={type}
-            items={displayItems}
-            selectedId={selected?.id || detailedItem?.id || detailedItem?._id}
-            onSelect={handleSelect}
-          />
-          <OpportunityDetailPanel item={itemToDisplay} type={type} />
+      <div className="flex-1 min-h-0 w-full h-screen">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] gap-5 items-start">
+          <div className={`${mobileTab === "detail" ? "hidden lg:block" : "block"}`}>
+            <InternshipListPanel
+              type={type}
+              items={displayItems}
+              selectedId={selected?.id || detailedItem?.id || detailedItem?._id}
+              onSelect={handleSelect}
+            />
+          </div>
+
+          <div className={`${mobileTab === "list" ? "hidden lg:block" : "block"}`}>
+            <OpportunityDetailPanel
+              item={itemToDisplay}
+              type={type}
+              onBack={() => setMobileTab("list")}
+            />
+          </div>
         </div>
       </div>
     </main>
