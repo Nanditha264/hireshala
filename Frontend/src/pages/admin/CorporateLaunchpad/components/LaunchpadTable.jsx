@@ -1,4 +1,4 @@
-import  { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Search, Download, X } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import StatusFilterDropdown from "../../../../components/admin/common/StatusFilterDropdown";
@@ -53,7 +53,7 @@ export default function LaunchpadTable({
       {/* Top Filter & Actions Bar */}
       <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
         {/* Search Input Box */}
-        <div className="relative flex-1 w-full max-w-xl">
+        <div className="relative flex-1 w-full">
           <Search className="w-4 h-4 text-[#9AAAC0] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"

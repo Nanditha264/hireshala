@@ -82,22 +82,22 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
         const dept = (item.department || item.category || '').toLowerCase();
         const loc = (item.location || '').toLowerCase();
         const status = (item.status || '').toLowerCase();
-        const skillsMatch = Array.isArray(item.skills) 
-            ? item.skills.some(s => s.toLowerCase().includes(query)) 
+        const skillsMatch = Array.isArray(item.skills)
+            ? item.skills.some(s => s.toLowerCase().includes(query))
             : (typeof item.skills === 'string' && item.skills.toLowerCase().includes(query));
-        
-        const matchesSearch = 
-            title.includes(query) || 
+
+        const matchesSearch =
+            title.includes(query) ||
             company.includes(query) ||
             dept.includes(query) ||
             loc.includes(query) ||
             skillsMatch ||
             status.includes(query);
-        
+
         const matchesStatus = statusFilter === 'All' || status === statusFilter.toLowerCase();
         const currentMode = (item.mode || item.workMode || '').toLowerCase();
         const matchesMode = modeFilter === 'All' || currentMode === modeFilter.toLowerCase();
-        
+
         return matchesSearch && matchesStatus && matchesMode;
     });
 
@@ -133,10 +133,10 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
             {/* Search & Filters Bar */}
             <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-4">
                 {/* Search Bar */}
-                <div className="flex items-center border border-slate-200 rounded-xl px-4 py-2.5 w-full md:w-[480px] bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all">
+                <div className="flex items-center border border-slate-200 rounded-lx   sm:h-10  px-4  w-full  bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all">
                     <Search className="w-4 h-4 text-slate-400 shrink-0" />
-                    <input 
-                        type="text" 
+                    <input
+                        type="text"
                         placeholder="Search by company name, location, job title, skills..."
                         className="border-none outline-none w-full ml-2.5 text-sm text-slate-700 bg-transparent placeholder-slate-400"
                         value={searchTerm}
@@ -175,14 +175,13 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
             </div>
 
             {/* Table Scrollable Container with Native Touch & Mouse Drag Support */}
-            <section 
+            <section
                 ref={tableScrollRef}
                 aria-label="Internships table"
                 tabIndex={0}
-                className={`w-full max-w-full overflow-x-auto touch-pan-x custom-scrollbar pb-2 outline-none ${
-                    isDragging ? 'cursor-grabbing select-none' : 'cursor-grab sm:cursor-auto'
-                }`}
-                style={{ 
+                className={`w-full max-w-full overflow-x-auto touch-pan-x custom-scrollbar pb-2 outline-none ${isDragging ? 'cursor-grabbing select-none' : 'cursor-grab sm:cursor-auto'
+                    }`}
+                style={{
                     WebkitOverflowScrolling: 'touch',
                     scrollbarWidth: 'thin',
                 }}
@@ -190,110 +189,110 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                 <table className="w-full min-w-[850px] border-collapse select-text">
                     <thead>
                         <tr className="border-b border-slate-200 select-none">
-                                <th className="px-3 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    S NO
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    INTERNSHIP TITLE
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    COMPANY
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    DURATION
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    MODE
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    STIPEND
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    POSTED DATE
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
-                                    APPLICATION
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                    STATUS
-                                </th>
-                                <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
-                                    ACTIONS
-                                </th>
+                            <th className="px-3 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                S NO
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                INTERNSHIP TITLE
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                COMPANY
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                DURATION
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                MODE
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                STIPEND
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                POSTED DATE
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
+                                APPLICATION
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                                STATUS
+                            </th>
+                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
+                                ACTIONS
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="bg-white">
+                        {currentItems.length === 0 ? (
+                            <tr>
+                                <td colSpan={10} className="text-center py-10 text-slate-400 text-sm">
+                                    No internships found matching your search and filter criteria.
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody className="bg-white">
-                            {currentItems.length === 0 ? (
-                                <tr>
-                                    <td colSpan={10} className="text-center py-10 text-slate-400 text-sm">
-                                        No internships found matching your search and filter criteria.
-                                    </td>
-                                </tr>
-                            ) : (
-                                currentItems.map((item, index) => {
-                                    const itemId = item.id || item._id || `${item.company || 'comp'}-${item.title || 'intern'}-${indexOfFirstItem + index}`;
-                                    const title = item.title || item.internshipTitle || 'Untitled Internship';
-                                    const department = item.department || item.category || 'General';
-                                    const company = item.company || item.companyName || 'Company';
-                                    const duration = item.duration || 'N/A';
-                                    const mode = item.mode || item.workMode || 'Remote';
-                                    const stipend = item.stipend || item.salary || 'Unpaid';
-                                    const postedDate = item.postedDate || (item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : 'Recent');
-                                    const applicationCount = item.application ?? item.applications ?? item.applicantsCount ?? 0;
-                                    const status = item.status || 'Live';
+                        ) : (
+                            currentItems.map((item, index) => {
+                                const itemId = item.id || item._id || `${item.company || 'comp'}-${item.title || 'intern'}-${indexOfFirstItem + index}`;
+                                const title = item.title || item.internshipTitle || 'Untitled Internship';
+                                const department = item.department || item.category || 'General';
+                                const company = item.company || item.companyName || 'Company';
+                                const duration = item.duration || 'N/A';
+                                const mode = item.mode || item.workMode || 'Remote';
+                                const stipend = item.stipend || item.salary || 'Unpaid';
+                                const postedDate = item.postedDate || (item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : 'Recent');
+                                const applicationCount = item.application ?? item.applications ?? item.applicantsCount ?? 0;
+                                const status = item.status || 'Live';
 
-                                    return (
-                                        <tr 
-                                            key={itemId} 
-                                            className="hover:bg-slate-50/70 transition-colors border-b border-slate-100 last:border-b-0"
-                                        >
-                                            <td className="px-3 py-3.5 whitespace-nowrap text-sm text-slate-500">
-                                                {indexOfFirstItem + index + 1}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap">
-                                                <div className="flex flex-col">
-                                                    <span className="text-sm font-bold text-slate-800 leading-snug">
-                                                        {title}
-                                                    </span>
-                                                    <span className="text-xs text-slate-400 font-normal mt-0.5">
-                                                        {department}
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 font-medium">
-                                                {company}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600">
-                                                {duration}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap">
-                                                <span className="bg-[#EEF4FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-0.5 rounded-full text-xs font-medium inline-block">
-                                                    {mode}
+                                return (
+                                    <tr
+                                        key={itemId}
+                                        className="hover:bg-slate-50/70 transition-colors border-b border-slate-100 last:border-b-0"
+                                    >
+                                        <td className="px-3 py-3.5 whitespace-nowrap text-sm text-slate-500">
+                                            {indexOfFirstItem + index + 1}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                            <div className="flex flex-col">
+                                                <span className="text-sm font-bold text-slate-800 leading-snug">
+                                                    {title}
                                                 </span>
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900">
-                                                {stipend}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600">
-                                                {postedDate}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600 text-center font-medium">
-                                                {applicationCount}
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold">
-                                                <span className={getStatusStyle(status)}>
-                                                    {status}
+                                                <span className="text-xs text-slate-400 font-normal mt-0.5">
+                                                    {department}
                                                 </span>
-                                            </td>
-                                            <td className="px-4 py-3.5 whitespace-nowrap text-center">
-                                                <ViewButton onClick={() => handleViewDetails(item)} label="View" />
-                                            </td>
-                                        </tr>
-                                    );
-                                })
-                            )}
-                        </tbody>
-                    </table>
+                                            </div>
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-700 font-medium">
+                                            {company}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600">
+                                            {duration}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap">
+                                            <span className="bg-[#EEF4FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-0.5 rounded-full text-xs font-medium inline-block">
+                                                {mode}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900">
+                                            {stipend}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600">
+                                            {postedDate}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600 text-center font-medium">
+                                            {applicationCount}
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold">
+                                            <span className={getStatusStyle(status)}>
+                                                {status}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-center">
+                                            <ViewButton onClick={() => handleViewDetails(item)} label="View" />
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        )}
+                    </tbody>
+                </table>
             </section>
 
             {/* Pagination */}

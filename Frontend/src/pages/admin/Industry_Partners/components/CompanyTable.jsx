@@ -102,7 +102,7 @@ export default function CompanyTable({
       {/* Top Action & Search Bar */}
       <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
         {/* Search Input */}
-        <div className="relative w-full lg:flex-1 lg:max-w-md">
+        <div className="relative w-full lg:flex-1 ">
           <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
@@ -124,38 +124,37 @@ export default function CompanyTable({
           )}
         </div>
         <div className="relative">
-  <button
-    type="button"
-    onClick={() => setIsFilterOpen((prev) => !prev)}
-    className="w-full lg:w-auto justify-center px-4 py-2.5 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 text-xs font-semibold rounded-xl transition flex items-center gap-2"
-  >
-    Filter
-    <ChevronDown className="w-3.5 h-4.5" />
-  </button>
+          <button
+            type="button"
+            onClick={() => setIsFilterOpen((prev) => !prev)}
+            className="w-full lg:w-auto justify-center px-4 py-2.5 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 text-xs font-semibold rounded-xl transition flex items-center gap-2"
+          >
+            Filter
+            <ChevronDown className="w-3.5 h-4.5" />
+          </button>
 
-  {isFilterOpen && (
-    <div className="absolute left-0 top-full mt-2 z-50 w-40 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5">
-      {["ALL", "Verified", "Pending"].map((status) => (
-        <button
-          key={status}
-          type="button"
-          onClick={() => {
-            setStatusFilter(status);
-            setCurrentPage(1);
-            setIsFilterOpen(false);
-          }}
-          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition ${
-            statusFilter === status
-              ? "bg-blue-50 text-blue-600"
-              : "text-gray-700 hover:bg-gray-50"
-          }`}
-        >
-          {status === "ALL" ? "All" : status}
-        </button>
-      ))}
-    </div>
-  )}
-</div>
+          {isFilterOpen && (
+            <div className="absolute left-0 top-full mt-2 z-50 w-40 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5">
+              {["ALL", "Verified", "Pending"].map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setCurrentPage(1);
+                    setIsFilterOpen(false);
+                  }}
+                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition ${statusFilter === status
+                    ? "bg-blue-50 text-blue-600"
+                    : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                >
+                  {status === "ALL" ? "All" : status}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">

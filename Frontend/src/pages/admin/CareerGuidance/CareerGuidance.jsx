@@ -459,7 +459,7 @@ const CareerGuidance = () => {
 
       <div className="overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white">
         <div className="flex flex-col gap-4 border-b border-[#E2E8F0] p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full lg:max-w-[360px]">
+          <div className="relative w-full ">
             <Search
               size={18}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"

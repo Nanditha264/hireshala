@@ -95,7 +95,7 @@ const JobsTable = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-100">
             {/* Header Actions */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 p-3 sm:p-4 border-b border-slate-50">
-                <div className="flex items-center border border-slate-200 rounded-lg px-4 py-2 w-full xl:w-[500px] xl:max-w-none bg-white focus-within:ring-1 focus-within:ring-slate-300 transition-all">
+                <div className="flex items-center h-10 border border-slate-200 rounded-lg px-4 py-2 w-full ]  bg-white focus-within:ring-1 focus-within:ring-slate-300 transition-all">
                     <Search className="w-4 h-4 text-slate-400 shrink-0" />
                     <input
                         type="text"
@@ -170,10 +170,10 @@ const JobsTable = () => {
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm font-bold text-slate-800">{job.jobTitle}</td>
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.company}</td>
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm">
-                                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${getModeStyle(job.mode || '')}`}>
-                                             {job.mode ? job.mode.charAt(0).toUpperCase() + job.mode.slice(1) : 'Remote'}
-                                         </span>
-                                     </td>
+                                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${getModeStyle(job.mode || '')}`}>
+                                            {job.mode ? job.mode.charAt(0).toUpperCase() + job.mode.slice(1) : 'Remote'}
+                                        </span>
+                                    </td>
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.experience}</td>
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.package}</td>
                                     <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.postedDate}</td>

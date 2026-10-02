@@ -148,7 +148,7 @@ const PaymentTable = () => {
       {/* Top Header / Filter Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 mb-5">
         {/* Left Search Bar - Full width on mobile, max 501.12px on desktop */}
-        <div className="relative w-full md:max-w-[501.12px] h-[36px] md:h-[33.27px]">
+        <div className="relative w-full h-10">
           <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -166,7 +166,7 @@ const PaymentTable = () => {
             <button
               type="button"
               onClick={() => setIsFilterOpen((prev) => !prev)}
-              className="w-full h-[36px] md:h-[33.66px] px-3.5 bg-white border border-slate-200 rounded-lg font-['Inter'] font-semibold text-[12.18px] tracking-[0px] leading-[17.4px] flex items-center justify-between transition-all cursor-pointer shadow-2xs hover:border-slate-300"
+              className="w-full h-[36px] md:h-10 px-3.5 bg-white border border-slate-200 rounded-lg font-['Inter'] font-semibold text-[12.18px] tracking-[0px] leading-[17.4px] flex items-center justify-between transition-all cursor-pointer shadow-2xs hover:border-slate-300"
             >
               <span className={filterOptions.find((opt) => opt.value === filterMode)?.color || "text-[#374151]"}>
                 {filterOptions.find((opt) => opt.value === filterMode)?.label || "All Transactions"}
