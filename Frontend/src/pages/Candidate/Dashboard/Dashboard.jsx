@@ -10,6 +10,7 @@ import { getCandidateProfile, getCandidateDashboard } from "../../../services/ca
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import { Briefcase } from "lucide-react";
 
 function isManagedOpportunity(item) {
   if (!item) return false;
@@ -85,36 +86,59 @@ function CardCarouselSection({
         </p>
       </div>
 
-      {/* Mobile View (< sm): Render 1 card at a time with scroll snap */}
-      <div
-        className="flex sm:hidden w-full items-center justify-start overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden py-2 pb-4"
-        style={{
-          scrollbarWidth: "none",
-          msOverflowStyle: "none",
-        }}
-      >
-        {safeItems.slice(0, 4).map((item, idx) => (
-          <CardWrapper
-            key={`${type}-mobile-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
-            item={item}
-            type={type}
-            isMobile
-          />
-        ))}
-      </div>
+      {safeItems.length === 0 ? (
+        <div className="w-full bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center my-2">
+          <div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center mb-2.5">
+            <Briefcase className="w-5 h-5 text-[#2563EB]" />
+          </div>
+          <p className="text-[14px] sm:text-[15px] font-semibold text-[#334155]">
+            No {type === "internship" ? "internships" : type === "job" ? "jobs" : "opportunities"} available right now
+          </p>
+          <p className="text-[12px] sm:text-[13px] text-[#64748B] mt-1 max-w-[340px]">
+            We're constantly updating our listings. Please check back soon or explore our other opportunities.
+          </p>
+          <Link
+            to={viewAllLink}
+            className="mt-3.5 inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
+          >
+            <span>Explore all {type === "internship" ? "internships" : type === "job" ? "jobs" : "opportunities"}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </div>
+      ) : (
+        <>
+          {/* Mobile View (< sm): Render 1 card at a time with scroll snap */}
+          <div
+            className="flex sm:hidden w-full items-center justify-start overflow-x-auto snap-x snap-mandatory [&::-webkit-scrollbar]:hidden py-2 pb-4"
+            style={{
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+            }}
+          >
+            {safeItems.slice(0, 4).map((item, idx) => (
+              <CardWrapper
+                key={`${type}-mobile-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
+                item={item}
+                type={type}
+                isMobile
+              />
+            ))}
+          </div>
 
-      {/* Tablet & Desktop View (sm+): same grid the internships page uses */}
-      <div className={`hidden sm:grid w-full py-2 pb-4 ${gridCols} ${gridGap}`}>
-        {desktopItems.map((item, idx) => (
-          <CardWrapper
-            key={`${type}-desktop-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
-            item={item}
-            type={type}
-            isMobile={false}
-            cardFix={cardFix}
-          />
-        ))}
-      </div>
+          {/* Tablet & Desktop View (sm+): same grid the internships page uses */}
+          <div className={`hidden sm:grid w-full py-2 pb-4 ${gridCols} ${gridGap}`}>
+            {desktopItems.map((item, idx) => (
+              <CardWrapper
+                key={`${type}-desktop-${item.id || item._id || item.slug || item.title || idx}-${idx}`}
+                item={item}
+                type={type}
+                isMobile={false}
+                cardFix={cardFix}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }
