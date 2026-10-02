@@ -327,14 +327,14 @@ export default function Settings() {
           ACCOUNT SETTINGS
       ====================================================== */}
 
-      <section className="mt-8">
+      <section className="mt-12 sm:mt-16">
 
         <h2 className="flex items-center gap-2 text-lg sm:text-xl font-semibold text-[#001D54]">
           <ShieldCheck size={20} />
           Account Settings
         </h2>
 
-        <div className="flex gap-4 sm:gap-[76px] mt-6 flex-wrap">
+        <div className="flex gap-4 sm:gap-[76px] mt-8 flex-wrap">
 
           {/* ==================================================
               CHANGE PASSWORD
@@ -391,129 +391,9 @@ export default function Settings() {
         </div>
       </section>
 
-      {/* ======================================================
-          EMAIL PREFERENCES
-      ====================================================== */}
 
-      <section className="mt-8">
 
-        <h2 className="flex items-center gap-2 text-lg sm:text-xl font-semibold text-[#001D54]">
-          <Mail size={20} />
-          Email Preferences
-        </h2>
 
-        <div className="mt-6 border border-[#C3C6D5] rounded-xl bg-white">
-
-          {/* ==================================================
-              LOADING
-          ================================================== */}
-
-          {isPrefsLoading ? (
-            <div className="p-6">
-
-              {[1, 2, 3].map((item) => (
-                <div key={item}>
-
-                  <div className="flex items-center justify-between gap-4">
-
-                    <div className="flex-1">
-
-                      <div className="h-4 w-48 bg-gray-200 rounded animate-pulse" />
-
-                      <div className="h-3 w-80 max-w-full bg-gray-100 rounded mt-3 animate-pulse" />
-
-                    </div>
-
-                    <div className="w-11 h-6 bg-gray-200 rounded-full animate-pulse" />
-
-                  </div>
-
-                  {item !== 3 && (
-                    <div className="border-t border-[#C3C6D5] my-6" />
-                  )}
-
-                </div>
-              ))}
-
-            </div>
-          ) : (
-
-            /* ==================================================
-               PREFERENCE LIST
-            ================================================== */
-
-            prefsInit.map((item, i) => (
-              <div
-                key={item.key}
-                className={`flex justify-between items-center sm:items-start p-4 sm:p-6 gap-4 ${
-                  i !== prefsInit.length - 1
-                    ? "border-b border-[#C3C6D5]"
-                    : ""
-                }`}
-              >
-
-                {/* ==========================================
-                    TEXT
-                ========================================== */}
-
-                <div className="flex-1 min-w-0 max-w-[672px]">
-
-                  <h4 className="text-[15px] font-bold text-[#121C28]">
-                    {item.title}
-                  </h4>
-
-                  <p className="text-sm text-[#575F6B]/80 mt-1">
-                    {item.desc}
-                  </p>
-
-                </div>
-
-                {/* ==========================================
-                    TOGGLE
-                ========================================== */}
-
-                <div className="shrink-0 pt-0.5">
-
-                  <Toggle
-                    on={prefs[item.key]}
-                    onClick={() =>
-                      toggle(item.key)
-                    }
-                    disabled={updatingPreference}
-                  />
-
-                </div>
-
-              </div>
-            ))
-
-          )}
-
-        </div>
-      </section>
-
-      {/* ======================================================
-          FOOTER
-      ====================================================== */}
-
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mt-8 pt-4 border-t border-[#C3C6D5] text-xs text-[#575F6B] font-medium">
-
-        <p>
-          Your personal student data is securely stored and
-          protected.
-        </p>
-
-        <div className="flex gap-6">
-
-          <span>Terms of Service</span>
-
-          <span>Privacy Policy</span>
-
-          <span>Cookie Policy</span>
-
-        </div>
-
-      </div>
 
       {/* ======================================================
           UPDATE PASSWORD MODAL
