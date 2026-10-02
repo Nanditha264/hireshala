@@ -1,22 +1,15 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Calendar, MapPin, Banknote, Building2 } from "lucide-react";
 import ApplyOpportunityPage from "../../components/ApplyShared/ApplyOpportunityPage";
 import SharedJobInfoCard from "../../components/ApplyShared/JobInfoCard";
 import fallbackInternshipData from "./internshipData";
 import { getPublicInternshipById } from "../../../../services/internship/publicInternshipService";
-import { formatStipendOrSalary } from "../../../../utils/helper/opportunityFormatter";
+import { getPublicJobById } from "../../../../services/jobs/publicJobService";
+import { formatLocation, formatStipendOrSalary } from "../../../../utils/helper/opportunityFormatter";
 
 const formatStipendString = (stipend, internshipType = "") => {
   return formatStipendOrSalary(stipend, "month", internshipType);
-};
-
-const formatLocationString = (location) => {
-  if (!location) return "India";
-  if (typeof location === "string") return location;
-  const city = location.city || "";
-  const state = location.state ? `, ${location.state}` : "";
-  return `${city}${state}` || "India";
 };
 
 const extractLogoUrl = (val) => {
@@ -63,7 +56,7 @@ const extractInternshipLogo = (item) => {
 
 const transformInternshipData = (item) => {
   const stipendStr = formatStipendString(item?.stipend);
-  const loc = formatLocationString(item?.location);
+  const loc = formatLocation(item?.location);
   const companyName = extractCompanyName(item);
   const logo = extractInternshipLogo(item);
   const rawMode = item?.workMode || item?.mode || "ONSITE";
@@ -114,29 +107,86 @@ const getSelectedSlug = (state) => {
 
 const ApplyInternship = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const [activeInternship, setActiveInternship] = useState(
     location.state?.internshipData || location.state?.jobData || null
   );
 
-  const selectedSlug = getSelectedSlug(location.state);
+  const queryId = searchParams.get("id") || searchParams.get("slug");
+  const selectedSlug = id || queryId || getSelectedSlug(location.state);
 
   useEffect(() => {
     const isValidId = Boolean(selectedSlug && /^[0-9a-fA-F]{24}$/.test(String(selectedSlug)));
-    if (activeInternship || !isValidId) return;
+    if (!isValidId) return;
+
+    // Check if state data is actually a job
+    if (activeInternship) {
+      const oppType = String(activeInternship.opportunityType || activeInternship.type || "").toUpperCase();
+      const isJob = oppType === "JOB" || Boolean(activeInternship.package || activeInternship.experience);
+      if (isJob) {
+        navigate(`/student/opportunities/job/apply/${selectedSlug}`, { replace: true, state: location.state });
+        return;
+      }
+      return;
+    }
 
     let isMounted = true;
-    getPublicInternshipById(selectedSlug).then((res) => {
-      if (!isMounted) return;
-      const item = res?.data?.data || res?.data;
-      if (res?.success && item) {
-        setActiveInternship(transformInternshipData(item));
-      }
-    });
+    getPublicInternshipById(selectedSlug)
+      .then((res) => {
+        if (!isMounted) return;
+        const item =
+          res?.data?.data?.internship ||
+          res?.data?.data?.data ||
+          res?.data?.data ||
+          res?.data;
+        if (res?.success && item) {
+          const oppType = String(item.opportunityType || item.type || "").toUpperCase();
+          const isJob = oppType === "JOB" || Boolean(item.package || item.experience);
+          if (isJob) {
+            navigate(`/student/opportunities/job/apply/${selectedSlug}`, { replace: true });
+          } else {
+            setActiveInternship(transformInternshipData(item));
+          }
+        } else {
+          // If not internship, check if it's a job
+          getPublicJobById(selectedSlug)
+            .then((jobRes) => {
+              if (!isMounted) return;
+              const j =
+                jobRes?.data?.data?.job ||
+                jobRes?.data?.data?.data ||
+                jobRes?.data?.data ||
+                jobRes?.data;
+              if (jobRes?.success && j) {
+                navigate(`/student/opportunities/job/apply/${selectedSlug}`, { replace: true });
+              }
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        getPublicJobById(selectedSlug)
+          .then((jobRes) => {
+            if (!isMounted) return;
+            const j =
+              jobRes?.data?.data?.job ||
+              jobRes?.data?.data?.data ||
+              jobRes?.data?.data ||
+              jobRes?.data;
+            if (jobRes?.success && j) {
+              navigate(`/student/opportunities/job/apply/${selectedSlug}`, { replace: true });
+            }
+          })
+          .catch(() => {});
+      });
 
     return () => {
       isMounted = false;
     };
-  }, [selectedSlug, activeInternship]);
+  }, [selectedSlug, activeInternship, navigate, location.state]);
 
   const targetData = activeInternship || fallbackInternshipData;
 
@@ -147,14 +197,18 @@ const ApplyInternship = () => {
     { icon: Building2, label: "OPENINGS", value: targetData.openings || targetData.numberOfOpenings || 1 },
   ];
 
+  const returnPath = selectedSlug
+    ? `/student/opportunities/internship/${selectedSlug}`
+    : "/student/opportunities/internship";
+
   return (
     <ApplyOpportunityPage
       headerTitle="Internships"
       infoCard={<SharedJobInfoCard data={targetData} metrics={metrics} />}
       data={targetData}
       type="Internship"
-      cancelPath="/student/opportunities/explore-opprtunity"
-      continuePath="/student/opportunities/explore-opprtunity"
+      cancelPath={returnPath}
+      continuePath={returnPath}
       continueButtonText="Continue Browsing Internships"
     />
   );

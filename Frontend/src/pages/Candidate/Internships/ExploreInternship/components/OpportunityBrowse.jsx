@@ -1,12 +1,12 @@
 import { useMemo, useState, useEffect } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { workModeBucket } from "../data/Internships";
 import SearchFilter from "./SearchFilter";
 import InternshipListPanel from "./InternshipListPanel";
 import OpportunityDetailPanel from "./OpportunityDetailPanel";
 import { getPublicJobById } from "../../../../../services/jobs/publicJobService"
 import { getPublicInternshipById } from "../../../../../services/internship/publicInternshipService";
-import { formatStipendOrSalary, isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
+import { formatLocation, formatStipendOrSalary, isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
 
 // --- HELPER UTILITIES ---
 const matchesSearchFilter = (entry, filter, search, searchFields = []) => {
@@ -54,11 +54,7 @@ const formatStipendString = (stipend, internshipType = "") => {
 };
 
 const formatLocationStr = (location, fallback = "India") => {
-  if (!location) return fallback;
-  if (typeof location === "string") return location;
-  const city = location.city || "";
-  const state = location.state ? `, ${location.state}` : "";
-  return `${city}${state}` || fallback;
+  return formatLocation(location) || fallback;
 };
 
 const resolveArrayField = (primaryArr, secondaryArr, defaultArr) => {
@@ -301,7 +297,8 @@ export default function OpportunityBrowse({
   const [filter, setFilter] = useState("all");
   const [detailedItem, setDetailedItem] = useState(null);
 
-  const urlId = searchParams.get("id") || searchParams.get("slug");
+  const { id: paramId, slug: paramSlug } = useParams();
+  const urlId = paramId || paramSlug || searchParams.get("id") || searchParams.get("slug");
   const selectedSlug = urlId || location.state?.selectedSlug;
 
   const filtered = useMemo(() => {
@@ -310,61 +307,246 @@ export default function OpportunityBrowse({
     );
   }, [items, search, filter, searchFields]);
 
-  const selected = useMemo(() => {
-    return findSelectedEntry(filtered, selectedSlug);
-  }, [filtered, selectedSlug]);
-
-  useEffect(() => {
-    const targetId = selected?._id || selected?.id || selected?.slug;
-    if (targetId && String(searchParams.get("id")) !== String(targetId)) {
-      setSearchParams({ id: String(targetId) }, { replace: true });
+  // If detailedItem was fetched for this ID and is not in filtered, include it so the list card displays
+  const displayItems = useMemo(() => {
+    if (!detailedItem) return filtered;
+    const itemMatchId = String(detailedItem.id || detailedItem._id || "");
+    const exists = filtered.some((e) => String(e?.id || e?._id || "") === itemMatchId);
+    if (!exists && itemMatchId) {
+      return [detailedItem, ...filtered];
     }
-  }, [selected, searchParams, setSearchParams]);
+    return filtered;
+  }, [filtered, detailedItem]);
 
+  const selected = useMemo(() => {
+    return findSelectedEntry(displayItems, selectedSlug);
+  }, [displayItems, selectedSlug]);
+
+  // Helper to determine if an opportunity is a Job
+  const checkIsJob = (entry) => {
+    if (!entry) return false;
+    const oppType = String(entry.opportunityType || entry.type || "").toUpperCase();
+    if (oppType === "JOB") return true;
+    if (oppType === "INTERNSHIP") return false;
+    if (entry.internshipType) return false;
+    return Boolean(entry.package || entry.experience || entry.salary);
+  };
+
+  // 1. Cross-type auto-detection & detail fetching:
+  // Query primary service first to avoid 500 "Job opportunity not found" / "Internship not found" errors
   useEffect(() => {
+    if (!urlId) return;
+
+    const idStr = String(urlId);
+    const inCurrentItems = (items || []).find(
+      (entry) => String(entry._id || entry.id || entry.slug) === idStr
+    );
+
+    if (inCurrentItems) {
+      const isJobItem = checkIsJob(inCurrentItems);
+      if (type === "internship" && isJobItem) {
+        navigate(`/student/opportunities/job/${idStr}`, { replace: true });
+        return;
+      }
+      if (type === "job" && !isJobItem) {
+        navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+        return;
+      }
+    }
+
+    const isHexId = /^[0-9a-fA-F]{24}$/.test(idStr);
+    if (!isHexId) return;
+
+    let isMounted = true;
+
+    if (type === "internship") {
+      // First check Internship service!
+      getPublicInternshipById(idStr)
+        .then((res) => {
+          if (!isMounted) return;
+          const item =
+            res.data?.data?.internship ||
+            res.data?.data?.data ||
+            res.data?.data ||
+            res.data;
+
+          if (res.success && item && String(item._id || item.id || "") === idStr) {
+            if (checkIsJob(item)) {
+              navigate(`/student/opportunities/job/${idStr}`, { replace: true });
+            } else {
+              setDetailedItem(buildDetailedInternshipItem(item, inCurrentItems || selected));
+            }
+          } else {
+            // Not an internship -> ONLY THEN check Job service
+            getPublicJobById(idStr)
+              .then((jobRes) => {
+                if (!isMounted) return;
+                const j =
+                  jobRes.data?.data?.job ||
+                  jobRes.data?.data?.data ||
+                  jobRes.data?.data ||
+                  jobRes.data;
+                if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
+                  navigate(`/student/opportunities/job/${idStr}`, { replace: true });
+                }
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          getPublicJobById(idStr)
+            .then((jobRes) => {
+              if (!isMounted) return;
+              const j =
+                jobRes.data?.data?.job ||
+                jobRes.data?.data?.data ||
+                jobRes.data?.data ||
+                jobRes.data;
+              if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
+                navigate(`/student/opportunities/job/${idStr}`, { replace: true });
+              }
+            })
+            .catch(() => {});
+        });
+    } else if (type === "job") {
+      // First check Job service!
+      getPublicJobById(idStr)
+        .then((res) => {
+          if (!isMounted) return;
+          const j =
+            res.data?.data?.job ||
+            res.data?.data?.data ||
+            res.data?.data ||
+            res.data;
+
+          if (res.success && j && String(j._id || j.id || "") === idStr) {
+            if (!checkIsJob(j)) {
+              navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+            } else {
+              setDetailedItem(buildDetailedJobItem(j, inCurrentItems || selected));
+            }
+          } else {
+            // Not a job -> ONLY THEN check Internship service
+            getPublicInternshipById(idStr)
+              .then((internRes) => {
+                if (!isMounted) return;
+                const item =
+                  internRes.data?.data?.internship ||
+                  internRes.data?.data?.data ||
+                  internRes.data?.data ||
+                  internRes.data;
+                if (internRes.success && item && String(item._id || item.id || "") === idStr) {
+                  navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+                }
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          getPublicInternshipById(idStr)
+            .then((internRes) => {
+              if (!isMounted) return;
+              const item =
+                internRes.data?.data?.internship ||
+                internRes.data?.data?.data ||
+                internRes.data?.data ||
+                internRes.data;
+              if (internRes.success && item && String(item._id || item.id || "") === idStr) {
+                navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+              }
+            })
+            .catch(() => {});
+        });
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [urlId, type, items, navigate]);
+
+  // 2. Normalize query params (?id=...) to path params (/job/:id or /internship/:id)
+  useEffect(() => {
+    const queryId = searchParams.get("id") || searchParams.get("slug");
+    if (queryId && !paramId) {
+      const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
+      navigate(`${basePath}/${queryId}`, { replace: true });
+    }
+  }, [searchParams, paramId, type, navigate]);
+
+  // 3. Set path param if none provided and selected item is ready
+  useEffect(() => {
+    if (!paramId && selected) {
+      const targetId = selected?._id || selected?.id || selected?.slug;
+      if (targetId) {
+        const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
+        navigate(`${basePath}/${targetId}`, { replace: true, state: { selectedSlug: targetId } });
+      }
+    }
+  }, [paramId, selected, type, navigate]);
+
+  // 4. Fallback detail loader when no urlId is set yet
+  useEffect(() => {
+    if (urlId) return;
+
     const targetId = selected?.id || selected?._id;
     const isValidId = Boolean(targetId && /^[0-9a-fA-F]{24}$/.test(String(targetId)));
-
     if (!isValidId) {
       setDetailedItem(null);
       return;
     }
 
+    let isMounted = true;
     if (type === "job") {
-      getPublicJobById(targetId).then((res) => {
-        const j = res.data?.data?.job || res.data?.data?.data || res.data?.data || res.data;
-        if (res.success && j && String(j._id || j.id || targetId) === String(targetId)) {
-          setDetailedItem(buildDetailedJobItem(j, selected));
-        }
-      });
+      getPublicJobById(targetId)
+        .then((res) => {
+          if (!isMounted) return;
+          const j = res.data?.data?.job || res.data?.data?.data || res.data?.data || res.data;
+          if (res.success && j && String(j._id || j.id || targetId) === String(targetId)) {
+            setDetailedItem(buildDetailedJobItem(j, selected));
+          }
+        })
+        .catch(() => {});
     } else if (type === "internship") {
-      getPublicInternshipById(targetId).then((res) => {
-        const item = res.data?.data?.internship || res.data?.data?.data || res.data?.data || res.data;
-        if (res.success && item && String(item._id || item.id || targetId) === String(targetId)) {
-          setDetailedItem(buildDetailedInternshipItem(item, selected));
-        }
-      });
+      getPublicInternshipById(targetId)
+        .then((res) => {
+          if (!isMounted) return;
+          const item = res.data?.data?.internship || res.data?.data?.data || res.data?.data || res.data;
+          if (res.success && item && String(item._id || item.id || targetId) === String(targetId)) {
+            setDetailedItem(buildDetailedInternshipItem(item, selected));
+          }
+        })
+        .catch(() => {});
     }
-  }, [type, selected]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [type, selected, urlId]);
 
   const handleSelect = (selectedId) => {
-    const nextSelected = filtered.find(
-      (entry) => String(entry.id) === String(selectedId) || String(entry._id) === String(selectedId) || String(entry.slug) === String(selectedId)
+    const nextSelected = (displayItems || filtered).find(
+      (entry) =>
+        String(entry.id) === String(selectedId) ||
+        String(entry._id) === String(selectedId) ||
+        String(entry.slug) === String(selectedId)
     );
     if (!nextSelected) return;
     const targetId = nextSelected._id || nextSelected.id || nextSelected.slug;
-    setSearchParams({ id: String(targetId) });
-    if (navigatePath) {
-      navigate(`${navigatePath}?id=${targetId}`, { replace: true, state: { selectedSlug: targetId } });
-    }
+
+    const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
+    navigate(`${basePath}/${targetId}`, { replace: false, state: { selectedSlug: targetId } });
   };
 
+  const currentActiveId = String(urlId || selected?.id || selected?._id || selected?.slug || "");
   const isDetailedMatching = Boolean(
     detailedItem &&
-    (String(detailedItem.id) === String(selected?.id) ||
-      String(detailedItem._id) === String(selected?.id))
+    currentActiveId &&
+    (String(detailedItem.id || detailedItem._id) === currentActiveId ||
+      String(detailedItem.slug) === currentActiveId)
   );
-  const itemToDisplay = isDetailedMatching ? detailedItem : selected;
+  const itemToDisplay = isDetailedMatching ? detailedItem : (selected || detailedItem);
 
   return (
     <main className="flex-1 bg-gray-50 w-full">
@@ -383,8 +565,8 @@ export default function OpportunityBrowse({
         <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,437px)_minmax(0,1fr)] gap-4 lg:gap-4 items-stretch lg:h-[464px] min-h-0">
           <InternshipListPanel
             type={type}
-            items={filtered}
-            selectedId={selected?.id}
+            items={displayItems}
+            selectedId={selected?.id || detailedItem?.id || detailedItem?._id}
             onSelect={handleSelect}
           />
           <OpportunityDetailPanel item={itemToDisplay} type={type} />

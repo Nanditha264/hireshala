@@ -1,9 +1,10 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import ApplyOpportunityPage from "../../components/ApplyShared/ApplyOpportunityPage";
 import SharedJobInfoCard from "../../components/ApplyShared/JobInfoCard";
 import fallbackJobData from "./jobData";
 import { getPublicJobById } from "../../../../services/jobs/publicJobService";
+import { getPublicInternshipById } from "../../../../services/internship/publicInternshipService";
 import { Calendar, MapPin, Banknote, Building2 } from "lucide-react";
 import {
   formatLocation,
@@ -76,28 +77,91 @@ const getSelectedSlug = (state) => {
   return state.selectedSlug || state.jobId || state.jobData?._id || state.jobData?.id || null;
 };
 
+const checkIsInternship = (item) => {
+  if (!item) return false;
+  const oppType = String(item.opportunityType || item.type || "").toUpperCase();
+  if (oppType === "INTERNSHIP") return true;
+  if (oppType === "JOB") return false;
+  if (item.internshipType) return true;
+  return !item.package && !item.experience && Boolean(item.stipend);
+};
+
 const ApplyJobs = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const [activeJob, setActiveJob] = useState(location.state?.jobData || null);
-  const selectedSlug = getSelectedSlug(location.state);
+
+  const queryId = searchParams.get("id") || searchParams.get("slug");
+  const selectedSlug = id || queryId || getSelectedSlug(location.state);
 
   useEffect(() => {
     const isValidId = Boolean(selectedSlug && /^[0-9a-fA-F]{24}$/.test(String(selectedSlug)));
-    if (activeJob || !isValidId) return;
+    if (!isValidId) return;
+
+    // Check if state data is actually an internship
+    if (activeJob) {
+      if (checkIsInternship(activeJob)) {
+        navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true, state: location.state });
+        return;
+      }
+      return;
+    }
 
     let isMounted = true;
-    getPublicJobById(selectedSlug).then((res) => {
-      if (!isMounted) return;
-      const j = res.data?.data || res.data;
-      if (res.success && j) {
-        setActiveJob(transformJobData(j));
-      }
-    });
+    getPublicJobById(selectedSlug)
+      .then((res) => {
+        if (!isMounted) return;
+        const j =
+          res?.data?.data?.job ||
+          res?.data?.data?.data ||
+          res?.data?.data ||
+          res?.data;
+        if (res?.success && j) {
+          if (checkIsInternship(j)) {
+            navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+          } else {
+            setActiveJob(transformJobData(j));
+          }
+        } else {
+          // If not job, check if it's an internship
+          getPublicInternshipById(selectedSlug)
+            .then((internRes) => {
+              if (!isMounted) return;
+              const item =
+                internRes?.data?.data?.internship ||
+                internRes?.data?.data?.data ||
+                internRes?.data?.data ||
+                internRes?.data;
+              if (internRes?.success && item) {
+                navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+              }
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        getPublicInternshipById(selectedSlug)
+          .then((internRes) => {
+            if (!isMounted) return;
+            const item =
+              internRes?.data?.data?.internship ||
+              internRes?.data?.data?.data ||
+              internRes?.data?.data ||
+              internRes?.data;
+            if (internRes?.success && item) {
+              navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+            }
+          })
+          .catch(() => {});
+      });
 
     return () => {
       isMounted = false;
     };
-  }, [selectedSlug, activeJob]);
+  }, [selectedSlug, activeJob, navigate, location.state]);
 
   const targetData = activeJob || fallbackJobData;
 
@@ -108,14 +172,18 @@ const ApplyJobs = () => {
     { icon: Building2, label: "OPENINGS", value: targetData.openings || targetData.numberOfOpenings || 1 },
   ];
 
+  const returnPath = selectedSlug
+    ? `/student/opportunities/job/${selectedSlug}`
+    : "/student/opportunities/job";
+
   return (
     <ApplyOpportunityPage
       headerTitle="Job Openings"
       infoCard={<SharedJobInfoCard data={targetData} metrics={metrics} />}
       data={targetData}
       type="Job"
-      cancelPath="/student/opportunities/explore-job"
-      continuePath="/student/opportunities/job-openings"
+      cancelPath={returnPath}
+      continuePath={returnPath}
       continueButtonText="Continue Browsing Jobs"
     />
   );

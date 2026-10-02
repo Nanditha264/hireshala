@@ -1,25 +1,45 @@
 export const formatLocation = (location) => {
   if (!location) return "India";
   let rawStr = "";
+
   if (typeof location === "string") {
     rawStr = location;
-  } else {
-    const city = location.city || "";
-    const state = location.state || "";
-    if (city && state) {
-      rawStr = city.toLowerCase() === state.toLowerCase() ? city : `${city}, ${state}`;
+  } else if (Array.isArray(location)) {
+    rawStr = location
+      .map((l) => (typeof l === "object" ? `${l?.city || ""}, ${l?.state || ""}` : l))
+      .filter(Boolean)
+      .join(", ");
+  } else if (typeof location === "object") {
+    const city = (location.city || location.name || "").trim();
+    const state = (location.state || "").trim();
+    const country = (location.country || "").trim();
+
+    if (city && state && city.toLowerCase() === state.toLowerCase()) {
+      rawStr = city;
+    } else if (city && state) {
+      rawStr = `${city}, ${state}`;
     } else {
-      rawStr = city || state || "India";
+      rawStr = city || state || country || location.address || "India";
     }
   }
 
-  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  // Remove prefixes like "location:" or trailing work modes like "/Hybrid", "/Remote", "/Onsite"
+  let cleaned = rawStr.replace(/^location:\s*/i, "").trim();
+  cleaned = cleaned.replace(/\s*\/\s*(hybrid|remote|onsite|on-site)$/i, "").trim();
   if (!cleaned) return "India";
 
-  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
+  // Split on commas or slashes and trim
+  const parts = cleaned
+    .split(/[,/]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  // Case-insensitive deduplication
   const uniqueParts = parts.filter(
-    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
+    (p, index) =>
+      parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
   );
+
   return uniqueParts.join(", ") || "India";
 };
 

@@ -1,4 +1,4 @@
-import  { memo } from "react";
+import { memo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CompanyLogo from "../../../features/internships/components/CompanyLogo";
 import Badge from "../../Common_ui/Badge/Badge";
@@ -59,9 +59,9 @@ const OpportunityCard = memo(function OpportunityCard({
     const oppId = opportunity._id || opportunity.id || slug;
     if (isStudentPortal) {
       const basePath = isJob
-        ? "/student/opportunities/explore-job"
-        : "/student/opportunities/explore-opprtunity";
-      return oppId ? `${basePath}?id=${oppId}` : basePath;
+        ? "/student/opportunities/job"
+        : "/student/opportunities/internship";
+      return oppId ? `${basePath}/${oppId}` : basePath;
     }
 
     return isJob

@@ -15,7 +15,7 @@ export default function InternshipsBrowse() {
       type="internship"
       items={itemsToDisplay}
       filters={FILTERS}
-      navigatePath="/student/opportunities/explore-opprtunity"
+      navigatePath="/student/opportunities/internship"
       heroTitle="Discover Opportunities That Match Your Goals!"
       heroSubtitle="Pathway to Top Opportunities."
       searchFields={["title", "company", "location", "workMode", "stipend", "duration"]}

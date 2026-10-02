@@ -12,6 +12,7 @@ import phonepeLogo from "../../../../assets/images/logo/phonepe.svg";
 import accentureLogo from "../../../../assets/images/logo/accenture.svg";
 import deloitteLogo from "../../../../assets/images/logo/delloite.svg";
 import credLogo from "../../../../assets/images/logo/cred.svg";
+import { formatLocation } from "../../../../utils/helper/opportunityFormatter";
 
 const logoMap = {
   "hireshala partner": hireShalaLogo,
@@ -244,34 +245,37 @@ const JobInfoCard = ({ data = {}, metrics = [] }) => {
 
       {/* 4-Grid Metadata Box */}
       <div className="mt-3.5 sm:mt-4 bg-[#FFFFFF80] rounded-[12px] pt-4 pb-4 pr-4 pl-[10px] grid grid-cols-2 lg:grid-cols-4 gap-[16px] border border-[#E2E8F0] shadow-xs lg:min-h-[74px] lg:items-center">
-        {metrics.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 px-0.5 sm:px-3 lg:px-5">
-            <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] shrink-0" />
-            <div className="min-w-0 flex flex-col gap-0.5">
-              <p
-                style={{
-                  fontFamily: "'Hanken Grotesk', sans-serif",
-                  fontWeight: 700,
-                  verticalAlign: "middle",
-                }}
-                className="text-[#434654] uppercase text-[9px] leading-[13.5px] tracking-[0.5px] sm:text-[11px] sm:leading-[16.5px] sm:tracking-[0.55px]"
-              >
-                {label}
-              </p>
-              <p
-                style={{
-                  fontFamily: "'Hanken Grotesk', sans-serif",
-                  fontWeight: 700,
-                  letterSpacing: "0px",
-                  verticalAlign: "middle",
-                }}
-                className="text-[#041B3C] text-[11px] leading-[16.5px] sm:text-[14px] sm:leading-[18px] break-words whitespace-pre-line"
-              >
-                {typeof value === "string" ? value.replace(", ", ",\n") : value || "—"}
-              </p>
+        {metrics.map(({ icon: Icon, label, value }) => {
+          const displayValue = label === "LOCATION" ? formatLocation(value) : value;
+          return (
+            <div key={label} className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 px-0.5 sm:px-3 lg:px-5">
+              <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#2563EB] shrink-0" />
+              <div className="min-w-0 flex flex-col gap-0.5">
+                <p
+                  style={{
+                    fontFamily: "'Hanken Grotesk', sans-serif",
+                    fontWeight: 700,
+                    verticalAlign: "middle",
+                  }}
+                  className="text-[#434654] uppercase text-[9px] leading-[13.5px] tracking-[0.5px] sm:text-[11px] sm:leading-[16.5px] sm:tracking-[0.55px]"
+                >
+                  {label}
+                </p>
+                <p
+                  style={{
+                    fontFamily: "'Hanken Grotesk', sans-serif",
+                    fontWeight: 700,
+                    letterSpacing: "0px",
+                    verticalAlign: "middle",
+                  }}
+                  className="text-[#041B3C] text-[11px] leading-[16.5px] sm:text-[14px] sm:leading-[18px] break-words whitespace-pre-line"
+                >
+                  {displayValue || "—"}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

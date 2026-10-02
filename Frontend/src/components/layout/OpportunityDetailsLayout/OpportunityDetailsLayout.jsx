@@ -168,11 +168,12 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
   const handleApplyClick = () => {
     const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
     if (token) {
+      const oppId = opportunity._id || opportunity.id || opportunity.slug;
       const applyPath = isJob
-        ? "/student/opportunities/explore-job/apply"
-        : "/student/opportunities/explore-opprtunity/apply";
+        ? (oppId ? `/student/opportunities/job/apply/${oppId}` : "/student/opportunities/job/apply")
+        : (oppId ? `/student/opportunities/internship/apply/${oppId}` : "/student/opportunities/internship/apply");
       navigate(applyPath, {
-        state: { selectedSlug: opportunity._id || opportunity.id, jobData: opportunity, internshipData: opportunity }
+        state: { selectedSlug: oppId, jobData: opportunity, internshipData: opportunity }
       });
     } else {
       setIsApplyModalOpen(true);

@@ -1677,11 +1677,12 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
               onClose?.();
               const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
               if (token) {
+                const oppId = opp._id || opp.id || opp.slug;
                 const applyPath = isJob
-                  ? "/student/opportunities/explore-job/apply"
-                  : "/student/opportunities/explore-opprtunity/apply";
+                  ? (oppId ? `/student/opportunities/job/apply/${oppId}` : "/student/opportunities/job/apply")
+                  : (oppId ? `/student/opportunities/internship/apply/${oppId}` : "/student/opportunities/internship/apply");
                 navigate(applyPath, {
-                  state: { selectedSlug: opp._id || opp.id || opp.slug, jobData: opp, internshipData: opp }
+                  state: { selectedSlug: oppId, jobData: opp, internshipData: opp }
                 });
               } else {
                 const explorePath = isJob

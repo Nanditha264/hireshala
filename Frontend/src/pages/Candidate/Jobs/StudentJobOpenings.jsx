@@ -23,11 +23,12 @@ export default function StudentJobOpenings() {
       type="job"
       items={nonManagedJobs}
       emptyTitle="No jobs found"
-      onCardClick={(opportunity) =>
-        navigate("/student/opportunities/explore-job", {
-          state: { selectedSlug: opportunity?.slug },
-        })
-      }
+      onCardClick={(opportunity) => {
+        const oppId = opportunity?._id || opportunity?.id || opportunity?.slug;
+        navigate(oppId ? `/student/opportunities/job/${oppId}` : "/student/opportunities/job", {
+          state: { selectedSlug: oppId },
+        });
+      }}
     />
   );
 }

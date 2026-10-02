@@ -77,7 +77,7 @@ export default function SearchFilter({
         </div>
 
         {/* Mobile Floating Search & Filter Card */}
-        <div className="relative z-20 -mt-8 px-1">
+        <div className="relative z-10 -mt-8 px-1">
           <div className="w-full bg-white rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.06)] border border-gray-100 p-2.5 sm:p-3 flex flex-col gap-2.5">
             {/* Search Input Box */}
             <div className="relative w-full">
@@ -161,7 +161,7 @@ export default function SearchFilter({
         </div>
 
         {/* Floating Search & Filter Bar */}
-        <div className="absolute left-4 md:left-8 right-4 md:right-8 bottom-0 z-20 translate-y-[50%]">
+        <div className="absolute left-4 md:left-8 right-4 md:right-8 bottom-0 z-10 translate-y-[50%]">
           <div className="mx-auto w-full max-w-[1320px] bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-gray-100 p-2.5 sm:p-3 lg:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 lg:gap-4">
 
             {/* Search Input Box */}

@@ -23,11 +23,12 @@ export default function StudentInternshipList() {
       type="internship"
       items={nonManagedInternships}
       emptyTitle="No internships found"
-      onCardClick={(opportunity) =>
-        navigate("/student/opportunities/explore-opprtunity", {
-          state: { selectedSlug: opportunity?.slug },
-        })
-      }
+      onCardClick={(opportunity) => {
+        const oppId = opportunity?._id || opportunity?.id || opportunity?.slug;
+        navigate(oppId ? `/student/opportunities/internship/${oppId}` : "/student/opportunities/internship", {
+          state: { selectedSlug: oppId },
+        });
+      }}
     />
   );
 }

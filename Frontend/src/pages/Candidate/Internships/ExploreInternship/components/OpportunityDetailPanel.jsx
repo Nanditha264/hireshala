@@ -7,7 +7,7 @@ import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareAppl
 import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
 import { Link, useNavigate } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
-import { isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
+import { isDeadlineExpired, formatLocation } from "../../../../../utils/helper/opportunityFormatter";
 
 const loadAppliedIdsFromStorage = () => {
   try {
@@ -65,14 +65,7 @@ const parseItemLabel = (item) => {
 
 const cleanLocStr = (val) => {
   if (!val || val === "-") return "-";
-  const rawStr = typeof val === "string" ? val : (val?.city || "-");
-  const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
-  if (!cleaned) return "-";
-  const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
-  const unique = parts.filter(
-    (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
-  );
-  return unique.join(", ") || "-";
+  return formatLocation(val) || "-";
 };
 
 const getKeyFacts = (item, isJob, normalizedWorkMode) => {
@@ -166,12 +159,12 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
     String(item?.badge || "").toLowerCase().includes("managed");
 
   const isJob = type === "job";
+  const currentId = String(item._id || item.id || item.slug || "");
   const applyPath = isJob
-    ? "/student/opportunities/explore-job/apply"
-    : "/student/opportunities/explore-opprtunity/apply";
+    ? (currentId ? `/student/opportunities/job/apply/${currentId}` : `/student/opportunities/job/apply`)
+    : (currentId ? `/student/opportunities/internship/apply/${currentId}` : `/student/opportunities/internship/apply`);
   const shareLabel = isJob ? "Share job" : "Share internship";
 
-  const currentId = String(item._id || item.id || item.slug || "");
   const isApplied = Boolean(item.isApplied || item.hasApplied || appliedIds.has(currentId));
   const isExpired = isDeadlineExpired(item);
 

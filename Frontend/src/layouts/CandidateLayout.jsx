@@ -32,10 +32,8 @@ export default function CandidateLayout() {
     if (p.includes("corporate-launchpad")) return "Corporate Launchpad";
     if (p.includes("career-support")) return "Career Support";
     if (p.includes("applications")) return "";
-    if (p.includes("internships")) return "Internships";
-    if (p.includes("explore-opprtunity")) return "Internships";
-    if (p.includes("job-openings")) return "Job Openings";
-    if (p.includes("explore-job")) return "Job Openings";
+    if (p.includes("internships") || p.includes("explore-opprtunity") || p.includes("opportunities/internship")) return "Internships";
+    if (p.includes("job-openings") || p.includes("explore-job") || p.includes("opportunities/job")) return "Job Openings";
     if (p.includes("go-premium")) return "Go Premium";
     if (p.includes("settings")) return "Settings";
     if (p.includes("profile")) return "My Profile";

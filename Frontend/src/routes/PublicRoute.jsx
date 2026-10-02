@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes, Navigate, useParams } from "react-router-dom";
+import { Route, Routes, Navigate, useParams, useSearchParams } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
@@ -21,10 +21,10 @@ const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
     }
     if (activeRole === "candidate" || activeRole === "student") {
       if (targetType === "internships") {
-        return <Navigate to="/student/opportunities/explore-opprtunity" replace />;
+        return <Navigate to="/student/opportunities/internship" replace />;
       }
       if (targetType === "jobs") {
-        return <Navigate to="/student/opportunities/explore-job" replace />;
+        return <Navigate to="/student/opportunities/job" replace />;
       }
       return <Navigate to="/student/dashboard" replace />;
     }
@@ -159,27 +159,59 @@ const Application = lazy(
   () => import("../pages/Candidate/Applications/Application"),
 );
 
-// Helper Redirect Components
+// Helper Redirect Components with query and parameter support
 const ExploreOpportunityRedirect = () => {
-  const { slug } = useParams();
+  const { slug, id } = useParams();
+  const [searchParams] = useSearchParams();
+  const target = id || slug || searchParams.get("id") || searchParams.get("slug");
 
   return (
     <Navigate
-      to="/student/opportunities/explore-opprtunity"
+      to={target ? `/student/opportunities/internship/${target}` : "/student/opportunities/internship"}
       replace
-      state={{ selectedSlug: slug }}
+      state={{ selectedSlug: target }}
     />
   );
 };
 
 const ExploreJobRedirect = () => {
-  const { slug } = useParams();
+  const { slug, id } = useParams();
+  const [searchParams] = useSearchParams();
+  const target = id || slug || searchParams.get("id") || searchParams.get("slug");
 
   return (
     <Navigate
-      to="/student/opportunities/explore-job"
+      to={target ? `/student/opportunities/job/${target}` : "/student/opportunities/job"}
       replace
-      state={{ selectedSlug: slug }}
+      state={{ selectedSlug: target }}
+    />
+  );
+};
+
+const ExploreOpportunityApplyRedirect = () => {
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const target = id || searchParams.get("id") || searchParams.get("slug");
+
+  return (
+    <Navigate
+      to={target ? `/student/opportunities/internship/${target}/apply` : "/student/opportunities/internship/apply"}
+      replace
+      state={{ selectedSlug: target }}
+    />
+  );
+};
+
+const ExploreJobApplyRedirect = () => {
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const target = id || searchParams.get("id") || searchParams.get("slug");
+
+  return (
+    <Navigate
+      to={target ? `/student/opportunities/job/${target}/apply` : "/student/opportunities/job/apply"}
+      replace
+      state={{ selectedSlug: target }}
     />
   );
 };
@@ -328,34 +360,108 @@ const PublicRoute = () => {
               path="/student/managed-hiring"
               element={<ManagedHiring />}
             />
+            {/* ========================================================
+                STUDENT OPPORTUNITIES (Canonical Production Routes)
+                - Internships: /student/opportunities/internship/:id
+                - Jobs:        /student/opportunities/job/:id
+                - Apply:       /student/opportunities/:type/:id/apply
+               ======================================================== */}
+            {/* Internships Browse */}
             <Route
-              path="/student/opportunities/explore-opprtunity"
+              path="/student/opportunities/internship"
               element={<InternshipsBrowse />}
+            />
+            <Route
+              path="/student/opportunities/internship/:id"
+              element={<InternshipsBrowse />}
+            />
+
+            {/* Jobs Browse */}
+            <Route
+              path="/student/opportunities/job"
+              element={<Job />}
+            />
+            <Route
+              path="/student/opportunities/job/:id"
+              element={<Job />}
+            />
+
+            {/* Application pages */}
+            <Route
+              path="/student/opportunities/internship/:id/apply"
+              element={<ApplyInternship />}
+            />
+            <Route
+              path="/student/opportunities/internship/apply"
+              element={<ApplyInternship />}
+            />
+            <Route
+              path="/student/opportunities/internship/apply/:id"
+              element={<ApplyInternship />}
+            />
+
+            <Route
+              path="/student/opportunities/job/:id/apply"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/student/opportunities/job/apply"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/student/opportunities/job/apply/:id"
+              element={<ApplyJobs />}
+            />
+
+            {/* Legacy Backward Compatibility Redirects */}
+            <Route
+              path="/student/opportunities/internships"
+              element={<StudentInternshipList />}
             />
             <Route
               path="/student/opportunities/internships/:slug"
               element={<ExploreOpportunityRedirect />}
             />
             <Route
-              path="/opportunities/explore-opprtunity"
-              element={<Navigate to="/student/opportunities/explore-opprtunity" replace />}
+              path="/student/opportunities/explore-opprtunity"
+              element={<ExploreOpportunityRedirect />}
             />
             <Route
-              path="/opportunities/explore-job"
-              element={<Navigate to="/student/opportunities/explore-job" replace />}
+              path="/student/opportunities/explore-opprtunity/apply"
+              element={<ExploreOpportunityApplyRedirect />}
             />
-            <Route path="/student/opportunities/explore-job" element={<Job />} />
+            <Route
+              path="/student/opportunities/explore-opprtunity/apply/:id"
+              element={<ExploreOpportunityApplyRedirect />}
+            />
+            <Route
+              path="/opportunities/explore-opprtunity"
+              element={<Navigate to="/student/opportunities/internship" replace />}
+            />
+
+            <Route
+              path="/student/opportunities/job-openings"
+              element={<StudentJobOpenings />}
+            />
             <Route
               path="/student/opportunities/job-openings/:slug"
               element={<ExploreJobRedirect />}
             />
             <Route
-              path="/student/opportunities/explore-opprtunity/apply"
-              element={<ApplyInternship />}
+              path="/student/opportunities/explore-job"
+              element={<ExploreJobRedirect />}
             />
             <Route
               path="/student/opportunities/explore-job/apply"
-              element={<ApplyJobs />}
+              element={<ExploreJobApplyRedirect />}
+            />
+            <Route
+              path="/student/opportunities/explore-job/apply/:id"
+              element={<ExploreJobApplyRedirect />}
+            />
+            <Route
+              path="/opportunities/explore-job"
+              element={<Navigate to="/student/opportunities/job" replace />}
             />
             <Route
               path="/candidate/premium/internship-program/apply"

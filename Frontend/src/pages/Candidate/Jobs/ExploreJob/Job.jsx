@@ -15,7 +15,7 @@ export default function Job() {
       type="job"
       items={itemsToDisplay}
       filters={JOB_FILTERS}
-      navigatePath="/student/opportunities/explore-job"
+      navigatePath="/student/opportunities/job"
       searchFields={["title", "company", "location", "workMode", "experience", "compensation", "package"]}
     />
   );
