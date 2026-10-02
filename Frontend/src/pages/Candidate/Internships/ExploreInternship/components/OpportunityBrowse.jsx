@@ -9,14 +9,15 @@ import { getPublicInternshipById } from "../../../../../services/internship/publ
 import { formatStipendOrSalary, isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
 
 // --- HELPER UTILITIES ---
-const matchesSearchFilter = (entry, filter, search, searchFields) => {
+const matchesSearchFilter = (entry, filter, search, searchFields = []) => {
+  if (!entry) return false;
   if (isDeadlineExpired(entry)) return false;
-  const matchesFilter = filter === "all" || workModeBucket(entry.workMode) === filter;
-  const rawQuery = search.trim().toLowerCase();
+  const matchesFilter = filter === "all" || workModeBucket(entry?.workMode) === filter;
+  const rawQuery = (search || "").trim().toLowerCase();
   if (!rawQuery) return matchesFilter;
 
   const searchTerms = rawQuery.split(/\s+/);
-  const searchableText = searchFields
+  const searchableText = (searchFields || [])
     .map((field) => entry[field])
     .filter(Boolean)
     .join(" ")
@@ -28,17 +29,20 @@ const matchesSearchFilter = (entry, filter, search, searchFields) => {
 
 const findSelectedEntry = (filtered, selectedSlug) => {
   if (!filtered || filtered.length === 0) return null;
-  if (!selectedSlug) return filtered[0];
+  const validFiltered = filtered.filter(Boolean);
+  if (validFiltered.length === 0) return null;
+  if (!selectedSlug) return validFiltered[0];
 
   const slugStr = String(selectedSlug);
-  const matched = filtered.find((entry) => {
+  const matched = validFiltered.find((entry) => {
+    if (!entry) return false;
     const entryId = String(entry._id || entry.id || entry.slug || "");
     if (entryId === slugStr || entry.slug === selectedSlug || String(entry.id) === slugStr) return true;
     const prefix = slugStr.split("-")[0];
-    return prefix && entry.title?.toLowerCase().includes(prefix);
+    return prefix && entry.title?.toLowerCase().includes(prefix.toLowerCase());
   });
 
-  return matched || filtered[0] || null;
+  return matched || validFiltered[0] || null;
 };
 
 const formatSalaryPackage = (pkg) => {
@@ -124,8 +128,9 @@ const DEFAULT_JOB_DEFAULTS = {
 };
 
 const buildDetailedJobItem = (j, selected) => {
-  const wm = mapJobWorkMode(j.workMode);
-  const sal = formatSalaryPackage(j.package);
+  if (!j) return selected || null;
+  const wm = mapJobWorkMode(j?.workMode);
+  const sal = formatSalaryPackage(j?.package);
   const loc = formatLocationStr(j.location, selected?.location);
   const compName =
     j.companyId?.companyName ||
@@ -204,10 +209,11 @@ const buildDetailedJobItem = (j, selected) => {
 };
 
 const buildDetailedInternshipItem = (item, selected) => {
-  const stipendStr = formatStipendString(item.stipend);
-  const loc = formatLocationStr(item.location, selected?.location);
-  const compName = item.companyId?.companyName || item.companyName || selected?.company || "HireShala Partner";
-  const isManaged = item.postedByType === "MANAGED_BY_HIRESHALA";
+  if (!item) return selected || null;
+  const stipendStr = formatStipendString(item?.stipend);
+  const loc = formatLocationStr(item?.location, selected?.location);
+  const compName = item?.companyId?.companyName || item?.companyName || selected?.company || "HireShala Partner";
+  const isManaged = item?.postedByType === "MANAGED_BY_HIRESHALA";
   const badgeText = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
 
   const resp = item.rolesAndResponsibilities
@@ -363,6 +369,7 @@ export default function OpportunityBrowse({
   return (
     <main className="flex-1 bg-gray-50 w-full">
       <SearchFilter
+        type={type}
         search={search}
         onSearchChange={setSearch}
         filters={filters}
@@ -372,7 +379,7 @@ export default function OpportunityBrowse({
         heroSubtitle={heroSubtitle}
       />
 
-      <div className="px-4 md:px-8 mt-6 sm:mt-10 lg:mt-8 relative z-10 pb-4 lg:pb-0 h-[calc(100vh-300px)] sm:h-[calc(100vh-320px)] lg:h-auto">
+      <div className="px-4 md:px-8 mt-4 sm:mt-6 lg:mt-6 relative z-10 pb-4 lg:pb-0 h-[calc(100vh-300px)] sm:h-[calc(100vh-320px)] lg:h-auto">
         <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,437px)_minmax(0,1fr)] gap-4 lg:gap-4 items-stretch lg:h-[464px] min-h-0">
           <InternshipListPanel
             type={type}

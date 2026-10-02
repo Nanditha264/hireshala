@@ -60,11 +60,10 @@ const StatusDropdown = ({
       <button
         type="button"
         onClick={() => onToggle(!isOpen)}
-        className={`flex h-12 w-full items-center cursor-pointer justify-between rounded-[10px] border bg-white px-4 text-[16px] text-[#475467] outline-none transition ${
-          isOpen
-            ? "border-[#2563EB]"
-            : "border-[#DCE3ED]"
-        }`}
+        className={`flex h-10 w-full items-center cursor-pointer justify-between rounded-[10px] border bg-white px-4 text-[16px] text-[#475467] outline-none transition ${isOpen
+          ? "border-[#2563EB]"
+          : "border-[#DCE3ED]"
+          }`}
       >
         <span>
           {selectedOption?.value === "All"
@@ -74,9 +73,8 @@ const StatusDropdown = ({
 
         <ChevronDown
           size={18}
-          className={`text-[#64748B] transition-transform ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`text-[#64748B] transition-transform ${isOpen ? "rotate-180" : ""
+            }`}
         />
       </button>
 
@@ -101,10 +99,9 @@ const StatusDropdown = ({
                 key={option.value}
                 type="button"
                 onClick={() => handleSelect(option)}
-                className={`block w-full py-1 text-left cursor-pointer text-[14px] transition hover:bg-[#F8FAFC] ${
-                  option.color ||
+                className={`block w-full py-1 text-left cursor-pointer text-[14px] transition hover:bg-[#F8FAFC] ${option.color ||
                   "font-medium text-[#18253A]"
-                }`}
+                  }`}
               >
                 {option.label}
               </button>

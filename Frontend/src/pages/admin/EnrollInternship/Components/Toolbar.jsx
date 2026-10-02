@@ -1,6 +1,7 @@
 import React from "react";
-import { Search, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import StatusDropdown from "./StatusDropdown";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 export default function Toolbar({
   search,
@@ -12,18 +13,13 @@ export default function Toolbar({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
       {/* Search Bar */}
-      <div className="relative flex-1">
-        <Search
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-        />
-        <input
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Search by name, email, phone...."
-          className="w-full h-10 pl-9 pr-3 rounded-xl border border-gray-200 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-        />
-      </div>
+      <AdminSearchBar
+        value={search}
+        onChange={(e) => onSearchChange(e.target ? e.target.value : e)}
+        onClear={() => onSearchChange("")}
+        placeholder="Search by name, email, phone...."
+        className="flex-1"
+      />
 
       {/* Aligned Status Dropdown & Export Button for Mobile */}
       <div className="grid grid-cols-2 sm:flex gap-3 w-full sm:w-auto">

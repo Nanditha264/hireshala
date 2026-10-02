@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { Search, Download, X } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import StatusFilterDropdown from "../../../../components/admin/common/StatusFilterDropdown";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 export default function LaunchpadTable({
   items = [],
@@ -53,33 +54,19 @@ export default function LaunchpadTable({
       {/* Top Filter & Actions Bar */}
       <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
         {/* Search Input Box */}
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-[#9AAAC0] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="w-full h-[42px] pl-10 pr-9 bg-white border border-[#D8E1EF] rounded-[10px] text-xs sm:text-sm text-[#26364D] placeholder-[#9AAAC0] outline-hidden focus:border-[#2166E8] transition"
-          />
-          {searchTerm && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setSearchTerm("");
-                setCurrentPage(1);
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        <AdminSearchBar
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
+          onClear={() => {
+            setSearchTerm("");
+            setCurrentPage(1);
+          }}
+          placeholder={searchPlaceholder}
+          className="flex-1"
+        />
 
         {/* Status Dropdown & Export Button */}
         <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3 w-full md:w-auto">

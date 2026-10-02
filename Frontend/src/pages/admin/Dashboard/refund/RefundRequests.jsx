@@ -7,6 +7,7 @@ import CommonPagination from "../../../../components/admin/common/CommonPaginati
 import refundData from  "../data/refundData "
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import StatusDropdown from "../../../../components/admin/common/StatusDropdown";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 // =========================
 // STATUS STYLES
@@ -317,23 +318,13 @@ const RefundRequests = () => {
 
           {/* SEARCH */}
 
-          <div className="relative w-full sm:w-[275px]">
-            <Search
-              size={18}
-              strokeWidth={2}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9AA3B2]"
-            />
-
-            <input
-              type="text"
-              value={search}
-              onChange={(e) =>
-                handleSearch(e.target.value)
-              }
-              placeholder="Search by Req ID..."
-              className="h-12 w-full rounded-[9px] border border-[#DDE2EA] bg-white pl-10 pr-3 text-[14px] text-[#344054] outline-none placeholder:text-[#8B95A5] focus:border-[#2855E8]"
-            />
-          </div>
+          <AdminSearchBar
+            value={search}
+            onChange={(e) => handleSearch(e.target ? e.target.value : e)}
+            onClear={() => handleSearch("")}
+            placeholder="Search by Req ID..."
+            className="sm:w-[275px]"
+          />
 
           {/* STATUS DROPDOWN */}
 

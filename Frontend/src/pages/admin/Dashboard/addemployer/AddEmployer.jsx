@@ -11,6 +11,7 @@ import {
   Search,
   Check,
 } from "lucide-react";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 const initialFormData = {
   companyName: "",
@@ -240,18 +241,10 @@ const AddEmployer = () => {
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative w-full sm:w-[445px]">
-            <Search
-              size={19}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-            />
-
-            <input
-              type="text"
-              placeholder="Search employers, jobs, or actions..."
-              className={`${inputClass} pl-10`}
-            />
-          </div>
+          <AdminSearchBar
+            placeholder="Search employers, jobs, or actions..."
+            className="sm:w-[445px]"
+          />
 
           <button
             type="button"

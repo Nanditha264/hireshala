@@ -3,13 +3,14 @@ import explorOpportunityBanner from "../../../assets/icons/explor_opportunity.sv
 import discoverMobileBg from "../../../assets/icons/discover2.svg";
 import mobileBanner from "../../../assets/icons/mobile_banner.svg";
 
-export default function OpportunityHero({ type = "internship" }) {
+export default function OpportunityHero({ type = "internship", title, subtitle }) {
   const isJob = type === "job";
 
   const altText = isJob ? "Discover Job Opportunities" : "Explore Internship Opportunities";
-  const subText = isJob 
+  const defaultSubText = isJob 
     ? "Discover job opportunities that help you apply your knowledge in real-world environments."
     : "Discover internship opportunities that help you apply your knowledge in real-world environments.";
+  const subText = subtitle || defaultSubText;
 
   return (
     <section className="w-full flex justify-center bg-[#012C95]">
@@ -31,10 +32,14 @@ export default function OpportunityHero({ type = "internship" }) {
             />
             <div className="relative z-10">
               <h1 className="font-inter text-[17px] font-bold leading-tight mb-1.5 tracking-wide pr-4">
-                Discover Opportunities That<br />Match Your Goals!
+                {title || (
+                  <>
+                    Discover Opportunities That<br />Match Your Goals!
+                  </>
+                )}
               </h1>
               <p className="font-inter text-[12px] text-white/90 leading-snug max-w-[95%]">
-                Pathway to Top Opportunities.
+                {subText}
               </p>
             </div>
           </div>
@@ -57,7 +62,11 @@ export default function OpportunityHero({ type = "internship" }) {
             />
             <div className="relative z-10 max-w-[280px]">
               <h1 className="font-inter text-[18px] font-bold leading-tight mb-2 tracking-normal text-white">
-                Explore Opportunities Tailored<br />to you
+                {title || (
+                  <>
+                    Explore Opportunities Tailored<br />to you
+                  </>
+                )}
               </h1>
               <p className="font-inter text-[11px] text-white/80 leading-normal">
                 {subText}

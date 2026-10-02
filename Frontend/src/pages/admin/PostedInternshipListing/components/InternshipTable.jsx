@@ -4,6 +4,7 @@ import ViewInternshipModal from './ViewInternshipModal';
 import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
 import ViewButton from '../../../../components/admin/common/ViewButton';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
+import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
 
 const STATUS_OPTIONS = [
     { label: "ALL", value: "All", color: "text-[#18253A]" },
@@ -133,19 +134,18 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
             {/* Search & Filters Bar */}
             <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-4">
                 {/* Search Bar */}
-                <div className="flex items-center border border-slate-200 rounded-lx   sm:h-10  px-4  w-full  bg-white focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all">
-                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
-                    <input
-                        type="text"
-                        placeholder="Search by company name, location, job title, skills..."
-                        className="border-none outline-none w-full ml-2.5 text-sm text-slate-700 bg-transparent placeholder-slate-400"
-                        value={searchTerm}
-                        onChange={(e) => {
-                            setSearchTerm(e.target.value);
-                            setCurrentPage(1);
-                        }}
-                    />
-                </div>
+                <AdminSearchBar
+                    value={searchTerm}
+                    onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        setCurrentPage(1);
+                    }}
+                    onClear={() => {
+                        setSearchTerm('');
+                        setCurrentPage(1);
+                    }}
+                    placeholder="Search by company name, location, job title, skills..."
+                />
 
                 {/* Filters */}
                 <div className="flex items-center gap-3 w-full md:w-auto">

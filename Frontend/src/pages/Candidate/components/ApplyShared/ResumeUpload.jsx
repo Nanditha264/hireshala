@@ -63,7 +63,7 @@ const ResumeUpload = ({ resume, setResume }) => {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#2554E0] uppercase tracking-wider">Submitted Resume URL</p>
-              <p className="text-sm font-semibold text-slate-800 truncate max-w-[400px]">
+              <p className="text-[10px] md:text-sm font-semibold text-slate-800 truncate max-w-[200px] md:max-w-[400px] ">
                 {activeUrl}
               </p>
             </div>

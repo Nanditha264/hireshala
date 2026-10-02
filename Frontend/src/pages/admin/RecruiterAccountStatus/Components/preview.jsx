@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Users, Hourglass, Ban, CheckCircle2, Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
 
 const recruiters = [
   { id: 1, name: 'Aarav Sharma', company: 'Razorpay', dateOfJoining: '2026-07-04', companyEmail: 'aarav.sharma@google.com', personalEmail: 'aarav.sharma@gmail.com', contact: '+91 9876543210', lastLogin: '2026-07-10 2:28 PM', status: 'Approved' },
@@ -137,16 +138,13 @@ export default function RecruiterDashboardPreview() {
           </div>
           <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
             <div className="p-5 border-b border-gray-100 flex items-center gap-3">
-              <div className="relative flex-1">
-                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="text"
+                <AdminSearchBar
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                  onClear={() => { setSearch(''); setPage(1); }}
                   placeholder="Search by company name,job title,status....."
-                  className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="flex-1"
                 />
-              </div>
               <button className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm text-gray-600 shrink-0">            
                 Filter
                 <ChevronDown size={16} />

@@ -129,13 +129,6 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
   const [showFullDetails, setShowFullDetails] = useState(false);
   const navigate = useNavigate();
   const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
-
-  const workModeStr = String(item.workMode || item.mode || "").toLowerCase();
-  const isManagedHiring =
-    workModeStr.includes("managed") ||
-    Boolean(item.isManaged) ||
-    String(item.badge || "").toLowerCase().includes("managed");
-
   const [appliedIds, setAppliedIds] = useState(loadAppliedIdsFromStorage);
 
   useEffect(() => {
@@ -165,6 +158,12 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
       </div>
     );
   }
+
+  const workModeStr = String(item?.workMode || item?.mode || "").toLowerCase();
+  const isManagedHiring =
+    workModeStr.includes("managed") ||
+    Boolean(item?.isManaged) ||
+    String(item?.badge || "").toLowerCase().includes("managed");
 
   const isJob = type === "job";
   const applyPath = isJob
@@ -350,10 +349,10 @@ export default function OpportunityDetailPanel({ item, type = "internship" }) {
             <p className="truncate min-w-0">{item.company || "-"}</p>
             <div className="flex items-center gap-1 flex-shrink-0 whitespace-nowrap">
               <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-amber-400 text-amber-400" />
-              <span className="font-medium text-gray-700">{item.rating || item.companyRating || "4.6"}</span>
+              <span className="font-medium text-gray-700">{item.rating || item.companyRating || "0"}</span>
               <span className="text-gray-400">
                 · {(() => {
-                  const r = item.reviews || item.companyReviews || item.reviewCount || "3.6k Reviews";
+                  const r = item.reviews || item.companyReviews || item.reviewCount || "0";
                   return String(r).includes("Reviews") ? r : `${r} Reviews`;
                 })()}
               </span>

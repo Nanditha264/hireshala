@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
 
 const filterOptions = [
   { label: "ALL", value: "All", color: "text-black" },
@@ -33,16 +34,13 @@ export default function SearchFilterBar({
   return (
     <div className="flex items-center gap-3">
       {/* Search Input */}
-      <div className="relative flex-1">
-        <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          placeholder="Search by Name, Company, Email, Phone..."
-          className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
-        />
-      </div>
+      <AdminSearchBar
+        value={value}
+        onChange={(e) => onChange?.(e.target ? e.target.value : e)}
+        onClear={() => onChange?.("")}
+        placeholder="Search by Name, Company, Email, Phone..."
+        className="flex-1"
+      />
 
       {/* Filter Button & Dropdown Container */}
       <div className="relative z-[35] shrink-0" ref={dropdownRef}>

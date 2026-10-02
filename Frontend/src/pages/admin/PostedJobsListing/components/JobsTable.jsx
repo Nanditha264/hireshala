@@ -5,6 +5,7 @@ import JobDetailsModal from './JobDetailsModal';
 import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
 import ViewButton from '../../../../components/admin/common/ViewButton';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
+import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
 
 const STATUS_OPTIONS = [
     { label: "ALL", value: "All", color: "text-[#18253A]" },
@@ -95,16 +96,18 @@ const JobsTable = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-100">
             {/* Header Actions */}
             <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 p-3 sm:p-4 border-b border-slate-50">
-                <div className="flex items-center h-10 border border-slate-200 rounded-lg px-4 py-2 w-full ]  bg-white focus-within:ring-1 focus-within:ring-slate-300 transition-all">
-                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
-                    <input
-                        type="text"
-                        placeholder="Search by company name, job title, status...."
-                        className="border-none outline-none w-full ml-2 text-sm text-slate-700 bg-transparent placeholder-slate-400"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
+                <AdminSearchBar
+                    value={searchTerm}
+                    onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        setCurrentPage(1);
+                    }}
+                    onClear={() => {
+                        setSearchTerm('');
+                        setCurrentPage(1);
+                    }}
+                    placeholder="Search by company name, job title, status...."
+                />
                 <div className="flex flex-row items-center gap-2 sm:gap-3 w-full xl:w-auto">
                     {/* Custom Status Dropdown matching Image 2 */}
                     <StatusFilterDropdown

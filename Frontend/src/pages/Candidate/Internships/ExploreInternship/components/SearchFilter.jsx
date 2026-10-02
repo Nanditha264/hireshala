@@ -1,60 +1,46 @@
-import { Search } from "lucide-react";
-
-// exact figma text-node widths for each filter pill's label
-const LABEL_WIDTH = {
-  all: 17,
-  REMOTE: 48,
-  HYBRID: 44,
-  ONSITE: 41.13,
-};
+import React from "react";
+import { Search, X } from "lucide-react";
 
 export default function SearchFilter({
-  search,
+  type,
+  search = "",
   onSearchChange,
   filters = [],
-  activeFilter,
+  activeFilter = "all",
   onFilterChange,
   heroTitle = "Discover Opportunities That Match Your Goals!",
   heroSubtitle = "Pathway to Top Opportunities.",
 }) {
   return (
-    <div className="relative">
-      {/* ============ MOBILE (below md) ============ */}
-      <div className="md:hidden bg-[#F3F4F6] pt-5 px-2 pb-6">
-        {/* hero card — NOT overflow-hidden itself, so the search bar can overlap its bottom edge */}
+    <div className="relative w-full">
+      {/* ============ MOBILE BANNER & SEARCH (< md) ============ */}
+      <div className="md:hidden pt-3 px-3 sm:px-4 pb-2">
+        {/* Mobile Hero Card */}
         <div
-          className="relative w-full"
+          className="relative w-full rounded-2xl overflow-hidden pt-6 pb-14 px-4 sm:px-6"
           style={{
-            height: 192,
-            borderRadius: 10,
+            minHeight: 165,
             backgroundImage:
               "linear-gradient(356.8deg, #012C7A -8.73%, #0046BD 97.09%)",
           }}
         >
-          {/* decorative cluster — clipped to the hero's rounded corners */}
-          <div
-            className="absolute inset-0"
-            style={{ borderRadius: 10, overflow: "hidden" }}
-          >
-            {/* cluster wrapper, positioned top-right */}
+          {/* Decorative shapes on mobile */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
               className="absolute"
-              style={{ width: 150, height: 118, top: 26, right: -4 }}
+              style={{ width: 150, height: 118, top: 15, right: -4 }}
             >
-              {/* 1. big rect — main shape, bottom-left of the cluster */}
               <div
                 className="absolute"
                 style={{
-                  width: 118,
+                  width: 110,
                   height: 84,
-                  top: 38,
+                  top: 18,
                   left: 6,
                   borderRadius: 18,
                   background: "rgba(255, 255, 255, 0.14)",
                 }}
               />
-
-              {/* 2. small rect — overlaps the big rect's top-right corner */}
               <div
                 className="absolute"
                 style={{
@@ -66,211 +52,170 @@ export default function SearchFilter({
                   background: "rgba(255, 255, 255, 0.22)",
                 }}
               />
-
-              {/* 3. circle — overlaps the big rect's bottom-left corner */}
               <div
                 className="absolute rounded-full"
                 style={{
-                  width: 42,
-                  height: 42,
-                  bottom: -6,
-                  left: -10,
+                  width: 35,
+                  height: 35,
+                  bottom: 10,
+                  left: -5,
                   background: "rgba(255, 255, 255, 0.18)",
                 }}
               />
             </div>
           </div>
 
-          {/* heading */}
-          <h1
-            className="absolute text-white font-semibold"
-            style={{
-              top: 20,
-              left: 13,
-              width: 210,
-              height: 48,
-              fontSize: 18,
-              lineHeight: "27px",
-            }}
-          >
-            {heroTitle}
-          </h1>
-
-          {/* subtitle */}
-          <p
-            className="absolute text-blue-200"
-            style={{
-              top: 84,
-              left: 13,
-              width: 199,
-              height: 76,
-              fontFamily: "Inter",
-              fontWeight: 400,
-              fontStyle: "normal",
-              fontSize: 12,
-              lineHeight: "19px",
-              letterSpacing: 0,
-            }}
-          >
-            {heroSubtitle}
-          </p>
-
-          {/* search bar — direct child of hero (not the clipped wrapper), so it overlaps the bottom edge freely */}
-          <div
-            className="absolute left-0 right-0 bg-white flex items-center gap-3 px-4 shadow-lg"
-            style={{
-              bottom: 0,
-              transform: "translateY(50%)",
-              height: 56,
-              marginLeft: 12,
-              marginRight: 12,
-              borderRadius: 16,
-            }}
-          >
-            <Search className="w-4 h-4 text-slate-400 flex-shrink-0" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search by role, location, company..."
-              className="flex-1 h-full bg-transparent text-sm outline-none placeholder:text-slate-400 text-slate-800 min-w-0"
-            />
+          {/* Heading & Subtitle */}
+          <div className="relative z-10 max-w-[62%] sm:max-w-[70%]">
+            <h1 className="text-white font-semibold text-lg sm:text-xl leading-snug">
+              {heroTitle}
+            </h1>
+            <p className="text-blue-200 text-xs sm:text-sm mt-1.5 leading-normal">
+              {heroSubtitle}
+            </p>
           </div>
         </div>
 
-        {/* filter pills — pushed below the overlapping search bar.
-            Row: width 332, height 36. Each label span uses its exact figma
-            text-node width + Inter 600 12px/12px letter-spacing 0.6px. */}
-        <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar mx-auto"
-          style={{ width: 332, height: 36, marginTop: 40 }}
-        >
-          {filters.map((f) => {
-            const isActive = activeFilter === f.key;
-            const label = f.key === "all" ? "All" : f.label;
-            const widthKey = f.key === "all" ? "all" : f.key.toUpperCase();
-            const labelWidth = LABEL_WIDTH[widthKey];
-
-            return (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => onFilterChange(f.key)}
-                className="flex-shrink-0 flex items-center justify-center whitespace-nowrap transition-colors"
-                style={{
-                  height: 36,
-                  paddingTop: 8,
-                  paddingRight: 20,
-                  paddingBottom: 8,
-                  paddingLeft: 20,
-                  borderRadius: 9999,
-                  border: isActive
-                    ? "1px solid rgba(1, 69, 184, 1)"
-                    : "1px solid rgba(229, 231, 235, 1)",
-                  background: isActive
-                    ? "rgba(1, 69, 184, 1)"
-                    : "rgba(249, 250, 251, 1)",
-                  boxShadow: "0px 1px 2px 0px rgba(0, 0, 0, 0.05)",
-                }}
-              >
-                <span
-                  style={{
-                    width: labelWidth,
-                    height: 12,
-                    fontFamily: "Inter",
-                    fontStyle: "normal",
-                    fontWeight: 600,
-                    fontSize: 12,
-                    lineHeight: "12px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center",
-                    letterSpacing: "0.6px",
-                    color: isActive ? "#FFFFFF" : "#434654",
-                    flex: "none",
-                    flexGrow: 0,
-                  }}
+        {/* Mobile Floating Search & Filter Card */}
+        <div className="relative z-20 -mt-8 px-1">
+          <div className="w-full bg-white rounded-2xl shadow-[0_10px_25px_rgba(0,0,0,0.06)] border border-gray-100 p-2.5 sm:p-3 flex flex-col gap-2.5">
+            {/* Search Input Box */}
+            <div className="relative w-full">
+              <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-slate-400">
+                <Search className="w-4 h-4" />
+              </span>
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                placeholder="Search by role, location, company..."
+                className="w-full h-10 pl-9 pr-8 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 text-xs outline-none focus:border-[#0046BD] focus:bg-white"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange?.("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  aria-label="Clear search"
                 >
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Filter Pills with smooth horizontal scrolling */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+              {filters.map((f) => {
+                const isActive = activeFilter === f.key;
+                const label = f.key === "all" ? "All" : f.label;
+
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => onFilterChange?.(f.key)}
+                    className={`h-9 px-4 sm:px-5 rounded-lg sm:rounded-xl text-xs font-medium transition-all whitespace-nowrap cursor-pointer shrink-0 ${isActive
+                      ? "bg-[#EEF4FF] text-[#0046BD] font-semibold border border-blue-100 shadow-sm"
+                      : "bg-white hover:bg-slate-50 text-slate-700 border border-gray-200"
+                      }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ============ DESKTOP (md and up) — unchanged, original design ============ */}
+      {/* ============ DESKTOP & TABLET BANNER (>= md) ============ */}
       <div
-        className="hidden md:block pt-10 pb-28 relative"
+        className="hidden md:block pt-8 lg:pt-10 pb-24 lg:pb-28 relative w-full"
         style={{
           backgroundImage:
             "linear-gradient(356.8deg, #012C7A -8.73%, #0046BD 97.09%)",
         }}
       >
-        <div className="absolute right-0 top-0 bottom-0 w-[45%] hidden md:flex items-center justify-end pointer-events-none pr-8">
+        {/* Decorative glassmorphic shapes */}
+        <div className="absolute right-0 top-0 bottom-0 w-[45%] hidden md:flex items-center justify-end pointer-events-none pr-8 lg:pr-14 mb-5">
           <div className="relative w-[310px] h-[210px]">
             {/* 1. Main Base Translucent Box */}
-            <div className="absolute top-[30px] right-[35px] w-[235px] h-[150px] rounded-3xl border border-white/20 bg-white/[0.12] backdrop-blur-md shadow-2xl" />
+            <div className="absolute top-[30px] right-[35px] w-[230px] h-[150px] rounded-3xl border border-white/20 bg-white/[0.12] backdrop-blur-md shadow-2xl" />
 
             {/* 2. Top-Right Overlapping Translucent Box */}
             <div className="absolute top-[5px] right-[5px] w-[140px] h-[105px] rounded-2xl border border-white/25 bg-white/[0.22] backdrop-blur-md z-10 shadow-lg" />
 
             {/* 3. Bottom-Left Overlapping Translucent Circle */}
-            <div className="absolute top-[156px] right-[246px] w-[48px] h-[48px] rounded-full border border-white/30 bg-white/[0.25] backdrop-blur-md z-20 shadow-md" />
+            <div className="absolute top-[150px] right-[240px] w-[42px] h-[42px] rounded-full border border-white/30 bg-white/[0.25] backdrop-blur-md z-20 shadow-md" />
           </div>
         </div>
 
-        <div className="relative z-10 pl-[100px] max-w-[650px] min-h-[100px] flex flex-col justify-center">
-          <h1 className="text-white text-2xl font-semibold leading-tight">
+        {/* Heading & Subtitle */}
+        <div className="relative z-10 pl-6 md:pl-10 lg:pl-16 max-w-[55%] lg:max-w-[62%] xl:max-w-[650px] min-h-[100px] flex flex-col justify-center">
+          <h1 className="text-white text-xl md:text-2xl lg:text-3xl font-semibold leading-tight">
             {heroTitle}
           </h1>
-          <p className="text-blue-200 mt-3 whitespace-nowrap">{heroSubtitle}</p>
+          <p className="text-blue-200 mt-2 text-xs md:text-sm lg:text-base leading-normal">
+            {heroSubtitle}
+          </p>
         </div>
 
-        <div className="absolute left-8 right-8 bottom-0 z-10 translate-y-[60%]">
-          <div className="mx-auto w-full max-w-[1320px] bg-white rounded-[12px] shadow-[0_25px_60px_rgba(2,34,102,0.18)] px-4 py-3 flex flex-wrap items-center gap-3">
-            <div
-              className="flex items-center gap-3 flex-1 min-w-[300px] rounded-[20px] border bg-white px-4 h-[52px]"
-              style={{ borderColor: "#E5E7EB" }}
-            >
-              <Search className="w-4 h-4 text-slate-400" />
+        {/* Floating Search & Filter Bar */}
+        <div className="absolute left-4 md:left-8 right-4 md:right-8 bottom-0 z-20 translate-y-[50%]">
+          <div className="mx-auto w-full max-w-[1320px] bg-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.06)] border border-gray-100 p-2.5 sm:p-3 lg:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 lg:gap-4">
+
+            {/* Search Input Box */}
+            <div className="relative w-full sm:flex-1 min-w-0">
+              <span className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400">
+                <Search className="w-4 h-4" />
+              </span>
               <input
                 type="text"
                 value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-                placeholder="Search by role, location, company, skill..."
-                className="flex-1 h-full bg-transparent text-sm outline-none placeholder:text-slate-400 text-slate-800"
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                placeholder="Search by role, location, company..."
+                className="w-full h-10 lg:h-11 pl-10 pr-9 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-slate-800 placeholder-slate-400 text-xs sm:text-sm outline-none focus:border-[#0046BD] focus:bg-white focus:ring-2 focus:ring-[#0046BD]/15 transition-all"
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange?.("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                  aria-label="Clear search"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {filters.map((filterOption) => (
-              <button
-                key={filterOption.key}
-                type="button"
-                onClick={() => onFilterChange(filterOption.key)}
-                className={`flex items-center justify-center h-[52px] min-w-[120px] rounded-[20px] px-6 text-sm font-medium transition-colors border ${
-                  activeFilter === filterOption.key
-                    ? "border-blue-300 bg-blue-100 text-blue-700"
-                    : "border-slate-200 text-slate-500 hover:border-slate-300 hover:bg-slate-50"
-                }`}
-                style={
-                  activeFilter === filterOption.key
-                    ? undefined
-                    : { borderColor: "#E5E7EB", background: "#F9FAFB" }
-                }
-              >
-                {filterOption.label}
-              </button>
-            ))}
+            {/* Filter Pills with horizontal scrolling if screen is tight */}
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0 py-0.5 max-w-full">
+              {filters.map((f) => {
+                const isActive = activeFilter === f.key;
+                const label = f.key === "all" ? "All" : f.label;
+
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => onFilterChange?.(f.key)}
+                    className={`h-10 lg:h-11 px-4 sm:px-5 lg:px-6 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap cursor-pointer shrink-0 ${isActive
+                      ? "bg-[#EEF4FF] text-[#0046BD] font-semibold border border-blue-100 shadow-sm"
+                      : "bg-white hover:bg-slate-50 text-slate-700 border border-gray-200"
+                      }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
           </div>
         </div>
       </div>
 
-      {/* Desktop-only spacer: the search bar above is `absolute + translate-y-[50%]`,
-          so it floats half outside the hero and isn't accounted for in normal flow.
-          This reserves that space so following content doesn't sit under it. Mobile untouched. */}
-      <div className="hidden md:block h-12" />
+      {/* Desktop spacer for floating card */}
+      <div className="hidden md:block h-12 lg:h-14" />
     </div>
   );
 }

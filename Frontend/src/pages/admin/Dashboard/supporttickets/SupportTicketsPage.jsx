@@ -10,6 +10,7 @@ import TicketDetailsModal from "./TicketDetailsModal";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import BackButton from "../../../../components/admin/common/BackButton";
 import StatusDropdown from "../../../../components/admin/common/StatusDropdown";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 // =========================
 // STATUS STYLES
@@ -336,23 +337,13 @@ const [openDropdown, setOpenDropdown] = useState(null);
 
         {/* Search */}
 
-        <div className="relative flex-1">
-          <Search
-            size={20}
-            strokeWidth={1.8}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-          />
-
-          <input
-            type="text"
-            value={search}
-            onChange={(e) =>
-              handleSearch(e.target.value)
-            }
-            placeholder="Search tickets by ID, subject or user..."
-            className="h-12 w-full rounded-[10px] border border-[#DCE3ED] bg-white pl-11 pr-4 text-[16px] text-[#344054] outline-none placeholder:text-[#94A3B8] focus:border-[#2563EB]"
-          />
-        </div>
+        <AdminSearchBar
+          value={search}
+          onChange={(e) => handleSearch(e.target ? e.target.value : e)}
+          onClear={() => handleSearch("")}
+          placeholder="Search tickets by ID, subject or user..."
+          className="flex-1"
+        />
 
         {/* ================= CATEGORY ================= */}
 

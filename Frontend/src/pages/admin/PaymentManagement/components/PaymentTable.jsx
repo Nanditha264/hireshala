@@ -4,6 +4,7 @@ import { mockTransactions } from "../data/mockPaymentData";
 import PaymentDetailModal from "./PaymentDetailModal";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 const PaymentTable = () => {
   const [transactions, setTransactions] = useState(mockTransactions);
@@ -147,17 +148,13 @@ const PaymentTable = () => {
     <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-slate-100/90">
       {/* Top Header / Filter Controls */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4 mb-5">
-        {/* Left Search Bar - Full width on mobile, max 501.12px on desktop */}
-        <div className="relative w-full h-10">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by student ID, transaction id..."
-            className="w-full h-full pl-10 pr-4 bg-white border border-slate-200 rounded-lg font-['Inter'] font-normal text-[12.18px] text-[#1E293B] placeholder-[#9CA3AF] tracking-[0px] leading-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all shadow-2xs"
-          />
-        </div>
+        {/* Left Search Bar */}
+        <AdminSearchBar
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          onClear={() => setSearchTerm("")}
+          placeholder="Search by student ID, transaction id..."
+        />
 
         {/* Right Action Controls - Side by side row on mobile */}
         <div className="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">

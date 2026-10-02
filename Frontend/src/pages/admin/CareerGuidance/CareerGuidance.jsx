@@ -8,6 +8,7 @@ import { sessions as initialSessions } from "./sessionsData";
 import StatCard from "./StatCard";
 import ViewButton from "../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import AdminSearchBar from "../../../components/admin/common/AdminSearchBar";
 
 const STATUS_STYLES = {
   COMPLETED: {
@@ -459,22 +460,13 @@ const CareerGuidance = () => {
 
       <div className="overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white">
         <div className="flex flex-col gap-4 border-b border-[#E2E8F0] p-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="relative w-full ">
-            <Search
-              size={18}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
-            />
-
-            <input
-              type="text"
-              value={search}
-              onChange={(event) =>
-                handleSearch(event.target.value)
-              }
-              placeholder="Search by name, email, or mobile no."
-              className="h-[42px] w-full rounded-[8px] border border-[#DCE3EC] bg-white pl-10 pr-3 text-[13px] text-[#111827] outline-none placeholder:text-[#94A3B8] focus:border-[#123E91]"
-            />
-          </div>
+          <AdminSearchBar
+            value={search}
+            onChange={(event) => handleSearch(event.target ? event.target.value : event)}
+            onClear={() => handleSearch("")}
+            placeholder="Search by name, email, or mobile no."
+            className="w-full"
+          />
 
           <div className="flex items-center gap-2.5">
             <StatusFilterDropdown
