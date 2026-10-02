@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import ViewInternshipModal from './ViewInternshipModal';
 import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
+import ViewButton from '../../../../components/admin/common/ViewButton';
+import CommonPagination from '../../../../components/admin/common/CommonPagination';
 
 const STATUS_OPTIONS = [
     { label: "ALL", value: "All", color: "text-[#18253A]" },
@@ -284,13 +286,7 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3.5 whitespace-nowrap text-center">
-                                                <button 
-                                                    onClick={() => handleViewDetails(item)}
-                                                    className="text-white px-6 py-1.5 rounded-md text-xs font-medium transition-colors hover:opacity-90 min-w-[76px] cursor-pointer shadow-xs"
-                                                    style={{ background: 'linear-gradient(90deg, #1A56DB 0%, #0E2E75 100%)' }}
-                                                >
-                                                    View
-                                                </button>
+                                                <ViewButton onClick={() => handleViewDetails(item)} label="View" />
                                             </td>
                                         </tr>
                                     );
@@ -301,77 +297,17 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
             </section>
 
             {/* Pagination */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-4 mt-2 border-t border-slate-100">
-                <div className="text-xs sm:text-sm text-slate-500">
-                    Showing {filteredInternships.length === 0 ? 0 : indexOfFirstItem + 1} to {Math.min(indexOfLastItem, filteredInternships.length)} of {filteredInternships.length} sessions.
-                </div>
-                
-                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto mt-2 sm:mt-0">
-                    <div className="flex items-center gap-1.5 overflow-x-auto">
-                        <button 
-                            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
-                            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                            aria-label="Previous page"
-                        >
-                            <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        
-                        {Array.from({ length: totalPages }, (_, i) => {
-                            const pageNumber = i + 1;
-                            if (
-                                pageNumber === 1 || 
-                                pageNumber === totalPages || 
-                                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
-                            ) {
-                                return (
-                                    <button 
-                                        key={`page-btn-${pageNumber}`} 
-                                        className={`w-8 h-8 flex items-center justify-center rounded-lg border text-sm font-medium shrink-0 transition-colors
-                                            ${currentPage === pageNumber 
-                                                ? 'bg-blue-600 text-white border-blue-600 font-semibold shadow-xs' 
-                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
-                                        onClick={() => setCurrentPage(pageNumber)}
-                                    >
-                                        {pageNumber}
-                                    </button>
-                                );
-                            } else if (pageNumber === currentPage - 2 || pageNumber === currentPage + 2) {
-                                return <span key={`page-ellipsis-${pageNumber}`} className="w-8 text-center text-slate-400 shrink-0">...</span>;
-                            }
-                            return null;
-                        })}
-
-                        <button 
-                            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
-                            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                            disabled={currentPage === 0 || currentPage === totalPages}
-                            aria-label="Next page"
-                        >
-                            <ChevronRight className="w-4 h-4" />
-                        </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 shrink-0">
-                        <span className="whitespace-nowrap">Rows per page:</span>
-                        <div className="relative">
-                            <select 
-                                className="appearance-none border border-slate-200 rounded-lg pl-3 pr-8 py-1.5 bg-white outline-none focus:border-blue-500 cursor-pointer text-slate-700 font-medium text-xs sm:text-sm"
-                                value={rowsPerPage}
-                                onChange={(e) => {
-                                    setRowsPerPage(Number(e.target.value));
-                                    setCurrentPage(1);
-                                }}
-                            >
-                                <option value={10}>10</option>
-                                <option value={20}>20</option>
-                                <option value={50}>50</option>
-                            </select>
-                            <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <CommonPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredInternships.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(page) => setCurrentPage(page)}
+                onRowsPerPageChange={(size) => {
+                    setRowsPerPage(size);
+                    setCurrentPage(1);
+                }}
+            />
 
             {/* View Modal */}
             <ViewInternshipModal

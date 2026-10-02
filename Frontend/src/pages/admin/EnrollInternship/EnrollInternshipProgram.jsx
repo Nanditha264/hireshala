@@ -49,7 +49,7 @@ export default function EnrollInternshipProgram() {
       const matchesStatus = statusFilter === "ALL" || row.status === statusFilter;
       const q = search.trim().toLowerCase();
       const matchesSearch =
-        !q || row.name.toLowerCase().includes(q) || row.email.toLowerCase().includes(q) || row.phone.toLowerCase().includes(q) || row.status.toLowerCase().includes(q) ;
+        !q || row.name.toLowerCase().includes(q) || row.email.toLowerCase().includes(q) || row.phone.toLowerCase().includes(q) || row.status.toLowerCase().includes(q);
       return matchesStatus && matchesSearch;
     });
   }, [search, statusFilter]);
@@ -95,7 +95,7 @@ export default function EnrollInternshipProgram() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E7EEF8] p-3 sm:p-6">
+    <div className="min-h-screen ">
       <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         {/* Title — visible on mobile only */}
         <h1 className="text-lg sm:text-2xl font-bold text-blue-900 sm:hidden">

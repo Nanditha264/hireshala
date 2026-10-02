@@ -3,6 +3,8 @@ import { jobsData } from './mock.js';
 import { Search, Plus, Download, ChevronDown } from 'lucide-react';
 import JobDetailsModal from './JobDetailsModal';
 import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
+import ViewButton from '../../../../components/admin/common/ViewButton';
+import CommonPagination from '../../../../components/admin/common/CommonPagination';
 
 const STATUS_OPTIONS = [
     { label: "ALL", value: "All", color: "text-[#18253A]" },
@@ -180,13 +182,7 @@ const JobsTable = () => {
                                         <span className={`font-bold text-xs ${getStatusStyle(job.status)}`}>{job.status}</span>
                                     </td>
                                     <td className="py-2.5 whitespace-nowrap text-sm pr-4 sm:pr-5 pl-3">
-                                        <button 
-                                            className="text-white px-6 py-1.5 rounded-md text-xs font-medium transition-colors hover:opacity-90 min-w-[80px]"
-                                            style={{ background: 'linear-gradient(90deg, #1A56DB 0%, #0E2E75 100%)' }}
-                                            onClick={() => setSelectedJob(job)}
-                                        >
-                                            View
-                                        </button>
+                                        <ViewButton onClick={() => setSelectedJob(job)} label="View" />
                                     </td>
                                 </tr>
                             ))}
@@ -196,77 +192,17 @@ const JobsTable = () => {
             </div>
 
             {/* Pagination */}
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 p-3 sm:p-4 border-t border-slate-100 bg-white">
-                <div className="text-sm text-slate-500 text-left">
-                    Showing {filteredJobs.length === 0 ? 0 : indexOfFirstJob + 1} to {Math.min(indexOfLastJob, filteredJobs.length)} of {filteredJobs.length} sessions.
-                </div>
-
-                <div className="flex flex-row items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
-                    <div className="flex items-center gap-1 sm:gap-2">
-                        <button
-                            className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 font-medium"
-                            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                            disabled={currentPage === 1}
-                        >
-                            &lt;
-                        </button>
-
-                        {[...Array(totalPages)].map((_, i) => {
-                            const pageNumber = i + 1;
-                            if (
-                                pageNumber === 1 ||
-                                pageNumber === totalPages ||
-                                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
-                            ) {
-                                return (
-                                    <button
-                                        key={pageNumber}
-                                        className={`w-8 h-8 flex items-center justify-center rounded-md border text-sm font-medium shrink-0 transition-colors
-                                            ${currentPage === pageNumber
-                                                ? 'bg-blue-600 text-white border-blue-600'
-                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
-                                        onClick={() => setCurrentPage(pageNumber)}
-                                    >
-                                        {pageNumber}
-                                    </button>
-                                );
-                            } else if (pageNumber === currentPage - 2 || pageNumber === currentPage + 2) {
-                                return <span key={`dots-${pageNumber}`} className="w-8 text-center text-slate-400 shrink-0">...</span>;
-                            }
-                            return null;
-                        })}
-
-                        <button
-                            className="w-8 h-8 flex items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed shrink-0 font-medium"
-                            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                            disabled={currentPage === 0 || currentPage === totalPages}
-                        >
-                            &gt;
-                        </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
-                        <span className="hidden sm:inline">Rows per page:</span>
-                        <span className="sm:hidden">Rows:</span>
-                        <div className="relative">
-                            <select
-                                className="appearance-none border border-slate-200 rounded-md pl-2 pr-6 sm:pl-3 sm:pr-8 py-1 sm:py-1.5 bg-white outline-none focus:border-slate-300 cursor-pointer text-slate-700 font-medium text-xs sm:text-sm"
-                                value={rowsPerPage}
-                                onChange={(e) => {
-                                    setRowsPerPage(Number(e.target.value));
-                                    setCurrentPage(1);
-                                }}
-                            >
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                                <option value={100}>100</option>
-                            </select>
-                            <ChevronDown className="w-4 h-4 text-slate-500 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <CommonPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={filteredJobs.length}
+                rowsPerPage={rowsPerPage}
+                onPageChange={(page) => setCurrentPage(page)}
+                onRowsPerPageChange={(size) => {
+                    setRowsPerPage(size);
+                    setCurrentPage(1);
+                }}
+            />
 
             {/* Modal */}
             <JobDetailsModal

@@ -359,9 +359,8 @@ const BasicInformation = ({
             value={formData.fullName}
             onChange={onInputChange}
             placeholder="e.g. Aman Nagpal"
-            className={`${INPUT_CLASS} ${
-              errors.fullName ? "admin-input-error" : ""
-            }`}
+            className={`${INPUT_CLASS} ${errors.fullName ? "admin-input-error" : ""
+              }`}
           />
         </FormField>
 
@@ -376,9 +375,8 @@ const BasicInformation = ({
             value={formData.email}
             onChange={onInputChange}
             placeholder="agam@hireshala.com"
-            className={`${INPUT_CLASS} ${
-              errors.email ? "admin-input-error" : ""
-            }`}
+            className={`${INPUT_CLASS} ${errors.email ? "admin-input-error" : ""
+              }`}
           />
         </FormField>
 
@@ -439,9 +437,8 @@ const BasicInformation = ({
               value={formData.expiryDate}
               onChange={onInputChange}
               onClick={openDatePicker}
-              className={`${INPUT_CLASS} cursor-pointer pr-11 ${
-                errors.expiryDate ? "admin-input-error" : ""
-              }`}
+              className={`${INPUT_CLASS} cursor-pointer pr-11 ${errors.expiryDate ? "admin-input-error" : ""
+                }`}
             />
 
             <button
@@ -481,9 +478,8 @@ const PasswordInput = ({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`${INPUT_CLASS} pr-11 ${
-          hasError ? "admin-input-error" : ""
-        }`}
+        className={`${INPUT_CLASS} pr-11 ${hasError ? "admin-input-error" : ""
+          }`}
       />
 
       <button
@@ -509,9 +505,8 @@ const RoleSelect = ({ value, onChange, hasError }) => {
         name="selectedRole"
         value={value}
         onChange={onChange}
-        className={`${INPUT_CLASS} cursor-pointer appearance-none pr-10 ${
-          hasError ? "admin-input-error" : ""
-        }`}
+        className={`${INPUT_CLASS} cursor-pointer appearance-none pr-10 ${hasError ? "admin-input-error" : ""
+          }`}
       >
         {ROLE_OPTIONS.map((role) => (
           <option key={role} value={role}>
@@ -538,24 +533,20 @@ const AccountStatus = ({ active, onToggle }) => {
       <button
         type="button"
         onClick={onToggle}
-        aria-label={`Set account status to ${
-          active ? "inactive" : "active"
-        }`}
-        className={`relative h-[20px] w-[38px] cursor-pointer rounded-full transition ${
-          active ? "bg-[#0d6edb]" : "bg-[#cbd5e1]"
-        }`}
+        aria-label={`Set account status to ${active ? "inactive" : "active"
+          }`}
+        className={`relative h-[20px] w-[38px] cursor-pointer rounded-full transition ${active ? "bg-[#0d6edb]" : "bg-[#cbd5e1]"
+          }`}
       >
         <span
-          className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-all ${
-            active ? "right-[3px]" : "left-[3px]"
-          }`}
+          className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-all ${active ? "right-[3px]" : "left-[3px]"
+            }`}
         />
       </button>
 
       <span
-        className={`text-[12px] font-medium ${
-          active ? "text-[#329c57]" : "text-[#8a8a8a]"
-        }`}
+        className={`text-[12px] font-medium ${active ? "text-[#329c57]" : "text-[#8a8a8a]"
+          }`}
       >
         {active ? "Active" : "Inactive"}
       </span>

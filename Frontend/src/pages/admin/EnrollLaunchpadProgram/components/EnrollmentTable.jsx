@@ -1,4 +1,5 @@
 import LaunchpadTable from "../../CorporateLaunchpad/components/LaunchpadTable";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 
 const renderStatus = (status) => {
   switch (status) {
@@ -45,13 +46,7 @@ const ENROLLMENT_COLUMNS = [
     header: "ACTION",
     cellClass: "whitespace-nowrap",
     render: (item, _, onOpenViewProfile) => (
-      <button
-        type="button"
-        onClick={() => onOpenViewProfile(item)}
-        className="bg-gradient-to-r from-[#1A56DB] to-[#0E2E75] text-white px-3.5 py-1.5 rounded-[8px] font-medium text-[13px] hover:opacity-90 transition shadow-xs cursor-pointer"
-      >
-        View Profile
-      </button>
+      <ViewButton onClick={() => onOpenViewProfile(item)} label="View Profile" />
     ),
   },
 ];

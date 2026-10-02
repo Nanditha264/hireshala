@@ -1,11 +1,13 @@
 "use client";
 
-import  { useState, useMemo, useCallback } from "react";
-import {Users,CheckCircle2,Hourglass,CalendarDays,Search,ChevronDown,ChevronLeft,ChevronRight,Download,} from "lucide-react";
+import { useState, useMemo, useCallback } from "react";
+import { Users, CheckCircle2, Hourglass, CalendarDays, Search, ChevronDown, ChevronLeft, ChevronRight, Download, } from "lucide-react";
 
 import SessionDetails from "./SessionDetails";
 import { sessions as initialSessions } from "./sessionsData";
 import StatCard from "./StatCard";
+import ViewButton from "../../../components/admin/common/ViewButton";
+import CommonPagination from "../../../components/admin/common/CommonPagination";
 
 const STATUS_STYLES = {
   COMPLETED: {
@@ -108,20 +110,7 @@ const getStatusStyle = (status) =>
   };
 
 
-const PaginationButton = ({
-  icon: Icon,
-  disabled,
-  onClick,
-}) => (
-  <button
-    type="button"
-    disabled={disabled}
-    onClick={onClick}
-    className="flex h-[34px] w-[34px] items-center justify-center rounded-[7px] border border-[#DCE3EC] bg-white text-[#64748B] transition hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-40"
-  >
-    <Icon size={16} />
-  </button>
-);
+
 
 const StatusFilterDropdown = ({
   value,
@@ -139,9 +128,8 @@ const StatusFilterDropdown = ({
 
       <ChevronDown
         size={15}
-        className={`text-[#64748B] transition-transform ${
-          open ? "rotate-180" : ""
-        }`}
+        className={`text-[#64748B] transition-transform ${open ? "rotate-180" : ""
+          }`}
       />
     </button>
 
@@ -167,11 +155,10 @@ const TableHeaderRow = () => (
     {TABLE_HEADERS.map((header) => (
       <th
         key={header.label}
-        className={`px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B] ${
-          header.align === "center"
-            ? "text-center"
-            : "text-left"
-        }`}
+        className={`px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B] ${header.align === "center"
+          ? "text-center"
+          : "text-left"
+          }`}
       >
         {header.label}
       </th>
@@ -240,17 +227,7 @@ const SessionRow = ({
       </td>
 
       <td className="px-5 py-3.5 text-center">
-        <button
-          type="button"
-          onClick={() => onView(session)}
-          className="mx-auto flex h-[24px] w-[68px] cursor-pointer items-center justify-center rounded-[6px] text-[11px] font-semibold text-white shadow-sm transition-opacity duration-200 hover:opacity-90"
-          style={{
-            background:
-              "linear-gradient(90deg, rgb(26, 86, 219) 0%, rgb(14, 46, 117) 100%)",
-          }}
-        >
-          View
-        </button>
+        <ViewButton onClick={() => onView(session)} label="View" className="mx-auto" />
       </td>
     </tr>
   );
@@ -332,11 +309,11 @@ const CareerGuidance = () => {
   const [statusFilter, setStatusFilter] =
     useState("All Status");
   const [statusOpen, setStatusOpen] = useState(false);
-const [selectedSession, setSelectedSession] =useState(null);
-const [currentPage, setCurrentPage] = useState(1);
-const [dateRangeOpen, setDateRangeOpen] = useState(false);
-const [startDate, setStartDate] = useState("");
-const [endDate, setEndDate] = useState("");
+  const [selectedSession, setSelectedSession] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dateRangeOpen, setDateRangeOpen] = useState(false);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const sessionStats = useMemo(() => {
     const stats = {
       total: sessionData.length,
@@ -378,25 +355,25 @@ const [endDate, setEndDate] = useState("");
             .toLowerCase()
             .includes(searchValue)
       );
-const matchesStatus =
-  statusFilter === "All Status" ||
-  session.status === statusFilter;
+      const matchesStatus =
+        statusFilter === "All Status" ||
+        session.status === statusFilter;
 
-const sessionDate = new Date(session.bookingDate);
+      const sessionDate = new Date(session.bookingDate);
 
-const matchesStartDate =
-  !startDate || sessionDate >= new Date(startDate);
+      const matchesStartDate =
+        !startDate || sessionDate >= new Date(startDate);
 
-const matchesEndDate =
-  !endDate ||
-  sessionDate <= new Date(`${endDate}T23:59:59`);
+      const matchesEndDate =
+        !endDate ||
+        sessionDate <= new Date(`${endDate}T23:59:59`);
 
-return (
-  matchesSearch &&
-  matchesStatus &&
-  matchesStartDate &&
-  matchesEndDate
-);
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesStartDate &&
+        matchesEndDate
+      );
     });
   }, [sessionData, search, statusFilter]);
 
@@ -460,7 +437,7 @@ return (
   }, [filteredSessions]);
 
   return (
-    <div className="min-h-screen w-full p-6">
+    <div className="min-h-screen w-full ">
       <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {STAT_CARDS.map((card) => (
           <StatCard
@@ -470,8 +447,8 @@ return (
             value={
               card.valueKey === "onHold"
                 ? String(
-                    sessionStats[card.valueKey]
-                  ).padStart(2, "0")
+                  sessionStats[card.valueKey]
+                ).padStart(2, "0")
                 : sessionStats[card.valueKey]
             }
             iconBg={card.iconBg}
@@ -509,79 +486,79 @@ return (
               onSelect={handleStatusFilter}
             />
 
-           <div className="relative">
-  <button
-    type="button"
-    onClick={() =>
-      setDateRangeOpen((previous) => !previous)
-    }
-    className="flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-medium text-[#475569] transition hover:bg-[#F8FAFC]"
-  >
-    <span>Date Range</span>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() =>
+                  setDateRangeOpen((previous) => !previous)
+                }
+                className="flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-medium text-[#475569] transition hover:bg-[#F8FAFC]"
+              >
+                <span>Date Range</span>
 
-    <CalendarDays
-      size={15}
-      strokeWidth={1.7}
-      className="text-[#64748B]"
-    />
-  </button>
+                <CalendarDays
+                  size={15}
+                  strokeWidth={1.7}
+                  className="text-[#64748B]"
+                />
+              </button>
 
-  {dateRangeOpen && (
-    <div className="absolute right-0 top-[48px] z-50 w-[280px] rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
-      <p className="mb-3 text-[13px] font-semibold text-[#111827]">
-        Date Range
-      </p>
+              {dateRangeOpen && (
+                <div className="absolute right-0 top-[48px] z-50 w-[280px] rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
+                  <p className="mb-3 text-[13px] font-semibold text-[#111827]">
+                    Date Range
+                  </p>
 
-      <div className="space-y-3">
-        <div>
-          <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
-            From
-          </label>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+                        From
+                      </label>
 
-          <input
-            type="date"
-            value={startDate}
-            onChange={(event) => {
-              setStartDate(event.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
-          />
-        </div>
+                      <input
+                        type="date"
+                        value={startDate}
+                        onChange={(event) => {
+                          setStartDate(event.target.value);
+                          setCurrentPage(1);
+                        }}
+                        className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
+                      />
+                    </div>
 
-        <div>
-          <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
-            To
-          </label>
+                    <div>
+                      <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+                        To
+                      </label>
 
-          <input
-            type="date"
-            value={endDate}
-            min={startDate}
-            onChange={(event) => {
-              setEndDate(event.target.value);
-              setCurrentPage(1);
-            }}
-            className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
-          />
-        </div>
+                      <input
+                        type="date"
+                        value={endDate}
+                        min={startDate}
+                        onChange={(event) => {
+                          setEndDate(event.target.value);
+                          setCurrentPage(1);
+                        }}
+                        className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
+                      />
+                    </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setStartDate("");
-            setEndDate("");
-            setCurrentPage(1);
-            setDateRangeOpen(false);
-          }}
-          className="w-full rounded-[7px] border border-[#DCE3EC] py-2 text-[12px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC]"
-        >
-          Clear
-        </button>
-      </div>
-    </div>
-  )}
-</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStartDate("");
+                        setEndDate("");
+                        setCurrentPage(1);
+                        setDateRangeOpen(false);
+                      }}
+                      className="w-full rounded-[7px] border border-[#DCE3EC] py-2 text-[12px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC]"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             <button
               type="button"
@@ -623,91 +600,13 @@ return (
           </table>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12px] text-[#64748B]">
-            Showing{" "}
-            <span className="font-medium text-[#111827]">
-              {filteredSessions.length === 0
-                ? 0
-                : startIndex + 1}
-            </span>{" "}
-            to{" "}
-            <span className="font-medium text-[#111827]">
-              {Math.min(
-                startIndex + ROWS_PER_PAGE,
-                filteredSessions.length
-              )}
-            </span>{" "}
-            of{" "}
-            <span className="font-medium text-[#111827]">
-              {filteredSessions.length}
-            </span>{" "}
-            sessions.
-          </p>
-
-          <div className="flex items-center gap-1.5">
-            <PaginationButton
-              icon={ChevronLeft}
-              disabled={safeCurrentPage === 1}
-              onClick={() =>
-                setCurrentPage((page) =>
-                  Math.max(1, page - 1)
-                )
-              }
-            />
-
-            {Array.from(
-              { length: totalPages },
-              (_, index) => index + 1
-            ).map((page) => (
-              <button
-                key={page}
-                type="button"
-                onClick={() => setCurrentPage(page)}
-                className={`flex h-[34px] min-w-[34px] items-center justify-center rounded-[7px] border px-2 text-[12px] font-medium transition ${
-                  safeCurrentPage === page
-                    ? "border-[#2563EB] bg-[#2563EB] text-white"
-                    : "border-[#DCE3EC] bg-white text-[#64748B] hover:bg-[#F8FAFC]"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-
-            <PaginationButton
-              icon={ChevronRight}
-              disabled={
-                safeCurrentPage === totalPages
-              }
-              onClick={() =>
-                setCurrentPage((page) =>
-                  Math.min(totalPages, page + 1)
-                )
-              }
-            />
-
-            <div className="ml-5 flex items-center gap-2">
-              <span className="text-[12px] text-[#64748B]">
-                Rows per page:
-              </span>
-
-              <div className="relative">
-                <select
-                  value={ROWS_PER_PAGE}
-                  disabled
-                  className="h-[34px] appearance-none rounded-[7px] border border-[#DCE3EC] bg-white pl-3 pr-8 text-[12px] text-[#475569] outline-none"
-                >
-                  <option>10</option>
-                </select>
-
-                <ChevronDown
-                  size={14}
-                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B]"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <CommonPagination
+          currentPage={safeCurrentPage}
+          totalPages={totalPages}
+          totalItems={filteredSessions.length}
+          rowsPerPage={ROWS_PER_PAGE}
+          onPageChange={(page) => setCurrentPage(page)}
+        />
       </div>
 
       {selectedSession && (

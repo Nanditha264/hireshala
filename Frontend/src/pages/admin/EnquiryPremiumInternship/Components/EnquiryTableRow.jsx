@@ -1,6 +1,6 @@
 import React from 'react';
 import StatusBadge from './StatusBadge.jsx';
-import ViewProfileButton from './ViewProfileButton.jsx';
+import ViewButton from '../../../../components/admin/common/ViewButton';
 
 export default function EnquiryTableRow({ enquiry, onViewProfile }) {
   return (
@@ -21,7 +21,7 @@ export default function EnquiryTableRow({ enquiry, onViewProfile }) {
         <StatusBadge status={enquiry.status} />
       </td>
       <td className="py-4 pl-3 pr-6 align-middle text-right whitespace-nowrap">
-        <ViewProfileButton onClick={() => onViewProfile(enquiry)} />
+        <ViewButton onClick={() => onViewProfile(enquiry)} label="View Profile" />
       </td>
     </tr>
   );

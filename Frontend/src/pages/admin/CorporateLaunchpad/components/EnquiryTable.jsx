@@ -1,4 +1,5 @@
 import LaunchpadTable from "./LaunchpadTable";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 
 const renderStatus = (status) => {
   switch (status) {
@@ -44,13 +45,7 @@ const ENQUIRY_COLUMNS = [
     headerClass: "text-center",
     cellClass: "text-center whitespace-nowrap",
     render: (item, _, onOpenViewProfile) => (
-      <button
-        type="button"
-        onClick={() => onOpenViewProfile(item)}
-        className="px-5 py-1.5 text-white text-xs font-semibold rounded-lg transition shadow-xs hover:opacity-90 cursor-pointer bg-gradient-to-r from-[#1A56DB] to-[#0E2E75]"
-      >
-        View Profile
-      </button>
+      <ViewButton onClick={() => onOpenViewProfile(item)} label="View Profile" />
     ),
   },
 ];

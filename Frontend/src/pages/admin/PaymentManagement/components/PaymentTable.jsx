@@ -3,6 +3,7 @@ import { Search, ChevronDown, Download, ChevronLeft, ChevronRight } from "lucide
 import { mockTransactions } from "../data/mockPaymentData";
 import PaymentDetailModal from "./PaymentDetailModal";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 
 const PaymentTable = () => {
   const [transactions, setTransactions] = useState(mockTransactions);
@@ -326,14 +327,9 @@ const PaymentTable = () => {
                     <span className={item.statusColor}>{item.status}</span>
                   </td>
 
-                  {/* ACTIONS - Exact Figma Specs: Width 80px, Height 25px, Radius 8px, Gradient #1A56DB to #0E2E75, Font Inter 700 12px #FFFFFF */}
+                  {/* ACTIONS */}
                   <td className="py-4 px-4 text-center whitespace-nowrap">
-                    <button
-                      onClick={() => handleOpenDetail(item)}
-                      className="w-[80px] h-[25px] rounded-[8px] bg-gradient-to-r from-[#1A56DB] to-[#0E2E75] hover:opacity-90 font-['Inter'] font-bold text-[12px] text-white tracking-[0px] leading-[16px] flex items-center justify-center text-center mx-auto shadow-2xs transition-all cursor-pointer active:scale-95"
-                    >
-                      View
-                    </button>
+                    <ViewButton onClick={() => handleOpenDetail(item)} label="View" className="mx-auto" />
                   </td>
                 </tr>
               ))

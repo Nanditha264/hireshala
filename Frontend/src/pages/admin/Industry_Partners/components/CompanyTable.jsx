@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import CompanyLogo from "./CompanyLogos";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 
 const getSafeWebsiteUrl = (website) => {
   if (!website) return "#";
@@ -320,14 +321,7 @@ export default function CompanyTable({
 
                     {/* Actions */}
                     <td className="py-4 px-4 text-center">
-                      <button
-                        onClick={() => onOpenViewModal(company)}
-                        type="button"
-                        className="px-5 py-1.5 text-white text-xs font-semibold rounded-lg transition shadow-xs hover:opacity-90"
-                        style={{ background: "linear-gradient(90deg, #1A56DB 0%, #0E2E75 100%)" }}
-                      >
-                        View
-                      </button>
+                      <ViewButton onClick={() => onOpenViewModal(company)} label="View" />
                     </td>
                   </tr>
                 );

@@ -77,13 +77,13 @@ export default function EnquiryPage() {
 
   return (
     <>
-      <div className={`mx-auto flex max-w-[1400px] mt-[-20px] flex-col gap-4 p-4 sm:gap-5 sm:p-6 ${selectedEnquiry ? 'blur-sm' : ''}`}>
-        
+      <div className={`mx-auto flex max-w-[1400px]  flex-col gap-4  sm:gap-5  ${selectedEnquiry ? 'blur-sm' : ''}`}>
+
         {/* Title Added Here - Customized strictly for mobile */}
         <h1 className="text-2xl font-bold tracking-tight text-[#031b5d] leading-snug sm:hidden">
-  Enquiry- Premium Internship <br />
-  Program
-</h1>
+          Enquiry- Premium Internship <br />
+          Program
+        </h1>
 
         <StatsOverview stats={stats} />
 
