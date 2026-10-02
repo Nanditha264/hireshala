@@ -208,11 +208,16 @@ export default function SearchFilter({
             "linear-gradient(356.8deg, #012C7A -8.73%, #0046BD 97.09%)",
         }}
       >
-        <div className="absolute right-0 top-0 bottom-0 w-[45%] hidden md:block pointer-events-none">
-          <div className="relative w-full h-full">
-            <div className="absolute top-[20px] right-[100px] w-[240px] h-[160px] rounded-3xl bg-white/10 border border-white/10 backdrop-blur-xl shadow-[0_20px_50px_rgba(255,255,255,0.08)]" />
-            <div className="absolute top-[6px] right-[70px] w-[140px] h-[110px] rounded-2xl bg-white/20 border border-white/10 backdrop-blur-xl" />
-            <div className="absolute top-[120px] right-[315px] w-10 h-10 rounded-full bg-white/25 border border-white/10 backdrop-blur-xl" />
+        <div className="absolute right-0 top-0 bottom-0 w-[45%] hidden md:flex items-center justify-end pointer-events-none pr-8">
+          <div className="relative w-[310px] h-[210px]">
+            {/* 1. Main Base Translucent Box */}
+            <div className="absolute top-[30px] right-[35px] w-[235px] h-[150px] rounded-3xl border border-white/20 bg-white/[0.12] backdrop-blur-md shadow-2xl" />
+
+            {/* 2. Top-Right Overlapping Translucent Box */}
+            <div className="absolute top-[5px] right-[5px] w-[140px] h-[105px] rounded-2xl border border-white/25 bg-white/[0.22] backdrop-blur-md z-10 shadow-lg" />
+
+            {/* 3. Bottom-Left Overlapping Translucent Circle */}
+            <div className="absolute top-[156px] right-[246px] w-[48px] h-[48px] rounded-full border border-white/30 bg-white/[0.25] backdrop-blur-md z-20 shadow-md" />
           </div>
         </div>
 
