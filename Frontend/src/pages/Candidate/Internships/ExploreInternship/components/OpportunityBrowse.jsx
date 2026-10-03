@@ -558,19 +558,21 @@ export default function OpportunityBrowse({
   const itemToDisplay = isDetailedMatching ? detailedItem : (selected || detailedItem);
 
   return (
-    <main className="flex-1 bg-[#F8FAFC] w-full min-h-screen px-3 sm:px-6 lg:px-8 py-4 sm:py-5 flex flex-col gap-4 font-sans">
-      <SearchFilter
-        type={type}
-        search={search}
-        onSearchChange={setSearch}
-        filters={filters}
-        activeFilter={filter}
-        onFilterChange={setFilter}
-      />
+    <main className="flex-1 bg-[#F8FAFC] w-full min-h-screen lg:min-h-0 lg:h-[calc(100vh-80px)] lg:max-h-[calc(100vh-80px)] lg:overflow-hidden px-3 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex flex-col gap-3 sm:gap-4 font-sans">
+      <div className="shrink-0 w-full">
+        <SearchFilter
+          type={type}
+          search={search}
+          onSearchChange={setSearch}
+          filters={filters}
+          activeFilter={filter}
+          onFilterChange={setFilter}
+        />
+      </div>
 
-      <div className="flex-1 min-h-0 w-full h-screen">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] gap-5 items-start">
-          <div className={`${mobileTab === "detail" ? "hidden lg:block" : "block"}`}>
+      <div className="flex-1 min-h-0 w-full lg:h-full">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch lg:h-full lg:min-h-0">
+          <div className={`lg:h-full lg:min-h-0 ${mobileTab === "detail" ? "hidden lg:block" : "block"}`}>
             <InternshipListPanel
               type={type}
               items={displayItems}
@@ -579,7 +581,7 @@ export default function OpportunityBrowse({
             />
           </div>
 
-          <div className={`${mobileTab === "list" ? "hidden lg:block" : "block"}`}>
+          <div className={`lg:h-full lg:min-h-0 ${mobileTab === "list" ? "hidden lg:block" : "block"}`}>
             <OpportunityDetailPanel
               item={itemToDisplay}
               type={type}
