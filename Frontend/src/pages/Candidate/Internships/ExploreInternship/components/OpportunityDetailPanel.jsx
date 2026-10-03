@@ -386,7 +386,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                     <span>
                       {isNaN(Number(openingsDisplay))
                         ? openingsDisplay
-                        : `${Number(openingsDisplay).toLocaleString()} ${Number(openingsDisplay) === 1 ? "Opening" : "Openings"}`}
+                        : Number(openingsDisplay).toLocaleString()}
                     </span>
                   </span>
                 )}
@@ -531,7 +531,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <p className="mt-0.5 text-xs sm:text-sm font-bold text-slate-900 truncate">
                   {isNaN(Number(openingsDisplay))
                     ? openingsDisplay || "-"
-                    : `${Number(openingsDisplay).toLocaleString()} ${Number(openingsDisplay) === 1 ? "Opening" : "Openings"}`}
+                    : Number(openingsDisplay).toLocaleString()}
                 </p>
               </div>
             </div>
