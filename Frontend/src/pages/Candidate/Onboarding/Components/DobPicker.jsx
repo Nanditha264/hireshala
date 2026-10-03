@@ -13,9 +13,9 @@ const EDGE_GAP = 8;
 
 // Shared button states, so the day cells and month cells stay in sync
 const STATE_CLASS = {
-  disabled: "text-[#C3C6D5] cursor-not-allowed",
-  selected: "bg-[#012C95] text-white",
-  normal: "text-[#31373F] hover:bg-[#F1F3F8]",
+  disabled: "text-[#94A3B8] opacity-35 cursor-not-allowed pointer-events-none",
+  selected: "bg-[#155EEF] text-white font-semibold shadow-sm",
+  normal: "text-[#1E293B] font-medium hover:bg-blue-50 hover:text-[#155EEF]",
 };
 
 // Flat replacement for the nested ternary Sonar flagged
@@ -31,32 +31,61 @@ const toKey = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 // "1998-07-04" -> { y: 1998, m: 7, d: 4 }. Plain string split rather than
 // new Date(), so a timezone can never shift the day by one.
 const splitDate = (str) => {
-  const [y, m, d] = (str || "").split("-");
-  return { y: Number(y) || 0, m: Number(m) || 0, d: Number(d) || 0 };
+  if (!str || typeof str !== "string") return { y: 0, m: 0, d: 0 };
+  const parts = str.split("-");
+  if (parts.length < 3) return { y: 0, m: 0, d: 0 };
+  const y = Number(parts[0]) || 0;
+  const m = Number(parts[1]) || 0;
+  const d = Number(parts[2]) || 0;
+  return { y, m, d };
 };
 
 // Day 0 of the next month is the last day of this one — handles leap years.
 const daysInMonth = (y, m) => new Date(y, m, 0).getDate();
 
-function DobPicker({ name = "dob", value, onChange, min, max, error , disabled = false}) {
+function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = false }) {
   const wrapRef = useRef(null);
   const panelRef = useRef(null);
   const yearListRef = useRef(null);
 
   const [open, setOpen] = useState(false);
   const [showYears, setShowYears] = useState(false);
-
-  // true = panel sits above the field, false = below
   const [dropUp, setDropUp] = useState(false);
+
+  const today = new Date();
+  const currentY = today.getFullYear();
+  const currentM = today.getMonth() + 1;
 
   const sel = splitDate(value);
   const minD = splitDate(min);
   const maxD = splitDate(max);
 
-  // Which month the calendar is currently showing. Starts on the selected
-  // date, or on the newest allowed month when nothing is picked yet.
-  const [viewY, setViewY] = useState(sel.y || maxD.y);
-  const [viewM, setViewM] = useState(sel.m || maxD.m);
+  // Priority fallback for view month/year:
+  // selected date -> valid max date -> valid min date (>1970) -> current date
+  const getFallbackY = () => {
+    if (sel.y) return sel.y;
+    if (maxD.y && maxD.y > 1970) return maxD.y;
+    if (minD.y && minD.y > 1970) return minD.y;
+    return currentY;
+  };
+
+  const getFallbackM = () => {
+    if (sel.y && sel.m) return sel.m;
+    if (maxD.y && maxD.y > 1970 && maxD.m) return maxD.m;
+    if (minD.y && minD.y > 1970 && minD.m) return minD.m;
+    return currentM;
+  };
+
+  const [viewY, setViewY] = useState(getFallbackY);
+  const [viewM, setViewM] = useState(getFallbackM);
+
+  // Synchronize viewY and viewM whenever open changes to true or value/min/max changes
+  useEffect(() => {
+    if (open) {
+      setViewY(getFallbackY());
+      setViewM(getFallbackM());
+    }
+  }, [open, value, min, max]);
 
   // Close on click outside or Escape
   useEffect(() => {
@@ -73,9 +102,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
     };
   }, [open]);
 
-  // Decide up or down. useLayoutEffect (not useEffect) so the decision is
-  // made before the browser paints — otherwise the panel visibly jumps.
-  // Re-runs on showYears too, because the two views aren't the same height.
+  // Decide up or down positioning
   useLayoutEffect(() => {
     if (!open) return;
 
@@ -87,14 +114,11 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
       const roomBelow = window.innerHeight - field.bottom - EDGE_GAP;
       const roomAbove = field.top - EDGE_GAP;
 
-      // Only flip up if below genuinely doesn't fit AND above fits better.
       setDropUp(roomBelow < panelH && roomAbove > roomBelow);
     };
 
     decide();
 
-    // The field moves as the page scrolls or resizes, so re-check.
-    // capture:true catches scrolling inside any parent container too.
     window.addEventListener("scroll", decide, true);
     window.addEventListener("resize", decide);
     return () => {
@@ -103,9 +127,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
     };
   }, [open, showYears]);
 
-  // Put the current year in the middle of the list when it opens.
-  // Setting scrollTop directly (instead of scrollIntoView) keeps the page
-  // itself from jumping.
+  // Scroll active year into center when year list is shown
   useEffect(() => {
     if (!showYears || !yearListRef.current) return;
     const list = yearListRef.current;
@@ -113,8 +135,16 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
     if (active) list.scrollTop = active.offsetTop - list.clientHeight / 2 + active.clientHeight / 2;
   }, [showYears]);
 
+  // Safely compute range of years
+  const startYear = maxD.y || (currentY + 10);
+  const endYear = minD.y || 1950;
+  const startY = Math.max(startYear, endYear);
+  const endY = Math.min(startYear, endYear);
+
   const years = [];
-  for (let y = maxD.y; y >= minD.y; y--) years.push(y);
+  for (let y = startY; y >= endY; y--) {
+    years.push(y);
+  }
 
   // ISO strings compare correctly as plain text, so < and > are enough here.
   const outOfRange = (key) => (min && key < min) || (max && key > max);
@@ -133,14 +163,20 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
     let y = viewY;
     if (m < 1) { m = 12; y -= 1; }
     if (m > 12) { m = 1; y += 1; }
-    if (y < minD.y || y > maxD.y) return;
+
+    if (minD.y && y < minD.y) return;
+    if (maxD.y && y > maxD.y) return;
+
     setViewY(y);
     setViewM(m);
   };
 
+  // Safe month index (0 to 11) for MONTHS_LONG display
+  const safeMIndex = Math.max(0, Math.min(11, (viewM || 1) - 1));
+
   // Leading blanks so the 1st lands under the right weekday
-  const leadBlanks = new Date(viewY, viewM - 1, 1).getDay();
-  const totalDays = daysInMonth(viewY, viewM);
+  const leadBlanks = new Date(viewY || currentY, safeMIndex, 1).getDay();
+  const totalDays = daysInMonth(viewY || currentY, (viewM || 1));
 
   const cell =
     "h-9 w-9 rounded-lg text-sm flex items-center justify-center transition-colors";
@@ -150,13 +186,13 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
       {/* Trigger — styled to match the other inputs on the form */}
       <button
         type="button"
-  disabled={disabled}
-  onClick={() => {
-    if (!disabled) {
-      setOpen((o) => !o);
-    }
-  }}
-       className={`w-full h-12 md:h-[46px] border border-[#C3C6D5] rounded-lg pl-9 pr-4
+        disabled={disabled}
+        onClick={() => {
+          if (!disabled) {
+            setOpen((o) => !o);
+          }
+        }}
+        className={`w-full h-12 md:h-[46px] border border-[#C3C6D5] rounded-lg pl-9 pr-4
   text-base md:text-[15px] text-left outline-none relative
   ${
     disabled
@@ -168,14 +204,13 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
           <CalendarIcon className="w-[16px] h-[16px] text-[#64748B]" />
         </span>
         <span className={sel.y ? "text-[#31373F]" : "text-[#9AA1B1]"}>
-          {sel.y ? `${pad(sel.d)} ${MONTHS_LONG[sel.m - 1]} ${sel.y}` : "Select date"}
+          {sel.y && sel.m && sel.d ? `${pad(sel.d)} ${MONTHS_LONG[Math.max(0, Math.min(11, sel.m - 1))]} ${sel.y}` : "Select date"}
         </span>
       </button>
 
       {open && (
         <div
           ref={panelRef}
-          // top-full / bottom-full is the whole flip. Everything else is fixed.
           className={`absolute z-30 w-[290px] max-w-[calc(100vw-2rem)] bg-white
                       border border-[#C3C6D5] rounded-xl shadow-lg p-3
                       ${dropUp ? "bottom-full mb-1" : "top-full mt-1"}`}
@@ -187,7 +222,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
               onClick={() => setShowYears((s) => !s)}
               className="text-sm font-semibold text-[#171E21] px-2 py-1 rounded-md hover:bg-[#F1F3F8]"
             >
-              {MONTHS_LONG[viewM - 1]}, {viewY} <span className="text-[10px]">▾</span>
+              {MONTHS_LONG[safeMIndex]}, {viewY || currentY} <span className="text-[10px]">▾</span>
             </button>
 
             {!showYears && (
@@ -214,8 +249,6 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
 
           {showYears ? (
             <>
-              {/* Ordinary overflow-y-auto div, so the scrollbar behaves like
-                  any other scrollbar on the page. */}
               <div
                 ref={yearListRef}
                 className="max-h-[160px] overflow-y-auto border border-[#E5E8F0] rounded-lg mb-2"
@@ -236,14 +269,14 @@ function DobPicker({ name = "dob", value, onChange, min, max, error , disabled =
               <div className="grid grid-cols-4 gap-1">
                 {MONTHS_SHORT.map((label, i) => {
                   const m = i + 1;
-                  const disabled = monthDisabled(viewY, m);
+                  const isDisabled = monthDisabled(viewY, m);
                   return (
                     <button
                       key={label}
                       type="button"
-                      disabled={disabled}
+                      disabled={isDisabled}
                       onClick={() => { setViewM(m); setShowYears(false); }}
-                      className={`h-9 rounded-lg text-sm ${stateClass(disabled, m === viewM)}`}
+                      className={`h-9 rounded-lg text-sm ${stateClass(isDisabled, m === viewM)}`}
                     >
                       {label}
                     </button>
