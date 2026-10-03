@@ -25,14 +25,11 @@ export default function FaqSection() {
     },
   ];
 
-  // Default item 4 (index 3) is open as shown in reference design
-  const [openIds, setOpenIds] = useState({ 4: true });
+  // Initially all closed, only one open at a time
+  const [openId, setOpenId] = useState(null);
 
   const toggle = (id) => {
-    setOpenIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
@@ -46,7 +43,7 @@ export default function FaqSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-6 items-start">
         {faqs.map((faq) => {
-          const isOpen = !!openIds[faq.id];
+          const isOpen = openId === faq.id;
           return (
             <div
               key={faq.id}
