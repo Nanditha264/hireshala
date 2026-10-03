@@ -338,15 +338,14 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <h2 className="font-bold text-base sm:text-lg text-slate-800 leading-snug break-words capitalize">
                   {item.company || "Company"}
                 </h2>
-                <BadgeCheck className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-[#0046BD] shrink-0" />
                 {isManagedHiring && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0046BD] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
                     <Zap className="w-3 h-3 fill-current text-[#0046BD]" />
                     <span>Managed Hiring</span>
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#0046BD] animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 text-[8px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Actively Hiring</span>
                 </span>
               </div>
@@ -355,48 +354,44 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 {positionTitle}
               </h1>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:gap-2.5">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2.5 text-xs text-slate-600">
                 {/* Work Mode */}
                 {workModeDisplay && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                    <Compass className="h-3.5 w-3.5 shrink-0 text-slate-500" strokeWidth={1.8} />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    <Compass className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>{workModeDisplay}</span>
                   </span>
                 )}
 
                 {/* Location */}
                 {locationDisplay && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-500" strokeWidth={1.8} />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>{locationDisplay}</span>
                   </span>
                 )}
 
                 {/* Duration */}
                 {durationDisplay && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                    <Timer className="h-3.5 w-3.5 shrink-0 text-slate-500" strokeWidth={1.8} />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    <Calendar className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>{durationDisplay}</span>
                   </span>
                 )}
 
-
-
-
                 {/* Openings */}
                 {openingsDisplay && openingsDisplay !== "-" && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 transition-colors hover:bg-slate-100">
-                    <Users className="h-3.5 w-3.5 shrink-0 text-slate-500" strokeWidth={1.8} />
-
+                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
+                    <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>
                       {isNaN(Number(openingsDisplay))
                         ? openingsDisplay
-                        : `${Number(openingsDisplay).toLocaleString()} ${Number(openingsDisplay) === 1 ? "Opening" : "Openings"
-                        }`}
+                        : `${Number(openingsDisplay).toLocaleString()} ${Number(openingsDisplay) === 1 ? "Opening" : "Openings"}`}
                     </span>
                   </span>
                 )}
-              </div>        </div>
+              </div>
+            </div>
           </div>
 
           {/* Action Buttons */}
@@ -449,15 +444,15 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             </button>
           </div>
         </div>
-      </div >
+      </div>
 
       {/* ================= SCROLLABLE BODY ================= */}
-      < div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-7 space-y-6" >
+      <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-7 space-y-6">
 
         {/* ================= OPPORTUNITY OVERVIEW (PROFESSIONAL NAUKRI / LINKEDIN STYLE) ================= */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] sm:p-6">
-          {/* Header */}
-          <div className="mb-5 flex items-center gap-3">
+        {/* <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] sm:p-6"> */}
+        {/* Header */}
+        {/* <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0046BD] text-white shadow-sm">
               <Briefcase className="h-[18px] w-[18px]" strokeWidth={2} />
             </div>
@@ -466,239 +461,152 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
               <h3 className="text-base font-bold text-slate-900 sm:text-lg">
                 Opportunity Overview
               </h3>
+
               <p className="mt-0.5 text-xs text-slate-500">
                 Everything you need to know about this opportunity
               </p>
             </div>
-          </div>
+          </div> */}
 
-          {/* Overview Grid */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {/* Overview Grid */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
 
-            {/* Position */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Briefcase className="h-4 w-4" strokeWidth={2} />
+
+
+          {/* 2. Location */}
+          <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-2xs ring-1 ring-slate-200/70 group-hover:ring-blue-300">
+                <MapPin className="h-3.5 w-3.5" strokeWidth={2} />
               </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Position
-              </p>
-
-              <p
-                className="mt-1.5 truncate text-sm font-bold capitalize text-slate-900"
-                title={positionTitle}
-              >
-                {positionTitle || "-"}
-              </p>
-            </div>
-
-            {/* Location */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <MapPin className="h-4 w-4" strokeWidth={2} />
-              </div>
-
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Location
               </p>
-
-              <p
-                className="mt-1.5 truncate text-sm font-bold text-slate-900"
-                title={locationDisplay}
-              >
-                {locationDisplay || "-"}
-              </p>
             </div>
 
-            {/* Work Mode */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Compass className="h-4 w-4" strokeWidth={2} />
+            <p
+              className="truncate text-sm font-bold text-slate-900"
+              title={locationDisplay}
+            >
+              {locationDisplay || "-"}
+            </p>
+          </div>
+
+
+
+          {/* 4. Openings */}
+          <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-2xs ring-1 ring-slate-200/70 group-hover:ring-blue-300">
+                <Users className="h-3.5 w-3.5" strokeWidth={2} />
               </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Work Mode
-              </p>
-
-              <p className="mt-1.5 truncate text-sm font-bold text-slate-900">
-                {workModeDisplay || "-"}
-              </p>
-            </div>
-
-            {/* Duration */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Timer className="h-4 w-4" strokeWidth={2} />
-              </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Duration
-              </p>
-
-              <p
-                className="mt-1.5 truncate text-sm font-bold text-slate-900"
-                title={durationDisplay}
-              >
-                {durationDisplay || "-"}
-              </p>
-            </div>
-
-            {/* Salary / Stipend */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Banknote className="h-4 w-4" strokeWidth={2} />
-              </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                {isJob ? "Salary" : "Stipend"}
-              </p>
-
-              <p
-                className="mt-1.5 truncate text-sm font-extrabold text-slate-900"
-                title={stipendDisplay}
-              >
-                {stipendDisplay || "-"}
-              </p>
-            </div>
-
-            {/* Openings */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Users className="h-4 w-4" strokeWidth={2} />
-              </div>
-
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Openings
               </p>
-
-              <p className="mt-1.5 truncate text-sm font-bold text-slate-900">
-                {isNaN(Number(openingsDisplay))
-                  ? openingsDisplay || "-"
-                  : `${Number(openingsDisplay).toLocaleString()} ${Number(openingsDisplay) === 1 ? "Position" : "Positions"
-                  }`}
-              </p>
             </div>
 
-            {/* Department */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Layers className="h-4 w-4" strokeWidth={2} />
-              </div>
+            <p className="truncate text-sm font-bold text-slate-900">
+              {isNaN(Number(openingsDisplay))
+                ? openingsDisplay || "-"
+                : `${Number(openingsDisplay).toLocaleString()} `}
+            </p>
+          </div>
 
+          {/* 5. Department */}
+          <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-2xs ring-1 ring-slate-200/70 group-hover:ring-blue-300">
+                <Layers className="h-3.5 w-3.5" strokeWidth={2} />
+              </div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 Department
               </p>
+            </div>
 
-              <p
-                className="mt-1.5 truncate text-sm font-bold text-slate-900"
-                title={departmentDisplay}
-              >
-                {departmentDisplay || "-"}
+            <p
+              className="truncate text-sm font-bold text-slate-900"
+              title={departmentDisplay}
+            >
+              {departmentDisplay || "General"}
+            </p>
+          </div>
+
+          {/* 6. Work Mode */}
+          <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-2xs ring-1 ring-slate-200/70 group-hover:ring-blue-300">
+                <Compass className="h-3.5 w-3.5" strokeWidth={2} />
+              </div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Work Mode
               </p>
             </div>
 
-            {/* Deadline */}
-            <div
-              className={`group rounded-xl border p-3.5 transition-all duration-200 ${isExpired
-                ? "border-red-200 bg-red-50/40 hover:border-red-300"
-                : "border-slate-200 bg-slate-50/50 hover:border-blue-200 hover:bg-blue-50/40"
-                }`}
+            <p className="truncate text-sm font-bold text-slate-900">
+              {workModeDisplay || "-"}
+            </p>
+          </div>
+
+
+
+
+          {/* 8. Salary / Stipend */}
+          <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-2xs ring-1 ring-slate-200/70 group-hover:ring-blue-300">
+                <Banknote className="h-3.5 w-3.5" strokeWidth={2} />
+              </div>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                {isJob ? "Salary" : "Stipend"}
+              </p>
+            </div>
+
+            <p
+              className="truncate text-sm font-extrabold text-slate-900"
+              title={stipendDisplay}
             >
+              {stipendDisplay || "-"}
+            </p>
+          </div>
+
+          {/* 9. Application Deadline */}
+          <div
+            className={`group col-span-2 sm:col-span-1 rounded-xl border p-3.5 transition-all duration-200 ${isExpired
+              ? "border-red-200 bg-red-50/40 hover:border-red-300"
+              : "border-slate-200 bg-slate-50/50 hover:border-blue-200 hover:bg-blue-50/40"
+              }`}
+          >
+            <div className="mb-2 flex items-center gap-2">
               <div
-                className={`mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white shadow-sm ring-1 ${isExpired
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white shadow-2xs ring-1 ${isExpired
                   ? "text-red-600 ring-red-200"
-                  : "text-[#0046BD] ring-slate-200/70"
+                  : "text-[#0046BD] ring-slate-200/70 group-hover:ring-blue-300"
                   }`}
               >
-                <CalendarDays className="h-4 w-4" strokeWidth={2} />
+                <CalendarDays className="h-3.5 w-3.5" strokeWidth={2} />
               </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <p
+                className={`text-[10px] font-semibold uppercase tracking-wider ${isExpired ? "text-red-500" : "text-slate-400"
+                  }`}
+              >
                 Application Deadline
               </p>
-
-              <p
-                className={`mt-1.5 truncate text-sm font-bold ${isExpired ? "text-red-600" : "text-slate-900"
-                  }`}
-                title={deadlineDisplay}
-              >
-                {deadlineDisplay || "-"}
-              </p>
             </div>
 
-            {/* Start Date */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Calendar className="h-4 w-4" strokeWidth={2} />
-              </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Start Date
-              </p>
-
-              <p
-                className="mt-1.5 truncate text-sm font-bold text-slate-900"
-                title={startDateDisplay}
-              >
-                {startDateDisplay || "Immediate"}
-              </p>
-            </div>
-
-            {/* Role Type */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Target className="h-4 w-4" strokeWidth={2} />
-              </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Role Type
-              </p>
-
-              <p className="mt-1.5 truncate text-sm font-bold text-slate-900">
-                {oppType || "-"}
-              </p>
-            </div>
-
-            {/* Nature - Internship only */}
-            {!isJob && (
-              <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-                <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                  <Award className="h-4 w-4" strokeWidth={2} />
-                </div>
-
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                  Internship Nature
-                </p>
-
-                <p
-                  className="mt-1.5 truncate text-sm font-bold text-slate-900"
-                  title={internshipTypeDisplay}
-                >
-                  {internshipTypeDisplay || "-"}
-                </p>
-              </div>
-            )}
-
-            {/* Posted */}
-            <div className="group rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-blue-50/40">
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#0046BD] shadow-sm ring-1 ring-slate-200/70">
-                <Clock className="h-4 w-4" strokeWidth={2} />
-              </div>
-
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                Posted On
-              </p>
-
-              <p className="mt-1.5 truncate text-sm font-bold text-slate-900">
-                {postDateDisplay || "-"}
-              </p>
-            </div>
+            <p
+              className={`truncate text-sm font-bold ${isExpired ? "text-red-600" : "text-slate-900"
+                }`}
+              title={deadlineDisplay}
+            >
+              {deadlineDisplay || "-"}
+            </p>
           </div>
+
         </div>
+        {/* </div> */}
 
         {/* ================= ABOUT THE ROLE ================= */}
-        < div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs" >
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-3.5 pb-3 border-b border-slate-100">
             <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0046BD]">
               <FileText className="w-4 h-4 stroke-[2]" />
