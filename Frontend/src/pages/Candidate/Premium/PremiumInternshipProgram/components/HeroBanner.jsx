@@ -12,11 +12,10 @@ export default function HeroBanner({ onEnroll, onHowItWorks }) {
       </div>
 
       {/* Main Royal Blue Hero Card */}
-      <div className="relative rounded-[24px] sm:rounded-[32px] bg-gradient-to-r from-[#0052CC] via-[#085bdc] to-[#1268F3] p-6 sm:p-9 lg:p-11 xl:p-12 text-white shadow-[0_16px_50px_rgba(0,82,204,0.25)] overflow-hidden">
-
+      <div className="relative rounded-[24px] sm:rounded-[32px] bg-[#00143D] sm:bg-[#001744] bg-[radial-gradient(circle_at_90%_10%,#3B82F6_0%,#1D4ED8_28%,#001F5C_62%,#000E2E_100%)] p-6 sm:p-9 lg:p-11 xl:p-12 text-white shadow-[0_20px_50px_rgba(0,14,46,0.32)] overflow-hidden">
         {/* Subtle Ambient Radial Highlights */}
-        <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-white/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-[350px] h-[350px] bg-blue-900/20 rounded-full blur-2xl pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-[600px] h-[600px] rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.4)_0%,rgba(59,130,246,0)_70%)] pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-[450px] h-[450px] rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.25)_0%,rgba(29,78,216,0)_70%)] pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 xl:gap-12">
 

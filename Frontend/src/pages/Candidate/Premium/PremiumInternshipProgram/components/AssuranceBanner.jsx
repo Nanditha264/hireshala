@@ -3,9 +3,9 @@ import { Check, IndianRupee } from "lucide-react";
 
 export default function AssuranceBanner() {
   return (
-    <div className="relative rounded-[24px] sm:rounded-3xl bg-gradient-to-r from-[#0052CC] via-[#085BDC] to-[#1268F3] p-6 sm:p-8 lg:p-10 text-white shadow-[0_14px_45px_rgba(0,82,204,0.22)] overflow-hidden">
+    <div className="relative rounded-[24px] sm:rounded-3xl bg-[#00143D] sm:bg-[#001744] bg-[radial-gradient(circle_at_90%_10%,#3B82F6_0%,#1D4ED8_28%,#001F5C_62%,#000E2E_100%)] p-6 sm:p-8 lg:p-10 text-white shadow-[0_16px_45px_rgba(0,14,46,0.3)] overflow-hidden">
       {/* Ambient background decoration */}
-      <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -top-10 -right-10 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.35)_0%,rgba(59,130,246,0)_70%)] pointer-events-none" />
 
       <div className="relative z-10">
         <h2 className="font-bold text-xl sm:text-2xl lg:text-[28px] text-white tracking-tight">
