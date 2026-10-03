@@ -1,31 +1,45 @@
-
+import React from "react";
+import { Sparkles, FolderGit2, Users2, ShieldCheck } from "lucide-react";
 
 export default function HeroSection() {
   return (
-    <section className="text-center max-w-4xl mx-auto px-4 pt-6 sm:pt-10 lg:pt-14">
+    <section className="text-center max-w-5xl mx-auto px-4 pt-6 sm:pt-10 lg:pt-12 select-none">
+      {/* High-trust Badge */}
+      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-blue-200/80 bg-blue-50/80 text-[#0046BD] text-xs sm:text-sm font-semibold shadow-xs">
+        <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+        <span>Bridging Potential &amp; Real Industry Exposure</span>
+      </div>
 
-      {/* Badge — 14px/20px #051A93, translucent pill + inset shadow.
-          Mobile scales down to 11px / 26px tall. */}
-      <span className="inline-flex items-center justify-center h-[26px] sm:h-[30px] px-3 sm:px-4 py-1 rounded-full border border-[#FFFFFF1A] bg-[#FFFFFF0D] text-[11px] leading-[16px] sm:text-[14px] sm:leading-[20px] font-normal text-[#051A93] shadow-[0px_4px_4px_0px_#00000040,inset_0px_2px_4px_0px_#00000040]">
-        Bridging Potential &amp; Reality
-      </span>
+      {/* Main Heading */}
+      <h1 className="mt-4 sm:mt-6 font-extrabold text-center text-[#0A2472] text-3xl sm:text-5xl lg:text-[58px] leading-[1.2] lg:leading-[1.18] tracking-tight max-w-4xl mx-auto">
+        Real Outcomes Come From{" "}
+        <span className="block sm:inline text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500">
+          Real Work Exposure
+        </span>
+      </h1>
 
-      {/* Heading — 64px/80px, -1.28px tracking.
-    Mobile: -mx-4 cancels the section's px-4; vw size scales with the screen. */}
-<h2 className="mt-5 sm:mt-8 -mx-4 sm:mx-auto px-0 font-bold text-center text-[#0A2472] text-[9.5vw] leading-[1.15] tracking-[-0.03em] sm:text-[46px] sm:leading-[58px] lg:text-[64px] lg:leading-[80px] sm:tracking-[-1.28px] max-w-[978px]">
-  Real Outcome Comes<br className="sm:hidden" /> From
-  <span className="block text-[#E9AC11]">Real Work Exposure</span>
-</h2>
+      {/* Description */}
+      <p className="mt-3.5 sm:mt-5 font-normal text-center text-slate-600 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl mx-auto">
+        HireShala is India's most focused internship and mentorship ecosystem,
+        designed to transform academic learning into industry success through
+        hands-on projects and verified professional opportunities.
+      </p>
 
-      {/* Description — 18px/28.8px #4F5055, forced 3 lines.
-    Mobile: same three lines, sized in vw, tighter line spacing. */}
-<p className="mt-4 sm:mt-6 font-normal text-center text-[#4F5055] text-[2.5vw] leading-[1.5] sm:text-[16px] sm:leading-[26px] lg:text-[18px] lg:leading-[28.8px] max-w-none sm:max-w-[900px] mx-auto">
-  HireShala is India's most focused internship and mentorship ecosystem,
-  <br />
-  designed to transform academic learning into industry success through 
-  <br />
-  hands-on projects and professional networking.
-</p>
+      {/* 3 Quick Value Highlights */}
+      <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-4 text-xs sm:text-sm font-semibold text-slate-700">
+        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+          <FolderGit2 className="w-4 h-4 text-[#0046BD]" />
+          <span>Live Production Projects</span>
+        </span>
+        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+          <Users2 className="w-4 h-4 text-indigo-600" />
+          <span>1-on-1 Expert Mentorship</span>
+        </span>
+        <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs">
+          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <span>100% Placement Support</span>
+        </span>
+      </div>
     </section>
   );
 }

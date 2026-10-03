@@ -20,10 +20,40 @@ export default function Select({
   name = "",
   icon: Icon = null,
   innerLabel = "",
+  dropdownPosition = "auto",
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [openUpwards, setOpenUpwards] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Smart dropdown position detection: flips upward if bottom space is tight
+  useEffect(() => {
+    if (!isOpen) {
+      setOpenUpwards(false);
+      return;
+    }
+
+    if (dropdownPosition === "top") {
+      setOpenUpwards(true);
+      return;
+    }
+    if (dropdownPosition === "bottom") {
+      setOpenUpwards(false);
+      return;
+    }
+
+    if (dropdownRef.current) {
+      const rect = dropdownRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      if (spaceBelow < 250 && spaceAbove > 200) {
+        setOpenUpwards(true);
+      } else {
+        setOpenUpwards(false);
+      }
+    }
+  }, [isOpen, dropdownPosition]);
 
   // Memoize option normalization for performance
   const normalizedOptions = useMemo(() => {
@@ -148,7 +178,11 @@ export default function Select({
         {isOpen && !disabled && (
           <div
             role="listbox"
-            className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden animate-in fade-in slide-in-from-top-1 duration-150"
+            className={`absolute left-0 right-0 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-2xl overflow-hidden transition-all duration-150 ${
+              openUpwards
+                ? "bottom-full mb-1.5 animate-in fade-in slide-in-from-bottom-1"
+                : "top-full mt-1.5 animate-in fade-in slide-in-from-top-1"
+            }`}
           >
             {shouldShowSearch && (
               <div className="p-2 border-b border-slate-100 bg-slate-50/50">
@@ -166,7 +200,7 @@ export default function Select({
               </div>
             )}
 
-            <div className="max-h-60 overflow-y-auto p-1 scrollbar-thin scrollbar-thumb-slate-200">
+            <div className="max-h-48 sm:max-h-52 overflow-y-auto p-1 scrollbar-thin scrollbar-thumb-slate-200">
               {filteredOptions.length === 0 ? (
                 <div className="px-3 py-4 text-xs text-center text-slate-400">
                   No matching options found

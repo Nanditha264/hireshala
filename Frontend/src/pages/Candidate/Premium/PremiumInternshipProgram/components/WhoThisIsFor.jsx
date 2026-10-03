@@ -1,64 +1,95 @@
+import React from "react";
+import { GraduationCap, Compass, TrendingUp, Briefcase, Users, CheckCircle2 } from "lucide-react";
 
-import RotatingTiles from "./RotatingTiles";
-import { AUDIENCE_CARDS } from "../constants/programContent";
+const AUDIENCES = [
+  {
+    icon: GraduationCap,
+    title: "College Students & Freshers",
+    desc: "Transition smoothly from classroom theory into live engineering practices with production codebases.",
+    color: "text-blue-600 bg-blue-50 border-blue-200/80",
+    tags: ["Pre-Final / Final Year", "Fresh Graduates"],
+  },
+  {
+    icon: Compass,
+    title: "Career Starters & Seekers",
+    desc: "Gain initial momentum with structured mentorship, building confidence to crack tough technical rounds.",
+    color: "text-indigo-600 bg-indigo-50 border-indigo-200/80",
+    tags: ["Early Career", "First Job / Internship"],
+  },
+  {
+    icon: TrendingUp,
+    title: "Struggling With Shortlists",
+    desc: "Replace standard textbook projects with real partner company projects that catch recruiters' eyes.",
+    color: "text-amber-600 bg-amber-50 border-amber-200/80",
+    tags: ["ATS Resume Boost", "Verified Portfolio"],
+  },
+  {
+    icon: Briefcase,
+    title: "Lacking Practical Experience",
+    desc: "Gain proof of work through verified experience letters, sprint ceremonies, and code collaboration.",
+    color: "text-emerald-600 bg-emerald-50 border-emerald-200/80",
+    tags: ["Hands-on Coding", "Agile Workflows"],
+  },
+];
 
 export default function WhoThisIsFor() {
   return (
-    <section className="w-full bg-white pt-0 pb-12 md:pt-2 md:pb-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:pl-4 lg:pr-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-
-        {/*
-          Left: rotating tiles (lg and up).
-          Mirrored ghosts — the next card waits on the LEFT and slides into
-          centre, then exits upward. Offsets are card size + 45px gap:
-          290 wide + 45 = 335, 200 tall + 45 = 245.
-        */}
-     <div className="hidden lg:block">
-  <RotatingTiles
-    tiles={AUDIENCE_CARDS}
-    tileClassName="!w-[290px] !h-[200px] [&_p]:!text-[16px]"
-    ghosts={[
-      { x: -25,  y: -220 },  // next up — top    (200 tall + 20 gap)
-      { x: -310, y: 0    },  // two away — left  (290 wide + 20 gap)
-      { x: -25,  y: 220  },  // just left centre — bottom
-    ]}
-    heightClassName="h-[640px]"
-  />
-</div>
-
-        {/* Below lg: same rotation, smaller tile and mirrored offsets.
-            Sits below the text card on mobile. */}
-        <div className="order-2 lg:order-none lg:hidden">
-          <RotatingTiles
-            tiles={AUDIENCE_CARDS}
-            tileClassName="!w-[260px] !h-[180px] [&_p]:!text-[15px]"
-            ghosts={[
-              { x: -20,  y: -200 },  // top    (180 tall + 20 gap)
-              { x: -210, y: 0    },  // left   (260 wide, partly clipped)
-              { x: -20,  y: 200  },  // bottom
-            ]}
-            heightClassName="h-[300px]"
-          />
-        </div>
-
-        {/* Right: card — 449x315, radius 44, outer + inset shadow.
-            Mobile: sits first, narrower, 24px radius, centred heading. */}
-        <div className="order-1 lg:order-none w-full max-w-[330px] sm:max-w-[449px] min-h-0 sm:min-h-[315px] rounded-[24px] sm:rounded-[44px] bg-[#FFFFFF01] shadow-[0px_10px_10px_0px_#6C6C6C4D,inset_0px_10px_10px_0px_#6C6C6C4D] flex items-center justify-center pt-7 pb-5 px-5 sm:px-6 sm:py-8 mx-auto lg:mx-0 lg:ml-16 lg:-mt-16">
-
-          <div className="w-full max-w-[280px] sm:max-w-[388px] mx-auto">
-            <h3 className="font-bold text-center sm:text-left text-[#0049C5] text-[31px] leading-[38px] sm:text-[45px] sm:leading-[52px] lg:text-[50px] lg:leading-[62px] tracking-[-0.3px]">
-              Who this is for?
-            </h3>
-
-            {/* Mobile: centred with a ragged edge.
-                sm and up: justified, including the last line. */}
-            <p className="mt-3 sm:mt-5 font-normal text-center [text-align-last:center] sm:text-justify sm:[text-align-last:justify] text-[#2F4057] text-[3.5vw] leading-[1.55] sm:text-[18px] sm:leading-[28px] lg:text-[20px] lg:leading-[30px]">
-              The Internship Program is designed for students, fresh graduates,
-              and career starters looking to build their practical skills and
-              land their major career break.
-            </p>
+    <section className="w-full bg-slate-50/50 py-12 sm:py-16 select-none border-y border-slate-100">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Header */}
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/70 text-[#0046BD] text-xs font-semibold uppercase tracking-wider mb-2">
+            <Users className="w-3.5 h-3.5" />
+            <span>Target Profiles</span>
           </div>
+          <h3 className="font-extrabold text-[#0046BD] text-2xl sm:text-3xl lg:text-4xl tracking-tight">
+            Who Is This Program For?
+          </h3>
+          <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+            The Internship Program is tailored for ambitious learners who want to replace
+            theory with real workplace experience and land verified opportunities.
+          </p>
         </div>
+
+        {/* 4 Responsive Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          {AUDIENCES.map((aud, idx) => {
+            const Icon = aud.icon;
+            return (
+              <div
+                key={idx}
+                className="group rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs hover:shadow-md hover:border-blue-300 transition-all duration-200 flex flex-col justify-between"
+              >
+                <div>
+                  <div className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-4 ${aud.color}`}>
+                    <Icon className="w-5 h-5 stroke-[2]" />
+                  </div>
+
+                  <h4 className="font-bold text-base text-slate-900 group-hover:text-[#0046BD] transition-colors">
+                    {aud.title}
+                  </h4>
+                  <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+                    {aud.desc}
+                  </p>
+                </div>
+
+                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+                  {aud.tags.map((tag, tIdx) => (
+                    <span
+                      key={tIdx}
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md"
+                    >
+                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                      <span>{tag}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
       </div>
     </section>
   );

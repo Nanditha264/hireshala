@@ -1,67 +1,119 @@
+import React from "react";
+import { HandHeart, FolderGit2, Users, Building2, Award, ArrowUpRight, Sparkles } from "lucide-react";
 
-import { HandHeart } from "lucide-react";
-import RotatingTiles from "./RotatingTiles";
-import { PROGRAM_CARDS } from "../constants/programContent";
+const HIGHLIGHT_CARDS = [
+  {
+    icon: FolderGit2,
+    badge: "PRACTICAL CODE",
+    title: "Live Production Projects",
+    subtitle: "Real World Learning",
+    desc: "Work on genuine production features, not generic classroom clone projects.",
+    accent: "text-[#0046BD] bg-blue-50 border-blue-200/80 group-hover:bg-[#0046BD] group-hover:text-white",
+  },
+  {
+    icon: Users,
+    badge: "1-ON-1 SESSIONS",
+    title: "Personalized Guidance",
+    subtitle: "Expert Mentoring",
+    desc: "Regular 1-on-1 code reviews and strategic advice from experienced tech leads.",
+    accent: "text-indigo-600 bg-indigo-50 border-indigo-200/80 group-hover:bg-indigo-600 group-hover:text-white",
+  },
+  {
+    icon: Building2,
+    badge: "DIRECT PIPELINE",
+    title: "Verified Opportunities",
+    subtitle: "Industry Exposure",
+    desc: "Direct interview pipelines with vetted partner startups and tech companies.",
+    accent: "text-emerald-600 bg-emerald-50 border-emerald-200/80 group-hover:bg-emerald-600 group-hover:text-white",
+  },
+  {
+    icon: Award,
+    badge: "INTERVIEW READY",
+    title: "Complete Career Support",
+    subtitle: "Achieve Your Goals",
+    desc: "ATS-optimized resume review, live mock interviews, and portfolio polish.",
+    accent: "text-amber-600 bg-amber-50 border-amber-200/80 group-hover:bg-amber-600 group-hover:text-white",
+  },
+];
 
 export default function StrugglingSection({ onHelp }) {
   return (
-    <section className="w-full bg-white pt-8 sm:pt-0 pb-12 md:pt-0 md:pb-16">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:pl-4 lg:pr-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+    <section className="w-full bg-white pt-10 pb-12 sm:pb-16 select-none">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        {/* Left: Info Card */}
+        <div className="lg:col-span-5 w-full rounded-3xl bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/20 border border-blue-200/80 shadow-[0_4px_25px_rgba(0,70,189,0.06)] p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100/70 text-[#0046BD] text-xs font-semibold mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+              <span>Dedicated Placement Track</span>
+            </div>
 
-        {/* Left: card — 532x411, radius 44, outer + inset shadow.
-            Mobile: 28px radius, no forced height, tighter padding. */}
-        <div className="w-full max-w-[532px] min-h-0 sm:min-h-[411px] rounded-[28px] sm:rounded-[44px] bg-[#FFFFFF01] shadow-[0px_10px_10px_0px_#6C6C6C4D,inset_0px_10px_10px_0px_#6C6C6C4D] flex flex-col justify-center px-6 sm:pl-[46px] sm:pr-8 py-8 sm:py-10">
-
-          <div className="w-full max-w-[482px]">
-            <h3 className="font-bold text-[#0049C5] text-[24px] leading-[32px] sm:text-[34px] sm:leading-[42px] lg:text-[40px] lg:leading-[48px] tracking-[1px] max-w-[462px]">
+            <h3 className="font-extrabold text-[#0046BD] text-2xl sm:text-3xl lg:text-[34px] leading-tight tracking-tight">
               Struggling to find an internship?
             </h3>
 
-            <p className="mt-4 sm:mt-6 font-normal text-[13px] leading-[24px] sm:text-[15px] sm:leading-[27px] lg:text-[16px] lg:leading-[30px] text-[#475569] text-left sm:text-justify max-w-[477px]">
-              Join the Hireshala Internship Program and get dedicated support
-              throughout your internship selection process. Our team helps you
-              connect with partner companies and guides you at every step,
-              increasing your chances of securing an{" "}
-              <span className="text-[#2563EB]">internship opportunity within 30 days.</span>
+            <p className="mt-4 font-normal text-sm sm:text-base leading-relaxed text-slate-600">
+              Join the HireShala Internship Program and get hands-on support
+              throughout your application journey. Our team connects you directly
+              with hiring companies and coaches you at every step,
+              maximizing your chances of securing a verified{" "}
+              <span className="font-bold text-[#0046BD] bg-blue-50 px-1 py-0.5 rounded">
+                internship within 30 days.
+              </span>
             </p>
+          </div>
 
+          <div className="mt-6 pt-5 border-t border-slate-200/70">
             <button
               type="button"
               onClick={onHelp}
-              className="mt-6 sm:mt-8 inline-flex items-center h-[35px] px-4 py-2 gap-2 rounded-full border border-[#FACC15] bg-gradient-to-r from-[#FFD166] to-[#B8860B] shadow-[0px_1px_2px_0px_#0000000D] text-white text-[11px] sm:text-[13px] font-bold tracking-wider cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-400 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
             >
-              <HandHeart size={16} />
-              WE'RE HERE TO HELP
+              <HandHeart className="w-4 h-4 text-slate-950" />
+              <span>WE'RE HERE TO HELP</span>
             </button>
           </div>
         </div>
 
-        {/* lg and up: full-size rotation */}
-        <div className="hidden lg:block">
-          <RotatingTiles
-            tiles={PROGRAM_CARDS}
-            ghosts={[
-              { x: 30,  y: 225  },  // next up — bottom (205 tall + 20 gap)
-              { x: 320, y: 0    },  // two away — right (300 wide + 20 gap)
-              { x: 30,  y: -225 },  // just left centre — top
-            ]}
-            heightClassName="h-[660px]"
-          />
+        {/* Right: 2x2 Responsive Feature Bento Cards */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+          {HIGHLIGHT_CARDS.map((card, idx) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={idx}
+                className="group relative rounded-2xl bg-white border border-slate-200/80 p-5 shadow-2xs hover:shadow-md hover:border-blue-300/80 transition-all duration-200 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <div className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors duration-200 ${card.accent}`}>
+                      <Icon className="w-5 h-5 stroke-[2]" />
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-100/70 px-2 py-0.5 rounded-md">
+                      {card.badge}
+                    </span>
+                  </div>
+
+                  <h4 className="font-bold text-base text-slate-900 leading-snug group-hover:text-[#0046BD] transition-colors">
+                    {card.title}
+                  </h4>
+                  <p className="text-xs font-medium text-slate-400 mt-0.5">
+                    {card.subtitle}
+                  </p>
+                  <p className="text-xs text-slate-600 leading-relaxed mt-2">
+                    {card.desc}
+                  </p>
+                </div>
+
+                <div className="pt-2 flex items-center justify-end text-[#0046BD] opacity-0 group-hover:opacity-100 transition-opacity">
+                  <ArrowUpRight className="w-4 h-4" />
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Below lg: same rotation, smaller tile and tighter offsets */}
-        <div className="lg:hidden">
-          <RotatingTiles
-            tiles={PROGRAM_CARDS}
-            tileClassName="!w-[260px] !h-[180px]"
-            ghosts={[
-              { x: 20,  y: 200  },  // bottom (180 tall + 20 gap)
-              { x: 210, y: 0    },  // right  (260 wide, partly clipped)
-              { x: 20,  y: -200 },  // top
-            ]}
-            heightClassName="h-[300px]"
-          />
-        </div>
       </div>
     </section>
   );

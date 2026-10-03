@@ -7,11 +7,14 @@ import {
   Phone,
   Smile,
   Send,
+  HelpCircle,
+  ChevronDown,
 } from "lucide-react";
 
 import Modal from "../../../../components/Common_ui/Modal/Modal";
 import Input from "../../../../components/Common_ui/Input/Input";
 import Button from "../../../../components/Common_ui/Button/Button";
+import Select from "../../../../components/Common_ui/Select/Select";
 
 import { submitNeedHelp } from "../../../../services/candidate/candidate-needhelp";
 
@@ -23,6 +26,18 @@ import {
 import toast from "react-hot-toast";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
+const SUBJECT_OPTIONS = [
+  "Internship Program Details",
+  "Corporate Launchpad Inquiry",
+  "Eligibility & Selection Process",
+  "Fees, Payment & Refund Terms",
+  "Domains & Live Projects",
+  "Partner Companies & Placement",
+  "Application Status",
+  "Technical Support / Login Issue",
+  "Other Query",
+];
+
 const HelpModal = ({
   isOpen,
   onClose,
@@ -30,6 +45,7 @@ const HelpModal = ({
 }) => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [candidateName, setCandidateName] = useState("");
 
   const {
     register,
@@ -37,6 +53,7 @@ const HelpModal = ({
     formState: { errors, isSubmitting },
     reset,
     setValue,
+    watch,
   } = useForm({
     mode: "onChange",
     reValidateMode: "onChange",
@@ -107,7 +124,7 @@ const HelpModal = ({
           }`.trim();
 
           if (fullName) {
-            setValue("name", fullName);
+            setCandidateName(fullName);
           }
         }
 
@@ -148,10 +165,11 @@ const HelpModal = ({
   const onSubmit = async (data) => {
     try {
       const payload = {
-        fullName: data.name.trim(),
+        fullName: candidateName || (data.email ? data.email.split("@")[0] : "Candidate"),
         email: data.email.trim(),
         whatsappNumber: data.phone.trim(),
-        interest: data.message.trim(),
+        subject: data.name.trim(),
+        interest: `Subject: ${data.name.trim()} | Query: ${data.message.trim()}`,
         program: data.program,
       };
   
@@ -330,194 +348,128 @@ const HelpModal = ({
         /* =====================================================
            FORM STATE
         ====================================================== */
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-5 pt-3"
-        >
-          {/* FULL NAME */}
-          <Input
-            label="Full Name"
-            labelStyle={customLabelStyle}
-            placeholder="Enter your full Name"
-            error={errors.name?.message}
-            icon={User}
-            maxLength={30}
-            disabled={isLoggedIn}
-            className={
-              isLoggedIn
-                ? "opacity-70 bg-gray-100 cursor-not-allowed"
-                : ""
-            }
-            {...register("name", {
-              required: "Full name is required",
+        <div>
+          {/* HEADER */}
+          <div className="mb-5 pr-6">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[10px] sm:text-[11px] font-bold tracking-wider text-[#003EA8] uppercase">
+              HIRESHALA SUPPORT
+            </span>
+            <h2
+              id="help-modal-title"
+              className="text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight mt-2 leading-tight"
+            >
+              How Can We Help?
+            </h2>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-500 leading-relaxed font-normal">
+              Have a question about the {defaultProgram}? Send your query and our team will get back to you.
+            </p>
+          </div>
 
-              minLength: {
-                value: 3,
-                message: "Name must be at least 3 characters",
-              },
-
-              maxLength: {
-                value: 30,
-                message: "Name cannot exceed 30 characters",
-              },
-
-              pattern: {
-                value: /^[a-zA-Z]+(?:\s+[a-zA-Z]+)*$/,
-                message:
-                  "Please enter a valid full name (letters and spaces only)",
-              },
-
-              validate: {
-                noNumbersOrSpecial: (value) =>
-                  /^[a-zA-Z\s.-]+$/.test(value) ||
-                  "Name cannot contain numbers or special symbols",
-
-                noRepetitive: (value) =>
-                  !/(.)\1{3,}/.test(value) ||
-                  "Please enter a valid full name",
-              },
-
-              onChange: (e) => {
-                e.target.value = e.target.value
-                  .slice(0, 30)
-                  .replace(/[^a-zA-Z\s.-]/g, "");
-              },
-            })}
-          />
-
-          {/* EMAIL */}
-          <Input
-            label="Email Address"
-            labelStyle={customLabelStyle}
-            type="email"
-            placeholder="Enter your email address"
-            error={errors.email?.message}
-            icon={Mail}
-            disabled={isLoggedIn}
-            className={
-              isLoggedIn
-                ? "opacity-70 bg-gray-100 cursor-not-allowed"
-                : ""
-            }
-            {...register("email", {
-              required: "Email address is required",
-
-              pattern: {
-                value:
-                  /^[a-zA-Z0-9._%+-]+@[a-zA-Z.-]+\.(com|in)$/i,
-                message: "Email must end with .com or .in",
-              },
-
-              validate: {
-                validDomain: (value) => {
-                  if (!value || !value.includes("@")) {
-                    return "Enter a valid email address";
-                  }
-
-                  const domain = value.split("@")[1];
-
-                  if (!domain || !domain.includes(".")) {
-                    return "Email must include a valid domain extension (e.g. .com, .in)";
-                  }
-
-                  const tld = domain
-                    .split(".")
-                    .pop()
-                    .toLowerCase();
-
-                  if (tld !== "com" && tld !== "in") {
-                    return "Email must end with .com or .in";
-                  }
-
-                  return true;
-                },
-
-                noRepetitive: (value) =>
-                  !/(.)\1{4,}/.test(value) ||
-                  "Please enter a valid email address",
-              },
-            })}
-          />
-
-          {/* WHATSAPP NUMBER */}
-          <Input
-            label="WhatsApp Number"
-            labelStyle={customLabelStyle}
-            type="tel"
-            placeholder="Enter Your 10-Digit Mobile Number"
-            error={errors.phone?.message}
-            icon={Phone}
-            maxLength={10}
-            {...register("phone", {
-              required: "WhatsApp number is required",
-
-              pattern: {
-                value: /^[6-9]\d{9}$/,
-                message:
-                  "Enter a valid 10-digit Indian mobile number starting with 6-9",
-              },
-
-              validate: {
-                exactLength: (value) =>
-                  value.length === 10 ||
-                  "Phone number must be exactly 10 digits",
-
-                notAllSame: (value) =>
-                  !/^(\d)\1{9}$/.test(value) ||
-                  "Please enter a valid 10-digit mobile number",
-              },
-
-              onChange: (e) => {
-                e.target.value = e.target.value
-                  .replace(/\D/g, "")
-                  .slice(0, 10);
-              },
-            })}
-          />
-
-          {/* MESSAGE */}
-          <Input
-            label="Tell us why you're interested"
-            labelStyle={customLabelStyle}
-            textarea
-            placeholder='E.g. "I want real experience in Data Analytics before I graduate".'
-            error={errors.message?.message}
-            icon={Smile}
-            {...register("message", {
-              required: "Please tell us why you're interested",
-
-              minLength: {
-                value: 15,
-                message: "Message must be at least 15 characters",
-              },
-
-              maxLength: {
-                value: 300,
-                message:
-                  "Message must be at most 300 characters",
-              },
-
-              validate: {
-                noRepetitive: (value) =>
-                  !/(.)\1{5,}/.test(value) ||
-                  "Please enter a meaningful message",
-              },
-            })}
-          />
-
-          {/* SUBMIT */}
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            loading={isSubmitting}
-            className="w-full py-3.5 px-6 text-sm sm:text-base flex items-center justify-center gap-2"
-            icon={
-              <Send className="w-4 h-4 fill-white flex-shrink-0" />
-            }
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-4"
           >
-            Submit
-          </Button>
-        </form>
+            {/* SUBJECT NAME SELECTOR */}
+            <Select
+              label="Subject Name"
+              required
+              value={watch("name")}
+              onChange={(val) => {
+                setValue("name", val, { shouldValidate: true });
+              }}
+              options={SUBJECT_OPTIONS}
+              placeholder="Select subject"
+              error={errors.name?.message}
+              icon={HelpCircle}
+            />
+
+            {/* EMAIL ID */}
+            <Input
+              label="Email ID *"
+              labelStyle={customLabelStyle}
+              type="email"
+              placeholder="Enter your email"
+              error={errors.email?.message}
+              icon={Mail}
+              disabled={isLoggedIn}
+              className={
+                isLoggedIn
+                  ? "opacity-70 bg-gray-100 cursor-not-allowed"
+                  : ""
+              }
+              {...register("email", {
+                required: "Email ID is required",
+                pattern: {
+                  value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/i,
+                  message: "Please enter a valid email address",
+                },
+              })}
+            />
+
+            {/* MOBILE NUMBER */}
+            <Input
+              label="Mobile Number *"
+              labelStyle={customLabelStyle}
+              type="tel"
+              placeholder="Enter 10-digit mobile number"
+              error={errors.phone?.message}
+              icon={Phone}
+              maxLength={10}
+              {...register("phone", {
+                required: "Mobile number is required",
+                pattern: {
+                  value: /^[6-9]\d{9}$/,
+                  message:
+                    "Enter a valid 10-digit Indian mobile number starting with 6-9",
+                },
+                validate: {
+                  exactLength: (value) =>
+                    value.length === 10 ||
+                    "Mobile number must be exactly 10 digits",
+                },
+                onChange: (e) => {
+                  e.target.value = e.target.value
+                    .replace(/\D/g, "")
+                    .slice(0, 10);
+                },
+              })}
+            />
+
+            {/* YOUR QUERY */}
+            <Input
+              label="Your Query *"
+              labelStyle={customLabelStyle}
+              textarea
+              placeholder="Type your query here..."
+              error={errors.message?.message}
+              icon={Smile}
+              {...register("message", {
+                required: "Please enter your query",
+                minLength: {
+                  value: 5,
+                  message: "Query must be at least 5 characters",
+                },
+                maxLength: {
+                  value: 500,
+                  message: "Query must be at most 500 characters",
+                },
+              })}
+            />
+
+            {/* SUBMIT BUTTON */}
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              loading={isSubmitting}
+              className="w-full py-3.5 px-6 text-sm sm:text-base font-bold flex items-center justify-center gap-2 mt-2"
+              icon={
+                <Send className="w-4 h-4 fill-white flex-shrink-0" />
+              }
+            >
+              Submit query
+            </Button>
+          </form>
+        </div>
       )}
     </Modal>
   );

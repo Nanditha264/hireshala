@@ -1,90 +1,88 @@
-import  { useState } from "react";
-import { HelpCircle, MessageSquare, ChevronRight, Minus } from "lucide-react";
-import { FAQS } from "../constants/programContent";
-
-/* One row — chevron when closed, minus when open */
-function FaqItem({ item, isOpen, onToggle }) {
-  return (
-    <div
-      className={`rounded-2xl border transition-colors ${
-        isOpen ? "bg-[#EEF4FF] border-[#BFD3FF]" : "bg-[#F8FAFF] border-transparent"
-      }`}
-    >
-      <button type="button" onClick={onToggle} className="w-full flex items-center gap-4 px-4 py-4 text-left cursor-pointer">
-        <span className="w-9 h-9 rounded-lg bg-[#DCE8FF] flex items-center justify-center shrink-0">
-          <MessageSquare size={17} className="text-[#2563EB]" />
-        </span>
-
-        <span className={`grow min-w-0 text-[15px] text-[#0B1220] ${isOpen ? "font-bold" : "font-medium"}`}>
-          {item.q}
-        </span>
-
-        {isOpen ? (
-          <span className="w-7 h-7 rounded-md bg-[#DCE8FF] flex items-center justify-center shrink-0">
-            <Minus size={15} className="text-[#2563EB]" />
-          </span>
-        ) : (
-          <ChevronRight size={20} className="text-[#94A3B8] shrink-0" strokeWidth={2.5} />
-        )}
-      </button>
-
-      {isOpen && (
-        /* border-t is the divider between the question row and the answer */
-        <div className="border-t border-[#BFD3FF]">
-          <p className="px-4 pt-4 pb-4 pl-[68px] text-[14px] leading-6 text-[#475569]">
-            {item.a}
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
+import React, { useState } from "react";
+import { Plus, Minus } from "lucide-react";
 
 export default function FaqSection() {
-  /* null = all closed; otherwise the index of the open question */
-  const [openFaq, setOpenFaq] = useState(null);
+  const faqs = [
+    {
+      id: 1,
+      q: "When am I added to the enrolled list?",
+      a: "You are added to the enrolled candidate list immediately after your payment is successfully verified. Your profile is then queued for upcoming intake matching with partner companies.",
+    },
+    {
+      id: 2,
+      q: "What is the 30-day guarantee?",
+      a: "We provide structured selection support for 30 days from your enrollment date. If you are not selected for an internship within 30 days, you are entitled to a 100% refund of the program service charge as per program terms.",
+    },
+    {
+      id: 3,
+      q: "Who can join the program?",
+      a: "The program is open to college students, fresh graduates, and career starters looking to gain practical industry exposure and work on live projects.",
+    },
+    {
+      id: 4,
+      q: "Is this a job guarantee?",
+      a: "No. This program is focused on internship selection. A full-time job after the internship depends on the partner company and candidate performance.",
+    },
+  ];
+
+  // Default item 4 (index 3) is open as shown in reference design
+  const [openIds, setOpenIds] = useState({ 4: true });
+
+  const toggle = (id) => {
+    setOpenIds((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
 
   return (
-    <section className="-mt-4 max-w-[1360px] mx-auto px-4">
+    <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+      <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
+        Frequently Asked Questions
+      </h2>
+      <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
+        Important information before enrollment.
+      </p>
 
-      {/* Container — radius 50, outer + inset shadow */}
-      <div className="w-full min-h-[523px] rounded-[50px] bg-[#FFFFFF01] shadow-[0px_20px_20px_0px_#6C6C6C26,inset_0px_20px_20px_0px_#6C6C6C26] flex items-center p-6 sm:p-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-6 items-start">
+        {faqs.map((faq) => {
+          const isOpen = !!openIds[faq.id];
+          return (
+            <div
+              key={faq.id}
+              className={`rounded-2xl border transition-all duration-200 p-4 sm:p-5 ${
+                isOpen
+                  ? "border-blue-200 bg-white shadow-2xs ring-1 ring-blue-500/10"
+                  : "border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-2xs"
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => toggle(faq.id)}
+                className="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
+                aria-expanded={isOpen}
+              >
+                <span className="font-bold text-xs sm:text-sm text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+                  {faq.q}
+                </span>
+                <span className="w-7 h-7 rounded-lg bg-slate-50 group-hover:bg-blue-50 text-slate-400 group-hover:text-[#0052CC] flex items-center justify-center shrink-0 transition-colors ml-2">
+                  {isOpen ? (
+                    <Minus className="w-4 h-4 stroke-[2.5]" />
+                  ) : (
+                    <Plus className="w-4 h-4 stroke-[2.5]" />
+                  )}
+                </span>
+              </button>
 
-        <div className="w-full grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-8 items-start">
-
-          <div className="lg:pt-10">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#EEF4FF] text-[12px] font-bold tracking-widest text-[#2563EB]">
-              <HelpCircle size={15} />
-              QUICK HELP
-            </span>
-
-            <h3 className="mt-6 font-extrabold text-[#0B1220] text-[24px] leading-[32px] sm:text-[28px] sm:leading-[38px]">
-              Internship Program
-              <br />
-              Frequently Asked
-              <br />
-              <span className="text-[#2563EB]">Questions</span>
-            </h3>
-
-            <p className="mt-5 text-[17px] leading-[28px] text-[#64748B]">
-              Everything you need to know before
-              <br />
-              joining our internship program.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            {FAQS.map((item, i) => (
-              <FaqItem
-                key={item.q}
-                item={item}
-                isOpen={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-              />
-            ))}
-          </div>
-        </div>
+              {isOpen && (
+                <p className="mt-3 text-xs sm:text-[13px] text-slate-600 leading-relaxed border-t border-slate-100 pt-3 font-normal">
+                  {faq.a}
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
-    </section>
+    </div>
   );
 }
