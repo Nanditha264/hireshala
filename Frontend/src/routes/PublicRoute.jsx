@@ -340,7 +340,7 @@ const PublicRoute = () => {
             />
             <Route
               path="/student/settings"
-              element={<PlaceholderBlankPage pageName="settings" />}
+              element={<Settings />}
             />
             <Route
               path="/student/placeholder"
