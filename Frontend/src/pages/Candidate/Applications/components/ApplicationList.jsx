@@ -12,7 +12,7 @@ const ApplicationList = ({ applications = [], activeTab = "all" }) => {
           title: "No Managed Hiring Applications",
           desc: "You haven't applied to any Managed Hiring opportunities yet. Explore fast-track hiring roles curated by HireShala.",
           btnText: "Explore Managed Hiring",
-          link: "/student/opportunities",
+          link: "/student/managed-hiring",
         };
       }
       if (activeTab === "job") {
@@ -20,7 +20,7 @@ const ApplicationList = ({ applications = [], activeTab = "all" }) => {
           title: "No Job Applications",
           desc: "You haven't applied for any full-time jobs yet. Browse our verified job openings and apply to start your career.",
           btnText: "Explore Jobs",
-          link: "/student/opportunities/explore-job",
+          link: "/student/opportunities/job-openings",
         };
       }
       if (activeTab === "internship") {
@@ -28,7 +28,7 @@ const ApplicationList = ({ applications = [], activeTab = "all" }) => {
           title: "No Internship Applications",
           desc: "You haven't applied for any internships yet. Gain hands-on industry experience by applying to live internships.",
           btnText: "Explore Internships",
-          link: "/student/opportunities/explore-opprtunity",
+          link: "/student/opportunities/internships",
         };
       }
       return {
