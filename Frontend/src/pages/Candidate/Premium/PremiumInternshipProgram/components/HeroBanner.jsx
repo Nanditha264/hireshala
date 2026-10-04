@@ -64,12 +64,12 @@ export default function HeroBanner({ onEnroll, onHowItWorks }) {
           <div className="w-full lg:w-[350px] xl:w-[370px] shrink-0 bg-white rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,18,60,0.22)] text-slate-900 border border-slate-100">
             {/* Top Row: Service Charge & Enrollment Status */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold tracking-wider uppercase text-slate-400">
+              <span className=" text-[7px] md:text-[10px] font-bold tracking-wider uppercase text-slate-400">
                 PROGRAM SERVICE CHARGE
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[8px] md:text-[10px] font-bold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 ] font-bold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>ENROLLMENT OPEN</span>
+                <span className="text-[7px] md:text-[10px">ENROLLMENT OPEN</span>
               </span>
             </div>
 
