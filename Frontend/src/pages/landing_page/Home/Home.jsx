@@ -63,9 +63,6 @@ const Home = () => {
         onCardClick={setSelectedOpportunity}
       />
 
-      {/* <GuidanceSection /> */}
-
-      {/* <AboveFooterSection /> */}
       <ForCompanies />
       <CareerProgram />
       <Forcandidates />

@@ -8,9 +8,7 @@ import Loader from "../../../components/Common_ui/Loader/Loader";
 import recruiterProfileData from "./recruiterProfileData";
 import {
   recruiterProfile,
-  getCompanyDetails,
   getMyCompany,
-  getCompanyById,
 } from "../../../services/recuriter/recruiter-profile";
 
 const RecruiterProfile = () => {

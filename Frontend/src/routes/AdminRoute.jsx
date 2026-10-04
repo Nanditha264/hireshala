@@ -2,7 +2,6 @@ import { Routes, Route } from "react-router-dom";
 import  { Suspense, lazy } from "react";
 import AdminLayout from "../layouts/AdminLayout";
 import Loader from "../components/Common_ui/Loader/Loader";
-import ProtectedRoute from "./ProtectedRoute";
 
 // Lazy-loaded Admin pages for maximum code splitting & performance
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
