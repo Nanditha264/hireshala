@@ -24,12 +24,15 @@ export default function WhoItsFor() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
+        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHO IT'S FOR
         </span>
-        <h2 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-tight mt-1.5 leading-tight">
+        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
           Built for candidates ready to gain experience.
         </h2>
+        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-2xl mt-2">
+          Designed for students, fresh graduates, and career starters stepping into their professional journey.
+        </p>
       </div>
 
       {/* 4 Cards Grid (2x2) */}
@@ -39,10 +42,10 @@ export default function WhoItsFor() {
             key={idx}
             className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 lg:p-8 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-start h-full group"
           >
-            <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+            <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
               {item.title}
             </h3>
-            <p className="mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
+            <p className="font-hanken mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
               {item.desc}
             </p>
           </div>

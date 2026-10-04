@@ -18,7 +18,6 @@ export default function HeroBanner({ onEnroll, onHowItWorks }) {
         <div className="absolute -bottom-20 -left-20 w-[450px] h-[450px] rounded-full bg-[radial-gradient(circle,rgba(29,78,216,0.25)_0%,rgba(29,78,216,0)_70%)] pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-10 xl:gap-12">
-
           {/* Left Column: Heading & Copy */}
           <div className="flex-1 w-full max-w-2xl text-left">
             {/* Pill Badge */}
@@ -133,7 +132,6 @@ export default function HeroBanner({ onEnroll, onHowItWorks }) {
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
-
         </div>
       </div>
 

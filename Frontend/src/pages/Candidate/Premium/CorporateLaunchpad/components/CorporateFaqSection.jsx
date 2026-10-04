@@ -46,13 +46,13 @@ export default function CorporateFaqSection() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
+        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           FAQ
         </span>
-        <h2 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-tight mt-1.5 leading-tight">
+        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
           Corporate Launchpad — Frequently Asked Questions
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-slate-500 max-w-2xl font-normal">
+        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-2xl mt-2">
           Find answers to common questions about the Corporate Launchpad program.
         </p>
       </div>
@@ -64,9 +64,8 @@ export default function CorporateFaqSection() {
           return (
             <div
               key={faq.id}
-              className={`transition-colors duration-150 ${
-                isOpen ? "bg-slate-50/40" : "bg-white hover:bg-slate-50/20"
-              }`}
+              className={`transition-colors duration-150 ${isOpen ? "bg-slate-50/40" : "bg-white hover:bg-slate-50/20"
+                }`}
             >
               <button
                 type="button"
@@ -75,21 +74,19 @@ export default function CorporateFaqSection() {
                 aria-expanded={isOpen}
               >
                 <span
-                  className={`font-bold text-sm sm:text-base leading-snug transition-colors ${
-                    isOpen
+                  className={`font-hanken font-bold text-sm sm:text-base leading-snug transition-colors ${isOpen
                       ? "text-[#0052CC]"
                       : "text-slate-900 group-hover:text-[#0052CC]"
-                  }`}
+                    }`}
                 >
                   {faq.q}
                 </span>
 
                 <span
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all ml-2 ${
-                    isOpen
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-all ml-2 ${isOpen
                       ? "bg-blue-50 text-[#0052CC]"
                       : "bg-slate-100/80 text-slate-500 group-hover:bg-blue-50 group-hover:text-[#0052CC]"
-                  }`}
+                    }`}
                 >
                   {isOpen ? (
                     <Minus className="w-4 h-4 stroke-[2.5]" />
@@ -101,7 +98,7 @@ export default function CorporateFaqSection() {
 
               {isOpen && (
                 <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-0 animate-fadeIn">
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100/80 pt-3.5">
+                  <p className="font-hanken text-xs sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100/80 pt-3.5">
                     {faq.a}
                   </p>
                 </div>

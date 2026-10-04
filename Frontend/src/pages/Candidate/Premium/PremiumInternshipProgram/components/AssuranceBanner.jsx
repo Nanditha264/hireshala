@@ -8,10 +8,10 @@ export default function AssuranceBanner() {
       <div className="absolute -top-10 -right-10 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(59,130,246,0.35)_0%,rgba(59,130,246,0)_70%)] pointer-events-none" />
 
       <div className="relative z-10">
-        <h2 className="font-bold text-xl sm:text-2xl lg:text-[28px] text-white tracking-tight">
+        <h2 className="font-hanken font-bold text-xl sm:text-2xl lg:text-[28px] text-white tracking-tight">
           Your 30-Day Internship Assurance
         </h2>
-        <p className="mt-2 text-xs sm:text-sm text-blue-50/90 leading-relaxed max-w-3xl font-normal">
+        <p className="font-hanken mt-2 text-xs sm:text-sm text-blue-50/90 leading-relaxed max-w-3xl font-normal">
           We provide a structured internship selection process designed to help enrolled
           candidates secure an internship opportunity within 30 days.
         </p>
@@ -23,11 +23,11 @@ export default function AssuranceBanner() {
               <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
                 <Check className="w-5 h-5 stroke-[2.8]" />
               </div>
-              <h3 className="font-bold text-sm sm:text-base text-white">
+              <h3 className="font-hanken font-bold text-sm sm:text-base text-white">
                 Selected Within 30 Days
               </h3>
             </div>
-            <p className="mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
+            <p className="font-hanken mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
               HireShala works with you and its partner companies throughout the internship selection process.
             </p>
           </div>
@@ -38,11 +38,11 @@ export default function AssuranceBanner() {
               <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
                 <IndianRupee className="w-5 h-5 stroke-[2.5]" />
               </div>
-              <h3 className="font-bold text-sm sm:text-base text-white">
+              <h3 className="font-hanken font-bold text-sm sm:text-base text-white">
                 100% Refund
               </h3>
             </div>
-            <p className="mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
+            <p className="font-hanken mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
               If you are not selected within 30 days, you are eligible for a 100% refund of the program service charge, subject to the applicable program terms.
             </p>
           </div>

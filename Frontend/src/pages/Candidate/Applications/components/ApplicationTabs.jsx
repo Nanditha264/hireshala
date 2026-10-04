@@ -1,37 +1,119 @@
-import { useState } from "react";
 import { applicationTabs } from "../data/applicationData";
 import ApplicationList from "./ApplicationList";
-const ApplicationTabs = ({ applications = [] }) => {
-  const [activeTab, setActiveTab] = useState("all");
 
+const ApplicationTabs = ({
+  applications = [],
+  activeTab = "all",
+  setActiveTab,
+  isLoading = false,
+}) => {
   const filteredApplications = (() => {
     // Step 1: filter by tab
-    const byTab =
-      activeTab === "all"
-        ? applications
-        : applications.filter(
-            (app) => app.type?.trim().toLowerCase() === activeTab.trim().toLowerCase()
-          );
+    let byTab = applications;
+    if (activeTab === "managed") {
+      byTab = applications.filter(
+        (app) =>
+          app.type?.trim().toLowerCase() === "managed" ||
+          app.isManaged === true ||
+          app.applicationType === "MANAGED_HIRING"
+      );
+    } else if (activeTab === "job") {
+      byTab = applications.filter(
+        (app) =>
+          app.type?.trim().toLowerCase() === "job" &&
+          !app.isManaged &&
+          app.applicationType !== "MANAGED_HIRING"
+      );
+    } else if (activeTab === "internship") {
+      byTab = applications.filter(
+        (app) =>
+          app.type?.trim().toLowerCase() === "internship" &&
+          !app.isManaged &&
+          app.applicationType !== "MANAGED_HIRING"
+      );
+    }
 
     // Step 2: sort so "selected" cards (Accept/Decline) always appear first
     return [...byTab].sort((a, b) => {
-      const aSelected = typeof a.status === "string" && a.status.trim().toLowerCase() === "selected";
-      const bSelected = typeof b.status === "string" && b.status.trim().toLowerCase() === "selected";
+      const aSelected =
+        typeof a.status === "string" && a.status.trim().toLowerCase() === "selected";
+      const bSelected =
+        typeof b.status === "string" && b.status.trim().toLowerCase() === "selected";
       if (aSelected && !bSelected) return -1;
       if (!aSelected && bSelected) return 1;
       return 0;
     });
   })();
+
+  const tabCounts = {
+    all: applications.length,
+    job: applications.filter(
+      (a) =>
+        a.type?.trim().toLowerCase() === "job" &&
+        !a.isManaged &&
+        a.applicationType !== "MANAGED_HIRING"
+    ).length,
+    internship: applications.filter(
+      (a) =>
+        a.type?.trim().toLowerCase() === "internship" &&
+        !a.isManaged &&
+        a.applicationType !== "MANAGED_HIRING"
+    ).length,
+    managed: applications.filter(
+      (a) =>
+        a.type?.trim().toLowerCase() === "managed" ||
+        a.isManaged === true ||
+        a.applicationType === "MANAGED_HIRING"
+    ).length,
+  };
+
   return (
     <div className="w-full">
-      {/* Applications Header */} <div className="flex w-full items-center justify-between gap-4 mt-1 max-sm:flex-col max-sm:items-start max-sm:gap-3">
-        {/* Positions Applied */} <div className="flex items-center gap-3 whitespace-nowrap tracking-wider">
-          <h2 className="text-sm font-hanken font-semibold text-[#1E293B] max-sm:text-[12px]"> POSITIONS APPLIED </h2>
-          <span className="text-sm font-hanken text-[#64748B] whitespace-nowrap max-sm:text-[12px]" > {applications.length} TOTAL</span>
+      {/* Applications Header */}
+      <div className="flex w-full items-center justify-between gap-4 mt-1 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+        {/* Positions Applied */}
+        <div className="flex items-center gap-2.5 whitespace-nowrap tracking-wider">
+          <h2 className="text-sm font-hanken font-bold text-[#1E293B] max-sm:text-[12px]">
+            POSITIONS APPLIED
+          </h2>
+          <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 font-hanken max-sm:text-[11px]">
+            {filteredApplications.length} TOTAL
+          </span>
         </div>
-       {/* Application Tabs */} <div className=" flex items-center overflow-x-auto rounded-lg border border-gray-200 bg-white p-1 max-sm:w-full max-sm:overflow-hidden" >
-          {applicationTabs.map((tab) => (
-            <button type="button" key={tab.id} onClick={() => setActiveTab(tab.id)} className={` shrink-0 whitespace-nowrap rounded-md px-4 py-1 text-sm font-medium font-hanken transition-colors max-sm:flex-1 max-sm:px-3 max-sm:py-1 max-sm:text-[12px] ${ activeTab === tab.id ? "bg-[#013280] text-white" : "text-gray-600 hover:bg-gray-100"} `}>{tab.label} </button>))}
-        </div> </div>
-      {/* Application List */} <div className="mt-2"> <ApplicationList applications={filteredApplications} /> </div> </div> );};
+
+        {/* Application Tabs */}
+        <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-2xs max-sm:w-full max-sm:overflow-x-auto">
+          {applicationTabs.map((tab) => {
+            const count = tabCounts[tab.id];
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                type="button"
+                key={tab.id}
+                onClick={() => setActiveTab && setActiveTab(tab.id)}
+                className={`flex items-center gap-2 shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold font-hanken transition-all duration-150 cursor-pointer ${isActive
+                  ? "bg-[#013280] text-white shadow-xs"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                  }`}
+              >
+                <span>{tab.label}</span>
+
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Application List */}
+      <div className="mt-3">
+        <ApplicationList
+          applications={filteredApplications}
+          activeTab={activeTab}
+          isLoading={isLoading}
+        />
+      </div>
+    </div>
+  );
+};
+
 export default ApplicationTabs;

@@ -1,4 +1,4 @@
-import  { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { statsCards as initialStatsCards } from "../data/applicationData";
 import { getApplicationSummary } from "../../../../services/candidate/applicationServices";
 
@@ -7,6 +7,7 @@ const StatsCards = () => {
     totalApplications: null,
     jobApplications: null,
     internshipApplications: null,
+    managedHiringApplications: null,
   });
   const [loading, setLoading] = useState(true);
 
@@ -21,6 +22,10 @@ const StatsCards = () => {
             totalApplications: summaryData.totalApplications ?? 0,
             jobApplications: summaryData.jobApplications ?? 0,
             internshipApplications: summaryData.internshipApplications ?? 0,
+            managedHiringApplications:
+              summaryData.managedHiringApplications ??
+              summaryData.managedApplications ??
+              0,
           });
         }
       } catch (error) {
@@ -37,7 +42,7 @@ const StatsCards = () => {
   }, []);
 
   return (
-    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-3.5 2xl:flex 2xl:w-auto 2xl:items-center 2xl:gap-4">
+    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:flex 2xl:w-auto 2xl:items-center 2xl:gap-3.5">
       {initialStatsCards.map((card) => {
         const Icon = card.icon;
         let displayValue = card.value;
@@ -48,6 +53,11 @@ const StatsCards = () => {
             displayValue = stats.jobApplications;
           } else if (card.id === "internships" && stats.internshipApplications !== null) {
             displayValue = stats.internshipApplications;
+          } else if (
+            (card.id === "Managed Hiring" || card.id === "managed-hiring") &&
+            stats.managedHiringApplications !== null
+          ) {
+            displayValue = stats.managedHiringApplications;
           }
         }
 

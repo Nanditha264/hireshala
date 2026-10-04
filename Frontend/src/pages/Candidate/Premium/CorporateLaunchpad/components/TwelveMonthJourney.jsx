@@ -28,12 +28,15 @@ export default function TwelveMonthJourney() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
+        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           12-MONTH JOURNEY
         </span>
-        <h2 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-tight mt-1.5 leading-tight">
+        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
           A clear path from learning to experience.
         </h2>
+        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-2xl mt-2">
+          A structured four-stage process designed to build confidence, practical skills, and portfolio readiness.
+        </p>
       </div>
 
       {/* 4-Step Card Container */}
@@ -42,17 +45,16 @@ export default function TwelveMonthJourney() {
           {steps.map((step, idx) => (
             <div
               key={step.num}
-              className={`flex flex-col justify-start ${
-                idx > 0 ? "lg:pl-8 xl:pl-9" : ""
-              } ${idx < steps.length - 1 ? "lg:pr-8 xl:pr-9" : ""}`}
+              className={`flex flex-col justify-start ${idx > 0 ? "lg:pl-8 xl:pl-9" : ""
+                } ${idx < steps.length - 1 ? "lg:pr-8 xl:pr-9" : ""}`}
             >
-              <span className="text-[#0052CC] font-black text-sm sm:text-base tracking-wider block mb-2.5">
+              <span className="font-hanken text-[#0052CC] font-black text-sm sm:text-base tracking-wider block mb-2.5">
                 {step.num}
               </span>
-              <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+              <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug">
                 {step.title}
               </h3>
-              <p className="mt-2 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
+              <p className="font-hanken mt-2 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
                 {step.desc}
               </p>
             </div>

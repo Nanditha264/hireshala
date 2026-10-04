@@ -3,7 +3,7 @@ import GithubLogo from "../../../../assets/icons/Github 2.svg";
 import MicrosoftLogo from "../../../../assets/icons/Microsoft.svg";
 import SwiggyLogo from "../../../../assets/icons/swiggy2.svg";
 import AmazonLogo from "../../../../assets/icons/Amazon.svg";
-import { FileText, FileBadge2 } from "lucide-react";
+import { FileText, FileBadge2, UserRoundCheck } from "lucide-react";
 // Statistics Cards
 export const statsCards = [
   {
@@ -33,6 +33,15 @@ export const statsCards = [
     value: 11,
     description: "No of internship application you've applied",
   },
+  {
+    id: "Managed Hiring",
+    icon: UserRoundCheck,
+    iconColor: "#10B981",
+    iconBg: "#ECFDF5",
+    label: "MANAGED HIRING",
+    value: 0,
+    description: "No of managed hiring applications",
+  },
 ];
 // Application Tabs
 export const applicationTabs = [
@@ -47,6 +56,10 @@ export const applicationTabs = [
   {
     id: "internship",
     label: "Internships",
+  },
+  {
+    id: "Managed Hiring",
+    label: "Managed Hiring",
   },
 ];
 
@@ -145,6 +158,32 @@ export const applications = [
     location: "Hyderabad, Telangana",
     salary: "₹ 85K/mo",
     employmentType: "Full-time",
+    appliedDate: "3 days ago",
+    status: "Applied",
+  },
+  {
+    id: 9,
+    type: "managed",
+    isManaged: true,
+    logo: AmazonLogo,
+    companyName: "HireShala Managed",
+    jobTitle: "Managed Hiring - Full Stack Developer",
+    location: "Bengaluru, Karnataka",
+    salary: "₹ 85K/mo",
+    employmentType: "Full-Time",
+    appliedDate: "1 day ago",
+    status: "Selected",
+  },
+  {
+    id: 10,
+    type: "managed",
+    isManaged: true,
+    logo: MicrosoftLogo,
+    companyName: "HireShala Managed",
+    jobTitle: "Managed Hiring - QA Automation Associate",
+    location: "Noida / Remote",
+    salary: "₹ 65K/mo",
+    employmentType: "Full-Time",
     appliedDate: "3 days ago",
     status: "Applied",
   },

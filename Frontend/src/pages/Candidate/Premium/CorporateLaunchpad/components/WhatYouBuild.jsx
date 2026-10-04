@@ -48,13 +48,13 @@ export default function WhatYouBuild() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
+        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHAT YOU BUILD
         </span>
-        <h2 className="font-bold text-2xl sm:text-3xl lg:text-4xl text-[#0F172A] tracking-tight mt-1.5 leading-tight">
+        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
           Experience that goes beyond the classroom.
         </h2>
-        <p className="mt-2 sm:mt-3 text-sm sm:text-base text-slate-500 max-w-3xl leading-relaxed font-normal">
+        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-3xl mt-2">
           The Launchpad focuses on practical exposure so you can demonstrate what you can
           do—not just what you have studied.
         </p>
@@ -71,17 +71,16 @@ export default function WhatYouBuild() {
             >
               <div>
                 <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 mb-5 sm:mb-6 transition-transform duration-200 group-hover:scale-105 ${
-                    c.bgColor || "bg-blue-50 border border-blue-100/80"
-                  } ${c.iconColor || "text-[#0052CC]"}`}
+                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 mb-5 sm:mb-6 transition-transform duration-200 group-hover:scale-105 ${c.bgColor || "bg-blue-50 border border-blue-100/80"
+                    } ${c.iconColor || "text-[#0052CC]"}`}
                 >
                   <Icon className="w-5 h-5 stroke-[2]" />
                 </div>
 
-                <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+                <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
                   {c.title}
                 </h3>
-                <p className="mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
+                <p className="font-hanken mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
                   {c.desc}
                 </p>
               </div>
