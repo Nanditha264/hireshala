@@ -12,7 +12,7 @@ import {
   Lock,
   Eye,
   EyeOff,
-  ArrowLeft,
+  
   Building2,
   ShieldCheck,
 } from "lucide-react";
@@ -203,37 +203,156 @@ export default function RecruiterSignup() {
 
   return (
     <div
-      className="flex min-h-dvh min-h-screen lg:h-screen lg:max-h-screen w-full flex-col bg-[#004AC6] lg:bg-white lg:flex-row overflow-x-hidden lg:overflow-hidden"
+      className="flex min-h-dvh min-h-screen w-full flex-col overflow-x-hidden bg-[#004AC6] lg:h-screen lg:max-h-screen lg:flex-row lg:bg-white lg:overflow-hidden"
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
+      {/* LEFT HERO */}
       <RecruiterLeftHero variant="image" />
-
+  
+      {/* RIGHT PANEL */}
       <div className="flex w-full flex-1 lg:h-full lg:overflow-hidden">
-        <div className="relative flex flex-1 items-start lg:items-center justify-center w-full lg:bg-white lg:w-1/2 px-0 lg:px-12 py-0 lg:py-8 overflow-visible lg:overflow-y-auto">
-          <BackButton onClick={() => navigate("/")} className="top-4 left-4 lg:top-8 lg:left-8 z-30" />
+  <div
+    className="
+      relative
+      flex
+      flex-1
+      items-start
+      justify-center
+      w-full
+      lg:w-1/2
+      lg:items-center
+      lg:bg-white
 
-          <div className="w-full flex flex-col min-h-full lg:min-h-0 lg:justify-center max-w-full lg:max-w-md xl:max-w-[460px] -mt-16 sm:-mt-24 rounded-t-[32px] sm:rounded-t-[40px] bg-white px-6 py-8 sm:p-9 shadow-lg relative z-10 lg:mt-0 lg:rounded-none lg:p-0 lg:shadow-none lg:border-none">
+      px-0
+      py-0
+      lg:px-12
+      lg:py-10
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#101828] leading-tight mb-2 lg:mb-3">
-              Recruiter Registration
-            </h1>
+      overflow-visible
+      lg:overflow-y-auto
+    "
+  >
+    {/* =====================================
+        DESKTOP BACK BUTTON
+        ===================================== */}
+    <div className="absolute left-0 top-0 z-30 hidden h-full w-full pointer-events-none lg:block">
+      <div className="pointer-events-auto">
+        <BackButton
+          onClick={() => navigate(-1)}
+          className=" left-5 top-5 md:left-12 md:top-9"
+        />
+      </div>
+    </div>
 
-            <p className="mb-6 lg:mb-10 text-[#667085] text-sm sm:text-base leading-relaxed">
-              Expand your team with India's Top talent.
-            </p>
+    {/* =====================================
+        FORM CARD
+        ===================================== */}
+    <div
+      className="
+        relative
+        z-10
+        w-full
+        max-w-full
 
+        -mt-16
+        sm:-mt-24
+
+        rounded-t-[32px]
+        sm:rounded-t-[40px]
+
+        bg-white
+
+        px-6
+        pt-5
+        pb-8
+
+        sm:px-9
+        sm:pt-9
+        sm:pb-9
+
+        shadow-lg
+
+        lg:mt-0
+        lg:max-w-md
+        xl:max-w-[460px]
+
+        lg:rounded-none
+        lg:px-0
+        lg:py-0
+        lg:shadow-none
+        lg:border-none
+      "
+    >
+
+      {/* =====================================
+          MOBILE BACK BUTTON
+          ===================================== */}
+      <div
+        className="
+          relative
+          mb-7
+          flex
+          h-11
+          w-full
+          items-center
+          lg:hidden
+        "
+      >
+        <BackButton
+          onClick={() => navigate(-1)}
+          className="left-0 top-0"
+        />
+      </div>
+
+      {/* =====================================
+          HEADING
+          ===================================== */}
+      <h1
+        className="
+          mb-2
+          text-2xl
+          font-bold
+          leading-tight
+          text-[#101828]
+
+          sm:text-3xl
+
+          lg:mb-3
+          lg:text-4xl
+        "
+      >
+        Recruiter Registration
+      </h1>
+
+      <p
+        className="
+          mb-6
+          text-sm
+          leading-relaxed
+          text-[#667085]
+
+          sm:text-base
+
+          lg:mb-10
+        "
+      >
+        Expand your team with India's Top talent.
+      </p>
+  
             <form
               onSubmit={handleSubmit}
               className="space-y-4 sm:space-y-5 lg:space-y-7"
             >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+              {/* FIRST + LAST NAME */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
                 <div>
                   <label
                     htmlFor="firstName"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                   >
                     First Name
                   </label>
+  
                   <input
                     id="firstName"
                     type="text"
@@ -241,32 +360,39 @@ export default function RecruiterSignup() {
                     maxLength={NAME_MAX}
                     onChange={(e) => {
                       const val = cleanName(e.target.value);
+  
                       setFirstName(val);
-                      if (touched.firstName)
-                        runValidation("firstName", { firstName: val });
+  
+                      if (touched.firstName) {
+                        runValidation("firstName", {
+                          firstName: val,
+                        });
+                      }
                     }}
                     onBlur={() => handleBlur("firstName")}
                     placeholder="John"
-                    className={`w-full h-11 rounded-xl border bg-gray-50 px-4 text-sm placeholder:text-gray-400 outline-none transition ${
+                    className={`h-11 w-full rounded-xl border bg-gray-50 px-4 text-sm outline-none transition placeholder:text-gray-400 ${
                       errors.firstName
                         ? "border-red-400 focus:border-red-500"
                         : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                     }`}
                   />
+  
                   {errors.firstName && (
-                    <p className="mt-1 text-xs text-red-500 font-medium">
+                    <p className="mt-1 text-xs font-medium text-red-500">
                       {errors.firstName}
                     </p>
                   )}
                 </div>
-
+  
                 <div>
                   <label
                     htmlFor="lastName"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                   >
                     Last Name
                   </label>
+  
                   <input
                     id="lastName"
                     type="text"
@@ -274,39 +400,47 @@ export default function RecruiterSignup() {
                     maxLength={NAME_MAX}
                     onChange={(e) => {
                       const val = cleanName(e.target.value);
+  
                       setLastName(val);
-                      if (touched.lastName)
-                        runValidation("lastName", { lastName: val });
+  
+                      if (touched.lastName) {
+                        runValidation("lastName", {
+                          lastName: val,
+                        });
+                      }
                     }}
                     onBlur={() => handleBlur("lastName")}
                     placeholder="Doe"
-                    className={`w-full h-11 rounded-xl border bg-gray-50 px-4 text-sm placeholder:text-gray-400 outline-none transition ${
+                    className={`h-11 w-full rounded-xl border bg-gray-50 px-4 text-sm outline-none transition placeholder:text-gray-400 ${
                       errors.lastName
                         ? "border-red-400 focus:border-red-500"
                         : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                     }`}
                   />
+  
                   {errors.lastName && (
-                    <p className="mt-1 text-xs text-red-500 font-medium">
+                    <p className="mt-1 text-xs font-medium text-red-500">
                       {errors.lastName}
                     </p>
                   )}
                 </div>
               </div>
-
+  
+              {/* COMPANY */}
               <div>
                 <label
                   htmlFor="company"
-                  className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                 >
                   Company / Organization
                 </label>
-
+  
                 <div className="relative">
                   <Building2
                     size={18}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                   />
+  
                   <input
                     id="company"
                     type="text"
@@ -314,39 +448,47 @@ export default function RecruiterSignup() {
                     maxLength={COMPANY_MAX}
                     onChange={(e) => {
                       const val = e.target.value.slice(0, COMPANY_MAX);
+  
                       setCompany(val);
-                      if (touched.company)
-                        runValidation("company", { company: val });
+  
+                      if (touched.company) {
+                        runValidation("company", {
+                          company: val,
+                        });
+                      }
                     }}
                     onBlur={() => handleBlur("company")}
                     placeholder="Enter Company Name"
-                    className={`w-full h-11 rounded-xl border bg-gray-50 pl-11 pr-4 text-sm placeholder:text-gray-400 outline-none transition ${
+                    className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 ${
                       errors.company
                         ? "border-red-400 focus:border-red-500"
                         : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                     }`}
                   />
                 </div>
+  
                 {errors.company && (
-                  <p className="mt-1 text-xs text-red-500 font-medium">
+                  <p className="mt-1 text-xs font-medium text-red-500">
                     {errors.company}
                   </p>
                 )}
               </div>
-
+  
+              {/* EMAIL */}
               <div>
                 <label
                   htmlFor="email"
-                  className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                 >
                   Corporate E-mail
                 </label>
-
+  
                 <div className="relative">
                   <Mail
                     size={18}
                     className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                   />
+  
                   <input
                     id="email"
                     type="email"
@@ -354,39 +496,49 @@ export default function RecruiterSignup() {
                     maxLength={EMAIL_MAX}
                     onChange={(e) => {
                       const val = e.target.value.slice(0, EMAIL_MAX);
+  
                       setEmail(val);
-                      if (touched.email) runValidation("email", { email: val });
+  
+                      if (touched.email) {
+                        runValidation("email", {
+                          email: val,
+                        });
+                      }
                     }}
                     onBlur={() => handleBlur("email")}
                     placeholder="name@company.com"
-                    className={`w-full h-11 rounded-xl border bg-gray-50 pl-11 pr-4 text-sm placeholder:text-gray-400 outline-none transition ${
+                    className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-4 text-sm outline-none transition placeholder:text-gray-400 ${
                       errors.email
                         ? "border-red-400 focus:border-red-500"
                         : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                     }`}
                   />
                 </div>
+  
                 {errors.email && (
-                  <p className="mt-1 text-xs text-red-500 font-medium">
+                  <p className="mt-1 text-xs font-medium text-red-500">
                     {errors.email}
                   </p>
                 )}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
+  
+              {/* PASSWORDS */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-6">
+                {/* PASSWORD */}
                 <div>
                   <label
                     htmlFor="password"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                   >
                     Password
                   </label>
-
+  
                   <div className="relative">
                     <Lock
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                     />
+  
                     <input
                       id="password"
                       type={showPassword ? "text" : "password"}
@@ -394,71 +546,101 @@ export default function RecruiterSignup() {
                       maxLength={PASSWORD_MAX}
                       onChange={(e) => {
                         const val = e.target.value.slice(0, PASSWORD_MAX);
+  
                         setPassword(val);
-                        if (touched.password)
-                          runValidation("password", { password: val });
+  
+                        if (touched.password) {
+                          runValidation("password", {
+                            password: val,
+                          });
+                        }
                       }}
                       onBlur={() => handleBlur("password")}
                       placeholder="••••••••"
-                      className={`w-full h-11 rounded-xl border bg-gray-50 pl-11 pr-10 text-sm placeholder:text-gray-400 outline-none transition ${
+                      className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-10 text-sm outline-none transition placeholder:text-gray-400 ${
                         errors.password
                           ? "border-red-400 focus:border-red-500"
                           : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                       }`}
                     />
+  
                     <button
                       type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition cursor-pointer p-1"
+                      onClick={() =>
+                        setShowPassword((prev) => !prev)
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 transition hover:text-gray-600"
                     >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                      {showPassword ? (
+                        <EyeOff size={16} />
+                      ) : (
+                        <Eye size={16} />
+                      )}
                     </button>
                   </div>
+  
                   {errors.password && (
-                    <p className="mt-1 text-xs text-red-500 font-medium">
+                    <p className="mt-1 text-xs font-medium text-red-500">
                       {errors.password}
                     </p>
                   )}
                 </div>
-
+  
+                {/* CONFIRM PASSWORD */}
                 <div>
                   <label
                     htmlFor="confirmPassword"
-                    className="block text-xs font-bold uppercase tracking-wide text-[#101828] mb-1.5"
+                    className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                   >
                     Confirm Password
                   </label>
-
+  
                   <div className="relative">
                     <ShieldCheck
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
                     />
+  
                     <input
                       id="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
+                      type={
+                        showConfirmPassword
+                          ? "text"
+                          : "password"
+                      }
                       value={confirmPassword}
                       maxLength={PASSWORD_MAX}
                       onChange={(e) => {
-                        const val = e.target.value.slice(0, PASSWORD_MAX);
+                        const val = e.target.value.slice(
+                          0,
+                          PASSWORD_MAX
+                        );
+  
                         setConfirmPassword(val);
-                        if (touched.confirmPassword)
+  
+                        if (touched.confirmPassword) {
                           runValidation("confirmPassword", {
                             confirmPassword: val,
                           });
+                        }
                       }}
-                      onBlur={() => handleBlur("confirmPassword")}
+                      onBlur={() =>
+                        handleBlur("confirmPassword")
+                      }
                       placeholder="••••••••"
-                      className={`w-full h-11 rounded-xl border bg-gray-50 pl-11 pr-10 text-sm placeholder:text-gray-400 outline-none transition ${
+                      className={`h-11 w-full rounded-xl border bg-gray-50 pl-11 pr-10 text-sm outline-none transition placeholder:text-gray-400 ${
                         errors.confirmPassword
                           ? "border-red-400 focus:border-red-500"
                           : "border-gray-200 focus:border-[#155EEF] focus:ring-2 focus:ring-[#155EEF]/20"
                       }`}
                     />
+  
                     <button
                       type="button"
-                      onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition cursor-pointer p-1"
+                      onClick={() =>
+                        setShowConfirmPassword((prev) => !prev)
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 transition hover:text-gray-600"
                     >
                       {showConfirmPassword ? (
                         <EyeOff size={16} />
@@ -467,18 +649,20 @@ export default function RecruiterSignup() {
                       )}
                     </button>
                   </div>
+  
                   {errors.confirmPassword && (
-                    <p className="mt-1 text-xs text-red-500 font-medium">
+                    <p className="mt-1 text-xs font-medium text-red-500">
                       {errors.confirmPassword}
                     </p>
                   )}
                 </div>
               </div>
-
+  
+              {/* SUBMIT */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-12 rounded-xl bg-gradient-to-b from-[#1A5CF0] to-[#0A36A9] text-white font-bold text-base flex items-center justify-center gap-2 shadow-md hover:opacity-95 active:scale-[0.99] disabled:opacity-60 transition-all duration-200 cursor-pointer mt-2"
+                className="mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#1A5CF0] to-[#0A36A9] text-base font-bold text-white shadow-md transition-all duration-200 hover:opacity-95 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <span className="flex items-center gap-2">
@@ -495,12 +679,14 @@ export default function RecruiterSignup() {
                         stroke="currentColor"
                         strokeWidth="4"
                       />
+  
                       <path
                         className="opacity-75"
                         fill="currentColor"
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                       />
                     </svg>
+  
                     Creating Account...
                   </span>
                 ) : (
@@ -508,8 +694,9 @@ export default function RecruiterSignup() {
                 )}
               </button>
             </form>
-
-            <p className="text-center mt-5 text-sm text-[#667085]">
+  
+            {/* LOGIN */}
+            <p className="mt-5 text-center text-sm text-[#667085]">
               Already have an account?{" "}
               <Link
                 to="/recruiter-login"

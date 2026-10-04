@@ -11,7 +11,7 @@ const CareerProgram = () => {
             Career Programs
           </span>
 
-          <h2 className="mt-1 text-3xl font-extrabold text-slate-900 font-inter">
+          <h2 className="mt-1 text-xl md:text-3xl font-extrabold text-slate-900 font-inter">
             Build Your Career.
           </h2>
 

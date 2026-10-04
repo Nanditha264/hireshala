@@ -27,7 +27,7 @@ export default function WhoItsFor() {
         <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHO IT'S FOR
         </span>
-        <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
+        <h2 className="font-bold text-base sm:text-2xl text-slate-900 tracking-tight mt-1">
           Built for candidates ready to gain experience.
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">

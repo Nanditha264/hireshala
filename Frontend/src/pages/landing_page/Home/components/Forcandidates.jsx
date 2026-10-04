@@ -17,7 +17,7 @@ import {
               For Candidates
             </span>
   
-            <h2 className="mt-1 text-3xl font-extrabold text-slate-900 font-inter">
+            <h2 className="mt-1  text-xl  md:text-3xl font-extrabold text-slate-900 font-inter">
               Choose the support you need.
             </h2>
   

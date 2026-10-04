@@ -51,7 +51,7 @@ export default function WhatYouBuild() {
         <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHAT YOU BUILD
         </span>
-        <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
+        <h2 className="font-bold text-base sm:text-2xl text-slate-900 tracking-tight mt-1">
           Experience that goes beyond the classroom.
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">

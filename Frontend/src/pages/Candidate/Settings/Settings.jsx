@@ -45,8 +45,7 @@ export default function Settings() {
     "S";
 
   return (
-    <div className="h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)] overflow-hidden bg-[#F8FAFC] py-3 sm:py-8">
-      <div className=" mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
+<div className="h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)] overflow-x-hidden overflow-y-auto lg:overflow-hidden bg-[#F8FAFC] py-3 sm:py-8">      <div className=" mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
         {/* ======================================================
             1. PAGE HEADER
         ====================================================== */}
@@ -214,7 +213,7 @@ export default function Settings() {
         {/* ======================================================
             4. SECURITY RECOMMENDATIONS (CORPORATE TIPS)
         ====================================================== */}
-        <div className="rounded-2xl mt-5 border border-blue-100 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/20 p-3.5 sm:p-4 shadow-2xs">
+        <div className="  rounded-2xl mt-5 border border-blue-100 bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/20 p-3.5 sm:p-4 shadow-2xs">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-7 rounded-lg bg-blue-100/80 text-[#0052CC] flex items-center justify-center shrink-0">
               <ShieldCheck className="size-4 stroke-[2.2]" />
