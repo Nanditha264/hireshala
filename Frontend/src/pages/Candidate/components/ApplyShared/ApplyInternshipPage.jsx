@@ -18,7 +18,22 @@ const ApplyInternshipPage = ({
 }) => {
   const navigate = useNavigate();
 
-  const [resume, setResume] = useState(null);
+  const [resume, setResume] = useState(() => {
+    try {
+      const savedUrl = localStorage.getItem("candidateResumeUrl");
+      const isBad = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
+      if (!isBad) {
+        return {
+          url: savedUrl.trim(),
+          name: "Resume Link",
+          isExisting: true,
+        };
+      } else if (savedUrl && /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim())) {
+        localStorage.removeItem("candidateResumeUrl");
+      }
+    } catch (e) {}
+    return null;
+  });
   const [confirmInfo, setConfirmInfo] = useState(false);
   const [shareProfile, setShareProfile] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);

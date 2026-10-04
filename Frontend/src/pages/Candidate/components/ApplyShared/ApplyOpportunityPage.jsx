@@ -83,7 +83,22 @@ const ApplyOpportunityPage = ({
 }) => {
   const navigate = useNavigate();
 
-  const [resume, setResume] = useState(null);
+  const [resume, setResume] = useState(() => {
+    try {
+      const savedUrl = localStorage.getItem("candidateResumeUrl");
+      const isBad = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
+      if (!isBad) {
+        return {
+          url: savedUrl.trim(),
+          name: "Resume Link",
+          isExisting: true,
+        };
+      } else if (savedUrl && /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim())) {
+        localStorage.removeItem("candidateResumeUrl");
+      }
+    } catch (e) {}
+    return null;
+  });
   const [confirmInfo, setConfirmInfo] = useState(false);
   const [shareProfile, setShareProfile] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -100,20 +115,25 @@ const ApplyOpportunityPage = ({
           setProfileProgress(pct);
         }
         const savedUrl = localStorage.getItem("candidateResumeUrl");
-        if (savedUrl && !savedUrl.includes("cloudinary.com")) {
+        const isBadSaved = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
+        if (!isBadSaved) {
           setResume({
-            url: savedUrl,
+            url: savedUrl.trim(),
             name: "Resume Link",
             isExisting: true,
           });
         } else {
           const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || "");
-          if (existingUrl && !existingUrl.includes("cloudinary.com")) {
+          const isBadExisting = !existingUrl || existingUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(existingUrl.trim());
+          if (!isBadExisting) {
             setResume({
-              url: existingUrl,
+              url: existingUrl.trim(),
               name: "Resume Link",
               isExisting: true,
             });
+            try {
+              localStorage.setItem("candidateResumeUrl", existingUrl.trim());
+            } catch (e) {}
           }
         }
       }
