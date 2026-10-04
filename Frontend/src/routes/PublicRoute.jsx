@@ -3,7 +3,8 @@ import { Route, Routes, Navigate, useParams, useSearchParams } from "react-route
 
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
-import ProtectedRoute, { GuestRoute, isTokenValid, getUserRole } from "./ProtectedRoute";
+import ProtectedRoute, { GuestRoute } from "./ProtectedRoute";
+import { isTokenValid, getUserRole } from "./authUtils";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import CollageTpo from "../pages/landing_page/collage&tpo/CollageTpo";

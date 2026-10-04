@@ -1,5 +1,6 @@
 import ApiResponseMessage from "./apiResponseMessage";
 import { tokenStorage } from "./tokenStorage";
+import { clearAuthStorage } from "./storageHelper";
 import API from "../api";
 import toast from "react-hot-toast";
 import { HttpStatusCode } from "axios";
@@ -13,20 +14,18 @@ const isValidToken = (token) => {
 };
 
 let refreshPromise = null;
+
 /**
  * Check if token was marked as expired in previous session and show reactivation toast
- * This should be called once on app initialization after a successful token refresh
+ * This is called once after a successful token refresh following expiration
  */
-
 function checkAndShowReactivationToast() {
   try {
     const wasExpired = sessionStorage.getItem("tokenExpiredFlag");
     if (wasExpired === "true") {
-      // Clear the flag immediately to prevent re-showing on next reload
       sessionStorage.removeItem("tokenExpiredFlag");
 
-      // Show reactivation toast with stable ID
-      toast.success("token reactivated", {
+      toast.success("Session reactivated", {
         id: "token-reactivated-toast",
         duration: 4000,
         position: "top-right",
@@ -50,62 +49,75 @@ export function clearTokenExpiredFlag() {
   }
 }
 
+/**
+ * Robust token getter and silent refresh handler
+ * - Validates local access token
+ * - If valid and unexpired, returns it immediately
+ * - If expired, triggers a single unified refresh request (with mutual exclusion)
+ * - Supports both POST and GET endpoints for /auth/refresh-token
+ * - Gracefully parses multiple standard token response formats
+ * - Safely cleans all auth storage on unrecoverable session expiry
+ */
 async function getTokenForPrivateApi() {
   try {
-    console.log("[getTokenForPrivateApi] 🔑 Function called!");
-
     const token = tokenStorage.getToken();
-    console.log(
-      "[getTokenForPrivateApi] Token from storage:",
-      token ? "EXISTS" : "NULL",
-    );
+    if (!token) {
+      clearAuthStorage();
+      return ApiResponseMessage.err({
+        status: HttpStatusCode.Unauthorized,
+        message: "No authentication token found",
+        response: { data: { code: "NO_TOKEN" } },
+      });
+    }
 
     const { valid, expired } = tokenStorage.getPayload(token);
-    console.log("[getTokenForPrivateApi] Token status:", { valid, expired });
 
     // Check if token was marked as expired in a previous session
     const wasExpiredBefore =
       sessionStorage.getItem("tokenExpiredFlag") === "true";
-    console.log(
-      "[getTokenForPrivateApi] Was expired in previous session:",
-      wasExpiredBefore,
-    );
 
     if (valid && !expired && !wasExpiredBefore) {
-      console.log(
-        "[getTokenForPrivateApi] ✅ Token is valid and not expired - using it",
-      );
-      // Token is still valid and wasn't expired before
+      // Token is valid and fresh
       return ApiResponseMessage.success({ token });
     }
 
     if (valid && (expired || wasExpiredBefore)) {
-      if (wasExpiredBefore) {
-        console.log(
-          "[getTokenForPrivateApi] 🔄 Token was expired before - forcing refresh to show reactivation toast",
-        );
-      } else {
-        console.log(
-          "[getTokenForPrivateApi] ⏰ Token is EXPIRED - attempting refresh...",
-        );
-      }
-
+      // Concurrency lock: if a refresh is already underway, wait for it
       if (refreshPromise) {
-        console.log("⏳ Refresh already in progress - waiting...");
         return refreshPromise;
       }
+
       refreshPromise = (async () => {
         try {
-          const response = await API.post(
-            "/auth/refresh-token",
-            {},
-            {
-              withCredentials: true,
-            },
-          );
-          const newToken = response.data?.data?.accessToken;
+          let response;
+          try {
+            // Attempt standard POST refresh
+            response = await API.post(
+              "/auth/refresh-token",
+              {},
+              {
+                withCredentials: true,
+              },
+            );
+          } catch (postErr) {
+            // Fallback to GET if backend only exposes GET /auth/refresh-token
+            if (postErr.response?.status === 404 || postErr.response?.status === 405) {
+              response = await API.get("/auth/refresh-token", {
+                withCredentials: true,
+              });
+            } else {
+              throw postErr;
+            }
+          }
+
+          const newToken =
+            response.data?.data?.accessToken ||
+            response.data?.accessToken ||
+            response.data?.token ||
+            response.data?.data?.token;
+
           if (!isValidToken(newToken)) {
-            tokenStorage.removeToken();
+            clearAuthStorage();
             return ApiResponseMessage.err({
               status: HttpStatusCode.Unauthorized,
               message: "Invalid Token received from server",
@@ -113,55 +125,44 @@ async function getTokenForPrivateApi() {
             });
           }
 
-          // Update token silently (no toast)
+          // Update token in storage
           tokenStorage.setToken(newToken);
 
-          // Check if this refresh is happening after a page reload following token expiration
-          // If so, show the "token reactivated" toast
+          // Show session reactivated toast if returning from previous expiry
           checkAndShowReactivationToast();
 
           return ApiResponseMessage.success({ token: newToken });
         } catch (refreshErr) {
-          console.error("Token refresh error:", refreshErr.response?.data);
+          console.error("Token refresh error:", refreshErr.response?.data || refreshErr.message);
 
-          // Clear the expired flag since refresh failed - no reactivation possible
-          try {
-            sessionStorage.removeItem("tokenExpiredFlag");
-          } catch (err) {
-            // Ignore
-          }
+          // Clear the expired flag
+          clearTokenExpiredFlag();
 
-          // Extract the specific error code from the server response
+          // Full auth cleanup on refresh failure
+          clearAuthStorage();
+
           const errorCode = refreshErr.response?.data?.code;
-
-          // Check if it's an invalid/expired refresh token specifically
-          if (
+          const isRefreshTokenDead =
             errorCode === "REFRESH_TOKEN_INVALID" ||
-            errorCode === "REFRESH_TOKEN_EXPIRED"
-          ) {
-            // Remove token to break infinite refresh loop on subsequent requests
-            tokenStorage.removeToken();
+            errorCode === "REFRESH_TOKEN_EXPIRED" ||
+            refreshErr.response?.status === 401 ||
+            refreshErr.response?.status === 403;
 
-            toast.error(
-              "Your session has expired. Please log in again.",
-              { id: "session-expired-toast" }
-            );
+          if (isRefreshTokenDead) {
+            toast.error("Your session has expired. Please log in again.", {
+              id: "session-expired-toast",
+            });
             return ApiResponseMessage.err({
               status: HttpStatusCode.Unauthorized,
-              message: "Invalid refresh token",
+              message: "Session expired",
               response: {
                 data: {
-                  code: "REFRESH_TOKEN_INVALID",
+                  code: "REFRESH_TOKEN_EXPIRED",
                 },
               },
             });
           }
 
-          // Other refresh errors - immediate logout
-          tokenStorage.removeToken();
-          toast.error("Your session has expired. Please log in again.", {
-            id: "session-expired-login-toast",
-          });
           return ApiResponseMessage.err({
             status: HttpStatusCode.Unauthorized,
             message: "Failed to refresh token",
@@ -174,16 +175,16 @@ async function getTokenForPrivateApi() {
 
       return refreshPromise;
     }
-    tokenStorage.removeToken();
+
+    // Completely malformed or non-JWT token
+    clearAuthStorage();
     return ApiResponseMessage.err({
       status: HttpStatusCode.Unauthorized,
       message: "Invalid Token",
       response: { data: { code: "INVALID_TOKEN" } },
     });
   } catch (err) {
-    toast.error("An error occurred with your session. Please log in again.", {
-      id: "session-error-toast",
-    });
+    clearAuthStorage();
     return ApiResponseMessage.err(err);
   }
 }

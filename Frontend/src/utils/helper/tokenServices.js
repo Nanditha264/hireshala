@@ -1,5 +1,5 @@
-import { safeSetItem } from "../../utils/helper/storageHelper";
-import { tokenStorage } from "../../utils/helper/tokenStorage";
+import { safeSetItem } from "./storageHelper";
+import { tokenStorage } from "./tokenStorage";
 import ApiResponseMessage from "./apiResponseMessage";
 import { HttpStatusCode } from "axios";
 import API from "../api";
@@ -13,6 +13,17 @@ const isValidToken = (token) => {
   return jwtPattern.test(token);
 };
 
+async function callRefreshTokenEndpoint() {
+  try {
+    return await API.post("/auth/refresh-token", {}, { withCredentials: true });
+  } catch (postErr) {
+    if (postErr.response?.status === 404 || postErr.response?.status === 405) {
+      return await API.get("/auth/refresh-token", { withCredentials: true });
+    }
+    throw postErr;
+  }
+}
+
 async function getToken() {
   try {
     const token = tokenStorage.getToken();
@@ -23,11 +34,13 @@ async function getToken() {
     }
 
     if (valid && expired) {
-      const response = await API.get("/auth/refresh-token", {
-        withCredentials: true,
-      });
+      const response = await callRefreshTokenEndpoint();
 
-      const newToken = response.data?.token;
+      const newToken =
+        response.data?.data?.accessToken ||
+        response.data?.accessToken ||
+        response.data?.token ||
+        response.data?.data?.token;
 
       if (!isValidToken(newToken)) {
         return ApiResponseMessage.err({
@@ -37,7 +50,7 @@ async function getToken() {
         });
       }
 
-      //add the token in localstorage
+      // Add the token in localstorage
       safeSetItem("token", newToken);
       return ApiResponseMessage.success({
         token: newToken,
@@ -56,10 +69,13 @@ async function getToken() {
 
 async function refreshToken() {
   try {
-    const response = await API.get("/auth/refresh-token", {
-      withCredentials: true,
-    });
-    const newToken = response.data?.token;
+    const response = await callRefreshTokenEndpoint();
+    const newToken =
+      response.data?.data?.accessToken ||
+      response.data?.accessToken ||
+      response.data?.token ||
+      response.data?.data?.token;
+
     if (newToken && !isValidToken(newToken)) {
       return ApiResponseMessage.err({
         status: HttpStatusCode.Unauthorized,
@@ -75,4 +91,5 @@ async function refreshToken() {
     return ApiResponseMessage.err(err);
   }
 }
+
 export { getToken, refreshToken };

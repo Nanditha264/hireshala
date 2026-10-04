@@ -2,11 +2,33 @@ import axios from "axios";
 import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
 import { tokenStorage } from "./helper/tokenStorage";
+import { clearAuthStorage } from "./helper/storageHelper";
 import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
   stopTokenExpirationWatcher,
 } from "./session/tokenExpirationHandler";
+
+const getLoginRedirectPath = () => {
+  const path = typeof window !== "undefined" ? window.location.pathname : "";
+  const role = String(localStorage.getItem("userRole") || "").toLowerCase();
+
+  if (path.startsWith("/recruiter") || role === "recruiter" || role === "employer") {
+    return "/recruiter-login";
+  }
+  if (
+    path.startsWith("/admin") ||
+    path.startsWith("/student") ||
+    path.startsWith("/candidate") ||
+    role === "candidate" ||
+    role === "student" ||
+    role === "admin" ||
+    role === "sub-admin"
+  ) {
+    return "/candidate-login";
+  }
+  return "/";
+};
 
 const PrivateApi = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,
@@ -15,44 +37,36 @@ const PrivateApi = axios.create({
 
 PrivateApi.interceptors.request.use(
   async (config) => {
-    console.log(
-      "[PrivateApi] 🚀 Request interceptor triggered for:",
-      config.url,
-    );
-
     const { data, success } = await getTokenForPrivateApi();
-    console.log("[PrivateApi] getTokenForPrivateApi result:", { success });
 
-    if (success) {
-      config.headers.Authorization = `Bearer ${data.token}`;
-      console.log("[PrivateApi] ✅ Token attached to request");
+    if (success && data?.token) {
+      if (config.headers?.set) {
+        config.headers.set("Authorization", `Bearer ${data.token}`);
+      } else {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${data.token}`;
+      }
 
-      // Start or reset the global token expiration watcher
-      // This will:
-      // - Decode the JWT and extract exp claim
-      // - Schedule a warning when 13 minutes remain
-      // - Only create one timer (no duplicates on multiple requests)
+      // Start or reset the token expiration watcher
       startTokenExpirationWatcher(data.token);
 
       return config;
     }
 
-    console.log("[PrivateApi] ❌ Failed to get token");
-
-    // Stop the expiration watcher since session is ending
+    // Stop watcher & clear auth state
     stopTokenExpirationWatcher();
+    clearAuthStorage();
 
-    // Redirect to home/login after a brief pause so user sees session expired toast
+    // Redirect to relevant login page after brief pause
     setTimeout(() => {
-      window.location.replace("/");
-    }, 1500);
+      window.location.replace(getLoginRedirectPath());
+    }, 1200);
 
     const authErr = new Error("No authentication token found");
     authErr.isAuthError = true;
     throw authErr;
   },
   (error) => {
-    console.log("[PrivateApi] ⚠️ Request interceptor error:", error);
     throw error;
   },
 );
@@ -66,15 +80,13 @@ PrivateApi.interceptors.response.use(
         response?.data?.message?.toLowerCase?.()?.includes("user not found"))
     ) {
       console.warn("[PrivateApi] USER_NOT_FOUND in response data. Logging out...");
-      tokenStorage.removeToken();
-      localStorage.removeItem("user");
-      localStorage.removeItem("userRole");
+      clearAuthStorage();
       stopTokenExpirationWatcher();
       toast.error("User session expired or user not found. Please log in again.", {
         id: "user-not-found-toast",
       });
       setTimeout(() => {
-        window.location.replace("/");
+        window.location.replace(getLoginRedirectPath());
       }, 1000);
       return response;
     }
@@ -91,15 +103,13 @@ PrivateApi.interceptors.response.use(
       (typeof errMsg === "string" && errMsg.toLowerCase().includes("user not found"))
     ) {
       console.warn("[PrivateApi] USER_NOT_FOUND error response. Logging out...");
-      tokenStorage.removeToken();
-      localStorage.removeItem("user");
-      localStorage.removeItem("userRole");
+      clearAuthStorage();
       stopTokenExpirationWatcher();
       toast.error("User account not found or session invalid. Please log in again.", {
         id: "user-not-found-toast",
       });
       setTimeout(() => {
-        window.location.replace("/");
+        window.location.replace(getLoginRedirectPath());
       }, 1000);
       throw error;
     }
@@ -112,34 +122,30 @@ PrivateApi.interceptors.response.use(
     ) {
       originalConfig._retry = true;
 
-      // Get a fresh token (refresh happens silently in getTokenForPrivateApi)
+      // Get fresh token (refresh happens silently with concurrency lock in getTokenForPrivateApi)
       const { data: tokenData, success } = await getTokenForPrivateApi();
 
-      if (success) {
-        // Update the authorization header with new token
-        originalConfig.headers.Authorization = `Bearer ${tokenData.token}`;
+      if (success && tokenData?.token) {
+        if (originalConfig.headers?.set) {
+          originalConfig.headers.set("Authorization", `Bearer ${tokenData.token}`);
+        } else {
+          originalConfig.headers = originalConfig.headers || {};
+          originalConfig.headers.Authorization = `Bearer ${tokenData.token}`;
+        }
 
-        // Reset the expiration watcher with the new token
         startTokenExpirationWatcher(tokenData.token);
 
-        // Retry the original request
+        // Retry original request
         return PrivateApi(originalConfig);
       }
 
-      // Check if refresh failed due to invalid token (recoverable by refresh page)
-      const isRecoverable = tokenData?.response?.data?.isRecoverable;
-
-      if (isRecoverable) {
-        stopTokenExpirationWatcher();
-        throw new Error("Invalid refresh token - please refresh the page");
-      }
-
-      // Refresh failed - redirect to login
+      // Refresh failed - clean auth and redirect
       stopTokenExpirationWatcher();
+      clearAuthStorage();
 
       setTimeout(() => {
-        window.location.replace("/");
-      }, 2000);
+        window.location.replace(getLoginRedirectPath());
+      }, 1500);
 
       throw error;
     }
