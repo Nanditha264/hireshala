@@ -58,7 +58,7 @@ export const applicationTabs = [
     label: "Internships",
   },
   {
-    id: "Managed Hiring",
+    id: "managed",
     label: "Managed Hiring",
   },
 ];

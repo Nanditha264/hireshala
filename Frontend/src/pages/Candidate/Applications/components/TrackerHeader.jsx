@@ -1,6 +1,6 @@
 import StatsCards from "./StatsCards";
 import { FileText } from "lucide-react";
-const TrackerHeader = () => {
+const TrackerHeader = ({ activeTab, setActiveTab }) => {
   return (
     <section className="flex w-full flex-col items-stretch gap-4 rounded-3xl border border-[#DBEAFE] bg-[#F4F9FF] p-4 sm:p-5 2xl:flex-row 2xl:items-center 2xl:justify-between 2xl:gap-6">
       {/* LEFT SIDE - TRACKER INFORMATION */}
@@ -23,7 +23,7 @@ const TrackerHeader = () => {
       </div>
       {/* RIGHT SIDE - STATISTICS CARDS */}
       <div className="w-full min-w-0 2xl:w-auto 2xl:shrink-0">
-        <StatsCards />
+        <StatsCards activeTab={activeTab} setActiveTab={setActiveTab} />
       </div>
     </section>
   );

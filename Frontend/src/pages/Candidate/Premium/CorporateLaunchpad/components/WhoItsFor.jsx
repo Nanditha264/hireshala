@@ -27,10 +27,10 @@ export default function WhoItsFor() {
         <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHO IT'S FOR
         </span>
-        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
+        <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
           Built for candidates ready to gain experience.
         </h2>
-        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-2xl mt-2">
+        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
           Designed for students, fresh graduates, and career starters stepping into their professional journey.
         </p>
       </div>

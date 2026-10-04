@@ -1,30 +1,57 @@
+import React, { useState } from "react";
 import { applicationTabs } from "../data/applicationData";
 import ApplicationList from "./ApplicationList";
 
 const ApplicationTabs = ({
   applications = [],
-  activeTab = "all",
-  setActiveTab,
+  activeTab: controlledActiveTab,
+  setActiveTab: controlledSetActiveTab,
   isLoading = false,
 }) => {
+  const [internalActiveTab, setInternalActiveTab] = useState("all");
+  const activeTab = controlledActiveTab !== undefined ? controlledActiveTab : internalActiveTab;
+  const setActiveTab = controlledSetActiveTab || setInternalActiveTab;
+
+  const isManaged = (tabId) =>
+    typeof tabId === "string" &&
+    (tabId.toLowerCase() === "managed" ||
+      tabId.toLowerCase() === "managed hiring" ||
+      tabId.toLowerCase() === "managed-hiring");
+
+  const isJob = (tabId) =>
+    typeof tabId === "string" &&
+    (tabId.toLowerCase() === "job" || tabId.toLowerCase() === "job-applications");
+
+  const isInternship = (tabId) =>
+    typeof tabId === "string" &&
+    (tabId.toLowerCase() === "internship" || tabId.toLowerCase() === "internships");
+
+  const checkTabActive = (tabId) => {
+    if (tabId === activeTab) return true;
+    if (isManaged(tabId) && isManaged(activeTab)) return true;
+    if (isJob(tabId) && isJob(activeTab)) return true;
+    if (isInternship(tabId) && isInternship(activeTab)) return true;
+    return false;
+  };
+
   const filteredApplications = (() => {
     // Step 1: filter by tab
     let byTab = applications;
-    if (activeTab === "managed") {
+    if (isManaged(activeTab)) {
       byTab = applications.filter(
         (app) =>
           app.type?.trim().toLowerCase() === "managed" ||
           app.isManaged === true ||
           app.applicationType === "MANAGED_HIRING"
       );
-    } else if (activeTab === "job") {
+    } else if (isJob(activeTab)) {
       byTab = applications.filter(
         (app) =>
           app.type?.trim().toLowerCase() === "job" &&
           !app.isManaged &&
           app.applicationType !== "MANAGED_HIRING"
       );
-    } else if (activeTab === "internship") {
+    } else if (isInternship(activeTab)) {
       byTab = applications.filter(
         (app) =>
           app.type?.trim().toLowerCase() === "internship" &&
@@ -65,6 +92,12 @@ const ApplicationTabs = ({
         a.isManaged === true ||
         a.applicationType === "MANAGED_HIRING"
     ).length,
+    "Managed Hiring": applications.filter(
+      (a) =>
+        a.type?.trim().toLowerCase() === "managed" ||
+        a.isManaged === true ||
+        a.applicationType === "MANAGED_HIRING"
+    ).length,
   };
 
   return (
@@ -84,20 +117,19 @@ const ApplicationTabs = ({
         {/* Application Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-2xs max-sm:w-full max-sm:overflow-x-auto">
           {applicationTabs.map((tab) => {
-            const count = tabCounts[tab.id];
-            const isActive = activeTab === tab.id;
+            const isActive = checkTabActive(tab.id);
             return (
               <button
                 type="button"
                 key={tab.id}
-                onClick={() => setActiveTab && setActiveTab(tab.id)}
-                className={`flex items-center gap-2 shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold font-hanken transition-all duration-150 cursor-pointer ${isActive
-                  ? "bg-[#013280] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
-                  }`}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 shrink-0 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold font-hanken transition-all duration-150 cursor-pointer ${
+                  isActive
+                    ? "bg-[#013280] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/70"
+                }`}
               >
                 <span>{tab.label}</span>
-
               </button>
             );
           })}

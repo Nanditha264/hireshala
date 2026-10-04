@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { HelpCircle } from "lucide-react";
 
 /* Team components */
@@ -15,7 +14,6 @@ import FaqSection from "./components/FaqSection";
 import EnrollmentModal from "./components/EnrollmentModal";
 
 export default function StudentInternshipProgram() {
-  const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 

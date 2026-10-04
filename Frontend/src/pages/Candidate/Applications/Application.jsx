@@ -138,6 +138,7 @@ const buildOppMap = (resJobs, resInternships) => {
 const Application = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchValue = searchParams.get("search") || "";
+  const [activeTab, setActiveTab] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [applicationsList, setApplicationsList] = useState([]);
 
@@ -209,11 +210,9 @@ const Application = () => {
             placeholder="Search by role, locations, company..."
           />
         </div>
-        {/* Tracker Header */} <TrackerHeader />
+        {/* Tracker Header */} <TrackerHeader activeTab={activeTab} setActiveTab={setActiveTab} />
         {/* Note Banner */} <NoteBanner />
-        {/* HireShala Programs & Services */}
-        {/* <HireShalaServices /> */}
-        {/* Applications / Tabs */} <ApplicationTabs applications={filteredApplications} isLoading={isLoading} />
+        {/* Applications / Tabs */} <ApplicationTabs applications={filteredApplications} activeTab={activeTab} setActiveTab={setActiveTab} isLoading={isLoading} />
         <HireShalaServices />
       </div>
     </main>

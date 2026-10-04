@@ -51,10 +51,10 @@ export default function WhatYouBuild() {
         <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHAT YOU BUILD
         </span>
-        <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-3xl mt-1.5">
+        <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
           Experience that goes beyond the classroom.
         </h2>
-        <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-base max-w-3xl mt-2">
+        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
           The Launchpad focuses on practical exposure so you can demonstrate what you can
           do—not just what you have studied.
         </p>
