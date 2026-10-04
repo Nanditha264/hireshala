@@ -9,9 +9,9 @@ import HelpModal from "../../../landing_page/Premium/components/HelpModal";
 import CorporateHeroBanner from "./components/CorporateHeroBanner";
 import WhatYouBuild from "./components/WhatYouBuild";
 import TwelveMonthJourney from "./components/TwelveMonthJourney";
-import CorporateAssuranceBanner from "./components/CorporateAssuranceBanner";
 import WhoItsFor from "./components/WhoItsFor";
 import ProgramInvestment from "./components/ProgramInvestment";
+import CorporateCtaBar from "./components/CorporateCtaBar";
 import CorporateFaqSection from "./components/CorporateFaqSection";
 
 export default function CorporateLaunchpad() {
@@ -52,17 +52,17 @@ export default function CorporateLaunchpad() {
           <TwelveMonthJourney />
         </div>
 
-        {/* 4. Fresher Assurance Banner */}
-        <CorporateAssuranceBanner />
-
-        {/* 5. Who It's For */}
+        {/* 4. Who It's For */}
         <WhoItsFor />
 
-        {/* 6. Program Investment */}
+        {/* 5. Program Investment */}
         <ProgramInvestment onEnroll={handleOpenHelp} />
 
-        {/* 7. Frequently Asked Questions */}
+        {/* 6. Frequently Asked Questions */}
         <CorporateFaqSection />
+
+        {/* 7. Ready to Build Experience CTA Bar */}
+        <CorporateCtaBar onTalk={handleOpenHelp} />
       </div>
 
       {/* Floating Action Button: NEED HELP */}

@@ -27,7 +27,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-bold text-3xl sm:text-4xl lg:text-[46px] xl:text-[52px] leading-[1.14] tracking-tight text-white">
+            <h1 className="font-semibold text-3xl sm:text-4xl lg:text-[46px] xl:text-[52px] leading-[1.14] tracking-tight text-white">
               From Fresher to <br className="hidden sm:inline" />
               Work-Ready Professional.
             </h1>
@@ -108,6 +108,45 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* 4 Feature Cards directly under Hero Banner */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mt-4 sm:mt-5">
+        <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs hover:border-blue-200/80 transition-colors">
+          <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+            12 Months
+          </h3>
+          <p className="mt-1 sm:mt-1.5 text-xs sm:text-[13px] text-slate-500 font-normal leading-normal">
+            Structured learning & experience
+          </p>
+        </div>
+
+        <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs hover:border-blue-200/80 transition-colors">
+          <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+            Real Projects
+          </h3>
+          <p className="mt-1 sm:mt-1.5 text-xs sm:text-[13px] text-slate-500 font-normal leading-normal">
+            Practical project exposure
+          </p>
+        </div>
+
+        <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs hover:border-blue-200/80 transition-colors">
+          <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+            Mentorship
+          </h3>
+          <p className="mt-1 sm:mt-1.5 text-xs sm:text-[13px] text-slate-500 font-normal leading-normal">
+            Guidance from professionals
+          </p>
+        </div>
+
+        <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 shadow-2xs hover:border-blue-200/80 transition-colors">
+          <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug">
+            Career Support
+          </h3>
+          <p className="mt-1 sm:mt-1.5 text-xs sm:text-[13px] text-slate-500 font-normal leading-normal">
+            Support throughout the journey
+          </p>
         </div>
       </div>
     </div>
