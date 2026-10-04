@@ -24,7 +24,7 @@ const CareerSupportEnrollBanner = ({ candidateId }) => {
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0055FF] px-6 py-3.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#0046D5] hover:shadow-md active:scale-95 shrink-0"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#012C95] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#001F6B] hover:shadow-md active:scale-95 shrink-0 cursor-pointer"
           >
             <span>Enroll Now</span>
             <ArrowRight size={18} />

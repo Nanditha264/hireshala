@@ -332,43 +332,65 @@ export default function NotificationDrawer({
     };
   }, [isOpen]);
 
+  // Close on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && onClose) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!shouldRender) {
     return null;
   }
 
   return createPortal(
-    <div
-      className={`
-        fixed
-        top-0
-        right-0
-        z-[9999]
+    <>
+      {/* Backdrop overlay for closing drawer when clicking outside */}
+      <div
+        className={`
+          fixed inset-0 z-[9998] bg-black/20 transition-opacity duration-300
+          ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}
+        `}
+        onClick={onClose}
+      />
 
-        w-full
-        md:max-w-[393px]
-        h-screen
+      <div
+        className={`
+          fixed
+          top-0
+          right-0
+          z-[9999]
 
-        bg-[#F5F7FB]
+          w-full
+          md:max-w-[393px]
+          h-screen
 
-        border-l
-        border-[#C4C6D3]
+          bg-[#F5F7FB]
 
-        shadow-[-10px_0_30px_rgba(0,0,0,0.12)]
+          border-l
+          border-[#C4C6D3]
 
-        flex
-        flex-col
+          shadow-[-10px_0_30px_rgba(0,0,0,0.12)]
 
-        font-inter
+          flex
+          flex-col
 
-        transform
+          font-inter
 
-        transition-transform
-        duration-[1200ms]
-        ease-[cubic-bezier(0.22,1,0.36,1)]
+          transform
 
-        ${isVisible ? "translate-x-0" : "translate-x-full"}
-      `}
-    >
+          transition-transform
+          duration-[1200ms]
+          ease-[cubic-bezier(0.22,1,0.36,1)]
+
+          ${isVisible ? "translate-x-0" : "translate-x-full"}
+        `}
+      >
       {/* =====================================================
           HEADER
       ===================================================== */}
@@ -668,7 +690,8 @@ export default function NotificationDrawer({
           ))
         )}
       </div>
-    </div>,
-    document.body
-  );
+    </div>
+  </>,
+  document.body
+);
 }
