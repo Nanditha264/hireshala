@@ -52,6 +52,7 @@ const RecuriterDashboard = () => {
   });
 
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [verificationProgress] = useState(70);
 
   const [stats, setStats] = useState(() => {
@@ -78,191 +79,193 @@ const RecuriterDashboard = () => {
   const [isModalLoading, setIsModalLoading] = useState(false);
 
   // Fetch real recruiter data
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchDashboardData = async () => {
-      try {
+  const fetchDashboardData = useCallback(async (isManual = false) => {
+    try {
+      if (isManual) {
+        setIsRefreshing(true);
+      } else {
         setLoading(true);
-        const [jobsRes, internshipsRes, appStatsRes] = await Promise.allSettled([
-          getRecruiterPostedJobs({ limit: 20 }),
-          getRecruiterPostedInternships({ limit: 20 }),
-          getRecruiterApplicationStats(),
-        ]);
-
-        let jobsList = [];
-        if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
-          const jData = jobsRes.value.data?.data || jobsRes.value.data || {};
-          jobsList = Array.isArray(jData.jobs)
-            ? jData.jobs
-            : Array.isArray(jData)
-              ? jData
-              : [];
-        }
-
-        let internList = [];
-        if (internshipsRes.status === "fulfilled" && internshipsRes.value?.success) {
-          const iData =
-            internshipsRes.value.data?.data || internshipsRes.value.data || {};
-          internList = Array.isArray(iData.internships)
-            ? iData.internships
-            : Array.isArray(iData)
-              ? iData
-              : [];
-        }
-
-        const mappedJobs = jobsList.map((item) => {
-          const isClosed =
-            String(item.status || "").toUpperCase() === "CLOSED" ||
-            String(item.status || "").toUpperCase() === "EXPIRED";
-          return {
-            id: item._id || item.id,
-            _id: item._id || item.id,
-            title: parseFieldString(
-              item.title || item.jobTitle,
-              "Software Developer"
-            ),
-            type: "Job",
-            status: isClosed ? "Closed" : "Active",
-            department: parseFieldString(
-              item.department || item.category,
-              "Engineering"
-            ),
-            location: parseLocationString(item.location),
-            workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
-            applicationsCount:
-              item.applicationsCount ??
-              item.applicantsCount ??
-              item.totalApplicants ??
-              0,
-            isInternship: false,
-            rawItem: item,
-            createdAt: item.createdAt || item.datePosted || item.updatedAt,
-          };
-        });
-
-        const mappedInternships = internList.map((item) => {
-          const isClosed =
-            String(item.status || "").toUpperCase() === "CLOSED" ||
-            String(item.status || "").toUpperCase() === "EXPIRED";
-          return {
-            id: item._id || item.id,
-            _id: item._id || item.id,
-            title: parseFieldString(
-              item.title || item.roleTitle,
-              "Marketing Intern"
-            ),
-            type: "Internship",
-            status: isClosed ? "Closed" : "Active",
-            department: parseFieldString(
-              item.department || item.category,
-              "Marketing"
-            ),
-            location: parseLocationString(item.location),
-            workMode: parseFieldString(item.workMode || item.mode, "Remote"),
-            applicationsCount:
-              item.applicationsCount ??
-              item.applicantsCount ??
-              item.totalApplicants ??
-              0,
-            isInternship: true,
-            rawItem: item,
-            createdAt: item.createdAt || item.datePosted || item.updatedAt,
-          };
-        });
-
-        const combined = [...mappedJobs, ...mappedInternships].sort(
-          (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
-        );
-
-        let appStatsData = null;
-        if (appStatsRes.status === "fulfilled" && appStatsRes.value?.success) {
-          appStatsData =
-            appStatsRes.value.data?.data || appStatsRes.value.data || {};
-        }
-
-        const closedIds = getStoredClosedIds();
-        const deletedIds = getStoredDeletedIds();
-        const baseList = combined.length > 0 ? combined : DEFAULT_OPPORTUNITIES;
-
-        // Apply persistent local storage filtering & statuses, sorted newest first
-        const processedOpportunities = baseList
-          .filter(
-            (item) =>
-              !deletedIds.includes(item.id) &&
-              (!item._id || !deletedIds.includes(item._id))
-          )
-          .map((item) => {
-            const isClosedStored =
-              closedIds.includes(item.id) ||
-              (item._id && closedIds.includes(item._id));
-            if (isClosedStored) {
-              return { ...item, status: "Closed" };
-            }
-            return item;
-          })
-          .sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
-
-        if (isMounted) {
-          setOpportunities(processedOpportunities);
-
-          const activeCount = processedOpportunities.filter(
-            (o) => String(o.status || "").toLowerCase() === "active"
-          ).length;
-
-          const totalApps =
-            appStatsData?.totalApplicant ??
-            appStatsData?.totalApplicants ??
-            appStatsData?.totalApplications ??
-            (processedOpportunities.length > 0
-              ? processedOpportunities.reduce(
-                  (acc, curr) => acc + (curr.applicationsCount || 0),
-                  0
-                )
-              : 3);
-
-          const shortlistedCount =
-            appStatsData?.shortlisted ??
-            appStatsData?.shortlistedApplicants ??
-            1;
-
-          const selectedCount =
-            appStatsData?.selected ??
-            appStatsData?.hired ??
-            appStatsData?.interview ??
-            1;
-
-          setStats({
-            activeOpportunities: activeCount,
-            totalApplications: totalApps || 3,
-            shortlisted: shortlistedCount || 1,
-            selected: selectedCount || 1,
-          });
-        }
-      } catch (error) {
-        console.error("Dashboard fetch error:", error);
-        if (isMounted) {
-          const closedIds = getStoredClosedIds();
-          const deletedIds = getStoredDeletedIds();
-          const fallback = DEFAULT_OPPORTUNITIES
-            .filter((item) => !deletedIds.includes(item.id))
-            .map((item) =>
-              closedIds.includes(item.id) ? { ...item, status: "Closed" } : item
-            );
-          setOpportunities(fallback);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
       }
-    };
 
-    fetchDashboardData();
-    return () => {
-      isMounted = false;
-    };
+      const [jobsRes, internshipsRes, appStatsRes] = await Promise.allSettled([
+        getRecruiterPostedJobs({ limit: 20 }),
+        getRecruiterPostedInternships({ limit: 20 }),
+        getRecruiterApplicationStats(),
+      ]);
+
+      let jobsList = [];
+      if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
+        const jData = jobsRes.value.data?.data || jobsRes.value.data || {};
+        jobsList = Array.isArray(jData.jobs)
+          ? jData.jobs
+          : Array.isArray(jData)
+            ? jData
+            : [];
+      }
+
+      let internList = [];
+      if (internshipsRes.status === "fulfilled" && internshipsRes.value?.success) {
+        const iData =
+          internshipsRes.value.data?.data || internshipsRes.value.data || {};
+        internList = Array.isArray(iData.internships)
+          ? iData.internships
+          : Array.isArray(iData)
+            ? iData
+            : [];
+      }
+
+      const mappedJobs = jobsList.map((item) => {
+        const isClosed =
+          String(item.status || "").toUpperCase() === "CLOSED" ||
+          String(item.status || "").toUpperCase() === "EXPIRED";
+        return {
+          id: item._id || item.id,
+          _id: item._id || item.id,
+          title: parseFieldString(
+            item.title || item.jobTitle,
+            "Software Developer"
+          ),
+          type: "Job",
+          status: isClosed ? "Closed" : "Active",
+          department: parseFieldString(
+            item.department || item.category,
+            "Engineering"
+          ),
+          location: parseLocationString(item.location),
+          workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
+          applicationsCount:
+            item.applicationsCount ??
+            item.applicantsCount ??
+            item.totalApplicants ??
+            0,
+          isInternship: false,
+          rawItem: item,
+          createdAt: item.createdAt || item.datePosted || item.updatedAt,
+        };
+      });
+
+      const mappedInternships = internList.map((item) => {
+        const isClosed =
+          String(item.status || "").toUpperCase() === "CLOSED" ||
+          String(item.status || "").toUpperCase() === "EXPIRED";
+        return {
+          id: item._id || item.id,
+          _id: item._id || item.id,
+          title: parseFieldString(
+            item.title || item.roleTitle,
+            "Marketing Intern"
+          ),
+          type: "Internship",
+          status: isClosed ? "Closed" : "Active",
+          department: parseFieldString(
+            item.department || item.category,
+            "Marketing"
+          ),
+          location: parseLocationString(item.location),
+          workMode: parseFieldString(item.workMode || item.mode, "Remote"),
+          applicationsCount:
+            item.applicationsCount ??
+            item.applicantsCount ??
+            item.totalApplicants ??
+            0,
+          isInternship: true,
+          rawItem: item,
+          createdAt: item.createdAt || item.datePosted || item.updatedAt,
+        };
+      });
+
+      const combined = [...mappedJobs, ...mappedInternships].sort(
+        (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
+      );
+
+      let appStatsData = null;
+      if (appStatsRes.status === "fulfilled" && appStatsRes.value?.success) {
+        appStatsData =
+          appStatsRes.value.data?.data || appStatsRes.value.data || {};
+      }
+
+      const closedIds = getStoredClosedIds();
+      const deletedIds = getStoredDeletedIds();
+      const baseList = combined.length > 0 ? combined : DEFAULT_OPPORTUNITIES;
+
+      // Apply persistent local storage filtering & statuses, sorted newest first
+      const processedOpportunities = baseList
+        .filter(
+          (item) =>
+            !deletedIds.includes(item.id) &&
+            (!item._id || !deletedIds.includes(item._id))
+        )
+        .map((item) => {
+          const isClosedStored =
+            closedIds.includes(item.id) ||
+            (item._id && closedIds.includes(item._id));
+          if (isClosedStored) {
+            return { ...item, status: "Closed" };
+          }
+          return item;
+        })
+        .sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
+
+      setOpportunities(processedOpportunities);
+
+      const activeCount = processedOpportunities.filter(
+        (o) => String(o.status || "").toLowerCase() === "active"
+      ).length;
+
+      const totalApps =
+        appStatsData?.totalApplicant ??
+        appStatsData?.totalApplicants ??
+        appStatsData?.totalApplications ??
+        (processedOpportunities.length > 0
+          ? processedOpportunities.reduce(
+              (acc, curr) => acc + (curr.applicationsCount || 0),
+              0
+            )
+          : 3);
+
+      const shortlistedCount =
+        appStatsData?.shortlisted ??
+        appStatsData?.shortlistedApplicants ??
+        1;
+
+      const selectedCount =
+        appStatsData?.selected ??
+        appStatsData?.hired ??
+        appStatsData?.interview ??
+        1;
+
+      setStats({
+        activeOpportunities: activeCount,
+        totalApplications: totalApps || 3,
+        shortlisted: shortlistedCount || 1,
+        selected: selectedCount || 1,
+      });
+
+      if (isManual) {
+        toast.success("Dashboard data updated");
+      }
+    } catch (error) {
+      console.error("Dashboard fetch error:", error);
+      const closedIds = getStoredClosedIds();
+      const deletedIds = getStoredDeletedIds();
+      const fallback = DEFAULT_OPPORTUNITIES
+        .filter((item) => !deletedIds.includes(item.id))
+        .map((item) =>
+          closedIds.includes(item.id) ? { ...item, status: "Closed" } : item
+        );
+      setOpportunities(fallback);
+      if (isManual) {
+        toast.error("Failed to refresh data");
+      }
+    } finally {
+      setLoading(false);
+      setIsRefreshing(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchDashboardData(false);
+  }, [fetchDashboardData]);
 
   // Handlers
   const handleApplicationsClick = useCallback(
@@ -418,26 +421,31 @@ const RecuriterDashboard = () => {
   }, [activeModal, navigate]);
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-10">
-      {/* 1. Header */}
-      <DashboardHeader />
+    <div className="flex flex-col gap-6 w-full max-w-7xl mx-auto pb-12">
+      {/* 1. Header with Live Refresh */}
+      <DashboardHeader
+        onRefresh={() => fetchDashboardData(true)}
+        isRefreshing={isRefreshing}
+      />
 
-      {/* 2. Verification Banner */}
+      {/* 2. Enterprise Verification Banner */}
       <VerificationBanner progress={verificationProgress} />
 
       {/* 3. Top 4 Stats Cards */}
       <DashboardStats stats={stats} loading={loading} />
 
-      {/* 4. Recent Jobs & Internships List */}
-      <RecentOpportunities
-        opportunities={opportunities}
-        loading={loading}
-        onApplications={handleApplicationsClick}
-        onEdit={handleOpenEdit}
-        onClose={handleOpenClose}
-        onReopen={handleOpenReopen}
-        onDelete={handleOpenDelete}
-      />
+      {/* 4. Recent Jobs & Internships List (Full Width Clean Layout) */}
+      <div id="recent-opportunities-section">
+        <RecentOpportunities
+          opportunities={opportunities}
+          loading={loading}
+          onApplications={handleApplicationsClick}
+          onEdit={handleOpenEdit}
+          onClose={handleOpenClose}
+          onReopen={handleOpenReopen}
+          onDelete={handleOpenDelete}
+        />
+      </div>
 
       {/* 5. Fully Dynamic Reusable Confirmation Modal */}
       <ConfirmationModal

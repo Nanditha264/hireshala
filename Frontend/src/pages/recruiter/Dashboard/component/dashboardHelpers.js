@@ -91,29 +91,53 @@ export const getItemTimestamp = (item) => {
   return 0;
 };
 
+export const formatTimeAgo = (dateInput) => {
+  if (!dateInput) return "Recently";
+  const time = new Date(dateInput).getTime();
+  if (isNaN(time) || time <= 0) return "Recently";
+
+  const diffMs = Date.now() - time;
+  if (diffMs < 0) return "Just now";
+
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDays = Math.floor(diffHour / 24);
+
+  if (diffSec < 60) return "Just now";
+  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffHour < 24) return `${diffHour}h ago`;
+  if (diffDays === 1) return "Yesterday";
+  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}w ago`;
+  return `${Math.floor(diffDays / 30)}mo ago`;
+};
+
 export const DEFAULT_OPPORTUNITIES = [
   {
     id: "default-1",
     _id: "default-1",
-    title: "Marketing Intern",
+    title: "frontend Intern",
     type: "Internship",
     status: "Active",
     department: "Marketing",
-    location: "Remote",
-    workMode: "Remote",
-    applicationsCount: 1,
+    location: "Mumbai/Hybrid",
+    workMode: "HYBRID",
+    applicationsCount: 0,
     isInternship: true,
+    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString(),
   },
   {
     id: "default-2",
     _id: "default-2",
-    title: "Software Developer",
+    title: "frontend developer",
     type: "Job",
     status: "Active",
     department: "Engineering",
-    location: "Bengaluru",
-    workMode: "Hybrid",
-    applicationsCount: 2,
+    location: "patna, Bihar",
+    workMode: "REMOTE",
+    applicationsCount: 0,
     isInternship: false,
+    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000 - 60000).toISOString(),
   },
 ];

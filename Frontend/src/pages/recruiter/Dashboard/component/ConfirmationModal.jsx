@@ -14,13 +14,13 @@ import {
 const PRESET_CONFIGS = {
   edit: {
     icon: Edit3,
-    iconColor: "text-[#005DF6]",
+    iconColor: "text-[#1E40AF]",
     iconBgColor: "bg-blue-50",
     title: "Edit Opportunity",
     confirmText: "Yes, Edit",
     loadingText: "Redirecting...",
     confirmButtonStyle: {
-      background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+      background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)",
     },
     renderMessage: (name) => (
       <p>

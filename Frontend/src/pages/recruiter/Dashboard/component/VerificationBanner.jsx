@@ -1,37 +1,45 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Clock, ArrowRight } from "lucide-react";
 
 const VerificationBanner = ({ progress = 70 }) => {
   const navigate = useNavigate();
 
   return (
-    <div className="bg-[#FFFFFF] border border-gray-100 rounded-2xl p-4 md:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
-      <div className="flex items-center gap-4">
-        <div className="w-12 h-12 rounded-xl bg-[#FFEDD5] flex items-center justify-center shrink-0">
-          <ShieldCheck className="text-[#F59E0B]" size={24} />
+    <div className="bg-gradient-to-r from-amber-50/80 via-orange-50/40 to-white border border-amber-200/70 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[0_2px_10px_rgba(245,158,11,0.04)] relative overflow-hidden">
+      {/* Decorative Accent */}
+      <div className="absolute right-0 top-0 bottom-0 w-32 bg-gradient-to-l from-amber-100/20 to-transparent pointer-events-none" />
+
+      {/* Left: Icon + Text Content */}
+      <div className="flex items-center gap-3.5 sm:gap-4 flex-1 min-w-0">
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-100/90 text-[#D97706] flex items-center justify-center shrink-0 border border-amber-200 shadow-2xs">
+          <ShieldCheck size={24} strokeWidth={2.2} />
         </div>
-        <div className="w-full flex-1 min-w-0">
-          <h3 className="text-[#BD6A0D] font-bold text-[16px] xs:text-[17px] md:text-[20px] whitespace-nowrap">
-            Verification Pending
-          </h3>
-          <p className="text-[#BD6A0D] text-[11px] xs:text-[12px] sm:text-[13px] md:text-[15px] whitespace-nowrap tracking-tight">
-            Your enterprise profile is being reviewed.
+
+        <div className="flex flex-col min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="text-[#9A3412] font-bold text-base sm:text-[18px] tracking-tight truncate">
+              Enterprise Verification Pending
+            </h3>
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-[#9A3412] border border-amber-200/80">
+              <Clock size={11} />
+              Reviewing: ~24 hrs
+            </span>
+          </div>
+
+          <p className="text-[#B45309] text-xs sm:text-[13px] mt-0.5">
+            Your enterprise profile is being verified by our compliance team. Full features will unlock upon approval.
           </p>
 
           {/* Mobile Progress Bar */}
-          <div className="flex md:hidden flex-col gap-1 w-full mt-3">
-            <div className="flex justify-between items-center">
-              <span className="text-[#BD6A0D] text-[10px] font-bold tracking-wider uppercase">
-                Progress
-              </span>
-              <span className="text-[#BD6A0D] text-[10px] font-bold">
-                {progress}%
-              </span>
+          <div className="flex md:hidden flex-col gap-1 w-full mt-2.5">
+            <div className="flex justify-between items-center text-[10px] font-bold text-[#9A3412]">
+              <span className="uppercase tracking-wider">Progress</span>
+              <span>{progress}%</span>
             </div>
-            <div className="w-full bg-[#FEE2B5] h-1.5 rounded-full overflow-hidden">
+            <div className="w-full bg-amber-200/60 h-2 rounded-full overflow-hidden">
               <div
-                className="bg-[#F59E0B] h-full rounded-full transition-all duration-500 ease-in-out"
+                className="bg-[#D97706] h-full rounded-full transition-all duration-500 ease-in-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -39,26 +47,30 @@ const VerificationBanner = ({ progress = 70 }) => {
         </div>
       </div>
 
-      <div className="flex items-center gap-12 sm:gap-24 lg:gap-36 w-full md:w-auto mt-2 md:mt-0">
+      {/* Right: Desktop Progress & Action Button */}
+      <div className="flex items-center gap-6 sm:gap-8 w-full md:w-auto shrink-0 justify-between md:justify-end pt-2 md:pt-0 border-t md:border-t-0 border-amber-100">
         {/* Desktop Progress Bar */}
-        <div className="hidden md:flex flex-col gap-1 w-28 md:w-36">
-          <span className="text-[#BD6A0D] text-[11px] font-bold tracking-wider uppercase">
-            Progress
-          </span>
-          <div className="w-full bg-[#FEE2B5] h-1.5 rounded-full overflow-hidden">
+        <div className="hidden md:flex flex-col gap-1.5 w-32 lg:w-36">
+          <div className="flex justify-between items-center text-[11px] font-bold text-[#9A3412]">
+            <span className="uppercase tracking-wider text-[10px]">Progress</span>
+            <span>{progress}%</span>
+          </div>
+          <div className="w-full bg-amber-200/60 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-[#F59E0B] h-full rounded-full transition-all duration-500 ease-in-out"
+              className="bg-[#D97706] h-full rounded-full transition-all duration-500 ease-in-out shadow-xs"
               style={{ width: `${progress}%` }}
             />
           </div>
         </div>
 
+        {/* View Details Button */}
         <button
           type="button"
           onClick={() => navigate("/recruiter/profile")}
-          className="bg-[#F48C17] hover:bg-[#D97706] cursor-pointer text-white px-5 py-2.5 rounded-lg font-medium text-[14px] transition-colors whitespace-nowrap w-full md:w-auto"
+          className="bg-[#D97706] hover:bg-[#B45309] text-white px-4.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-xs hover:shadow-md cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap w-full md:w-auto active:scale-[0.98]"
         >
-          View Details
+          <span>View Details</span>
+          <ArrowRight size={14} />
         </button>
       </div>
     </div>

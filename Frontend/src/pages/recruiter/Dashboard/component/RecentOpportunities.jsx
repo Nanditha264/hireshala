@@ -1,9 +1,10 @@
-import React, { memo } from "react";
+import React, { memo, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { ArrowUpRight, Layers, Briefcase, GraduationCap } from "lucide-react";
 import OpportunityCard from "./OpportunityCard";
 
 const RecentOpportunities = ({
-  opportunities,
+  opportunities = [],
   loading,
   onApplications,
   onEdit,
@@ -12,44 +13,172 @@ const RecentOpportunities = ({
   onDelete,
 }) => {
   const navigate = useNavigate();
+  const [selectedTab, setSelectedTab] = useState("all"); // "all" | "job" | "internship"
+
+  // Base top 5 recent opportunities
+  const recentTop5 = useMemo(() => {
+    return (opportunities || []).slice(0, 5);
+  }, [opportunities]);
+
+  // Tab counts
+  const counts = useMemo(() => {
+    const jobs = recentTop5.filter((o) => o.type === "Job").length;
+    const internships = recentTop5.filter((o) => o.type === "Internship").length;
+    return { all: recentTop5.length, job: jobs, internship: internships };
+  }, [recentTop5]);
+
+  // Filtered by tab
+  const filteredList = useMemo(() => {
+    return recentTop5.filter((item) => {
+      if (selectedTab === "job" && item.type !== "Job") return false;
+      if (selectedTab === "internship" && item.type !== "Internship") return false;
+      return true;
+    });
+  }, [recentTop5, selectedTab]);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-7 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex flex-col gap-6 w-full">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg sm:text-[20px] font-bold text-[#111827]">
-          Recent Jobs & Internships
-        </h2>
+    <div className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col gap-5 w-full">
+      {/* Header Row: Title & Actions */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 border-b border-gray-100">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg sm:text-[20px] font-bold text-[#0F172A] tracking-tight">
+              Recent Jobs & Internships
+            </h2>
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E40AF] border border-blue-200/80">
+              Top 5 Recent
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+            Monitor, edit and review candidates for your latest postings.
+          </p>
+        </div>
+
+        {/* View All Button */}
+        <div>
+          <button
+            type="button"
+            onClick={() => navigate("/recruiter/jobs")}
+            className="border border-gray-200 text-[#374151] hover:bg-blue-50/70 hover:text-[#1E40AF] hover:border-blue-300 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+          >
+            <span>View All</span>
+            <ArrowUpRight size={15} className="text-gray-400" />
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Tabs Row */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         <button
           type="button"
-          onClick={() => navigate("/recruiter/jobs")}
-          className="border border-gray-200 text-[#374151] hover:bg-gray-50 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+          onClick={() => setSelectedTab("all")}
+          className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedTab === "all"
+              ? "bg-[#1E40AF] text-white shadow-xs"
+              : "border border-gray-200 text-gray-600 hover:bg-blue-50/60 hover:text-[#1E40AF]"
+            }`}
+          style={
+            selectedTab === "all"
+              ? { background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)" }
+              : undefined
+          }
         >
-          View All
+          <Layers size={13} />
+          <span>All</span>
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedTab === "all"
+                ? "bg-white/20 text-white font-bold"
+                : "bg-gray-100 text-gray-600"
+              }`}
+          >
+            {counts.all}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedTab("job")}
+          className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedTab === "job"
+              ? "bg-[#1E40AF] text-white shadow-xs"
+              : "border border-gray-200 text-gray-600 hover:bg-blue-50/60 hover:text-[#1E40AF]"
+            }`}
+          style={
+            selectedTab === "job"
+              ? { background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)" }
+              : undefined
+          }
+        >
+          <Briefcase size={13} />
+          <span>Jobs</span>
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedTab === "job"
+                ? "bg-white/20 text-white font-bold"
+                : "bg-gray-100 text-gray-600"
+              }`}
+          >
+            {counts.job}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedTab("internship")}
+          className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${selectedTab === "internship"
+              ? "bg-[#1E40AF] text-white shadow-xs"
+              : "border border-gray-200 text-gray-600 hover:bg-blue-50/60 hover:text-[#1E40AF]"
+            }`}
+          style={
+            selectedTab === "internship"
+              ? { background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)" }
+              : undefined
+          }
+        >
+          <GraduationCap size={13} />
+          <span>Internships</span>
+          <span
+            className={`px-1.5 py-0.2 rounded-full text-[10px] ${selectedTab === "internship"
+                ? "bg-white/20 text-white font-bold"
+                : "bg-gray-100 text-gray-600"
+              }`}
+          >
+            {counts.internship}
+          </span>
         </button>
       </div>
 
       {/* List of Opportunities */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5">
         {loading ? (
           <div className="flex flex-col gap-3">
             {[1, 2].map((n) => (
               <div
                 key={n}
-                className="border border-gray-100 rounded-xl p-5 bg-gray-50/50 animate-pulse flex flex-col gap-3"
+                className="border border-gray-100 rounded-2xl p-5 bg-gray-50/60 animate-pulse flex flex-col gap-3"
               >
-                <div className="h-5 bg-gray-200 rounded w-1/3" />
-                <div className="h-4 bg-gray-200 rounded w-1/4" />
-                <div className="h-3 bg-gray-200 rounded w-1/2" />
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gray-200 rounded-xl" />
+                  <div className="flex flex-col gap-2 flex-1">
+                    <div className="h-5 bg-gray-200 rounded w-1/3" />
+                    <div className="h-4 bg-gray-200 rounded w-1/4" />
+                  </div>
+                </div>
+                <div className="h-3 bg-gray-200 rounded w-1/2 mt-1" />
               </div>
             ))}
           </div>
-        ) : opportunities.length === 0 ? (
-          <div className="text-center py-8 text-gray-500 text-sm">
-            No recent jobs or internships found.
+        ) : filteredList.length === 0 ? (
+          <div className="text-center py-10 px-4 bg-gray-50/60 rounded-2xl border border-dashed border-gray-200 flex flex-col items-center justify-center gap-2">
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+              <Briefcase size={20} />
+            </div>
+            <p className="text-sm font-semibold text-gray-700">
+              No recent opportunities
+            </p>
+            <p className="text-xs text-gray-500 max-w-sm">
+              You don't have any listings yet. Click 'Post Job / Internship' to get started.
+            </p>
           </div>
         ) : (
-          opportunities.slice(0, 5).map((item) => (
+          filteredList.map((item) => (
             <OpportunityCard
               key={item.id}
               item={item}

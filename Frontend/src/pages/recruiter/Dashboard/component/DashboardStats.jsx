@@ -1,27 +1,125 @@
 import React, { memo } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Briefcase,
+  Users,
+  UserCheck,
+  CheckCircle2,
+} from "lucide-react";
 
-const StatCard = memo(({ label, value, loading }) => (
-  <div className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex flex-col justify-between min-h-[110px]">
-    <span className="text-[#64748B] text-xs sm:text-sm font-semibold tracking-normal">
-      {label}
-    </span>
-    {loading ? (
-      <div className="h-9 w-16 bg-gray-200 animate-pulse rounded mt-2" />
-    ) : (
-      <span className="text-3xl sm:text-[36px] font-bold text-[#0F172A] mt-2">
-        {value}
-      </span>
-    )}
-  </div>
-));
+const StatCard = memo(
+  ({
+    label,
+    value,
+    subtext,
+    icon: Icon,
+    iconColor,
+    iconBg,
+    iconBorder,
+    badgeBg,
+    accentGradient,
+    loading,
+    onClick,
+  }) => (
+    <div
+      onClick={onClick}
+      className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-md hover:border-gray-200 transition-all duration-200 flex flex-col justify-between min-h-[125px] relative overflow-hidden group cursor-pointer"
+    >
+      {/* Top Accent Line */}
+      <div
+        className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${accentGradient} opacity-90`}
+      />
+
+      {/* Top Row: Label & Styled Icon */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[#64748B] text-xs sm:text-sm font-semibold tracking-normal truncate">
+          {label}
+        </span>
+
+        <div
+          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${iconBg} ${iconColor} border ${iconBorder} shadow-xs`}
+        >
+          <Icon size={20} strokeWidth={2.2} />
+        </div>
+      </div>
+
+      {/* Bottom Row: Large Value & Status Badge */}
+      <div className="flex items-baseline justify-between gap-2 mt-3">
+        {loading ? (
+          <div className="h-9 w-16 bg-gray-200 animate-pulse rounded" />
+        ) : (
+          <span className="text-3xl sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
+            {value}
+          </span>
+        )}
+        {subtext && (
+          <span
+            className={`text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeBg} ${iconColor} shrink-0`}
+          >
+            {subtext}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+);
 StatCard.displayName = "StatCard";
 
 const DashboardStats = ({ stats, loading }) => {
+  const navigate = useNavigate();
+
   const cards = [
-    { label: "Active Opportunities", value: stats.activeOpportunities },
-    { label: "Total Applications", value: stats.totalApplications },
-    { label: "Shortlisted", value: stats.shortlisted },
-    { label: "Selected", value: stats.selected },
+    {
+      label: "Active Opportunities",
+      value: stats.activeOpportunities,
+      subtext: "Live Listings",
+      icon: Briefcase,
+      iconColor: "text-[#1E40AF]",
+      iconBg: "bg-blue-50",
+      iconBorder: "border-blue-100",
+      badgeBg: "bg-blue-50",
+      accentGradient: "from-[#1E40AF] to-[#2563EB]",
+      onClick: () => {
+        const el = document.getElementById("recent-opportunities-section");
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      },
+    },
+    {
+      label: "Total Applications",
+      value: stats.totalApplications,
+      subtext: "Applicants",
+      icon: Users,
+      iconColor: "text-[#7C3AED]",
+      iconBg: "bg-purple-50/90",
+      iconBorder: "border-purple-100",
+      badgeBg: "bg-purple-50",
+      accentGradient: "from-[#7C3AED] to-purple-500",
+      onClick: () => navigate("/recruiter/candidates"),
+    },
+    {
+      label: "Shortlisted",
+      value: stats.shortlisted,
+      subtext: "In Review",
+      icon: UserCheck,
+      iconColor: "text-[#D97706]",
+      iconBg: "bg-amber-50/90",
+      iconBorder: "border-amber-100",
+      badgeBg: "bg-amber-50",
+      accentGradient: "from-[#EA580C] to-amber-500",
+      onClick: () => navigate("/recruiter/candidates?status=shortlisted"),
+    },
+    {
+      label: "Selected",
+      value: stats.selected,
+      subtext: "Hired",
+      icon: CheckCircle2,
+      iconColor: "text-[#059669]",
+      iconBg: "bg-emerald-50/90",
+      iconBorder: "border-emerald-100",
+      badgeBg: "bg-emerald-50",
+      accentGradient: "from-[#059669] to-emerald-400",
+      onClick: () => navigate("/recruiter/candidates?status=selected"),
+    },
   ];
 
   return (
@@ -31,7 +129,15 @@ const DashboardStats = ({ stats, loading }) => {
           key={card.label}
           label={card.label}
           value={card.value}
+          subtext={card.subtext}
+          icon={card.icon}
+          iconColor={card.iconColor}
+          iconBg={card.iconBg}
+          iconBorder={card.iconBorder}
+          badgeBg={card.badgeBg}
+          accentGradient={card.accentGradient}
           loading={loading}
+          onClick={card.onClick}
         />
       ))}
     </div>
