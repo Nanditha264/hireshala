@@ -97,7 +97,7 @@ import {
                   </div>
   
                   <span className="rounded-md bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
-                    ₹200
+                    ₹100
                   </span>
                 </div>
   
