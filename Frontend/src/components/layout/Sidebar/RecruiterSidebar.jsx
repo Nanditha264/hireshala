@@ -15,18 +15,14 @@ const RecruiterSidebar = ({ closeSidebar }) => {
   const menuItems = [
     { name: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutGrid },
     { name: 'Jobs & Internships', path: '/recruiter/jobs', icon: FileText },
-    { name: 'Applications', path: '/recruiter/candidates', icon: List },
-    { name: 'Shortlisted', path: '/recruiter/candidates?status=Shortlisted', icon: Star },
+    { name: 'Applications', path: '/recruiter/applications', icon: List },
+    { name: 'Shortlisted', path: '/recruiter/shortlisted', icon: Star },
     { name: 'Offers and Onboarding', path: '/recruiter/offers', icon: Handshake },
   ];
 
   const checkIsActive = (itemPath) => {
-    if (itemPath.includes('?')) {
-      const [path, query] = itemPath.split('?');
-      return location.pathname === path && location.search.includes(query);
-    }
-    if (itemPath === '/recruiter/candidates') {
-      return location.pathname === '/recruiter/candidates' && !location.search.includes('status=Shortlisted');
+    if (itemPath === '/recruiter/shortlisted') {
+      return location.pathname === '/recruiter/shortlisted' || location.pathname === '/recruiter/candidates';
     }
     return location.pathname === itemPath;
   };
