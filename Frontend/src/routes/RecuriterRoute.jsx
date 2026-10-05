@@ -15,8 +15,8 @@ const PostOpportunity = lazy(
 const RecuriterDashboard = lazy(
   () => import("../pages/recruiter/Dashboard/component/RecuriterDashboard"),
 );
-const Candidates = lazy(
-  () => import("../pages/recruiter/Candidates/Candidates"),
+const Applications = lazy(
+  () => import("../pages/recruiter/Applications/Applications"),
 );
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 const PostInternship = lazy(
@@ -80,7 +80,8 @@ const RecuriterRoute = () => {
           {/* UnderReview Jobs PAGE ROUTE */}
           <Route path="jobs/under-review" element={<UnderReviewListings />} />
 
-            <Route path="candidates" element={<Candidates />} />
+            <Route path="candidates" element={<Applications />} />
+            <Route path="applications" element={<Applications />} />
 
             <Route path="communication-logs" element={<CommunicationLogs />} />
 
