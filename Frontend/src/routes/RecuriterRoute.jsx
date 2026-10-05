@@ -70,7 +70,7 @@ const RecuriterRoute = () => {
           <Route path="profile" element={<RecruiterProfile />} />
           <Route path="dashboard" element={<RecuriterDashboard />} />
           <Route path="notifications" element={<NotificationPage />} />
-          <Route path="jobs" element={<PostOpportunity />} />
+          <Route path="jobs" element={<PostOpportunity listType="all" />} />
           <Route path="jobs/details" element={<JobDetails />} />
 
           <Route path="internships" element={<PostInternshipOpportunity />} />

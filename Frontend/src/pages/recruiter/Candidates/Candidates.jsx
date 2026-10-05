@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import {
@@ -162,6 +163,8 @@ const mapApplicationItem = (item, index, defaultRole) => {
 };
 
 const Candidates = () => {
+  const [searchParams] = useSearchParams();
+
   // Search & Filter state
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -169,6 +172,14 @@ const Candidates = () => {
   const [job, setJob] = useState("All");
   const [filterType, setFilterType] = useState("All"); // "All" | "Internships" | "Jobs"
   const [jobOptionsList, setJobOptionsList] = useState([]);
+
+  // Sync status state from URL query searchParam (e.g. ?status=Shortlisted)
+  useEffect(() => {
+    const statusParam = searchParams.get("status");
+    if (statusParam) {
+      setStatus(statusParam);
+    }
+  }, [searchParams]);
 
   // Pagination state
   const [pagination, setPagination] = useState({
