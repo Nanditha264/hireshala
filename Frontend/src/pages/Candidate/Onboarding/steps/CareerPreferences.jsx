@@ -471,11 +471,11 @@ const CareerPreferences = () => {
           </div>
 
           {/* =================================================
-              TOP ROW
+              PREFERENCES GRID
           ================================================= */}
 
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-            {/* OPPORTUNITY */}
+            {/* ROW 1 LEFT: OPPORTUNITY */}
 
             <div className="min-w-0 relative" ref={dropdownRef}>
               <label className="mb-2 block text-sm font-medium">
@@ -549,7 +549,7 @@ const CareerPreferences = () => {
               )}
             </div>
 
-            {/* WORK MODE */}
+            {/* ROW 1 RIGHT: WORK MODE */}
 
             <div className="min-w-0 relative" ref={workModeDropdownRef}>
               <label className="mb-2 block text-sm font-medium">
@@ -619,86 +619,78 @@ const CareerPreferences = () => {
                 </p>
               )}
             </div>
-          </div>
 
-          {/* =================================================
-              LOCATIONS
-          ================================================= */}
+            {/* ROW 2 LEFT: PREFERRED CITIES / LOCATION */}
 
-          <div className="mt-6">
-            <label className="mb-2 block text-sm font-medium">
-              Preferred Cities / Location
-              <span className="text-red-500"> *</span>
-              <span className="mt-1 block font-normal text-gray-500 sm:ml-2 sm:mt-0 sm:inline">
-                (Allow a maximum of 5 location selections)
-              </span>
-            </label>
+            <div className="min-w-0">
+              <label className="mb-2 block text-sm font-medium">
+                Preferred Cities / Location
+                <span className="text-red-500"> *</span>
+                <span className="mt-0.5 block font-normal text-gray-500 text-xs">
+                  (Allow a maximum of 5 location selections)
+                </span>
+              </label>
 
-            {/* RESPONSIVE ADD CITY */}
-
-            <div className="flex w-full max-w-[650px] flex-col gap-2 sm:flex-row sm:gap-3">
-              <input
-                value={cityInput}
-                onChange={(e) => setCityInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCity();
-                  }
-                }}
-                placeholder="Add city"
-                className={`min-w-0 flex-1 rounded-lg border px-3 py-3 text-sm outline-none focus:border-[#0055FF] sm:px-4 ${
-                  errors.cities ? "border-red-500" : "border-[#D5DAE3]"
-                }`}
-              />
-
-              <button
-                type="button"
-                onClick={addCity}
-                disabled={cities.length >= 5}
-                className="w-full rounded-lg border border-gray-400 px-6 py-3 text-sm font-semibold transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-0"
-              >
-                ADD
-              </button>
-            </div>
-
-            {errors.cities && (
-              <p className="mt-1 text-xs font-medium text-red-600">
-                {errors.cities}
-              </p>
-            )}
-
-            {/* CITY CHIPS */}
-
-            <div className="mt-3 flex flex-wrap gap-2">
-              {cities.map((city) => (
-                <Chip
-                  key={city}
-                  text={city}
-                  onRemove={() => removeCity(city)}
+              <div className="flex w-full flex-col gap-2 sm:flex-row sm:gap-2">
+                <input
+                  value={cityInput}
+                  onChange={(e) => setCityInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCity();
+                    }
+                  }}
+                  placeholder="Add city"
+                  className={`min-w-0 flex-1 rounded-lg border px-3 py-3 text-sm outline-none focus:border-[#0055FF] sm:px-4 ${
+                    errors.cities ? "border-red-500" : "border-[#D5DAE3]"
+                  }`}
                 />
-              ))}
+
+                <button
+                  type="button"
+                  onClick={addCity}
+                  disabled={cities.length >= 5}
+                  className="rounded-lg border border-gray-400 px-5 py-3 text-sm font-semibold transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:py-0 shrink-0 cursor-pointer"
+                >
+                  ADD
+                </button>
+              </div>
+
+              {errors.cities && (
+                <p className="mt-1 text-xs font-medium text-red-600">
+                  {errors.cities}
+                </p>
+              )}
+
+              {/* CITY CHIPS */}
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {cities.map((city) => (
+                  <Chip
+                    key={city}
+                    text={city}
+                    onRemove={() => removeCity(city)}
+                  />
+                ))}
+              </div>
+
+              {/* RELOCATE CHECKBOX */}
+              <div className="mt-4">
+                <label className="flex w-full cursor-pointer items-center gap-3 rounded-lg bg-[#F7F7F8] px-4 py-3 text-sm sm:w-fit sm:px-5">
+                  <input
+                    type="checkbox"
+                    checked={relocate}
+                    onChange={(e) => setRelocate(e.target.checked)}
+                    className="h-4 w-4 shrink-0 accent-[#0055FF]"
+                  />
+                  Ready to Relocate
+                </label>
+              </div>
             </div>
-          </div>
 
-          {/* =================================================
-              RELOCATE + AVAILABILITY
-          ================================================= */}
+            {/* ROW 2 RIGHT: AVAILABILITY TO JOIN */}
 
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
-            {/* RELOCATE */}
-
-            <label className="flex w-full cursor-pointer items-center gap-3 rounded-lg bg-[#F7F7F8] px-4 py-3 text-sm sm:w-fit sm:px-5">
-              <input
-                type="checkbox"
-                checked={relocate}
-                onChange={(e) => setRelocate(e.target.checked)}
-                className="h-4 w-4 shrink-0 accent-[#0055FF]"
-              />
-              Ready to Relocate
-            </label>
-
-            {/* AVAILABILITY */}
             <div className="min-w-0">
               <Select
                 label="Availability to Join"

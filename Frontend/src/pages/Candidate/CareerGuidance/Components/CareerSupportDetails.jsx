@@ -60,16 +60,16 @@ const CareerSupportDetails = () => {
             {whatsIncludedItems.map((item, index) => (
               <div
                 key={index}
-                className="group flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F4F5FF] p-4 transition-all duration-200 hover:bg-[#012C95] hover:border-[#012C95] hover:shadow-md cursor-pointer"
+                className="flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F4F5FF] p-4 transition-all duration-200 hover:border-[#0055FF]/30 hover:bg-[#EEF3FF]"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E2E9FF] text-[#0048B5] group-hover:bg-white/20 group-hover:text-white transition-colors">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E2E9FF] text-[#0048B5]">
                   <Check size={16} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#172033] group-hover:text-white transition-colors">
+                  <h3 className="text-sm font-semibold text-[#172033]">
                     {item.title}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#667085] leading-relaxed group-hover:text-blue-100 transition-colors">
+                  <p className="mt-0.5 text-xs text-[#667085] leading-relaxed">
                     {item.description}
                   </p>
                 </div>

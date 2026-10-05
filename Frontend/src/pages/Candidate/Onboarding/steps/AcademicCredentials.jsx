@@ -63,8 +63,8 @@ const FIELD_SANITIZERS = {
 
 // ---------- Field Components ----------
 
-const Field = ({ label, required, error, children }) => (
-  <div className="md:col-span-1">
+const Field = ({ label, required, error, children, className = "" }) => (
+  <div className={`md:col-span-1 ${className}`}>
     {label && (
       <label className="text-sm font-medium text-[#64748B]">
         <b>{label}</b>
@@ -563,13 +563,14 @@ function AcademicCredentials() {
               School Education
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mt-4 md:items-end">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 mt-4">
 
               {/* 10th */}
               <Field
                 label="10th Standard"
                 required
                 error={errors.tenthPercentage}
+                className="flex flex-col justify-between"
               >
                 <CustomSelect
                   name="tenthPercentage"
@@ -587,6 +588,7 @@ function AcademicCredentials() {
                 label="12th Standard / Diploma"
                 required
                 error={errors.twelfthPercentage}
+                className="flex flex-col justify-between"
               >
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2 md:gap-8 mt-2 mb-1">
                   {TWELFTH_TYPES.map((type) => (

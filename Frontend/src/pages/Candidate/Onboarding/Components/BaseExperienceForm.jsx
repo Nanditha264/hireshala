@@ -280,15 +280,16 @@ const today = new Date().toISOString().split("T")[0];
           <label htmlFor={`${idPrefix}-joiningDate`} className="mb-2 text-[14px] font-medium text-[#334155]">
             Joining Date
           </label>
-         <DobPicker
-  name={`${idPrefix}-joiningDate`}
-  value={formData.joiningDate}
-  onChange={(e) =>
-    handleInputChange("joiningDate", e.target.value)
-  }
-  min="1970-01-01"
-  error={errors.joiningDate}
-/>
+          <DobPicker
+            name={`${idPrefix}-joiningDate`}
+            value={formData.joiningDate}
+            onChange={(e) =>
+              handleInputChange("joiningDate", e.target.value)
+            }
+            min="1970-01-01"
+            max={today}
+            error={errors.joiningDate}
+          />
 
           {errors.joiningDate && (
             <span className="mt-1 text-[12px] font-medium text-red-500">
@@ -317,15 +318,15 @@ const today = new Date().toISOString().split("T")[0];
             Last Working Date
           </label>
           <DobPicker
-  name={`${idPrefix}-lastWorkingDate`}
-  value={formData.lastWorkingDate}
-  onChange={(e) =>
-    handleInputChange("lastWorkingDate", e.target.value)
-  }
-  min={minLastWorkingDate}
-  error={errors.lastWorkingDate}
-  disabled={formData.currentlyWorking}
-/>
+            name={`${idPrefix}-lastWorkingDate`}
+            value={formData.lastWorkingDate}
+            onChange={(e) =>
+              handleInputChange("lastWorkingDate", e.target.value)
+            }
+            min={minLastWorkingDate}
+            error={errors.lastWorkingDate}
+            disabled={formData.currentlyWorking}
+          />
 
           {errors.lastWorkingDate && (
             <span className="mt-1 text-[12px] font-medium text-red-500">
