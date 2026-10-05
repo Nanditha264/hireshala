@@ -1,0 +1,110 @@
+import mongoose from "mongoose";
+
+export const PAYMENT_MODULES = Object.freeze({
+  CAREER_GUIDANCE: "CareerGuidance",
+  CORPORATE_LAUNCHPAD: "CorporateLaunchpad",
+  INTERNSHIP_PROGRAM: "InternshipProgram",
+  RECRUITER_POSTING: "RecruiterPosting",
+});
+
+export const PAYMENT_STATUSES = Object.freeze({
+  PENDING: "PENDING",
+  SUCCESS: "SUCCESS",
+  FAILED: "FAILED",
+});
+
+const paymentSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+      default: null,
+      index: true,
+    },
+    moduleType: {
+      type: String,
+      required: true,
+      enum: Object.values(PAYMENT_MODULES),
+      index: true,
+    },
+    referenceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      refPath: "moduleType",
+    },
+    amount: {
+      type: Number,
+      required: true,
+    },
+    currency: {
+      type: String,
+      default: "INR",
+    },
+    paymentStatus: {
+      type: String,
+      enum: Object.values(PAYMENT_STATUSES),
+      default: PAYMENT_STATUSES.PENDING,
+      index: true,
+    },
+    razorpayOrderId: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+    razorpayPaymentId: {
+      type: String,
+      default: null,
+    },
+    razorpaySignature: {
+      type: String,
+      default: null,
+    },
+    paymentDate: {
+      type: Date,
+      default: null,
+    },
+    transactionMode: {
+      type: String,
+      default: null,
+    },
+    uniqueId: {
+      type: String,
+    },
+    transactionId: {
+      type: String,
+    },
+    payerName: {
+      type: String,
+      default: null,
+    },
+    payerEmail: {
+      type: String,
+      default: null,
+    },
+    payerMobile: {
+      type: String,
+      default: null,
+    },
+    enrollmentType: {
+      type: String,
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+paymentSchema.index(
+  { uniqueId: 1 },
+  { unique: true, partialFilterExpression: { uniqueId: { $type: "string" } } }
+);
+
+paymentSchema.index(
+  { transactionId: 1 },
+  { unique: true, partialFilterExpression: { transactionId: { $type: "string" } } }
+);
+
+export default mongoose.model("Payment", paymentSchema);

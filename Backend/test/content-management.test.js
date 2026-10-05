@@ -1,0 +1,155 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+process.env.SKIP_DB_CONNECTION = "true";
+process.env.JWT_SECRET = "test-secret";
+
+const { default: Banner, PORTALS, BANNER_TYPES, BANNER_STATUS } = await import("../src/modules/admin/content-management/models/banner.model.js");
+const { default: PlatformCommunication, COMMUNICATION_TYPES, AUDIENCE_TYPES, COMMUNICATION_STATUS } = await import("../src/modules/admin/content-management/models/platform-communication.model.js");
+const { default: PricingModel, PRICING_KEYS } = await import("../src/modules/admin/content-management/models/pricing-model.model.js");
+
+// Schema imports
+const {
+  validateBannerQuery,
+  validateBannerParams,
+  validateCreateBanner,
+  validateUpdateBanner,
+  validateCommQuery,
+  validateCommParams,
+  validateCreateComm,
+  validateUpdateComm,
+  validatePricingParams,
+  validateUpdatePricing,
+} = await import("../src/modules/admin/content-management/validations/content-management.validation.js");
+
+/* =========================================================================
+   MODEL TESTS
+   ========================================================================= */
+
+test("Banner model schema contains required properties", () => {
+  assert.equal(Banner.modelName, "Banner");
+  assert.ok(Banner.schema.path("title"));
+  assert.equal(Banner.schema.path("title").instance, "String");
+  assert.ok(Banner.schema.path("portal"));
+  assert.deepEqual(Banner.schema.path("portal").enumValues, Object.values(PORTALS));
+  assert.ok(Banner.schema.path("type"));
+  assert.deepEqual(Banner.schema.path("type").enumValues, Object.values(BANNER_TYPES));
+  assert.ok(Banner.schema.path("status"));
+  assert.deepEqual(Banner.schema.path("status").enumValues, Object.values(BANNER_STATUS));
+  assert.ok(Banner.schema.path("heading"));
+  assert.ok(Banner.schema.path("subHeading"));
+  assert.ok(Banner.schema.path("ctaText"));
+  assert.ok(Banner.schema.path("ctaUrl"));
+});
+
+test("PlatformCommunication model schema contains required properties", () => {
+  assert.equal(PlatformCommunication.modelName, "PlatformCommunication");
+  assert.ok(PlatformCommunication.schema.path("title"));
+  assert.ok(PlatformCommunication.schema.path("message"));
+  assert.ok(PlatformCommunication.schema.path("type"));
+  assert.deepEqual(PlatformCommunication.schema.path("type").enumValues, Object.values(COMMUNICATION_TYPES));
+  assert.ok(PlatformCommunication.schema.path("audience"));
+  assert.deepEqual(PlatformCommunication.schema.path("audience").enumValues, Object.values(AUDIENCE_TYPES));
+  assert.ok(PlatformCommunication.schema.path("status"));
+  assert.deepEqual(PlatformCommunication.schema.path("status").enumValues, Object.values(COMMUNICATION_STATUS));
+});
+
+test("PricingModel model schema contains required properties", () => {
+  assert.equal(PricingModel.modelName, "PricingModel");
+  assert.ok(PricingModel.schema.path("key"));
+  assert.deepEqual(PricingModel.schema.path("key").enumValues, Object.values(PRICING_KEYS));
+  assert.ok(PricingModel.schema.path("price"));
+  assert.equal(PricingModel.schema.path("price").instance, "Number");
+  assert.ok(PricingModel.schema.path("isActive"));
+});
+
+/* =========================================================================
+   VALIDATION TESTS
+   ========================================================================= */
+
+test("Banner query validation applies default page and limit", () => {
+  const req = { query: {} };
+  let nextCalled = false;
+  validateBannerQuery(req, {}, () => {
+    nextCalled = true;
+  });
+  assert.ok(nextCalled);
+  assert.equal(req.validatedQuery.page, 1);
+  assert.equal(req.validatedQuery.limit, 10);
+});
+
+test("Banner query validation rejects invalid portal and parses page correctly", () => {
+  const req = { query: { page: "abc" } };
+  let nextError = null;
+  validateBannerQuery(req, {}, (err) => {
+    nextError = err;
+  });
+  assert.ok(nextError);
+  assert.equal(nextError.statusCode, 400);
+});
+
+test("Create Banner validation rejects missing required title/portal", () => {
+  const req = { body: { title: "", portal: "INVALID_PORTAL" } };
+  let nextError = null;
+  validateCreateBanner(req, {}, (err) => {
+    nextError = err;
+  });
+  assert.ok(nextError);
+  assert.equal(nextError.statusCode, 400);
+});
+
+test("Create Banner validation accepts valid fields and uses defaults", () => {
+  const req = { body: { title: "Hero Banner", portal: "PUBLIC_WEBSITE" } };
+  let nextCalled = false;
+  validateCreateBanner(req, {}, () => {
+    nextCalled = true;
+  });
+  assert.ok(nextCalled);
+  assert.equal(req.validatedBody.title, "Hero Banner");
+  assert.equal(req.validatedBody.portal, "PUBLIC_WEBSITE");
+  assert.equal(req.validatedBody.type, "SINGLE_BANNER");
+  assert.equal(req.validatedBody.status, "ACTIVE");
+});
+
+test("Create Banner validation accepts heading, subHeading, ctaText, and ctaUrl", () => {
+  const req = {
+    body: {
+      title: "Career Guidance",
+      portal: "STUDENT_PORTAL",
+      heading: "Book 1-on-1 Resume Teardown with Staff Engineers",
+      subHeading: "Get personalized feedback and ATS resume optimization.",
+      ctaText: "Book Session",
+      ctaUrl: "https://hireshala.com/student/guidance"
+    }
+  };
+  let nextCalled = false;
+  validateCreateBanner(req, {}, () => {
+    nextCalled = true;
+  });
+  assert.ok(nextCalled);
+  assert.equal(req.validatedBody.heading, "Book 1-on-1 Resume Teardown with Staff Engineers");
+  assert.equal(req.validatedBody.subHeading, "Get personalized feedback and ATS resume optimization.");
+  assert.equal(req.validatedBody.ctaText, "Book Session");
+  assert.equal(req.validatedBody.ctaUrl, "https://hireshala.com/student/guidance");
+});
+
+test("Create Platform Communication validation rejects invalid type/audience", () => {
+  const req = { body: { title: "Alert", message: "Hello", type: "NEWS", audience: "GUESTS" } };
+  let nextError = null;
+  validateCreateComm(req, {}, (err) => {
+    nextError = err;
+  });
+  assert.ok(nextError);
+  assert.equal(nextError.statusCode, 400);
+});
+
+test("Update Pricing validation accepts valid fields", () => {
+  const req = { body: { price: 500, isActive: false } };
+  let nextCalled = false;
+  validateUpdatePricing(req, {}, () => {
+    nextCalled = true;
+  });
+  assert.ok(nextCalled);
+  assert.equal(req.validatedBody.price, 500);
+  assert.equal(req.validatedBody.isActive, false);
+});

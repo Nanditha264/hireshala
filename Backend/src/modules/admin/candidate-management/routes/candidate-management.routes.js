@@ -1,0 +1,429 @@
+import { Router } from "express";
+import candidateManagementController from "../controllers/candidate-management.controller.js";
+
+
+const router = Router();
+
+
+
+/**
+ * @swagger
+ * tags:
+ *   name: Candidate Management
+ *   description: Admin APIs for candidate management
+ */
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/account-status/stats:
+ *   get:
+ *     summary: Get account statistics
+ *     description: Returns candidate account statistics based on the selected period. New candidates always represent candidates registered today.
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: query
+ *         name: period
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - today
+ *             - yesterday
+ *             - this_week
+ *             - this_month
+ *             - this_year
+ *             - custom
+ *             - all
+ *           default: today
+ *         description: Date period for account statistics.
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: Start date. Required when period is custom.
+ *         example: 2026-08-01
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         description: End date. Required when period is custom.
+ *         example: 2026-08-31
+ *     responses:
+ *       200:
+ *         description: Account statistics fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Account statistics fetched successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     totalAccounts:
+ *                       type: integer
+ *                       example: 150
+ *                     internshipProgram:
+ *                       type: integer
+ *                       example: 45
+ *                     corporateLaunchpad:
+ *                       type: integer
+ *                       example: 30
+ *                     careerGuidance:
+ *                       type: integer
+ *                       example: 20
+ *                     completeProfile:
+ *                       type: integer
+ *                       example: 100
+ *                     incompleteProfile:
+ *                       type: integer
+ *                       example: 50
+ *                     newCandidates:
+ *                       type: integer
+ *                       example: 8
+ *       400:
+ *         description: Invalid date range
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/account-status/stats",
+  candidateManagementController.getAccountStats,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students:
+ *   get:
+ *     summary: Get students
+ *     description: Returns a paginated list of students with search, date, program and profile filters.
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: query
+ *         name: period
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - today
+ *             - yesterday
+ *             - this_week
+ *             - this_month
+ *             - this_year
+ *             - custom
+ *             - all
+ *           default: today
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: 2026-08-01
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: 2026-08-31
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         description: Search by unique ID, first name or last name.
+ *         example: AMN12345
+ *       - in: query
+ *         name: gender
+ *         schema:
+ *           type: string
+ *         example: Male
+ *       - in: query
+ *         name: passingYear
+ *         schema:
+ *           type: integer
+ *         example: 2026
+ *       - in: query
+ *         name: lookingFor
+ *         schema:
+ *           type: string
+ *         description: Preferred job type.
+ *         example: Job
+ *       - in: query
+ *         name: profileStatus
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - complete
+ *             - incomplete
+ *         example: complete
+ *       - in: query
+ *         name: program
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - internship
+ *             - corporate_launchpad
+ *             - career_guidance
+ *         example: internship
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         example: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *         example: 10
+ *     responses:
+ *       200:
+ *         description: Students fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Students fetched successfully
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       candidateId:
+ *                         type: string
+ *                         example: 66c123abc456def789012345
+ *                       uniqueId:
+ *                         type: string
+ *                         example: HSCAND00001
+ *                       firstName:
+ *                         type: string
+ *                         example: Aman
+ *                       lastName:
+ *                         type: string
+ *                         example: Mishra
+ *                       email:
+ *                         type: string
+ *                         example: aman@example.com
+ *                       gender:
+ *                         type: string
+ *                         example: Male
+ *                       contactNumber:
+ *                         type: string
+ *                         example: "9876543210"
+ *                       tenthPercentage:
+ *                         type: number
+ *                         example: 88
+ *                       twelfthPercentage:
+ *                         type: number
+ *                         example: 73.4
+ *                       birthplace:
+ *                         type: string
+ *                         example: Prayagraj
+ *                       course:
+ *                         type: string
+ *                         example: MCA
+ *                       college:
+ *                         type: string
+ *                         example: XYZ University
+ *                       collegeLocation:
+ *                         type: string
+ *                         example: Uttar Pradesh
+ *                       passingYear:
+ *                         type: integer
+ *                         example: 2026
+ *                       lookingFor:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                         example:
+ *                           - Job
+ *                           - Internship
+ *                       profileCompleted:
+ *                         type: boolean
+ *                         example: true
+ *                       createdAt:
+ *                         type: string
+ *                         format: date-time
+ *                 pagination:
+ *                   type: object
+ *                   properties:
+ *                     page:
+ *                       type: integer
+ *                       example: 1
+ *                     limit:
+ *                       type: integer
+ *                       example: 10
+ *                     total:
+ *                       type: integer
+ *                       example: 45
+ *                     totalPages:
+ *                       type: integer
+ *                       example: 5
+ *                     hasNextPage:
+ *                       type: boolean
+ *                       example: true
+ *                     hasPreviousPage:
+ *                       type: boolean
+ *                       example: false
+ *       400:
+ *         description: Invalid request parameters
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students",
+  candidateManagementController.getStudents,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/export:
+ *   get:
+ *     summary: Get students export data
+ *     description: Returns student data for export using the same filters as the student listing API, without pagination.
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: query
+ *         name: period
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - today
+ *             - yesterday
+ *             - this_week
+ *             - this_month
+ *             - this_year
+ *             - custom
+ *             - all
+ *           default: today
+ *       - in: query
+ *         name: startDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: 2026-08-01
+ *       - in: query
+ *         name: endDate
+ *         schema:
+ *           type: string
+ *           format: date
+ *         example: 2026-08-31
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *         example: AMN12345
+ *       - in: query
+ *         name: gender
+ *         schema:
+ *           type: string
+ *         example: Male
+ *       - in: query
+ *         name: passingYear
+ *         schema:
+ *           type: integer
+ *         example: 2026
+ *       - in: query
+ *         name: lookingFor
+ *         schema:
+ *           type: string
+ *         example: Job
+ *       - in: query
+ *         name: profileStatus
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - complete
+ *             - incomplete
+ *       - in: query
+ *         name: program
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - internship
+ *             - corporate_launchpad
+ *             - career_guidance
+ *     responses:
+ *       200:
+ *         description: Students export data fetched successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Students export data fetched successfully
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       candidateId:
+ *                         type: string
+ *                       uniqueId:
+ *                         type: string
+ *                       firstName:
+ *                         type: string
+ *                       lastName:
+ *                         type: string
+ *                       email:
+ *                         type: string
+ *                       gender:
+ *                         type: string
+ *                       contactNumber:
+ *                         type: string
+ *                       tenthPercentage:
+ *                         type: number
+ *                       twelfthPercentage:
+ *                         type: number
+ *                       birthplace:
+ *                         type: string
+ *                       course:
+ *                         type: string
+ *                       college:
+ *                         type: string
+ *                       collegeLocation:
+ *                         type: string
+ *                       passingYear:
+ *                         type: integer
+ *                       lookingFor:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                       profileCompleted:
+ *                         type: boolean
+ *                       createdAt:
+ *                         type: string
+ *                         format: date-time
+ *       400:
+ *         description: Invalid request parameters
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students/export",
+  candidateManagementController.getStudentsForExport,
+);
+
+export default router;

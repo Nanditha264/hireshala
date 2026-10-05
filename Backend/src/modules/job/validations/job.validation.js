@@ -1,0 +1,370 @@
+import mongoose from "mongoose";
+import { z } from "zod";
+import ApiError from "../../../utils/apiError.util.js";
+import { JOB_WORK_MODES, JOB_STATUS , EMPLOYMENT_TYPES } from "../models/job.model.js";
+
+
+/* -------------------------------------------------------------------------- */
+/*                               Common Schemas                               */
+/* -------------------------------------------------------------------------- */
+const objectIdSchema = z
+  .string()
+  .refine((value) => mongoose.Types.ObjectId.isValid(value), {
+    message: "Invalid ObjectId",
+  });
+
+const emptyStringToUndefined = (value) => {
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+
+  return value;
+};
+
+const normalizeWorkMode = (value) => {
+  if (typeof value === "string") {
+    const trimmedValue = value.trim();
+    return trimmedValue === "" ? undefined : trimmedValue.toUpperCase();
+  }
+
+  return value;
+};
+
+const optionalFilterSchema = (fieldName) =>
+  z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, `${fieldName} cannot be empty`)
+      .max(100, `${fieldName} cannot exceed 100 characters`)
+      .optional(),
+  );
+
+
+/* -------------------------------------------------------------------------- */
+/*                               Params Schema                                */
+/* -------------------------------------------------------------------------- */
+export const jobIdParamSchema = z.object({
+  id: objectIdSchema,
+});
+/* -------------------------------------------------------------------------- */
+/*                               Public Query                                 */
+/* -------------------------------------------------------------------------- */
+export const publicJobQuerySchema = z
+  .object({
+    page: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce
+        .number()
+        .int("Page must be an integer")
+        .min(1, "Page must be at least 1")
+        .default(1),
+    ),
+
+    limit: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce
+        .number()
+        .int("Limit must be an integer")
+        .min(1, "Limit must be at least 1")
+        .max(100, "Limit cannot exceed 100")
+        .default(10),
+    ),
+
+    search: optionalFilterSchema("Search"),
+
+    workMode: z.preprocess(
+      normalizeWorkMode,
+      z.enum(Object.values(JOB_WORK_MODES)).optional(),
+    ),
+
+    department: optionalFilterSchema("Department"),
+
+    category: optionalFilterSchema("Category"),
+
+    status : z.preprocess((value)=>
+      typeof value === "string" ? value.trim().toUpperCase() : value,
+      z.enum(Object.values(JOB_STATUS)).optional()
+    )
+  })
+  .transform((query) =>
+    Object.fromEntries(
+      Object.entries(query).filter(([, value]) => value !== undefined),
+    ),
+  );
+
+/* -------------------------------------------------------------------------- */
+/*                            Validation Middleware                           */
+/* -------------------------------------------------------------------------- */
+const parseRequestPart = (schema, key) => (req, res, next) => {
+  const result = schema.safeParse(req[key]);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => issue.message);
+
+    return next(new ApiError(400, "Validation failed", errors));
+  }
+
+  switch (key) {
+    case "query":
+      req.validatedQuery = result.data;
+      break;
+
+    case "params":
+      req.validatedParams = result.data;
+      break;
+
+    case "body":
+      req.validatedBody = result.data;
+      break;
+
+    default:
+      req[key] = result.data;
+  }
+
+  next();
+};
+
+/* -------------------------------------------------------------------------- */
+/*                              Base Schema                                   */
+/* -------------------------------------------------------------------------- */
+
+const baseJobObject = z.object({
+  title: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, "Job title is required")
+      .max(120, "Job title cannot exceed 120 characters"),
+  ),
+
+  department: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, "Department is required")
+      .max(100, "Department cannot exceed 100 characters"),
+  ),
+
+  category: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, "Category is required")
+      .max(100, "Category cannot exceed 100 characters"),
+  ),
+  workMode: z.preprocess(
+    normalizeWorkMode,
+    z.enum(Object.values(JOB_WORK_MODES), {
+      errorMap: () => ({ message: "Work mode is required" }),
+    }),
+  ),
+  experience: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, "Experience is required")
+      .max(60, "Experience cannot exceed 60 characters"),
+  ),
+  location: z.object({
+    city: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .min(1, "City is required")
+        .max(100, "City cannot exceed 100 characters"),
+    ),
+    state: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .min(1, "State is required")
+        .max(100, "State cannot exceed 100 characters"),
+    ),
+    country: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .min(1, "Country is required")
+        .max(100, "Country cannot exceed 100 characters"),
+    ),
+  }),
+  package: z
+    .object({
+      isNotDisclosed: z.boolean().optional(),
+      minCTC: z.coerce.number().int().min(0).nullable().optional(),
+      maxCTC: z.coerce.number().int().min(0).nullable().optional(),
+    })
+    .refine(
+      (p) => p.minCTC == null || p.maxCTC == null || p.minCTC <= p.maxCTC,
+      {
+        message: "Package minCTC cannot be greater than maxCTC",
+        path: ["minCTC"],
+      },
+    ),
+  aboutTheRole: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .min(1, "About the role is required")
+      .max(5000, "About the role cannot exceed 5000 characters"),
+  ),
+  preferredQualifications: z
+    .array(z.string().trim().min(1, "Preferred qualifications are required"))
+    .min(1, "At least one preferred qualification is required"),
+  roleResponsibilities: z
+    .array(z.string().trim().min(1, "Responsibilities are required"))
+    .min(1, "At least one responsibility is required"),
+  eligibility: z
+    .array(z.string().trim().min(1, "Eligibility criteria are required"))
+    .min(1, "At least one eligibility criterion is required"),
+  requirements: z
+    .array(z.string().trim().min(1, "Requirements are required"))
+    .min(1, "At least one requirement is required"),
+  skills: z
+    .array(z.string().trim().min(1, "Skill cannot be empty"))
+    .min(1, "At least one skill is required"),
+  status: z.enum(Object.values(JOB_STATUS)).optional(),
+  employeeBenefits: z
+    .array(z.string().trim().min(1, "Employee benefits are required")).optional(),
+  additionalEmployeeBenefits: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .max(5000, "Additional employee benefits cannot exceed 5000 characters")
+      .optional(),
+  ),
+  hiringHighlights: z
+    .array(z.string().trim().min(1, "Hiring highlights are required"))
+    .min(1, "At least one hiring highlight is required"),
+  numberOfOpenings: z.coerce
+    .number()
+    .int()
+    .min(1, "Number of openings must be at least 1"),
+  applicationEndDate: z.coerce
+    .date()
+    .nullable()
+    .optional()
+    .refine(
+      (date) => !date || date.getTime() > Date.now(),
+      "Application end date must be in the future",
+    ),
+
+  additionalInfo: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .max(5000, "Additional information cannot exceed 5000 characters")
+      .optional(),
+  ),
+  employmentType: z.enum(Object.values(EMPLOYMENT_TYPES), "Employment type is required"),
+  additionalCompensation: z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .max(5000, "Additional compensation cannot exceed 5000 characters")
+      .optional(),
+  ),
+});
+
+
+/* -------------------------------------------------------------------------- */
+/*                               Create Schema                                */
+/* -------------------------------------------------------------------------- */
+export const createJobSchema = z.preprocess(
+  (data) => {
+    if (data && typeof data === "object") {
+      // Default missing/empty status to DRAFT
+      if (
+        data.status === undefined ||
+        data.status === null ||
+        data.status === ""
+      ) {
+        return { ...data, status: JOB_STATUS.DRAFT };
+      }
+      // Ensure string status is trimmed and uppercased
+      if (typeof data.status === "string") {
+        return { ...data, status: data.status.trim().toUpperCase() };
+      }
+    }
+    return data;
+  },
+  z.discriminatedUnion("status", [
+    baseJobObject
+      .partial()
+      .extend({ status: z.literal(JOB_STATUS.DRAFT) })
+      .strict(),
+    baseJobObject.extend({ status: z.literal(JOB_STATUS.PUBLISHED) }).strict(),
+    baseJobObject.extend({ status: z.literal(JOB_STATUS.UNDER_REVIEW) }).strict(),
+  ])
+).refine(
+  (data) => {
+    if (!data.package) return true;
+
+    const { minCTC, maxCTC } = data.package;
+    if (minCTC == null || maxCTC == null) return true;
+
+    return minCTC <= maxCTC;
+  },
+  {
+    path : ["package", "minCTC"],
+    message: "Package minCTC cannot be greater than maxCTC",
+  }
+)
+
+/* -------------------------------------------------------------------------- */
+/*                               Update Schema                                */
+/* -------------------------------------------------------------------------- */
+export const updateJobSchema = baseJobObject
+    .partial()
+    .refine(
+      (data) => {
+        if (!data.package) return true;
+
+        const { minCTC, maxCTC } = data.package;
+        if (minCTC == null || maxCTC == null) return true;
+
+        return minCTC <= maxCTC;
+      },
+      {
+        path : ["package", "minCTC"],
+        message: "Package minCTC cannot be greater than maxCTC",
+      }
+    )
+    .strict()
+
+/* -------------------------------------------------------------------------- */
+/*                               Export Middleware                            */
+/* -------------------------------------------------------------------------- */
+export const validateCreateJobBody = parseRequestPart(
+  createJobSchema,
+  "body"
+);
+
+export const validateUpdateJobBody = parseRequestPart(
+  updateJobSchema,
+  "body"
+);
+
+export const validatePublicJobQuery = parseRequestPart(
+  publicJobQuerySchema,
+  "query",
+);
+
+export const validateJobParams = parseRequestPart(
+  jobIdParamSchema,
+  "params"
+);
+

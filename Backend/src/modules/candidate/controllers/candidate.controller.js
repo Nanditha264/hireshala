@@ -1,0 +1,115 @@
+import candidateService from "../services/candidate.service.js";
+
+import ApiResponse from "../../../utils/apiResponse.util.js";
+
+import asyncHandler from "../../../utils/asyncHandler.util.js";
+
+// Signup Candidate
+const signupCandidate = asyncHandler(async (req, res) => {
+  const candidate = await candidateService.registerCandidate(req.body);
+
+  return res.status(201).json(
+    new ApiResponse(
+      201,
+
+      candidate,
+
+      "Candidate registered successfully",
+    ),
+  );
+});
+
+// Get Profile
+const getProfile = asyncHandler(async (req, res) => {
+  const profile = await candidateService.getCandidateProfile(req.user.id);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+
+      profile,
+
+      "Candidate profile fetched successfully",
+    ),
+  );
+});
+
+// Update Section
+const updateSection = asyncHandler(async (req, res) => {
+  const updatedProfile = await candidateService.updateCandidateSection(
+    req.user.id,
+    req.params.section,
+    req.body,
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+
+      updatedProfile,
+
+      "Candidate profile section updated successfully",
+    ),
+  );
+});
+
+// Upload Resume
+const uploadResume = asyncHandler(async (req, res) => {
+  const updatedProfile = await candidateService.uploadCandidateResume(
+    req.user.id,
+
+    req.file,
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+
+      updatedProfile,
+
+      "Resume uploaded successfully",
+    ),
+  );
+});
+
+// Delete Resume
+const deleteResume = asyncHandler(async (req, res) => {
+  const updatedProfile = await candidateService.deleteCandidateResume(req.user.id);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      updatedProfile,
+      "Resume deleted successfully",
+    ),
+  );
+});
+
+// Dashboard
+const getDashboard = asyncHandler(async (req, res) => {
+  const dashboard = await candidateService.getCandidateDashboard(req.user.id);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+
+      dashboard,
+
+      "Candidate dashboard fetched successfully",
+    ),
+  );
+});
+
+export default {
+  signupCandidate,
+
+  getProfile,
+
+  updateSection,
+
+  uploadResume,
+
+  deleteResume,
+
+  getDashboard,
+};

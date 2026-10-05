@@ -1,0 +1,475 @@
+import ApiResponse from "../../../utils/apiResponse.util.js";
+import asyncHandler from "../../../utils/asyncHandler.util.js";
+import ApiError from "../../../utils/apiError.util.js";
+
+import { parse } from "csv-parse/sync";
+import { Parser } from "json2csv";
+
+import {
+  createCompanyService,
+  getCompanyByIdService,
+  getAllCompanyLogosService,
+  updateCompanyService,
+  uploadCompanyLogoService,
+  verifyCompanyService,
+  deleteCompanyService,
+  getAdminCompanyByIdService,
+
+  /* ---------------------------------------------------------------------- */
+  /* Admin Company Services                                                 */
+  /* ---------------------------------------------------------------------- */
+  getAdminCompaniesService,
+  createAdminCompanyService,
+  importCompaniesService,
+  exportCompaniesService,
+} from "../services/company.service.js";
+
+/* ========================================================================== */
+/*                     Temporary Mock Users                                   */
+/* ========================================================================== */
+
+/*
+ * Temporary mock recruiter for testing.
+ *
+ * Authentication middleware connect hone ke baad:
+ *
+ * recruiter.id → req.user.id
+ */
+// const recruiter = {
+//   id: "687f0d2d9d4c5b1234567891",
+//   role: "RECRUITER",
+// };
+
+/*
+ * Temporary mock Admin for testing.
+ *
+ * Authentication middleware connect hone ke baad:
+ *
+ * admin.id → req.user.id
+ */
+// const admin = {
+//   id: "687f0d2d9d4c5b1234567891",
+//   role: "ADMIN",
+// };
+
+/* ========================================================================== */
+/*                         RECRUITER CONTROLLERS                              */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/*                             Create Company                                 */
+/* -------------------------------------------------------------------------- */
+
+export const createCompanyController = asyncHandler(async (req, res) => {
+  const company = await createCompanyService(req.validatedBody, req.user.id);
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, company, "Company created successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                           Get Company By Id                                */
+/* -------------------------------------------------------------------------- */
+
+export const getCompanyByIdController = asyncHandler(async (req, res) => {
+  const company = await getCompanyByIdService(
+    req.validatedParams.id,
+    req.user.id,
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company fetched successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                             Update Company                                 */
+/* -------------------------------------------------------------------------- */
+
+export const updateCompanyController = asyncHandler(async (req, res) => {
+  const company = await updateCompanyService(
+    req.validatedParams.id,
+    req.user.id,
+    req.validatedBody,
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company updated successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                           Upload Company Logo                              */
+/* -------------------------------------------------------------------------- */
+
+export const uploadCompanyLogoController = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw new ApiError(400, "Company logo is required.");
+  }
+
+  const company = await uploadCompanyLogoService(
+    req.validatedParams.id,
+    req.user.id,
+    req.file.path,
+  );
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company logo uploaded successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                             Verify Company                                 */
+/* -------------------------------------------------------------------------- */
+
+export const verifyCompanyController = asyncHandler(async (req, res) => {
+  const company = await verifyCompanyService(req.validatedParams.id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company verified successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                             Delete Company                                 */
+/* -------------------------------------------------------------------------- */
+
+export const deleteCompanyController = asyncHandler(async (req, res) => {
+  await deleteCompanyService(req.validatedParams.id, req.user.id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, null, "Company deleted successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                     Get All Verified Company Logos                         */
+/* -------------------------------------------------------------------------- */
+
+export const getAllCompanyLogosController = asyncHandler(async (req, res) => {
+  const companies = await getAllCompanyLogosService();
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, companies, "Company logos fetched successfully."),
+    );
+});
+
+/* ========================================================================== */
+/*                           ADMIN CONTROLLERS                                */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* 1. Get Admin Companies                                                    */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Dashboard ki main GET API.
+ *
+ * Ek hi API se:
+ *
+ * ┌─────────────────────────────────────┐
+ * │ Stats                               │
+ * │                                     │
+ * │ Total Companies                     │
+ * │ Verified                            │
+ * │ Pending                             │
+ * │ Rejected                            │
+ * └─────────────────────────────────────┘
+ *
+ * + Company Table
+ * + Pagination
+ *
+ * sab frontend ko milega.
+ *
+ * Example:
+ *
+ * GET /api/v1/companies?page=1&limit=10
+ *
+ * Search:
+ *
+ * GET /api/v1/companies?page=1&limit=10&search=Google
+ *
+ * Filter:
+ *
+ * GET /api/v1/companies?verificationStatus=VERIFIED
+ */
+
+export const getAdminCompaniesController = asyncHandler(async (req, res) => {
+  const result = await getAdminCompaniesService(req.validatedQuery);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Companies fetched successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/* 2. Admin Add Company                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Dashboard:
+ *
+ * Industry Partners
+ *        ↓
+ * Add Company
+ *        ↓
+ * Company Registration Form
+ *        ↓
+ * POST /companies/admin
+ *
+ * Admin company create karega.
+ *
+ * Service automatically:
+ *
+ * createdBy      = admin.id
+ * createdByModel = "Admin"
+ */
+
+export const createAdminCompanyController = asyncHandler(async (req, res) => {
+  const company = await createAdminCompanyService(req.validatedBody, req.user.id);
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, company, "Company added successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/* 3. Import Companies                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin CSV file upload karega.
+ *
+ * Example:
+ *
+ * POST /api/v1/companies/import
+ *
+ * Content-Type:
+ *
+ * multipart/form-data
+ *
+ * Field name:
+ *
+ * file
+ *
+ * Flow:
+ *
+ * CSV file
+ *    ↓
+ * multer
+ *    ↓
+ * req.file.buffer
+ *    ↓
+ * CSV → JSON
+ *    ↓
+ * importCompaniesService()
+ *    ↓
+ * MongoDB
+ *
+ * CSV example:
+ *
+ * organizationName,industry,officialEmail,contactNumber,location
+ * Google,Technology,google@gmail.com,9876543210,Delhi
+ * Microsoft,Technology,microsoft@gmail.com,9876543211,Noida
+ */
+
+export const importCompaniesController = asyncHandler(async (req, res) => {
+  /* ---------------------------------------------------------------------- */
+  /* Check CSV file                                                         */
+  /* ---------------------------------------------------------------------- */
+
+  if (!req.file) {
+    throw new ApiError(400, "CSV file is required.");
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Convert CSV → JSON                                                     */
+  /* ---------------------------------------------------------------------- */
+
+  let companiesData;
+
+  try {
+    companiesData = parse(req.file.buffer.toString("utf-8"), {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    });
+  } catch (error) {
+    throw new ApiError(400, "Invalid CSV file.");
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Validate parsed data                                                   */
+  /* ---------------------------------------------------------------------- */
+
+  if (!Array.isArray(companiesData) || companiesData.length === 0) {
+    throw new ApiError(400, "No companies found in CSV file.");
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Import Companies                                                       */
+  /* ---------------------------------------------------------------------- */
+
+  const result = await importCompaniesService(companiesData, req.user.id);
+
+  /* ---------------------------------------------------------------------- */
+  /* Response                                                               */
+  /* ---------------------------------------------------------------------- */
+
+  return res
+    .status(201)
+    .json(new ApiResponse(201, result, "Companies imported successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/* 4. Export Companies                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Export button click karega.
+ *
+ * Example:
+ *
+ * GET /api/v1/companies/export
+ *
+ * Optional filters:
+ *
+ * ?search=Google
+ *
+ * ?verificationStatus=VERIFIED
+ *
+ *
+ * Flow:
+ *
+ * MongoDB
+ *    ↓
+ * Service
+ *    ↓
+ * Companies JSON
+ *    ↓
+ * JSON → CSV
+ *    ↓
+ * CSV file download
+ */
+
+export const exportCompaniesController = asyncHandler(async (req, res) => {
+  /* ---------------------------------------------------------------------- */
+  /* Get companies from service                                             */
+  /* ---------------------------------------------------------------------- */
+
+  const companies = await exportCompaniesService(req.validatedQuery);
+
+  /* ---------------------------------------------------------------------- */
+  /* Convert MongoDB data → CSV                                             */
+  /* ---------------------------------------------------------------------- */
+
+  const fields = [
+    "organizationName",
+    "industry",
+    "officialEmail",
+    "contactNumber",
+    "location",
+    "companyDescription",
+    "linkedin",
+    "instagram",
+    "twitter",
+    "facebook",
+    "website",
+    "registrationDate",
+    "verificationStatus",
+    "createdBy",
+    "createdByModel",
+    "createdAt",
+  ];
+
+  const parser = new Parser({
+    fields,
+  });
+
+  const csv = parser.parse(
+    companies.map((company) => ({
+      organizationName: company.organizationName || "",
+
+      industry: company.industry || "",
+
+      officialEmail: company.officialEmail || "",
+
+      contactNumber: company.contactNumber || "",
+
+      location: company.location || "",
+
+      companyDescription: company.companyDescription || "",
+
+      linkedin: company.linkedin || "",
+
+      instagram: company.instagram || "",
+
+      twitter: company.twitter || "",
+
+      facebook: company.facebook || "",
+
+      website: company.website || "",
+
+      registrationDate: company.registrationDate
+        ? new Date(company.registrationDate).toISOString().split("T")[0]
+        : "",
+
+      verificationStatus: company.verificationStatus || "",
+
+      createdBy: company.createdBy || "",
+
+      createdByModel: company.createdByModel || "",
+
+      createdAt: company.createdAt
+        ? new Date(company.createdAt).toISOString()
+        : "",
+    })),
+  );
+
+  /* ---------------------------------------------------------------------- */
+  /* Send CSV file to browser                                               */
+  /* ---------------------------------------------------------------------- */
+
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+
+  res.setHeader("Content-Disposition", 'attachment; filename="companies.csv"');
+
+  return res.status(200).send(csv);
+});
+
+
+/* -------------------------------------------------------------------------- */
+/* 5. Get Admin Company By Id                                                 */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin company details ke liye.
+ *
+ * Admin kisi bhi company ko dekh sakta hai.
+ * Isliye recruiter ownership validation nahi lagega.
+ *
+ * Example:
+ *
+ * GET /api/v1/companies/:id
+ */
+
+export const getAdminCompanyByIdController = asyncHandler(
+  async (req, res) => {
+    const company = await getAdminCompanyByIdService(
+      req.validatedParams.id
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          company,
+          "Company details fetched successfully."
+        )
+      );
+  }
+);

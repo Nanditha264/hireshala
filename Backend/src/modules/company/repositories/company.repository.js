@@ -1,0 +1,895 @@
+import Company, {
+  COMPANY_VERIFICATION_STATUS,
+} from "../models/company.model.js";
+
+import Job, { JOB_STATUS } from "../../job/models/job.model.js";
+
+import Internship, {
+  INTERNSHIP_STATUS,
+} from "../../internship/models/internship.model.js";
+
+/* ========================================================================== */
+/*                         RECRUITER COMPANY APIs                             */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Create Company                                                             */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Recruiter/Admin dono company create kar sakte hain.
+ *
+ * Repository ka kaam sirf database mein company create karna hai.
+ *
+ * createdBy aur createdByModel service layer se set honge.
+ */
+export const createCompany = async (companyData) => {
+  return await Company.create(companyData);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Find Company By ID                                                         */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * MongoDB _id ke through company find karta hai.
+ *
+ * Used for:
+ *
+ * - Get company
+ * - Update company
+ * - Delete company
+ * - Ownership validation
+ */
+export const findCompanyById = async (companyId) => {
+  return await Company.findById(companyId);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Find Company By Email                                                      */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Official email ke through company find karta hai.
+ *
+ * Duplicate email checking ke liye use hoga.
+ */
+export const findCompanyByEmail = async (officialEmail) => {
+  return await Company.findOne({
+    officialEmail,
+  });
+};
+
+/* -------------------------------------------------------------------------- */
+/* Find Company By Recruiter ID                                               */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Current recruiter ki company find karta hai.
+ *
+ * Important:
+ *
+ * Same organizationName / officialEmail different recruiters
+ * use kar sakte hain.
+ *
+ * Isliye recruiter ki company createdBy + createdByModel
+ * ke basis par identify hogi.
+ */
+export const findCompanyByRecruiterId = async (recruiterId) => {
+  return await Company.findOne({
+    createdBy: recruiterId,
+    createdByModel: "Recruiter",
+  });
+};
+
+/* -------------------------------------------------------------------------- */
+/* Update Company                                                             */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Existing company ko update karta hai.
+ *
+ * new: true
+ * -> Updated company return karega.
+ *
+ * runValidators: true
+ * -> Mongoose validators update ke time bhi run honge.
+ */
+export const updateCompany = async (companyId, updateData) => {
+  return await Company.findByIdAndUpdate(companyId, updateData, {
+    new: true,
+    runValidators: true,
+  });
+};
+
+/* -------------------------------------------------------------------------- */
+/* Delete Company                                                             */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Company ko database se delete karta hai.
+ */
+export const deleteCompany = async (companyId) => {
+  return await Company.findByIdAndDelete(companyId);
+};
+
+/* ========================================================================== */
+/*                         PUBLIC COMPANY APIs                                */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Get All Verified Company Logos                                             */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Landing page par verified companies ke logos
+ * show karne ke liye.
+ *
+ * Sirf VERIFIED companies return hongi.
+ */
+export const getAllCompanyLogos = async () => {
+  return await Company.find({
+    verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+  })
+    .select("organizationName logo")
+    .lean();
+};
+
+/* ========================================================================== */
+/*                         ADMIN COMPANY APIs                                 */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Admin Company Dashboard                                                    */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Dashboard ke main GET API ke liye.
+ *
+ * Ye table ka data return karega:
+ *
+ * - S.No frontend handle karega
+ * - Logo
+ * - Company
+ * - Industry
+ * - Recruiters
+ * - Active Jobs
+ * - Applications
+ * - Verification Status
+ * - Last Activity
+ *
+ * Location yahan intentionally nahi li ja rahi
+ * kyunki Admin Dashboard table mein location nahi hai.
+ *
+ *
+ * Same organization ke multiple recruiters ho sakte hain.
+ *
+ * Example:
+ *
+ * Google -> Recruiter 1
+ * Google -> Recruiter 2
+ * Google -> Recruiter 3
+ *
+ * Database:
+ * 3 Company documents
+ *
+ * Dashboard:
+ * Google -> Recruiters: 3
+ *
+ * Isliye organizationName ke basis par group karenge.
+ */
+export const getAdminCompanies = async ({
+  page = 1,
+  limit = 10,
+  search,
+  verificationStatus,
+} = {}) => {
+  const matchStage = {};
+
+  /* ------------------------------------------------------------------------ */
+  /* Search Filter                                                            */
+  /* ------------------------------------------------------------------------ */
+
+  if (search) {
+    matchStage.organizationName = {
+      $regex: search,
+      $options: "i",
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Verification Status Filter                                               */
+  /* ------------------------------------------------------------------------ */
+
+  if (verificationStatus) {
+    matchStage.verificationStatus = verificationStatus;
+  }
+
+  return await Company.aggregate([
+    /* ---------------------------------------------------------------------- */
+    /* 1. Filter Companies                                                    */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $match: matchStage,
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 2. Group Same Organization                                              */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $group: {
+        _id: "$organizationName",
+
+        organizationName: {
+          $first: "$organizationName",
+        },
+
+        industry: {
+          $first: "$industry",
+        },
+
+        logo: {
+          $first: "$logo",
+        },
+
+        verificationStatus: {
+          $first: "$verificationStatus",
+        },
+
+        recruiterCount: {
+          $sum: 1,
+        },
+
+        /*
+         * Same organization ke saare company IDs
+         * ek array mein collect kar rahe hain.
+         *
+         * In IDs ko Jobs aur Internships ke
+         * companyId ke saath match karenge.
+         */
+        companyIds: {
+          $push: "$_id",
+        },
+
+        lastActivity: {
+          $max: "$updatedAt",
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 3. Get Related Jobs                                                     */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "jobs",
+        localField: "companyIds",
+        foreignField: "companyId",
+        as: "jobs",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 4. Calculate Active Jobs                                                */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $set: {
+        activeJobs: {
+          $size: {
+            $filter: {
+              input: "$jobs",
+              as: "job",
+              cond: {
+                $eq: ["$$job.status", JOB_STATUS.PUBLISHED],
+              },
+            },
+          },
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 5. Get Related Internships                                              */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "internships",
+        localField: "companyIds",
+        foreignField: "companyId",
+        as: "internships",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 6. Get Job Applications                                                 */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "applications",
+        localField: "jobs._id",
+        foreignField: "jobId",
+        as: "jobApplications",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 7. Get Internship Applications                                          */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "applications",
+        localField: "internships._id",
+        foreignField: "internshipId",
+        as: "internshipApplications",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 8. Calculate Application Counts                                         */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $set: {
+        jobApplicationCount: {
+          $size: "$jobApplications",
+        },
+
+        internshipApplicationCount: {
+          $size: "$internshipApplications",
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 9. Calculate Total Applications                                          */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $set: {
+        applications: {
+          $add: ["$jobApplicationCount", "$internshipApplicationCount"],
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 10. Sort                                                                */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $sort: {
+        lastActivity: -1,
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 11. Pagination                                                          */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $skip: (page - 1) * limit,
+    },
+
+    {
+      $limit: limit,
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 12. Final Response                                                      */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $project: {
+        _id: 0,
+
+        organizationName: 1,
+
+        industry: 1,
+
+        logo: 1,
+
+        recruiterCount: 1,
+
+        activeJobs: 1,
+
+        applications: 1,
+
+        verificationStatus: 1,
+
+        lastActivity: 1,
+      },
+    },
+  ]);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Admin Company Count                                                         */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Dashboard ke pagination ke liye
+ * total matching companies count karta hai.
+ *
+ * Important:
+ * getAdminCompanies() mein jo search aur
+ * verificationStatus filters hain,
+ * wahi filters yahan bhi use honge.
+ *
+ * Pagination yahan nahi lagegi.
+ *
+ * Example:
+ *
+ * search = "google"
+ * verificationStatus = "VERIFIED"
+ *
+ * to sirf matching companies ka total count milega.
+ */
+
+export const getAdminCompaniesCount = async ({
+  search,
+  verificationStatus,
+} = {}) => {
+  const matchStage = {};
+
+  /* ------------------------------------------------------------------------ */
+  /* Search Filter                                                            */
+  /* ------------------------------------------------------------------------ */
+
+  if (search) {
+    matchStage.organizationName = {
+      $regex: search,
+      $options: "i",
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Verification Status Filter                                               */
+  /* ------------------------------------------------------------------------ */
+
+  if (verificationStatus) {
+    matchStage.verificationStatus = verificationStatus;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Count Unique Organizations                                               */
+  /* ------------------------------------------------------------------------ */
+
+  const result = await Company.aggregate([
+    {
+      $match: matchStage,
+    },
+
+    /*
+     * Same organization ko ek company count karo.
+     */
+    {
+      $group: {
+        _id: "$organizationName",
+      },
+    },
+
+    /*
+     * Ab unique organizations count karo.
+     */
+    {
+      $count: "total",
+    },
+  ]);
+
+  return result[0]?.total || 0;
+};
+
+/* -------------------------------------------------------------------------- */
+/* Admin Company Dashboard Stats                                              */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Screenshot ke top cards ke liye EXACT stats:
+ *
+ * 1. Total Companies
+ * 2. Verified Companies
+ * 3. Pending Verifications
+ * 4. Active Hiring Companies
+ * 5. Total Recruiters
+ * 6. Active Job Postings
+ *
+ * Rejected Companies yahan nahi hai.
+ */
+export const getAdminCompanyStats = async () => {
+  const result = await Company.aggregate([
+    /* ---------------------------------------------------------------------- */
+    /* 1. Group Companies By Organization                                    */
+    /* ---------------------------------------------------------------------- */
+
+    /*
+     * Same organization ke multiple recruiter records
+     * ko ek organization maana jayega.
+     */
+    {
+      $group: {
+        _id: "$organizationName",
+
+        verificationStatus: {
+          $first: "$verificationStatus",
+        },
+
+        /*
+         * Is organization ke total recruiter records.
+         */
+        recruiterCount: {
+          $sum: 1,
+        },
+
+        /*
+         * Related company IDs.
+         */
+        companyIds: {
+          $push: "$_id",
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 2. Get Jobs                                                            */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "jobs",
+        localField: "companyIds",
+        foreignField: "companyId",
+        as: "jobs",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 3. Get Internships                                                     */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "internships",
+        localField: "companyIds",
+        foreignField: "companyId",
+        as: "internships",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 4. Calculate Organization Hiring Status                                */
+    /* ---------------------------------------------------------------------- */
+
+    /*
+     * Active Hiring Company:
+     *
+     * Organization ke paas at least ek
+     * PUBLISHED Job ya PUBLISHED Internship hai.
+     *
+     * Isliye active hiring company ko
+     * organization level par count karenge.
+     */
+    {
+      $set: {
+        isActiveHiringCompany: {
+          $or: [
+            {
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: "$jobs",
+                      as: "job",
+                      cond: {
+                        $eq: ["$$job.status", JOB_STATUS.PUBLISHED],
+                      },
+                    },
+                  },
+                },
+                0,
+              ],
+            },
+
+            {
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: "$internships",
+                      as: "internship",
+                      cond: {
+                        $eq: [
+                          "$$internship.status",
+                          INTERNSHIP_STATUS.PUBLISHED,
+                        ],
+                      },
+                    },
+                  },
+                },
+                0,
+              ],
+            },
+          ],
+        },
+
+        /* ------------------------------------------------------------------ */
+        /* Active Job Postings                                                */
+        /* ------------------------------------------------------------------ */
+
+        /*
+         * Active Job Postings mein sirf Job module count hoga.
+         *
+         * Internship yahan count nahi hogi.
+         */
+        activeJobCount: {
+          $size: {
+            $filter: {
+              input: "$jobs",
+              as: "job",
+              cond: {
+                $eq: ["$$job.status", JOB_STATUS.PUBLISHED],
+              },
+            },
+          },
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 5. Calculate Final Dashboard Stats                                     */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $group: {
+        _id: null,
+
+        /* ------------------------- Total Companies ------------------------ */
+
+        /*
+         * Total unique organizations.
+         */
+        totalCompanies: {
+          $sum: 1,
+        },
+
+        /* ----------------------- Verified Companies ----------------------- */
+
+        verifiedCompanies: {
+          $sum: {
+            $cond: [
+              {
+                $eq: [
+                  "$verificationStatus",
+                  COMPANY_VERIFICATION_STATUS.VERIFIED,
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+
+        /* ------------------------ Pending Companies ----------------------- */
+
+        pendingVerifications: {
+          $sum: {
+            $cond: [
+              {
+                $eq: [
+                  "$verificationStatus",
+                  COMPANY_VERIFICATION_STATUS.PENDING,
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+
+        /* --------------------- Active Hiring Companies -------------------- */
+
+        /*
+         * Sirf organizations jinke paas
+         * active Job ya Internship hai.
+         */
+        activeHiringCompanies: {
+          $sum: {
+            $cond: ["$isActiveHiringCompany", 1, 0],
+          },
+        },
+
+        /* -------------------------- Recruiters ---------------------------- */
+
+        /*
+         * Saare company recruiter records ka total.
+         */
+        totalRecruiters: {
+          $sum: "$recruiterCount",
+        },
+
+        /* ----------------------- Active Job Postings ----------------------- */
+
+        /*
+         * Sirf published Jobs.
+         *
+         * Internships ko include nahi kar rahe.
+         */
+        activeJobPostings: {
+          $sum: "$activeJobCount",
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* 6. Final Stats Response                                                */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $project: {
+        _id: 0,
+
+        totalCompanies: 1,
+        verifiedCompanies: 1,
+        pendingVerifications: 1,
+
+        activeHiringCompanies: 1,
+        totalRecruiters: 1,
+        activeJobPostings: 1,
+      },
+    },
+  ]);
+
+  /* ------------------------------------------------------------------------ */
+  /* Default Stats                                                            */
+  /* ------------------------------------------------------------------------ */
+
+  /*
+   * Agar database mein koi company nahi hai,
+   * to saare dashboard stats 0 return honge.
+   */
+  return (
+    result[0] || {
+      totalCompanies: 0,
+      verifiedCompanies: 0,
+      pendingVerifications: 0,
+
+      activeHiringCompanies: 0,
+      totalRecruiters: 0,
+      activeJobPostings: 0,
+    }
+  );
+};
+
+/* ========================================================================== */
+/*                         ADMIN ADD COMPANY                                  */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Create Admin Company                                                       */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin Dashboard ke "Add Company" button se
+ * company create hogi.
+ *
+ * Service layer:
+ *
+ * createdBy      -> Admin ID
+ * createdByModel -> "Admin"
+ *
+ * set karegi.
+ *
+ * Repository ka kaam sirf database mein document create karna hai.
+ */
+export const createAdminCompany = async (companyData) => {
+  return await Company.create(companyData);
+};
+
+/* ========================================================================== */
+/*                         ADMIN EXPORT COMPANY                               */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Get Companies For Export                                                   */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin "Export CSV" button click karega.
+ *
+ * Ye function complete matching company records
+ * database se fetch karega.
+ *
+ * Pagination nahi hogi,
+ * kyunki export mein saare matching records chahiye.
+ *
+ * CSV/Excel conversion service layer mein hoga.
+ */
+export const getCompaniesForExport = async ({
+  search,
+  verificationStatus,
+} = {}) => {
+  const matchStage = {};
+
+  /* ------------------------------------------------------------------------ */
+  /* Search Filter                                                            */
+  /* ------------------------------------------------------------------------ */
+
+  if (search) {
+    matchStage.organizationName = {
+      $regex: search,
+      $options: "i",
+    };
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Verification Status Filter                                               */
+  /* ------------------------------------------------------------------------ */
+
+  if (verificationStatus) {
+    matchStage.verificationStatus = verificationStatus;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Fetch Export Data                                                        */
+  /* ------------------------------------------------------------------------ */
+
+  /*
+   * Export mein company ke relevant fields.
+   *
+   * Location include ki ja rahi hai because
+   * export file table se alag complete company data ho sakta hai.
+   */
+  return await Company.find(matchStage)
+    .select(
+      "organizationName industry officialEmail " +
+        "isEmailVerified companyDescription contactNumber " +
+        "location linkedin instagram twitter facebook website " +
+        "registrationDate logo verificationStatus " +
+        "createdBy createdByModel",
+    )
+    .sort({
+      organizationName: 1,
+    })
+    .lean();
+};
+
+/* ========================================================================== */
+/*                         ADMIN IMPORT COMPANY                               */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Import Companies                                                           */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Admin "Import Companies" button se CSV/Excel file upload karega.
+ *
+ * File parsing:
+ *
+ * Controller
+ *     ↓
+ * Service
+ *     ↓
+ * CSV / Excel data parse
+ *     ↓
+ * companies[]
+ *     ↓
+ * Repository
+ *     ↓
+ * MongoDB
+ *
+ * Repository ko already parsed JavaScript objects milenge.
+ *
+ * File parsing repository ka kaam nahi hai.
+ */
+export const importCompanies = async (companies) => {
+  return await Company.insertMany(companies, {
+    ordered: false,
+  });
+};

@@ -1,0 +1,534 @@
+import express from "express";
+import premiumController from "../controllers/premium.controller.js";
+import { validate } from "../../../middlewares/validate.middleware.js";
+import { createNeedHelpSchema, premiumApplicationSchema
+ } from "../validations/premium.validation.js";
+ import {updatePersonalInformationSchema , corporateLaunchpadApplicationSchema} from "../validations/corporateLaunchpad.validation.js";
+import {authMiddleware} from "../../../middlewares/auth.middleware.js";
+import corporateLaunchpadController from "../controllers/corporateLaunchpad.controller.js";
+
+const router = express.Router();
+
+
+
+/**
+ * @swagger
+ * /api/v1/premium/need-help:
+ *   post:
+ *     summary: Submit a Premium Need Help Request
+ *     description: Allows a user to submit an enquiry for the Premium Internship Program before logging in.
+ *     tags:
+ *       - Premium
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - fullName
+ *               - email
+ *               - whatsappNumber
+ *               - interest
+ *             properties:
+ *               fullName:
+ *                 type: string
+ *                 example: Aman Mishra
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: aman@gmail.com
+ *               whatsappNumber:
+ *                 type: string
+ *                 example: "9876543210"
+ *               interest:
+ *                 type: string
+ *                 example: I would like to know more about the Premium Internship Program.
+ *     responses:
+ *       201:
+ *         description: Need help request submitted successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 201
+ *                 message:
+ *                   type: string
+ *                   example: Need help request submitted successfully.
+ *       400:
+ *         description: Validation error.
+ *       500:
+ *         description: Internal server error.
+ */
+
+
+router.post(
+  "/need-help",
+  validate(createNeedHelpSchema),
+  premiumController.createNeedHelpRequest,
+);
+
+
+/*                         GET PREMIUM APPLICATION                            */
+
+
+/**
+ * @swagger
+ * /api/v1/premium/application:
+ *   get:
+ *     summary: Get Premium Internship Application
+ *     description: >
+ *       Retrieves the logged-in candidate's personal information and
+ *       Premium Internship Application. If a draft exists, the complete
+ *       draft application is returned. If no draft exists, application
+ *       will be null and hasDraft will be false.
+ *     tags:
+ *       - Premium
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Premium application fetched successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   example: Premium application fetched successfully.
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     personalInformation:
+ *                       type: object
+ *                       properties:
+ *                         firstName:
+ *                           type: string
+ *                           nullable: true
+ *                           example: Aman
+ *                         lastName:
+ *                           type: string
+ *                           nullable: true
+ *                           example: Mishra
+ *                         email:
+ *                           type: string
+ *                           nullable: true
+ *                           example: aman@gmail.com
+ *                         contactNumber:
+ *                           type: string
+ *                           nullable: true
+ *                           example: "9876543210"
+ *                         college:
+ *                           type: string
+ *                           nullable: true
+ *                           example: ABC College
+ *                         graduationYear:
+ *                           type: integer
+ *                           nullable: true
+ *                           example: 2026
+ *                         degree:
+ *                           type: string
+ *                           nullable: true
+ *                           example: MCA
+ *                         preferredLocation:
+ *                           type: array
+ *                           items:
+ *                             type: string
+ *                           example:
+ *                             - Noida
+ *                             - Bengaluru
+ *                         resume:
+ *                           type: object
+ *                           nullable: true
+ *                     hasDraft:
+ *                       type: boolean
+ *                       example: true
+ *                     application:
+ *                       type: object
+ *                       nullable: true
+ *                       properties:
+ *                         candidateId:
+ *                           type: string
+ *                           example: 68b123456789abcdef123456
+ *                         internshipProgramSelection:
+ *                           type: object
+ *                           nullable: true
+ *                         roleReadiness:
+ *                           type: object
+ *                           nullable: true
+ *                         declaration:
+ *                           type: object
+ *                           nullable: true
+ *                         applicationStatus:
+ *                           type: string
+ *                           enum:
+ *                             - DRAFT
+ *                             - SUBMITTED
+ *                           example: DRAFT
+ *                         reviewStatus:
+ *                           type: string
+ *                           enum:
+ *                             - UNDER_REVIEW
+ *                             - ACCEPTED
+ *                             - REJECTED
+ *                           example: UNDER_REVIEW
+ *                         submittedAt:
+ *                           type: string
+ *                           format: date-time
+ *                           nullable: true
+ *       401:
+ *         description: Unauthorized. Invalid or missing access token.
+ *       404:
+ *         description: Candidate profile or user not found.
+ *       500:
+ *         description: Internal server error.
+ */
+
+router.get(
+  "/application",
+  authMiddleware,
+  premiumController.getPremiumApplication,
+);
+
+
+/* -------------------------------------------------------------------------- */
+/*                    SAVE DRAFT / SUBMIT APPLICATION                         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @swagger
+ * /api/v1/premium/application:
+ *   patch:
+ *     summary: Save Draft or Submit Premium Internship Application
+ *     description: >
+ *       Creates or updates the logged-in candidate's Premium Internship
+ *       Application. SAVE_DRAFT supports partial updates. SUBMIT validates
+ *       all required sections before submitting the application.
+ *     tags:
+ *       - Premium
+ *     security:
+ *       - bearerAuth: []
+ *
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - action
+ *             properties:
+ *               action:
+ *                 type: string
+ *                 enum:
+ *                   - SAVE_DRAFT
+ *                   - SUBMIT
+ *                 example: SAVE_DRAFT
+ *
+ *               internshipProgramSelection:
+ *                 type: object
+ *                 properties:
+ *                   internshipProgram:
+ *                     type: string
+ *                     example: PREMIUM_INTERNSHIP_PROGRAM
+ *                   preferredDomain:
+ *                     type: string
+ *                     example: Web Development
+ *                   preferredBatch:
+ *                     type: string
+ *                     example: JULY_2025
+ *                   joiningAvailability:
+ *                     type: string
+ *                     example: IMMEDIATELY
+ *                   preferredWorkMode:
+ *                     type: string
+ *                     example: REMOTE
+ *
+ *               roleReadiness:
+ *                 type: object
+ *                 properties:
+ *                   skillProficiencies:
+ *                     type: array
+ *                     items:
+ *                       type: object
+ *                       properties:
+ *                         skill:
+ *                           type: string
+ *                           example: Java
+ *                         proficiency:
+ *                           type: string
+ *                           example: ADVANCED
+ *
+ *               declaration:
+ *                 type: object
+ *                 properties:
+ *                   informationAccurate:
+ *                     type: boolean
+ *                     example: true
+ *                   agreeToTermsAndConditions:
+ *                     type: boolean
+ *                     example: true
+ *                   consentToPrivacyPolicy:
+ *                     type: boolean
+ *                     example: true
+ *                   acknowledgeRefundPolicy:
+ *                     type: boolean
+ *                     example: true
+ *
+ *     responses:
+ *       200:
+ *         description: Application saved or submitted successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 statusCode:
+ *                   type: integer
+ *                   example: 200
+ *                 message:
+ *                   type: string
+ *                   example: Premium application saved as draft successfully.
+ *                 data:
+ *                   type: object
+ *
+ *       400:
+ *         description: >
+ *           Invalid action, validation failed, or application has already
+ *           been submitted.
+ *
+ *       401:
+ *         description: Unauthorized. Invalid or missing access token.
+ *
+ *       404:
+ *         description: Candidate not found.
+ *
+ *       500:
+ *         description: Internal server error.
+ */
+
+router.patch(
+  "/application",
+  authMiddleware,
+  validate(premiumApplicationSchema),
+  premiumController.updatePremiumApplication,
+);
+
+// carier lunchpad application
+
+/**
+ * @swagger
+ * /api/v1/premium/corporate-launchpad/application:
+ *   get:
+ *     summary: Get Corporate Launchpad application
+ *     description: Fetches the logged-in candidate's personal information and Corporate Launchpad application details.
+ *     tags:
+ *       - Premium - Corporate Launchpad
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Corporate Launchpad application fetched successfully.
+ *       401:
+ *         description: Unauthorized.
+ *       404:
+ *         description: Candidate profile not found.
+ */
+
+router.get(
+  "/corporate-launchpad/application",
+  authMiddleware,
+  corporateLaunchpadController.getCorporateLaunchpadApplication,
+);
+
+/**
+ * @swagger
+ * /api/v1/premium/corporate-launchpad/application/personal-information:
+ *   patch:
+ *     summary: Update Corporate Launchpad personal information
+ *     description: Updates the candidate's personal information used in the Corporate Launchpad application.
+ *     tags:
+ *       - Premium - Corporate Launchpad
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               firstName:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 50
+ *                 example: Aman
+ *               lastName:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 50
+ *                 example: Mishra
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: aman@example.com
+ *               contactNumber:
+ *                 type: string
+ *                 example: "9876543210"
+ *               college:
+ *                 type: string
+ *                 maxLength: 200
+ *                 example: ABC College
+ *     responses:
+ *       200:
+ *         description: Personal information updated successfully.
+ *       400:
+ *         description: Invalid request data.
+ *       401:
+ *         description: Unauthorized.
+ *       404:
+ *         description: Candidate profile not found.
+ */
+
+router.patch(
+  "/corporate-launchpad/application/personal-information",
+  authMiddleware,
+  validate(updatePersonalInformationSchema),
+  corporateLaunchpadController.updatePersonalInformation,
+);
+
+/**
+ * @swagger
+ * /api/v1/premium/corporate-launchpad/application:
+ *   patch:
+ *     summary: Save or submit Corporate Launchpad application
+ *     description: Saves individual application sections as a draft or submits the completed Corporate Launchpad application.
+ *     tags:
+ *       - Premium - Corporate Launchpad
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             oneOf:
+ *
+ *               - type: object
+ *                 required:
+ *                   - action
+ *                 properties:
+ *                   action:
+ *                     type: string
+ *                     enum:
+ *                       - SAVE_DRAFT
+ *                   careerPreferences:
+ *                     type: object
+ *                     properties:
+ *                       preferredCareerDomain:
+ *                         type: string
+ *                         example: Software Development
+ *                       preferredJobRole:
+ *                         type: string
+ *                         example: Backend Engineer / SDE-1
+ *                       preferredWorkLocation:
+ *                         type: string
+ *                         enum:
+ *                           - ONSITE
+ *                           - REMOTE
+ *                           - HYBRID
+ *                           - OPEN_TO_ALL
+ *                         example: REMOTE
+ *                       availabilityToJoin:
+ *                         type: string
+ *                         enum:
+ *                           - IMMEDIATELY
+ *                           - WITHIN_A_WEEK
+ *                           - WITHIN_A_MONTH
+ *                           - TWO_TO_THREE_MONTHS
+ *                         example: IMMEDIATELY
+ *                   skillsExperience:
+ *                     type: object
+ *                     properties:
+ *                       technicalSkills:
+ *                         type: array
+ *                         items:
+ *                           type: string
+ *                         example:
+ *                           - Java
+ *                           - Spring Boot
+ *                           - MongoDB
+ *                       projects:
+ *                         type: string
+ *                         example: Built a job portal using Spring Boot and MongoDB.
+ *                       internshipExperience:
+ *                         type: string
+ *                         example: Backend development internship.
+ *                       linkedin:
+ *                         type: string
+ *                         format: uri
+ *                         example: https://linkedin.com/in/username
+ *                       github:
+ *                         type: string
+ *                         format: uri
+ *                         example: https://github.com/username
+ *                   declaration:
+ *                     type: object
+ *                     properties:
+ *                       informationAccurate:
+ *                         type: boolean
+ *                         example: true
+ *                       agreeToTermsAndConditions:
+ *                         type: boolean
+ *                         example: true
+ *                       consentToPrivacyPolicy:
+ *                         type: boolean
+ *                         example: true
+ *                       acknowledgeProgramPolicy:
+ *                         type: boolean
+ *                         example: true
+ *
+ *               - type: object
+ *                 required:
+ *                   - action
+ *                 properties:
+ *                   action:
+ *                     type: string
+ *                     enum:
+ *                       - SUBMIT
+ *
+ *     responses:
+ *       200:
+ *         description: Corporate Launchpad application saved or submitted successfully.
+ *       400:
+ *         description: Validation failed, application incomplete, or application already submitted.
+ *       401:
+ *         description: Unauthorized.
+ *       404:
+ *         description: Candidate profile not found.
+ */
+
+router.patch(
+  "/corporate-launchpad/application",
+  authMiddleware,
+  validate(corporateLaunchpadApplicationSchema),
+  corporateLaunchpadController.updateCorporateLaunchpadApplication,
+);
+
+export default router;

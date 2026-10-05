@@ -1,0 +1,222 @@
+import mongoose from "mongoose";
+
+export const INTERNSHIP_WORK_MODES = Object.freeze({
+  ONSITE: "ONSITE",
+  HYBRID: "HYBRID",
+  REMOTE: "REMOTE",
+});
+
+export const INTERNSHIP_POSTED_BY_TYPES = Object.freeze({
+  MANAGED_BY_HIRESHALA: "MANAGED_BY_HIRESHALA",
+  POSTED_DIRECTLY_BY_COMPANY: "POSTED_DIRECTLY_BY_COMPANY",
+});
+
+export const INTERNSHIP_STATUS = Object.freeze({
+  DRAFT: "DRAFT",
+  UNDER_REVIEW: "UNDER_REVIEW",
+  PUBLISHED: "PUBLISHED",
+  REJECTED: "REJECTED",
+  CLOSED: "CLOSED",
+  ON_HOLD: "ON_HOLD",
+});
+
+const internshipSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: [true, "Internship title is required"],
+      trim: true,
+      maxlength: 120,
+      index: true,
+    },
+
+    companyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      required: [true, "Company id is required"],
+      index: true,
+    },
+
+    recruiterId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Recruiter",
+      required: [true, "Recruiter id is required"],
+      index: true,
+    },
+
+    postedByType: {
+      type: String,
+      enum: Object.values(INTERNSHIP_POSTED_BY_TYPES),
+      default: INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
+      index: true,
+    },
+
+    workMode: {
+      type: String,
+      enum: Object.values(INTERNSHIP_WORK_MODES),
+      required: [true, "Work mode is required"],
+      index: true,
+    },
+
+    numberOfOpenings: {
+      type: Number,
+      required: [true, "Number of openings is required"],
+      min: 1,
+    },
+
+    internshipDuration: {
+      type: String,
+      required: [true, "Internship duration is required"],
+      trim: true,
+      maxlength: 50,
+    },
+
+    department: {
+      type: String,
+      required: [true, "Department is required"],
+      trim: true,
+      maxlength: 100,
+    },
+
+    category: {
+      type: String,
+      required: [true, "Category is required"],
+      trim: true,
+      maxlength: 100,
+    },
+
+    location: {
+      type: String,
+      required: [true, "Location is required"],
+      trim: true,
+      maxlength: 250,
+    },
+
+    applicationDeadline: {
+      type: Date,
+      required: [true, "Application deadline is required"],
+    },
+
+    aboutRole: {
+      type: String,
+      required: [true, "About role is required"],
+      trim: true,
+      maxlength: 4000,
+    },
+
+    rolesAndResponsibilities: {
+      type: String,
+      required: [true, "Roles and responsibilities are required"],
+      trim: true,
+      maxlength: 4000,
+    },
+
+    requirements: {
+      type: String,
+      required: [true, "Requirements are required"],
+      trim: true,
+      maxlength: 4000,
+    },
+
+    preferredQualification: {
+      type: String,
+      required: [true, "Preferred qualification is required"],
+      trim: true,
+      maxlength: 4000,
+    },
+
+    eligibility: {
+      type: String,
+      required: [true, "Eligibility is required"],
+      trim: true,
+      maxlength: 4000,
+    },
+
+    additionalInfo: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 4000,
+    },
+
+    skills: {
+      type: [String],
+      default: [],
+    },
+
+    internshipType: {
+      type: String,
+      required: [true, "Internship type is required"],
+      trim: true,
+      maxlength: 50,
+    },
+
+    stipend: {
+      min: {
+        type: Number,
+        default: 0,
+      },
+      max: {
+        type: Number,
+        default: 0,
+      },
+    },
+
+    perks: {
+      type: [String],
+      default: [],
+    },
+
+    additionalPerks: {
+      type: String,
+      trim: true,
+      default: "",
+      maxlength: 1000,
+    },
+
+    status: {
+      type: String,
+      enum: Object.values(INTERNSHIP_STATUS),
+      default: INTERNSHIP_STATUS.DRAFT,
+      index: true,
+    },
+
+    publishedAt: {
+      type: Date,
+      default: null,
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
+
+    views: {
+      type: Number,
+      default: 0,
+    },
+
+    applicationCount: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  },
+);
+
+internshipSchema.index({ isActive: 1, createdAt: -1 });
+
+internshipSchema.index({
+  title: "text",
+  department: "text",
+  category: "text",
+  location: "text",
+});
+
+const Internship = mongoose.model("Internship", internshipSchema);
+
+export default Internship;

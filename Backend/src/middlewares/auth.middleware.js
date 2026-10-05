@@ -1,0 +1,85 @@
+/**
+ * Authentication Middleware
+ * Validates access token and attaches user to request
+ * Returns proper error codes for frontend to determine refresh strategy
+ */
+import jwt from "jsonwebtoken";
+import { findUserById } from "../modules/auth/repositories/auth.repository.js";
+import ApiError from "../utils/apiError.util.js";
+import asyncHandler from "../utils/asyncHandler.util.js";
+import ROLES from "../constants/roles.constant.js";
+import Session from "../modules/admin/settings/models/session.model.js";
+import jwtConfig from "../config/jwt.config.js";
+
+export const authMiddleware = asyncHandler(async (req, res, next) => {
+  // Extract token from cookie first, fall back to Authorization header
+  let token = null;
+  if (req.cookies && req.cookies.accessToken) {
+    token = req.cookies.accessToken;
+  } else {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.split(" ")[1];
+    }
+  }
+
+  if (!token) {
+    throw new ApiError(401, "Authorization token required", "ACCESS_TOKEN_MISSING");
+  }
+
+  let decoded;
+
+  try {
+    decoded = jwt.verify(token, jwtConfig.secret);
+  } catch (error) {
+    if (error.name === "TokenExpiredError") {
+      throw new ApiError(401, "Access token expired", "ACCESS_TOKEN_EXPIRED");
+    }
+    throw new ApiError(401, "Invalid access token", "ACCESS_TOKEN_INVALID");
+  }
+
+  if (!decoded || !decoded.id) {
+    throw new ApiError(401, "Invalid token claims", "ACCESS_TOKEN_INVALID");
+  }
+
+  // Check user exists
+  const user = await findUserById(decoded.id);
+
+  if (!user) {
+    throw new ApiError(401, "User not found", "USER_NOT_FOUND");
+  }
+
+  if (!user.isActive) {
+    throw new ApiError(403, "Account is disabled", "ACCOUNT_DISABLED");
+  }
+
+  // For admin/sub-admin: Validate session
+  if (user.role === ROLES.ADMIN || user.role === ROLES.SUB_ADMIN) {
+    if (!decoded.sessionId) {
+      throw new ApiError(401, "Invalid session", "SESSION_INVALID");
+    }
+
+    const session = await Session.findOne({
+      _id: decoded.sessionId,
+      isActive: true,
+    });
+
+    if (!session) {
+      throw new ApiError(401, "Session has been revoked. Please log in again.", "SESSION_REVOKED");
+    }
+
+    // Update session activity
+    session.lastActivityAt = new Date();
+    session.save().catch(() => {});
+  }
+
+  // Attach user to request
+  req.user = {
+    id: user._id,
+    email: user.email,
+    role: user.role,
+    sessionId: decoded.sessionId,
+  };
+
+  next();
+});

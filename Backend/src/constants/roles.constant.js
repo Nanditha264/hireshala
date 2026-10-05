@@ -1,0 +1,27 @@
+// src/constants/roles.js
+
+export const ROLES = Object.freeze({
+  ADMIN: "admin",
+  SUB_ADMIN: "subadmin",
+  RECRUITER: "recruiter",
+  CANDIDATE: "candidate",
+  STUDENT: "student",
+});
+
+export const PUBLIC_ROLES = Object.freeze([
+  ROLES.STUDENT,
+  ROLES.CANDIDATE,
+  ROLES.RECRUITER,
+]);
+
+export const PROTECTED_ROLES = Object.freeze([
+  ROLES.ADMIN,
+  ROLES.SUB_ADMIN,
+]);
+
+export const ALL_ROLES = Object.freeze([
+  ...PUBLIC_ROLES,
+  ...PROTECTED_ROLES,
+]);
+
+export default ROLES;

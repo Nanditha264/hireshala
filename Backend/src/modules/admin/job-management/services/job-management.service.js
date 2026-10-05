@@ -1,0 +1,145 @@
+import { buildJobQuery } from "../utils/job-management.utils.js";
+import * as jobRepository from "../../../job/repositories/job.repository.js";
+import applicationRepository from "../../../application/repositories/application.repository.js";
+import { JOB_STATUS } from "../../../job/models/job.model.js";
+
+import { EMAIL_PREFERENCE_CATEGORIES } from "../../../email-preferences/email-preference.constants.js";
+
+import { sendPreferenceEmail } from "../../../email-preferences/services/preference-email.service.js";
+
+import opportunityPublishedTemplate from "../../../../templates/emails/opportunity-published.template.js";
+
+import logger from "../../../../config/logger.config.js";
+
+export const getAllJobsService = async (query) => {
+  const jobQuery = buildJobQuery(query);
+
+  const jobs = await jobRepository.getAllJobs(jobQuery);
+
+  const jobIds = jobs.map((job) => job._id);
+
+  const counts = await applicationRepository.countApplicationPerJobId(jobIds);
+
+  const countsMap = new Map(counts.map((c) => [String(c._id), c.count]));
+
+  const result = jobs.map((job) => ({
+    ...job.toObject(),
+    applicationCount: countsMap.get(String(job._id)) || 0,
+  }));
+
+  return result;
+};
+
+export const getJobByIdService = async (jobId) => {
+  const job = await jobRepository.findJobById(jobId, ["recruiterId"]);
+
+  return job;
+};
+
+export const getAdminStatsService = async () => {
+  const stats = await jobRepository.getStats();
+
+  const statsMap = {};
+
+  stats.forEach((stat) => {
+    statsMap[stat._id] = stat.count;
+  });
+
+  const totalJobs =
+    (statsMap[JOB_STATUS.PUBLISHED] || 0) +
+    (statsMap[JOB_STATUS.UNDER_REVIEW] || 0) +
+    (statsMap[JOB_STATUS.CLOSED] || 0) +
+    (statsMap[JOB_STATUS.EXPIRED] || 0);
+
+  return {
+    totalJobs,
+    Approved: statsMap[JOB_STATUS.PUBLISHED] || 0,
+    pending: statsMap[JOB_STATUS.UNDER_REVIEW] || 0,
+    rejected: statsMap[JOB_STATUS.REJECTED] || 0,
+  };
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         Update Job Status                                  */
+/* -------------------------------------------------------------------------- */
+
+export const updateJobStatusService = async (jobId, status) => {
+  /* ------------------------------------------------------------------------ */
+  /* Check whether job exists                                                 */
+  /* ------------------------------------------------------------------------ */
+
+  const job = await jobRepository.findJobById(jobId);
+
+  if (!job) {
+    throw new Error("Job not found");
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Update job status                                                        */
+  /* ------------------------------------------------------------------------ */
+
+  const updatedJob = await jobRepository.updateJob(jobId, { status });
+
+  if (!updatedJob) {
+    throw new Error("Failed to update job status");
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Send emails ONLY when Admin publishes the job                           */
+  /* ------------------------------------------------------------------------ */
+
+  if (status === JOB_STATUS.PUBLISHED) {
+    try {
+      /* -------------------------------------------------------------------- */
+      /* Find candidates who enabled Jobs & Internships emails               */
+      /* -------------------------------------------------------------------- */
+
+      const users = await jobRepository.getUsersForJobNotifications();
+
+      /* -------------------------------------------------------------------- */
+      /* Send emails without blocking job status update                      */
+      /* -------------------------------------------------------------------- */
+
+      await Promise.allSettled(
+        users.map((user) => {
+          const template = opportunityPublishedTemplate(
+            {
+              ...updatedJob.toObject(),
+
+              // Tell generic template this is a Job
+              opportunityType: "job",
+            },
+            user.firstName || "there",
+          );
+
+          return sendPreferenceEmail({
+            userId: user._id,
+
+            category: EMAIL_PREFERENCE_CATEGORIES.JOBS_AND_INTERNSHIPS,
+
+            email: {
+              to: user.email,
+              ...template,
+            },
+          });
+        }),
+      );
+
+      logger.info("Job publication emails processed", {
+        jobId,
+        recipientCount: users.length,
+      });
+    } catch (emailError) {
+      /* -------------------------------------------------------------------- */
+      /* Email failure should NOT fail job publication                        */
+      /* -------------------------------------------------------------------- */
+
+      logger.error("Failed to send job publication emails", {
+        jobId,
+        message: emailError.message,
+      });
+    }
+  }
+
+  return updatedJob;
+};

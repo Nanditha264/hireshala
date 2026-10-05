@@ -1,0 +1,51 @@
+import asyncHandler from "../../../../utils/asyncHandler.util.js";
+import ApiResponse from "../../../../utils/apiResponse.util.js";
+import {
+  getAdminStatsService,
+  getAllGuidanceRequestsService,
+  getGuidanceRequestByIdService,
+  updateGuidanceStatusService,
+} from "../services/career-guidance-management.service.js";
+import { convertToCSV } from "../utils/career-guidance-management.utils.js";
+
+export const getAdminStatsController = asyncHandler(async (req, res) => {
+  const stats = await getAdminStatsService();
+  res.json(new ApiResponse(200, stats, "Admin stats fetched successfully"));
+});
+
+export const getAllGuidanceRequestsController = asyncHandler(async (req, res) => {
+  const query = req.validatedQuery;
+  const result = await getAllGuidanceRequestsService(query);
+  res.json(new ApiResponse(200, result, "Guidance requests fetched successfully"));
+});
+
+export const getGuidanceRequestByIdController = asyncHandler(async (req, res) => {
+  const { id } = req.validatedParams;
+  const request = await getGuidanceRequestByIdService(id);
+  res.json(new ApiResponse(200, request, "Guidance request details fetched successfully"));
+});
+
+export const updateGuidanceStatusController = asyncHandler(async (req, res) => {
+  const { id } = req.validatedParams;
+  const { bookingStatus } = req.validatedBody;
+  const updatedRequest = await updateGuidanceStatusService(id, bookingStatus);
+  res.json(new ApiResponse(200, updatedRequest, "Guidance request status updated successfully"));
+});
+
+export const exportGuidanceRequestsController = asyncHandler(async (req, res) => {
+  const query = { ...req.query, page: 1, limit: 1000000 };
+  const { data } = await getAllGuidanceRequestsService(query);
+  const csv = convertToCSV(data);
+
+  res.setHeader("Content-Type", "text/csv");
+  res.attachment(`career-guidance-${Date.now()}.csv`);
+  return res.status(200).send(csv);
+});
+
+export default {
+  getAdminStatsController,
+  getAllGuidanceRequestsController,
+  getGuidanceRequestByIdController,
+  updateGuidanceStatusController,
+  exportGuidanceRequestsController,
+};

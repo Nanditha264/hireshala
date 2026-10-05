@@ -1,0 +1,281 @@
+import ApiError from "../../../utils/apiError.util.js";
+import ApiResponse from "../../../utils/apiResponse.util.js";
+import asyncHandler from "../../../utils/asyncHandler.util.js";
+import applicationService from "../services/application.service.js";
+import { createNotification } from "../../notification/services/notification.service.js";
+import { NOTIFICATION_TYPES } from "../../notification/models/notification.model.js";
+
+/**
+ * @desc    Create an application for a job or internship
+ * @route   POST /api/applications
+ * @access  Private (Candidate)
+ */
+
+
+export const createApplicationController = asyncHandler(
+  async (req, res) => {
+    const candidateId = req.user.id
+
+    const application = await applicationService.applyForOpportunity(
+      candidateId,
+      req.body
+    );
+
+    return res.status(201).json(
+      new ApiResponse(
+        201,
+        {
+          applicationId: application._id,
+          status: application.status,
+        },
+        `Successfully applied for ${application.applicationType.toLowerCase()}`
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get candidate's applications
+ * @route   GET /api/v1/applications
+ * @access  Private (Candidate)
+ */
+export const getCandidateApplicationsController = asyncHandler(
+  async (req, res) => {
+    const candidateId = req.user.id; 
+    const { type, page = 1, limit = 10 } = req.query;
+
+    const data = await applicationService.getApplications(
+      candidateId,
+      type,
+      Number(page),
+      Number(limit)
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        data,
+        "Applications fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get application details
+ * @route   GET /api/v1/applications/:id
+ * @access  Private (Candidate)
+ */
+export const getApplicationDetailsController = asyncHandler(
+  async (req, res) => {
+    const candidateId = req.user.id; 
+    const { applicationId } = req.params;
+
+    const application = await applicationService.getApplicationDetails(
+      applicationId
+    );
+
+    if (!application) {
+      return res.status(404).json(
+        new ApiError(
+          404,
+          null,
+          "Application not found."
+        )
+      );
+    }
+
+    if (String(application.candidateId) !== String(candidateId)) {
+      return res.status(403).json(
+        new ApiError(
+          403,
+          null,
+          "You are not authorized to view this application."
+        )
+      );
+    }
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        application,
+        "Application details fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get application summary for candidate
+ * @route   GET /api/applications/summary
+ * @access  Private (Candidate)
+ */
+export const getApplicationSummaryController = asyncHandler(
+  async (req, res) => {
+    const candidateId = req.user.id;
+
+    const data = await applicationService.getApplicationSummary(
+      candidateId
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        data,
+        "Application summary fetched successfully."
+      )
+    );
+  }
+);
+
+
+// ----------------------------------------------------------- //
+//      Recruiter Specific Controllers                         //
+// ----------------------------------------------------------- //
+
+
+
+
+/**
+ * @desc    Get recruiter application statistics
+ * @route   GET /api/applications/recruiter/stats
+ * @access  Private (Recruiter)
+ */
+export const getRecruiterApplicationStatsController = asyncHandler(
+  async (req, res) => {
+
+    const recruiterId = req.user.id; // Assuming recruiter ID is available in req.user
+
+    const stats = await applicationService.getRecruiterApplicationStats(
+      recruiterId
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        stats,
+        "Application statistics fetched successfully."
+      )
+    );
+  }
+);
+
+
+
+/**
+ * @desc    Get recruiter's job/internship applications
+ * @route   GET /api/applications/recruiter/applications
+ * @access  Private (Recruiter)
+ */
+export const getRecruiterApplicationsController = asyncHandler(
+  async (req, res) => {
+
+    const recruiterId = req.user.id;
+    const query = req.validatedQuery || req.query;
+    const { applicationType: requestedType, type, page = 1, limit = 10 } = query;
+    const applicationType = requestedType || type;
+
+    const result = await applicationService.getRecruiterJobApplications(
+      recruiterId,
+      applicationType,
+      Number(page),
+      Number(limit)
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        result,
+        "Recruiter applications fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get candidate profile from application
+ * @route   GET /api/applications/:id/candidate-profile
+ * @access  Private (Recruiter)
+ */
+export const getCandidateProfileController = asyncHandler(
+  async (req, res) => {
+    const { applicationId } = req.params;
+
+    const candidateProfile = await applicationService.getCandidateProfile(
+      applicationId,
+      req.user.id,
+    );
+
+    if (!candidateProfile) {
+      return res.status(404).json(
+        new ApiResponse(
+          404,
+          null,
+          "Candidate profile not found."
+        )
+      );
+    }
+
+    const application = await applicationService.getApplicationDetails(applicationId);
+    await createNotification({
+      recipient: application.candidateId,
+      title: "Profile Viewed",
+      message: "A recruiter viewed your profile and resume.",
+      type: NOTIFICATION_TYPES.PROFILE_VIEWED,
+      metadata: { applicationId, recruiterId: req.user.id, action: "VIEW_PROFILE" },
+    });
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        candidateProfile,
+        "Candidate profile fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Update application status
+ * @route   PATCH /api/applications/:id/status
+ * @access  Private (Recruiter)
+ */
+export const updateApplicationStatusController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const { applicationId } = req.params;
+    const { status  } = req.body;
+
+    const updatedApplication = await applicationService.updateApplicationStatus(
+      applicationId,
+      recruiterId,
+      status
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          applicationId: updatedApplication._id,
+          status: updatedApplication.status,
+          statusHistory: updatedApplication.statusHistory,
+        },
+        `Application status updated to ${status} successfully.`
+      )
+    );
+  }
+);
+
+export default {
+  createApplicationController,
+  getCandidateApplicationsController,
+  getApplicationDetailsController,
+  getApplicationSummaryController,
+
+
+
+  getRecruiterApplicationStatsController,
+  getRecruiterApplicationsController,
+  getCandidateProfileController,
+  updateApplicationStatusController,
+};

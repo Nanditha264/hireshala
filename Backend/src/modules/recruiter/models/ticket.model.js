@@ -1,0 +1,130 @@
+import mongoose from "mongoose";
+
+const ticketSchema = new mongoose.Schema(
+  {
+    // ==========================================
+    // RECRUITER CONNECTION
+    // ==========================================
+    recruiterId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Recruiter",
+      required: true,
+      index: true,
+    },
+
+    // ==========================================
+    // TICKET IDENTIFIER
+    // Example: TKT-9204
+    // ==========================================
+    ticketNumber: {
+      type: String,
+      required: true,
+      unique: true,
+      index: true,
+    },
+
+    // ==========================================
+    // TICKET CATEGORY
+    // ==========================================
+    category: {
+      type: String,
+      enum: [
+        "JOB_POSTING",
+        "CANDIDATE_SCREENING",
+        "PROFILE_VERIFICATION",
+        "OTHER",
+      ],
+      required: true,
+      index: true,
+    },
+
+    // ==========================================
+    // TICKET SUBJECT
+    // ==========================================
+    subject: {
+      type: String,
+      required: [true, "Ticket subject is required"],
+      trim: true,
+      minlength: [5, "Subject must be at least 5 characters"],
+      maxlength: [150, "Subject cannot exceed 150 characters"],
+    },
+
+    // ==========================================
+    // DETAILED ISSUE DESCRIPTION
+    // ==========================================
+    description: {
+      type: String,
+      required: [true, "Ticket description is required"],
+      trim: true,
+      minlength: [10, "Description must be at least 10 characters"],
+      maxlength: [2000, "Description cannot exceed 2000 characters"],
+    },
+
+    // ==========================================
+    // TICKET STATUS
+    // ==========================================
+    status: {
+      type: String,
+      enum: [
+        "OPEN",
+        "PENDING",
+        "RESOLVED",
+        "CLOSED",
+      ],
+      default: "OPEN",
+      index: true,
+    },
+// ==========================================
+// TICKET ACTIVITY LOGS
+// ==========================================
+activityLogs: [
+  {
+    action: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    performedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+    },
+
+    performedByRole: {
+      type: String,
+      enum: [
+        "RECRUITER",
+        "ADMIN",
+      ],
+      required: true,
+    },
+
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+],
+// ==========================================
+// LAST UPDATED BY
+// ==========================================
+lastUpdatedBy: {
+  type: String,
+  enum: [
+    "RECRUITER",
+    "ADMIN",
+  ],
+},
+  },
+  {
+    timestamps: true,
+    versionKey: false,
+  }
+);
+
+const Ticket = mongoose.model(
+  "Ticket",
+  ticketSchema
+);
+
+export default Ticket;

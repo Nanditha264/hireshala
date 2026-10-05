@@ -1,0 +1,184 @@
+import asyncHandler from "../../../../utils/asyncHandler.util.js";
+import ApiResponse from "../../../../utils/apiResponse.util.js";
+import premiumManagementService from "../services/premium-management.service.js";
+
+const getEnquiryStats = (serviceMethod, message) =>
+  asyncHandler(async (req, res) => {
+    const stats = await serviceMethod();
+
+    return res.status(200).json(
+      new ApiResponse(200, stats, message)
+    );
+  });
+
+const getEnquiries = (serviceMethod, message) =>
+  asyncHandler(async (req, res) => {
+    const page = Math.max(
+      Number.parseInt(req.query.page, 10) || 1,
+      1
+    );
+
+    const limit = Math.min(
+      Math.max(
+        Number.parseInt(req.query.limit, 10) || 10,
+        1
+      ),
+      100
+    );
+
+    const result = await serviceMethod(page, limit);
+
+    return res.status(200).json(
+      new ApiResponse(200, result, message)
+    );
+  });
+
+const getEnquiryById = (serviceMethod, message) =>
+  asyncHandler(async (req, res) => {
+    const { enquiryId } = req.params;
+
+    const enquiry = await serviceMethod(enquiryId);
+
+    return res.status(200).json(
+      new ApiResponse(200, enquiry, message)
+    );
+  });
+
+const updateEnquiryStatus = (serviceMethod, message) =>
+  asyncHandler(async (req, res) => {
+    const { enquiryId } = req.params;
+    const { status } = req.body;
+
+    const enquiry = await serviceMethod(
+      enquiryId,
+      status
+    );
+
+    return res.status(200).json(
+      new ApiResponse(200, enquiry, message)
+    );
+  });
+
+const exportEnquiries = (
+  serviceMethod,
+  filename
+) =>
+  asyncHandler(async (req, res) => {
+    const csv = await serviceMethod();
+
+    res.setHeader(
+      "Content-Type",
+      "text/csv; charset=utf-8"
+    );
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${filename}"`
+    );
+
+    return res.status(200).send(csv);
+  });
+
+/* Premium Internship */
+
+const getPremiumInternshipEnquiryStats =
+  getEnquiryStats(
+    () =>
+      premiumManagementService.getPremiumInternshipEnquiryStats(),
+    "Premium internship enquiry stats fetched successfully"
+  );
+
+const getPremiumInternshipEnquiries =
+  getEnquiries(
+    (page, limit) =>
+      premiumManagementService.getPremiumInternshipEnquiries(
+        page,
+        limit
+      ),
+    "Premium internship enquiries fetched successfully"
+  );
+
+const getPremiumInternshipEnquiryById =
+  getEnquiryById(
+    (enquiryId) =>
+      premiumManagementService.getPremiumInternshipEnquiryById(
+        enquiryId
+      ),
+    "Premium internship enquiry fetched successfully"
+  );
+
+const updatePremiumInternshipEnquiryStatus =
+  updateEnquiryStatus(
+    (enquiryId, status) =>
+      premiumManagementService.updatePremiumInternshipEnquiryStatus(
+        enquiryId,
+        status
+      ),
+    "Premium internship enquiry status updated successfully"
+  );
+
+const exportPremiumInternshipEnquiries =
+  exportEnquiries(
+    () =>
+      premiumManagementService.exportPremiumInternshipEnquiries(),
+    "premium-internship-enquiries.csv"
+  );
+
+/* Corporate Launchpad */
+
+const getCorporateLaunchpadEnquiryStats =
+  getEnquiryStats(
+    () =>
+      premiumManagementService.getCorporateLaunchpadEnquiryStats(),
+    "Corporate Launchpad enquiry stats fetched successfully"
+  );
+
+const getCorporateLaunchpadEnquiries =
+  getEnquiries(
+    (page, limit) =>
+      premiumManagementService.getCorporateLaunchpadEnquiries(
+        page,
+        limit
+      ),
+    "Corporate Launchpad enquiries fetched successfully"
+  );
+
+const getCorporateLaunchpadEnquiryById =
+  getEnquiryById(
+    (enquiryId) =>
+      premiumManagementService.getCorporateLaunchpadEnquiryById(
+        enquiryId
+      ),
+    "Corporate Launchpad enquiry fetched successfully"
+  );
+
+const updateCorporateLaunchpadEnquiryStatus =
+  updateEnquiryStatus(
+    (enquiryId, status) =>
+      premiumManagementService.updateCorporateLaunchpadEnquiryStatus(
+        enquiryId,
+        status
+      ),
+    "Corporate Launchpad enquiry status updated successfully"
+  );
+
+const exportCorporateLaunchpadEnquiries =
+  exportEnquiries(
+    () =>
+      premiumManagementService.exportCorporateLaunchpadEnquiries(),
+    "corporate-launchpad-enquiries.csv"
+  );
+
+export default {
+  getPremiumInternshipEnquiryStats,
+  getPremiumInternshipEnquiries,
+  getPremiumInternshipEnquiryById,
+  updatePremiumInternshipEnquiryStatus,
+  exportPremiumInternshipEnquiries,
+
+  getCorporateLaunchpadEnquiryStats,
+  getCorporateLaunchpadEnquiries,
+  getCorporateLaunchpadEnquiryById,
+  updateCorporateLaunchpadEnquiryStatus,
+  exportCorporateLaunchpadEnquiries,
+};

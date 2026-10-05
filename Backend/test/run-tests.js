@@ -1,0 +1,13 @@
+import "./swagger.test.js";
+import "./job.validation.test.js";
+import "./notification.validation.test.js";
+import "./offer.validation.test.js";
+import "./notification.service.test.js";
+import "./email.test.js";
+import "./cloudinary.test.js";
+import "./redis.config.test.js";
+import "./content-management.test.js";
+import "./access-management.test.js";
+import "./internship-management.test.js";
+
+

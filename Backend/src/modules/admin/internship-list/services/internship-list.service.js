@@ -1,0 +1,227 @@
+import ApiError from "../../../../utils/apiError.util.js";
+import logger from "../../../../config/logger.config.js";
+
+import {
+  getAdminInternships,
+  countAdminInternships,
+  getAdminInternshipStats,
+  getAdminInternshipById,
+  updateAdminInternshipStatus,
+  getUsersForInternshipNotifications,
+} from "../repositories/internship-list.repository.js";
+
+import { INTERNSHIP_STATUS } from "../../../internship/models/internship.model.js";
+
+import { EMAIL_PREFERENCE_CATEGORIES } from "../../../email-preferences/email-preference.constants.js";
+
+import { sendPreferenceEmail } from "../../../email-preferences/services/preference-email.service.js";
+
+import opportunityPublishedTemplate from "../../../../templates/emails/opportunity-published.template.js";
+
+/* -------------------------------------------------------------------------- */
+/*                       Get Admin Internship List                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Admin Internship Posted List.
+ *
+ * Returns:
+ * - Dashboard statistics
+ * - Paginated internships
+ * - Pagination details
+ *
+ * Supported filters:
+ * - search
+ * - workMode
+ * - status
+ */
+export const getAdminInternshipListService = async (filters = {}) => {
+  try {
+    const { page = 1, limit = 10, search, workMode, status } = filters;
+
+    /* ---------------------------------------------------------------------- */
+    /* Run database operations in parallel                                   */
+    /* ---------------------------------------------------------------------- */
+
+    const [internships, total, stats] = await Promise.all([
+      getAdminInternships({
+        page,
+        limit,
+        search,
+        workMode,
+        status,
+      }),
+
+      countAdminInternships({
+        search,
+        workMode,
+        status,
+      }),
+
+      getAdminInternshipStats(),
+    ]);
+
+    /* ---------------------------------------------------------------------- */
+    /* Final Response                                                         */
+    /* ---------------------------------------------------------------------- */
+
+    return {
+      stats,
+      internships,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  } catch (error) {
+    logger.error("Failed to fetch admin internships", {
+      message: error.message,
+    });
+
+    throw error;
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                    Get Admin Internship Details                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Admin clicks "View".
+ *
+ * Returns complete internship details including:
+ * - Internship information
+ * - Company information
+ * - Recruiter information
+ * - Verification status
+ */
+export const getAdminInternshipDetailsService = async (internshipId) => {
+  try {
+    const internship = await getAdminInternshipById(internshipId);
+
+    /* ---------------------------------------------------------------------- */
+    /* Internship Not Found                                                   */
+    /* ---------------------------------------------------------------------- */
+
+    if (!internship) {
+      throw new ApiError(404, "Internship not found.");
+    }
+
+    return internship;
+  } catch (error) {
+    logger.error("Failed to fetch admin internship details", {
+      internshipId,
+      message: error.message,
+    });
+
+    throw error;
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                  Update Admin Internship Status                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Admin actions:
+ *
+ * PUBLISHED -> Approve
+ * REJECTED  -> Reject
+ * ON_HOLD   -> On Hold
+ */
+export const updateAdminInternshipStatusService = async (
+  internshipId,
+  status,
+) => {
+  try {
+    /* ---------------------------------------------------------------------- */
+    /* Check internship exists                                                */
+    /* ---------------------------------------------------------------------- */
+
+    const existingInternship = await getAdminInternshipById(internshipId);
+
+    if (!existingInternship) {
+      throw new ApiError(404, "Internship not found.");
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Update status                                                           */
+    /* ---------------------------------------------------------------------- */
+
+    const updatedInternship = await updateAdminInternshipStatus(
+      internshipId,
+      status,
+    );
+
+    if (!updatedInternship) {
+      throw new ApiError(500, "Failed to update internship status.");
+    }
+
+    /* ---------------------------------------------------------------------- */
+    /* Send email only when Admin publishes internship                       */
+    /* ---------------------------------------------------------------------- */
+
+    if (status === INTERNSHIP_STATUS.PUBLISHED) {
+      try {
+        /* ------------------------------------------------------------------ */
+        /* Get users who enabled Jobs & Internships emails                    */
+        /* ------------------------------------------------------------------ */
+
+        const users = await getUsersForInternshipNotifications();
+
+        /* ------------------------------------------------------------------ */
+        /* Send notification emails                                           */
+        /* ------------------------------------------------------------------ */
+
+        await Promise.allSettled(
+          users.map((user) => {
+            const template = opportunityPublishedTemplate(
+              {
+                ...updatedInternship,
+                opportunityType: "internship",
+              },
+              user.firstName || "there",
+            );
+
+            return sendPreferenceEmail({
+              userId: user._id,
+
+              category: EMAIL_PREFERENCE_CATEGORIES.JOBS_AND_INTERNSHIPS,
+
+              email: {
+                to: user.email,
+                ...template,
+              },
+            });
+          }),
+        );
+
+        logger.info("Internship publication emails processed", {
+          internshipId,
+          recipientCount: users.length,
+        });
+      } catch (emailError) {
+        /* ------------------------------------------------------------------ */
+        /* Email failure should not affect internship publication             */
+        /* ------------------------------------------------------------------ */
+
+        logger.error("Failed to send internship publication emails", {
+          internshipId,
+          message: emailError.message,
+        });
+      }
+    }
+
+    return updatedInternship;
+  } catch (error) {
+    logger.error("Failed to update admin internship status", {
+      internshipId,
+      status,
+      message: error.message,
+    });
+
+    throw error;
+  }
+};

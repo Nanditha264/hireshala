@@ -1,0 +1,124 @@
+import { z } from "zod";
+import mongoose from "mongoose";
+import {Status} from "../models/application.model.js";
+
+const objectId = z.string().refine((value) => mongoose.Types.ObjectId.isValid(value), "Invalid ObjectId");
+export const createApplicationSchema = z.object({
+
+  applicationType: z.enum([
+    "JOB",
+    "INTERNSHIP"
+  ]),
+
+  jobId: objectId.optional(),
+
+  internshipId: objectId.optional(),
+  resumeId: objectId.optional(),
+
+}).refine(
+  (data)=>{
+
+    if(data.applicationType === "JOB") return !!data.jobId && !data.internshipId;
+
+    if(data.applicationType === "INTERNSHIP") return !!data.internshipId && !data.jobId;
+
+    return false;
+
+  },
+  {
+    message: "Provide only the matching jobId or internshipId for the application type",
+  }
+);
+
+
+export const getRecruiterApplicationsSchema = z.object({
+
+  query: z.object({
+
+    type: z.enum([
+      "JOB",
+      "INTERNSHIP"
+    ]).optional(),
+
+    applicationType: z.enum(["JOB", "INTERNSHIP"]).optional(),
+
+    page: z.coerce.number().int().positive().optional(),
+
+    limit: z.coerce.number().int().positive().optional(),
+
+  }),
+
+});
+
+export const getCandidateApplicationsSchema = z.object({
+
+  query: z.object({
+
+    type: z.enum([
+      "JOB",
+      "INTERNSHIP"
+    ]).optional(),
+
+    page: z.coerce.number().int().positive().optional(),
+
+    limit: z.coerce.number().int().positive().optional(),
+
+  }),
+
+});
+
+
+export const getApplicationByIdSchema = z.object({
+
+  params: z.object({
+
+    applicationId: z.string(),
+
+  }),
+
+});
+
+export const updateApplicationStatusSchema = z.object({
+
+  params: z.object({
+
+    applicationId: z.string(),
+
+  }),
+
+  body: z.object({
+
+    status: z.enum(Object.values(Status)),
+
+  }),
+})
+
+
+export const getCandidateProfileSchema = z.object({
+
+  params: z.object({
+
+    applicationId: z.string(),
+
+  }),
+
+});
+
+const parseQuery = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.query);
+  if (!result.success) {
+    return res.status(400).json({ success: false, message: "Validation failed", errors: result.error.issues });
+  }
+  req.validatedQuery = result.data;
+  next();
+};
+
+export const validateRecruiterApplicationsQuery = parseQuery(getRecruiterApplicationsSchema.shape.query);
+export const validateApplicationStatusBody = (req, res, next) => {
+  const result = updateApplicationStatusSchema.shape.body.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).json({ success: false, message: "Validation failed", errors: result.error.issues });
+  }
+  req.body = result.data;
+  next();
+};

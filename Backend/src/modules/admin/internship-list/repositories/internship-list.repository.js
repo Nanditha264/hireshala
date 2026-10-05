@@ -1,0 +1,502 @@
+import Internship, {
+  INTERNSHIP_STATUS,
+} from "../../../internship/models/internship.model.js";
+
+import Company from "../../../company/models/company.model.js";
+
+import Application from "../../../application/models/application.model.js";
+
+import User from "../../../auth/models/user.model.js";
+
+/* -------------------------------------------------------------------------- */
+/*                               Escape Regex                                 */
+/* -------------------------------------------------------------------------- */
+
+const escapeRegExp = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/* -------------------------------------------------------------------------- */
+/*                    Build Admin Internship Query                            */
+/* -------------------------------------------------------------------------- */
+
+const buildAdminInternshipQuery = async ({ search, workMode, status } = {}) => {
+  const query = {
+    isActive: true,
+  };
+
+  /* ------------------------------------------------------------------------ */
+  /* Search                                                                   */
+  /* ------------------------------------------------------------------------ */
+
+  if (search) {
+    const cleanSearch = String(search).trim();
+
+    const pattern = new RegExp(escapeRegExp(cleanSearch), "i");
+
+    /*
+     * Company name ke basis par matching companies find kar rahe hain.
+     */
+    const matchingCompanies = await Company.find({
+      organizationName: pattern,
+    })
+      .select("_id")
+      .lean();
+
+    const companyIds = matchingCompanies.map((company) => company._id);
+
+    /*
+     * Search:
+     * - Internship title
+     * - Department
+     * - Category
+     * - Location
+     * - Company name
+     */
+    query.$or = [
+      { title: pattern },
+      { department: pattern },
+      { category: pattern },
+      { location: pattern },
+      { companyId: { $in: companyIds } },
+    ];
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Work Mode                                                                */
+  /* ------------------------------------------------------------------------ */
+
+  if (workMode) {
+    query.workMode = workMode;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Status                                                                   */
+  /* ------------------------------------------------------------------------ */
+
+  if (status) {
+    query.status = status;
+  }
+
+  return query;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         Get Admin Internships                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Admin internship listing.
+ *
+ * Returns:
+ * - Paginated internships
+ * - Company information
+ * - Actual application count
+ */
+export const getAdminInternships = async ({
+  page = 1,
+  limit = 10,
+  search,
+  workMode,
+  status,
+} = {}) => {
+  const query = await buildAdminInternshipQuery({
+    search,
+    workMode,
+    status,
+  });
+
+  /* ------------------------------------------------------------------------ */
+  /* Fetch internships                                                        */
+  /* ------------------------------------------------------------------------ */
+
+  const internships = await Internship.find(query)
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit)
+    .populate({
+      path: "companyId",
+      select: "organizationName logo",
+    })
+    .select(
+      [
+        "title",
+        "companyId",
+        "internshipDuration",
+        "workMode",
+        "stipend",
+        "createdAt",
+        "status",
+      ].join(" "),
+    )
+    .lean();
+
+  /* ------------------------------------------------------------------------ */
+  /* Get Internship IDs                                                       */
+  /* ------------------------------------------------------------------------ */
+
+  const internshipIds = internships.map((internship) => internship._id);
+
+  /*
+   * Agar current page par internship nahi hai,
+   * to application aggregation ki zarurat nahi.
+   */
+  if (internshipIds.length === 0) {
+    return [];
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Get Actual Application Counts                                            */
+  /* ------------------------------------------------------------------------ */
+
+  const applicationCounts = await Application.aggregate([
+    {
+      $match: {
+        internshipId: {
+          $in: internshipIds,
+        },
+        applicationType: "INTERNSHIP",
+      },
+    },
+
+    {
+      $group: {
+        _id: "$internshipId",
+        count: {
+          $sum: 1,
+        },
+      },
+    },
+  ]);
+
+  /* ------------------------------------------------------------------------ */
+  /* Convert Counts Into Map                                                  */
+  /* ------------------------------------------------------------------------ */
+
+  const applicationCountMap = new Map(
+    applicationCounts.map((item) => [String(item._id), item.count]),
+  );
+
+  /* ------------------------------------------------------------------------ */
+  /* Final Response                                                           */
+  /* ------------------------------------------------------------------------ */
+
+  return internships.map((internship) => ({
+    ...internship,
+
+    applicationCount: applicationCountMap.get(String(internship._id)) || 0,
+  }));
+};
+
+/* -------------------------------------------------------------------------- */
+/*                       Count Admin Internships                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Total number of internships matching current filters.
+ *
+ * Used for pagination.
+ */
+export const countAdminInternships = async ({
+  search,
+  workMode,
+  status,
+} = {}) => {
+  const query = await buildAdminInternshipQuery({
+    search,
+    workMode,
+    status,
+  });
+
+  return await Internship.countDocuments(query);
+};
+
+/* -------------------------------------------------------------------------- */
+/*                    Admin Internship Dashboard Stats                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Top cards:
+ *
+ * Total Internships
+ * Approved
+ * Pending Review
+ * Rejected
+ */
+export const getAdminInternshipStats = async () => {
+  const result = await Internship.aggregate([
+    /* ---------------------------------------------------------------------- */
+    /* Only active internships                                                */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $match: {
+        isActive: true,
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* Calculate Stats                                                         */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $group: {
+        _id: null,
+
+        /* ------------------------ Total Internships ----------------------- */
+
+        totalInternships: {
+          $sum: 1,
+        },
+
+        /* ----------------------------- Approved --------------------------- */
+
+        approved: {
+          $sum: {
+            $cond: [
+              {
+                $eq: ["$status", INTERNSHIP_STATUS.PUBLISHED],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+
+        /* -------------------------- Pending Review ------------------------ */
+
+        pendingReview: {
+          $sum: {
+            $cond: [
+              {
+                $eq: ["$status", INTERNSHIP_STATUS.UNDER_REVIEW],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+
+        /* ------------------------------ Rejected -------------------------- */
+
+        rejected: {
+          $sum: {
+            $cond: [
+              {
+                $eq: ["$status", INTERNSHIP_STATUS.REJECTED],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* Final Projection                                                       */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $project: {
+        _id: 0,
+        totalInternships: 1,
+        approved: 1,
+        pendingReview: 1,
+        rejected: 1,
+      },
+    },
+  ]);
+
+  /* ------------------------------------------------------------------------ */
+  /* Default Stats                                                            */
+  /* ------------------------------------------------------------------------ */
+
+  return (
+    result[0] || {
+      totalInternships: 0,
+      approved: 0,
+      pendingReview: 0,
+      rejected: 0,
+    }
+  );
+};
+
+/* -------------------------------------------------------------------------- */
+/*                     Get Admin Internship By ID                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Complete internship details for Admin View page.
+ *
+ * Used when admin clicks "View".
+ */
+export const getAdminInternshipById = async (internshipId) => {
+  return await Internship.findOne({
+    _id: internshipId,
+    isActive: true,
+  })
+    .populate({
+      path: "companyId",
+      select:
+        "organizationName logo industry officialEmail contactNumber location website linkedin instagram twitter facebook verificationStatus",
+    })
+    .populate({
+      path: "recruiterId",
+      select:
+        "firstName lastName companyName personalEmail contactNumber whatsappNumber designation employeeId joiningDate",
+    })
+    .select(
+      [
+        "title",
+        "companyId",
+        "recruiterId",
+        "postedByType",
+        "workMode",
+        "numberOfOpenings",
+        "internshipDuration",
+        "department",
+        "category",
+        "location",
+        "applicationDeadline",
+        "aboutRole",
+        "rolesAndResponsibilities",
+        "requirements",
+        "preferredQualification",
+        "eligibility",
+        "additionalInfo",
+        "skills",
+        "internshipType",
+        "stipend",
+        "perks",
+        "additionalPerks",
+        "status",
+        "isActive",
+        "views",
+        "createdAt",
+        "updatedAt",
+      ].join(" "),
+    )
+    .lean();
+};
+
+/* -------------------------------------------------------------------------- */
+/*                  Update Admin Internship Status                            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Admin actions:
+ *
+ * PUBLISHED -> Approve
+ * REJECTED  -> Reject
+ * ON_HOLD   -> On Hold
+ */
+export const updateAdminInternshipStatus = async (internshipId, status) => {
+  const updateData = {
+    status,
+  };
+
+  // Admin publishes internship
+  if (status === INTERNSHIP_STATUS.PUBLISHED) {
+    updateData.publishedAt = new Date();
+  } else {
+    updateData.publishedAt = null;
+  }
+
+  return await Internship.findOneAndUpdate(
+    {
+      _id: internshipId,
+      isActive: true,
+    },
+    {
+      $set: updateData,
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  )
+    .populate({
+      path: "companyId",
+      select: "organizationName logo verificationStatus",
+    })
+    .populate({
+      path: "recruiterId",
+      select: "firstName lastName companyName designation",
+    })
+    .lean();
+};
+
+/* -------------------------------------------------------------------------- */
+/*              Get Users For New Internship Notifications                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Finds active users who have enabled the
+ * "Jobs & Internships" email preference.
+ *
+ * These users are eligible to receive an email when
+ * an internship is published by Admin.
+ *
+ * User model provides:
+ * - _id
+ * - email
+ * - emailPreferences
+ *
+ * Candidate model provides:
+ * - firstName
+ * - lastName
+ *
+ * User and Candidate are connected through:
+ * User._id -> Candidate.userId
+ */
+export const getUsersForInternshipNotifications = async () => {
+  return await User.aggregate([
+    /* ---------------------------------------------------------------------- */
+    /* Find active users who enabled Jobs & Internships emails               */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $match: {
+        isActive: true,
+        "emailPreferences.jobsAndInternships": true,
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* Get Candidate profile for the user                                    */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $lookup: {
+        from: "candidates",
+        localField: "_id",
+        foreignField: "userId",
+        as: "candidate",
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* Convert candidate array into object                                   */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $unwind: {
+        path: "$candidate",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+
+    /* ---------------------------------------------------------------------- */
+    /* Select only required fields                                           */
+    /* ---------------------------------------------------------------------- */
+
+    {
+      $project: {
+        _id: 1,
+        email: 1,
+        firstName: "$candidate.firstName",
+        lastName: "$candidate.lastName",
+      },
+    },
+  ]);
+};
