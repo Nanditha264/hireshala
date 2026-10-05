@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
@@ -40,14 +40,19 @@ const JobsTable = ({
 }) => {
   const navigate = useNavigate();
   const [activeActionMenuId, setActiveActionMenuId] = useState(null);
+  const actionMenuRef = useRef(null);
 
   useEffect(() => {
-    const handleDocumentClick = () => {
-      setActiveActionMenuId(null);
+    const handleDocumentClick = (e) => {
+      if (actionMenuRef.current && !actionMenuRef.current.contains(e.target)) {
+        setActiveActionMenuId(null);
+      }
     };
-    document.addEventListener("mousedown", handleDocumentClick);
+    if (activeActionMenuId) {
+      document.addEventListener("mousedown", handleDocumentClick);
+    }
     return () => document.removeEventListener("mousedown", handleDocumentClick);
-  }, []);
+  }, [activeActionMenuId]);
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -172,13 +177,14 @@ const JobsTable = ({
                       <div className="relative inline-block">
                         <button
                           type="button"
+                          onMouseDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveActionMenuId((prev) =>
                               prev === item.id ? null : item.id
                             );
                           }}
-                          className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center justify-center bg-white shadow-sm"
+                          className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center justify-center bg-white shadow-sm cursor-pointer"
                           aria-label="More options"
                         >
                           <MoreVertical className="w-4 h-4" />
@@ -187,16 +193,20 @@ const JobsTable = ({
                         {/* 3-Dots Dropdown Menu */}
                         {activeActionMenuId === item.id && (
                           <div
+                            ref={actionMenuRef}
+                            onMouseDown={(e) => e.stopPropagation()}
                             onClick={(e) => e.stopPropagation()}
                             className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden"
                           >
                             <button
                               type="button"
-                              onClick={() => {
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setActiveActionMenuId(null);
-                                onEditListing(item);
+                                onEditListing?.(item);
                               }}
-                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5 text-slate-500" />
                               <span>Edit</span>
@@ -204,11 +214,13 @@ const JobsTable = ({
 
                             <button
                               type="button"
-                              onClick={() => {
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setActiveActionMenuId(null);
-                                onToggleCloseJob(item);
+                                onToggleCloseJob?.(item);
                               }}
-                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                             >
                               {isActiveStatus ? (
                                 <>
@@ -225,11 +237,13 @@ const JobsTable = ({
 
                             <button
                               type="button"
-                              onClick={() => {
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setActiveActionMenuId(null);
-                                onDeleteJob(item);
+                                onDeleteJob?.(item);
                               }}
-                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100"
+                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5 text-red-500" />
                               <span>Delete</span>

@@ -227,6 +227,7 @@ const ApplicationTable = ({
                         <button
                           type="button"
                           title="Actions"
+                          onMouseDown={(e) => e.stopPropagation()}
                           onClick={(e) => {
                             e.stopPropagation();
                             setOpenActionMenuId(openActionMenuId === rowId ? null : rowId);
@@ -239,11 +240,15 @@ const ApplicationTable = ({
                         {openActionMenuId === rowId && (
                           <div
                             ref={actionMenuRef}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onClick={(e) => e.stopPropagation()}
                             className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[160px] bg-white rounded-xl border border-slate-200 py-1.5 shadow-lg text-left"
                           >
                             <button
                               type="button"
-                              onClick={() => {
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 setOpenActionMenuId(null);
                                 onViewProfile?.(candidate);
                               }}
@@ -256,7 +261,9 @@ const ApplicationTable = ({
                               <>
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     setOpenActionMenuId(null);
                                     onUpdateStatus?.(candidate, "SHORTLISTED", "Shortlisted");
                                   }}
@@ -266,7 +273,9 @@ const ApplicationTable = ({
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     setOpenActionMenuId(null);
                                     onUpdateStatus?.(candidate, "REJECTED", "Rejected");
                                   }}
@@ -281,7 +290,9 @@ const ApplicationTable = ({
                               <>
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     setOpenActionMenuId(null);
                                     onUpdateStatus?.(candidate, "ACCEPTED", "Selected");
                                   }}
@@ -291,7 +302,9 @@ const ApplicationTable = ({
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     setOpenActionMenuId(null);
                                     onScheduleInterview?.(candidate);
                                   }}
@@ -301,7 +314,9 @@ const ApplicationTable = ({
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => {
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
                                     setOpenActionMenuId(null);
                                     onUpdateStatus?.(candidate, "REJECTED", "Rejected");
                                   }}

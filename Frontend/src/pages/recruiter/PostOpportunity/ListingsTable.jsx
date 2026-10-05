@@ -16,6 +16,8 @@ import {
   Unlock,
   Trash2,
   Users,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
@@ -54,6 +56,7 @@ const ListingsTable = ({
 
   const filterRef = useRef(null);
   const postRef = useRef(null);
+  const actionMenuRef = useRef(null);
 
   const [activeActionMenuId, setActiveActionMenuId] = useState(null);
 
@@ -66,7 +69,9 @@ const ListingsTable = ({
       if (postRef.current && !postRef.current.contains(e.target)) {
         setIsPostDropdownOpen(false);
       }
-      setActiveActionMenuId(null);
+      if (actionMenuRef.current && !actionMenuRef.current.contains(e.target)) {
+        setActiveActionMenuId(null);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -220,72 +225,116 @@ const ListingsTable = ({
           TOP STAT CARDS (Image 1 & Image 2 Style)
           ===================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+        {/* Jobs Card */}
         <div
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Jobs" ? "All" : "Jobs"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-2xl border ${
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#2563EB] ${
             selectedFilter === "Jobs"
               ? "border-blue-500 ring-2 ring-blue-500/20"
-              : "border-slate-200/80 hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all`}
+              : "hover:border-slate-300"
+          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
-          <p className="text-slate-500 font-medium text-xs sm:text-sm">Jobs</p>
-          <p className="text-slate-900 font-bold text-2xl sm:text-3xl mt-2">
-            {statsCounts.jobs}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Jobs</p>
+            <div className="p-2.5 rounded-xl bg-[#EFF6FF] text-[#2563EB] shrink-0 flex items-center justify-center">
+              <Briefcase className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-4">
+            <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+              {statsCounts.jobs}
+            </p>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EFF6FF] text-[#2563EB]">
+              Live Jobs
+            </span>
+          </div>
         </div>
 
+        {/* Internships Card */}
         <div
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Internships" ? "All" : "Internships"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-2xl border ${
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#9333EA] ${
             selectedFilter === "Internships"
               ? "border-purple-500 ring-2 ring-purple-500/20"
-              : "border-slate-200/80 hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all`}
+              : "hover:border-slate-300"
+          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
-          <p className="text-slate-500 font-medium text-xs sm:text-sm">Internships</p>
-          <p className="text-slate-900 font-bold text-2xl sm:text-3xl mt-2">
-            {statsCounts.internships}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Internships</p>
+            <div className="p-2.5 rounded-xl bg-[#F3E8FF] text-[#9333EA] shrink-0 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-4">
+            <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+              {statsCounts.internships}
+            </p>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#F3E8FF] text-[#9333EA]">
+              Interns
+            </span>
+          </div>
         </div>
 
+        {/* Active Card */}
         <div
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Active" ? "All" : "Active"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-2xl border ${
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#10B981] ${
             selectedFilter === "Active"
               ? "border-emerald-500 ring-2 ring-emerald-500/20"
-              : "border-slate-200/80 hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all`}
+              : "hover:border-slate-300"
+          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
-          <p className="text-slate-500 font-medium text-xs sm:text-sm">Active</p>
-          <p className="text-slate-900 font-bold text-2xl sm:text-3xl mt-2">
-            {statsCounts.active}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Active</p>
+            <div className="p-2.5 rounded-xl bg-[#ECFDF5] text-[#059669] shrink-0 flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-4">
+            <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+              {statsCounts.active}
+            </p>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#059669]">
+              Active Now
+            </span>
+          </div>
         </div>
 
+        {/* Closed Card */}
         <div
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Closed" ? "All" : "Closed"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-2xl border ${
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#EF4444] ${
             selectedFilter === "Closed"
               ? "border-rose-500 ring-2 ring-rose-500/20"
-              : "border-slate-200/80 hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all`}
+              : "hover:border-slate-300"
+          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
-          <p className="text-slate-500 font-medium text-xs sm:text-sm">Closed</p>
-          <p className="text-slate-900 font-bold text-2xl sm:text-3xl mt-2">
-            {statsCounts.closed}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Closed</p>
+            <div className="p-2.5 rounded-xl bg-[#FEF2F2] text-[#DC2626] shrink-0 flex items-center justify-center">
+              <XCircle className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="flex items-end justify-between gap-2 mt-4">
+            <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+              {statsCounts.closed}
+            </p>
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#FEF2F2] text-[#DC2626]">
+              Closed
+            </span>
+          </div>
         </div>
       </div>
 
@@ -477,11 +526,12 @@ const ListingsTable = ({
                           {/* 3-Dots Action Button */}
                           <button
                             type="button"
+                            onMouseDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
                             }}
-                            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center justify-center bg-white shadow-sm"
+                            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center justify-center bg-white shadow-sm cursor-pointer"
                             aria-label="More options"
                           >
                             <MoreVertical className="w-4 h-4" />
@@ -490,16 +540,20 @@ const ListingsTable = ({
                           {/* Dropdown Menu */}
                           {activeActionMenuId === item.id && (
                             <div
+                              ref={actionMenuRef}
+                              onMouseDown={(e) => e.stopPropagation()}
                               onClick={(e) => e.stopPropagation()}
                               className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden"
                             >
                               <button
                                 type="button"
-                                onClick={() => {
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   setActiveActionMenuId(null);
                                   handleEditListing(item);
                                 }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                               >
                                 <Edit3 className="w-3.5 h-3.5 text-slate-500" />
                                 <span>Edit</span>
@@ -507,11 +561,13 @@ const ListingsTable = ({
 
                               <button
                                 type="button"
-                                onClick={() => {
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   setActiveActionMenuId(null);
                                   handleToggleClose(item);
                                 }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left"
+                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
                               >
                                 {isActiveStatus ? (
                                   <>
@@ -528,11 +584,13 @@ const ListingsTable = ({
 
                               <button
                                 type="button"
-                                onClick={() => {
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   setActiveActionMenuId(null);
                                   handleDelete(item);
                                 }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100"
+                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5 text-red-500" />
                                 <span>Delete</span>
