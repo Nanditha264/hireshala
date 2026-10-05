@@ -6,6 +6,28 @@ import { MoreVertical, Edit3, Lock, Unlock, Trash2 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
 
+const safeLocation = (loc) => {
+  if (!loc) return "Bengaluru";
+  if (typeof loc === "string") return loc;
+  if (typeof loc === "object") {
+    const parts = [];
+    if (loc.city) parts.push(loc.city);
+    if (loc.state) parts.push(loc.state);
+    if (parts.length > 0) return parts.join(", ");
+    if (loc.country) return loc.country;
+    if (loc.name) return loc.name;
+    return "Bengaluru";
+  }
+  return String(loc);
+};
+
+const safeField = (val, fallback = "") => {
+  if (!val) return fallback;
+  if (typeof val === "string") return val;
+  if (typeof val === "object") return val.name || val.title || val.label || fallback;
+  return String(val);
+};
+
 const JobsTable = ({
   listings = [],
   loading = false,
@@ -110,17 +132,17 @@ const JobsTable = ({
 
                     {/* DEPARTMENT */}
                     <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
-                      {item.department}
+                      {safeField(item.department, "Engineering")}
                     </td>
 
                     {/* LOCATION */}
                     <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
-                      {item.location}
+                      {safeLocation(item.location)}
                     </td>
 
                     {/* MODE */}
                     <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left uppercase">
-                      {item.mode}
+                      {safeField(item.mode, "Hybrid")}
                     </td>
 
                     {/* APPLICATIONS */}

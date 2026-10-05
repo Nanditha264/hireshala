@@ -80,25 +80,52 @@ const formatListingItem = (item, isInternship) => {
     item.positions ||
     (isInternship ? 2 : 3);
 
-  const department =
+  const formatLocationSafe = (loc, isRemote) => {
+    if (isRemote) return "Remote";
+    if (!loc) return "Bengaluru";
+    if (typeof loc === "string") return loc;
+    if (typeof loc === "object") {
+      const parts = [];
+      if (loc.city) parts.push(loc.city);
+      if (loc.state) parts.push(loc.state);
+      if (parts.length > 0) return parts.join(", ");
+      if (loc.country) return loc.country;
+      if (loc.name) return loc.name;
+      return "Bengaluru";
+    }
+    return String(loc);
+  };
+
+  const formatFieldSafe = (val, fallback = "") => {
+    if (!val) return fallback;
+    if (typeof val === "string") return val;
+    if (typeof val === "object") return val.name || val.title || val.label || fallback;
+    return String(val);
+  };
+
+  const department = formatFieldSafe(
     item.department ||
     item.category ||
     item.domain ||
-    item.industry ||
-    (isInternship ? "Marketing" : "Engineering");
+    item.industry,
+    isInternship ? "Marketing" : "Engineering"
+  );
 
-  const location =
+  const location = formatLocationSafe(
     item.location ||
     item.city ||
-    item.workLocation ||
-    (item.isRemote ? "Remote" : "Bengaluru");
+    item.workLocation,
+    item.isRemote
+  );
 
-  const mode =
+  const locStrLower = typeof location === "string" ? location.toLowerCase() : "";
+  const mode = formatFieldSafe(
     item.workMode ||
     item.mode ||
     item.jobType ||
-    item.employmentType ||
-    (item.isRemote || String(item.location || "").toLowerCase().includes("remote") ? "Remote" : "Hybrid");
+    item.employmentType,
+    item.isRemote || locStrLower.includes("remote") ? "Remote" : "Hybrid"
+  );
 
   const applicationsCount =
     item.applicationsCount ??
