@@ -37,38 +37,38 @@ const RecentOpportunities = ({
   }, [recentTop5, selectedTab]);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 sm:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col gap-5 w-full">
+    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-3.5 xs:p-4 sm:p-6 lg:p-7 shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex flex-col gap-4 sm:gap-5 w-full">
       {/* Header Row: Title & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-1 border-b border-gray-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg sm:text-[20px] font-bold text-[#0F172A] tracking-tight">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="text-base xs:text-lg sm:text-[20px] font-bold text-[#0F172A] tracking-tight">
               Recent Jobs & Internships
             </h2>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E40AF] border border-blue-200/80">
+            <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-50 text-[#1E40AF] border border-blue-200/80 shrink-0">
               Top 5 Recent
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5">
+          <p className="text-xs sm:text-sm text-[#64748B] mt-0.5 truncate xs:whitespace-normal">
             Monitor, edit and review candidates for your latest postings.
           </p>
         </div>
 
         {/* View All Button */}
-        <div>
+        <div className="shrink-0">
           <button
             type="button"
             onClick={() => navigate("/recruiter/jobs")}
-            className="border border-gray-200 text-[#374151] hover:bg-blue-50/70 hover:text-[#1E40AF] hover:border-blue-300 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1 shrink-0"
+            className="border border-gray-200 text-[#374151] hover:bg-blue-50/70 hover:text-[#1E40AF] hover:border-blue-300 px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer flex items-center gap-1 shrink-0"
           >
             <span>View All</span>
-            <ArrowUpRight size={15} className="text-gray-400" />
+            <ArrowUpRight size={14} className="text-gray-400" />
           </button>
         </div>
       </div>
 
       {/* Filter Tabs Row */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
         <button
           type="button"
           onClick={() => setSelectedTab("all")}
