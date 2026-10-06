@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { DEFAULT_SHORTLISTED_CANDIDATES } from "./shortlistedMockData";
 import ShortlistedHeader from "./ShortlistedHeader";
@@ -22,11 +22,30 @@ const Shortlisted = () => {
   const [scheduleInterviewCandidate, setScheduleInterviewCandidate] = useState(null);
   const [isScheduleInterviewModalOpen, setIsScheduleInterviewModalOpen] = useState(false);
 
-  // Dynamic position options list
+  // Dynamic position options list filtered by selected opportunity type
   const positionOptions = useMemo(() => {
-    const roles = candidates.map((c) => c.role).filter(Boolean);
+    let pool = candidates;
+    if (opportunityType !== "All") {
+      const targetType = opportunityType === "Jobs" ? "job" : "internship";
+      pool = candidates.filter(
+        (c) => (c.type || "").toLowerCase() === targetType
+      );
+    }
+    const roles = pool.map((c) => c.role).filter(Boolean);
     return Array.from(new Set(roles));
-  }, [candidates]);
+  }, [candidates, opportunityType]);
+
+  // When opportunityType changes or position is not in pool, reset to "All"
+  useEffect(() => {
+    if (positionFilter !== "All" && !positionOptions.includes(positionFilter)) {
+      setPositionFilter("All");
+    }
+  }, [positionOptions, positionFilter]);
+
+  const handleOpportunityChange = useCallback((newType) => {
+    setOpportunityType(newType);
+    setPositionFilter("All");
+  }, []);
 
   // Filter candidates by Opportunity (Jobs/Internships) and Position
   const filteredCandidates = useMemo(() => {
@@ -74,32 +93,30 @@ const Shortlisted = () => {
   }, []);
 
   return (
-    <main className="box-border min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F8FAFC]">
-      <div className="box-border flex min-w-0 w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        {/* Page Title & Subtitle */}
-        <ShortlistedHeader />
+    <div className="flex flex-col gap-6 w-full">
+      {/* Page Title & Subtitle */}
+      <ShortlistedHeader />
 
-        {/* Top 3 Stat Cards */}
-        <ShortlistedStats candidates={candidates} loading={loading} />
+      {/* Top 3 Stat Cards */}
+      <ShortlistedStats candidates={candidates} loading={loading} />
 
-        {/* Opportunity & Position Filters */}
-        <ShortlistedFilters
-          opportunityType={opportunityType}
-          onOpportunityChange={setOpportunityType}
-          position={positionFilter}
-          onPositionChange={setPositionFilter}
-          positionOptions={positionOptions}
-        />
+      {/* Opportunity & Position Filters */}
+      <ShortlistedFilters
+        opportunityType={opportunityType}
+        onOpportunityChange={handleOpportunityChange}
+        position={positionFilter}
+        onPositionChange={setPositionFilter}
+        positionOptions={positionOptions}
+      />
 
-        {/* Table with 3-dot menu actions & pagination */}
-        <ShortlistedTable
-          candidates={filteredCandidates}
-          loading={loading}
-          onViewProfile={handleViewProfile}
-          onScheduleInterview={handleScheduleInterview}
-          onUpdateStatus={handleUpdateStatus}
-        />
-      </div>
+      {/* Table with 3-dot menu actions & pagination */}
+      <ShortlistedTable
+        candidates={filteredCandidates}
+        loading={loading}
+        onViewProfile={handleViewProfile}
+        onScheduleInterview={handleScheduleInterview}
+        onUpdateStatus={handleUpdateStatus}
+      />
 
       {/* Profile Drawer */}
       <CandidateProfilePanel
@@ -130,7 +147,7 @@ const Shortlisted = () => {
           setIsScheduleInterviewModalOpen(false);
         }}
       />
-    </main>
+    </div>
   );
 };
 

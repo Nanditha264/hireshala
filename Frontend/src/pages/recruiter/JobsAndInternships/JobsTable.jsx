@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
-import { MoreVertical, Edit3, Lock, Unlock, Trash2 } from "lucide-react";
+import { MoreVertical, Edit3, Lock, Unlock, Trash2, Users } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -152,9 +152,14 @@ const JobsTable = ({
 
                     {/* APPLICATIONS */}
                     <td className="py-4 px-6 whitespace-nowrap text-center">
-                      <span className="h-7 px-3 bg-blue-50 text-blue-600 font-bold text-xs rounded-full inline-flex items-center justify-center">
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)}
+                        className="h-7 px-3 bg-blue-50 hover:bg-blue-100 text-[#003996] font-bold text-xs rounded-full inline-flex items-center justify-center transition-colors cursor-pointer"
+                        title="View candidates"
+                      >
                         {item.applicationsCount}
-                      </span>
+                      </button>
                     </td>
 
                     {/* STATUS */}
@@ -198,6 +203,20 @@ const JobsTable = ({
                             onClick={(e) => e.stopPropagation()}
                             className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden"
                           >
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveActionMenuId(null);
+                                navigate(`/recruiter/candidates?jobId=${item.id || item._id}`);
+                              }}
+                              className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                            >
+                              <Users className="w-3.5 h-3.5 text-[#003996]" />
+                              <span>Candidates</span>
+                            </button>
+
                             <button
                               type="button"
                               onMouseDown={(e) => e.stopPropagation()}

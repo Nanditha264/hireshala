@@ -402,7 +402,7 @@ const Applications = () => {
   };
 
   return (
-    <div className="box-border flex min-w-0 w-full flex-col overflow-x-clip px-4 py-4 sm:px-5 sm:py-6 md:px-6 lg:px-7">
+    <div className="flex flex-col gap-6 w-full">
       {/* Header */}
       <ApplicationHeader />
 
@@ -412,7 +412,7 @@ const Applications = () => {
       </div>
 
       {/* Filters Bar */}
-      <div className="relative mt-6 w-full min-w-0">
+      <div className="relative w-full min-w-0">
         <ApplicationFilters
           status={status}
           setStatus={(newStatus) => {
@@ -428,7 +428,7 @@ const Applications = () => {
       </div>
 
       {/* Applications Table */}
-      <div className="mt-6 w-full min-w-0">
+      <div className="w-full min-w-0">
         <ApplicationTable
           candidates={candidates}
           loading={tableLoading}

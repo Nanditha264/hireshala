@@ -7,7 +7,7 @@ export default function RecruiterLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="h-screen overflow-hidden bg-[#F3F4F6] font-inter w-full flex flex-col relative">
+    <div className="h-screen overflow-hidden bg-[#F8FAFC] font-inter w-full flex flex-col relative">
       <RecuriterNavbar
         toggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
       />

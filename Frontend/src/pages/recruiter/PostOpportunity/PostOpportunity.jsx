@@ -313,7 +313,7 @@ const PostOpportunity = ({ listType = "all" }) => {
         const totalListings = rData.totalListings ?? ((jData.totalListings || 0) + (iData.totalListings || 0));
         const activeCount = (jData.activeJobs || 0) + (iData.activeInternships || 0);
         const underReviewCount = (jData.underReview || 0) + (iData.underReview || 0);
-        
+
         const rawClosedJob = jData.closedJobs ?? jData.expiredJobs ?? jData.expiredCount ?? jData.closedCount ?? 0;
         const rawClosedIntern = iData.closedInternships ?? iData.expiredInternships ?? iData.expiredCount ?? iData.closedCount ?? 0;
         let closedCount = (rData.closedJobs || rData.closedListings || rData.expiredListings || rData.expiredCount || 0) || (rawClosedJob + rawClosedIntern);
@@ -540,7 +540,7 @@ const PostOpportunity = ({ listType = "all" }) => {
 
   return (
     <main className="box-border min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F8FAFC]">
-      <div className="box-border flex min-w-0 w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="box-border flex min-w-0 w-full flex-col gap-6    max-w-7xl mx-auto">
         <VerificationPending />
         <ListingsTable
           listings={listings}

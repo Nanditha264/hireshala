@@ -146,8 +146,8 @@ const formatListingItem = (item, isInternship) => {
     views: item.views || item.viewsCount || 0,
     datePosted: item.createdAt || item.publishedAt || item.datePosted
       ? new Date(item.createdAt || item.publishedAt || item.datePosted)
-          .toISOString()
-          .split("T")[0]
+        .toISOString()
+        .split("T")[0]
       : "N/A",
     rawJob: {
       ...item,
@@ -306,50 +306,48 @@ const JobsAndInternships = () => {
   }, [filteredListings, currentPage]);
 
   return (
-    <main className="box-border min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F8FAFC]">
-      <div className="box-border flex min-w-0 w-full flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <VerificationPending />
-        
-        {/* Page Header */}
-        <JobsHeader />
+    <div className="flex flex-col gap-6 w-full">
+      <VerificationPending />
 
-        {/* Top 4 Stat Cards */}
-        <JobsStats
-          listings={listings}
-          selectedFilter={selectedFilter}
-          onSelectFilter={(filterKey) => {
-            setSelectedFilter((prev) => (prev === filterKey ? "All" : filterKey));
-            setCurrentPage(1);
-          }}
-        />
+      {/* Page Header */}
+      <JobsHeader />
 
-        {/* Search & Filter Controls */}
-        <JobsFilters
-          searchTerm={searchTerm}
-          onSearchChange={(val) => {
-            setSearchTerm(val);
-            setCurrentPage(1);
-          }}
-          selectedFilter={selectedFilter}
-          onFilterChange={(val) => {
-            setSelectedFilter(val);
-            setCurrentPage(1);
-          }}
-        />
+      {/* Top 4 Stat Cards */}
+      <JobsStats
+        listings={listings}
+        selectedFilter={selectedFilter}
+        onSelectFilter={(filterKey) => {
+          setSelectedFilter((prev) => (prev === filterKey ? "All" : filterKey));
+          setCurrentPage(1);
+        }}
+      />
 
-        {/* Opportunity Table with 3-dots Menu & Pagination */}
-        <JobsTable
-          listings={paginatedListings}
-          loading={loading}
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          onEditListing={handleEditListing}
-          onToggleCloseJob={handleToggleCloseJob}
-          onDeleteJob={handleDeleteJob}
-        />
-      </div>
-    </main>
+      {/* Search & Filter Controls */}
+      <JobsFilters
+        searchTerm={searchTerm}
+        onSearchChange={(val) => {
+          setSearchTerm(val);
+          setCurrentPage(1);
+        }}
+        selectedFilter={selectedFilter}
+        onFilterChange={(val) => {
+          setSelectedFilter(val);
+          setCurrentPage(1);
+        }}
+      />
+
+      {/* Opportunity Table with 3-dots Menu & Pagination */}
+      <JobsTable
+        listings={paginatedListings}
+        loading={loading}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+        onEditListing={handleEditListing}
+        onToggleCloseJob={handleToggleCloseJob}
+        onDeleteJob={handleDeleteJob}
+      />
+    </div>
   );
 };
 

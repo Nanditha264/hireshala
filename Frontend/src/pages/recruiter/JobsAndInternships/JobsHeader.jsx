@@ -33,28 +33,38 @@ const JobsHeader = () => {
         <button
           type="button"
           onClick={() => setIsPostDropdownOpen((prev) => !prev)}
-          className="w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:from-blue-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm shadow-sm transition-all"
+          className="w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:brightness-110 text-white font-medium px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm shadow-sm transition-all cursor-pointer active:scale-95"
         >
-          <span>+ Post Job / Internship</span>
+          <Plus size={16} strokeWidth={2.5} />
+          <span>Post Job / Internship</span>
           <ChevronDown
-            className={`w-4 h-4 ml-1 transition-transform ${
+            className={`w-4 h-4 ml-0.5 transition-transform duration-200 ${
               isPostDropdownOpen ? "rotate-180" : ""
             }`}
           />
         </button>
 
         {isPostDropdownOpen && (
-          <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden">
+          <div className="absolute right-0 top-full mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 py-2 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <button
               type="button"
               onClick={() => {
                 setIsPostDropdownOpen(false);
                 navigate("/recruiter/post-job");
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-600 transition-colors font-medium text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50/70 hover:text-[#003996] transition-colors font-medium text-left cursor-pointer group"
             >
-              <Briefcase className="w-4 h-4 text-blue-600" />
-              <span>Post New Job</span>
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#003996] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <Briefcase size={16} />
+              </div>
+              <div>
+                <div className="font-semibold text-slate-900 group-hover:text-[#003996] transition-colors">
+                  Post a Job
+                </div>
+                <div className="text-xs text-slate-400 font-normal">
+                  Full-time or part-time opening
+                </div>
+              </div>
             </button>
             <button
               type="button"
@@ -62,10 +72,19 @@ const JobsHeader = () => {
                 setIsPostDropdownOpen(false);
                 navigate("/recruiter/post-internship");
               }}
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-purple-50 hover:text-purple-600 transition-colors font-medium text-left"
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 hover:bg-purple-50/70 hover:text-purple-600 transition-colors font-medium text-left cursor-pointer group"
             >
-              <GraduationCap className="w-4 h-4 text-purple-600" />
-              <span>Post New Internship</span>
+              <div className="w-8 h-8 rounded-lg bg-purple-50 text-[#7C3AED] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                <GraduationCap size={16} />
+              </div>
+              <div>
+                <div className="font-semibold text-slate-900 group-hover:text-[#7C3AED] transition-colors">
+                  Post an Internship
+                </div>
+                <div className="text-xs text-slate-400 font-normal">
+                  Hire interns for projects
+                </div>
+              </div>
             </button>
           </div>
         )}
