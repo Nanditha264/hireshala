@@ -12,17 +12,14 @@ const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 const distDir = path.join(projectRoot, "dist");
 const indexPath = path.join(distDir, "index.html");
-
 // Trusted fixed website origin
-const SITE_ORIGIN = "https://hs-203.vercel.app/";
+const SITE_ORIGIN = "https://hs-203.vercel.app";
+const OG_IMAGE_PATH = "/og-image.png";
 
 // Jobs API
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||
   "https://hireshala.onrender.com/api/v1/jobs";
-
-const OG_IMAGE_PATH = "/og-image.png";
-
 
 
 

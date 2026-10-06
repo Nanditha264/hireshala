@@ -12,8 +12,7 @@ const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 const distDir = path.join(projectRoot, "dist");
 const indexPath = path.join(distDir, "index.html");
-
-const SITE_ORIGIN = "https://hs-203.vercel.app/";
+const SITE_ORIGIN = "https://hs-203.vercel.app";
 
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||
@@ -21,8 +20,6 @@ const JOBS_API_URL =
 
 const JOB_ROUTE = "/job-share";
 const OG_IMAGE_PATH = "/og-image.png";
-
-
 
 function getJobIdentifier(job) {
   // Share URL uses item._id, so prefer _id.
