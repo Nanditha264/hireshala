@@ -274,21 +274,21 @@ const CandidateProfilePanel = ({
         </div>
 
         {/* ================= FOOTER ================= */}
-        <div className="shrink-0 border-t border-[#E2E8F0] bg-white px-3 py-3 sm:px-6 sm:py-4">
+        <div className="shrink-0 border-t border-slate-200/90 bg-white px-3 py-3 sm:px-6 sm:py-3.5">
           <div className="flex gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => onScheduleInterview?.(candidate)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#003996] to-[#005DF6] px-3 py-2.5 text-xs font-semibold text-white hover:from-[#003580] hover:to-[#0054DD] sm:gap-2 sm:px-4 sm:py-3 sm:text-sm shadow-sm transition-all"
+              className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 hover:bg-blue-700 px-3 h-9 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
             >
-              <CalendarPlus className="size-3.5 shrink-0 sm:size-4" />
+              <CalendarPlus className="size-3.5 shrink-0" />
               Schedule Interview
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 whitespace-nowrap rounded-lg bg-[#1748E8] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#1340CC] sm:px-4 sm:py-3 sm:text-sm transition-all"
+              className="flex-1 whitespace-nowrap rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 px-3 h-9 text-xs sm:text-sm font-medium text-slate-700 transition-colors cursor-pointer"
             >
               Close Profile
             </button>

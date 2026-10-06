@@ -114,43 +114,43 @@ const JobSummary = ({
   }
 
   return (
-    <section className="w-full min-h-[438px] bg-white rounded-[9px] md:rounded-[20px] border border-[#CCCCCC] pt-[26px] pr-[22px] pb-[26px] pl-[22px] box-border shadow-sm space-y-6">
+    <section className="w-full bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-6">
 
       {/* Top Highlights & Meta Chips */}
       {(hiringHighlights.length > 0 || experience || duration || numberOfOpenings || category || department) && (
-        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-[#CCCCCC]">
+        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-200/80">
           {hiringHighlights.map((hl) => (
             <span
               key={hl}
-              className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3730A3] font-inter font-medium text-[12px] border border-[#C7D2FE]"
+              className="px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium text-xs border border-blue-200/80"
             >
               ✦ {hl}
             </span>
           ))}
 
           {experience && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-inter font-medium text-[12px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-medium text-xs border border-slate-200/80">
               <Briefcase className="w-3.5 h-3.5 text-slate-500" />
               Exp: {experience}
             </span>
           )}
 
           {duration && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-inter font-medium text-[12px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-medium text-xs border border-slate-200/80">
               <Calendar className="w-3.5 h-3.5 text-slate-500" />
               Duration: {duration}
             </span>
           )}
 
           {numberOfOpenings !== null && numberOfOpenings !== undefined && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-inter font-medium text-[12px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-medium text-xs border border-slate-200/80">
               <Users className="w-3.5 h-3.5 text-slate-500" />
               {numberOfOpenings} {numberOfOpenings === 1 ? "Opening" : "Openings"}
             </span>
           )}
 
           {(category || department) && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-inter font-medium text-[12px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-50 text-slate-700 font-medium text-xs border border-slate-200/80">
               <Folder className="w-3.5 h-3.5 text-slate-500" />
               {[category, department].filter(Boolean).join(" • ")}
             </span>
@@ -164,14 +164,14 @@ const JobSummary = ({
         {/* LEFT COLUMN */}
         <div className="lg:col-span-7 space-y-6">
           {/* Section Title */}
-          <h2 className="font-inter font-semibold text-[20px] leading-[16px] text-[#000000] mb-6">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900 mb-5">
             {title}
           </h2>
 
           {/* ABOUT THE ROLE */}
           {aboutRole && (
             <div>
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase mb-3 whitespace-nowrap">
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-2.5 whitespace-nowrap">
                 ABOUT THE ROLE
               </h3>
               {renderFormattedText(aboutRole)}
@@ -181,17 +181,17 @@ const JobSummary = ({
           {/* REQUIRED SKILLS */}
           {requiredSkills.length > 0 && (
             <div>
-              <div className="w-full border-t border-[#CCCCCC] mb-6" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase mb-3 whitespace-nowrap">
+              <div className="w-full border-t border-slate-200/70 mb-5" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-2.5 whitespace-nowrap">
                 REQUIRED SKILLS
               </h3>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2">
                 {requiredSkills.map((skill) => (
                   <div
                     key={skill}
-                    className="h-[33px] px-4 rounded-[15.25px] bg-[#DCFCE7] flex items-center justify-center"
+                    className="px-3 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center"
                   >
-                    <span className="font-inter font-semibold text-[12px] leading-[18px] text-[#047857] text-center whitespace-nowrap">
+                    <span className="font-medium text-xs whitespace-nowrap">
                       {skill}
                     </span>
                   </div>
@@ -203,14 +203,14 @@ const JobSummary = ({
           {/* REQUIREMENTS */}
           {requirements.length > 0 && (
             <div>
-              <div className="w-full border-t border-[#CCCCCC] mb-6" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase mb-3 whitespace-nowrap">
+              <div className="w-full border-t border-slate-200/70 mb-5" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-2.5 whitespace-nowrap">
                 REQUIREMENTS
               </h3>
-              <ul className="space-y-3 font-inter font-normal text-[14px] leading-[25px] text-[#64748B]">
+              <ul className="space-y-2.5 font-normal text-sm leading-6 text-slate-600">
                 {requirements.map((req, idx) => (
                   <li key={req || idx} className="flex items-start gap-2.5">
-                    <span className="text-[#000000] font-bold select-none">•</span>
+                    <span className="text-slate-400 select-none">•</span>
                     {renderListItem(req)}
                   </li>
                 ))}
@@ -221,14 +221,14 @@ const JobSummary = ({
           {/* ELIGIBILITY */}
           {eligibility.length > 0 && (
             <div>
-              <div className="w-full border-t border-[#CCCCCC] mb-6" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase mb-3 whitespace-nowrap">
+              <div className="w-full border-t border-slate-200/70 mb-5" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-2.5 whitespace-nowrap">
                 ELIGIBILITY
               </h3>
-              <ul className="space-y-3 font-inter font-normal text-[14px] leading-[25px] text-[#64748B]">
+              <ul className="space-y-2.5 font-normal text-sm leading-6 text-slate-600">
                 {eligibility.map((item, idx) => (
                   <li key={item || idx} className="flex items-start gap-2.5">
-                    <span className="text-[#000000] font-bold select-none">•</span>
+                    <span className="text-slate-400 select-none">•</span>
                     {renderListItem(item)}
                   </li>
                 ))}
@@ -239,8 +239,8 @@ const JobSummary = ({
           {/* ADDITIONAL INFORMATION */}
           {additionalInfo && (
             <div>
-              <div className="w-full border-t border-[#CCCCCC] mb-6" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase mb-3 whitespace-nowrap">
+              <div className="w-full border-t border-slate-200/70 mb-5" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-2.5 whitespace-nowrap">
                 ADDITIONAL INFORMATION
               </h3>
               {renderFormattedText(additionalInfo)}
@@ -249,7 +249,7 @@ const JobSummary = ({
 
           {/* DESKTOP-ONLY PREVIEW JOB PAGE */}
           <div className="hidden lg:block pt-4">
-            <h3 className="font-inter font-medium text-[13px] leading-[16px] tracking-normal text-[#003EA8] uppercase mb-5 whitespace-nowrap">
+            <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide mb-4 whitespace-nowrap">
               {previewTitle}
             </h3>
             <div className="flex flex-wrap items-center gap-6">
@@ -257,10 +257,10 @@ const JobSummary = ({
                 <div key={card.id} className="flex items-center gap-3 min-w-[160px]">
                   <MetaCardIcon card={card} />
                   <div className="flex flex-col">
-                    <span className="font-inter font-medium text-[13px] leading-[16px] text-[#1E293B]">
+                    <span className="font-medium text-xs text-slate-800">
                       {card.label}
                     </span>
-                    <span className="font-inter font-normal text-[11px] leading-[15px] text-[#64748B] mt-0.5">
+                    <span className="font-normal text-xs text-slate-500 mt-0.5">
                       {card.value}
                     </span>
                   </div>
@@ -274,14 +274,14 @@ const JobSummary = ({
         <div className="lg:col-span-5 space-y-6">
           {/* KEY RESPONSIBILITIES */}
           {keyResponsibilities.length > 0 && (
-            <div className="space-y-4">
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase">
+            <div className="space-y-3">
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide">
                 KEY RESPONSIBILITIES 
               </h3>
-              <ul className="space-y-3 font-inter font-normal text-[14px] leading-[25px] text-[#64748B]">
+              <ul className="space-y-2.5 font-normal text-sm leading-6 text-slate-600">
                 {keyResponsibilities.map((resp, idx) => (
                   <li key={resp || idx} className="flex items-start gap-2.5">
-                    <span className="text-[#000000] font-bold select-none">•</span>
+                    <span className="text-slate-400 select-none">•</span>
                     {renderListItem(resp)}
                   </li>
                 ))}
@@ -291,15 +291,15 @@ const JobSummary = ({
 
           {/* PREFERRED QUALIFICATIONS */}
           {preferredQualifications.length > 0 && (
-            <div className="space-y-4">
-              <div className="w-full border-t border-[#CCCCCC]" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase">
+            <div className="space-y-3">
+              <div className="w-full border-t border-slate-200/70" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide">
                 PREFERRED QUALIFICATIONS
               </h3>
-              <ul className="space-y-3 font-inter font-normal text-[14px] leading-[25px] text-[#64748B]">
+              <ul className="space-y-2.5 font-normal text-sm leading-6 text-slate-600">
                 {preferredQualifications.map((pref, idx) => (
                   <li key={pref || idx} className="flex items-start gap-2.5">
-                    <span className="text-[#000000] font-bold select-none">•</span>
+                    <span className="text-slate-400 select-none">•</span>
                     {renderListItem(pref)}
                   </li>
                 ))}
@@ -309,17 +309,17 @@ const JobSummary = ({
 
           {/* BENEFITS & PERKS */}
           {(employeeBenefits.length > 0 || additionalEmployeeBenefits || additionalCompensation) && (
-            <div className="space-y-4">
-              <div className="w-full border-t border-[#CCCCCC]" aria-hidden="true" />
-              <h3 className="font-inter font-bold text-[11px] text-[#16297A] md:font-medium md:text-[13px] md:text-[#003EA8] leading-[16px] tracking-normal uppercase">
-                BENEFITS & PERKS
+            <div className="space-y-3">
+              <div className="w-full border-t border-slate-200/70" aria-hidden="true" />
+              <h3 className="font-semibold text-xs text-slate-700 uppercase tracking-wide">
+                BENEFITS &amp; PERKS
               </h3>
               {employeeBenefits.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {employeeBenefits.map((b) => (
                     <span
                       key={b}
-                      className="px-3 py-1 rounded-lg bg-[#F1F5F9] text-[#334155] font-inter font-medium text-[12px] capitalize"
+                      className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-slate-700 font-medium text-xs capitalize"
                     >
                       ✓ {b.replace(/([A-Z])/g, " $1")}
                     </span>

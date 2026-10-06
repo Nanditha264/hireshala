@@ -3,7 +3,7 @@ import SecurityTicket from './components/SecurityTicket'
 
 const Setings = () => {
   return (
-    <div className='bg-[##F0F3F6] py-4 px-4'>
+    <div className='bg-transparent py-4 px-2 sm:px-4 flex flex-col gap-6 w-full max-w-5xl'>
         <AccountCredentials />
         <SecurityTicket />
     </div>

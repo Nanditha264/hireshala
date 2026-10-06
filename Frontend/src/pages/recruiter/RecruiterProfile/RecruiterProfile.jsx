@@ -220,12 +220,11 @@ const RecruiterProfile = () => {
     <div className="w-full flex flex-col gap-6 max-w-[1200px] mx-auto pb-8">
       {/* Page Header */}
       <div>
-        <h1 className="text-[#0F172A] font-bold text-[24px] leading-8">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
           Recruiter Profile
         </h1>
-        <p className="mt-1 text-[14px] text-[#64748B]">
-          Manage your personal, organisational, and hiring information in one
-          place.
+        <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+          Manage your personal, organisational, and hiring information in one place.
         </p>
       </div>
 

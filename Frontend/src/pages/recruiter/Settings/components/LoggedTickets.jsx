@@ -5,66 +5,62 @@ import { useNavigate } from "react-router-dom";
 import Loader from "../../../../components/Common_ui/Loader/Loader";
 
 const STATUS_STYLES = {
-  OPEN: "bg-[#DCE6FF] text-[#006EDC]",
-  PENDING: "bg-[#FFF2CC] text-[#B77900]",
-  RESOLVED: "bg-[#D9F8E7] text-[#287B4B]",
+  OPEN: "bg-blue-50 text-blue-700 border border-blue-200/80",
+  PENDING: "bg-amber-50 text-amber-700 border border-amber-200/80",
+  RESOLVED: "bg-emerald-50 text-emerald-700 border border-emerald-200/80",
 };
 
 const TicketStatus = ({ status }) => {
   const statusClass =
-    STATUS_STYLES[status] ?? "bg-gray-100   text-gray-600";
+    STATUS_STYLES[status] ?? "bg-slate-50 text-slate-600 border border-slate-200/80";
 
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold sm:px-5 sm:py-3 lg:text-[12px] ${statusClass}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium ${statusClass}`}
     >
       <span
         aria-hidden="true"
-        className="h-2.5 w-2.5 text-sm rounded-full bg-current"
+        className="h-1.5 w-1.5 rounded-full bg-current"
       />
-
       {status}
     </span>
   );
 };
 
-
-
 const TicketCard = ({ ticket }) => {
-
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   return (
-    <article className="w-full rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-[0_4px_4px_0px_#00000040] sm:p-6 lg:p-7 min-w-0 overflow-hidden">
+    <article className="w-full rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs min-w-0 overflow-hidden">
       {/* Header */}
-      <header className="mb-4 flex items-center justify-between gap-4">
-        <h3 className="font-inter bg-[#F0F3FF] rounded-lg py-1 px-3 text-sm font-bold text-[#111C2D] sm:text-base lg:text-sm break-all">
+      <header className="mb-3 flex items-center justify-between gap-4">
+        <h3 className="bg-slate-50 border border-slate-200/80 rounded-md py-1 px-2.5 text-xs font-medium text-slate-800 break-all">
           {ticket.ticketId}
         </h3>
 
         <TicketStatus
           status={ticket.status}
-          className="lg:px-4 lg:py-2 lg:text-sm shrink-0"
+          className="shrink-0"
         />
       </header>
 
       {/* Ticket Information */}
       <div className="min-w-0 w-full">
-        <h2 className="mb-2 font-inter text-sm font-semibold leading-tight text-[#111C2D] lg:text-lg break-words [overflow-wrap:anywhere]">
+        <h2 className="mb-1 text-sm font-medium leading-snug text-slate-900 break-words [overflow-wrap:anywhere]">
           {ticket.subject}
         </h2>
 
-        <p className="mb-3 font-inter text-sm font-bold text-[#717786] lg:mb-4 lg:text-[15px] break-words [overflow-wrap:anywhere]">
+        <p className="mb-3 text-xs font-normal text-slate-500 break-words [overflow-wrap:anywhere]">
           {ticket.category}
         </p>
 
-        <p className="rounded-xl bg-[#F0F3FF] p-5 font-inter text-sm font-normal leading-relaxed text-[#414755] sm:p-4 lg:rounded-[12px] lg:text-[16px] break-words [overflow-wrap:anywhere]">
+        <p className="rounded-lg bg-slate-50/80 border border-slate-100 p-3.5 text-xs font-normal leading-relaxed text-slate-700 break-words [overflow-wrap:anywhere]">
           {ticket.description}
         </p>
       </div>
 
       {/* Footer */}
-      <footer className="mt-5 flex flex-col gap-4 border-t-2 border-[#C1C6D7] pt-3 sm:flex-row sm:items-center sm:justify-between lg:mt-4 lg:pt-4">
-        <time className="font-inter text-sm font-medium text-[#717786] lg:text-[16px]">
+      <footer className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center sm:justify-between">
+        <time className="text-xs font-normal text-slate-400">
           Raised on {ticket.submittedOn}
         </time>
 
@@ -73,13 +69,13 @@ const TicketCard = ({ ticket }) => {
           onClick={() => {
             navigate('/recruiter/communication-logs');
           }}
-          className="group inline-flex cursor-pointer items-center gap-1 text-left font-inter text-sm font-bold text-[#0058BC] transition-colors hover:text-[#004F9E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0065C8] focus-visible:ring-offset-2 sm:text-right lg:text-[16px]"
+          className="group inline-flex cursor-pointer items-center gap-1 text-left text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 sm:text-right"
         >
           <span>View communication logs</span>
 
           <GoArrowRight
-            size={20}
-            strokeWidth={1.25}
+            size={16}
+            strokeWidth={1.5}
             className="transition-transform duration-200 group-hover:translate-x-1"
             aria-hidden="true"
           />

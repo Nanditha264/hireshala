@@ -162,12 +162,12 @@ const FormFooter = ({
         </div>
 
         {/* Right: Cancel & Publish Buttons */}
-        <div className="flex items-center justify-end gap-3 w-full sm:w-auto">
+        <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             disabled={isAnyLoading}
             onClick={handleCancel}
-            className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 hover:text-slate-800 font-semibold text-xs sm:text-sm transition-all shadow-2xs ${
+            className={`flex-1 sm:flex-none px-4 h-9 rounded-lg border border-slate-200/90 text-slate-700 bg-white hover:bg-slate-50 font-medium text-xs sm:text-sm transition-colors shadow-2xs ${
               isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
             }`}
           >
@@ -177,7 +177,7 @@ const FormFooter = ({
           <button
             type="submit"
             disabled={isAnyLoading}
-            className={`flex-1 sm:flex-none px-8 py-2.5 rounded-xl w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:from-[#002f7a] hover:to-[#004ed6] text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(0,57,150,0.22)] transition-all flex items-center justify-center gap-2 cursor-pointer ${
+            className={`flex-1 sm:flex-none px-5 h-9 rounded-lg w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer ${
               isAnyLoading ? 'opacity-60 cursor-not-allowed' : ''
             }`}
           >

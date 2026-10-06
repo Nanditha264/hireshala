@@ -43,17 +43,13 @@ const RecentOpportunities = ({
   }, [recentTop5, selectedTab]);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 lg:p-7 shadow-2xs flex flex-col gap-4 sm:gap-5 w-full">
+    <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col gap-4 w-full">
       {/* Header Row: Title & Actions */}
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap sm:flex-nowrap">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-base xs:text-lg  font-semibold text-slate-900 tracking-tight">
-              Recent Jobs &amp; Internships
-            </h2>
-
-          </div>
-
+          <h2 className="text-base font-semibold text-slate-900 tracking-tight">
+            Recent Jobs &amp; Internships
+          </h2>
         </div>
 
         {/* View All Button */}
@@ -61,10 +57,10 @@ const RecentOpportunities = ({
           <button
             type="button"
             onClick={() => navigate("/recruiter/jobs")}
-            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#003996] hover:border-blue-200 px-3.5 py-2 rounded-xl text-xs  font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs active:scale-95"
+            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-blue-600 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <span>View All Listings</span>
-            <ArrowUpRight size={14} className="text-slate-400" />
+            <ArrowUpRight size={13} className="text-slate-400" />
           </button>
         </div>
       </div>
@@ -93,12 +89,12 @@ const RecentOpportunities = ({
             ))}
           </div>
         ) : filteredList.length === 0 ? (
-          <div className="text-center py-12 px-4 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#003996] border border-blue-100 flex items-center justify-center">
+          <div className="text-center py-12 px-4 bg-slate-50/70 rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
               <Briefcase size={22} />
             </div>
             <div>
-              <p className="text-sm font-bold text-slate-800">
+              <p className="text-sm font-semibold text-slate-800">
                 No recent opportunities in this category
               </p>
               <p className="text-xs text-slate-500 max-w-sm mt-1">
@@ -109,7 +105,7 @@ const RecentOpportunities = ({
               <button
                 type="button"
                 onClick={() => navigate("/recruiter/post-job")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#003996] to-[#005DF6] text-white text-xs font-semibold shadow-xs hover:shadow-sm transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-xs transition-colors cursor-pointer active:scale-95"
               >
                 <Plus size={14} />
                 <span>Post Job</span>
@@ -117,7 +113,7 @@ const RecentOpportunities = ({
               <button
                 type="button"
                 onClick={() => navigate("/recruiter/post-internship")}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold shadow-2xs transition-all cursor-pointer active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium shadow-2xs transition-colors cursor-pointer active:scale-95"
               >
                 <Plus size={14} />
                 <span>Post Internship</span>

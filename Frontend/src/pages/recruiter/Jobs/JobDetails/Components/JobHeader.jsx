@@ -45,32 +45,10 @@ const JobHeader = ({
           type="button"
           onClick={onBack}
           aria-label="Go back"
-          className="
-            w-[91px]
-            h-[38px]
-            px-4
-            py-2
-            rounded-[6px]
-            border
-            border-[#0E6FFD]
-            bg-white/80
-            hover:bg-blue-50
-            text-[#0E6FFD]
-            flex
-            items-center
-            justify-center
-            gap-1.5
-            transition-colors
-            focus:outline-none
-            focus:ring-2
-            focus:ring-blue-300
-            cursor-pointer
-          "
+          className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
         >
-          <ArrowLeft className="w-4 h-4 text-[#0E6FFD]" />
-          <span className="w-[33px] h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-normal text-[#0E6FFD] text-center inline-flex items-center justify-center">
-            Back
-          </span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back</span>
         </button>
       </div>
 
@@ -78,19 +56,19 @@ const JobHeader = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Title and Metadata */}
         <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-inter font-semibold text-[24px] leading-[28px] sm:leading-[16px] tracking-normal text-[#000000]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
               {displayTitle}
             </h1>
             {status && (
-              <span className={`inline-flex items-center px-3 py-0.5 text-xs font-semibold rounded-full border ${
+              <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-md border ${
                 status === "Closed" || status === "CLOSED" || status === "EXPIRED" || status === "Expired"
                   ? "bg-rose-50 text-rose-700 border-rose-200"
                   : status === "Accepted" || status === "PUBLISHED"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                   : status === "Under Review" || status === "UNDER_REVIEW"
-                  ? "bg-amber-50 text-amber-700 border-amber-300"
-                  : "bg-gray-100 text-gray-700 border-gray-300"
+                  ? "bg-amber-50 text-amber-700 border-amber-200"
+                  : "bg-slate-50 text-slate-700 border-slate-200"
               }`}>
                 {status === "CLOSED" || status === "EXPIRED" || status === "Closed" || status === "Expired" ? "Expired" : status}
               </span>
@@ -98,20 +76,20 @@ const JobHeader = ({
           </div>
 
           {/* Subtitle Metadata Container (Remote & HireShala & Date Posted) */}
-          <div className="flex flex-wrap items-center gap-[12px] sm:gap-[20px] mt-2.5 min-h-[16px]">
-            <span className="inline-flex items-center gap-1.5 font-inter font-normal text-[15px] leading-[16px] tracking-normal text-[#64748B]">
-              <img src={remoteLocationIcon} alt="Location" className="w-[9px] h-[11px] object-contain shrink-0" />
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2">
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
+              <img src={remoteLocationIcon} alt="Location" className="w-3 h-3 object-contain shrink-0 opacity-70" />
               {displayMode}{location && !displayMode.includes(location) ? ` (${location})` : ""}
             </span>
-            <span className="w-[4px] h-[4px] rounded-full bg-[#64748B] inline-block shrink-0" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5 font-inter font-normal text-[15px] leading-[16px] tracking-normal text-[#64748B]">
-              <img src={hireshalaBuildingIcon} alt="Company" className="w-[11px] h-[11px] object-contain shrink-0" />
+            <span className="w-1 h-1 rounded-full bg-slate-300 inline-block shrink-0" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
+              <img src={hireshalaBuildingIcon} alt="Company" className="w-3 h-3 object-contain shrink-0 opacity-70" />
               {displayCompany}
             </span>
             {datePosted && (
               <>
-                <span className="w-[4px] h-[4px] rounded-full bg-[#64748B] inline-block shrink-0" aria-hidden="true" />
-                <span className="font-inter font-normal text-[14px] leading-[16px] text-[#64748B]">
+                <span className="w-1 h-1 rounded-full bg-slate-300 inline-block shrink-0" aria-hidden="true" />
+                <span className="text-xs sm:text-sm text-slate-400 font-normal">
                   Posted: {datePosted}
                 </span>
               </>
@@ -120,7 +98,7 @@ const JobHeader = ({
         </div>
 
         {/* Edit and Delete Actions */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           {/* Edit Job Button */}
           <button
             type="button"
@@ -128,63 +106,30 @@ const JobHeader = ({
             disabled={!isEditable}
             title={!isEditable ? "Only draft or rejected listings can be edited" : undefined}
             className={`
-              flex-1
-              sm:flex-none
-              sm:w-auto
-              h-[38px]
-              px-4
-              py-[11px]
-              rounded-[12px]
-              flex
-              items-center
-              justify-center
-              transition-all
+              flex-1 sm:flex-none
+              h-9 px-4 rounded-lg
+              flex items-center justify-center gap-1.5
+              text-xs sm:text-sm font-medium
+              transition-colors
               ${
                 isEditable
-                  ? "bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)] hover:opacity-95 text-white active:scale-[0.98] cursor-pointer"
-                  : "bg-gray-300 text-gray-500 cursor-not-allowed opacity-60 pointer-events-none"
+                  ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+                  : "bg-slate-100 text-slate-400 cursor-not-allowed pointer-events-none"
               }
             `}
           >
-            <div className="flex items-center justify-center gap-[6px]">
-              <span className={`whitespace-nowrap font-inter font-medium text-[15px] leading-[16px] tracking-normal ${isEditable ? "text-white" : "text-gray-500"}`}>
-                {editLabel}
-              </span>
-              <img src={editPenIcon} alt="Edit" className={`w-[14px] h-[14px] object-contain shrink-0 ${!isEditable ? "opacity-50" : ""}`} />
-            </div>
+            <span>{editLabel}</span>
+            <img src={editPenIcon} alt="Edit" className={`w-3.5 h-3.5 object-contain shrink-0 ${!isEditable ? "opacity-40" : ""}`} />
           </button>
 
           {/* Delete Job Button */}
           <button
             type="button"
             onClick={onDelete}
-            className="
-              flex-1
-              sm:flex-none
-              sm:w-auto
-              h-[38px]
-              px-4
-              py-[11px]
-              rounded-[12px]
-              border
-              border-[#E11D48]
-              bg-white
-              hover:bg-rose-50/50
-              text-[#E11D48]
-              flex
-              items-center
-              justify-center
-              transition-all
-              active:scale-[0.98]
-              cursor-pointer
-            "
+            className="flex-1 sm:flex-none h-9 px-4 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
           >
-            <div className="flex items-center justify-center gap-[6px]">
-              <span className="whitespace-nowrap font-inter font-medium text-[15px] leading-[16px] tracking-normal text-[#E11D48]">
-                {deleteLabel}
-              </span>
-              <img src={deleteBinIcon} alt="Delete" className="w-[14px] h-[14px] object-contain shrink-0" />
-            </div>
+            <span>{deleteLabel}</span>
+            <img src={deleteBinIcon} alt="Delete" className="w-3.5 h-3.5 object-contain shrink-0" />
           </button>
         </div>
       </div>

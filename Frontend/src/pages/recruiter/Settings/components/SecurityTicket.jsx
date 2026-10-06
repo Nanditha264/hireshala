@@ -6,16 +6,15 @@ const SecurityTicket = () => {
   const [ticketRefresh, setTicketRefresh] = useState(0);
   return (
     
-    <section className="min-h-screen bg-[#F0F3F6] mt-8 ">
+    <section className="bg-transparent mt-8">
       {/* Header */}
-      <div className="mb-2">
-        <h1 className="text-sm  font-bold  font-inter tracking-tight text-[#001D54] sm:text-2xl">
+      <div className="mb-5 sm:mb-6">
+        <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
           Security &amp; Ticket Desk
-        </h1>
+        </h2>
 
-        <p className="mt-1 text-sm text-[#414755] sm:text-base">
-          Raise a ticket to audit job postings, screening, or profile
-          verification logs
+        <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+          Raise a ticket to audit job postings, screening, or profile verification logs
         </p>
       </div>
 

@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { Briefcase, GraduationCap, CheckCircle2, XCircle } from "lucide-react";
 
 const JobsStats = ({ listings = [], selectedFilter, onSelectFilter }) => {
   const statsCounts = useMemo(() => {
@@ -15,78 +14,61 @@ const JobsStats = ({ listings = [], selectedFilter, onSelectFilter }) => {
       key: "Jobs",
       label: "Jobs",
       count: statsCounts.jobs,
-      topBorder: "border-t-[#003996]",
-      activeRing: "ring-2 ring-blue-500/20 border-blue-500",
-      icon: Briefcase,
-      iconBg: "bg-blue-50 text-[#003996]",
-      tag: "Live Jobs",
-      tagBg: "bg-blue-50 text-[#003996]",
+      activeColor: "border-blue-500 bg-blue-50/20 shadow-xs",
     },
     {
       key: "Internships",
       label: "Internships",
       count: statsCounts.internships,
-      topBorder: "border-t-[#9333EA]",
-      activeRing: "ring-2 ring-purple-500/20 border-purple-500",
-      icon: GraduationCap,
-      iconBg: "bg-[#F3E8FF] text-[#9333EA]",
-      tag: "Interns",
-      tagBg: "bg-[#F3E8FF] text-[#9333EA]",
+      activeColor: "border-purple-500 bg-purple-50/20 shadow-xs",
     },
     {
       key: "Active",
       label: "Active",
       count: statsCounts.active,
-      topBorder: "border-t-[#10B981]",
-      activeRing: "ring-2 ring-emerald-500/20 border-emerald-500",
-      icon: CheckCircle2,
-      iconBg: "bg-[#ECFDF5] text-[#059669]",
-      tag: "Active Now",
-      tagBg: "bg-[#ECFDF5] text-[#059669]",
+      activeColor: "border-emerald-500 bg-emerald-50/20 shadow-xs",
     },
     {
       key: "Closed",
       label: "Closed",
       count: statsCounts.closed,
-      topBorder: "border-t-[#EF4444]",
-      activeRing: "ring-2 ring-rose-500/20 border-rose-500",
-      icon: XCircle,
-      iconBg: "bg-[#FEF2F2] text-[#DC2626]",
-      tag: "Closed",
-      tagBg: "bg-[#FEF2F2] text-[#DC2626]",
+      activeColor: "border-rose-500 bg-rose-50/20 shadow-xs",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full">
+    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 w-full">
       {cards.map((card) => {
         const isSelected = selectedFilter === card.key;
-        const IconComponent = card.icon;
         return (
           <div
             key={card.key}
+            role="button"
+            tabIndex={0}
             onClick={() => onSelectFilter?.(card.key)}
-            className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] ${card.topBorder} ${
-              isSelected ? card.activeRing : "hover:border-slate-300"
-            } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSelectFilter?.(card.key);
+              }
+            }}
+            className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${
+              isSelected
+                ? card.activeColor
+                : "border-slate-200/90 hover:border-slate-300 hover:shadow-xs"
+            }`}
           >
-            {/* Top Row: Label & Icon */}
+            {/* Top Row: Label */}
             <div className="flex items-center justify-between gap-2">
-              <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">
+              <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
                 {card.label}
-              </p>
-              <div className={`p-2.5 rounded-xl ${card.iconBg} shrink-0 flex items-center justify-center`}>
-                <IconComponent className="w-5 h-5 sm:w-5 sm:h-5" />
-              </div>
+              </span>
             </div>
 
-            {/* Bottom Row: Big Count & Badge */}
-            <div className="flex items-end justify-between gap-2 mt-4">
-              <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+            {/* Bottom Row: Value */}
+            <div className="flex items-end justify-between gap-2">
+              <span className="text-2xl font-medium text-slate-900 tracking-tight leading-none">
                 {card.count}
-              </p>
-              <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${card.tagBg}`}>
-                {card.tag}
               </span>
             </div>
           </div>
@@ -97,3 +79,4 @@ const JobsStats = ({ listings = [], selectedFilter, onSelectFilter }) => {
 };
 
 export default JobsStats;
+

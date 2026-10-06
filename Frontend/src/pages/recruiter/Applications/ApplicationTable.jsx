@@ -48,8 +48,8 @@ const ApplicationTable = ({
       candidates && candidates.length > 0
         ? candidates
         : loading
-        ? []
-        : DEFAULT_MOCK_CANDIDATES;
+          ? []
+          : DEFAULT_MOCK_CANDIDATES;
 
     // 1. Search term filter
     if (searchTerm && searchTerm.trim()) {
@@ -185,13 +185,13 @@ const ApplicationTable = ({
                     {/* CANDIDATE AVATAR + DETAILS */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#003996] to-[#005DF6] text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-xs shrink-0">
                           {getInitials(candidate.name)}
                         </div>
                         <div className="min-w-0">
                           <p
                             onClick={() => onViewProfile?.(candidate)}
-                            className="text-sm font-bold text-slate-900 hover:text-[#003996] transition-colors cursor-pointer truncate"
+                            className="text-sm font-semibold text-slate-900 hover:text-blue-600 transition-colors cursor-pointer truncate"
                           >
                             {candidate.name}
                           </p>
@@ -213,11 +213,10 @@ const ApplicationTable = ({
                     {/* TYPE */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
-                          (candidate.type || "").toLowerCase() === "internship"
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${(candidate.type || "").toLowerCase() === "internship"
                             ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
                             : "bg-blue-50 text-[#003996] border-blue-200/60"
-                        }`}
+                          }`}
                       >
                         {candidate.type || "Job"}
                       </span>
@@ -281,26 +280,24 @@ const ApplicationTable = ({
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                            currentStatus === "Shortlisted"
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${currentStatus === "Shortlisted"
                               ? "bg-amber-50 text-amber-700 border-amber-200/60"
                               : currentStatus === "Selected" || currentStatus === "Accepted"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-                              : currentStatus === "Rejected"
-                              ? "bg-rose-50 text-rose-700 border-rose-200/60"
-                              : "bg-blue-50 text-[#003996] border-blue-200/60"
-                          }`}
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                                : currentStatus === "Rejected"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200/60"
+                                  : "bg-blue-50 text-[#003996] border-blue-200/60"
+                            }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              currentStatus === "Shortlisted"
+                            className={`w-1.5 h-1.5 rounded-full ${currentStatus === "Shortlisted"
                                 ? "bg-amber-500"
                                 : currentStatus === "Selected" || currentStatus === "Accepted"
-                                ? "bg-emerald-500"
-                                : currentStatus === "Rejected"
-                                ? "bg-rose-500"
-                                : "bg-[#005DF6]"
-                            }`}
+                                  ? "bg-emerald-500"
+                                  : currentStatus === "Rejected"
+                                    ? "bg-rose-500"
+                                    : "bg-[#005DF6]"
+                              }`}
                           />
                           {currentStatus}
                         </span>

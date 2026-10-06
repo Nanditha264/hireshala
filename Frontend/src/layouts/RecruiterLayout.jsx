@@ -36,7 +36,7 @@ export default function RecruiterLayout() {
             aria-label="Close sidebar overlay"
           />
           {/* Sidebar Drawer */}
-          <div className="relative w-[304px] h-full bg-white shadow-xl animate-in slide-in-from-left duration-300">
+          <div className="relative w-[260px] h-full bg-white shadow-xl animate-in slide-in-from-left duration-300">
             <RecruiterSidebar closeSidebar={() => setIsMobileSidebarOpen(false)} />
           </div>
         </div>

@@ -389,7 +389,7 @@ export default function PostInternship() {
             </div>
             {/* Section: Internship Description */}
             <div className="mb-8">
-              <h3 className="text-xl font-extrabold text-gray-900 mb-5">Internship Description</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">Internship Description</h3>
               <RichTextArea label="About the Role" value={formData.aboutRole} onChange={(val) => handleInputChange('aboutRole', val)} />
               <RichTextArea label="Roles and Responsibility" value={formData.rolesResp} onChange={(val) => handleInputChange('rolesResp', val)} />
               <RichTextArea label="Requirements" value={formData.requirements} onChange={(val) => handleInputChange('requirements', val)} />
@@ -399,7 +399,7 @@ export default function PostInternship() {
             </div>
             {/* Section: Skills Required */}
             <div className="mb-8">
-              <h3 className="text-xl font-extrabold text-gray-900 mb-3">Skills Required</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-3">Skills Required</h3>
               <SkillsSection skills={skills} skillInput={skillInput} setSkillInput={setSkillInput} addSkill={addSkill} removeSkill={removeSkill} recommendedSkills={RECOMMENDED_SKILLS} pillBorderColor="border-blue-200" />
             </div>
             {/* Section: Internship Type */}
@@ -408,7 +408,7 @@ export default function PostInternship() {
             </div>
             {/* Section: Stipend & Perks */}
             <div className="mb-8">
-              <h3 className="text-xl font-extrabold text-black-900 mb-4">Stipend &amp; Perks</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">Stipend &amp; Perks</h3>
               {/* Stipend Range */}
               {isPaidInternship && (
                 <fieldset className="mb-6 border-none p-0 m-0">

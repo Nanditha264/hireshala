@@ -129,16 +129,16 @@ onTicketCreated?.();
 
   return (
     <>
-      <section className="w-full mt-4">
-      <div className="w-full max-w-[600px]     rounded-2xl border border-[#F0F3FF] bg-white px-6 py-9 shadow-[0_5px_15px_rgba(0,0,0,0.08)] sm:px-8 sm:py-8 lg:px-8 lg:py-8">
-        <h2 className="mb-6 font-inter text-2xl font-bold text-[#000000]">
+      <section className="w-full">
+      <div className="w-full max-w-[600px] rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
+        <h2 className="mb-5 text-sm sm:text-base font-semibold text-slate-800">
           Raise New Ticket
         </h2>
 
         <form
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="w-full space-y-10"
+          className="w-full space-y-4"
         >
           {/* Category */}
           <div className="w-full">
@@ -162,7 +162,7 @@ onTicketCreated?.();
           <div className="w-full">
             <label
               htmlFor="subject"
-              className="mb-2 block text-sm font-semibold text-[#414755]"
+              className="mb-1.5 block text-xs sm:text-sm font-medium text-slate-700"
             >
               Subject Summary
             </label>
@@ -183,10 +183,10 @@ onTicketCreated?.();
               aria-describedby={
                 errors.subject ? "subject-error" : undefined
               }
-              className={`h-[60px] w-full rounded-lg border bg-[#F8FAFC] px-4 text-sm outline-none transition placeholder:text-[#7B8494] focus:ring-2 ${
+              className={`h-10 w-full rounded-lg border bg-white px-3.5 text-sm font-normal text-slate-800 outline-none transition placeholder:text-slate-400 ${
                 errors.subject
-                  ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                  : "border-transparent text-[#374151] focus:border-[#0069DC] focus:ring-blue-100"
+                  ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
+                  : "border-slate-200/90 focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
               }`}
             />
 
@@ -194,7 +194,7 @@ onTicketCreated?.();
               <p
                 id="subject-error"
                 role="alert"
-                className="mt-1.5 text-xs font-medium text-red-600"
+                className="mt-1 text-xs font-medium text-red-600"
               >
                 {errors.subject.message}
               </p>
@@ -205,15 +205,15 @@ onTicketCreated?.();
           <div className="w-full">
             <label
               htmlFor="description"
-              className="mb-2 block text-sm font-semibold text-[#414755]"
+              className="mb-1.5 block text-xs sm:text-sm font-medium text-slate-700"
             >
               Detailed Issue Description
             </label>
 
             <textarea
   id="description"
-  rows={5}
-  placeholder={"Describe logs or candidate IDs\naffected..."}
+  rows={4}
+  placeholder={"Describe logs or candidate IDs affected..."}
   {...register("description", {
     onChange: (e) => {
       e.target.value = e.target.value.replace(/[^A-Za-z0-9\s]/g, "");
@@ -223,10 +223,10 @@ onTicketCreated?.();
   aria-describedby={
     errors.description ? "description-error" : undefined
   }
-  className={`min-h-[140px] w-full resize-y rounded-lg border bg-[#F8FAFC] px-4 py-4 text-sm leading-6 outline-none transition placeholder:text-[#7B8494] focus:ring-2 ${
+  className={`min-h-[100px] w-full resize-y rounded-lg border bg-white px-3.5 py-2.5 text-sm font-normal text-slate-800 outline-none transition placeholder:text-slate-400 ${
     errors.description
-      ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-      : "border-transparent text-[#374151] focus:border-[#0069DC] focus:ring-blue-100"
+      ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
+      : "border-slate-200/90 focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
   }`}
 ></textarea>
 
@@ -234,7 +234,7 @@ onTicketCreated?.();
   <p
     id="description-error"
     role="alert"
-    className="mt-1.5 text-xs font-medium text-red-600"
+    className="mt-1 text-xs font-medium text-red-600"
   >
     {errors.description.message}
   </p>
@@ -243,17 +243,13 @@ onTicketCreated?.();
           </div>
 
           {/* Submit */}
-          <div className="mt-8 flex justify-center sm:mb-12">
+          <div className="pt-2 flex justify-start">
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border-2 border-transparent px-10 py-3.5 font-inter text-[16px] font-semibold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:border-white hover:shadow-[0px_3px_6px_0px_#2664EB] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto md:text-lg whitespace-nowrap"
-              style={{
-                background:
-                  "linear-gradient(270.23deg, #005FF9 0.01%, #003893 99.82%)",
-              }}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 px-5 h-9 text-xs sm:text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
-              <Send size={17} aria-hidden="true" />
+              <Send size={15} aria-hidden="true" />
 
               {isSubmitting
                 ? "Submitting..."

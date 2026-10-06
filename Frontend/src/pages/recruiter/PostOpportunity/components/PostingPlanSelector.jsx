@@ -160,8 +160,8 @@ const PostingPlanSelector = ({
               <div>
                 <div className="flex items-start justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-slate-900">Free Post</h3>
-                    <div className="text-3xl font-extrabold text-[#003996] my-1 tracking-tight">
+                    <h3 className="text-base font-semibold text-slate-900">Free Post</h3>
+                    <div className="text-2xl font-medium text-slate-900 my-1 tracking-tight">
                       ₹0
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 mb-5">
@@ -170,8 +170,8 @@ const PostingPlanSelector = ({
                   </div>
                   <div className="ml-4 flex-shrink-0 pt-0.5">
                     {selectedPlan === "free" ? (
-                      <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#003996] to-[#005DF6] flex items-center justify-center text-white shadow-2xs">
-                        <Check size={14} className="stroke-[3]" />
+                      <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-2xs">
+                        <Check size={12} className="stroke-[3]" />
                       </div>
                     ) : (
                       <div className="w-6 h-6 rounded-full border-2 border-slate-300" />
@@ -226,11 +226,11 @@ const PostingPlanSelector = ({
               <div>
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60 text-[11px] font-bold mb-1">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/60 text-[11px] font-medium mb-1">
                       <Sparkles size={12} /> Featured
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">Premium Post</h3>
-                    <div className="text-3xl font-extrabold text-[#003996] my-1 tracking-tight">
+                    <h3 className="text-base font-semibold text-slate-900">Premium Post</h3>
+                    <div className="text-2xl font-medium text-blue-700 my-1 tracking-tight">
                       {quota.premiumPrice}
                     </div>
                     <p className="text-xs sm:text-sm text-slate-500 mb-5">
@@ -239,8 +239,8 @@ const PostingPlanSelector = ({
                   </div>
                   <div className="ml-4 flex-shrink-0 pt-0.5">
                     {selectedPlan === "premium" ? (
-                      <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#003996] to-[#005DF6] flex items-center justify-center text-white shadow-2xs">
-                        <Check size={14} className="stroke-[3]" />
+                      <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-white shadow-2xs">
+                        <Check size={12} className="stroke-[3]" />
                       </div>
                     ) : (
                       <div className="w-6 h-6 rounded-full border-2 border-slate-300" />

@@ -37,7 +37,7 @@ const StatCard = memo(
         {loading ? (
           <div className="h-7 w-14 bg-slate-100 animate-pulse rounded-lg" />
         ) : (
-          <span className="text-2xl font-bold text-slate-900 tracking-tight leading-none">
+          <span className="text-2xl font-medium text-slate-900 tracking-tight leading-none">
             {value}
           </span>
         )}

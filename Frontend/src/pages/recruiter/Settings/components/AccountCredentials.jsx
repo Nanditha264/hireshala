@@ -103,29 +103,29 @@ const onSubmit = async (data) => {
   return (
     <section className="w-full">
       {/* Heading */}
-      <div className="mb-6">
-        <h1 className="font-inter text-xl font-bold text-[#111C2D] sm:text-2xl">
-          Account & Credentials
+      <div className="mb-5 sm:mb-6">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
+          Account &amp; Credentials
         </h1>
 
-        <p className="mt-1 text-sm text-[#414755] sm:text-base">
-          Configure security clearances and manage active sessions
+        <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+          Configure security clearances and manage active credentials
         </p>
       </div>
 
       {/* Card */}
-      <div className="w-full rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-[0_4px_4px_0px_#00000040] sm:p-7">
+      <div className="w-full rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
         {/* Card Header */}
         <div className="mb-6 flex items-center gap-2">
           <KeyRound
-            size={20}
-            strokeWidth={2.5}
-            className="rotate-45 text-[#0069DC]"
+            size={18}
+            strokeWidth={2}
+            className="rotate-45 text-blue-600"
             aria-hidden="true"
           />
 
-          <h2 className="font-inter text-base font-semibold text-[#111C2D] sm:text-lg">
-            Change Password Key
+          <h2 className="text-sm sm:text-base font-semibold text-slate-800">
+            Change Password
           </h2>
         </div>
 
@@ -174,11 +174,7 @@ const onSubmit = async (data) => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="group inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl border-2 border-transparent px-10 py-3.5 font-inter text-[16px] font-semibold text-white shadow-md transition-all duration-200 hover:scale-[1.02] hover:border-white hover:shadow-[0px_3px_6px_0px_#2664EB] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto md:text-lg"
-              style={{
-                background:
-                  "linear-gradient(270.23deg, #005FF9 0.01%, #003893 99.82%)",
-              }}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 px-5 h-9 text-xs sm:text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {isSubmitting
                 ? "Updating Password..."
@@ -204,7 +200,7 @@ const PasswordInput = ({
     <div className="w-full">
       <label
         htmlFor={id}
-        className="mb-2 block font-inter text-sm font-semibold text-[#4B5563]"
+        className="mb-1.5 block text-xs sm:text-sm font-medium text-slate-700"
       >
         {label}
       </label>
@@ -221,10 +217,10 @@ const PasswordInput = ({
           placeholder="Enter your password"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`h-12 w-full rounded-lg border bg-[#F7F9FC] px-4 pr-12 text-sm font-medium text-[#1F2937] outline-none transition placeholder:text-[#374151] ${
+          className={`h-10 w-full rounded-lg border bg-white px-3.5 pr-10 text-sm font-normal text-slate-800 outline-none transition placeholder:text-slate-400 ${
             error
-              ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-              : "border-transparent focus:border-[#0069DC] focus:ring-2 focus:ring-blue-100"
+              ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
+              : "border-slate-200/90 focus:border-blue-500 focus:ring-1 focus:ring-blue-100"
           }`}
           {...register(id, {
             onChange: (e) => {

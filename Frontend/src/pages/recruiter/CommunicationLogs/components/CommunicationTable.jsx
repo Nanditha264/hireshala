@@ -65,17 +65,17 @@ export default function CommunicationTable({
                         <tbody className="divide-y divide-gray-100">
                             {paginatedTickets.map((ticket) => (
                                 <tr key={ticket.id} className="hover:bg-slate-50 transition-colors">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className="px-2.5 py-1 bg-blue-50 text-blue-600 rounded text-xs font-semibold border border-blue-100">
+                                    <td className="px-6 py-3.5 whitespace-nowrap">
+                                        <span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium border border-blue-200/80">
                                             {ticket.id}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 max-w-xs">
-                                        <p className="font-semibold text-gray-900 truncate">{ticket.subject}</p>
-                                        <p className="text-gray-400 truncate mt-0.5 text-xs">{ticket.desc}</p>
+                                    <td className="px-6 py-3.5 max-w-xs">
+                                        <p className="font-medium text-slate-900 truncate">{ticket.subject}</p>
+                                        <p className="text-slate-400 truncate mt-0.5 text-xs">{ticket.desc}</p>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-gray-700">{ticket.category}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap font-semibold text-center">
+                                    <td className="px-6 py-3.5 whitespace-nowrap text-slate-700 text-xs">{ticket.category}</td>
+                                    <td className="px-6 py-3.5 whitespace-nowrap font-medium text-center text-xs">
                                         <div className="flex items-center justify-center gap-1.5">
                                             <span className={`w-2 h-2 rounded-full ${
                                                 ticket.status.toLowerCase() === 'open' ? 'bg-blue-500' :
@@ -85,14 +85,14 @@ export default function CommunicationTable({
                                             <span className={getStatusColor(ticket.status)}>{ticket.status.toUpperCase()}</span>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <p className="text-gray-900 font-medium">{ticket.date}</p>
-                                        <p className="text-gray-400 text-xs mt-0.5">{ticket.time} by {ticket.author}</p>
+                                    <td className="px-6 py-3.5 whitespace-nowrap">
+                                        <p className="text-slate-900 font-medium text-xs">{ticket.date}</p>
+                                        <p className="text-slate-400 text-xs mt-0.5">{ticket.time} by {ticket.author}</p>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-6 py-3.5 whitespace-nowrap">
                                         <button
                                             onClick={() => setSelectedTicket(ticket)}
-                                            className="px-4 py-1.5 bg-gradient-to-b from-[#003996] to-[#005DF6] text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-sm"
+                                            className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg transition-colors cursor-pointer"
                                         >
                                             View Logs
                                         </button>

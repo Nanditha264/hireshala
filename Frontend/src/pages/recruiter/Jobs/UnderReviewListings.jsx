@@ -257,30 +257,28 @@ export default function UnderReviewListings({ listType = "jobs" }) {
   };
 
   return (
-    <div className="-m-4 md:-m-6 p-4 md:p-6 bg-white min-h-full space-y-5 md:space-y-6 font-inter relative">
+    <div className="min-h-full space-y-5 md:space-y-6 relative">
       <div className="hidden md:block">
         <button 
           type="button"
           onClick={() => navigate(listType === "internships" ? "/recruiter/internships" : "/recruiter/jobs")} 
-          className="w-[91px] h-[38px] px-4 py-2 rounded-[6px] border border-[#0E6FFD] bg-white text-[#0E6FFD] flex items-center justify-center gap-1.5 cursor-pointer"
+          className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
         >
-          <img src={blueLeftArrow} alt="Back" className="w-4 h-4 object-contain" />
-          <span className="w-[33px] h-[20px] font-inter font-medium text-[14px] leading-[20px] tracking-normal text-[#0E6FFD] text-center inline-flex items-center justify-center">
-            Back
-          </span>
+          <img src={blueLeftArrow} alt="Back" className="w-3.5 h-3.5 object-contain" />
+          <span>Back</span>
         </button>
       </div>
 
       <div className="w-full flex flex-col gap-1">
-        <h1 className="font-inter font-bold text-[22px] md:text-[24px] leading-[30px] md:leading-[32px] tracking-normal text-[#111827]">
+        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
           Your Posted Listings
         </h1>
-        <p className="font-inter font-normal text-[13px] md:text-[14px] leading-[20px] tracking-normal text-[#6B7280] whitespace-normal sm:whitespace-nowrap">
+        <p className="text-xs sm:text-sm text-slate-500 font-normal">
           Track and manage all your {listType === "internships" ? "internship postings" : "job postings"} that are currently under review.
         </p>
       </div>
 
-      <div className="w-full bg-white rounded-[8px] border border-[#E5E7EB] shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] overflow-hidden flex flex-col justify-between">
+      <div className="w-full bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden flex flex-col justify-between">
         <div className="w-full overflow-x-auto no-scrollbar">
           <table className="w-full min-w-[1000px] text-left border-collapse">
             <thead>

@@ -52,13 +52,13 @@ const CompanyDetails = ({ data, onEdit }) => {
                 </div>
               )}
               <div className="flex items-center gap-2">
-                <span className="font-inter font-semibold text-[14px] leading-[20px] tracking-[0px] text-[#1F2937] break-words">
+                <span className="font-medium text-sm text-slate-800 break-words">
                   {logoFileName}
                 </span>
                 <button
                   type="button"
                   onClick={handleView}
-                  className="text-[#3B82F6] hover:text-[#1D4ED8] text-[12px] font-semibold text-sm cursor-pointer ml-2 transition-colors"
+                  className="text-blue-600 hover:text-blue-700 text-xs font-medium cursor-pointer ml-2 transition-colors"
                 >
                   View
                 </button>

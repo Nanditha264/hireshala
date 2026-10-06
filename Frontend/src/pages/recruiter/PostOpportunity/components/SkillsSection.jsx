@@ -104,9 +104,9 @@ const SkillsSection = ({
             <button
               type="button"
               onClick={handleAddClick}
-              className="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-[#003996] to-[#005DF6] hover:from-[#002f7a] hover:to-[#004ed6] text-white rounded-xl text-xs font-bold shadow-2xs active:scale-95 transition-all shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium shadow-2xs transition-colors shrink-0 cursor-pointer"
             >
-              <Plus size={13} className="stroke-[3]" />
+              <Plus size={13} className="stroke-[2.5]" />
               <span>Add</span>
             </button>
           )}

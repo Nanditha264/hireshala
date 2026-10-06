@@ -788,7 +788,7 @@ const validateJobForm = (formData, ctcToggle) => {
             {/* Description Section */}
             <div className="mb-8">
               {" "}
-              <h3 className="text-xl font-extrabold text-black mb-5">
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">
                 Job Description
               </h3>
               <RichTextArea
@@ -851,24 +851,22 @@ const validateJobForm = (formData, ctcToggle) => {
                     <button
                       type="button"
                       onClick={() => setCtcToggle("offered")}
-                      className={`flex items-center justify-center rounded-lg px-3.5 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ${ctcToggle === "offered" ? "bg-gradient-to-r from-[#003996] to-[#005DF6] text-white shadow-[0_6px_16px_rgba(0,89,246,0.22)]" : "bg-transparent text-[#5B6577] hover:bg-gray-50"}`}
+                      className={`flex items-center justify-center rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${ctcToggle === "offered" ? "bg-blue-600 text-white shadow-2xs" : "bg-transparent text-[#5B6577] hover:bg-slate-50"}`}
                     >
-                      {" "}
                       {ctcToggle === "offered" && (
                         <span className="mr-1">✓</span>
-                      )}{" "}
-                      CTC Offered{" "}
+                      )}
+                      CTC Offered
                     </button>
                     <button
                       type="button"
                       onClick={() => setCtcToggle("notDisclosed")}
-                      className={`flex items-center justify-center rounded-lg px-3.5 sm:px-5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 ${ctcToggle === "notDisclosed" ? "bg-gradient-to-r from-[#003996] to-[#005DF6] text-white shadow-[0_6px_16px_rgba(0,89,246,0.22)]" : "bg-transparent text-[#5B6577] hover:bg-gray-50"}`}
+                      className={`flex items-center justify-center rounded-lg px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${ctcToggle === "notDisclosed" ? "bg-blue-600 text-white shadow-2xs" : "bg-transparent text-[#5B6577] hover:bg-slate-50"}`}
                     >
-                      {" "}
                       {ctcToggle === "notDisclosed" && (
                         <span className="mr-1">✓</span>
-                      )}{" "}
-                      Not Disclosed{" "}
+                      )}
+                      Not Disclosed
                     </button>
                   </div>{" "}
                 </div>{" "}
@@ -983,7 +981,7 @@ const validateJobForm = (formData, ctcToggle) => {
             {/* Benefits Section */}
             <div className="mb-8">
               {" "}
-              <h3 className="text-xl font-extrabold text-[#101828] mb-1">
+              <h3 className="text-lg font-semibold text-slate-900 mb-1">
                 Employee Benefits
               </h3>
               <p className="text-xs text-[#667085] mb-4">

@@ -1,5 +1,4 @@
 import React from "react";
-import { UserCheck, Briefcase, GraduationCap } from "lucide-react";
 
 const ShortlistedStats = ({
   candidates = [],
@@ -9,14 +8,14 @@ const ShortlistedStats = ({
 }) => {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 md:gap-5 w-full">
         {[1, 2, 3].map((item) => (
           <div
             key={item}
-            className="bg-white rounded-2xl border border-slate-200/80 p-5 animate-pulse"
+            className="bg-white rounded-xl border border-slate-200/90 p-3.5 sm:p-4 h-[90px] flex flex-col justify-between animate-pulse"
           >
-            <div className="h-4 w-24 bg-slate-100 rounded mb-3" />
-            <div className="h-8 w-12 bg-slate-200 rounded" />
+            <div className="h-3 w-20 bg-slate-100 rounded" />
+            <div className="h-7 w-12 bg-slate-100 rounded" />
           </div>
         ))}
       </div>
@@ -36,38 +35,22 @@ const ShortlistedStats = ({
       id: "All",
       label: "Total Shortlisted",
       value: totalShortlisted,
-      topBorder: "border-t-[#003996]",
-      icon: UserCheck,
-      iconBg: "bg-blue-50 text-[#003996]",
-      tag: "All Candidates",
-      tagBg: "bg-blue-50 text-[#003996]",
     },
     {
       id: "Jobs",
       label: "Jobs",
       value: jobsCount,
-      topBorder: "border-t-[#9333EA]",
-      icon: Briefcase,
-      iconBg: "bg-[#F3E8FF] text-[#9333EA]",
-      tag: "Job Roles",
-      tagBg: "bg-[#F3E8FF] text-[#9333EA]",
     },
     {
       id: "Internships",
       label: "Internships",
       value: internshipsCount,
-      topBorder: "border-t-[#10B981]",
-      icon: GraduationCap,
-      iconBg: "bg-[#ECFDF5] text-[#059669]",
-      tag: "Intern Roles",
-      tagBg: "bg-[#ECFDF5] text-[#059669]",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 w-full">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 md:gap-5 w-full">
       {cards.map((card, idx) => {
-        const IconComponent = card.icon;
         const isActive = activeType === card.id;
 
         return (
@@ -82,33 +65,23 @@ const ShortlistedStats = ({
                 onTypeSelect?.(card.id);
               }
             }}
-            className={`relative bg-white rounded-2xl border border-slate-200/90 border-t-[3.5px] ${card.topBorder
-              } p-4 sm:p-5 shadow-2xs transition-all cursor-pointer flex flex-col justify-between ${isActive
-                ? "shadow-md -translate-y-0.5 bg-blue-50/15"
-                : "hover:shadow-md hover:-translate-y-0.5 hover:border-slate-300"
-              }`}
+            className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${
+              isActive
+                ? "border-blue-500 bg-blue-50/20 shadow-xs"
+                : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
+            }`}
           >
-            {/* Top Row: Label & Icon */}
+            {/* Top Row: Label */}
             <div className="flex items-center justify-between gap-2">
-              <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">
+              <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
                 {card.label}
-              </p>
-              <div
-                className={`p-2 sm:p-2.5 rounded-xl ${card.iconBg} shrink-0 flex items-center justify-center`}
-              >
-                <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
+              </span>
             </div>
 
-            {/* Bottom Row: Big Count & Badge Tag */}
-            <div className="flex items-end justify-between gap-2 mt-3.5 sm:mt-4">
-              <p className="text-slate-900 font-extrabold text-2xl sm:text-3xl leading-none">
+            {/* Bottom Row: Value */}
+            <div className="flex items-end justify-between gap-2">
+              <span className="text-2xl font-medium text-slate-900 tracking-tight leading-none">
                 {card.value}
-              </p>
-              <span
-                className={`px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold ${card.tagBg}`}
-              >
-                {card.tag}
               </span>
             </div>
           </div>

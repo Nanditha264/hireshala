@@ -19,9 +19,7 @@ const PRESET_CONFIGS = {
     title: "Edit Opportunity",
     confirmText: "Yes, Edit",
     loadingText: "Redirecting...",
-    confirmButtonStyle: {
-      background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)",
-    },
+    confirmButtonClass: "bg-blue-600 hover:bg-blue-700",
     renderMessage: (name) => (
       <p>
         Are you sure you want to edit{" "}
@@ -157,22 +155,22 @@ const ConfirmationModal = ({
       onClick={handleBackdropClick}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200"
     >
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 flex flex-col gap-4 animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200/80 flex flex-col gap-4 animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className={`flex items-center gap-2.5 ${resolvedIconColor}`}>
             <div
-              className={`w-10 h-10 rounded-full ${resolvedIconBgColor} flex items-center justify-center`}
+              className={`w-9 h-9 rounded-xl ${resolvedIconBgColor} flex items-center justify-center`}
             >
-              <ModalIcon size={20} />
+              <ModalIcon size={18} />
             </div>
-            <h3 className="text-lg font-bold text-gray-900">{resolvedTitle}</h3>
+            <h3 className="text-base font-semibold text-slate-900">{resolvedTitle}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer transition-colors"
+            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer transition-colors"
           >
             <X size={18} />
           </button>
