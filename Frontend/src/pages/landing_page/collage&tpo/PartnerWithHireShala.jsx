@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import toast from "react-hot-toast";
 import Select from "../../../components/Common_ui/Select/Select";
+import { submitCollegeEnquiry } from "../../../services/college/collegeEnquiry";
 
 import {
   Building2,
@@ -316,6 +318,7 @@ export default function PartnerWithHireShalaForm({
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
@@ -388,15 +391,23 @@ export default function PartnerWithHireShalaForm({
 
   const onSubmit = async (data) => {
     try {
-      console.log("Form Data Validated Successfully:", data);
+      console.log("Submitting College Enquiry:", data);
+      const res = await submitCollegeEnquiry(data);
 
-      // API call / network delay simulation
-      await new Promise((resolve) => setTimeout(resolve, 800));
-
-      setIsSubmitted(true);
-      onSubmitted?.();
+      if (res?.success) {
+        toast.success(
+          res?.data?.message || res?.message || "College enquiry submitted successfully!"
+        );
+        setIsSubmitted(true);
+        onSubmitted?.(res?.data);
+      } else {
+        const errorMsg =
+          res?.message || res?.error?.message || "Failed to submit enquiry. Please check your details.";
+        toast.error(errorMsg);
+      }
     } catch (error) {
       console.error("Enquiry submission failed:", error);
+      toast.error(error?.response?.data?.message || error?.message || "Something went wrong. Please try again.");
     }
   };
 
@@ -439,6 +450,7 @@ export default function PartnerWithHireShalaForm({
             <button
               type="button"
               onClick={() => {
+                reset();
                 setIsSubmitted(false);
                 setTimeout(() => {
                   formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
