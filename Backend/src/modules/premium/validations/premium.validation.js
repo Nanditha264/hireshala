@@ -21,11 +21,24 @@ export const createNeedHelpSchema = z.object({
       {message: "WhatsApp number must be a valid 10-digit Indian mobile number"}
     ),
 
-  interest: z
+  supportSubject: z
     .string()
     .trim()
-    .min(10, "Please provide more details about your interest")
-    .max(1000, "Interest cannot exceed 1000 characters"),
+    .min(5, "Support subject must be at least 5 characters")
+    .max(100, "Support subject cannot exceed 100 characters"),
+
+  querySummary: z
+    .string()
+    .trim()
+    .min(10, "Query summary must be at least 10 characters")
+    .max(500, "Query summary cannot exceed 500 characters"),
+
+  messageDescription: z
+    .string()
+    .trim()
+    .min(20, "Message description must be at least 20 characters")
+    .max(2000, "Message description cannot exceed 2000 characters"),
+  
   
 });
 

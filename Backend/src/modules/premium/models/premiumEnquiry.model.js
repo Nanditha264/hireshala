@@ -30,12 +30,40 @@ const premiumEnquirySchema = new mongoose.Schema(
       trim: true,
     },
 
-    interest: {
+    supportSubject: {
       type: String,
-      required: [true, "Interest is required"],
+      enum: [ "Job / Internship",
+        "Application Status",
+        "Managed Hiring",
+        "Career Support",
+        "Profile / Account",
+        "Payment / Refund",
+        "Technical Issue",
+        "Other"
+      ],
+      required: [true, "Support subject is required"],
+    },
+
+    querySummary: {
+      type: String,
+      required: [true, "Query summary is required"],
       trim: true,
       maxlength: 1000,
     },
+
+    messageDescription: {
+      type: String,
+      required: [true, "Message description is required"],
+      trim: true,
+      maxlength: 1000,
+    },
+
+    // interest: {
+    //   type: String,
+    //   required: [true, "Interest is required"],
+    //   trim: true,
+    //   maxlength: 1000,
+    // },
 
     program: {
       type: String,

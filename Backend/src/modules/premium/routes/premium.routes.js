@@ -29,7 +29,10 @@ const router = express.Router();
  *               - fullName
  *               - email
  *               - whatsappNumber
- *               - interest
+ *               - supportSubject
+ *               - querySummary
+ *               - messageDescription
+ *               - program
  *             properties:
  *               fullName:
  *                 type: string
@@ -41,9 +44,18 @@ const router = express.Router();
  *               whatsappNumber:
  *                 type: string
  *                 example: "9876543210"
- *               interest:
+ *               supportSubject:
  *                 type: string
- *                 example: I would like to know more about the Premium Internship Program.
+ *                 example: Job / Internship
+ *               querySummary:
+ *                 type: string
+ *                 example: I have a few questions about the application process.
+ *               messageDescription:
+ *                 type: string
+ *                 example: Could you please provide more details about the eligibility criteria?
+ *               program:
+ *                 type: string
+ *                 example: Premium Internship Program / Corporate Launchpad Program / General
  *     responses:
  *       201:
  *         description: Need help request submitted successfully.
