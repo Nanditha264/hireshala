@@ -5,7 +5,6 @@ import {
   Users,
   UserCheck,
   CheckCircle2,
-  ArrowUpRight,
 } from "lucide-react";
 
 const StatCard = memo(
@@ -23,56 +22,25 @@ const StatCard = memo(
     onClick,
   }) => (
     <div
-      role="button"
-      tabIndex={0}
       onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick?.();
-        }
-      }}
-      className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between min-h-[110px] sm:min-h-[125px] relative overflow-hidden group cursor-pointer"
+      className="bg-white rounded-xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer hover:border-blue-200 hover:shadow-xs transition-all"
     >
-      {/* Top Accent Line */}
-      <div
-        className={`absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r ${accentGradient} opacity-95`}
-      />
-
-      {/* Top Row: Label & Styled Icon */}
+      {/* Top Row: Label */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-slate-500 text-xs sm:text-sm font-semibold tracking-wide truncate">
+        <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
           {label}
         </span>
-
-        <div className="flex items-center gap-1.5">
-          <div
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${iconBg} ${iconColor} border ${iconBorder} shadow-2xs`}
-          >
-            <Icon className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={2.2} />
-          </div>
-        </div>
       </div>
 
-      {/* Bottom Row: Large Value & Status Badge + Arrow */}
-      <div className="flex items-end justify-between gap-2 mt-3.5 sm:mt-4">
+      {/* Bottom Row: Large Value */}
+      <div className="flex items-end justify-between gap-2">
         {loading ? (
-          <div className="h-8 sm:h-9 w-14 sm:w-18 bg-slate-100 animate-pulse rounded-lg" />
+          <div className="h-7 w-14 bg-slate-100 animate-pulse rounded-lg" />
         ) : (
-          <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-none">
+          <span className="text-2xl font-bold text-slate-900 tracking-tight leading-none">
             {value}
           </span>
         )}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {subtext && (
-            <span
-              className={`text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeBg} ${iconColor} border border-current/10`}
-            >
-              {subtext}
-            </span>
-          )}
-
-        </div>
       </div>
     </div>
   )

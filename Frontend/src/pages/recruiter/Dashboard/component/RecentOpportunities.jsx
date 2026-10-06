@@ -48,16 +48,12 @@ const RecentOpportunities = ({
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap sm:flex-nowrap">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-base xs:text-lg sm:text-[20px] font-bold text-slate-900 tracking-tight">
+            <h2 className="text-base xs:text-lg  font-semibold text-slate-900 tracking-tight">
               Recent Jobs &amp; Internships
             </h2>
-            <span className="text-[11px] sm:text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#003996] border border-blue-200/70 shrink-0">
-              Top 5 Recent
-            </span>
+
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Monitor, edit and review candidates for your latest postings.
-          </p>
+
         </div>
 
         {/* View All Button */}
@@ -65,7 +61,7 @@ const RecentOpportunities = ({
           <button
             type="button"
             onClick={() => navigate("/recruiter/jobs")}
-            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#003996] hover:border-blue-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs active:scale-95"
+            className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-[#003996] hover:border-blue-200 px-3.5 py-2 rounded-xl text-xs  font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 shadow-2xs active:scale-95"
           >
             <span>View All Listings</span>
             <ArrowUpRight size={14} className="text-slate-400" />
@@ -74,73 +70,7 @@ const RecentOpportunities = ({
       </div>
 
       {/* Filter Tabs Row */}
-      <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
-        <button
-          type="button"
-          onClick={() => setSelectedTab("all")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
-            selectedTab === "all"
-              ? "bg-gradient-to-r from-[#003996] to-[#005DF6] text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#003996] hover:border-slate-300"
-          }`}
-        >
-          <Layers size={13} />
-          <span>All</span>
-          <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${
-              selectedTab === "all"
-                ? "bg-white/20 text-white font-bold"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {counts.all}
-          </span>
-        </button>
 
-        <button
-          type="button"
-          onClick={() => setSelectedTab("job")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
-            selectedTab === "job"
-              ? "bg-gradient-to-r from-[#003996] to-[#005DF6] text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#003996] hover:border-slate-300"
-          }`}
-        >
-          <Briefcase size={13} />
-          <span>Jobs</span>
-          <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${
-              selectedTab === "job"
-                ? "bg-white/20 text-white font-bold"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {counts.job}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setSelectedTab("internship")}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
-            selectedTab === "internship"
-              ? "bg-gradient-to-r from-[#003996] to-[#005DF6] text-white shadow-xs"
-              : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#003996] hover:border-slate-300"
-          }`}
-        >
-          <GraduationCap size={13} />
-          <span>Internships</span>
-          <span
-            className={`px-1.5 py-0.5 rounded-full text-[10px] leading-none ${
-              selectedTab === "internship"
-                ? "bg-white/20 text-white font-bold"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            {counts.internship}
-          </span>
-        </button>
-      </div>
 
       {/* List of Opportunities */}
       <div className="flex flex-col gap-3.5">

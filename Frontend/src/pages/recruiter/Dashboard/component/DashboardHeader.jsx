@@ -39,24 +39,13 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
       {/* Title & Live Status + Date */}
       <div className="min-w-0">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
             Recruiter Dashboard
           </h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 shadow-2xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            Live Portal
-          </span>
+
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm mt-1">
-          <span className="flex items-center gap-1.5 text-slate-400 font-medium">
-            <Calendar size={13} className="text-slate-400" />
-            <span>{formattedDate}</span>
-          </span>
-          <span className="hidden xs:inline text-slate-300">•</span>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm">
           <span>Monitor active listings, evaluate applicants, and manage your hiring pipeline.</span>
         </div>
       </div>
@@ -74,9 +63,8 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           >
             <RefreshCw
               size={15}
-              className={`transition-transform duration-700 ${
-                isRefreshing ? "animate-spin text-[#003996]" : ""
-              }`}
+              className={`transition-transform duration-700 ${isRefreshing ? "animate-spin text-[#003996]" : ""
+                }`}
             />
             <span className="hidden xs:inline">Refresh</span>
           </button>
@@ -91,59 +79,11 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>Post Opportunity</span>
-            <ChevronDown
-              size={14}
-              className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-            />
+
+
           </button>
 
-          {isOpen && (
-            <div className="absolute right-0 mt-2 w-full xs:w-64 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate("/recruiter/post-job");
-                }}
-                className="w-full text-left px-3.5 py-2.5 flex items-center gap-3 hover:bg-blue-50/70 transition-colors text-sm text-slate-800 font-medium cursor-pointer group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#003996] border border-blue-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <Briefcase size={16} />
-                </div>
-                <div>
-                  <div className="font-bold text-slate-900 group-hover:text-[#003996] transition-colors text-xs sm:text-sm">
-                    Post a Job
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-normal">
-                    Create full-time or part-time job
-                  </div>
-                </div>
-              </button>
 
-              <div className="border-t border-slate-100 my-1" />
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  navigate("/recruiter/post-internship");
-                }}
-                className="w-full text-left px-3.5 py-2.5 flex items-center gap-3 hover:bg-purple-50/70 transition-colors text-sm text-slate-800 font-medium cursor-pointer group"
-              >
-                <div className="w-8 h-8 rounded-xl bg-purple-50 text-[#7C3AED] border border-purple-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                  <GraduationCap size={16} />
-                </div>
-                <div>
-                  <div className="font-bold text-slate-900 group-hover:text-[#7C3AED] transition-colors text-xs sm:text-sm">
-                    Post an Internship
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-normal">
-                    Hire interns for projects & cohorts
-                  </div>
-                </div>
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>
