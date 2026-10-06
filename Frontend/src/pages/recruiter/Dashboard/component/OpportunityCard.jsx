@@ -126,12 +126,12 @@ const OpportunityCard = ({
       </div>
 
       {/* Right Column: Action Buttons */}
-      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto justify-end pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto justify-end pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 flex-wrap sm:flex-nowrap">
         {/* Candidates Button */}
         <button
           type="button"
           onClick={() => onApplications && onApplications(item)}
-          className="flex-1 sm:flex-initial text-center justify-center border border-blue-200 bg-blue-50/60 hover:bg-blue-100/80 text-[#003996] font-semibold text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap"
+          className="flex-1 sm:flex-initial text-center justify-center border border-blue-200/80 bg-blue-50 hover:bg-[#003996] text-[#003996] hover:text-white font-bold text-xs sm:text-sm py-2 px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap"
         >
           Candidates
         </button>
@@ -140,7 +140,7 @@ const OpportunityCard = ({
         <button
           type="button"
           onClick={() => onEdit(item)}
-          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-900 font-semibold text-xs sm:text-sm py-2 px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
         >
           Edit
         </button>
@@ -150,7 +150,7 @@ const OpportunityCard = ({
           <button
             type="button"
             onClick={() => onClose(item)}
-            className="flex-1 sm:flex-initial text-center justify-center border border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 font-semibold text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="flex-1 sm:flex-initial text-center justify-center border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm py-2 px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
           >
             Close
           </button>
@@ -158,7 +158,7 @@ const OpportunityCard = ({
           <button
             type="button"
             onClick={() => onReopen(item)}
-            className="flex-1 sm:flex-initial text-center justify-center border border-emerald-400 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-semibold text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="flex-1 sm:flex-initial text-center justify-center border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs sm:text-sm py-2 px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
           >
             ReOpen
           </button>
@@ -168,7 +168,7 @@ const OpportunityCard = ({
         <button
           type="button"
           onClick={() => onDelete(item)}
-          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-rose-600 font-semibold text-xs sm:text-sm py-1.5 sm:py-2 px-3 sm:px-3.5 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
+          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 font-semibold text-xs sm:text-sm py-2 px-3 rounded-xl transition-all cursor-pointer shadow-2xs active:scale-95"
         >
           Delete
         </button>

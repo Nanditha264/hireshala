@@ -4,6 +4,14 @@ import CommonPagination from "../../../components/admin/common/CommonPagination"
 
 const ITEMS_PER_PAGE = 10;
 
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(" ");
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return (name[0] || "C").toUpperCase();
+};
+
 const ShortlistedTable = ({
   candidates = [],
   loading = false,
@@ -35,20 +43,24 @@ const ShortlistedTable = ({
   const currentCandidates = candidates.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div className="w-full bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
       {/* Card Header */}
-      <div className="flex items-center justify-between px-6 py-5 border-b border-slate-200/80">
-        <h2 className="text-lg font-bold text-slate-900">Shortlisted Candidates</h2>
-        <span className="text-sm font-medium text-slate-400">
-          {totalItems} Candidates
-        </span>
+      <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100 bg-white">
+        <div className="flex items-center gap-2.5">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            Shortlisted Candidates
+          </h2>
+          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#003996] border border-blue-200/70">
+            {totalItems} Candidates
+          </span>
+        </div>
       </div>
 
       {/* Table */}
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[950px]">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/60 text-slate-400 text-[11px] font-bold uppercase tracking-wider h-12">
+            <tr className="border-b border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider h-12">
               <th className="px-6 py-3">S.NO.</th>
               <th className="px-6 py-3">CANDIDATE</th>
               <th className="px-6 py-3">POSITION</th>
@@ -87,38 +99,54 @@ const ShortlistedTable = ({
             ) : (
               currentCandidates.map((candidate, idx) => {
                 const rowId = candidate.id || candidate.applicationId || candidate._id || idx;
+                const skillsList = (candidate.skills || "")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean);
 
                 return (
                   <tr
                     key={rowId}
-                    className="hover:bg-slate-50/60 transition-colors"
+                    className="hover:bg-slate-50/70 transition-colors"
                   >
                     {/* S.NO. */}
-                    <td className="px-6 py-4 text-sm font-medium text-slate-400">
+                    <td className="px-6 py-4 text-xs font-semibold text-slate-400">
                       {String(startIndex + idx + 1).padStart(2, "0")}
                     </td>
 
-                    {/* CANDIDATE */}
+                    {/* CANDIDATE AVATAR + DETAILS */}
                     <td className="px-6 py-4">
-                      <p className="text-sm font-bold text-slate-900">{candidate.name}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{candidate.email}</p>
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#003996] to-[#005DF6] text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0">
+                          {getInitials(candidate.name)}
+                        </div>
+                        <div className="min-w-0">
+                          <p
+                            onClick={() => onViewProfile?.(candidate)}
+                            className="text-sm font-bold text-slate-900 hover:text-[#003996] transition-colors cursor-pointer truncate"
+                          >
+                            {candidate.name}
+                          </p>
+                          <p className="text-xs text-slate-400 truncate">{candidate.email}</p>
+                        </div>
+                      </div>
                     </td>
 
                     {/* POSITION */}
-                    <td className="px-6 py-4">
-                      <p className="text-sm font-bold text-slate-900 whitespace-nowrap">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <p className="text-sm font-bold text-slate-900">
                         {candidate.role || "Software Developer"}
                       </p>
                       <p className="text-xs text-slate-400 mt-0.5">{candidate.department || "Engineering"}</p>
                     </td>
 
                     {/* TYPE */}
-                    <td className="px-6 py-4">
+                    <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
                           (candidate.type || "").toLowerCase() === "internship"
-                            ? "bg-[#ECFDF5] text-[#059669]"
-                            : "bg-[#EFF6FF] text-[#2563EB]"
+                            ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
+                            : "bg-blue-50 text-[#003996] border-blue-200/60"
                         }`}
                       >
                         {candidate.type || "Job"}
@@ -126,110 +154,162 @@ const ShortlistedTable = ({
                     </td>
 
                     {/* EXPERIENCE */}
-                    <td className="px-6 py-4 text-sm font-medium text-slate-700 whitespace-nowrap">
-                      {candidate.experience || "1 Year"}
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/60">
+                        {candidate.experience || "Fresher"}
+                      </span>
                     </td>
 
                     {/* SKILLS */}
-                    <td className="px-6 py-4 text-xs font-medium text-slate-600 max-w-[180px] truncate">
-                      {candidate.skills || "React, Node.js, SQL"}
+                    <td className="px-6 py-4">
+                      <div className="flex flex-wrap items-center gap-1.5 max-w-[220px]">
+                        {skillsList.slice(0, 2).map((skill, sIdx) => {
+                          const themes = [
+                            "bg-blue-50/90 text-[#003996] border-blue-200/80",
+                            "bg-indigo-50/90 text-indigo-700 border-indigo-200/80",
+                            "bg-violet-50/90 text-violet-700 border-violet-200/80",
+                            "bg-emerald-50/90 text-emerald-700 border-emerald-200/80",
+                          ];
+                          return (
+                            <span
+                              key={sIdx}
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${themes[sIdx % themes.length]} shadow-2xs whitespace-nowrap`}
+                            >
+                              {skill}
+                            </span>
+                          );
+                        })}
+                        {skillsList.length > 2 && (
+                          <span
+                            title={skillsList.slice(2).join(", ")}
+                            className="px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-[10px] font-bold border border-slate-200/80 cursor-help transition-colors"
+                          >
+                            +{skillsList.length - 2}
+                          </span>
+                        )}
+                        {skillsList.length === 0 && (
+                          <span className="text-xs text-slate-400 italic">Not specified</span>
+                        )}
+                      </div>
                     </td>
 
                     {/* SALARY / STIPEND */}
-                    <td className="px-6 py-4">
-                      <p className="text-sm font-bold text-slate-900 whitespace-nowrap">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <p className="text-sm font-bold text-slate-900">
                         {candidate.salary || "₹5–7 LPA"}
                       </p>
-                      <p className="text-xs text-slate-400 mt-0.5 whitespace-nowrap">
+                      <p className="text-[11px] font-medium text-slate-400 mt-0.5">
                         {candidate.salarySubtext || "Salary"}
                       </p>
                     </td>
 
                     {/* SHORTLISTED ON */}
-                    <td className="px-6 py-4 text-sm font-medium text-slate-600 whitespace-nowrap">
+                    <td className="px-6 py-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
                       {candidate.shortlistedOn || "04 Oct 2026"}
                     </td>
 
-                    {/* ACTION (3-DOT DROPDOWN MENU) */}
-                    <td className="px-6 py-4 text-center">
-                      <div className="relative inline-block text-left">
+                    {/* ACTION (SCHEDULE + VIEW + 3-DOT DROPDOWN MENU) */}
+                    <td className="px-6 py-4 text-center whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          title="Actions"
-                          onMouseDown={(e) => e.stopPropagation()}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setOpenActionMenuId(openActionMenuId === rowId ? null : rowId);
-                          }}
-                          className="size-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                          onClick={() => onScheduleInterview?.(candidate)}
+                          className="px-3 py-1.5 text-xs font-bold text-[#003996] hover:text-white bg-blue-50 hover:bg-[#003996] rounded-xl transition-all border border-blue-200/80 inline-flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+                          title="Schedule Interview"
                         >
-                          <MoreVertical className="size-4" />
+                          <Calendar size={13} />
+                          <span>Schedule</span>
                         </button>
 
-                        {openActionMenuId === rowId && (
-                          <div
-                            ref={actionMenuRef}
+                        <button
+                          type="button"
+                          onClick={() => onViewProfile?.(candidate)}
+                          className="h-8 px-2.5 text-xs font-semibold text-slate-700 hover:text-[#003996] bg-white hover:bg-slate-50 rounded-xl transition-colors border border-slate-200 inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                          title="View Profile"
+                        >
+                          <Eye size={13} />
+                          <span>View</span>
+                        </button>
+
+                        <div className="relative inline-block text-left">
+                          <button
+                            type="button"
+                            title="More Actions"
                             onMouseDown={(e) => e.stopPropagation()}
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[170px] bg-white rounded-xl border border-slate-200 py-1.5 shadow-xl text-left"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setOpenActionMenuId(openActionMenuId === rowId ? null : rowId);
+                            }}
+                            className="size-8 inline-flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer border border-slate-200/60"
                           >
-                            <button
-                              type="button"
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenActionMenuId(null);
-                                onViewProfile?.(candidate);
-                              }}
-                              className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                            >
-                              <Eye className="size-3.5 text-slate-400" />
-                              <span>View Profile</span>
-                            </button>
+                            <MoreVertical className="size-4" />
+                          </button>
 
-                            <button
-                              type="button"
+                          {openActionMenuId === rowId && (
+                            <div
+                              ref={actionMenuRef}
                               onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenActionMenuId(null);
-                                onUpdateStatus?.(candidate, "ACCEPTED", "Selected");
-                              }}
-                              className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[175px] bg-white rounded-xl border border-slate-200 py-1.5 shadow-xl text-left animate-in fade-in zoom-in-95 duration-100"
                             >
-                              <CheckCircle className="size-3.5 text-emerald-500" />
-                              <span>Select Candidate</span>
-                            </button>
+                              <button
+                                type="button"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenActionMenuId(null);
+                                  onViewProfile?.(candidate);
+                                }}
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                              >
+                                <Eye className="size-3.5 text-slate-400" />
+                                <span>View Profile</span>
+                              </button>
 
-                            <button
-                              type="button"
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenActionMenuId(null);
-                                onScheduleInterview?.(candidate);
-                              }}
-                              className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-purple-600 hover:bg-purple-50 transition cursor-pointer"
-                            >
-                              <Calendar className="size-3.5 text-purple-500" />
-                              <span>Schedule Interview</span>
-                            </button>
+                              <button
+                                type="button"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenActionMenuId(null);
+                                  onUpdateStatus?.(candidate, "ACCEPTED", "Selected");
+                                }}
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
+                              >
+                                <CheckCircle className="size-3.5 text-emerald-500" />
+                                <span>Select Candidate</span>
+                              </button>
 
-                            <button
-                              type="button"
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenActionMenuId(null);
-                                onUpdateStatus?.(candidate, "REJECTED", "Rejected");
-                              }}
-                              className="w-full flex items-center gap-2 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer border-t border-slate-100"
-                            >
-                              <XCircle className="size-3.5 text-red-500" />
-                              <span>Reject Candidate</span>
-                            </button>
-                          </div>
-                        )}
+                              <button
+                                type="button"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenActionMenuId(null);
+                                  onScheduleInterview?.(candidate);
+                                }}
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-purple-600 hover:bg-purple-50 transition cursor-pointer"
+                              >
+                                <Calendar className="size-3.5 text-purple-500" />
+                                <span>Schedule Interview</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onMouseDown={(e) => e.stopPropagation()}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setOpenActionMenuId(null);
+                                  onUpdateStatus?.(candidate, "REJECTED", "Rejected");
+                                }}
+                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer border-t border-slate-100"
+                              >
+                                <XCircle className="size-3.5 text-red-500" />
+                                <span>Reject Candidate</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </td>
                   </tr>

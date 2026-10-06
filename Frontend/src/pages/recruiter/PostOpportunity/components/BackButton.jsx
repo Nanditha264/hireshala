@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -24,17 +23,17 @@ const BackButton = ({ className = '', to = '/recruiter/jobs', onClick }) => {
   };
 
   return (
-    <div className={`w-full max-w-[430px] sm:max-w-[1395px] mx-auto px-2 sm:px-4 md:px-0 mt-3 sm:mt-6 mb-3 sm:mb-4 flex justify-start ${className}`}>
+    <div className={`w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-4 sm:mt-6 mb-3 sm:mb-5 flex justify-start ${className}`}>
       <button
         type="button"
         onClick={handleClick}
-        className="flex cursor-pointer items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium text-blue-600 border border-blue-300 bg-blue-50 hover:bg-blue-100 rounded-sm transition-all ml-0"
+        className="inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:text-[#003996] border border-slate-200/90 rounded-xl shadow-2xs transition-all"
       >
-        <ArrowLeft size={14} /> Back
+        <ArrowLeft size={15} />
+        <span>Back to Opportunities</span>
       </button>
     </div>
   );
 };
 
 export default BackButton;
-

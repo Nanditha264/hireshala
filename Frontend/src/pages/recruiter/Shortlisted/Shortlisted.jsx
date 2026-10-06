@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { DEFAULT_SHORTLISTED_CANDIDATES } from "./shortlistedMockData";
+import { getRecruiterApplications } from "../../../services/recuriter/recruiter-candidate&interview";
 import ShortlistedHeader from "./ShortlistedHeader";
 import ShortlistedStats from "./ShortlistedStats";
 import ShortlistedFilters from "./ShortlistedFilters";
@@ -13,6 +14,64 @@ const Shortlisted = () => {
   const [loading, setLoading] = useState(false);
   const [opportunityType, setOpportunityType] = useState("All");
   const [positionFilter, setPositionFilter] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Live fetch shortlisted candidates from backend with fallback
+  useEffect(() => {
+    let isMounted = true;
+    setLoading(true);
+
+    getRecruiterApplications({ status: "SHORTLISTED", limit: 100 })
+      .then((res) => {
+        if (!isMounted) return;
+        const payload = res?.data?.data || res?.data;
+        const apps =
+          payload?.applications ||
+          payload?.candidates ||
+          (Array.isArray(payload) ? payload : []);
+
+        if (Array.isArray(apps) && apps.length > 0) {
+          const mapped = apps.map((item, idx) => {
+            const candidateInfo = item.candidate || item.candidateId || item.applicant || {};
+            const jobInfo = item.job || item.jobId || item.internship || item.internshipId || {};
+            const isIntern =
+              item.applicationType === "INTERNSHIP" ||
+              Boolean(item.internship) ||
+              Boolean(item.internshipId) ||
+              (item.type || "").toLowerCase() === "internship";
+
+            return {
+              id: item._id || item.id || `shortlisted-${idx}`,
+              applicationId: item._id || item.id,
+              name: candidateInfo.fullName || candidateInfo.name || item.name || "Candidate",
+              email: candidateInfo.email || item.email || "candidate@example.com",
+              role: jobInfo.title || jobInfo.jobTitle || item.role || "Software Developer",
+              department: jobInfo.department || item.department || "Engineering",
+              type: isIntern ? "Internship" : "Job",
+              experience: candidateInfo.experience || item.experience || "Fresher",
+              skills: Array.isArray(candidateInfo.skills) ? candidateInfo.skills.join(", ") : (item.skills || "JavaScript, React, Node.js"),
+              salary: jobInfo.package?.maxCTC ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA` : (item.salary || (isIntern ? "₹15,000" : "₹5–7 LPA")),
+              salarySubtext: isIntern ? "Stipend / Month" : "Salary",
+              shortlistedOn: item.updatedAt ? new Date(item.updatedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : (item.shortlistedOn || "04 Oct 2026"),
+              status: "Shortlisted",
+            };
+          });
+          setCandidates(mapped);
+        } else {
+          setCandidates(DEFAULT_SHORTLISTED_CANDIDATES);
+        }
+      })
+      .catch(() => {
+        if (isMounted) setCandidates(DEFAULT_SHORTLISTED_CANDIDATES);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Selected candidate drawer / modal state
   const [selectedCandidateForDrawer, setSelectedCandidateForDrawer] = useState(null);
@@ -47,24 +106,36 @@ const Shortlisted = () => {
     setPositionFilter("All");
   }, []);
 
-  // Filter candidates by Opportunity (Jobs/Internships) and Position
+  // Filter candidates by Search, Opportunity (Jobs/Internships) and Position
   const filteredCandidates = useMemo(() => {
     return candidates.filter((item) => {
-      // 1. Filter by Opportunity Type
+      // 1. Search Query
+      if (searchTerm.trim()) {
+        const q = searchTerm.toLowerCase().trim();
+        const matchesName = String(item.name || "").toLowerCase().includes(q);
+        const matchesRole = String(item.role || "").toLowerCase().includes(q);
+        const matchesEmail = String(item.email || "").toLowerCase().includes(q);
+        const matchesSkills = String(item.skills || "").toLowerCase().includes(q);
+        if (!matchesName && !matchesRole && !matchesEmail && !matchesSkills) {
+          return false;
+        }
+      }
+
+      // 2. Filter by Opportunity Type
       if (opportunityType !== "All") {
         const itemType = (item.type || "").toLowerCase();
         const targetType = opportunityType === "Jobs" ? "job" : "internship";
         if (itemType !== targetType) return false;
       }
 
-      // 2. Filter by Position
+      // 3. Filter by Position
       if (positionFilter !== "All") {
         if (item.role !== positionFilter) return false;
       }
 
       return true;
     });
-  }, [candidates, opportunityType, positionFilter]);
+  }, [candidates, searchTerm, opportunityType, positionFilter]);
 
   // Handlers
   const handleViewProfile = useCallback((candidate) => {
@@ -98,10 +169,17 @@ const Shortlisted = () => {
       <ShortlistedHeader />
 
       {/* Top 3 Stat Cards */}
-      <ShortlistedStats candidates={candidates} loading={loading} />
+      <ShortlistedStats
+        candidates={candidates}
+        loading={loading}
+        activeType={opportunityType}
+        onTypeSelect={(type) => handleOpportunityChange(type)}
+      />
 
       {/* Opportunity & Position Filters */}
       <ShortlistedFilters
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
         opportunityType={opportunityType}
         onOpportunityChange={handleOpportunityChange}
         position={positionFilter}

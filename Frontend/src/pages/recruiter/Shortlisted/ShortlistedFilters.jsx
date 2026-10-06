@@ -1,6 +1,8 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search, Briefcase, Filter, X } from "lucide-react";
 
 const ShortlistedFilters = ({
+  searchTerm = "",
+  onSearchChange,
   opportunityType = "All",
   onOpportunityChange,
   position = "All",
@@ -8,17 +10,40 @@ const ShortlistedFilters = ({
   positionOptions = [],
 }) => {
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-wrap items-center gap-4 sm:gap-6">
-      {/* Opportunity Type Dropdown */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          Opportunity
-        </span>
-        <div className="relative">
+    <div className="w-full bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+      {/* 1. Search Input */}
+      <div className="relative flex-1 min-w-[200px]">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => onSearchChange?.(e.target.value)}
+          placeholder="Search by candidate name, role or skills..."
+          className="w-full h-10 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 rounded-xl pl-10 pr-9 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 font-medium"
+        />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => onSearchChange?.("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer p-0.5 rounded-full hover:bg-slate-200/60"
+            title="Clear search"
+          >
+            <X size={13} />
+          </button>
+        )}
+      </div>
+
+      {/* 2. Dropdown Filters Container */}
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 shrink-0">
+        {/* Opportunity Type Dropdown */}
+        <div className="relative flex-1 sm:flex-initial">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+            <Briefcase size={14} />
+          </div>
           <select
             value={opportunityType}
             onChange={(e) => onOpportunityChange?.(e.target.value)}
-            className="appearance-none bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl pl-3.5 pr-8 py-2 hover:bg-slate-100 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full sm:w-auto appearance-none bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl pl-8.5 pr-8 py-2.5 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="All">All Opportunities</option>
             <option value="Jobs">Jobs</option>
@@ -26,18 +51,16 @@ const ShortlistedFilters = ({
           </select>
           <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
-      </div>
 
-      {/* Position Dropdown */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          Position
-        </span>
-        <div className="relative">
+        {/* Position Dropdown */}
+        <div className="relative flex-1 sm:flex-initial">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+            <Filter size={14} />
+          </div>
           <select
             value={position}
             onChange={(e) => onPositionChange?.(e.target.value)}
-            className="appearance-none bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl pl-3.5 pr-8 py-2 hover:bg-slate-100 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full sm:w-auto appearance-none bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 text-slate-700 text-xs sm:text-sm font-semibold rounded-xl pl-8.5 pr-8 py-2.5 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="All">All Positions</option>
             {positionOptions.map((pos) => (

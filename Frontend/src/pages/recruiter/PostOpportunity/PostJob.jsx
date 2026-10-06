@@ -544,13 +544,12 @@ const validateJobForm = (formData, ctcToggle) => {
   };
   return (
     <div
-      className="min-h-screen w-full flex flex-col items-center pb-20 text-gray-800 antialiased overflow-x-hidden"
-      style={{ background: "#FFFFFF" }}
+      className="min-h-screen w-full flex flex-col items-center pb-20 text-slate-800 antialiased overflow-x-hidden bg-[#F8FAFC]"
     >
-      <RecuriterNavbar toggleSidebar={() => { }} />{" "}
+      <RecuriterNavbar toggleSidebar={() => { }} />
       <div className="w-full">
         <BackButton />
-        <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-2 sm:px-4 md:px-0 mt-0">
+        <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
             activeTab={activeTab}
             subtitle="Fill in the details to start finding the best talent"
@@ -566,9 +565,9 @@ const validateJobForm = (formData, ctcToggle) => {
           />
           <form
             onSubmit={handleSubmit}
-            className="w-full bg-transparent sm:bg-white rounded-none sm:rounded-[28px] border-0 sm:border sm:border-[#C3C6D5] p-0 sm:p-6 md:p-10 shadow-none sm:shadow-sm"
+            className="w-full bg-white rounded-2xl sm:rounded-[24px] border border-slate-200/80 p-5 sm:p-8 md:p-10 shadow-xs"
           >
-            <h2 className="text-3xl font-bold text-[#012C95] mb-4 sm:mb-6">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#012C95] mb-4 sm:mb-6">
               Job Details
             </h2>
             {/* Basic Details */}

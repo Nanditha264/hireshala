@@ -274,9 +274,9 @@ const RecuriterDashboard = () => {
   const handleApplicationsClick = useCallback(
     (item) => {
       if (item.title) {
-        navigate(`/recruiter/candidates?job=${encodeURIComponent(item.title)}`);
+        navigate(`/recruiter/applications?job=${encodeURIComponent(item.title)}`);
       } else {
-        navigate("/recruiter/candidates");
+        navigate("/recruiter/applications");
       }
     },
     [navigate]

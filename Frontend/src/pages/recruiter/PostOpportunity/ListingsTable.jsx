@@ -186,9 +186,9 @@ const ListingsTable = ({
           <button
             type="button"
             onClick={() => setIsPostDropdownOpen((prev) => !prev)}
-            className="w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:from-blue-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm shadow-sm transition-all"
+            className="w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] cursor-pointer hover:from-blue-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm shadow-sm transition-all"
           >
-            <span>+ Post Job / Internship</span>
+            <span> + Post Job / Internship</span>
             <ChevronDown className={`w-4 h-4 ml-1 transition-transform ${isPostDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
 
@@ -231,11 +231,10 @@ const ListingsTable = ({
             setSelectedFilter((prev) => (prev === "Jobs" ? "All" : "Jobs"));
             setLocalPage(1);
           }}
-          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#2563EB] ${
-            selectedFilter === "Jobs"
-              ? "border-blue-500 ring-2 ring-blue-500/20"
-              : "hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#2563EB] ${selectedFilter === "Jobs"
+            ? "border-blue-500 ring-2 ring-blue-500/20"
+            : "hover:border-slate-300"
+            } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Jobs</p>
@@ -259,11 +258,10 @@ const ListingsTable = ({
             setSelectedFilter((prev) => (prev === "Internships" ? "All" : "Internships"));
             setLocalPage(1);
           }}
-          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#9333EA] ${
-            selectedFilter === "Internships"
-              ? "border-purple-500 ring-2 ring-purple-500/20"
-              : "hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#9333EA] ${selectedFilter === "Internships"
+            ? "border-purple-500 ring-2 ring-purple-500/20"
+            : "hover:border-slate-300"
+            } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Internships</p>
@@ -287,11 +285,10 @@ const ListingsTable = ({
             setSelectedFilter((prev) => (prev === "Active" ? "All" : "Active"));
             setLocalPage(1);
           }}
-          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#10B981] ${
-            selectedFilter === "Active"
-              ? "border-emerald-500 ring-2 ring-emerald-500/20"
-              : "hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#10B981] ${selectedFilter === "Active"
+            ? "border-emerald-500 ring-2 ring-emerald-500/20"
+            : "hover:border-slate-300"
+            } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Active</p>
@@ -315,11 +312,10 @@ const ListingsTable = ({
             setSelectedFilter((prev) => (prev === "Closed" ? "All" : "Closed"));
             setLocalPage(1);
           }}
-          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#EF4444] ${
-            selectedFilter === "Closed"
-              ? "border-rose-500 ring-2 ring-rose-500/20"
-              : "hover:border-slate-300"
-          } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
+          className={`relative bg-white rounded-2xl border border-slate-200/80 border-t-[3.5px] border-t-[#EF4444] ${selectedFilter === "Closed"
+            ? "border-rose-500 ring-2 ring-rose-500/20"
+            : "hover:border-slate-300"
+            } p-5 shadow-sm cursor-pointer transition-all hover:shadow-md flex flex-col justify-between`}
         >
           <div className="flex items-center justify-between gap-2">
             <p className="text-slate-500 font-semibold text-xs sm:text-sm tracking-wide">Closed</p>
@@ -385,11 +381,10 @@ const ListingsTable = ({
                       setLocalPage(1);
                       if (onStatusChange) onStatusChange(opt.value);
                     }}
-                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${
-                      isSelected
-                        ? "bg-[#005DF6] text-white font-semibold"
-                        : "text-slate-700 hover:bg-slate-50 font-normal"
-                    }`}
+                    className={`w-full text-left px-4 py-2.5 text-sm transition-colors ${isSelected
+                      ? "bg-[#005DF6] text-white font-semibold"
+                      : "text-slate-700 hover:bg-slate-50 font-normal"
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -462,58 +457,89 @@ const ListingsTable = ({
 
                       {/* POSITION */}
                       <td className="py-4 px-6 whitespace-nowrap text-left">
-                        <div className="font-semibold text-slate-900 text-sm sm:text-base capitalize">
-                          {item.jobTitle}
-                        </div>
-                        <div className="text-xs text-slate-400 font-normal mt-0.5">
-                          {item.openings} Openings
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${item.isInternship
+                              ? "bg-purple-50 border-purple-200/60 text-[#7C3AED]"
+                              : "bg-blue-50 border-blue-200/60 text-[#003996]"
+                              }`}
+                          >
+                            {item.isInternship ? (
+                              <GraduationCap className="w-4 h-4" />
+                            ) : (
+                              <Briefcase className="w-4 h-4" />
+                            )}
+                          </div>
+                          <div>
+                            <div
+                              onClick={() =>
+                                navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
+                              }
+                              className="font-bold text-slate-900 text-sm hover:text-[#003996] transition-colors cursor-pointer capitalize"
+                            >
+                              {item.jobTitle}
+                            </div>
+                            <div className="text-xs text-slate-400 font-medium mt-0.5">
+                              {item.openings || 1}{" "}
+                              {Number(item.openings) === 1 ? "Opening" : "Openings"}
+                            </div>
+                          </div>
                         </div>
                       </td>
 
                       {/* TYPE */}
                       <td className="py-4 px-6 whitespace-nowrap text-left">
-                        {item.isInternship ? (
-                          <span className="bg-[#F3E8FF] text-[#7E22CE] px-3.5 py-1 rounded-full text-xs font-semibold inline-block">
-                            Internship
-                          </span>
-                        ) : (
-                          <span className="bg-[#E7EEF8] text-[#012C95] px-3.5 py-1 rounded-full text-xs font-semibold inline-block">
-                            Job
-                          </span>
-                        )}
+                        <span
+                          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${item.isInternship
+                            ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
+                            : "bg-blue-50 text-[#003996] border-blue-200/60"
+                            }`}
+                        >
+                          {item.isInternship ? "Internship" : "Job"}
+                        </span>
                       </td>
 
                       {/* DEPARTMENT */}
                       <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
-                        {item.department}
+                        {item.department || "Engineering"}
                       </td>
 
                       {/* LOCATION */}
                       <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
-                        {item.location}
+                        {item.location || "Bengaluru"}
                       </td>
 
                       {/* MODE */}
-                      <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left uppercase">
-                        {item.mode}
+                      <td className="py-4 px-6 whitespace-nowrap text-left">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 uppercase">
+                          {item.mode || "Hybrid"}
+                        </span>
                       </td>
 
                       {/* APPLICATIONS */}
                       <td className="py-4 px-6 whitespace-nowrap text-center">
-                        <span className="h-7 px-3 bg-blue-50 text-blue-600 font-bold text-xs rounded-full inline-flex items-center justify-center">
-                          {item.applicationsCount}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
+                          }
+                          className="h-7 px-3 bg-blue-50 hover:bg-blue-100/80 text-[#003996] font-bold text-xs rounded-full inline-flex items-center gap-1.5 border border-blue-200/60 transition-colors cursor-pointer"
+                          title="View candidates"
+                        >
+                          <Users className="w-3.5 h-3.5" />
+                          <span>{item.applicationsCount || 0}</span>
+                        </button>
                       </td>
 
                       {/* STATUS */}
                       <td className="py-4 px-6 whitespace-nowrap text-left">
                         {isActiveStatus ? (
-                          <span className="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="bg-rose-50 text-rose-600 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                             Closed
                           </span>
@@ -521,82 +547,95 @@ const ListingsTable = ({
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="py-4 px-6 whitespace-nowrap text-left">
-                        <div className="relative inline-block">
-                          {/* 3-Dots Action Button */}
+                      <td className="py-4 px-6 whitespace-nowrap text-center">
+                        <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            onMouseDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
-                            }}
-                            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors flex items-center justify-center bg-white shadow-sm cursor-pointer"
-                            aria-label="More options"
+                            onClick={() =>
+                              navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
+                            }
+                            className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#003996] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                            title="View candidates"
                           >
-                            <MoreVertical className="w-4 h-4" />
+                            <Users className="w-3.5 h-3.5" />
+                            <span>Candidates</span>
                           </button>
 
-                          {/* Dropdown Menu */}
-                          {activeActionMenuId === item.id && (
-                            <div
-                              ref={actionMenuRef}
+                          <div className="relative inline-block">
+                            <button
+                              type="button"
                               onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
+                              }}
+                              className="size-8 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                              aria-label="More options"
                             >
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveActionMenuId(null);
-                                  handleEditListing(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
-                              >
-                                <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-                                <span>Edit</span>
-                              </button>
+                              <MoreVertical className="w-4 h-4" />
+                            </button>
 
-                              <button
-                                type="button"
+                            {/* Dropdown Menu */}
+                            {activeActionMenuId === item.id && (
+                              <div
+                                ref={actionMenuRef}
                                 onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveActionMenuId(null);
-                                  handleToggleClose(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden"
                               >
-                                {isActiveStatus ? (
-                                  <>
-                                    <Lock className="w-3.5 h-3.5 text-slate-500" />
-                                    <span>Close</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Unlock className="w-3.5 h-3.5 text-slate-500" />
-                                    <span>Reopen</span>
-                                  </>
-                                )}
-                              </button>
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveActionMenuId(null);
+                                    handleEditListing(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5 text-slate-500" />
+                                  <span>Edit</span>
+                                </button>
 
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveActionMenuId(null);
-                                  handleDelete(item);
-                                }}
-                                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                                <span>Delete</span>
-                              </button>
-                            </div>
-                          )}
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveActionMenuId(null);
+                                    handleToggleClose(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                >
+                                  {isActiveStatus ? (
+                                    <>
+                                      <Lock className="w-3.5 h-3.5 text-slate-500" />
+                                      <span>Close</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Unlock className="w-3.5 h-3.5 text-slate-500" />
+                                      <span>Reopen</span>
+                                    </>
+                                  )}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.stopPropagation()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setActiveActionMenuId(null);
+                                    handleDelete(item);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors text-left border-t border-slate-100 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </td>
                     </tr>

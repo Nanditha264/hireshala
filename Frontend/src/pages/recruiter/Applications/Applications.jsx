@@ -156,14 +156,19 @@ const Applications = () => {
   const [searchParams] = useSearchParams();
 
   // Filter state
+  const [searchTerm, setSearchTerm] = useState("");
   const [status, setStatus] = useState("All");
   const [filterType, setFilterType] = useState("All"); // "All" | "Internships" | "Jobs"
 
-  // Sync status state from URL query (e.g., ?status=Shortlisted)
+  // Sync status & search state from URL query (e.g., ?status=Shortlisted or ?job=React)
   useEffect(() => {
     const statusParam = searchParams.get("status");
     if (statusParam) {
       setStatus(statusParam);
+    }
+    const searchParam = searchParams.get("search") || searchParams.get("job") || searchParams.get("role");
+    if (searchParam) {
+      setSearchTerm(searchParam);
     }
   }, [searchParams]);
 
@@ -408,12 +413,22 @@ const Applications = () => {
 
       {/* Stats Cards */}
       <div className="w-full min-w-0">
-        <ApplicationStats stats={stats} loading={statsLoading} />
+        <ApplicationStats
+          stats={stats}
+          loading={statsLoading}
+          activeStatus={status}
+          onStatusSelect={(s) => {
+            setStatus(s);
+            setPagination((p) => ({ ...p, page: 1 }));
+          }}
+        />
       </div>
 
       {/* Filters Bar */}
       <div className="relative w-full min-w-0">
         <ApplicationFilters
+          searchTerm={searchTerm}
+          onSearchChange={setSearchTerm}
           status={status}
           setStatus={(newStatus) => {
             setStatus(newStatus);
@@ -432,6 +447,7 @@ const Applications = () => {
         <ApplicationTable
           candidates={candidates}
           loading={tableLoading}
+          searchTerm={searchTerm}
           filterType={filterType}
           status={status}
           updatingCandidateId={updatingCandidateId}

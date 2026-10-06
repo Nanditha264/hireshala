@@ -1,7 +1,15 @@
-
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save } from 'lucide-react';
+import {
+  Save,
+  Receipt,
+  Briefcase,
+  GraduationCap,
+  Sparkles,
+  CheckCircle2,
+  Users,
+  ArrowRight,
+} from 'lucide-react';
 
 /**
  * FormFooter — Summary Card (Opportunity Type, Posting Plan, Application Limit, Total)
@@ -37,41 +45,91 @@ const FormFooter = ({
   };
 
   return (
-    <div className="pt-6 border-t border-gray-100">
+    <div className="pt-6 border-t border-slate-100">
       {/* ---------------- SUMMARY CARD ---------------- */}
-      <div className="w-full bg-white rounded-2xl border border-[#E2E8F0] p-5 sm:p-6 mb-6 shadow-xs">
+      <div className="w-full bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 mb-6 shadow-2xs">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#003996] flex items-center justify-center shrink-0">
+              <Receipt size={16} />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 leading-snug">Summary Details</h4>
+              <p className="text-[11px] text-slate-400">Review your posting selection before publishing</p>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 inline-flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Ready to Publish
+          </span>
+        </div>
+
+        {/* Rows */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-[#64748B]">Opportunity Type</span>
-            <span className="font-bold text-gray-900">
-              {isInternship ? 'Internship' : 'Job'}
+          {/* Opportunity Type */}
+          <div className="flex items-center justify-between text-sm py-0.5">
+            <span className="text-slate-500 font-medium">Opportunity Type</span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                isInternship
+                  ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
+                  : "bg-blue-50 text-[#003996] border-blue-200/60"
+              }`}
+            >
+              {isInternship ? <GraduationCap size={13} /> : <Briefcase size={13} />}
+              {isInternship ? "Internship" : "Job"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-[#64748B]">Posting Plan</span>
-            <span className="font-bold text-gray-900">
-              {isPremium ? 'Premium' : 'Free'}
+          {/* Posting Plan */}
+          <div className="flex items-center justify-between text-sm py-0.5">
+            <span className="text-slate-500 font-medium">Posting Plan</span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                isPremium
+                  ? "bg-amber-50 text-amber-700 border-amber-300/60"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+              }`}
+            >
+              {isPremium ? <Sparkles size={13} /> : <CheckCircle2 size={13} />}
+              {isPremium ? "Premium Featured" : "Free Plan"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-[#64748B]">Application Limit</span>
-            <span className="font-bold text-gray-900">
-              {isPremium ? '1,000 applications' : '50 applications'}
+          {/* Application Limit */}
+          <div className="flex items-center justify-between text-sm py-0.5">
+            <span className="text-slate-500 font-medium">Application Limit</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200/80">
+              <Users size={13} className="text-slate-400" />
+              {isPremium ? "1,000 applications" : "50 applications"}
             </span>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-[#E2E8F0] my-4" />
-
-        {/* Total */}
-        <div className="flex items-center justify-between">
-          <span className="text-base font-bold text-gray-900">Total</span>
-          <span className="text-xl font-bold text-[#1565C0]">
-            {isPremium ? '₹2,999' : '₹0'}
-          </span>
+        {/* Total Box */}
+        <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-slate-50 to-blue-50/40 border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">Total Amount</span>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              {isPremium ? "One-time fee per post (incl. taxes)" : "Included in your monthly free quota"}
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="flex items-baseline justify-end gap-2">
+              <span className="text-2xl sm:text-3xl font-black text-[#003996] tracking-tight">
+                {isPremium ? "₹2,999" : "₹0"}
+              </span>
+              {!isPremium && (
+                <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
+                  100% Free
+                </span>
+              )}
+            </div>
+            {isPremium && (
+              <span className="text-[10px] text-slate-400 block mt-0.5">+ Applicable GST</span>
+            )}
+          </div>
         </div>
       </div>
 
@@ -84,17 +142,18 @@ const FormFooter = ({
               type="button"
               disabled={isAnyLoading}
               onClick={onSaveDraft}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#52525280] bg-gradient-to-r from-[#EAF3FF] to-[#F7FAFF] text-[#2E4A7A] hover:from-[#E0EDFF] hover:to-[#FFFFFF] font-semibold text-sm transition-all shadow-xs ${isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
-                }`}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#003996] font-semibold text-xs sm:text-sm transition-all shadow-2xs ${
+                isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+              }`}
             >
               {isSavingDraft ? (
                 <>
-                  <span className="w-4 h-4 rounded-full border-2 border-[#2E4A7A] border-t-transparent animate-spin shrink-0" />
+                  <span className="w-4 h-4 rounded-full border-2 border-slate-600 border-t-transparent animate-spin shrink-0" />
                   <span>Saving Draft...</span>
                 </>
               ) : (
                 <>
-                  <Save size={16} />
+                  <Save size={15} />
                   <span>Save as Draft</span>
                 </>
               )}
@@ -103,13 +162,14 @@ const FormFooter = ({
         </div>
 
         {/* Right: Cancel & Publish Buttons */}
-        <div className="flex items-center justify-end gap-3.5 w-full sm:w-auto">
+        <div className="flex items-center justify-end gap-3 w-full sm:w-auto">
           <button
             type="button"
             disabled={isAnyLoading}
             onClick={handleCancel}
-            className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 bg-white hover:bg-gray-50 font-semibold text-sm transition-all shadow-xs ${isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
-              }`}
+            className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 hover:text-slate-800 font-semibold text-xs sm:text-sm transition-all shadow-2xs ${
+              isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+            }`}
           >
             Cancel
           </button>
@@ -117,8 +177,9 @@ const FormFooter = ({
           <button
             type="submit"
             disabled={isAnyLoading}
-            className={`flex-1 sm:flex-none px-10 py-2.5 rounded-lg w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:brightness-110 text-white font-semibold text-sm shadow-[0_6px_16px_rgba(0,89,246,0.22)] transition-all flex items-center justify-center gap-2 ${isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
-              }`}
+            className={`flex-1 sm:flex-none px-8 py-2.5 rounded-xl w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:from-[#002f7a] hover:to-[#004ed6] text-white font-bold text-xs sm:text-sm shadow-[0_6px_20px_rgba(0,57,150,0.22)] transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              isAnyLoading ? 'opacity-60 cursor-not-allowed' : ''
+            }`}
           >
             {isSubmitting ? (
               <>
@@ -126,9 +187,15 @@ const FormFooter = ({
                 <span>Publishing...</span>
               </>
             ) : isPremium ? (
-              'Pay ₹2,999 & Publish'
+              <>
+                <span>Pay ₹2,999 & Publish</span>
+                <ArrowRight size={15} />
+              </>
             ) : (
-              `Publish ${isInternship ? 'Internship' : 'Job'}`
+              <>
+                <span>Publish {isInternship ? 'Internship' : 'Job'}</span>
+                <ArrowRight size={15} />
+              </>
             )}
           </button>
         </div>

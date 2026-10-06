@@ -539,29 +539,27 @@ const PostOpportunity = ({ listType = "all" }) => {
   };
 
   return (
-    <main className="box-border min-h-screen w-full min-w-0 overflow-x-hidden bg-[#F8FAFC]">
-      <div className="box-border flex min-w-0 w-full flex-col gap-6    max-w-7xl mx-auto">
-        <VerificationPending />
-        <ListingsTable
-          listings={listings}
-          loading={loading}
-          selectedStatus={statusFilter}
-          onStatusChange={(newStatus) => {
-            setStatusFilter(newStatus);
-            setCurrentPage(1);
-          }}
-          currentPage={currentPage}
-          totalPages={pagination.totalPages}
-          totalListings={pagination.total}
-          onPageChange={setCurrentPage}
-          onDeleteJob={handleDeleteJob}
-          onToggleCloseJob={handleToggleCloseJob}
-          onRefresh={fetchJobs}
-          newOpportunityPath={listType === "internships" ? "/recruiter/post-internship" : "/recruiter/post-job"}
-          listingDetailsPath={listType === "internships" ? "/recruiter/internships/details" : "/recruiter/jobs/details"}
-        />
-      </div>
-    </main>
+    <div className="flex flex-col gap-6 w-full">
+      <VerificationPending />
+      <ListingsTable
+        listings={listings}
+        loading={loading}
+        selectedStatus={statusFilter}
+        onStatusChange={(newStatus) => {
+          setStatusFilter(newStatus);
+          setCurrentPage(1);
+        }}
+        currentPage={currentPage}
+        totalPages={pagination.totalPages}
+        totalListings={pagination.total}
+        onPageChange={setCurrentPage}
+        onDeleteJob={handleDeleteJob}
+        onToggleCloseJob={handleToggleCloseJob}
+        onRefresh={fetchJobs}
+        newOpportunityPath={listType === "internships" ? "/recruiter/post-internship" : "/recruiter/post-job"}
+        listingDetailsPath={listType === "internships" ? "/recruiter/internships/details" : "/recruiter/jobs/details"}
+      />
+    </div>
   );
 };
 
