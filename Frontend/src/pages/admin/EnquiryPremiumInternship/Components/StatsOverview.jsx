@@ -35,7 +35,7 @@ export default function StatsOverview({ stats }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+    <div className="flex flex-wrap gap-3 sm:gap-4">
       {cards.map((card) => (
         <StatCard
           key={card.key}

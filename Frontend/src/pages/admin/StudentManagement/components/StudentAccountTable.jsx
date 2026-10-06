@@ -7,6 +7,7 @@ import {
 
 import { MOCK_STUDENTS_DATA } from "../data/studentMockData";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 const StudentAccountTable = () => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -44,25 +45,21 @@ const StudentAccountTable = () => {
     }, [filteredStudents, startIndex, rowsPerPage]);
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden font-['Inter']">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
             {/* Card Header: Search & Filter Toolbar */}
-            <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col sm:flex-row items-center gap-3">
-                {/* Search Input Box (Extends across all remaining space) */}
-                <div className="relative flex-1 w-full">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder="Search by student name, course, job title, status..."
-                        className="w-full h-[42px] bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500/15 transition-all"
-                    />
-                </div>
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                {/* Search Input Box */}
+                <AdminSearchBar
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onClear={() => setSearchQuery("")}
+                    placeholder="Search by student name, course, job title, status..."
+                />
 
-                {/* Filter Button (Pinned strictly on the right edge) */}
+                {/* Filter Button */}
                 <button
                     type="button"
-                    className="w-full sm:w-auto shrink-0 h-[42px] bg-white border border-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-4 rounded-xl inline-flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="w-full sm:w-auto bg-white border border-slate-200 text-slate-700 font-medium text-xs sm:text-sm px-4 py-2.5 rounded-xl inline-flex items-center justify-center gap-2 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                     <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
                     <span>Filter</span>
@@ -74,8 +71,8 @@ const StudentAccountTable = () => {
             <div className="overflow-x-auto scrollbar-none">
                 <table className="w-full text-left border-collapse min-w-[940px] lg:min-w-full table-auto">
                     <thead>
-                        <tr className="border-b border-gray-100 bg-gray-50 text-[14px] sm:text-[10.5px] font-semibold uppercase tracking-wide text-gray-600 leading-snug">
-                            <th className="py-3 px-2 w-10 text-center">S.NO</th>
+                        <tr className="border-b border-slate-200/80 bg-slate-50/50 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+                            <th className="py-3 px-2 w-10 text-center">S.NO.</th>
                             <th className="py-3 px-2 sm:px-3">STUDENT NAME & EMAIL</th>
                             <th className="py-3 px-2">UNIQUE ID</th>
                             <th className="py-3 px-2">GENDER</th>
@@ -97,35 +94,35 @@ const StudentAccountTable = () => {
                             paginatedStudents.map((item, index) => (
                                 <tr
                                     key={item.id}
-                                    
+                                    className="hover:bg-slate-50/70 transition-colors"
                                 >
                                     <td className="py-3 px-2 text-center font-medium text-slate-400">
                                         {startIndex + index + 1}
                                     </td>
                                     <td className="py-3 px-2 sm:px-3">
-                                        <p className="font-bold text-slate-900 text-md">
+                                        <p className="font-bold text-slate-900 text-xs">
                                             {item.name}
                                         </p>
-                                        <p className="text-[11px] text-slate-400 font-normal mt-0.5">
+                                        <p className="text-[10.5px] text-slate-400 font-normal mt-0.5">
                                             {item.email}
                                         </p>
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600 uppercase text-[12px]">
+                                    <td className="py-3 px-2 font-semibold text-slate-600 uppercase text-[11px]">
                                         {item.uniqueId}
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600">
+                                    <td className="py-3 px-2 font-medium text-slate-600">
                                         {item.gender}
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-700 whitespace-nowrap">
+                                    <td className="py-3 px-2 font-medium text-slate-700 whitespace-nowrap">
                                         {item.contact}
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600 whitespace-nowrap">
+                                    <td className="py-3 px-2 font-medium text-slate-600 whitespace-nowrap">
                                         {item.tenthScore}
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600 whitespace-nowrap">
+                                    <td className="py-3 px-2 font-medium text-slate-600 whitespace-nowrap">
                                         {item.twelfthScore}
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600">
+                                    <td className="py-3 px-2 font-medium text-slate-600">
                                         {item.birthplace}
                                     </td>
                                     <td className="py-3 px-2">
@@ -139,7 +136,7 @@ const StudentAccountTable = () => {
                                     <td className="py-3 px-2 text-center font-bold text-slate-800">
                                         {item.cgpa}
                                     </td>
-                                    <td className="py-3 px-2 sm:pr-3 font-semibold text-slate-700 whitespace-nowrap">
+                                    <td className="py-3 px-2 sm:pr-3 font-medium text-slate-700 whitespace-nowrap">
                                         {item.collegeState}
                                     </td>
                                 </tr>

@@ -49,7 +49,7 @@ export default function EnrollInternshipProgram() {
       const matchesStatus = statusFilter === "ALL" || row.status === statusFilter;
       const q = search.trim().toLowerCase();
       const matchesSearch =
-        !q || row.name.toLowerCase().includes(q) || row.email.toLowerCase().includes(q) || row.phone.toLowerCase().includes(q) || row.status.toLowerCase().includes(q) ;
+        !q || row.name.toLowerCase().includes(q) || row.email.toLowerCase().includes(q) || row.phone.toLowerCase().includes(q) || row.status.toLowerCase().includes(q);
       return matchesStatus && matchesSearch;
     });
   }, [search, statusFilter]);
@@ -95,39 +95,41 @@ export default function EnrollInternshipProgram() {
   }
 
   return (
-    <div className="w-full space-y-4 sm:space-y-6 pb-12">
-      {/* Title — visible on mobile only */}
-      <h1 className="text-lg sm:text-2xl font-bold text-blue-900 sm:hidden">
-        Enroll- Internship Program
-      </h1>
+    <div className="min-h-screen ">
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
+        {/* Title — visible on mobile only */}
+        <h1 className="text-lg sm:text-2xl font-bold text-blue-900 sm:hidden">
+          Enroll- Internship Program
+        </h1>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
-        {STATS.map((s) => (
-          <StatCard key={s.label} {...s} />
-        ))}
-      </div>
+        {/* Stat cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          {STATS.map((s) => (
+            <StatCard key={s.label} {...s} />
+          ))}
+        </div>
 
-      {/* Main panel */}
-      <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-3 sm:p-5">
-        <Toolbar
-          search={search}
-          onSearchChange={handleSearchChange}
-          statusFilter={statusFilter}
-          onStatusChange={handleStatusChange}
-          onExport={handleExport}
-        />
+        {/* Main panel */}
+        <div className="bg-white border border-gray-100 rounded-xl shadow-sm p-3 sm:p-5">
+          <Toolbar
+            search={search}
+            onSearchChange={handleSearchChange}
+            statusFilter={statusFilter}
+            onStatusChange={handleStatusChange}
+            onExport={handleExport}
+          />
 
-        <InternshipTable rows={pageRows} onViewProfile={handleViewProfile} />
+          <InternshipTable rows={pageRows} onViewProfile={handleViewProfile} />
 
-        <CommonPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalItems={filtered.length}
-          rowsPerPage={rowsPerPage}
-          onPageChange={setPage}
-          onRowsPerPageChange={handleRowsPerPageChange}
-        />
+          <CommonPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            totalItems={filtered.length}
+            rowsPerPage={rowsPerPage}
+            onPageChange={setPage}
+            onRowsPerPageChange={handleRowsPerPageChange}
+          />
+        </div>
       </div>
 
       {/* Enquiry Modal */}

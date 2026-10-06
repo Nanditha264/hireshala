@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Search, Download, X } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import StatusFilterDropdown from "../../../../components/admin/common/StatusFilterDropdown";
+import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
 export default function LaunchpadTable({
   items = [],
@@ -51,38 +52,24 @@ export default function LaunchpadTable({
   return (
     <div className="w-full bg-white rounded-2xl border border-gray-200/80 shadow-[0_2px_15px_rgba(0,0,0,0.03)] overflow-hidden transition-all font-['Inter']">
       {/* Top Filter & Actions Bar */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
         {/* Search Input Box */}
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 text-[#9AAAC0] absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder={searchPlaceholder}
-            aria-label={searchPlaceholder}
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="w-full h-[42px] pl-10 pr-9 bg-white border border-[#D8E1EF] rounded-xl text-xs sm:text-sm text-[#26364D] placeholder-[#9AAAC0] outline-hidden focus:border-[#2166E8] transition"
-          />
-          {searchTerm && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setSearchTerm("");
-                setCurrentPage(1);
-              }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        <AdminSearchBar
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setCurrentPage(1);
+          }}
+          onClear={() => {
+            setSearchTerm("");
+            setCurrentPage(1);
+          }}
+          placeholder={searchPlaceholder}
+          className="flex-1"
+        />
 
         {/* Status Dropdown & Export Button */}
-        <div className="flex items-center justify-end gap-2 shrink-0 w-full md:w-auto">
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3 w-full md:w-auto">
           {/* Status Filter Dropdown */}
           <StatusFilterDropdown
             value={statusFilter}
@@ -91,14 +78,14 @@ export default function LaunchpadTable({
               setCurrentPage(1);
             }}
             options={statusOptions}
-            buttonClassName="flex h-[42px] w-full sm:w-auto items-center justify-between gap-1.5 rounded-xl border border-[#D8E1EF] bg-white px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#34445C] outline-hidden focus:border-[#2166E8] transition cursor-pointer"
+            buttonClassName="flex h-[42px] w-full sm:w-auto items-center justify-between gap-1.5 rounded-[10px] border border-[#D8E1EF] bg-white px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#34445C] outline-hidden focus:border-[#2166E8] transition cursor-pointer"
           />
 
           {/* Export CSV Button */}
           <button
             type="button"
             onClick={onExportCSV}
-            className="flex h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-blue-200 bg-blue-50 px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#145BE7] transition hover:border-blue-600 cursor-pointer"
+            className="flex h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#D8E1EF] bg-white px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#145BE7] transition hover:bg-[#F4F8FF] cursor-pointer"
           >
             <Download size={16} className="shrink-0 text-[#145BE7]" />
             <span>Export</span>
@@ -110,7 +97,7 @@ export default function LaunchpadTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
-            <tr className="border-b border-gray-100 bg-gray-50 text-gray-600 font-semibold text-xs tracking-wide uppercase">
+            <tr className="border-b border-gray-200/80 bg-gray-50/40 text-gray-500 font-semibold text-[11px] tracking-wider uppercase">
               {columns.map((col, idx) => (
                 <th key={idx} scope="col" className={`py-3.5 px-4 sm:px-6 ${col.headerClass || ""}`}>
                   {col.header}
@@ -118,7 +105,7 @@ export default function LaunchpadTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 text-xs sm:text-sm text-gray-800 font-semibold">
+          <tbody className="divide-y divide-gray-100 text-xs sm:text-sm text-gray-800 font-medium">
             {currentItems.length > 0 ? (
               currentItems.map((item, index) => {
                 const serialNum = (currentPage - 1) * itemsPerPage + index + 1;

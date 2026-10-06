@@ -1,6 +1,22 @@
-import { useRef, useState } from "react";
-import { ArrowLeft, CalendarDays, Clock3, Grid2X2, UserRound, BriefcaseBusiness, CreditCard, BarChart3, Settings, ShieldCheck, Layers3, Trash2, ChevronDown, UsersRound, Eye, EyeOff, } from "lucide-react";
-import AdminStatCard from "../../../components/admin/common/AdminStatCard";
+import React, { useRef, useState } from "react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Clock3,
+  Grid2X2,
+  UserRound,
+  BriefcaseBusiness,
+  CreditCard,
+  BarChart3,
+  Settings,
+  ShieldCheck,
+  Layers3,
+  Trash2,
+  ChevronDown,
+  UsersRound,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 
 const ACTIONS = ["view", "create", "edit", "delete"];
 
@@ -343,9 +359,8 @@ const BasicInformation = ({
             value={formData.fullName}
             onChange={onInputChange}
             placeholder="e.g. Aman Nagpal"
-            className={`${INPUT_CLASS} ${
-              errors.fullName ? "admin-input-error" : ""
-            }`}
+            className={`${INPUT_CLASS} ${errors.fullName ? "admin-input-error" : ""
+              }`}
           />
         </FormField>
 
@@ -360,9 +375,8 @@ const BasicInformation = ({
             value={formData.email}
             onChange={onInputChange}
             placeholder="agam@hireshala.com"
-            className={`${INPUT_CLASS} ${
-              errors.email ? "admin-input-error" : ""
-            }`}
+            className={`${INPUT_CLASS} ${errors.email ? "admin-input-error" : ""
+              }`}
           />
         </FormField>
 
@@ -423,9 +437,8 @@ const BasicInformation = ({
               value={formData.expiryDate}
               onChange={onInputChange}
               onClick={openDatePicker}
-              className={`${INPUT_CLASS} cursor-pointer pr-11 ${
-                errors.expiryDate ? "admin-input-error" : ""
-              }`}
+              className={`${INPUT_CLASS} cursor-pointer pr-11 ${errors.expiryDate ? "admin-input-error" : ""
+                }`}
             />
 
             <button
@@ -465,9 +478,8 @@ const PasswordInput = ({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`${INPUT_CLASS} pr-11 ${
-          hasError ? "admin-input-error" : ""
-        }`}
+        className={`${INPUT_CLASS} pr-11 ${hasError ? "admin-input-error" : ""
+          }`}
       />
 
       <button
@@ -493,9 +505,8 @@ const RoleSelect = ({ value, onChange, hasError }) => {
         name="selectedRole"
         value={value}
         onChange={onChange}
-        className={`${INPUT_CLASS} cursor-pointer appearance-none pr-10 ${
-          hasError ? "admin-input-error" : ""
-        }`}
+        className={`${INPUT_CLASS} cursor-pointer appearance-none pr-10 ${hasError ? "admin-input-error" : ""
+          }`}
       >
         {ROLE_OPTIONS.map((role) => (
           <option key={role} value={role}>
@@ -522,24 +533,20 @@ const AccountStatus = ({ active, onToggle }) => {
       <button
         type="button"
         onClick={onToggle}
-        aria-label={`Set account status to ${
-          active ? "inactive" : "active"
-        }`}
-        className={`relative h-[20px] w-[38px] cursor-pointer rounded-full transition ${
-          active ? "bg-[#0d6edb]" : "bg-[#cbd5e1]"
-        }`}
+        aria-label={`Set account status to ${active ? "inactive" : "active"
+          }`}
+        className={`relative h-[20px] w-[38px] cursor-pointer rounded-full transition ${active ? "bg-[#0d6edb]" : "bg-[#cbd5e1]"
+          }`}
       >
         <span
-          className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-all ${
-            active ? "right-[3px]" : "left-[3px]"
-          }`}
+          className={`absolute top-[3px] h-[14px] w-[14px] rounded-full bg-white shadow-sm transition-all ${active ? "right-[3px]" : "left-[3px]"
+            }`}
         />
       </button>
 
       <span
-        className={`text-[12px] font-medium ${
-          active ? "text-[#329c57]" : "text-[#8a8a8a]"
-        }`}
+        className={`text-[12px] font-medium ${active ? "text-[#329c57]" : "text-[#8a8a8a]"
+          }`}
       >
         {active ? "Active" : "Inactive"}
       </span>
@@ -682,7 +689,7 @@ const AccountSummary = () => {
         Account Summary
       </h2>
 
-      <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {SUMMARY_ITEMS.map((item) => (
           <SummaryCard
             key={item.title}
@@ -711,14 +718,27 @@ const SummaryCard = ({
     iconClasses[variant] || "bg-[#edf4ff] text-[#1554ae]";
 
   return (
-    <AdminStatCard
-      title={title}
-      value={value}
-      sub={sub}
-      icon={Icon}
-      iconClass={iconClass}
-      valueColor="text-[#30415a]"
-    />
+    <div className="flex min-h-[76px] items-center gap-4 rounded-[14px] border border-[#e7edf4] bg-[#f8fafc] px-4 py-3">
+      <div
+        className={`flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full ${iconClass}`}
+      >
+        <Icon size={19} />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-[10px] text-[#687b94] md:text-[11px]">
+          {title}
+        </p>
+
+        <p className="mt-0.5 truncate text-[13px] font-bold text-[#30415a] md:text-[14px]">
+          {value}
+        </p>
+
+        <p className="mt-0.5 text-[10px] text-[#8ba0b9] md:text-[11px]">
+          {sub}
+        </p>
+      </div>
+    </div>
   );
 };
 
