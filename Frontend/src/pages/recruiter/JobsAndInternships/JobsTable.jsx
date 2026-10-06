@@ -11,6 +11,7 @@ import {
   Users,
   Briefcase,
   GraduationCap,
+  MapPin,
 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
@@ -63,25 +64,39 @@ const JobsTable = ({
     return () => document.removeEventListener("mousedown", handleDocumentClick);
   }, [activeActionMenuId]);
 
+  const handleViewApplications = (item) => {
+    navigate(`/recruiter/applications?job=${encodeURIComponent(item.jobTitle)}`, {
+      state: { jobId: item.id || item._id, jobTitle: item.jobTitle },
+    });
+  };
+
+  const handleDelete = (item) => {
+    if (window.confirm(`Are you sure you want to delete "${item.jobTitle}"?`)) {
+      onDeleteJob?.(item);
+    }
+  };
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
       {/* Card Header */}
-      <div className="px-6 py-5 border-b border-slate-200/80 flex items-center justify-between">
-        <h2 className="text-base sm:text-lg font-bold text-slate-900">
-          Posted Opportunities
-        </h2>
-        <span className="text-xs sm:text-sm font-semibold text-slate-400">
-          {listings.length} Opportunities
-        </span>
+      <div className="px-6 py-4.5 border-b border-slate-200/80 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+            Posted Opportunities
+          </h2>
+          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/70">
+            {listings.length} Opportunities
+          </span>
+        </div>
       </div>
 
       {/* Table Content */}
       <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[900px]">
+        <table className="w-full text-left border-collapse min-w-[920px]">
           <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-400 text-[11px] font-bold uppercase tracking-wider h-12">
+            <tr className="border-b border-slate-200/90 bg-slate-50/80 text-slate-700 text-xs font-bold uppercase tracking-wider h-12">
               <th className="py-3 px-6 text-left whitespace-nowrap">S.NO.</th>
-              <th className="py-3 px-6 text-left whitespace-nowrap">POSITION</th>
+              <th className="py-3 px-6 text-left whitespace-nowrap">POSITION &amp; ROLE</th>
               <th className="py-3 px-6 text-left whitespace-nowrap">TYPE</th>
               <th className="py-3 px-6 text-left whitespace-nowrap">DEPARTMENT</th>
               <th className="py-3 px-6 text-left whitespace-nowrap">LOCATION</th>
@@ -94,13 +109,13 @@ const JobsTable = ({
           <tbody className="divide-y divide-slate-100">
             {loading ? (
               <tr>
-                <td colSpan="9" className="py-12 text-center text-slate-400">
+                <td colSpan="9" className="py-14 text-center text-slate-400">
                   <Loader size="medium" text="Loading opportunities..." />
                 </td>
               </tr>
             ) : listings.length === 0 ? (
               <tr>
-                <td colSpan="9" className="py-14 text-center text-slate-400 text-sm font-medium">
+                <td colSpan="9" className="py-16 text-center text-slate-400 text-sm font-medium">
                   No posted opportunities found.
                 </td>
               </tr>
@@ -112,7 +127,7 @@ const JobsTable = ({
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50/70 transition-colors"
+                    className="hover:bg-blue-50/30 transition-colors"
                   >
                     {/* S.NO */}
                     <td className="py-4 px-6 text-xs text-slate-400 font-semibold whitespace-nowrap text-left">
@@ -123,10 +138,10 @@ const JobsTable = ({
                     <td className="py-4 px-6 whitespace-nowrap text-left">
                       <div className="flex items-center gap-3">
                         <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs ${
                             item.isInternship
-                              ? "bg-purple-50 border-purple-200/60 text-[#7C3AED]"
-                              : "bg-blue-50 border-blue-200/60 text-[#003996]"
+                              ? "bg-purple-50 border-purple-200/70 text-[#7C3AED]"
+                              : "bg-blue-50 border-blue-200/70 text-[#003996]"
                           }`}
                         >
                           {item.isInternship ? (
@@ -137,16 +152,22 @@ const JobsTable = ({
                         </div>
                         <div>
                           <div
-                            onClick={() =>
-                              navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                            }
+                            onClick={() => handleViewApplications(item)}
                             className="font-bold text-slate-900 text-sm hover:text-[#003996] transition-colors cursor-pointer capitalize"
+                            title="Click to view candidate applications"
                           >
                             {item.jobTitle}
                           </div>
                           <div className="text-xs text-slate-400 font-medium mt-0.5">
-                            {item.openings || 1}{" "}
-                            {Number(item.openings) === 1 ? "Opening" : "Openings"}
+                            <span>
+                              {item.openings || 1}{" "}
+                              {Number(item.openings) === 1 ? "Opening" : "Openings"}
+                            </span>
+                            {item.datePosted && item.datePosted !== "N/A" && (
+                              <span className="ml-1 text-slate-400">
+                                • {item.datePosted}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -155,29 +176,45 @@ const JobsTable = ({
                     {/* TYPE */}
                     <td className="py-4 px-6 whitespace-nowrap text-left">
                       <span
-                        className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border shadow-2xs ${
                           item.isInternship
-                            ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
-                            : "bg-blue-50 text-[#003996] border-blue-200/60"
+                            ? "bg-purple-50 text-[#7C3AED] border-purple-200/70"
+                            : "bg-blue-50 text-[#003996] border-blue-200/70"
                         }`}
                       >
-                        {item.isInternship ? "Internship" : "Job"}
+                        {item.isInternship ? (
+                          <GraduationCap size={13} />
+                        ) : (
+                          <Briefcase size={13} />
+                        )}
+                        <span>{item.isInternship ? "Internship" : "Job"}</span>
                       </span>
                     </td>
 
                     {/* DEPARTMENT */}
-                    <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
+                    <td className="py-4 px-6 text-sm text-slate-700 font-medium whitespace-nowrap text-left capitalize">
                       {safeField(item.department, "Engineering")}
                     </td>
 
                     {/* LOCATION */}
-                    <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap text-left capitalize">
-                      {safeLocation(item.location)}
+                    <td className="py-4 px-6 whitespace-nowrap text-left">
+                      <div className="flex items-center gap-1.5 text-sm text-slate-700 font-medium capitalize">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{safeLocation(item.location)}</span>
+                      </div>
                     </td>
 
                     {/* MODE */}
                     <td className="py-4 px-6 whitespace-nowrap text-left">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 uppercase">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold uppercase border shadow-2xs ${
+                          String(item.mode || "").toLowerCase().includes("remote")
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200/70"
+                            : String(item.mode || "").toLowerCase().includes("hybrid")
+                            ? "bg-purple-50 text-purple-700 border-purple-200/70"
+                            : "bg-blue-50 text-blue-700 border-blue-200/70"
+                        }`}
+                      >
                         {safeField(item.mode, "Hybrid")}
                       </span>
                     </td>
@@ -186,13 +223,11 @@ const JobsTable = ({
                     <td className="py-4 px-6 whitespace-nowrap text-center">
                       <button
                         type="button"
-                        onClick={() =>
-                          navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                        }
-                        className="h-7 px-3 bg-blue-50 hover:bg-blue-100/80 text-[#003996] font-bold text-xs rounded-full inline-flex items-center gap-1.5 border border-blue-200/60 transition-colors cursor-pointer"
-                        title="View candidates"
+                        onClick={() => handleViewApplications(item)}
+                        className="h-8 px-3.5 bg-blue-50/80 hover:bg-blue-100 text-[#003996] font-bold text-xs rounded-full inline-flex items-center gap-1.5 border border-blue-200/80 transition-all cursor-pointer shadow-2xs hover:shadow-sm active:scale-95 group"
+                        title="View applicants for this role"
                       >
-                        <Users className="w-3.5 h-3.5" />
+                        <Users className="w-3.5 h-3.5 text-blue-600 group-hover:scale-110 transition-transform" />
                         <span>{item.applicationsCount || 0}</span>
                       </button>
                     </td>
@@ -200,13 +235,13 @@ const JobsTable = ({
                     {/* STATUS */}
                     <td className="py-4 px-6 whitespace-nowrap text-left">
                       {isActiveStatus ? (
-                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                           Active
                         </span>
                       ) : (
-                        <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                        <span className="bg-rose-50 text-rose-700 border border-rose-200/70 px-3 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs">
+                          <span className="w-2 h-2 rounded-full bg-rose-500" />
                           Closed
                         </span>
                       )}
@@ -217,11 +252,9 @@ const JobsTable = ({
                       <div className="inline-flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                          }
-                          className="h-8 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#003996] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                          title="View candidates"
+                          onClick={() => handleViewApplications(item)}
+                          className="h-8 px-3 rounded-lg border border-blue-200/80 bg-blue-50/60 hover:bg-blue-100/80 text-[#003996] text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
+                          title="View candidate applications"
                         >
                           <Users className="w-3.5 h-3.5" />
                           <span>Candidates</span>
@@ -293,7 +326,7 @@ const JobsTable = ({
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setActiveActionMenuId(null);
-                                  onDeleteJob?.(item);
+                                  handleDelete(item);
                                 }}
                                 className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors text-left border-t border-slate-100 cursor-pointer"
                               >

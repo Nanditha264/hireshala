@@ -16,6 +16,7 @@ import {
   updateInternship,
   deleteInternship,
 } from "../../../services/recuriter/recruiter-internship";
+import { recruiterProfile } from "../../../services/recuriter/recruiter-profile";
 
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
 
@@ -296,6 +297,33 @@ const PostOpportunity = ({ listType = "all" }) => {
   const [statusFilter, setStatusFilter] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
+  const [accountStatus, setAccountStatus] = useState(() => {
+    try {
+      return localStorage.getItem("accountStatus") || "";
+    } catch {
+      return "";
+    }
+  });
+
+  useEffect(() => {
+    const fetchProfileStatus = async () => {
+      try {
+        const res = await recruiterProfile();
+        const profile = res?.data?.data || res?.data;
+        if (profile) {
+          const status = profile.accountStatus || profile.status;
+          if (status) {
+            setAccountStatus(status);
+            localStorage.setItem("accountStatus", status);
+            localStorage.setItem("recruiterProfileData", JSON.stringify(profile));
+          }
+        }
+      } catch (err) {
+        console.error("Failed to check recruiter profile status:", err);
+      }
+    };
+    fetchProfileStatus();
+  }, []);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -540,7 +568,7 @@ const PostOpportunity = ({ listType = "all" }) => {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <VerificationPending />
+      <VerificationPending accountStatus={accountStatus} />
       <ListingsTable
         listings={listings}
         loading={loading}
