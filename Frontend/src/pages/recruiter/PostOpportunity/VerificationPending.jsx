@@ -1,89 +1,89 @@
-import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { ShieldCheck, Clock, ArrowRight } from "lucide-react";
+// Shield warning icon used for the verification status banner.
+import { ShieldAlert } from "lucide-react";
 
-const VerificationPending = ({ accountStatus: propAccountStatus }) => {
-  const navigate = useNavigate();
-
-  const isAccountActive = useMemo(() => {
-    let raw = propAccountStatus;
-    if (!raw) {
-      try {
-        const direct = localStorage.getItem("accountStatus");
-        if (direct) {
-          raw = direct;
-        } else {
-          const user = JSON.parse(localStorage.getItem("user") || "{}");
-          const recruiterData = JSON.parse(
-            localStorage.getItem("recruiterProfileData") || "{}"
-          );
-          const signupInfo = JSON.parse(
-            localStorage.getItem("recruiter-signup-info") || "{}"
-          );
-          raw =
-            user?.accountStatus ??
-            user?.status ??
-            recruiterData?.accountStatus ??
-            recruiterData?.data?.accountStatus ??
-            recruiterData?.status ??
-            signupInfo?.accountStatus ??
-            "";
-        }
-      } catch {
-        raw = "";
-      }
-    }
-
-    const normalized = String(raw || "").trim().toUpperCase();
-    return (
-      normalized === "ACTIVE" ||
-      normalized === "APPROVED" ||
-      normalized === "VERIFIED"
-    );
-  }, [propAccountStatus]);
-
-  if (isAccountActive) {
-    return null;
-  }
-
+// Reusable verification status banner for recruiter pages.
+const VerificationPending = () => {
   return (
-    <section className="bg-gradient-to-r from-amber-50/80 via-orange-50/30 to-white border border-amber-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs relative overflow-hidden">
-      {/* Decorative Accent */}
-      <div className="absolute right-0 top-0 bottom-0 w-36 bg-gradient-to-l from-amber-100/30 to-transparent pointer-events-none" />
-
-      {/* Left: Icon + Text Content */}
-      <div className="flex items-center gap-3.5 sm:gap-4 flex-1 min-w-0">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 text-[#D97706] flex items-center justify-center shrink-0 border border-amber-200 shadow-2xs">
-          <ShieldCheck size={22} className="sm:size-6" strokeWidth={2.2} />
-        </div>
-
-        <div className="flex flex-col min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <h2 className="text-[#9A3412] font-bold text-sm xs:text-base sm:text-[17px] tracking-tight">
-              Verification Pending
-            </h2>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100/90 text-[#9A3412] border border-amber-200/90 shrink-0">
-              <Clock size={11} />
-              Reviewing: ~24 hrs
-            </span>
-          </div>
-
-          <p className="text-[#B45309] text-xs sm:text-[13px] mt-1 sm:mt-0.5">
-            Your company profile is under review. Complete your profile to unlock full access and start attracting top talent.
-          </p>
-        </div>
+    <section
+      // Main banner container.
+      // Dimensions, radius, border and gradient are based on the Figma design.
+      className="
+        flex
+        min-h-[6.3125rem]
+        w-full
+        items-center
+        gap-3
+        rounded-[0.9375rem]
+        border
+        border-[#FEE685]
+        bg-gradient-to-r
+        from-[#FFFBE8]
+        via-[#FEF3C7]
+        to-[#FDE68A]
+        px-4
+        py-4
+        sm:gap-4
+        sm:px-6
+        md:px-8
+      "
+    >
+      {/* Verification icon container - Figma: 45 × 45 */}
+      <div
+        className="
+          flex
+          size-[2.8125rem]
+          shrink-0
+          items-center
+          justify-center
+          rounded-full
+          border
+          border-[#FCD34D]
+          bg-[#FFFDF5]
+        "
+      >
+        {/* Shield warning icon - Figma: 22 × 22 */}
+        <ShieldAlert
+          className="size-[1.375rem] text-[#F59E0B]"
+          strokeWidth={1.8}
+        />
       </div>
 
-      {/* Right Action Button */}
-      <div className="flex items-center gap-3 w-full md:w-auto shrink-0 justify-end pt-2 md:pt-0 border-t md:border-t-0 border-amber-100">
-        <button
-          type="button"
-          onClick={() => navigate("/recruiter/profile")}
-          className="bg-gradient-to-r from-[#D97706] to-[#B45309] hover:from-[#B45309] hover:to-[#92400E] text-white px-4.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-2xs hover:shadow-sm cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap w-full md:w-auto active:scale-[0.98]"
+      {/* Verification message content */}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* Verification heading */}
+        <h2
+          className="
+            text-sm
+            font-semibold
+            leading-5
+            text-[#92400E]
+            sm:text-base
+          "
         >
-          <span>View Details</span>
-          <ArrowRight size={14} />
-        </button>
+          Verification Pending
+        </h2>
+
+        {/* Verification description */}
+        <p
+          className="
+            text-xs
+            font-normal
+            leading-5
+            text-[#B45309]
+            sm:text-sm
+          "
+        >
+          {/* First line intentionally matches the Figma line break */}
+          <span>
+            Your company profile is under review. Complete your profile to
+            unlock
+          </span>
+
+          {/* Second line intentionally starts here */}
+          <span className="block">
+            full access and start attracting top talent.
+          </span>
+        </p>
       </div>
     </section>
   );

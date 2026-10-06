@@ -13,7 +13,6 @@ import {
   deleteInternship,
 } from "../../../../services/recuriter/recruiter-internship";
 import { getRecruiterApplicationStats } from "../../../../services/recuriter/recruiter-candidate&interview";
-import { recruiterProfile } from "../../../../services/recuriter/recruiter-profile";
 
 import DashboardHeader from "./DashboardHeader";
 import VerificationBanner from "./VerificationBanner";
@@ -58,27 +57,6 @@ const RecuriterDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [verificationProgress] = useState(70);
-  const [accountStatus, setAccountStatus] = useState(() => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user") || "{}");
-      const recruiterData = JSON.parse(
-        localStorage.getItem("recruiterProfileData") || "{}"
-      );
-      const signupInfo = JSON.parse(
-        localStorage.getItem("recruiter-signup-info") || "{}"
-      );
-      return (
-        user?.accountStatus ||
-        user?.status ||
-        recruiterData?.accountStatus ||
-        recruiterData?.status ||
-        signupInfo?.accountStatus ||
-        "PENDING"
-      );
-    } catch {
-      return "PENDING";
-    }
-  });
 
   const [stats, setStats] = useState(() => {
     const closedIds = getStoredClosedIds();
@@ -112,20 +90,11 @@ const RecuriterDashboard = () => {
         setLoading(true);
       }
 
-      const [jobsRes, internshipsRes, appStatsRes, profileRes] = await Promise.allSettled([
+      const [jobsRes, internshipsRes, appStatsRes] = await Promise.allSettled([
         getRecruiterPostedJobs({ limit: 20 }),
         getRecruiterPostedInternships({ limit: 20 }),
         getRecruiterApplicationStats(),
-        recruiterProfile(),
       ]);
-
-      if (profileRes.status === "fulfilled" && profileRes.value?.success) {
-        const pData = profileRes.value.data?.data || profileRes.value.data || {};
-        const liveStatus = pData.accountStatus || pData.status || pData.verificationStatus;
-        if (liveStatus) {
-          setAccountStatus(liveStatus);
-        }
-      }
 
       let jobsList = [];
       if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
@@ -462,11 +431,8 @@ const RecuriterDashboard = () => {
         isRefreshing={isRefreshing}
       />
 
-      {/* 2. Enterprise Verification Banner (Automatically hidden if accountStatus is ACTIVE) */}
-      <VerificationBanner
-        progress={verificationProgress}
-        accountStatus={accountStatus}
-      />
+      {/* 2. Enterprise Verification Banner */}
+      <VerificationBanner progress={verificationProgress} />
 
       {/* 3. Top 4 Stats Cards */}
       <DashboardStats stats={stats} loading={loading} />
