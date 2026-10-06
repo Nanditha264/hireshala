@@ -40,9 +40,7 @@ const RecruiterInfo = lazy(
 const CompanyInfo = lazy(
   () => import("../pages/recruiter/recruiterInfo/companyInfo/CompanyInfo"),
 );
-const OffersOnboarding = lazy(
-  () => import("../pages/recruiter/OffersOnboarding/OffersOnboarding"),
-);
+
 const UnderReviewListings = lazy(
   () => import("../pages/recruiter/Jobs/UnderReviewListings"),
 );
@@ -89,7 +87,7 @@ const RecuriterRoute = () => {
 
             <Route path="communication-logs" element={<CommunicationLogs />} />
 
-            <Route path="offers" element={<OffersOnboarding />} />
+
             <Route path="settings" element={<Setings />} />
             <Route path="*" element={<NotFound />} />
           </Route>

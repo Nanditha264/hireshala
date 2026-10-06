@@ -27,7 +27,7 @@ const StatCard = memo(
     >
       {/* Top Row: Label */}
       <div className="flex items-center justify-between gap-2">
-        <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+        <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
           {label}
         </span>
       </div>

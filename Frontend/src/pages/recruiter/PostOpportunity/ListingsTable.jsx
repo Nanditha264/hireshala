@@ -4,6 +4,7 @@ import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import {
   Search,
+  Filter,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -44,15 +45,40 @@ const ListingsTable = ({
   onRefresh,
   newOpportunityPath = "/recruiter/post-job",
   listingDetailsPath = "/recruiter/jobs/details",
+  position: propPosition,
+  onPositionChange: propOnPositionChange,
+  positionOptions: propPositionOptions,
 }) => {
   const navigate = useNavigate();
 
   // Local states
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("All");
+  const [localPosition, setLocalPosition] = useState("All");
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
   const [isPostDropdownOpen, setIsPostDropdownOpen] = useState(false);
   const [localPage, setLocalPage] = useState(1);
+
+  const position = propPosition !== undefined ? propPosition : localPosition;
+
+  const positionOptions = useMemo(() => {
+    if (propPositionOptions && propPositionOptions.length > 0) {
+      return propPositionOptions;
+    }
+    const unique = Array.from(
+      new Set(listings.map((item) => item?.jobTitle || item?.title).filter(Boolean))
+    );
+    return unique.sort();
+  }, [propPositionOptions, listings]);
+
+  const handlePositionChange = (val) => {
+    if (propOnPositionChange) {
+      propOnPositionChange(val);
+    } else {
+      setLocalPosition(val);
+      setLocalPage(1);
+    }
+  };
 
   const filterRef = useRef(null);
   const postRef = useRef(null);
@@ -85,7 +111,7 @@ const ListingsTable = ({
     return { jobs, internships, active, closed };
   }, [listings]);
 
-  // Filter listings by Search + Category/Status filter
+  // Filter listings by Search + Category/Status filter + Position
   const filteredListings = useMemo(() => {
     return listings.filter((item) => {
       // 1. Search filter
@@ -102,15 +128,20 @@ const ListingsTable = ({
       }
 
       // 2. Dropdown Filter
-      if (selectedFilter === "All") return true;
-      if (selectedFilter === "Jobs") return !item.isInternship;
-      if (selectedFilter === "Internships") return item.isInternship;
-      if (selectedFilter === "Active") return item.status === "Active";
-      if (selectedFilter === "Closed") return item.status === "Closed";
+      if (selectedFilter === "Jobs" && item.isInternship) return false;
+      if (selectedFilter === "Internships" && !item.isInternship) return false;
+      if (selectedFilter === "Active" && item.status !== "Active") return false;
+      if (selectedFilter === "Closed" && item.status !== "Closed") return false;
+
+      // 3. Position filter
+      if (position && position !== "All") {
+        const itemTitle = item.jobTitle || item.title || "";
+        if (itemTitle !== position) return false;
+      }
 
       return true;
     });
-  }, [listings, searchTerm, selectedFilter]);
+  }, [listings, searchTerm, selectedFilter, position]);
 
   // Pagination logic
   const currentPage = propCurrentPage !== undefined ? propCurrentPage : localPage;
@@ -214,7 +245,7 @@ const ListingsTable = ({
             }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+            <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Jobs
             </span>
           </div>
@@ -239,7 +270,7 @@ const ListingsTable = ({
             }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+            <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Internships
             </span>
           </div>
@@ -264,7 +295,7 @@ const ListingsTable = ({
             }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+            <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Active
             </span>
           </div>
@@ -289,7 +320,7 @@ const ListingsTable = ({
             }`}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+            <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Closed
             </span>
           </div>
@@ -319,7 +350,24 @@ const ListingsTable = ({
             className="w-full h-10 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 rounded-lg pl-10 pr-9 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none transition-all focus:border-blue-500 focus:ring-1 focus:ring-blue-500/20 font-medium"
           />
         </div>
-
+        <div className="relative flex-1 sm:flex-initial">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+            <Filter size={14} />
+          </div>
+          <select
+            value={position}
+            onChange={(e) => handlePositionChange(e.target.value)}
+            className="w-full sm:w-auto appearance-none bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 text-slate-700 text-xs sm:text-sm font-medium rounded-lg pl-8.5 pr-8 py-2 transition-all cursor-pointer focus:outline-none focus:border-blue-500"
+          >
+            <option value="All">All Positions</option>
+            {positionOptions.map((pos) => (
+              <option key={pos} value={pos}>
+                {pos}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
         {/* Opportunities Filter Dropdown */}
         <div className="relative shrink-0" ref={filterRef}>
           <button
@@ -366,12 +414,12 @@ const ListingsTable = ({
           ===================================================== */}
       <div className="bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
         {/* Card Header */}
-        <div className="px-6 py-4.5 border-b border-slate-100 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-base sm:text-lg font-semibold text-slate-900">
+        <div className="px-4 py-3 sm:px-5 border-b border-slate-100 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-medium text-slate-900">
               Posted Opportunities
             </h2>
-            <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70">
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/70">
               {filteredListings.length} Opportunities
             </span>
           </div>
@@ -381,28 +429,28 @@ const ListingsTable = ({
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[900px]">
             <thead>
-              <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-500 text-xs font-semibold uppercase tracking-wider h-12">
-                <th className="py-3 px-6 text-left whitespace-nowrap">S.NO.</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">POSITION</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">TYPE</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">DEPARTMENT</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">LOCATION</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">MODE</th>
-                <th className="py-3 px-6 text-center whitespace-nowrap">APPLICATIONS</th>
-                <th className="py-3 px-6 text-left whitespace-nowrap">STATUS</th>
-                <th className="py-3 px-6 text-center whitespace-nowrap">ACTIONS</th>
+              <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-500 text-[11px] font-medium uppercase tracking-wider h-9">
+                <th className="py-2 px-4 text-left whitespace-nowrap">S.NO.</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">POSITION</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">TYPE</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">DEPARTMENT</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">LOCATION</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">MODE</th>
+                <th className="py-2 px-4 text-center whitespace-nowrap">APPLICATIONS</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">STATUS</th>
+                <th className="py-2 px-4 text-center whitespace-nowrap">ACTIONS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-slate-400">
+                  <td colSpan="9" className="py-10 text-center text-slate-400">
                     <Loader size="medium" text="Loading opportunities..." />
                   </td>
                 </tr>
               ) : paginatedListings.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="py-12 text-center text-slate-400 text-sm font-medium">
+                  <td colSpan="9" className="py-10 text-center text-slate-400 text-xs font-medium">
                     No posted opportunities found.
                   </td>
                 </tr>
@@ -414,49 +462,35 @@ const ListingsTable = ({
                   return (
                     <tr
                       key={item.id}
-                      className="hover:bg-slate-50/70 transition-colors"
+                      className="hover:bg-slate-50/60 transition-colors"
                     >
                       {/* S.NO */}
-                      <td className="py-4 px-6 text-xs text-slate-400 font-medium whitespace-nowrap text-left">
+                      <td className="py-2.5 px-4 text-xs text-slate-400 font-medium whitespace-nowrap text-left">
                         {String(sno).padStart(2, "0")}
                       </td>
 
                       {/* POSITION */}
-                      <td className="py-4 px-6 whitespace-nowrap text-left">
-                        <div className="flex items-center gap-3">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-left">
+                        <div>
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${item.isInternship
-                              ? "bg-purple-50 border-purple-200/60 text-purple-600"
-                              : "bg-blue-50 border-blue-200/60 text-blue-600"
-                              }`}
+                            onClick={() =>
+                              navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
+                            }
+                            className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer capitalize"
                           >
-                            {item.isInternship ? (
-                              <GraduationCap className="w-4 h-4" />
-                            ) : (
-                              <Briefcase className="w-4 h-4" />
-                            )}
+                            {item.jobTitle}
                           </div>
-                          <div>
-                            <div
-                              onClick={() =>
-                                navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                              }
-                              className="font-medium text-slate-900 text-sm hover:text-blue-600 transition-colors cursor-pointer capitalize"
-                            >
-                              {item.jobTitle}
-                            </div>
-                            <div className="text-xs text-slate-400 font-normal mt-0.5">
-                              {item.openings || 1}{" "}
-                              {Number(item.openings) === 1 ? "Opening" : "Openings"}
-                            </div>
+                          <div className="text-[11px] text-slate-400 font-normal mt-0.5">
+                            {item.openings || 1}{" "}
+                            {Number(item.openings) === 1 ? "Opening" : "Openings"}
                           </div>
                         </div>
                       </td>
 
                       {/* TYPE */}
-                      <td className="py-4 px-6 whitespace-nowrap text-left">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-left">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${item.isInternship
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${item.isInternship
                             ? "bg-purple-50 text-purple-700 border-purple-200/60"
                             : "bg-blue-50 text-blue-700 border-blue-200/60"
                             }`}
@@ -466,46 +500,45 @@ const ListingsTable = ({
                       </td>
 
                       {/* DEPARTMENT */}
-                      <td className="py-4 px-6 text-sm text-slate-600 font-normal whitespace-nowrap text-left capitalize">
+                      <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
                         {item.department || "Engineering"}
                       </td>
 
                       {/* LOCATION */}
-                      <td className="py-4 px-6 text-sm text-slate-600 font-normal whitespace-nowrap text-left capitalize">
+                      <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
                         {item.location || "Bengaluru"}
                       </td>
 
                       {/* MODE */}
-                      <td className="py-4 px-6 whitespace-nowrap text-left">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200/70 uppercase">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-left">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/60 uppercase">
                           {item.mode || "Hybrid"}
                         </span>
                       </td>
 
                       {/* APPLICATIONS */}
-                      <td className="py-4 px-6 whitespace-nowrap text-center">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-center">
                         <button
                           type="button"
                           onClick={() =>
                             navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
                           }
-                          className="h-7 px-2.5 bg-blue-50 hover:bg-blue-100/80 text-blue-700 font-medium text-xs rounded-lg inline-flex items-center gap-1.5 border border-blue-200/60 transition-colors cursor-pointer"
+                          className="h-6 px-2 bg-blue-50 hover:bg-blue-100/80 text-blue-700 font-medium text-xs rounded-md inline-flex items-center border border-blue-200/60 transition-colors cursor-pointer"
                           title="View candidates"
                         >
-                          <Users className="w-3.5 h-3.5" />
                           <span>{item.applicationsCount || 0}</span>
                         </button>
                       </td>
 
                       {/* STATUS */}
-                      <td className="py-4 px-6 whitespace-nowrap text-left">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-left">
                         {isActiveStatus ? (
-                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2.5 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2.5 py-0.5 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                             Closed
                           </span>
@@ -513,17 +546,16 @@ const ListingsTable = ({
                       </td>
 
                       {/* ACTIONS */}
-                      <td className="py-4 px-6 whitespace-nowrap text-center">
-                        <div className="inline-flex items-center gap-1.5">
+                      <td className="py-2.5 px-4 whitespace-nowrap text-center">
+                        <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() =>
                               navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
                             }
-                            className="h-7.5 px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                            className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center transition-colors cursor-pointer"
                             title="View candidates"
                           >
-                            <Users className="w-3.5 h-3.5" />
                             <span>Candidates</span>
                           </button>
 
@@ -535,10 +567,10 @@ const ListingsTable = ({
                                 e.stopPropagation();
                                 setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
                               }}
-                              className="size-7.5 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+                              className="size-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition cursor-pointer border border-slate-200"
                               aria-label="More options"
                             >
-                              <MoreVertical className="w-4 h-4" />
+                              <MoreVertical className="w-3.5 h-3.5" />
                             </button>
 
                             {/* Dropdown Menu */}
@@ -547,7 +579,7 @@ const ListingsTable = ({
                                 ref={actionMenuRef}
                                 onMouseDown={(e) => e.stopPropagation()}
                                 onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-xl shadow-xl z-50 py-1.5 overflow-hidden text-left"
+                                className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
                                 <button
                                   type="button"

@@ -58,11 +58,11 @@ const ShortlistedStats = ({
             key={card.id || idx}
             role="button"
             tabIndex={0}
-            onClick={() => onTypeSelect?.(card.id)}
+            onClick={() => onTypeSelect?.(isActive ? "All" : card.id)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onTypeSelect?.(card.id);
+                onTypeSelect?.(isActive ? "All" : card.id);
               }
             }}
             className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${
@@ -73,7 +73,7 @@ const ShortlistedStats = ({
           >
             {/* Top Row: Label */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-slate-500 text-xs font-semibold tracking-wide truncate">
+              <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
                 {card.label}
               </span>
             </div>

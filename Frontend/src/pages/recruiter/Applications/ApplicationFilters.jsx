@@ -34,21 +34,6 @@ const ApplicationFilters = ({
 
       {/* 2. Dropdown Filters Container */}
       <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 shrink-0">
-        <div className="relative flex-1 sm:flex-initial">
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-            <Briefcase size={14} />
-          </div>
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType?.(e.target.value)}
-            className="w-full sm:w-auto appearance-none bg-slate-50 hover:bg-slate-100/70 border border-slate-200/90 text-slate-700 text-xs sm:text-sm font-medium rounded-lg pl-8.5 pr-8 py-2 transition-all cursor-pointer focus:outline-none focus:border-blue-500"
-          >
-            <option value="All">POSITION TYPE</option>
-            <option value="Jobs">Software Developer</option>
-            <option value="Internships">Digital Marketing Executive</option>
-          </select>
-          <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        </div>
         {/* Opportunity Type Dropdown */}
         <div className="relative flex-1 sm:flex-initial">
           <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
