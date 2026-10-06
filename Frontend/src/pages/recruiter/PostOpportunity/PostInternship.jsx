@@ -6,11 +6,13 @@ import RichTextArea from './components/RichTextArea';
 import CustomSelect from './components/CustomSelect';
 import BackButton from './components/BackButton';
 import PageHeader from './components/PageHeader';
+import PostingPlanSelector from './components/PostingPlanSelector';
 import SkillsSection from './components/SkillsSection';
 import FormFooter from './components/FormFooter';
 import UnderReviewModal from './components/UnderReviewModal';
 import { createInternship, updateInternship } from '../../../services/recuriter/recruiter-internship';
 import toast from 'react-hot-toast';
+import usePostingQuota from '../../../hooks/usePostingQuota';
 // importing....
 
 // Helper to parse stringified JSON safely
@@ -125,7 +127,7 @@ const getInitialFormData = (editItem) => {
 };
 
 // Extracted payload formatter to reduce complexity
-const buildPayload = (stateData, statusType = "UNDER_REVIEW") => {
+const buildPayload = (stateData, statusType = "UNDER_REVIEW", postingPlan = "free") => {
   const { formData, workMode, department, category, skills, incentives } = stateData;
   let mode = "REMOTE";
   if (workMode === "On-site" || workMode === "ONSITE") mode = "ONSITE";
@@ -156,6 +158,8 @@ const buildPayload = (stateData, statusType = "UNDER_REVIEW") => {
     },
     perks: perksArray,
     additionalPerks: formData.additionalPerks || "",
+    postingPlan,
+    plan: postingPlan === "premium" ? "PREMIUM" : "FREE",
     status: statusType,
   };
 };
@@ -179,8 +183,10 @@ export default function PostInternship() {
   const location = useLocation();
   const editItem = location.state?.editItem || null;
   const isEditing = Boolean(editItem);
+  const postingQuota = usePostingQuota();
   // Navigation & Toggle State
   const [activeTab, setActiveTab] = useState('internship'); // 'jobs' | 'internship'
+  const [postingPlan, setPostingPlan] = useState('free');
   const [workMode, setWorkMode] = useState('On-site'); // 'On-site' | 'Hybrid' | 'Remote'
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [stipendError, setStipendError] = useState('');
@@ -205,6 +211,9 @@ export default function PostInternship() {
         alert("Only draft or rejected listings can be edited.");
         navigate("/recruiter/internships", { replace: true });
         return;
+      }
+      if (editItem.postingPlan || editItem.plan) {
+        setPostingPlan((editItem.postingPlan || editItem.plan).toLowerCase());
       }
     }
     const initialData = getInitialFormData(editItem);
@@ -239,10 +248,10 @@ export default function PostInternship() {
     if (sanitized && !skills.includes(sanitized)) { setSkills([...skills, sanitized]); setSkillInput(''); }
   };
   const removeSkill = (skillToRemove) => { setSkills(skills.filter((skill) => skill !== skillToRemove)); };
-  const handleTabChange = (tab) => { if (tab === 'jobs') { navigate('/recruiter/post-job'); } else { setActiveTab('internship'); } };
+  const handleTabChange = (tab) => { if (tab === 'jobs' || tab === 'job') { navigate('/recruiter/post-job'); } else { setActiveTab('internship'); } };
 
   const formatPayload = (statusType = "UNDER_REVIEW") => {
-    return buildPayload({ formData, workMode, department, category, skills, incentives }, statusType);
+    return buildPayload({ formData, workMode, department, category, skills, incentives }, statusType, postingPlan);
   };
 
   const [isSavingDraft, setIsSavingDraft] = useState(false);
@@ -299,7 +308,24 @@ export default function PostInternship() {
     <div className="min-h-screen w-full flex flex-col items-center pb-20 text-gray-800 antialiased overflow-x-hidden" style={{ background: 'linear-gradient(345.59deg, #E5EAF1 15.56%, #FFFFFF 78.29%)' }} >
       <RecuriterNavbar toggleSidebar={() => { }} />
       <div className="w-full"> <BackButton />
-        <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-2 sm:px-4 md:px-0 mt-0"> <PageHeader activeTab={activeTab} subtitle="Share your internship and connect with right talent" onTabChange={handleTabChange} />
+        <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-2 sm:px-4 md:px-0 mt-0">
+          <PageHeader
+            activeTab={activeTab}
+            subtitle="Share your internship and connect with right talent"
+            onTabChange={handleTabChange}
+            showTabs={false}
+          />
+          <PostingPlanSelector
+            opportunityType="internship"
+            onTypeChange={(type) => {
+              if (type === 'jobs' || type === 'job') {
+                navigate('/recruiter/post-job');
+              }
+            }}
+            selectedPlan={postingPlan}
+            onPlanChange={setPostingPlan}
+            quota={postingQuota}
+          />
           {/* ---------------- MAIN FORM CARD ---------------- */}
           <form id="post-internship-form" onSubmit={handleSubmit} className="w-full bg-transparent sm:bg-white rounded-none sm:rounded-[28px] border-0 sm:border sm:border-[#C3C6D5] p-0 sm:p-6 md:p-10 shadow-none sm:shadow-sm" >
             <h2 className="text-3xl sm:text-3xl font-bold text-[#012C95] mb-4 sm:mb-6">{isEditing ? 'Edit Internship' : 'Internship Details'}</h2>
@@ -427,7 +453,14 @@ export default function PostInternship() {
               </div>
             </div>
             {/* ---------------- FOOTER ACTIONS ---------------- */}
-            <FormFooter onSaveDraft={handleSaveDraft} isSavingDraft={isSavingDraft} isSubmitting={submitting} />
+            <FormFooter
+              opportunityType="Internship"
+              postingPlan={postingPlan}
+              onSaveDraft={handleSaveDraft}
+              onCancel={() => navigate('/recruiter/jobs')}
+              isSavingDraft={isSavingDraft}
+              isSubmitting={submitting}
+            />
           </form>
         </main>
       </div>

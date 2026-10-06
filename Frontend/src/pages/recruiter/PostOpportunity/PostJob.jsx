@@ -26,10 +26,12 @@ import RichTextArea from "./components/RichTextArea";
 import CustomSelect from "./components/CustomSelect";
 import BackButton from "./components/BackButton";
 import PageHeader from "./components/PageHeader";
+import PostingPlanSelector from "./components/PostingPlanSelector";
 import SkillsSection from "./components/SkillsSection";
 import FormFooter from "./components/FormFooter";
 import UnderReviewModal from "./components/UnderReviewModal";
 import { createJob, updateJob } from "../../../services/recuriter/recruiter-job";
+import usePostingQuota from "../../../hooks/usePostingQuota";
 
 // --- STATIC CONFIG DATA ---
 const EXPERIENCE_LEVEL_OPTIONS = [
@@ -261,9 +263,11 @@ export default function PostJob() {
   const location = useLocation();
 
   // Page & API States
+  const postingQuota = usePostingQuota();
   const [editingJobId, setEditingJobId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("jobs");
+  const [postingPlan, setPostingPlan] = useState("free");
   const [ctcToggle, setCtcToggle] = useState("offered");
   const [isModalOpen, setIsModalOpen] = useState(false);
   // Form State
@@ -425,7 +429,7 @@ const saveJobOpportunity = async (editingJobId, payload) => {
   return await createJob(payload);
 };
 
-const buildJobPayload = (formData, selectedBenefits, ctcToggle, skills, hiringHighlights, status = "UNDER_REVIEW") => {
+const buildJobPayload = (formData, selectedBenefits, ctcToggle, skills, hiringHighlights, status = "UNDER_REVIEW", postingPlan = "free") => {
   const empType = formData.employmentType === "Contract" ? "CONTRACT" : "FULL_TIME";
   const wm = mapWorkModeToBackend(formData.workMode);
   const locationObj = parseLocationObject(formData.location);
@@ -461,6 +465,8 @@ const buildJobPayload = (formData, selectedBenefits, ctcToggle, skills, hiringHi
     hiringHighlights: hiringHighlights,
     additionalCompensation: cleanSingleText(formData.additionalComp),
     additionalInfo: cleanSingleText(formData.additionalInfo),
+    postingPlan,
+    plan: postingPlan === "premium" ? "PREMIUM" : "FREE",
     status,
   };
 
@@ -494,7 +500,7 @@ const validateJobForm = (formData, ctcToggle) => {
     }
     if (isSavingDraft || isSubmitting) return;
     setIsSavingDraft(true);
-    const payload = buildJobPayload(formData, selectedBenefits, ctcToggle, skills, hiringHighlights, "DRAFT");
+    const payload = buildJobPayload(formData, selectedBenefits, ctcToggle, skills, hiringHighlights, "DRAFT", postingPlan);
 
     try {
       const res = await saveJobOpportunity(editingJobId, payload);
@@ -521,7 +527,7 @@ const validateJobForm = (formData, ctcToggle) => {
     }
 
     setIsSubmitting(true);
-    const payload = buildJobPayload(formData, selectedBenefits, ctcToggle, skills, hiringHighlights, "UNDER_REVIEW");
+    const payload = buildJobPayload(formData, selectedBenefits, ctcToggle, skills, hiringHighlights, "UNDER_REVIEW", postingPlan);
 
     try {
       const res = await saveJobOpportunity(editingJobId, payload);
@@ -549,6 +555,14 @@ const validateJobForm = (formData, ctcToggle) => {
             activeTab={activeTab}
             subtitle="Fill in the details to start finding the best talent"
             onTabChange={handleTabChange}
+            showTabs={false}
+          />
+          <PostingPlanSelector
+            opportunityType="job"
+            onTypeChange={handleTabChange}
+            selectedPlan={postingPlan}
+            onPlanChange={setPostingPlan}
+            quota={postingQuota}
           />
           <form
             onSubmit={handleSubmit}
@@ -1074,7 +1088,14 @@ const validateJobForm = (formData, ctcToggle) => {
               </div>{" "}
             </div>
             {/* Footer Action Buttons */}
-            <FormFooter onSaveDraft={handleSaveDraft} isSavingDraft={isSavingDraft} isSubmitting={isSubmitting} />
+            <FormFooter
+              opportunityType="Job"
+              postingPlan={postingPlan}
+              onSaveDraft={handleSaveDraft}
+              onCancel={() => navigate("/recruiter/jobs")}
+              isSavingDraft={isSavingDraft}
+              isSubmitting={isSubmitting}
+            />
           </form>
         </main>
       </div>

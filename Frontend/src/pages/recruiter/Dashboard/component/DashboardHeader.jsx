@@ -70,9 +70,8 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           >
             <RefreshCw
               size={16}
-              className={`transition-transform duration-700 ${
-                isRefreshing ? "animate-spin text-[#1E40AF]" : ""
-              }`}
+              className={`transition-transform duration-700 ${isRefreshing ? "animate-spin text-[#1E40AF]" : ""
+                }`}
             />
           </button>
         )}
@@ -82,18 +81,15 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
-            className="text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl font-semibold text-xs sm:text-[14px] flex items-center justify-center gap-1.5 sm:gap-2 transition-all hover:opacity-95 hover:shadow-md w-full sm:w-auto cursor-pointer shadow-sm active:scale-[0.98]"
-            style={{
-              background: "linear-gradient(135deg, #1E40AF 0%, #2563EB 100%)",
-            }}
+            className="w-full sm:w-auto bg-gradient-to-r from-[#003996] to-[#005DF6] hover:brightness-110 text-white font-medium px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 text-sm shadow-sm transition-all"
+
           >
             <Plus size={16} strokeWidth={2.5} />
             <span>Post Job / Internship</span>
             <ChevronDown
               size={14}
-              className={`transition-transform duration-200 ${
-                isOpen ? "rotate-180" : ""
-              }`}
+              className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                }`}
             />
           </button>
 

@@ -17,8 +17,10 @@ import { getRecruiterApplicationStats } from "../../../../services/recuriter/rec
 import DashboardHeader from "./DashboardHeader";
 import VerificationBanner from "./VerificationBanner";
 import DashboardStats from "./DashboardStats";
+import FreePlanUsageCard from "./FreePlanUsageCard";
 import RecentOpportunities from "./RecentOpportunities";
 import ConfirmationModal from "./ConfirmationModal";
+import usePostingQuota from "../../../../hooks/usePostingQuota";
 
 import {
   getStoredClosedIds,
@@ -34,6 +36,7 @@ import {
 
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
+  const postingQuota = usePostingQuota();
 
   // State with initial localStorage persistent state
   const [opportunities, setOpportunities] = useState(() => {
@@ -434,7 +437,14 @@ const RecuriterDashboard = () => {
       {/* 3. Top 4 Stats Cards */}
       <DashboardStats stats={stats} loading={loading} />
 
-      {/* 4. Recent Jobs & Internships List (Full Width Clean Layout) */}
+      {/* 4. Free Plan Monthly Usage Banner */}
+      <FreePlanUsageCard
+        used={postingQuota.used}
+        total={postingQuota.total}
+        paidPrice={postingQuota.paidPrice}
+      />
+
+      {/* 5. Recent Jobs & Internships List (Full Width Clean Layout) */}
       <div id="recent-opportunities-section">
         <RecentOpportunities
           opportunities={opportunities}
