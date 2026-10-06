@@ -16,6 +16,7 @@ import emailPreferenceRouter from "./modules/email-preferences/index.js";
 import candidateRouter from "./modules/candidate/routes/candidate.routes.js";
 import recruiterRouter from "./modules/recruiter/routes/recruiter.routes.js";
 import recruiterEnquiryRoutes from "./modules/recruiterEnquiry/index.js";
+import collegeEnquiryRoutes from "./modules/college-enquiry/index.js";
 import applicationRouter from "./modules/application/routes/application.routes.js";
 import interviewRouter from "./modules/interview/routes/interview.routes.js";
 import companyRouter from "./modules/company/index.js";
@@ -137,6 +138,9 @@ app.use("/api/v1/recruiter", recruiterRouter);
 
 // Recruiter Enquiry
 app.use("/api/v1/recruiter-enquiry", recruiterEnquiryRoutes);
+
+// College Enquiry
+app.use("/api/v1/college-enquiries", collegeEnquiryRoutes);
 
 // Company
 app.use("/api/v1/companies", companyRouter);
