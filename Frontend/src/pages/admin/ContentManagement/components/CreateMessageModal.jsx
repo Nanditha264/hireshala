@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import React, { useState } from "react";
 import { X, ChevronDown, Paperclip } from "lucide-react";
 
 const CreateMessageModal = ({ isOpen, onClose }) => {

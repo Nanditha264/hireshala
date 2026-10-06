@@ -2,22 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Search, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import ViewInternshipModal from './ViewInternshipModal';
 import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
-import ViewButton from '../../../../components/admin/common/ViewButton';
-import CommonPagination from '../../../../components/admin/common/CommonPagination';
-import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
 
 const STATUS_OPTIONS = [
     { label: "ALL", value: "All", color: "text-[#18253A]" },
     { label: "Pending", value: "Pending", color: "text-[#EA580C]" },
     { label: "Live", value: "Live", color: "text-[#16A34A]" },
     { label: "Deleted", value: "Deleted", color: "text-[#DC2626]" },
-];
-
-const WORK_MODE_OPTIONS = [
-    { label: "All Modes", value: "All", color: "text-[#18253A]" },
-    { label: "Remote", value: "Remote", color: "text-[#2563EB]" },
-    { label: "Hybrid", value: "Hybrid", color: "text-[#D97706]" },
-    { label: "Onsite", value: "Onsite", color: "text-[#059669]" },
 ];
 
 const InternshipTable = ({ internships = [], onStatusChange }) => {
@@ -83,22 +73,22 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
         const dept = (item.department || item.category || '').toLowerCase();
         const loc = (item.location || '').toLowerCase();
         const status = (item.status || '').toLowerCase();
-        const skillsMatch = Array.isArray(item.skills)
-            ? item.skills.some(s => s.toLowerCase().includes(query))
+        const skillsMatch = Array.isArray(item.skills) 
+            ? item.skills.some(s => s.toLowerCase().includes(query)) 
             : (typeof item.skills === 'string' && item.skills.toLowerCase().includes(query));
-
-        const matchesSearch =
-            title.includes(query) ||
+        
+        const matchesSearch = 
+            title.includes(query) || 
             company.includes(query) ||
             dept.includes(query) ||
             loc.includes(query) ||
             skillsMatch ||
             status.includes(query);
-
+        
         const matchesStatus = statusFilter === 'All' || status === statusFilter.toLowerCase();
         const currentMode = (item.mode || item.workMode || '').toLowerCase();
         const matchesMode = modeFilter === 'All' || currentMode === modeFilter.toLowerCase();
-
+        
         return matchesSearch && matchesStatus && matchesMode;
     });
 
@@ -131,25 +121,25 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
 
     return (
         <div className="bg-white rounded-2xl p-3.5 sm:p-5 shadow-sm border border-slate-100 mb-8 w-full max-w-full min-w-0">
-            {/* Search & Filters Bar */}
+            {/* Header Controls Layout matching reference image */}
             <div className="flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3 mb-4">
-                {/* Search Bar */}
-                <AdminSearchBar
-                    value={searchTerm}
-                    onChange={(e) => {
-                        setSearchTerm(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                    onClear={() => {
-                        setSearchTerm('');
-                        setCurrentPage(1);
-                    }}
-                    placeholder="Search by company name, location, job title, skills..."
-                />
+                {/* Search Bar - fills all remaining space on the left */}
+                <div className="flex items-center border border-slate-200 rounded-xl px-4 h-10 flex-1 focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all">
+                    <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                    <input 
+                        type="text" 
+                        placeholder="Search by company name, location, job title, skills..."
+                        className="border-none outline-none w-full ml-2.5 text-sm text-slate-700 bg-transparent placeholder-slate-400"
+                        value={searchTerm}
+                        onChange={(e) => {
+                            setSearchTerm(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                    />
+                </div>
 
-                {/* Filters */}
-                <div className="flex items-center gap-3 w-full md:w-auto">
-                    {/* Status Dropdown */}
+                {/* Filter Controls - aligned to the right side */}
+                <div className="flex items-center gap-3 rounded-xl shrink-0">
                     <StatusFilterDropdown
                         value={statusFilter}
                         onChange={(val) => {
@@ -159,68 +149,75 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                         options={STATUS_OPTIONS}
                     />
 
-                    {/* Work Mode Dropdown */}
-                    <StatusFilterDropdown
-                        value={modeFilter}
-                        onChange={(val) => {
-                            setModeFilter(val);
-                            setCurrentPage(1);
-                        }}
-                        options={WORK_MODE_OPTIONS}
-                        placeholder="Work Mode"
-                        allLabel="Work Mode"
-                        title="Work Mode"
-                    />
+                    <div className="relative">
+                        <select 
+                            className="appearance-none pl-4 pr-9 h-10 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-colors outline-none focus:border-blue-500 cursor-pointer min-w-[135px]"
+                            value={modeFilter}
+                            onChange={(e) => {
+                                setModeFilter(e.target.value);
+                                setCurrentPage(1);
+                            }}
+                        >
+                            <option value="All">Work Mode</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Onsite">Onsite</option>
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
                 </div>
             </div>
 
-            {/* Table Scrollable Container with Native Touch & Mouse Drag Support */}
-            <section
+            {/* Table Scrollable Container */}
+            <section 
                 ref={tableScrollRef}
                 aria-label="Internships table"
                 tabIndex={0}
-                className={`w-full max-w-full overflow-x-auto touch-pan-x custom-scrollbar pb-2 outline-none ${isDragging ? 'cursor-grabbing select-none' : 'cursor-grab sm:cursor-auto'
-                    }`}
-                style={{
+                className={`w-full max-w-full overflow-x-auto touch-pan-x custom-scrollbar pb-2 outline-none ${
+                    isDragging ? 'cursor-grabbing select-none' : 'cursor-grab sm:cursor-auto'
+                }`}
+                style={{ 
                     WebkitOverflowScrolling: 'touch',
                     scrollbarWidth: 'thin',
                 }}
             >
                 <table className="w-full min-w-[850px] border-collapse select-text">
-                    <thead>
-                        <tr className="border-b border-slate-200 select-none">
-                            <th className="px-3 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
-                                S NO
+                    
+                    <thead className="bg-gray-50 border-b border-gray-100 font-bold text-gray-600">
+                        <tr className="border-b border-gray-100 select-none text-xs font-semibold text-gray-600 tracking-wide">
+                            <th className="px-3 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
+                                S.NO
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 INTERNSHIP TITLE
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 COMPANY
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 DURATION
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 MODE
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 STIPEND
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 POSTED DATE
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-center">
                                 APPLICATION
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-left">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-left">
                                 STATUS
                             </th>
-                            <th className="px-4 py-3 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap text-center">
+                            <th className="px-4 py-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap text-center">
                                 ACTIONS
                             </th>
                         </tr>
                     </thead>
+                    
                     <tbody className="bg-white">
                         {currentItems.length === 0 ? (
                             <tr>
@@ -242,16 +239,16 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                                 const status = item.status || 'Live';
 
                                 return (
-                                    <tr
-                                        key={itemId}
-                                        className="hover:bg-slate-50/70 transition-colors border-b border-slate-100 last:border-b-0"
+                                    <tr 
+                                        key={itemId} 
+                                        className=" transition-colors border-b border-slate-100 last:border-b-0"
                                     >
-                                        <td className="px-3 py-3.5 whitespace-nowrap text-sm text-slate-500">
+                                        <td className="px-3 py-3.5 whitespace-nowrap text-xs font-semibold text-gray-600">
                                             {indexOfFirstItem + index + 1}
                                         </td>
                                         <td className="px-4 py-3.5 whitespace-nowrap">
                                             <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-slate-800 leading-snug">
+                                                <span className="text-sm font-semibold text-gray-800 leading-snug">
                                                     {title}
                                                 </span>
                                                 <span className="text-xs text-slate-400 font-normal mt-0.5">
@@ -270,10 +267,10 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                                                 {mode}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900">
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm font-semibold text-slate-600">
                                             {stipend}
                                         </td>
-                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600">
+                                        <td className="px-4 py-3.5 whitespace-nowrap text-sm font-semibold text-slate-600">
                                             {postedDate}
                                         </td>
                                         <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-600 text-center font-medium">
@@ -285,7 +282,13 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
                                             </span>
                                         </td>
                                         <td className="px-4 py-3.5 whitespace-nowrap text-center">
-                                            <ViewButton onClick={() => handleViewDetails(item)} label="View" />
+                                            <button 
+                                                onClick={() => handleViewDetails(item)}
+                                                className="inline-flex items-center justify-center text-white px-5 h-8 rounded-xl text-xs font-medium transition-colors hover:opacity-90 cursor-pointer shadow-xs"
+                                                style={{ background: 'linear-gradient(90deg, #1A56DB 0%, #0E2E75 100%)' }}
+                                            >
+                                                View
+                                            </button>
                                         </td>
                                     </tr>
                                 );
@@ -296,17 +299,77 @@ const InternshipTable = ({ internships = [], onStatusChange }) => {
             </section>
 
             {/* Pagination */}
-            <CommonPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={filteredInternships.length}
-                rowsPerPage={rowsPerPage}
-                onPageChange={(page) => setCurrentPage(page)}
-                onRowsPerPageChange={(size) => {
-                    setRowsPerPage(size);
-                    setCurrentPage(1);
-                }}
-            />
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-4 mt-2 border-t border-slate-100">
+                <div className="text-xs sm:text-sm text-slate-500">
+                    Showing {filteredInternships.length === 0 ? 0 : indexOfFirstItem + 1} to {Math.min(indexOfLastItem, filteredInternships.length)} of {filteredInternships.length} sessions.
+                </div>
+                
+                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto mt-2 sm:mt-0">
+                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                        <button 
+                            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
+                            onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                            disabled={currentPage === 1}
+                            aria-label="Previous page"
+                        >
+                            <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        
+                        {Array.from({ length: totalPages }, (_, i) => {
+                            const pageNumber = i + 1;
+                            if (
+                                pageNumber === 1 || 
+                                pageNumber === totalPages || 
+                                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+                            ) {
+                                return (
+                                    <button 
+                                        key={`page-btn-${pageNumber}`} 
+                                        className={`w-8 h-8 flex items-center justify-center rounded-lg border text-sm font-medium shrink-0 transition-colors
+                                            ${currentPage === pageNumber 
+                                                ? 'bg-blue-600 text-white border-blue-600 font-semibold shadow-xs' 
+                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}`}
+                                        onClick={() => setCurrentPage(pageNumber)}
+                                    >
+                                        {pageNumber}
+                                    </button>
+                                );
+                            } else if (pageNumber === currentPage - 2 || pageNumber === currentPage + 2) {
+                                return <span key={`page-ellipsis-${pageNumber}`} className="w-8 h-8 flex items-center justify-center text-slate-400 shrink-0">...</span>;
+                            }
+                            return null;
+                        })}
+
+                        <button 
+                            className="w-8 h-8 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
+                            onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                            disabled={currentPage === 0 || currentPage === totalPages}
+                            aria-label="Next page"
+                        >
+                            <ChevronRight className="w-4 h-4" />
+                        </button>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 shrink-0">
+                        <span className="whitespace-nowrap">Rows per page:</span>
+                        <div className="relative">
+                            <select 
+                                className="appearance-none border border-slate-200 rounded-lg pl-3 pr-8 h-8 bg-white outline-none focus:border-blue-500 cursor-pointer text-slate-700 font-medium text-xs sm:text-sm"
+                                value={rowsPerPage}
+                                onChange={(e) => {
+                                    setRowsPerPage(Number(e.target.value));
+                                    setCurrentPage(1);
+                                }}
+                            >
+                                <option value={10}>10</option>
+                                <option value={20}>20</option>
+                                <option value={50}>50</option>
+                            </select>
+                            <ChevronDown className="w-3.5 h-3.5 text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             {/* View Modal */}
             <ViewInternshipModal

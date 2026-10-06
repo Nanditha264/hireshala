@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   Plus,
@@ -8,15 +8,17 @@ import {
   ArrowUpDown,
   CheckCircle,
   Clock,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   X,
 } from "lucide-react";
 import CompanyLogo from "./CompanyLogos";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
-import ViewButton from "../../../../components/admin/common/ViewButton";
-import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
+import StatusFilterDropdown from "../../../../components/admin/common/StatusFilterDropdown";
+
+const STATUS_OPTIONS = [
+  { label: "ALL", value: "ALL", color: "text-[#18253A]" },
+  { label: "Verified", value: "Verified", color: "text-[#16A34A]" },
+  { label: "Pending", value: "Pending", color: "text-[#EA580C]" },
+];
 
 const getSafeWebsiteUrl = (website) => {
   if (!website) return "#";
@@ -46,7 +48,6 @@ export default function CompanyTable({
   const [sortOrder, setSortOrder] = useState("asc");
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(5);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Filtering & Sorting logic
   const filteredCompanies = useMemo(() => {
@@ -101,60 +102,51 @@ export default function CompanyTable({
   return (
     <div className="bg-white rounded-2xl border border-gray-200/80 shadow-[0_2px_15px_rgba(0,0,0,0.03)] overflow-hidden">
       {/* Top Action & Search Bar */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
-        {/* Search Input */}
-        <AdminSearchBar
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }}
-          onClear={() => {
-            setSearchTerm("");
-            setCurrentPage(1);
-          }}
-          placeholder="Search by company name"
-          className="lg:flex-1"
-        />
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setIsFilterOpen((prev) => !prev)}
-            className="w-full lg:w-auto justify-center px-4 py-2.5 border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 text-xs font-semibold rounded-xl transition flex items-center gap-2"
-          >
-            Filter
-            <ChevronDown className="w-3.5 h-4.5" />
-          </button>
-
-          {isFilterOpen && (
-            <div className="absolute left-0 top-full mt-2 z-50 w-40 bg-white border border-gray-200 rounded-xl shadow-lg p-1.5">
-              {["ALL", "Verified", "Pending"].map((status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => {
-                    setStatusFilter(status);
-                    setCurrentPage(1);
-                    setIsFilterOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition ${statusFilter === status
-                    ? "bg-blue-50 text-blue-600"
-                    : "text-gray-700 hover:bg-gray-50"
-                    }`}
-                >
-                  {status === "ALL" ? "All" : status}
-                </button>
-              ))}
-            </div>
+      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        {/* Expanded Search Input */}
+        <div className="relative flex-1 w-full">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            placeholder="Search by company name"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="w-full pl-10 pr-9 py-2.5 bg-gray-50/50 border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
           )}
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        {/* Right-Aligned Controls Group */}
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {/* Filter Dropdown */}
+          <StatusFilterDropdown
+            value={statusFilter}
+            onChange={(val) => {
+              setStatusFilter(val);
+              setCurrentPage(1);
+            }}
+            options={STATUS_OPTIONS}
+            allLabel="Filter"
+            headerLabel="Filter"
+            placeholder="Filter"
+            align="right"
+          />
+
+          {/* Action Buttons */}
           <button
             onClick={onOpenAddModal}
             type="button"
-            className="w-full sm:w-auto justify-center px-4 py-2.5 bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-semibold rounded-xl transition shadow-xs flex items-center gap-1.5"
+            className="px-4 py-2.5 bg-gradient-to-r from-[#1A56DB] to-[#0E2E75] hover:bg-[#1d4ed8] text-white text-xs font-semibold rounded-xl transition shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add Company
@@ -163,19 +155,19 @@ export default function CompanyTable({
           <button
             onClick={onOpenImportModal}
             type="button"
-            className="w-full sm:w-auto justify-center px-4 py-2.5 border border-[#3B82F6] text-[#2563EB] hover:bg-blue-50/60 text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
+            className="px-4 py-2.5 bg-blue-50 border border-blue-200 text-[#2563EB] hover:border-blue-600 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
           >
-            Import Companies
-            <Upload className="w-3.5 h-3.5" />
+            <Upload className="w-3.5 h-3.5" />Import Companies
+            
           </button>
 
           <button
             onClick={onExportCSV}
             type="button"
-            className="w-full sm:w-auto justify-center px-4 py-2.5 border border-[#3B82F6] text-[#2563EB] hover:bg-blue-50/60 text-xs font-semibold rounded-xl transition flex items-center gap-1.5"
-          >
-            Export CSV
-            <Download className="w-3.5 h-3.5" />
+            className="px-4 py-2.5 bg-blue-50 border border-blue-200 text-[#2563EB] hover:border-blue-600 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer"
+          ><Download className="w-3.5 h-3.5" />
+            Export
+            
           </button>
         </div>
       </div>
@@ -184,7 +176,7 @@ export default function CompanyTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] text-[11px] font-bold text-[#64748B] uppercase tracking-wider border-b border-gray-200/70">
+            <tr className="bg-gray-50 text-xs font-semibold text-gray-600 uppercase tracking-wide border-b border-gray-100">
               <th className="py-4 px-4 text-center w-16">S.NO</th>
               <th className="py-4 px-4">LOGO</th>
               <th
@@ -313,7 +305,14 @@ export default function CompanyTable({
 
                     {/* Actions */}
                     <td className="py-4 px-4 text-center">
-                      <ViewButton onClick={() => onOpenViewModal(company)} label="View" />
+                      <button
+                        onClick={() => onOpenViewModal(company)}
+                        type="button"
+                        className="px-5 py-1.5 text-white text-xs font-semibold rounded-lg transition shadow-xs hover:opacity-90 cursor-pointer"
+                        style={{ background: "linear-gradient(90deg, #1A56DB 0%, #0E2E75 100%)" }}
+                      >
+                        View
+                      </button>
                     </td>
                   </tr>
                 );

@@ -49,20 +49,13 @@ export default function RecruiterAccountStatus() {
   };
 
   return (
-    <div className="flex min-h-screen  bg-[#F5F7FB]">
-      {/* ---------- Sidebar (already built — import your real component) ---------- */}
+    <div className="w-full space-y-4 sm:space-y-6 pb-12">
+      {/* Page title — visible on mobile only (desktop header already shows it) */}
+      <h1 className="md:hidden text-[24px] font-bold text-[#1E355B] -mt-1 mb-1">
+        Recruiter Account Status
+      </h1>
 
-      {/* <div className="flex-1 flex flex-col min-w-0"> */}
-      {/* ---------- Header (already built — import your real component) ---------- */}
-      {/* <Header title="Recruiter Account Status" /> */}
-
-      <main className="flex-1 min-w-0  space-y-5">
-        {/* Page title — visible on mobile only (desktop header already shows it) */}
-        <h1 className="md:hidden text-[24px] font-bold text-[#1E355B] -mt-1 mb-1">
-          Recruiter Account Status
-        </h1>
-
-        <StatsOverview stats={stats} />
+      <StatsOverview stats={stats} />
 
         <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="p-5 border-b border-gray-100">
@@ -96,8 +89,6 @@ export default function RecruiterAccountStatus() {
             />
           </div>
         </div>
-      </main>
-      {/* {/* </div> */}
     </div>
   );
 }

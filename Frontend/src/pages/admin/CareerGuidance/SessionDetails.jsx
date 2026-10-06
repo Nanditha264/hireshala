@@ -1,7 +1,7 @@
 
 "use client";
 
-
+import React from "react";
 import { X, UserRound, FileText } from "lucide-react";
 
 const DEFAULT_GOALS =

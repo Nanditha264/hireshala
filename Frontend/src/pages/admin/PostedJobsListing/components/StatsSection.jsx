@@ -14,7 +14,7 @@ const StatsSection = () => {
             {
                 title: "Total Job Posted",
                 count: totalJobs,
-                icon: <FileText className="w-6 h-6 sm:w-7 sm:h-7" />,
+                icon: <FileText className="w-5 h-5" />,
                 bgColor: "#f0f4fc",
                 textColor: "#2b348a",
                 iconColor: "#4f65c9"
@@ -22,7 +22,7 @@ const StatsSection = () => {
             {
                 title: "Approved",
                 count: approved,
-                icon: <CheckCircle className="w-6 h-6 sm:w-7 sm:h-7" />,
+                icon: <CheckCircle className="w-5 h-5" />,
                 bgColor: "#f0fdf4",
                 textColor: "#16a34a",
                 iconColor: "#22c55e"
@@ -30,7 +30,7 @@ const StatsSection = () => {
             {
                 title: "Pending Review",
                 count: pending,
-                icon: <Hourglass className="w-6 h-6 sm:w-7 sm:h-7" />,
+                icon: <Hourglass className="w-5 h-5" />,
                 bgColor: "#fffbeb",
                 textColor: "#ea580c",
                 iconColor: "#f59e0b"
@@ -38,7 +38,7 @@ const StatsSection = () => {
             {
                 title: "Rejected",
                 count: rejected,
-                icon: <XCircle className="w-6 h-6 sm:w-7 sm:h-7" />,
+                icon: <XCircle className="w-5 h-5" />,
                 bgColor: "#fef2f2",
                 textColor: "#dc2626",
                 iconColor: "#ef4444"
@@ -47,7 +47,7 @@ const StatsSection = () => {
     }, []);
 
     return (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6 w-full">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 mb-6 w-full pt-1.5">
             {statsData.map((stat) => (
                 <StatsCard 
                     key={stat.title}

@@ -105,7 +105,7 @@ export default function EnrollLaunchpadProgram() {
   };
 
   return (
-    <div className="w-full space-y-4  pb-12 animate-in fade-in duration-300">
+    <div className="w-full space-y-4 sm:space-y-6 pb-12 animate-in fade-in duration-300">
       {/* Title Header (Mobile View Only matching Figma mobile spec) */}
       <h1 className="font-['Inter'] font-bold text-[22px] sm:text-[24px] text-[#002068] block md:hidden">
         Enroll-Corporate Launchpad Program

@@ -10,7 +10,7 @@ export default function RecruiterTable({ rows }) {
             {COLUMNS.map((col) => (
               <th
                 key={col}
-                className="px-4 py-3 text-xs font-medium text-gray-400 tracking-wide whitespace-nowrap"
+                className="py-3 px-3 text-xs font-semibold text-gray-600 tracking-wide whitespace-nowrap"
               >
                 {col}
               </th>

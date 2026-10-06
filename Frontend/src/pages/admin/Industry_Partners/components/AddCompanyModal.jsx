@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { X, Building2, Globe, Briefcase, Users, CheckCircle, Loader2 } from "lucide-react";
+import { X, Building2, Globe, Briefcase, Users, CheckCircle } from "lucide-react";
 import Modal from "../../../../components/Common_ui/Modal/Modal";
-import Select from "../../../../components/Common_ui/Select/Select";
 
 export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
   const [formData, setFormData] = useState({
@@ -13,7 +12,6 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
     applications: 0,
     status: "Verified",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -23,40 +21,35 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
     }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.website.trim()) return;
 
-    setIsSubmitting(true);
     let cleanWebsite = formData.website.trim();
     if (!cleanWebsite.startsWith("http://") && !cleanWebsite.startsWith("https://") && !cleanWebsite.startsWith("www.")) {
       cleanWebsite = "www." + cleanWebsite;
     }
 
-    try {
-      await onAddCompany({
-        ...formData,
-        website: cleanWebsite,
-        recruiters: parseInt(formData.recruiters, 10) || 1,
-        activeJobs: parseInt(formData.activeJobs, 10) || 0,
-        applications: parseInt(formData.applications, 10) || 0,
-        lastActivity: "Today",
-        logoType: formData.name.toLowerCase(),
-      });
+    onAddCompany({
+      ...formData,
+      website: cleanWebsite,
+      recruiters: parseInt(formData.recruiters, 10) || 1,
+      activeJobs: parseInt(formData.activeJobs, 10) || 0,
+      applications: parseInt(formData.applications, 10) || 0,
+      lastActivity: "Today",
+      logoType: formData.name.toLowerCase(),
+    });
 
-      setFormData({
-        name: "",
-        website: "",
-        industry: "Technology",
-        recruiters: 1,
-        activeJobs: 1,
-        applications: 0,
-        status: "Verified",
-      });
-      onClose();
-    } finally {
-      setIsSubmitting(false);
-    }
+    setFormData({
+      name: "",
+      website: "",
+      industry: "Technology",
+      recruiters: 1,
+      activeJobs: 1,
+      applications: 0,
+      status: "Verified",
+    });
+    onClose();
   };
 
   return (
@@ -122,33 +115,39 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Select
-                label="Industry"
-                required
+              <label className="block text-xs font-semibold text-gray-700 uppercase mb-1.5">
+                Industry <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="industry"
                 value={formData.industry}
-                onChange={(val) => setFormData((prev) => ({ ...prev, industry: val }))}
-                options={[
-                  "Technology",
-                  "IT Services",
-                  "Automotive",
-                  "Media & Entertainment",
-                  "FoodTech & Delivery",
-                  "E-Commerce",
-                  "Finance & Banking",
-                  "Healthcare",
-                ]}
-                searchable={true}
-              />
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              >
+                <option value="Technology">Technology</option>
+                <option value="IT Services">IT Services</option>
+                <option value="Automotive">Automotive</option>
+                <option value="Media & Entertainment">Media & Entertainment</option>
+                <option value="FoodTech & Delivery">FoodTech & Delivery</option>
+                <option value="E-Commerce">E-Commerce</option>
+                <option value="Finance & Banking">Finance & Banking</option>
+                <option value="Healthcare">Healthcare</option>
+              </select>
             </div>
 
             <div>
-              <Select
-                label="Verification Status"
+              <label className="block text-xs font-semibold text-gray-700 uppercase mb-1.5">
+                Verification Status
+              </label>
+              <select
+                name="status"
                 value={formData.status}
-                onChange={(val) => setFormData((prev) => ({ ...prev, status: val }))}
-                options={["Verified", "Pending"]}
-                searchable={false}
-              />
+                onChange={handleChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              >
+                <option value="Verified">Verified</option>
+                <option value="Pending">Pending</option>
+              </select>
             </div>
           </div>
 
@@ -199,20 +198,10 @@ export default function AddCompanyModal({ isOpen, onClose, onAddCompany }) {
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1d4ed8] rounded-xl transition shadow-xs flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1d4ed8] rounded-xl transition shadow-xs flex items-center gap-1.5"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Adding...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="w-4 h-4" />
-                  <span>Add Partner</span>
-                </>
-              )}
+              <CheckCircle className="w-4 h-4" />
+              Add Partner
             </button>
           </div>
         </form>

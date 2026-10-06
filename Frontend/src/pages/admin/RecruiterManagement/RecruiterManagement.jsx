@@ -5,12 +5,12 @@ import RecruiterHeader from './components/RecruiterHeader'
 
 const RecruiterManagement = () => {
   return (
-    <div>
-       <RecruiterHeader/>
-<RecruiterStats />  
-<RecruiterTable />
+    <div className="w-full space-y-4 sm:space-y-6 pb-12">
+      <RecruiterHeader />
+      <RecruiterStats />  
+      <RecruiterTable />
     </div>
-  )
-}
+  );
+};
 
 export default RecruiterManagement

@@ -48,7 +48,7 @@ export default function StatsCards({ stats }) {
               <span className="text-[9px] sm:text-[10px] font-bold text-[#94A3B8] tracking-[0.5px] leading-[13px] sm:leading-[15px] block uppercase whitespace-pre-line align-middle">
                 {stat.title}
               </span>
-              <div className="text-[18px] sm:text-[20px] font-bold text-gray-900 leading-[24px] sm:leading-[28px] tracking-normal align-middle mt-0.5">
+              <div className={`text-[18px] sm:text-[20px] font-bold leading-[24px] sm:leading-[28px] tracking-normal align-middle mt-0.5 ${stat.iconColor || "text-gray-900"}`}>
                 {stat.value}
               </div>
             </div>

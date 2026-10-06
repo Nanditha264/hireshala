@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import React, { useState } from "react";
 import { SquarePen, Eye } from "lucide-react";
 import EditPriceModal from "./EditPriceModal";
 

@@ -1,5 +1,4 @@
 import LaunchpadTable from "../../CorporateLaunchpad/components/LaunchpadTable";
-import ViewButton from "../../../../components/admin/common/ViewButton";
 
 const renderStatus = (status) => {
   switch (status) {
@@ -36,9 +35,9 @@ const renderStatus = (status) => {
 };
 
 const ENROLLMENT_COLUMNS = [
-  { header: "S.NO.", headerClass: "w-16", cellClass: "text-[#64748B] font-medium text-[13px]", render: (_, serialNum) => serialNum },
-  { header: "NAME", key: "name", cellClass: "font-semibold text-[#18253A] text-[13.5px]" },
-  { header: "EMAIL", key: "email", cellClass: "text-[#505B6A] font-normal text-[13px]" },
+  { header: "S.NO", headerClass: "w-16", cellClass: "text-[#64748B] font-medium text-[13px]", render: (_, serialNum) => serialNum },
+  { header: "NAME", key: "name", cellClass: "font-semibold text-[#18253A] text-[14px]" },
+  { header: "EMAIL", key: "email", cellClass: "text-[#505B6A] font-normal text-[14px]" },
   { header: "PHONE", key: "phone", cellClass: "text-[#1E293B] font-normal text-[13px]" },
   { header: "STATUS", key: "status", cellClass: "whitespace-nowrap", render: (item) => renderStatus(item.status) },
   { header: "TIME CYCLE", key: "timeCycle", cellClass: "text-[#334155] font-medium text-[13px] whitespace-nowrap" },
@@ -46,7 +45,13 @@ const ENROLLMENT_COLUMNS = [
     header: "ACTION",
     cellClass: "whitespace-nowrap",
     render: (item, _, onOpenViewProfile) => (
-      <ViewButton onClick={() => onOpenViewProfile(item)} label="View Profile" />
+      <button
+        type="button"
+        onClick={() => onOpenViewProfile(item)}
+        className="bg-gradient-to-r from-[#1A56DB] to-[#0E2E75] text-white px-3.5 py-1.5 rounded-[8px] font-medium text-[13px] hover:opacity-90 transition shadow-xs cursor-pointer"
+      >
+        View Profile
+      </button>
     ),
   },
 ];

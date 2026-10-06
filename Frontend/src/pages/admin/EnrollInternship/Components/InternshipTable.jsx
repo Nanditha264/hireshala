@@ -1,6 +1,6 @@
 import React from "react";
 import { STATUS_STYLES, STATUS_DOT } from "./data";
-import ViewButton from "../../../../components/admin/common/ViewButton";
+import ViewProfileButton from "./ViewProfileButton";
 
 const COLUMNS = ["S.NO", "Name", "Email", "Phone", "Status", "Time Cycle", "Action"];
 
@@ -9,7 +9,7 @@ export default function InternshipTable({ rows, onViewProfile }) {
     <div className="overflow-x-auto -mx-3 sm:mx-0">
       <table className="w-full min-w-[720px] text-sm">
         <thead>
-          <tr className="text-left text-[11px] uppercase tracking-wide text-gray-400 bg-[#f8f9fc] border-b border-gray-100">
+          <tr className="text-left text-xs uppercase tracking-wide text-gray-600 bg-gray-50 border-b border-gray-100">
             {COLUMNS.map((col) => (
               <th key={col} className="py-3 px-3 sm:px-2 font-semibold whitespace-nowrap">
                 {col}
@@ -35,7 +35,7 @@ export default function InternshipTable({ rows, onViewProfile }) {
               {/* TIME CYCLE — always nowrap so it never splits across two lines */}
               <td className="py-3 px-3 sm:px-2 text-gray-500 whitespace-nowrap">{row.days} Days</td>
               <td className="py-3 px-3 sm:px-2">
-                <ViewButton onClick={() => onViewProfile?.(row)} label="View" />
+                <ViewProfileButton onClick={() => onViewProfile?.(row)} />
               </td>
             </tr>
           ))}

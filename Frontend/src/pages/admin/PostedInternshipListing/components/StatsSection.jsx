@@ -105,7 +105,7 @@ const StatsSection = ({ internships = [], stats }) => {
     }, [internships, stats]);
 
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 w-full">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5 mb-6 w-full pt-1.5">
             {statsData.map((stat) => (
                 <StatsCard 
                     key={stat.title}

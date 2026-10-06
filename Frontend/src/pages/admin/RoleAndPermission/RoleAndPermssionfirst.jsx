@@ -1,25 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Plus,
-  Eye,
-  EyeOff,
-  Users,
-  ShieldCheck,
-  UserCheck,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  CalendarDays,
-  Pencil,
-  PauseCircle,
-  Trash2,
-  LayoutDashboard,
-  BriefcaseBusiness,
-  WalletCards,
-  X,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Plus, Eye, EyeOff, Users, ShieldCheck, UserCheck, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, Pencil, PauseCircle, Trash2, LayoutDashboard, BriefcaseBusiness, WalletCards, X, } from "lucide-react";
 import { Link } from "react-router-dom";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import AdminStatCard from "../../../components/admin/common/AdminStatCard";
 const subAdmins = [
   {
     id: 1,
@@ -460,18 +443,21 @@ function AccountStatus({ active, setActive }) {
         <button
           type="button"
           onClick={() => setActive(!active)}
-          className={`relative h-[17px] w-[39px] rounded-full transition ${active ? "bg-[#165099]" : "bg-gray-300"
-            }`}
+          className={`relative h-[17px] w-[39px] rounded-full transition ${
+            active ? "bg-[#165099]" : "bg-gray-300"
+          }`}
         >
           <span
-            className={`absolute top-[2px] h-[13px] w-[13px] rounded-full bg-white transition ${active ? "right-[2px]" : "left-[2px]"
-              }`}
+            className={`absolute top-[2px] h-[13px] w-[13px] rounded-full bg-white transition ${
+              active ? "right-[2px]" : "left-[2px]"
+            }`}
           />
         </button>
 
         <span
-          className={`text-[14px] ${active ? "text-[#37804f]" : "text-gray-500"
-            }`}
+          className={`text-[14px] ${
+            active ? "text-[#37804f]" : "text-gray-500"
+          }`}
         >
           {active ? "Active" : "Inactive"}
         </span>
@@ -556,11 +542,11 @@ function ExpiryDatePicker({ value, onChange, error }) {
 
   const selectedDate = value
     ? (() => {
-      const [day, month, year] = value.split("-").map(Number);
-      const date = new Date(year, month - 1, day);
-      date.setHours(0, 0, 0, 0);
-      return date;
-    })()
+        const [day, month, year] = value.split("-").map(Number);
+        const date = new Date(year, month - 1, day);
+        date.setHours(0, 0, 0, 0);
+        return date;
+      })()
     : null;
 
   const monthStart = new Date(
@@ -624,8 +610,9 @@ function ExpiryDatePicker({ value, onChange, error }) {
         ref={buttonRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className={`${inputClass} flex cursor-pointer items-center justify-between bg-white text-left ${error ? "border-red-500" : ""
-          }`}
+        className={`${inputClass} flex cursor-pointer items-center justify-between bg-white text-left ${
+          error ? "border-red-500" : ""
+        }`}
       >
         <span className={value ? "text-gray-700" : "text-gray-400"}>
           {value || "dd-mm-yyyy"}
@@ -682,14 +669,15 @@ function ExpiryDatePicker({ value, onChange, error }) {
                   type="button"
                   disabled={disabled}
                   onClick={() => handleDateSelect(day)}
-                  className={`flex h-8 items-center justify-center rounded-md text-[12px] transition ${!day
-                    ? "cursor-default"
-                    : selected
-                      ? "bg-[#073b82] font-semibold text-white"
-                      : disabled
-                        ? "cursor-not-allowed text-[#cbd2dc]"
-                        : "text-[#344054] hover:bg-[#eaf1fb] hover:text-[#174487]"
-                    }`}
+                  className={`flex h-8 items-center justify-center rounded-md text-[12px] transition ${
+                    !day
+                      ? "cursor-default"
+                      : selected
+                        ? "bg-[#073b82] font-semibold text-white"
+                        : disabled
+                          ? "cursor-not-allowed text-[#cbd2dc]"
+                          : "text-[#344054] hover:bg-[#eaf1fb] hover:text-[#174487]"
+                  }`}
                 >
                   {day || ""}
                 </button>
@@ -705,7 +693,7 @@ function ExpiryDatePicker({ value, onChange, error }) {
 function ConfigureSubAdminModal({ onClose }) {
   const [active, setActive] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [formData, setFormData] = useState({
     employeeName: "",
@@ -909,10 +897,11 @@ function ConfigureSubAdminModal({ onClose }) {
                 handleChange("employeeName", event.target.value)
               }
               placeholder="e.g. Agam Nagpal"
-              className={`${inputClass} ${errors.employeeName
-                ? "border-red-500"
-                : ""
-                }`}
+              className={`${inputClass} ${
+                errors.employeeName
+                  ? "border-red-500"
+                  : ""
+              }`}
             />
 
             {errors.employeeName && (
@@ -935,8 +924,9 @@ function ConfigureSubAdminModal({ onClose }) {
                 handleChange("email", event.target.value)
               }
               placeholder="agam@hireshala.com"
-              className={`${inputClass} ${errors.email ? "border-red-500" : ""
-                }`}
+              className={`${inputClass} ${
+                errors.email ? "border-red-500" : ""
+              }`}
             />
 
             {errors.email && (
@@ -947,96 +937,98 @@ function ConfigureSubAdminModal({ onClose }) {
           </div>
 
           {/* Password */}
-          <div className="mt-3 grid grid-cols-2 gap-8">
-            <div>
-              <label className="mb-1.5 block text-[12px] font-medium uppercase text-[#252525]">
-                Password
-              </label>
+       <div className="mt-3 grid grid-cols-2 gap-8">
+  <div>
+    <label className="mb-1.5 block text-[12px] font-medium uppercase text-[#252525]">
+      Password
+    </label>
 
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={(event) =>
-                    handleChange("password", event.target.value)
-                  }
-                  placeholder="••••••••••"
-                  className={`${inputClass} pr-10 ${errors.password ? "border-red-500" : ""
-                    }`}
-                />
+    <div className="relative">
+      <input
+        type={showPassword ? "text" : "password"}
+        value={formData.password}
+        onChange={(event) =>
+          handleChange("password", event.target.value)
+        }
+        placeholder="••••••••••"
+        className={`${inputClass} pr-10 ${
+          errors.password ? "border-red-500" : ""
+        }`}
+      />
 
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8993a3] hover:text-[#174487]"
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                >
-                  {showPassword ? (
-                    <Eye size={17} />
-                  ) : (
-                    <EyeOff size={17} />
-                  )}
-                </button>
-              </div>
+      <button
+        type="button"
+        onClick={() => setShowPassword((prev) => !prev)}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8993a3] hover:text-[#174487]"
+        aria-label={
+          showPassword ? "Hide password" : "Show password"
+        }
+      >
+        {showPassword ? (
+          <Eye size={17} />
+        ) : (
+          <EyeOff size={17} />
+        )}
+      </button>
+    </div>
 
-              {errors.password && (
-                <p className="mt-1 text-[11px] text-red-500">
-                  {errors.password}
-                </p>
-              )}
-            </div>
+    {errors.password && (
+      <p className="mt-1 text-[11px] text-red-500">
+        {errors.password}
+      </p>
+    )}
+  </div>
 
-            <div>
-              <label className="mb-1.5 block text-[12px] font-medium uppercase text-[#252525]">
-                Confirm Password
-              </label>
+  <div>
+    <label className="mb-1.5 block text-[12px] font-medium uppercase text-[#252525]">
+      Confirm Password
+    </label>
 
-              <div className="relative">
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={formData.confirmPassword}
-                  onChange={(event) =>
-                    handleChange(
-                      "confirmPassword",
-                      event.target.value
-                    )
-                  }
-                  placeholder="••••••••••"
-                  className={`${inputClass} pr-10 ${errors.confirmPassword
-                    ? "border-red-500"
-                    : ""
-                    }`}
-                />
+    <div className="relative">
+      <input
+        type={showConfirmPassword ? "text" : "password"}
+        value={formData.confirmPassword}
+        onChange={(event) =>
+          handleChange(
+            "confirmPassword",
+            event.target.value
+          )
+        }
+        placeholder="••••••••••"
+        className={`${inputClass} pr-10 ${
+          errors.confirmPassword
+            ? "border-red-500"
+            : ""
+        }`}
+      />
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setShowConfirmPassword((prev) => !prev)
-                  }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8993a3] hover:text-[#174487]"
-                  aria-label={
-                    showConfirmPassword
-                      ? "Hide confirm password"
-                      : "Show confirm password"
-                  }
-                >
-                  {showConfirmPassword ? (
-                    <Eye size={17} />
-                  ) : (
-                    <EyeOff size={17} />
-                  )}
-                </button>
-              </div>
+      <button
+        type="button"
+        onClick={() =>
+          setShowConfirmPassword((prev) => !prev)
+        }
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8993a3] hover:text-[#174487]"
+        aria-label={
+          showConfirmPassword
+            ? "Hide confirm password"
+            : "Show confirm password"
+        }
+      >
+        {showConfirmPassword ? (
+          <Eye size={17} />
+        ) : (
+          <EyeOff size={17} />
+        )}
+      </button>
+    </div>
 
-              {errors.confirmPassword && (
-                <p className="mt-1 text-[11px] text-red-500">
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
-          </div>
+    {errors.confirmPassword && (
+      <p className="mt-1 text-[11px] text-red-500">
+        {errors.confirmPassword}
+      </p>
+    )}
+  </div>
+</div>
 
           {/* Role + Expiry Date */}
           <div className="mt-3 grid grid-cols-2 gap-8">
@@ -1051,8 +1043,9 @@ function ConfigureSubAdminModal({ onClose }) {
                   onChange={(event) =>
                     handleChange("role", event.target.value)
                   }
-                  className={`${inputClass} appearance-none bg-white ${errors.role ? "border-red-500" : ""
-                    }`}
+                  className={`${inputClass} appearance-none bg-white ${
+                    errors.role ? "border-red-500" : ""
+                  }`}
                 >
                   <option value="">Select Role</option>
                   <option value="HR Manager">
@@ -1188,45 +1181,8 @@ function ConfigureSubAdminModal({ onClose }) {
     </div>
   );
 }
-function StatisticsCard({
-  label,
-  value,
-  icon: Icon,
-  iconBg,
-  iconColor,
-  valueColor,
-}) {
-  return (
-    <div
-      className="flex h-[132px] cursor-pointer items-center rounded-[20px] border border-transparent bg-white px-8
-        transition-all duration-200 ease-in-out
-        hover:-translate-y-1
-        hover:border-[#d9e5f5]
-        hover:shadow-lg"
-    >
-      <div
-        className={`flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[20px] ${iconBg}`}
-      >
-        <Icon
-          size={36}
-          strokeWidth={2.2}
-          className={iconColor}
-        />
-      </div>
-
-      <div className="ml-5">
-        <p className="text-[14px] font-medium text-[#8a9ab5]">
-          {label}
-        </p>
-
-        <h2
-          className={`mt-0.5 text-[38px] font-bold leading-none ${valueColor}`}
-        >
-          {value}
-        </h2>
-      </div>
-    </div>
-  );
+function StatisticsCard(props) {
+  return <AdminStatCard {...props} />;
 }
 function PasswordCell({ admin, visible, onToggle }) {
   const passwordVisible = visible[admin.id];
@@ -1245,8 +1201,8 @@ function PasswordCell({ admin, visible, onToggle }) {
           aria-label={passwordVisible ? "Hide password" : "Show password"}
           title={passwordVisible ? "Hide password" : "Show password"}
         >
-          {passwordVisible ? <Eye size={16} /> : <EyeOff size={16} />}
-        </button>
+{passwordVisible ? <Eye size={16} /> : <EyeOff size={16} />}     
+   </button>
       </div>
     </td>
   );
@@ -1259,7 +1215,7 @@ const ROLE_STYLES = {
   "Finance Executive": "text-[#003B8F]",
   "Corporate Relations": "text-[#B51212]",
   "Training Coordinator": "text-[#00843D]",
-}; function StatusBadge({ value, type }) {
+};function StatusBadge({ value, type }) {
   const styles = {
     access: {
       "Full Access": "bg-[#e7f6eb] text-[#39804c]",
@@ -1273,8 +1229,9 @@ const ROLE_STYLES = {
 
   return (
     <span
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${styles[type][value]
-        }`}
+      className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${
+        styles[type][value]
+      }`}
     >
       {value}
     </span>
@@ -1321,12 +1278,13 @@ function AdminTable({
           </colgroup>
 
           <thead>
-            <tr className="border-b border-[#e4e9ef] bg-[#f8fafc]">
+            <tr className="border-b border-gray-100 bg-gray-50">
               {headers.map((header) => (
                 <th
                   key={header}
-                  className={`px-4 py-4 text-left text-[12px] font-bold text-[#667085] ${header === "ACTION" ? "text-center" : ""
-                    }`}
+                  className={`px-4 py-4 text-left text-xs font-semibold text-gray-600 ${
+                    header === "ACTION" ? "text-center" : ""
+                  }`}
                 >
                   {header}
                 </th>
@@ -1338,7 +1296,7 @@ function AdminTable({
             {admins.map((admin, index) => (
               <tr
                 key={admin.id}
-                className="border-b border-[#edf0f3] last:border-0 hover:bg-[#fafcff]"
+                className="border-b border-[#edf0f3] last:border-0"
               >
                 {/* S.NO */}
                 <td className="px-4 py-4 text-[13px] text-[#667085]">
@@ -1347,14 +1305,14 @@ function AdminTable({
 
                 {/* NAME */}
                 <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] font-medium text-[#263238]">
+                  <p className="truncate whitespace-nowrap text-[13px] font-semibold text-[#263238]">
                     {admin.name}
                   </p>
                 </td>
 
                 {/* EMAIL */}
                 <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] text-[#667085]">
+                  <p className="truncate whitespace-nowrap text-[13px] font-medium text-[#667085]">
                     {admin.email}
                   </p>
                 </td>
@@ -1369,8 +1327,9 @@ function AdminTable({
                 {/* ROLE */}
                 <td className="px-4 py-4">
                   <span
-                    className={`whitespace-nowrap text-[13px] font-medium ${ROLE_STYLES[admin.role] || "text-[#667085]"
-                      }`}
+                    className={`whitespace-nowrap text-[13px] font-medium ${
+                      ROLE_STYLES[admin.role] || "text-[#667085]"
+                    }`}
                   >
                     {admin.role}
                   </span>
@@ -1449,7 +1408,7 @@ export default function RolePermission() {
   }, [currentPage, rowsPerPage]);
 
   return (
-    <div className="min-h-screen  ">
+    <div className="w-full space-y-4 sm:space-y-6 pb-12">
       <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h1 className="text-[38px] font-semibold text-[#244f89]">
@@ -1470,7 +1429,7 @@ export default function RolePermission() {
         </button>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         {statistics.map((stat) => (
           <StatisticsCard key={stat.label} {...stat} />
         ))}

@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { Users, CheckCircle2, Hourglass, CalendarDays, Search, ChevronDown, ChevronLeft, ChevronRight, Download, } from "lucide-react";
+import {Users,CheckCircle2,Hourglass,CalendarDays,Search,ChevronDown,ChevronLeft,ChevronRight,Download,} from "lucide-react";
 
 import SessionDetails from "./SessionDetails";
 import { sessions as initialSessions } from "./sessionsData";
 import StatCard from "./StatCard";
-import ViewButton from "../../../components/admin/common/ViewButton";
-import CommonPagination from "../../../components/admin/common/CommonPagination";
-import AdminSearchBar from "../../../components/admin/common/AdminSearchBar";
+import StatusFilterDropdown from "../../../components/admin/common/StatusFilterDropdown";
 
 const STATUS_STYLES = {
   COMPLETED: {
@@ -25,38 +23,11 @@ const STATUS_STYLES = {
   },
 };
 
-const STATUS_LABELS = {
-  "All Status": "Status",
-  COMPLETED: "Completed",
-  PENDING: "Pending",
-  "ON HOLD": "On Hold",
-};
-
-const FILTER_OPTIONS = [
-  {
-    value: "All Status",
-    label: "Status",
-    color: "text-[#111827]",
-    hover: "hover:bg-[#F8FAFC]",
-  },
-  {
-    value: "PENDING",
-    label: "Pending",
-    color: "text-[#F97316]",
-    hover: "hover:bg-[#FFF7ED]",
-  },
-  {
-    value: "COMPLETED",
-    label: "Completed",
-    color: "text-[#00A878]",
-    hover: "hover:bg-[#F0FDF4]",
-  },
-  {
-    value: "ON HOLD",
-    label: "On Hold",
-    color: "text-[#EF4444]",
-    hover: "hover:bg-[#FEF2F2]",
-  },
+const STATUS_OPTIONS = [
+  { label: "ALL", value: "All Status", color: "text-[#18253A]" },
+  { label: "Pending", value: "PENDING", color: "text-[#EA580C]" },
+  { label: "Completed", value: "COMPLETED", color: "text-[#16A34A]" },
+  { label: "On Hold", value: "ON HOLD", color: "text-[#DC2626]" },
 ];
 
 const STAT_CARDS = [
@@ -111,55 +82,31 @@ const getStatusStyle = (status) =>
   };
 
 
-
-
-const StatusFilterDropdown = ({
-  value,
-  open,
-  onToggle,
-  onSelect,
+const PaginationButton = ({
+  icon: Icon,
+  disabled,
+  onClick,
 }) => (
-  <div className="relative">
-    <button
-      type="button"
-      onClick={onToggle}
-      className="flex h-[42px] w-[110px] items-center justify-between rounded-[8px] border border-[#DCE3EC] bg-white px-4 text-[13px] font-medium text-[#475569] shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
-    >
-      <span>{STATUS_LABELS[value] || "Status"}</span>
-
-      <ChevronDown
-        size={15}
-        className={`text-[#64748B] transition-transform ${open ? "rotate-180" : ""
-          }`}
-      />
-    </button>
-
-    {open && (
-      <div className="absolute left-0 top-[48px] z-50 w-[200px] overflow-hidden rounded-[14px] bg-white shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
-        {FILTER_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => onSelect(option.value)}
-            className={`flex h-[48px] w-full items-center px-5 text-left text-[16px] font-medium transition ${option.color} ${option.hover}`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    )}
-  </div>
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onClick}
+    className="flex h-[34px] w-[34px] items-center justify-center rounded-[7px] border border-[#DCE3EC] bg-white text-[#64748B] transition hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    <Icon size={16} />
+  </button>
 );
 
 const TableHeaderRow = () => (
-  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC]">
+  <tr className="border-b border-gray-100 bg-gray-50">
     {TABLE_HEADERS.map((header) => (
       <th
         key={header.label}
-        className={`px-5 py-3.5 text-[11px] font-semibold uppercase tracking-wide text-[#64748B] ${header.align === "center"
-          ? "text-center"
-          : "text-left"
-          }`}
+        className={`px-5 py-3.5 text-xs font-semibold uppercase tracking-wide text-gray-600 ${
+          header.align === "center"
+            ? "text-center"
+            : "text-left"
+        }`}
       >
         {header.label}
       </th>
@@ -177,27 +124,27 @@ const SessionRow = ({
 
   return (
     <tr className="border-b border-[#E2E8F0] last:border-b-0 hover:bg-[#FAFBFC]">
-      <td className="px-5 py-3.5 text-[12px] font-medium text-[#64748B]">
-        {String(index + 1).padStart(2, "0")}
+      <td className="px-5 py-3.5 text-[14px] font-medium text-[#64748B]">
+        {String(index + 1).padStart(1, "0")}
       </td>
 
-      <td className="px-5 py-3.5 text-[12px] font-bold text-[#111827]">
+      <td className="px-5 py-3.5 text-[14px] font-bold text-[#111827]">
         {session.name}
       </td>
 
-      <td className="px-5 py-3.5 text-[12px] text-[#64748B]">
+      <td className="px-5 py-3.5 text-[14px] text-[#64748B]">
         {session.email}
       </td>
 
-      <td className="px-5 py-3.5 text-[12px] text-[#475569]">
+      <td className="px-5 py-3.5 text-[14px] text-[#475569]">
         {session.mobile}
       </td>
 
-      <td className="px-5 py-3.5 text-[12px] text-[#475569]">
+      <td className="px-5 py-3.5 text-[14px] text-[#475569]">
         {session.bookingDate}
       </td>
 
-      <td className="px-5 py-3.5 text-[12px] text-[#475569]">
+      <td className="px-5 py-3.5 text-[14px] text-[#475569]">
         {session.scheduledTime}
       </td>
 
@@ -228,7 +175,17 @@ const SessionRow = ({
       </td>
 
       <td className="px-5 py-3.5 text-center">
-        <ViewButton onClick={() => onView(session)} label="View" className="mx-auto" />
+        <button
+          type="button"
+          onClick={() => onView(session)}
+          className="mx-auto flex h-[24px] w-[68px] cursor-pointer items-center justify-center rounded-[6px] text-[11px] font-semibold text-white shadow-sm transition-opacity duration-200 hover:opacity-90"
+          style={{
+            background:
+              "linear-gradient(90deg, rgb(26, 86, 219) 0%, rgb(14, 46, 117) 100%)",
+          }}
+        >
+          View
+        </button>
       </td>
     </tr>
   );
@@ -293,7 +250,7 @@ const exportSessionsToCsv = (rows) => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = "career-support-sessions.csv";
+  link.download = "career-guidance-sessions.csv";
 
   document.body.appendChild(link);
   link.click();
@@ -309,12 +266,11 @@ const CareerGuidance = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] =
     useState("All Status");
-  const [statusOpen, setStatusOpen] = useState(false);
-  const [selectedSession, setSelectedSession] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [dateRangeOpen, setDateRangeOpen] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+const [selectedSession, setSelectedSession] =useState(null);
+const [currentPage, setCurrentPage] = useState(1);
+const [dateRangeOpen, setDateRangeOpen] = useState(false);
+const [startDate, setStartDate] = useState("");
+const [endDate, setEndDate] = useState("");
   const sessionStats = useMemo(() => {
     const stats = {
       total: sessionData.length,
@@ -356,27 +312,27 @@ const CareerGuidance = () => {
             .toLowerCase()
             .includes(searchValue)
       );
-      const matchesStatus =
-        statusFilter === "All Status" ||
-        session.status === statusFilter;
+const matchesStatus =
+  statusFilter === "All Status" ||
+  session.status === statusFilter;
 
-      const sessionDate = new Date(session.bookingDate);
+const sessionDate = new Date(session.bookingDate);
 
-      const matchesStartDate =
-        !startDate || sessionDate >= new Date(startDate);
+const matchesStartDate =
+  !startDate || sessionDate >= new Date(startDate);
 
-      const matchesEndDate =
-        !endDate ||
-        sessionDate <= new Date(`${endDate}T23:59:59`);
+const matchesEndDate =
+  !endDate ||
+  sessionDate <= new Date(`${endDate}T23:59:59`);
 
-      return (
-        matchesSearch &&
-        matchesStatus &&
-        matchesStartDate &&
-        matchesEndDate
-      );
+return (
+  matchesSearch &&
+  matchesStatus &&
+  matchesStartDate &&
+  matchesEndDate
+);
     });
-  }, [sessionData, search, statusFilter]);
+  }, [sessionData, search, statusFilter, startDate, endDate]);
 
   const totalPages = Math.max(
     1,
@@ -405,7 +361,6 @@ const CareerGuidance = () => {
 
   const handleStatusFilter = useCallback((value) => {
     setStatusFilter(value);
-    setStatusOpen(false);
     setCurrentPage(1);
   }, []);
 
@@ -438,8 +393,8 @@ const CareerGuidance = () => {
   }, [filteredSessions]);
 
   return (
-    <div className="min-h-screen w-full ">
-      <div className="mb-6 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="w-full space-y-4 sm:space-y-6 pb-12">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
         {STAT_CARDS.map((card) => (
           <StatCard
             key={card.valueKey}
@@ -448,8 +403,8 @@ const CareerGuidance = () => {
             value={
               card.valueKey === "onHold"
                 ? String(
-                  sessionStats[card.valueKey]
-                ).padStart(2, "0")
+                    sessionStats[card.valueKey]
+                  ).padStart(2, "0")
                 : sessionStats[card.valueKey]
             }
             iconBg={card.iconBg}
@@ -460,102 +415,109 @@ const CareerGuidance = () => {
 
       <div className="overflow-hidden rounded-[10px] border border-[#E2E8F0] bg-white">
         <div className="flex flex-col gap-4 border-b border-[#E2E8F0] p-5 lg:flex-row lg:items-center lg:justify-between">
-          <AdminSearchBar
-            value={search}
-            onChange={(event) => handleSearch(event.target ? event.target.value : event)}
-            onClear={() => handleSearch("")}
-            placeholder="Search by name, email, or mobile no."
-            className="w-full"
-          />
-
-          <div className="flex items-center gap-2.5">
-            <StatusFilterDropdown
-              value={statusFilter}
-              open={statusOpen}
-              onToggle={() =>
-                setStatusOpen((previous) => !previous)
-              }
-              onSelect={handleStatusFilter}
+          <div className="relative w-full flex-1">
+            <Search
+              size={18}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]"
             />
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() =>
-                  setDateRangeOpen((previous) => !previous)
-                }
-                className="flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-medium text-[#475569] transition hover:bg-[#F8FAFC]"
-              >
-                <span>Date Range</span>
+            <input
+              type="text"
+              value={search}
+              onChange={(event) =>
+                handleSearch(event.target.value)
+              }
+              placeholder="Search by name, email, or mobile no."
+              className="h-[42px] w-full rounded-xl border border-[#DCE3EC] bg-white pl-10 pr-3 text-[13px] text-[#111827] outline-none placeholder:text-[#94A3B8] focus:border-[#123E91]"
+            />
+          </div>
 
-                <CalendarDays
-                  size={15}
-                  strokeWidth={1.7}
-                  className="text-[#64748B]"
-                />
-              </button>
+          <div className="flex items-center gap-2.5 shrink-0 text-[14px]">
+            <StatusFilterDropdown
+              value={statusFilter}
+              onChange={handleStatusFilter}
+              options={STATUS_OPTIONS}
+              allLabel="Status"
+            />
 
-              {dateRangeOpen && (
-                <div className="absolute right-0 top-[48px] z-50 w-[280px] rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
-                  <p className="mb-3 text-[13px] font-semibold text-[#111827]">
-                    Date Range
-                  </p>
+           <div className="relative">
+  <button
+    type="button"
+    onClick={() =>
+      setDateRangeOpen((previous) => !previous)
+    }
+    className="flex h-[42px] items-center gap-2 rounded-xl border border-[#DCE3EC] bg-white px-4 text-[14px] font-medium text-[#475569] transition hover:bg-[#F8FAFC]"
+  >
+    <span>Date Range</span>
 
-                  <div className="space-y-3">
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
-                        From
-                      </label>
+    <CalendarDays
+      size={15}
+      strokeWidth={1.7}
+      className="text-[#64748B]"
+    />
+  </button>
 
-                      <input
-                        type="date"
-                        value={startDate}
-                        onChange={(event) => {
-                          setStartDate(event.target.value);
-                          setCurrentPage(1);
-                        }}
-                        className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
-                      />
-                    </div>
+  {dateRangeOpen && (
+    <div className="absolute right-0 top-[48px] z-50 w-[280px] rounded-[12px] border border-[#E2E8F0] bg-white p-4 shadow-[0_6px_18px_rgba(0,0,0,0.14)]">
+      <p className="mb-3 text-[13px] font-semibold text-[#111827]">
+        Date Range
+      </p>
 
-                    <div>
-                      <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
-                        To
-                      </label>
+      <div className="space-y-3">
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+            From
+          </label>
 
-                      <input
-                        type="date"
-                        value={endDate}
-                        min={startDate}
-                        onChange={(event) => {
-                          setEndDate(event.target.value);
-                          setCurrentPage(1);
-                        }}
-                        className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
-                      />
-                    </div>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(event) => {
+              setStartDate(event.target.value);
+              setCurrentPage(1);
+            }}
+            className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
+          />
+        </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStartDate("");
-                        setEndDate("");
-                        setCurrentPage(1);
-                        setDateRangeOpen(false);
-                      }}
-                      className="w-full rounded-[7px] border border-[#DCE3EC] py-2 text-[12px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC]"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+        <div>
+          <label className="mb-1 block text-[11px] font-medium text-[#64748B]">
+            To
+          </label>
+
+          <input
+            type="date"
+            value={endDate}
+            min={startDate}
+            onChange={(event) => {
+              setEndDate(event.target.value);
+              setCurrentPage(1);
+            }}
+            className="h-[38px] w-full rounded-[7px] border border-[#DCE3EC] px-3 text-[12px] text-[#475569] outline-none focus:border-[#123E91]"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            setStartDate("");
+            setEndDate("");
+            setCurrentPage(1);
+            setDateRangeOpen(false);
+          }}
+          className="w-full rounded-[7px] border border-[#DCE3EC] py-2 text-[12px] font-medium text-[#64748B] transition hover:bg-[#F8FAFC]"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  )}
+</div>
 
             <button
               type="button"
               onClick={handleExport}
-              className="flex h-[42px] items-center gap-2 rounded-[8px] border border-[#DCE3EC] bg-white px-4 text-[12px] font-medium text-[#2563EB] transition hover:bg-[#F8FAFC]"
+              className="flex h-[42px] items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 text-[14px] font-semibold text-[#2563EB] transition hover:border-blue-600"
             >
               <Download
                 size={15}
@@ -592,13 +554,91 @@ const CareerGuidance = () => {
           </table>
         </div>
 
-        <CommonPagination
-          currentPage={safeCurrentPage}
-          totalPages={totalPages}
-          totalItems={filteredSessions.length}
-          rowsPerPage={ROWS_PER_PAGE}
-          onPageChange={(page) => setCurrentPage(page)}
-        />
+        <div className="flex flex-col gap-4 border-t border-[#E2E8F0] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12px] text-[#64748B]">
+            Showing{" "}
+            <span className="font-medium text-[#111827]">
+              {filteredSessions.length === 0
+                ? 0
+                : startIndex + 1}
+            </span>{" "}
+            to{" "}
+            <span className="font-medium text-[#111827]">
+              {Math.min(
+                startIndex + ROWS_PER_PAGE,
+                filteredSessions.length
+              )}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium text-[#111827]">
+              {filteredSessions.length}
+            </span>{" "}
+            sessions.
+          </p>
+
+          <div className="flex items-center gap-1.5">
+            <PaginationButton
+              icon={ChevronLeft}
+              disabled={safeCurrentPage === 1}
+              onClick={() =>
+                setCurrentPage((page) =>
+                  Math.max(1, page - 1)
+                )
+              }
+            />
+
+            {Array.from(
+              { length: totalPages },
+              (_, index) => index + 1
+            ).map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => setCurrentPage(page)}
+                className={`flex h-[34px] min-w-[34px] items-center justify-center rounded-[7px] border px-2 text-[12px] font-medium transition ${
+                  safeCurrentPage === page
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-[#DCE3EC] bg-white text-[#64748B] hover:bg-[#F8FAFC]"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <PaginationButton
+              icon={ChevronRight}
+              disabled={
+                safeCurrentPage === totalPages
+              }
+              onClick={() =>
+                setCurrentPage((page) =>
+                  Math.min(totalPages, page + 1)
+                )
+              }
+            />
+
+            <div className="ml-5 flex items-center gap-2">
+              <span className="text-[12px] text-[#64748B]">
+                Rows per page:
+              </span>
+
+              <div className="relative">
+                <select
+                  value={ROWS_PER_PAGE}
+                  disabled
+                  className="h-[34px] appearance-none rounded-[7px] border border-[#DCE3EC] bg-white pl-3 pr-8 text-[12px] text-[#475569] outline-none"
+                >
+                  <option>10</option>
+                </select>
+
+                <ChevronDown
+                  size={14}
+                  className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {selectedSession && (
