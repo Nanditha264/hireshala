@@ -146,11 +146,6 @@ const higherEducationSchema = new Schema(
       maxlength: 150,
     },
 
-    cgpa: {
-      type: Number,
-      min: 0,
-      max: 10,
-    },
 
     passingYear: {
       type: Number,
@@ -324,25 +319,8 @@ const resumeSchema = new Schema(
   {
     url: {
       type: String,
-      required: function () {
-        return this.url || this.publicId;
-      },
-    },
-
-    publicId: {
-      type: String,
-      required: function () {
-        return this.url || this.publicId;
-      },
-    },
-
-    fileName: String,
-
-    fileType: String,
-
-    uploadedAt: {
-      type: Date,
-      default: Date.now,
+      required: true,
+      trim: true,
     },
   },
   {

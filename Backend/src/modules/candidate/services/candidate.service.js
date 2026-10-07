@@ -159,24 +159,15 @@ if (section === "experience") {
 };
 
 // Upload Resume
-const uploadCandidateResume = async (userId, file) => {
-  // Enhanced error handling with logging
-  if (!file) {
-    console.error("[uploadCandidateResume] No file received from request");
-    throw new ApiError(400, "Resume file is required");
+// Update Resume Link 
+const updateCandidateResume = async (userId, resumeUrl) => 
+  { if (!resumeUrl) { throw new ApiError(400, "Resume link is required"); }
+ if (typeof resumeUrl !== "string" || !resumeUrl.trim()) {
+   throw new ApiError(400, "Resume link must be a valid URL"); 
   }
 
-  console.log("[uploadCandidateResume] File received:", {
-    fieldname: file.fieldname,
-    originalname: file.originalname,
-    encoding: file.encoding,
-    mimetype: file.mimetype,
-    size: file.size,
-    hasBuffer: !!file.buffer,
-    hasPath: !!file.path,
-    hasSecureUrl: !!file.secure_url,
-    hasPublicId: !!file.public_id,
-  });
+
+
 
   const profile = await candidateRepository.getProfile(userId);
 

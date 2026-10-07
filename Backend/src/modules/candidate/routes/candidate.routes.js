@@ -310,33 +310,35 @@ router.patch(
  * @swagger
  * /api/v1/candidate/profile/resume:
  *   post:
- *     summary: Upload candidate resume
+ *     summary: Add candidate resume link
  *     tags: [Candidate Profile]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
- *         multipart/form-data:
+ *         application/json:
  *           schema:
  *             type: object
  *             required:
- *               - resume
+ *               - resumeUrl
  *             properties:
- *               resume:
+ *               resumeUrl:
  *                 type: string
- *                 format: binary
+ *                 format: uri
+ *                 example: https://drive.google.com/file/d/xxxxxxxx/view
  *     responses:
  *       200:
- *         description: Resume uploaded successfully
+ *         description: Resume link updated successfully
  *       400:
- *         description: Resume file is required
+ *         description: Resume link is required
+ *       404:
+ *         description: Candidate profile not found
  */
 // Resume
 router.post(
   "/profile/resume",
   authMiddleware,
-  uploadSingle("resume"),
   candidateController.uploadResume,
 );
 

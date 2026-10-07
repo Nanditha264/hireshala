@@ -54,20 +54,17 @@ const updateSection = asyncHandler(async (req, res) => {
 });
 
 // Upload Resume
-const uploadResume = asyncHandler(async (req, res) => {
-  const updatedProfile = await candidateService.uploadCandidateResume(
+const updateResume = asyncHandler(async (req, res) => {
+  const updatedProfile = await candidateService.updateCandidateResume(
     req.user.id,
-
-    req.file,
+    req.body.resumeUrl,
   );
 
   return res.status(200).json(
     new ApiResponse(
       200,
-
       updatedProfile,
-
-      "Resume uploaded successfully",
+      "Resume link updated successfully",
     ),
   );
 });

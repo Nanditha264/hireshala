@@ -158,12 +158,6 @@ export const academicsUpdateSchema =
         branch: z
           .string()
           .optional(),
-        
-        cgpa: z
-          .number()
-          .min(0, "CGPA cannot be less than 0")
-          .max(10, "CGPA cannot be greater than 10")
-          .optional(),
 
         passingYear: z
           .number()
@@ -172,14 +166,6 @@ export const academicsUpdateSchema =
       .partial()
       .optional(),
 
-    languages: z
-      .array(
-        z.object({
-          language: z.string(),
-          proficiency: z.string(),
-        })
-      )
-      .optional(),
   })
   .strict();
 
