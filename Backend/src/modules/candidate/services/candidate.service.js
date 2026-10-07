@@ -2,10 +2,6 @@ import User from "../../auth/models/user.model.js";
 import candidateRepository from "../repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
 import { calculateProfileCompletion } from "../helper/profileCompletion.helper.js";
-import {
-  deleteFromCloudinary,
-  normalizeUploadedFile,
-} from "../../../services/upload.service.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
 
 // Register Candidate
@@ -33,13 +29,13 @@ const registerCandidate = async (data) => {
 
     const candidate = await candidateRepository.createCandidate({
       userId: existingUser._id,
-
       firstName,
-
       lastName,
     });
 
-    await createWelcomeNotification(existingUser, { source: "candidate-signup" });
+    await createWelcomeNotification(existingUser, {
+      source: "candidate-signup",
+    });
 
     return {
       user: {
@@ -49,30 +45,26 @@ const registerCandidate = async (data) => {
         isEmailVerified: existingUser.isEmailVerified,
         isActive: existingUser.isActive,
       },
-
       candidate,
     };
   }
 
   const createdUser = await User.create({
     email,
-
     password,
-
     role: "candidate",
-
     isEmailVerified: true,
   });
 
   const candidate = await candidateRepository.createCandidate({
     userId: createdUser._id,
-
     firstName,
-
     lastName,
   });
 
-  await createWelcomeNotification(createdUser, { source: "candidate-signup" });
+  await createWelcomeNotification(createdUser, {
+    source: "candidate-signup",
+  });
 
   return {
     user: {
@@ -82,7 +74,6 @@ const registerCandidate = async (data) => {
       isEmailVerified: createdUser.isEmailVerified,
       isActive: createdUser.isActive,
     },
-
     candidate,
   };
 };
@@ -99,44 +90,48 @@ const getCandidateProfile = async (userId) => {
 };
 
 // Update Profile Section
-
 export const updateCandidateSection = async (userId, section, data) => {
   let profile = await candidateRepository.getProfile(userId);
+
   if (!profile) {
     throw new ApiError(404, "Candidate profile not found");
   }
 
-  // Personal section business logic
- // Experience section business logic
-if (section === "experience") {
-  if (data.hasInternshipExperience === false) {
-    data.internshipExperiences = [];
-  }
-
-  if (data.hasFullTimeExperience === false) {
-    data.fullTimeExperiences = [];
-  }
-
-  // Convert ISO date strings to Date objects for internships
-  if (data.internshipExperiences && Array.isArray(data.internshipExperiences)) {
-    data.internshipExperiences = data.internshipExperiences.map(exp => ({
-      ...exp,
-      startDate: exp.startDate ? new Date(exp.startDate) : null,
-      endDate: exp.endDate ? new Date(exp.endDate) : null,
-    }));
-  }
-
-  // Convert ISO date strings to Date objects for full-time experiences
-  if (data.fullTimeExperiences && Array.isArray(data.fullTimeExperiences)) {
-    data.fullTimeExperiences = data.fullTimeExperiences.map(exp => ({
-      ...exp,
-      startDate: exp.startDate ? new Date(exp.startDate) : null,
-      endDate: exp.endDate ? new Date(exp.endDate) : null,
-    }));
-  }
-}
-
   // Experience section business logic
+  if (section === "experience") {
+    if (data.hasInternshipExperience === false) {
+      data.internshipExperiences = [];
+    }
+
+    if (data.hasFullTimeExperience === false) {
+      data.fullTimeExperiences = [];
+    }
+
+    // Convert ISO date strings to Date objects for internships
+    if (
+      data.internshipExperiences &&
+      Array.isArray(data.internshipExperiences)
+    ) {
+      data.internshipExperiences = data.internshipExperiences.map((exp) => ({
+        ...exp,
+        startDate: exp.startDate ? new Date(exp.startDate) : null,
+        endDate: exp.endDate ? new Date(exp.endDate) : null,
+      }));
+    }
+
+    // Convert ISO date strings to Date objects for full-time experiences
+    if (
+      data.fullTimeExperiences &&
+      Array.isArray(data.fullTimeExperiences)
+    ) {
+      data.fullTimeExperiences = data.fullTimeExperiences.map((exp) => ({
+        ...exp,
+        startDate: exp.startDate ? new Date(exp.startDate) : null,
+        endDate: exp.endDate ? new Date(exp.endDate) : null,
+      }));
+    }
+  }
+
   if (section === "experience" && data.hasExperience === false) {
     data.experiences = [];
   }
@@ -158,16 +153,15 @@ if (section === "experience") {
   );
 };
 
-// Upload Resume
-// Update Resume Link 
-const updateCandidateResume = async (userId, resumeUrl) => 
-  { if (!resumeUrl) { throw new ApiError(400, "Resume link is required"); }
- if (typeof resumeUrl !== "string" || !resumeUrl.trim()) {
-   throw new ApiError(400, "Resume link must be a valid URL"); 
+// Update Resume Link
+const updateCandidateResume = async (userId, resumeUrl) => {
+  if (!resumeUrl) {
+    throw new ApiError(400, "Resume link is required");
   }
 
-
-
+  if (typeof resumeUrl !== "string" || !resumeUrl.trim()) {
+    throw new ApiError(400, "Resume link must be a valid URL");
+  }
 
   const profile = await candidateRepository.getProfile(userId);
 
@@ -175,36 +169,27 @@ const updateCandidateResume = async (userId, resumeUrl) =>
     throw new ApiError(404, "Candidate profile not found");
   }
 
-  let resume;
-  try {
-    resume = await normalizeUploadedFile(file);
-    console.log("[uploadCandidateResume] File normalized:", resume);
-  } catch (error) {
-    console.error("[uploadCandidateResume] Error normalizing file:", error);
-    throw new ApiError(400, `File upload failed: ${error.message}`);
+  const resume = {
+    url: resumeUrl.trim(),
+  };
+
+  const updatedProfile = await candidateRepository.updateResume(
+    userId,
+    resume,
+  );
+
+  if (!updatedProfile) {
+    throw new ApiError(404, "Candidate profile not found");
   }
 
-  if (!resume) {
-    throw new ApiError(400, "Failed to process resume file");
-  }
+  // Recalculate profile completion
+  const completion = calculateProfileCompletion(updatedProfile);
 
-  profile.resume = resume;
-
-  const completion = calculateProfileCompletion(profile);
-
-  profile.profileCompletionPercentage = completion.percentage;
-
-  profile.profileCompleted = completion.incomplete.length === 0;
-
-  try {
-    await profile.save();
-    console.log("[uploadCandidateResume] Profile saved successfully");
-  } catch (error) {
-    console.error("[uploadCandidateResume] Error saving profile:", error);
-    throw new ApiError(500, `Failed to save profile: ${error.message}`);
-  }
-
-  return profile;
+  return await candidateRepository.updateProfileStatus(
+    userId,
+    completion.percentage,
+    completion.incomplete.length === 0,
+  );
 };
 
 // Delete Resume
@@ -215,36 +200,24 @@ const deleteCandidateResume = async (userId) => {
     throw new ApiError(404, "Candidate profile not found");
   }
 
-  const resume = profile.resume;
-
-  if (!resume) {
+  if (!profile.resume) {
     throw new ApiError(404, "No resume found");
   }
 
-  if (resume.publicId) {
-    const fileType = resume.fileType || "";
-    let resourceType = "raw";
+  const updatedProfile = await candidateRepository.removeResume(userId);
 
-    if (fileType.startsWith("image/")) {
-      resourceType = "image";
-    } else if (fileType.startsWith("video/")) {
-      resourceType = "video";
-    }
-
-    await deleteFromCloudinary(resume.publicId, {
-      resource_type: resourceType,
-    });
+  if (!updatedProfile) {
+    throw new ApiError(404, "Candidate profile not found");
   }
 
-  profile.resume = null;
+  // Recalculate profile completion
+  const completion = calculateProfileCompletion(updatedProfile);
 
-  const completion = calculateProfileCompletion(profile);
-  profile.profileCompletionPercentage = completion.percentage;
-  profile.profileCompleted = completion.incomplete.length === 0;
-
-  await profile.save();
-
-  return profile;
+  return await candidateRepository.updateProfileStatus(
+    userId,
+    completion.percentage,
+    completion.incomplete.length === 0,
+  );
 };
 
 // Candidate Dashboard
@@ -264,7 +237,6 @@ const getCandidateDashboard = async (userId) => {
 
     sections: {
       completed: completion.completed,
-
       incomplete: completion.incomplete,
     },
   };
@@ -272,14 +244,9 @@ const getCandidateDashboard = async (userId) => {
 
 export default {
   registerCandidate,
-
   getCandidateProfile,
-
   updateCandidateSection,
-
-  uploadCandidateResume,
-
+  updateCandidateResume,
   deleteCandidateResume,
-
   getCandidateDashboard,
 };
