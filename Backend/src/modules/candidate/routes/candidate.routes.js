@@ -339,7 +339,7 @@ router.patch(
 router.post(
   "/profile/resume",
   authMiddleware,
-  candidateController.uploadResume,
+  candidateController.updateResume,
 );
 
 /**

@@ -104,7 +104,7 @@ export default {
 
   updateSection,
 
-  uploadResume,
+  updateResume,
 
   deleteResume,
 
