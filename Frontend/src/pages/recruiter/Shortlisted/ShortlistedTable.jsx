@@ -1,50 +1,44 @@
-import { useState, useRef, useEffect } from "react";
-import { Inbox, MoreVertical, Eye, CheckCircle, Calendar, XCircle } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Inbox, Eye, CheckCircle, XCircle } from "lucide-react";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
-
-const ITEMS_PER_PAGE = 10;
-
-const getInitials = (name = "") => {
-  const parts = String(name).trim().split(" ");
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return (name[0] || "C").toUpperCase();
-};
 
 const ShortlistedTable = ({
   candidates = [],
   loading = false,
   onViewProfile,
-  onScheduleInterview,
-  onUpdateStatus,
+  onSelectCandidate,
+  onRejectCandidate,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [openActionMenuId, setOpenActionMenuId] = useState(null);
-  const actionMenuRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (actionMenuRef.current && !actionMenuRef.current.contains(e.target)) {
-        setOpenActionMenuId(null);
-      }
-    };
-    if (openActionMenuId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [openActionMenuId]);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const totalItems = candidates.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const currentCandidates = candidates.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+
+  // Reset to page 1 if totalPages reduces below currentPage
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(1);
+    }
+  }, [totalPages, currentPage]);
+
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const currentCandidates = candidates.slice(startIndex, startIndex + rowsPerPage);
+
+  const handlePageChange = (page) => {
+    if (page >= 1 && page <= totalPages) {
+      setCurrentPage(page);
+    }
+  };
+
+  const handleRowsPerPageChange = (newLimit) => {
+    setRowsPerPage(newLimit);
+    setCurrentPage(1);
+  };
 
   return (
     <div className="w-full bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
-      {/* Card Header */}
+      {/* Table Card Header */}
       <div className="flex items-center justify-between px-4 py-3 sm:px-5 border-b border-slate-100 bg-white">
         <div className="flex items-center gap-2">
           <h2 className="text-sm sm:text-base font-medium text-slate-900">
@@ -56,7 +50,7 @@ const ShortlistedTable = ({
         </div>
       </div>
 
-      {/* Table */}
+      {/* Table Container */}
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[900px]">
           <thead>
@@ -86,19 +80,23 @@ const ShortlistedTable = ({
               <tr>
                 <td colSpan={9} className="py-10 text-center">
                   <div className="flex flex-col items-center justify-center">
-                    <Inbox className="size-7 text-slate-300 mb-1.5" />
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-400 mb-2 shadow-2xs">
+                      <Inbox className="size-5" />
+                    </div>
                     <p className="text-xs font-medium text-slate-700">
                       No shortlisted candidates found
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
-                      Try changing your filter selections
+                      Try adjusting your filters or search query
                     </p>
                   </div>
                 </td>
               </tr>
             ) : (
               currentCandidates.map((candidate, idx) => {
-                const rowId = candidate.id || candidate.applicationId || candidate._id || idx;
+                const rowId = candidate.id || candidate.applicationId || idx;
+                const isInternship = (candidate.type || "").toLowerCase() === "internship";
+
                 const skillsList = (candidate.skills || "")
                   .split(",")
                   .map((s) => s.trim())
@@ -123,7 +121,9 @@ const ShortlistedTable = ({
                         >
                           {candidate.name}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">{candidate.email}</p>
+                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                          {candidate.email}
+                        </p>
                       </div>
                     </td>
 
@@ -132,18 +132,21 @@ const ShortlistedTable = ({
                       <p className="text-xs font-medium text-slate-900">
                         {candidate.role || "Software Developer"}
                       </p>
-                      <p className="text-[11px] text-slate-400 font-normal">{candidate.department || "Engineering"}</p>
+                      <p className="text-[11px] text-slate-400 font-normal mt-0.5">
+                        {candidate.department || "Engineering"}
+                      </p>
                     </td>
 
                     {/* TYPE */}
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${(candidate.type || "").toLowerCase() === "internship"
-                          ? "bg-purple-50 text-purple-700 border-purple-200/60"
-                          : "bg-blue-50 text-blue-700 border-blue-200/60"
-                          }`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium border ${
+                          isInternship
+                            ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                            : "bg-blue-50 text-blue-700 border-blue-200/60"
+                        }`}
                       >
-                        {candidate.type || "Job"}
+                        {candidate.type || (isInternship ? "Internship" : "Job")}
                       </span>
                     </td>
 
@@ -158,21 +161,19 @@ const ShortlistedTable = ({
                     <td className="px-4 py-2.5">
                       <span
                         className="text-xs text-slate-600 font-normal leading-relaxed max-w-[240px] block truncate"
-                        title={skillsList.length > 0 ? skillsList.join(", ") : (candidate.skills || "JavaScript, React, HTML, CSS")}
+                        title={skillsList.length > 0 ? skillsList.join(", ") : candidate.skills}
                       >
-                        {skillsList.length > 0
-                          ? skillsList.join(", ")
-                          : (candidate.skills || "JavaScript, React, HTML, CSS")}
+                        {skillsList.length > 0 ? skillsList.join(", ") : candidate.skills}
                       </span>
                     </td>
 
                     {/* SALARY / STIPEND */}
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <p className="text-xs font-medium text-slate-900">
-                        {candidate.salary || "₹5–7 LPA"}
+                        {candidate.salary || (isInternship ? "₹15,000" : "₹5–7 LPA")}
                       </p>
-                      <p className="text-[11px] font-normal text-slate-400">
-                        {candidate.salarySubtext || "Salary"}
+                      <p className="text-[11px] font-normal text-slate-400 mt-0.5">
+                        {candidate.salarySubtext || (isInternship ? "Stipend / Month" : "Salary")}
                       </p>
                     </td>
 
@@ -181,11 +182,10 @@ const ShortlistedTable = ({
                       {candidate.shortlistedOn || "04 Oct 2026"}
                     </td>
 
-                    {/* ACTION (SCHEDULE + VIEW + 3-DOT DROPDOWN MENU) */}
+                    {/* ACTION */}
                     <td className="px-4 py-2.5 text-center whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1">
-
-
+                      <div className="inline-flex items-center gap-1.5">
+                        {/* View Button */}
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(candidate)}
@@ -196,73 +196,27 @@ const ShortlistedTable = ({
                           <span>View</span>
                         </button>
 
-                        <div className="relative inline-block text-left">
-                          <button
-                            type="button"
-                            title="More Actions"
-                            onMouseDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenActionMenuId(openActionMenuId === rowId ? null : rowId);
-                            }}
-                            className="size-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-50 hover:text-slate-700 transition cursor-pointer border border-slate-200"
-                          >
-                            <MoreVertical className="size-3.5" />
-                          </button>
+                        {/* Select Button */}
+                        <button
+                          type="button"
+                          onClick={() => onSelectCandidate?.(candidate)}
+                          className="h-7 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 bg-emerald-50 rounded-md transition-all border border-emerald-200/70 inline-flex items-center gap-1 cursor-pointer"
+                          title="Select Candidate"
+                        >
+                          <CheckCircle size={12} />
+                          <span>Select</span>
+                        </button>
 
-                          {openActionMenuId === rowId && (
-                            <div
-                              ref={actionMenuRef}
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[170px] bg-white rounded-lg border border-slate-200 py-1 shadow-lg text-left animate-in fade-in zoom-in-95 duration-100"
-                            >
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionMenuId(null);
-                                  onViewProfile?.(candidate);
-                                }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                              >
-                                <Eye className="size-3.5 text-slate-400" />
-                                <span>View Profile</span>
-                              </button>
-
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionMenuId(null);
-                                  onUpdateStatus?.(candidate, "ACCEPTED", "Selected");
-                                }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
-                              >
-                                <CheckCircle className="size-3.5 text-emerald-500" />
-                                <span>Select Candidate</span>
-                              </button>
-
-
-
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionMenuId(null);
-                                  onUpdateStatus?.(candidate, "REJECTED", "Rejected");
-                                }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer border-t border-slate-100"
-                              >
-                                <XCircle className="size-3.5 text-rose-500" />
-                                <span>Reject Candidate</span>
-                              </button>
-                            </div>
-                          )}
-                        </div>
+                        {/* Reject Button */}
+                        <button
+                          type="button"
+                          onClick={() => onRejectCandidate?.(candidate)}
+                          className="h-7 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer"
+                          title="Reject Candidate"
+                        >
+                          <XCircle size={12} />
+                          <span>Reject</span>
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -273,13 +227,14 @@ const ShortlistedTable = ({
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Footer / Common Pagination */}
       <CommonPagination
         currentPage={currentPage}
         totalPages={totalPages}
         totalItems={totalItems}
-        rowsPerPage={ITEMS_PER_PAGE}
-        onPageChange={(p) => setCurrentPage(p)}
+        rowsPerPage={rowsPerPage}
+        onPageChange={handlePageChange}
+        onRowsPerPageChange={handleRowsPerPageChange}
       />
     </div>
   );

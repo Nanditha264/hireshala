@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom";
 import RecruiterLayout from "../layouts/RecruiterLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
+import Selected from "../pages/recruiter/selected/Selected";
 
 // Lazy-loaded pages
 const Setings = lazy(() => import("../pages/recruiter/Settings/Setings"));
@@ -80,7 +81,7 @@ const RecuriterRoute = () => {
 
             {/* UnderReview Jobs PAGE ROUTE */}
             <Route path="jobs/under-review" element={<UnderReviewListings />} />
-
+            <Route path="selected" element={<Selected />} />
             <Route path="shortlisted" element={<Shortlisted />} />
             <Route path="candidates" element={<Shortlisted />} />
             <Route path="applications" element={<Applications />} />

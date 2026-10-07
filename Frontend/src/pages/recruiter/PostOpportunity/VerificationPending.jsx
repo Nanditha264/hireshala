@@ -15,10 +15,12 @@ const VerificationPending = () => {
       {/* Verification message content */}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h2 className="text-sm font-semibold leading-5 text-amber-900 sm:text-base">
-          Verification Pending
+        Your Jobs Are Under Review
         </h2>
         <p className="text-xs font-normal leading-relaxed text-amber-800/80 sm:text-sm">
-          Your company profile is under review. Complete your profile to unlock full access and start attracting top talent.
+        New jobs and internships are reviewed by the HireShala team before becoming visible to candidates.
+2 opportunities awaiting review
+View Jobs →
         </p>
       </div>
     </section>

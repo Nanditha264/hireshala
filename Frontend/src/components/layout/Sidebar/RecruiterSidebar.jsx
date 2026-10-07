@@ -21,6 +21,7 @@ const RecruiterSidebar = ({ closeSidebar }) => {
     { name: 'Jobs & Internships', path: '/recruiter/jobs', icon: FileText },
     { name: 'Applications', path: '/recruiter/applications', icon: List },
     { name: 'Shortlisted', path: '/recruiter/shortlisted', icon: Star },
+    { name: 'Selected', path: '/recruiter/selected', icon: Handshake },
     // { name: 'Offers and Onboarding', path: '/recruiter/offers', icon: Handshake },
   ];
 

@@ -216,7 +216,7 @@ const ListingsTable = ({
         <div className="relative" ref={postRef}>
           <button
             type="button"
-            onClick={() => setIsPostDropdownOpen((prev) => !prev)}
+            onClick={() => navigate("/recruiter/post-job")}
             className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={16} />

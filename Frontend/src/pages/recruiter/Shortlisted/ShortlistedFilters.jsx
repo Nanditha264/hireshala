@@ -8,6 +8,7 @@ const ShortlistedFilters = ({
   position = "All",
   onPositionChange,
   positionOptions = [],
+
 }) => {
   return (
     <div className="w-full bg-white rounded-lg border border-slate-200/80 p-2.5 sm:p-3 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-2.5">
