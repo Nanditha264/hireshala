@@ -8,6 +8,7 @@ import {
   Settings,
   Sparkles,
   ChevronRight,
+  Check,
 } from 'lucide-react';
 import usePostingQuota from '../../../hooks/usePostingQuota';
 
@@ -21,7 +22,7 @@ const RecruiterSidebar = ({ closeSidebar }) => {
     { name: 'Jobs & Internships', path: '/recruiter/jobs', icon: FileText },
     { name: 'Applications', path: '/recruiter/applications', icon: List },
     { name: 'Shortlisted', path: '/recruiter/shortlisted', icon: Star },
-    { name: 'Selected', path: '/recruiter/selected', icon: Handshake },
+    { name: 'Selected', path: '/recruiter/selected', icon: Check },
     // { name: 'Offers and Onboarding', path: '/recruiter/offers', icon: Handshake },
   ];
 

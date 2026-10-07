@@ -1,11 +1,14 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
+import { Eye, UserCheck } from "lucide-react";
 import { DEFAULT_SELECTED_CANDIDATES } from "./selectedMockData";
 import { getRecruiterApplications } from "../../../services/recuriter/recruiter-candidate&interview";
-import SelectedHeader from "./SelectedHeader";
-import SelectedStats from "./SelectedStats";
-import SelectedFilters from "./SelectedFilters";
-import SelectedTable from "./SelectedTable";
+import {
+  RecruiterPageHeader,
+  RecruiterStatsCards,
+  RecruiterFilters,
+  CandidateTable,
+} from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 import JoiningModal from "./JoiningModal";
 
@@ -91,6 +94,23 @@ const Selected = () => {
     };
   }, []);
 
+  // Summary stats cards
+  const statsCards = useMemo(() => {
+    const total = candidates.length;
+    const jobs = candidates.filter(
+      (c) => (c.type || "").toLowerCase() === "job"
+    ).length;
+    const internships = candidates.filter(
+      (c) => (c.type || "").toLowerCase() === "internship"
+    ).length;
+
+    return [
+      { id: "All", label: "Total Selected", value: total },
+      { id: "Jobs", label: "Jobs", value: jobs },
+      { id: "Internships", label: "Internships", value: internships },
+    ];
+  }, [candidates]);
+
   // Dynamic position options list filtered by selected opportunity type
   const positionOptions = useMemo(() => {
     let pool = candidates;
@@ -166,18 +186,22 @@ const Selected = () => {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Page Title & Subtitle */}
-      <SelectedHeader />
+      <RecruiterPageHeader
+        title="Selected Candidates"
+        subtitle="Manage candidates selected for your jobs and internships."
+      />
 
       {/* Top 3 Stat Cards */}
-      <SelectedStats
-        candidates={candidates}
+      <RecruiterStatsCards
+        cards={statsCards}
         loading={loading}
-        activeType={opportunityType}
-        onTypeSelect={(type) => handleOpportunityChange(type)}
+        activeId={opportunityType}
+        onSelect={handleOpportunityChange}
+        gridColsClass="grid-cols-1 sm:grid-cols-3"
       />
 
       {/* Opportunity & Position Filters */}
-      <SelectedFilters
+      <RecruiterFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         opportunityType={opportunityType}
@@ -187,12 +211,39 @@ const Selected = () => {
         positionOptions={positionOptions}
       />
 
-      {/* Table with View, Joining action buttons */}
-      <SelectedTable
+      {/* Reusable Candidate Table */}
+      <CandidateTable
+        title="Selected Candidates"
         candidates={filteredCandidates}
         loading={loading}
+        emptyMessage="No selected candidates found"
+        emptySubtext="Try adjusting your filters or search query"
+        dateLabel="SELECTED ON"
+        dateKey="selectedOn"
+        showStatus={true}
         onViewProfile={handleViewProfile}
-        onJoiningClick={handleJoiningClick}
+        renderActions={(candidate) => (
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleViewProfile(candidate)}
+              className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md transition-colors border border-slate-200 inline-flex items-center gap-1 cursor-pointer"
+              title="View Profile"
+            >
+              <Eye size={12} />
+              <span>View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJoiningClick(candidate)}
+              className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer"
+              title="Candidate Joining"
+            >
+              <UserCheck size={12} />
+              <span>Joining</span>
+            </button>
+          </div>
+        )}
       />
 
       {/* Profile Drawer */}

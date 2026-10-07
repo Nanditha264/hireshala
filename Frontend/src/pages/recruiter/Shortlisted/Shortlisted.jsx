@@ -1,14 +1,17 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
+import { Eye, CheckCircle, XCircle } from "lucide-react";
 import { DEFAULT_SHORTLISTED_CANDIDATES } from "./shortlistedMockData";
 import {
   getRecruiterApplications,
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
-import ShortlistedHeader from "./ShortlistedHeader";
-import ShortlistedStats from "./ShortlistedStats";
-import ShortlistedFilters from "./ShortlistedFilters";
-import ShortlistedTable from "./ShortlistedTable";
+import {
+  RecruiterPageHeader,
+  RecruiterStatsCards,
+  RecruiterFilters,
+  CandidateTable,
+} from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 
 const Shortlisted = () => {
@@ -84,6 +87,23 @@ const Shortlisted = () => {
       isMounted = false;
     };
   }, []);
+
+  // Summary stats cards
+  const statsCards = useMemo(() => {
+    const total = candidates.length;
+    const jobs = candidates.filter(
+      (c) => (c.type || "").toLowerCase() === "job"
+    ).length;
+    const internships = candidates.filter(
+      (c) => (c.type || "").toLowerCase() === "internship"
+    ).length;
+
+    return [
+      { id: "All", label: "Total Shortlisted", value: total },
+      { id: "Jobs", label: "Jobs", value: jobs },
+      { id: "Internships", label: "Internships", value: internships },
+    ];
+  }, [candidates]);
 
   // Selected candidate drawer / modal state
   const [selectedCandidateForDrawer, setSelectedCandidateForDrawer] = useState(null);
@@ -186,18 +206,22 @@ const Shortlisted = () => {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Page Title & Subtitle */}
-      <ShortlistedHeader />
+      <RecruiterPageHeader
+        title="Shortlisted Candidates"
+        subtitle="Manage candidates shortlisted for your jobs and internships."
+      />
 
       {/* Top 3 Stat Cards */}
-      <ShortlistedStats
-        candidates={candidates}
+      <RecruiterStatsCards
+        cards={statsCards}
         loading={loading}
-        activeType={opportunityType}
-        onTypeSelect={(type) => handleOpportunityChange(type)}
+        activeId={opportunityType}
+        onSelect={handleOpportunityChange}
+        gridColsClass="grid-cols-1 sm:grid-cols-3"
       />
 
       {/* Opportunity & Position Filters */}
-      <ShortlistedFilters
+      <RecruiterFilters
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         opportunityType={opportunityType}
@@ -207,13 +231,48 @@ const Shortlisted = () => {
         positionOptions={positionOptions}
       />
 
-      {/* Table with View, Select, Reject action buttons */}
-      <ShortlistedTable
+      {/* Reusable Candidate Table */}
+      <CandidateTable
+        title="Shortlisted Candidates"
         candidates={filteredCandidates}
         loading={loading}
+        emptyMessage="No shortlisted candidates found"
+        emptySubtext="Try adjusting your filters or search query"
+        dateLabel="SHORTLISTED ON"
+        dateKey="shortlistedOn"
+        showStatus={false}
         onViewProfile={handleViewProfile}
-        onSelectCandidate={handleSelectCandidate}
-        onRejectCandidate={handleRejectCandidate}
+        renderActions={(candidate) => (
+          <div className="inline-flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleViewProfile(candidate)}
+              className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md transition-colors border border-slate-200 inline-flex items-center gap-1 cursor-pointer"
+              title="View Profile"
+            >
+              <Eye size={12} />
+              <span>View</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectCandidate(candidate)}
+              className="h-7 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 bg-emerald-50 rounded-md transition-all border border-emerald-200/70 inline-flex items-center gap-1 cursor-pointer"
+              title="Select Candidate"
+            >
+              <CheckCircle size={12} />
+              <span>Select</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleRejectCandidate(candidate)}
+              className="h-7 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer"
+              title="Reject Candidate"
+            >
+              <XCircle size={12} />
+              <span>Reject</span>
+            </button>
+          </div>
+        )}
       />
 
       {/* Profile Drawer */}

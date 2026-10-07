@@ -1,14 +1,18 @@
 import React from "react";
 
-const ShortlistedStats = ({
-  candidates = [],
+/**
+ * Reusable Stat Cards grid for recruiter pages (Applications, Shortlisted, Selected, etc.)
+ */
+const RecruiterStatsCards = ({
+  cards = [],
   loading = false,
-  activeType = "All",
-  onTypeSelect,
+  activeId = "All",
+  onSelect,
+  gridColsClass = "grid-cols-1 sm:grid-cols-3",
 }) => {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 md:gap-5 w-full">
+      <div className={`grid ${gridColsClass} gap-3.5 sm:gap-4 md:gap-5 w-full`}>
         {[1, 2, 3].map((item) => (
           <div
             key={item}
@@ -22,47 +26,21 @@ const ShortlistedStats = ({
     );
   }
 
-  const totalShortlisted = candidates.length;
-  const jobsCount = candidates.filter(
-    (c) => (c.type || "").toLowerCase() === "job"
-  ).length;
-  const internshipsCount = candidates.filter(
-    (c) => (c.type || "").toLowerCase() === "internship"
-  ).length;
-
-  const cards = [
-    {
-      id: "All",
-      label: "Total Shortlisted",
-      value: totalShortlisted,
-    },
-    {
-      id: "Jobs",
-      label: "Jobs",
-      value: jobsCount,
-    },
-    {
-      id: "Internships",
-      label: "Internships",
-      value: internshipsCount,
-    },
-  ];
-
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 md:gap-5 w-full">
+    <div className={`grid ${gridColsClass} gap-3.5 sm:gap-4 md:gap-5 w-full`}>
       {cards.map((card, idx) => {
-        const isActive = activeType === card.id;
+        const isActive = activeId === card.id;
 
         return (
           <div
             key={card.id || idx}
             role="button"
             tabIndex={0}
-            onClick={() => onTypeSelect?.(isActive ? "All" : card.id)}
+            onClick={() => onSelect?.(isActive ? "All" : card.id)}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onTypeSelect?.(isActive ? "All" : card.id);
+                onSelect?.(isActive ? "All" : card.id);
               }
             }}
             className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${
@@ -71,17 +49,17 @@ const ShortlistedStats = ({
                 : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
             }`}
           >
-            {/* Top Row: Label */}
+            {/* Label */}
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
                 {card.label}
               </span>
             </div>
 
-            {/* Bottom Row: Value */}
+            {/* Value */}
             <div className="flex items-end justify-between gap-2">
               <span className="text-2xl font-medium text-slate-900 tracking-tight leading-none">
-                {card.value}
+                {card.value ?? 0}
               </span>
             </div>
           </div>
@@ -91,4 +69,4 @@ const ShortlistedStats = ({
   );
 };
 
-export default ShortlistedStats;
+export default React.memo(RecruiterStatsCards);

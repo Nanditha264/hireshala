@@ -2,12 +2,9 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
-  Briefcase,
-  GraduationCap,
-  ChevronDown,
-  Calendar,
+ 
   RefreshCw,
-  Sparkles,
+ 
 } from "lucide-react";
 
 const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
