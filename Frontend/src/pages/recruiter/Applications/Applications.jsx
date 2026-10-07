@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -9,6 +9,7 @@ import {
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
 import { getRecruiterPostedJobs } from "../../../services/recuriter/recruiter-job";
+import { DEFAULT_MOCK_CANDIDATES } from "./applicationMockData";
 
 import ApplicationHeader from "./ApplicationHeader";
 import ApplicationStats from "./ApplicationStats";
@@ -159,6 +160,32 @@ const Applications = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [status, setStatus] = useState("All");
   const [filterType, setFilterType] = useState("All"); // "All" | "Internships" | "Jobs"
+  const [position, setPosition] = useState("All");
+  const [allCandidatesPool, setAllCandidatesPool] = useState([]);
+
+  // Dynamic position options list
+  const positionOptions = useMemo(() => {
+    const source =
+      allCandidatesPool && allCandidatesPool.length > 0
+        ? allCandidatesPool
+        : DEFAULT_MOCK_CANDIDATES;
+    let pool = source;
+    if (filterType !== "All") {
+      const targetType = filterType === "Jobs" ? "job" : "internship";
+      pool = source.filter(
+        (c) => (c.type || "").toLowerCase() === targetType
+      );
+    }
+    const roles = pool.map((c) => c.role).filter(Boolean);
+    return Array.from(new Set(roles)).sort();
+  }, [allCandidatesPool, filterType]);
+
+  // Reset position if not in options
+  useEffect(() => {
+    if (position !== "All" && !positionOptions.includes(position)) {
+      setPosition("All");
+    }
+  }, [positionOptions, position]);
 
   // Sync status & search state from URL query (e.g., ?status=Shortlisted or ?job=React)
   useEffect(() => {
@@ -246,6 +273,7 @@ const Applications = () => {
           (Array.isArray(payload) ? payload : []);
 
         if (!Array.isArray(apps) || apps.length === 0) {
+          setAllCandidatesPool(DEFAULT_MOCK_CANDIDATES);
           setCandidates([]);
           setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
           return;
@@ -254,6 +282,7 @@ const Applications = () => {
         const normalized = apps.map((item, index) =>
           mapApplicationItem(item, index, "Software Developer")
         );
+        setAllCandidatesPool(normalized);
 
         let filtered = normalized;
 
@@ -269,6 +298,10 @@ const Applications = () => {
               app.type?.toLowerCase() === "job" ||
               app.applicationType?.toUpperCase() === "JOB"
           );
+        }
+
+        if (position && position !== "All") {
+          filtered = filtered.filter((app) => app.role === position);
         }
 
         if (status && status !== "All") {
@@ -300,6 +333,7 @@ const Applications = () => {
       .catch((err) => {
         console.error("Error loading applications:", err);
         if (isMounted) {
+          setAllCandidatesPool(DEFAULT_MOCK_CANDIDATES);
           setCandidates([]);
           setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
         }
@@ -311,7 +345,7 @@ const Applications = () => {
     return () => {
       isMounted = false;
     };
-  }, [pagination.page, pagination.limit, status, filterType, refreshTrigger]);
+  }, [pagination.page, pagination.limit, status, filterType, position, refreshTrigger]);
 
   const handleViewProfile = async (candidate) => {
     setSelectedCandidate(candidate);
@@ -437,8 +471,15 @@ const Applications = () => {
           filterType={filterType}
           setFilterType={(newFilter) => {
             setFilterType(newFilter);
+            setPosition("All");
             setPagination((p) => ({ ...p, page: 1 }));
           }}
+          position={position}
+          setPosition={(newPos) => {
+            setPosition(newPos);
+            setPagination((p) => ({ ...p, page: 1 }));
+          }}
+          positionOptions={positionOptions}
         />
       </div>
 
@@ -450,6 +491,7 @@ const Applications = () => {
           searchTerm={searchTerm}
           filterType={filterType}
           status={status}
+          position={position}
           updatingCandidateId={updatingCandidateId}
           pagination={pagination}
           onPageChange={(page) => setPagination((prev) => ({ ...prev, page }))}

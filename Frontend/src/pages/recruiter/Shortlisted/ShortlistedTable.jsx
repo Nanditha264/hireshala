@@ -184,15 +184,7 @@ const ShortlistedTable = ({
                     {/* ACTION (SCHEDULE + VIEW + 3-DOT DROPDOWN MENU) */}
                     <td className="px-4 py-2.5 text-center whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => onScheduleInterview?.(candidate)}
-                          className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer"
-                          title="Schedule Interview"
-                        >
-                          <Calendar size={12} />
-                          <span>Schedule</span>
-                        </button>
+
 
                         <button
                           type="button"
@@ -253,19 +245,7 @@ const ShortlistedTable = ({
                                 <span>Select Candidate</span>
                               </button>
 
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionMenuId(null);
-                                  onScheduleInterview?.(candidate);
-                                }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-purple-600 hover:bg-purple-50 transition cursor-pointer"
-                              >
-                                <Calendar className="size-3.5 text-purple-500" />
-                                <span>Schedule Interview</span>
-                              </button>
+
 
                               <button
                                 type="button"

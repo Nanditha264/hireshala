@@ -33,13 +33,39 @@ const JobsHeader = () => {
         <button
           type="button"
           onClick={() => setIsPostDropdownOpen((prev) => !prev)}
-          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
+          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-3.5 h-9 rounded-lg flex items-center justify-center gap-2 text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
         >
-          <Plus size={16} />
-          <span>Post Job / Internship</span>
+          <Plus size={15} />
+          <span>Post Opportunity</span>
+          <ChevronDown size={13} className={`transition-transform duration-150 ${isPostDropdownOpen ? 'rotate-180' : ''}`} />
         </button>
 
-
+        {isPostDropdownOpen && (
+          <div className="absolute right-0 top-full mt-1.5 w-48 bg-white border border-slate-200/90 rounded-lg shadow-lg z-50 py-1 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setIsPostDropdownOpen(false);
+                navigate('/recruiter/post-job');
+              }}
+              className="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <Briefcase size={14} className="text-blue-600" />
+              <span>Post a Job</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsPostDropdownOpen(false);
+                navigate('/recruiter/post-internship');
+              }}
+              className="w-full text-left px-3.5 py-2 text-xs text-slate-700 hover:bg-slate-50 font-medium flex items-center gap-2 cursor-pointer transition-colors"
+            >
+              <GraduationCap size={14} className="text-emerald-600" />
+              <span>Post an Internship</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

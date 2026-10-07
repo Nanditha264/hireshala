@@ -16,6 +16,7 @@ const ApplicationTable = ({
   searchTerm = "",
   filterType = "All",
   status = "All",
+  position = "All",
   updatingCandidateId = null,
   pagination = null,
   onPageChange,
@@ -71,7 +72,12 @@ const ApplicationTable = ({
       list = list.filter((item) => (item.type || "").toLowerCase() === targetType);
     }
 
-    // 3. Filter by Status (status: "All" | "Applied" | "Shortlisted" | "Selected" | "Under Review" | "Rejected")
+    // 3. Filter by Position (position: "All" | specific role)
+    if (position && position !== "All") {
+      list = list.filter((item) => (item.role || "") === position);
+    }
+
+    // 4. Filter by Status (status: "All" | "Applied" | "Shortlisted" | "Selected" | "Under Review" | "Rejected")
     if (status && status !== "All") {
       const targetStatus = status.toLowerCase().replace(/[\s-]+/g, "_");
       list = list.filter((item) => {
@@ -87,7 +93,7 @@ const ApplicationTable = ({
     }
 
     return list;
-  }, [candidates, loading, searchTerm, filterType, status]);
+  }, [candidates, loading, searchTerm, filterType, position, status]);
 
   const isServerPagination = Boolean(pagination);
   const currentPage = isServerPagination ? pagination.page || 1 : localPage;

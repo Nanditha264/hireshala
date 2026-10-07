@@ -23,13 +23,13 @@ const BackButton = ({ className = '', to = '/recruiter/jobs', onClick }) => {
   };
 
   return (
-    <div className={`w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-4 sm:mt-6 mb-3 sm:mb-5 flex justify-start ${className}`}>
+    <div className={`w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-2 sm:mt-2.5 mb-2 sm:mb-2.5 flex justify-start ${className}`}>
       <button
         type="button"
         onClick={handleClick}
-        className="inline-flex cursor-pointer items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 hover:text-[#003996] border border-slate-200/90 rounded-xl shadow-2xs transition-all"
+        className="inline-flex cursor-pointer items-center gap-1.5 h-7 px-2.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 hover:text-blue-700 border border-slate-200/90 rounded-lg shadow-2xs transition-all"
       >
-        <ArrowLeft size={15} />
+        <ArrowLeft size={13} />
         <span>Back to Opportunities</span>
       </button>
     </div>

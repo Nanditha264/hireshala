@@ -565,9 +565,9 @@ const validateJobForm = (formData, ctcToggle) => {
           />
           <form
             onSubmit={handleSubmit}
-            className="w-full bg-white rounded-2xl sm:rounded-[24px] border border-slate-200/80 p-5 sm:p-8 md:p-10 shadow-xs"
+            className="w-full bg-white rounded-lg border border-slate-200/80 p-4 sm:p-5 shadow-2xs"
           >
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#012C95] mb-4 sm:mb-6">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 mb-3 sm:mb-4">
               Job Details
             </h2>
             {/* Basic Details */}
