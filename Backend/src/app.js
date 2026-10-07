@@ -28,6 +28,8 @@ import internshipRoutes from "./modules/internship/index.js";
 import careerGuidanceRoutes from "./modules/career-guidance/index.js";
 import paymentRoutes from "./modules/payment/index.js";
 import jobEventRouter from "./modules/analytics/routes/jobEvents.routes.js";
+import managedHiringRoutes from "./modules/managedHiring/index.js";
+
 
 import { setupSwagger } from "./config/swagger.config.js";
 
@@ -138,6 +140,9 @@ app.use("/api/v1/recruiter", recruiterRouter);
 
 // Recruiter Enquiry
 app.use("/api/v1/recruiter-enquiry", recruiterEnquiryRoutes);
+
+// Managed Hiring
+app.use("/api/v1/managed/hiring", managedHiringRoutes);
 
 // College Enquiry
 app.use("/api/v1/college-enquiries", collegeEnquiryRoutes);

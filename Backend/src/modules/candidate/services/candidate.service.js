@@ -246,7 +246,9 @@ export default {
   registerCandidate,
   getCandidateProfile,
   updateCandidateSection,
+
   updateCandidateResume,
+
   deleteCandidateResume,
   getCandidateDashboard,
 };
