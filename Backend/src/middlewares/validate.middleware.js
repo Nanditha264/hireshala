@@ -1,10 +1,10 @@
 // TODO: Implement
-export const validate = (schema)=>{
+import { ZodError } from "zod";
+export const validate = (schema) => {
 
-    return (req,res,next)=>{
+    return (req, res, next) => {
 
-        try{
-
+        try {
             const result = schema.parse(req.body);
 
             req.body = result;
@@ -12,20 +12,19 @@ export const validate = (schema)=>{
             next();
 
         }
-        catch(error){
+        catch (error) {
+            if (error instanceof ZodError) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Validation Error",
+                    errors: error.issues.map(err => ({
+                        field: err.path.join("."),
+                        message: err.message,
+                        code: err.code,
+                    })),
+                });
+            }
 
-            return res.status(400).json({
-
-                success:false,
-
-                message:"Validation failed",
-
-                errors:error.errors
-
-            });
-
-        }
-
-    };
-
+        };
+    }
 };

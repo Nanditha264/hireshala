@@ -1,11 +1,14 @@
 import express from "express";
 import premiumController from "../controllers/premium.controller.js";
 import { validate } from "../../../middlewares/validate.middleware.js";
-import { createNeedHelpSchema, premiumApplicationSchema
- } from "../validations/premium.validation.js";
- import {updatePersonalInformationSchema , corporateLaunchpadApplicationSchema} from "../validations/corporateLaunchpad.validation.js";
-import {authMiddleware} from "../../../middlewares/auth.middleware.js";
+import {
+  createNeedHelpSchema, premiumApplicationSchema
+} from "../validations/premium.validation.js";
+import { updatePersonalInformationSchema, corporateLaunchpadApplicationSchema } from "../validations/corporateLaunchpad.validation.js";
+import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 import corporateLaunchpadController from "../controllers/corporateLaunchpad.controller.js";
+import { createSupportQuerySchema } from "../validations/supportQuery.validation.js";
+import { createSupportQuery } from "../controllers/supportQuery.controller.js";
 
 const router = express.Router();
 
@@ -55,7 +58,7 @@ const router = express.Router();
  *                 example: Could you please provide more details about the eligibility criteria?
  *               program:
  *                 type: string
- *                 example: Premium Internship Program / Corporate Launchpad Program / General
+ *                 example: Premium Internship Program / General
  *     responses:
  *       201:
  *         description: Need help request submitted successfully.
@@ -541,6 +544,69 @@ router.patch(
   authMiddleware,
   validate(corporateLaunchpadApplicationSchema),
   corporateLaunchpadController.updateCorporateLaunchpadApplication,
+);
+
+
+/**
+ * @swagger
+ * /api/v1/premium/corporate-launchpad/support-query:
+ *   post:
+ *     summary: Submit a Support Query
+ *     description: Submit a query related to Corporate Launchpad Program
+ *     tags:
+ *       - Support Queries
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *               - email
+ *               - subject
+ *               - query
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 example: Sagarika Jaiswal
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 example: sagarika@example.com
+ *               subject:
+ *                 type: string
+ *                 description: Select a subject from the available options.
+ *                 enum:
+ *                   - Internship Program Details
+ *                   - Corporate Launchpad Inquiry
+ *                   - Eligibility & Selection Process
+ *                   - Fees, Payment & Refund Terms
+ *                   - Domains & Live Projects
+ *                   - Partner Companies & Placement
+ *                   - Application Status
+ *                   - Technical Support / Login Issue
+ *                   - Other Query
+ *                 example: Internship Program Details
+ *               query:
+ *                 type: string
+ *                 example: I would like to know more about the internship program.
+ *           example:
+ *             name: Sagarika Jaiswal
+ *             email: sagarika@example.com
+ *             subject: Internship Program Details
+ *             query: I would like to know more about the internship program.
+ *     responses:
+ *       201:
+ *         description: Query submitted successfully.
+ *       400:
+ *         description: Invalid request data.
+ */
+router.post(
+  "/corporate-launchpad/support-query",
+  authMiddleware,
+  validate(createSupportQuerySchema),
+  createSupportQuery,
 );
 
 export default router;
