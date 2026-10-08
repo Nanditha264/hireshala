@@ -5,10 +5,11 @@ import {
   List,
   Star,
   Handshake,
-  Settings,
   Sparkles,
   ChevronRight,
   Check,
+  HelpCircle,
+  Tag,
 } from 'lucide-react';
 import usePostingQuota from '../../../hooks/usePostingQuota';
 
@@ -23,6 +24,7 @@ const RecruiterSidebar = ({ closeSidebar }) => {
     { name: 'Applications', path: '/recruiter/applications', icon: List },
     { name: 'Shortlisted', path: '/recruiter/shortlisted', icon: Star },
     { name: 'Selected', path: '/recruiter/selected', icon: Check },
+    { name: 'Pricing', path: '/recruiter/pricing', icon: Tag },
     // { name: 'Offers and Onboarding', path: '/recruiter/offers', icon: Handshake },
   ];
 
@@ -65,8 +67,8 @@ const RecruiterSidebar = ({ closeSidebar }) => {
         })}
       </nav>
 
-      {/* Bottom Section: Quota Widget + Settings */}
-      <div className="p-3.5 mt-auto flex flex-col gap-3 border-t border-slate-100">
+      {/* Bottom Section: Quota Widget + Pricing + Help & Support */}
+      <div className="p-3.5 mt-auto flex flex-col gap-2 border-t border-slate-100">
         {/* Compact Monthly Plan Card */}
         <div className="bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/20 border border-slate-200/80 rounded-2xl p-3.5 shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-2">
@@ -104,9 +106,9 @@ const RecruiterSidebar = ({ closeSidebar }) => {
           </button>
         </div>
 
-        {/* Settings Link */}
+        {/* Help & Support Link */}
         <NavLink
-          to="/recruiter/settings"
+          to="/recruiter/help-support"
           onClick={() => { if (closeSidebar) closeSidebar(); }}
           className={({ isActive }) => `
             group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150
@@ -118,12 +120,12 @@ const RecruiterSidebar = ({ closeSidebar }) => {
         >
           {({ isActive }) => (
             <>
-              <Settings
+              <HelpCircle
                 size={19}
                 className={`transition-colors shrink-0 ${isActive ? 'text-[#003996]' : 'text-slate-400 group-hover:text-[#003996]'
                   }`}
               />
-              <span className="flex-1 truncate">Settings</span>
+              <span className="flex-1 truncate">Help & Support</span>
             </>
           )}
         </NavLink>

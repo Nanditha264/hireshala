@@ -64,22 +64,7 @@ const TicketCard = ({ ticket }) => {
           Raised on {ticket.submittedOn}
         </time>
 
-        <button
-          type="button"
-          onClick={() => {
-            navigate('/recruiter/communication-logs');
-          }}
-          className="group inline-flex cursor-pointer items-center gap-1 text-left text-xs font-medium text-blue-600 transition-colors hover:text-blue-700 sm:text-right"
-        >
-          <span>View communication logs</span>
-
-          <GoArrowRight
-            size={16}
-            strokeWidth={1.5}
-            className="transition-transform duration-200 group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        </button>
+            {/* Navigation to Communication Logs removed */}
       </footer>
     </article>
   );

@@ -6,9 +6,7 @@ import { ChevronDown, LogOut, Menu } from "lucide-react";
 import profileImg from "../../../assets/images/male avatar.svg";
 import bellIcon from "../../../assets/icons/bell.svg";
 import iconPeople2 from "../../../assets/icons/Icon_people2.svg";
-import settingsIcon from "../../../assets/icons/settings_icon.svg";
 import logoImg from "../../../assets/icons/Company/hireshala logo.svg";
-import mailIcon from "../../../assets/icons/mail.svg";
 
 import NotificationDrawer from "../Notifications/components/NotificationDrawer";
 import { getRecruiterUnreadNotificationCount } from "../../../services/recuriter/recruiter-notification";
@@ -191,34 +189,6 @@ export default function RecuriterNavbar({ toggleSidebar }) {
                       />
                       <span className="h-6 text-base leading-6 text-[#121C28] flex items-center whitespace-nowrap transition-all duration-300 font-normal group-hover:font-semibold">
                         Your Profile
-                      </span>
-                    </Link>
-                    <Link
-                      to="/recruiter/communication-logs"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="group flex items-center gap-4 w-[270px] h-12 px-4 py-3 rounded-lg bg-transparent hover:bg-[#EEF4FF] transition-all duration-300 ease-linear"
-                    >
-                      <img
-                        src={mailIcon}
-                        alt="Communication Logs"
-                        className="w-4 h-4 object-contain shrink-0"
-                      />
-                      <span className="h-6 text-base leading-6 text-[#121C28] flex items-center whitespace-nowrap transition-all duration-300 font-normal group-hover:font-semibold">
-                        Logged Tickets
-                      </span>
-                    </Link>
-                    <Link
-                      to="/recruiter/settings"
-                      onClick={() => setIsProfileDropdownOpen(false)}
-                      className="flex items-center gap-4 w-67.5 h-12 px-4 py-3 rounded-lg bg-transparent hover:bg-[#EEF4FF] transition-all duration-300 ease-linear"
-                    >
-                      <img
-                        src={settingsIcon}
-                        alt="Settings"
-                        className="w-[20.1px] h-5 object-contain shrink-0"
-                      />
-                      <span className="h-6 text-base font-normal leading-6 text-[#121C28] flex items-center whitespace-nowrap">
-                        Settings
                       </span>
                     </Link>
                   </div>

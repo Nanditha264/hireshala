@@ -7,7 +7,6 @@ import Loader from "../components/Common_ui/Loader/Loader";
 import Selected from "../pages/recruiter/selected/Selected";
 
 // Lazy-loaded pages
-const Setings = lazy(() => import("../pages/recruiter/Settings/Setings"));
 const InternshipDetails = lazy(() => import("../pages/recruiter/Internships/InternshipDetails/InternshipDetails"));
 const PostInternshipOpportunity = lazy(() => import("../pages/recruiter/PostOpportunity/PostInternshipOpportunity"));
 const PostOpportunity = lazy(
@@ -29,9 +28,6 @@ const PostInternship = lazy(
 const PostJob = lazy(
   () => import("../pages/recruiter/PostOpportunity/PostJob"),
 );
-const CommunicationLogs = lazy(
-  () => import("../pages/recruiter/CommunicationLogs/CommunicationLogs"),
-);
 const RecruiterProfile = lazy(
   () => import("../pages/recruiter/RecruiterProfile/RecruiterProfile"),
 );
@@ -50,6 +46,12 @@ const JobDetails = lazy(
 );
 const NotificationPage = lazy(
   () => import("../pages/recruiter/Notifications/NotificationPage"),
+);
+const HelpSupport = lazy(
+  () => import("../pages/recruiter/HelpSupport/HelpSupport"),
+);
+const Pricing = lazy(
+  () => import("../pages/recruiter/Pricing/Pricing"),
 );
 
 // import ProtectedRoute from "./ProtectedRoute";
@@ -85,11 +87,9 @@ const RecuriterRoute = () => {
             <Route path="shortlisted" element={<Shortlisted />} />
             <Route path="candidates" element={<Shortlisted />} />
             <Route path="applications" element={<Applications />} />
+            <Route path="help-support" element={<HelpSupport />} />
+            <Route path="pricing" element={<Pricing />} />
 
-            <Route path="communication-logs" element={<CommunicationLogs />} />
-
-
-            <Route path="settings" element={<Setings />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Route>
