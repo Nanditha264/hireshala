@@ -34,8 +34,8 @@ const ApplicationStats = ({
       value: totalApplications,
     },
     {
-      id: "Applied",
-      label: "Applied",
+      id: "under review",
+      label: "under reviewd",
       value: appliedCount,
     },
     {
@@ -67,11 +67,10 @@ const ApplicationStats = ({
                 onStatusSelect?.(isActive ? "All" : card.id);
               }
             }}
-            className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${
-              isActive
-                ? "border-blue-500 bg-blue-50/20 shadow-xs"
-                : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
-            }`}
+            className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${isActive
+              ? "border-blue-500 bg-blue-50/20 shadow-xs"
+              : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
+              }`}
           >
             {/* Top Row: Label */}
             <div className="flex items-center justify-between gap-2">

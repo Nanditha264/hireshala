@@ -1,27 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import RecuriterNavbar from "../pages/recruiter/Navbar/RecuriterNavbar";
 import RecruiterSidebar from "../components/layout/Sidebar/RecruiterSidebar";
 
+const SIDEBAR_COLLAPSED_KEY = "hireshala_recruiter_sidebar_collapsed";
+
 export default function RecruiterLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "true";
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
+    }
+  }, [isCollapsed]);
+
+  const toggleCollapse = () => {
+    setIsCollapsed((prev) => !prev);
+  };
+
+  const handleNavbarToggle = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setIsMobileSidebarOpen((prev) => !prev);
+    } else {
+      toggleCollapse();
+    }
+  };
 
   return (
     <div className="h-screen overflow-hidden bg-[#F8FAFC] font-inter w-full flex flex-col relative">
       <RecuriterNavbar
-        toggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
+        toggleSidebar={handleNavbarToggle}
+        isSidebarCollapsed={isCollapsed}
       />
 
       <div className="flex flex-1 overflow-hidden relative">
-
         {/* Desktop Sidebar */}
-        <div className="hidden md:block h-full">
-          <RecruiterSidebar />
+        <div className="hidden md:block h-full shrink-0">
+          <RecruiterSidebar
+            isCollapsed={isCollapsed}
+            onToggleCollapse={toggleCollapse}
+          />
         </div>
 
         {/* Main Content Area */}
         <main className="flex-1 w-full h-full p-4 md:p-6 overflow-y-auto">
-          <Outlet />
+          <Outlet context={{ isSidebarCollapsed: isCollapsed, toggleSidebar: toggleCollapse }} />
         </main>
       </div>
 
@@ -36,8 +65,11 @@ export default function RecruiterLayout() {
             aria-label="Close sidebar overlay"
           />
           {/* Sidebar Drawer */}
-          <div className="relative w-[260px] h-full bg-white shadow-xl animate-in slide-in-from-left duration-300">
-            <RecruiterSidebar closeSidebar={() => setIsMobileSidebarOpen(false)} />
+          <div className="relative w-[280px] h-full bg-white shadow-xl animate-in slide-in-from-left duration-300">
+            <RecruiterSidebar
+              closeSidebar={() => setIsMobileSidebarOpen(false)}
+              isCollapsed={false}
+            />
           </div>
         </div>
       )}
