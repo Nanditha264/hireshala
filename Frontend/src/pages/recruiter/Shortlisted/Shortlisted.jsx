@@ -11,6 +11,7 @@ import {
   RecruiterStatsCards,
   RecruiterFilters,
   CandidateTable,
+  StatusConfirmModal,
 } from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 
@@ -20,6 +21,7 @@ const Shortlisted = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [opportunityType, setOpportunityType] = useState("All");
   const [positionFilter, setPositionFilter] = useState("All");
+  const [statusToConfirm, setStatusToConfirm] = useState(null);
 
   // Live fetch shortlisted candidates from backend with fallback
   useEffect(() => {
@@ -48,11 +50,15 @@ const Shortlisted = () => {
             return {
               id: item._id || item.id || `shortlisted-${idx}`,
               applicationId: item._id || item.id,
+              candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
               name: candidateInfo.fullName || candidateInfo.name || item.name || "Candidate",
               email: candidateInfo.email || item.email || "candidate@example.com",
+              phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
+              mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
+              location: candidateInfo.location || item.location || "",
               role: jobInfo.title || jobInfo.jobTitle || item.role || "Software Developer",
               department: jobInfo.department || item.department || "Engineering",
-              type: isIntern ? "Internship" : "Job",
+              type: isIntern ? "Internship" : "Full Time",
               experience: candidateInfo.experience || item.experience || "Fresher",
               skills: Array.isArray(candidateInfo.skills)
                 ? candidateInfo.skills.join(", ")
@@ -68,6 +74,7 @@ const Shortlisted = () => {
                     year: "numeric",
                   })
                 : (item.shortlistedOn || "04 Oct 2026"),
+              resume: candidateInfo.resume || item.resume || null,
               status: "Shortlisted",
             };
           });
@@ -91,9 +98,10 @@ const Shortlisted = () => {
   // Summary stats cards
   const statsCards = useMemo(() => {
     const total = candidates.length;
-    const jobs = candidates.filter(
-      (c) => (c.type || "").toLowerCase() === "job"
-    ).length;
+    const jobs = candidates.filter((c) => {
+      const t = (c.type || "").toLowerCase();
+      return t === "full time" || t === "job";
+    }).length;
     const internships = candidates.filter(
       (c) => (c.type || "").toLowerCase() === "internship"
     ).length;
@@ -113,10 +121,10 @@ const Shortlisted = () => {
   const positionOptions = useMemo(() => {
     let pool = candidates;
     if (opportunityType !== "All") {
-      const targetType = opportunityType === "Jobs" ? "job" : "internship";
-      pool = candidates.filter(
-        (c) => (c.type || "").toLowerCase() === targetType
-      );
+      pool = candidates.filter((c) => {
+        const t = (c.type || "").toLowerCase();
+        return opportunityType === "Jobs" ? (t === "full time" || t === "job") : t === "internship";
+      });
     }
     const roles = pool.map((c) => c.role).filter(Boolean);
     return Array.from(new Set(roles));
@@ -152,8 +160,9 @@ const Shortlisted = () => {
       // 2. Filter by Opportunity Type
       if (opportunityType !== "All") {
         const itemType = (item.type || "").toLowerCase();
-        const targetType = opportunityType === "Jobs" ? "job" : "internship";
-        if (itemType !== targetType) return false;
+        const matchesJob = opportunityType === "Jobs" && (itemType === "full time" || itemType === "job");
+        const matchesIntern = opportunityType === "Internships" && itemType === "internship";
+        if (!matchesJob && !matchesIntern) return false;
       }
 
       // 3. Filter by Position
@@ -203,6 +212,16 @@ const Shortlisted = () => {
     toast.error(`${candidate.name} has been rejected.`);
   }, []);
 
+  const handleConfirmStatusChange = () => {
+    if (!statusToConfirm) return;
+    if (statusToConfirm.statusCode === "ACCEPTED") {
+      handleSelectCandidate(statusToConfirm.candidate);
+    } else if (statusToConfirm.statusCode === "REJECTED") {
+      handleRejectCandidate(statusToConfirm.candidate);
+    }
+    setStatusToConfirm(null);
+  };
+
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Page Title & Subtitle */}
@@ -244,18 +263,10 @@ const Shortlisted = () => {
         onViewProfile={handleViewProfile}
         renderActions={(candidate) => (
           <div className="inline-flex items-center gap-1.5">
+           
             <button
               type="button"
-              onClick={() => handleViewProfile(candidate)}
-              className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md transition-colors border border-slate-200 inline-flex items-center gap-1 cursor-pointer"
-              title="View Profile"
-            >
-              <Eye size={12} />
-              <span>View</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectCandidate(candidate)}
+              onClick={() => setStatusToConfirm({ candidate, statusCode: "ACCEPTED", statusLabel: "Selected" })}
               className="h-7 px-2.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100 bg-emerald-50 rounded-md transition-all border border-emerald-200/70 inline-flex items-center gap-1 cursor-pointer"
               title="Select Candidate"
             >
@@ -264,12 +275,21 @@ const Shortlisted = () => {
             </button>
             <button
               type="button"
-              onClick={() => handleRejectCandidate(candidate)}
+              onClick={() => setStatusToConfirm({ candidate, statusCode: "REJECTED", statusLabel: "Rejected" })}
               className="h-7 px-2.5 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer"
               title="Reject Candidate"
             >
               <XCircle size={12} />
               <span>Reject</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleViewProfile(candidate)}
+              className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md transition-colors border border-slate-200 inline-flex items-center gap-1 cursor-pointer"
+              title="View Profile"
+            >
+              <Eye size={12} />
+              <span>View</span>
             </button>
           </div>
         )}
@@ -283,6 +303,16 @@ const Shortlisted = () => {
           setSelectedCandidateForDrawer(null);
         }}
         candidate={selectedCandidateForDrawer}
+      />
+
+      {/* Confirmation Modal Before Changing Status */}
+      <StatusConfirmModal
+        isOpen={Boolean(statusToConfirm)}
+        candidate={statusToConfirm?.candidate}
+        statusCode={statusToConfirm?.statusCode}
+        statusLabel={statusToConfirm?.statusLabel}
+        onClose={() => setStatusToConfirm(null)}
+        onConfirm={handleConfirmStatusChange}
       />
     </div>
   );

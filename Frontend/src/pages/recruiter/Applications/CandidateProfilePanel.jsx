@@ -20,14 +20,22 @@ pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.vers
 
 const statusBadgeStyles = {
   New: "bg-[#DBEAFE] text-[#2563EB]",
+  Applied: "bg-[#DBEAFE] text-[#2563EB]",
   Shortlisted: "bg-[#DCFCE7] text-[#059669]",
   "Interview Scheduled": "bg-[#FFEDD5] text-[#EA580C]",
   "Under Review": "bg-[#F1F5F9] text-[#475569]",
   Rejected: "bg-red-50 text-red-600",
+  Selected: "bg-emerald-50 text-emerald-700",
+  "Offer Accepted": "bg-emerald-50 text-emerald-700",
+  Joined: "bg-emerald-50 text-emerald-700",
+  "Not Joined": "bg-rose-50 text-rose-700",
+  "Offer Declined": "bg-rose-50 text-rose-700",
+  "Joining Pending": "bg-amber-50 text-amber-700",
 };
 
 const CandidateProfilePanel = ({
   candidate,
+  isOpen,
   loading = false,
   onClose,
   onScheduleInterview,
@@ -60,12 +68,13 @@ const CandidateProfilePanel = ({
     return () => observer.disconnect();
   }, [candidate]);
 
-  if (!candidate) return null;
+  if (!candidate || isOpen === false) return null;
 
   const resume = candidate.resume || {};
   const candidateName =
     candidate.name || candidate.fullName || candidate.candidateName || "Candidate Profile";
-  const candidateStatus = candidate.status || "New";
+  const candidateStatus =
+    candidate.joiningStatus || candidate.status || "New";
   const candidateEmail = resume.email || candidate.email || "";
   const candidatePhone = resume.phone || candidate.phone || "";
   const candidateLocation = resume.location || candidate.location || "";
@@ -276,14 +285,16 @@ const CandidateProfilePanel = ({
         {/* ================= FOOTER ================= */}
         <div className="shrink-0 border-t border-slate-200/90 bg-white px-3 py-3 sm:px-6 sm:py-3.5">
           <div className="flex gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => onScheduleInterview?.(candidate)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 hover:bg-blue-700 px-3 h-9 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
-            >
-              <CalendarPlus className="size-3.5 shrink-0" />
-              Schedule Interview
-            </button>
+            {onScheduleInterview && (
+              <button
+                type="button"
+                onClick={() => onScheduleInterview(candidate)}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 hover:bg-blue-700 px-3 h-9 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
+              >
+                <CalendarPlus className="size-3.5 shrink-0" />
+                Schedule Interview
+              </button>
+            )}
 
             <button
               type="button"

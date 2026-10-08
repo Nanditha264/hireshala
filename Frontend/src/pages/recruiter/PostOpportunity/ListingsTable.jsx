@@ -2,6 +2,7 @@ import { useMemo, useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import ConfirmationModal from "../Dashboard/component/ConfirmationModal";
 import {
   Search,
   Filter,
@@ -19,6 +20,7 @@ import {
   Users,
   CheckCircle2,
   XCircle,
+  Eye,
 } from "lucide-react";
 
 const ITEMS_PER_PAGE = 10;
@@ -169,30 +171,47 @@ const ListingsTable = ({
     });
   };
 
-  const handleEditListing = (item) => {
-    const targetPath = item.isInternship
-      ? "/recruiter/internships/details"
-      : "/recruiter/jobs/details";
+  const [activeConfirmModal, setActiveConfirmModal] = useState(null);
 
-    navigate(targetPath, {
-      state: {
-        jobData: item.rawJob,
-        jobId: item.id || item._id,
-        internshipData: item.rawJob,
-        internshipId: item.id || item._id,
-      },
-    });
+  const handleEditListing = (item) => {
+    setActiveConfirmModal({ type: "edit", item });
   };
 
   const handleToggleClose = (item) => {
-    if (onToggleCloseJob) {
-      onToggleCloseJob(item.id, item.isInternship, item.status);
-    }
+    const isAct = item.status?.toUpperCase() === "ACTIVE";
+    setActiveConfirmModal({ type: isAct ? "close" : "reopen", item });
   };
 
   const handleDelete = (item) => {
-    if (onDeleteJob) {
-      onDeleteJob(item.id, item.isInternship);
+    setActiveConfirmModal({ type: "delete", item });
+  };
+
+  const handleModalConfirm = () => {
+    if (!activeConfirmModal) return;
+    const { type, item } = activeConfirmModal;
+    setActiveConfirmModal(null);
+
+    if (type === "edit") {
+      const targetPath = item.isInternship
+        ? "/recruiter/internships/details"
+        : "/recruiter/jobs/details";
+
+      navigate(targetPath, {
+        state: {
+          jobData: item.rawJob,
+          jobId: item.id || item._id,
+          internshipData: item.rawJob,
+          internshipId: item.id || item._id,
+        },
+      });
+    } else if (type === "delete") {
+      if (onDeleteJob) {
+        onDeleteJob(item.id, item.isInternship);
+      }
+    } else if (type === "close" || type === "reopen") {
+      if (onToggleCloseJob) {
+        onToggleCloseJob(item.id, item.isInternship, item.status);
+      }
     }
   };
 
@@ -433,7 +452,7 @@ const ListingsTable = ({
                 <th className="py-2 px-4 text-left whitespace-nowrap">S.NO.</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">POSITION</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">TYPE</th>
-                <th className="py-2 px-4 text-left whitespace-nowrap">DEPARTMENT</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">Mobile NO.</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">LOCATION</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">MODE</th>
                 <th className="py-2 px-4 text-center whitespace-nowrap">APPLICATIONS</th>
@@ -495,13 +514,13 @@ const ListingsTable = ({
                             : "bg-blue-50 text-blue-700 border-blue-200/60"
                             }`}
                         >
-                          {item.isInternship ? "Internship" : "Job"}
+                          {item.isInternship ? "Internship" : "Full Time"}
                         </span>
                       </td>
 
                       {/* DEPARTMENT */}
                       <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
-                        {item.department || "Engineering"}
+                        {item.mobile  || "96575432"}
                       </td>
 
                       {/* LOCATION */}
@@ -556,9 +575,17 @@ const ListingsTable = ({
                             className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center transition-colors cursor-pointer"
                             title="View candidates"
                           >
-                            <span>Candidates</span>
+                            <span>Applications</span>
                           </button>
-
+                          <button
+                            type="button"
+                            onClick={() => handleEditListing(item)}
+                            className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md border border-slate-200 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                            title="View details"
+                          >
+                            <Eye className="size-3" />
+                            <span>View</span>
+                          </button>
                           <div className="relative inline-block">
                             <button
                               type="button"
@@ -654,6 +681,15 @@ const ListingsTable = ({
         />
 
       </div>
+
+      {/* Dynamic Confirmation Modal for Edit, Delete, Close, Reopen */}
+      <ConfirmationModal
+        isOpen={Boolean(activeConfirmModal)}
+        type={activeConfirmModal?.type}
+        itemName={activeConfirmModal?.item?.jobTitle || activeConfirmModal?.item?.title || "Opportunity"}
+        onClose={() => setActiveConfirmModal(null)}
+        onConfirm={handleModalConfirm}
+      />
     </div>
   );
 };

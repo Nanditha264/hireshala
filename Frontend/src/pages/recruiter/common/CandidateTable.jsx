@@ -60,6 +60,13 @@ const CandidateTableRow = React.memo(({
         <TypeBadge type={candidate.type} />
       </td>
 
+      {/* MOBILE NO. */}
+      <td className="px-4 py-2.5 whitespace-nowrap">
+        <p className="text-xs font-medium text-slate-700">
+          {candidate.phone || candidate.mobile || "—"}
+        </p>
+      </td>
+
       {/* EXPERIENCE */}
       <td className="px-4 py-2.5 whitespace-nowrap">
         <ExperienceBadge experience={candidate.experience} />
@@ -93,7 +100,7 @@ const CandidateTableRow = React.memo(({
       {/* STATUS (Optional) */}
       {showStatus && (
         <td className="px-4 py-2.5 whitespace-nowrap">
-          <StatusBadge status={candidate.status || "Selected"} />
+          <StatusBadge status={candidate.joiningStatus || candidate.status || "Selected"} />
         </td>
       )}
 
@@ -160,7 +167,7 @@ const CandidateTable = ({
     setCurrentPage(1);
   };
 
-  const columnCount = 8 + (showStatus ? 1 : 0);
+  const columnCount = 10 + (showStatus ? 1 : 0);
 
   return (
     <div className="w-full bg-white rounded-xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -185,6 +192,7 @@ const CandidateTable = ({
               <th className="px-4 py-2">CANDIDATE</th>
               <th className="px-4 py-2">POSITION</th>
               <th className="px-4 py-2">TYPE</th>
+              <th className="px-4 py-2">MOBILE NO.</th>
               <th className="px-4 py-2">EXPERIENCE</th>
               <th className="px-4 py-2">SKILLS</th>
               <th className="px-4 py-2">SALARY / STIPEND</th>

@@ -1,35 +1,68 @@
-import { useState } from "react";
-import { X, Calendar, MapPin, Briefcase, CheckCircle2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, Calendar, ChevronDown, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 
+const JOINING_STATUS_OPTIONS = [
+  "Joining Pending",
+  "Offer Accepted",
+  "Joined",
+  "Not Joined",
+  "Offer Declined",
+];
+
 const JoiningModal = ({ isOpen, onClose, candidate, onConfirmJoining }) => {
-  const [joiningDate, setJoiningDate] = useState("2026-10-15");
+  const [joiningStatus, setJoiningStatus] = useState("Joining Pending");
+  const [joiningDate, setJoiningDate] = useState("");
   const [workMode, setWorkMode] = useState("In-Office");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    if (candidate) {
+      const initialStatus =
+        candidate.joiningStatus ||
+        (JOINING_STATUS_OPTIONS.includes(candidate.status)
+          ? candidate.status
+          : "Joining Pending");
+
+      setJoiningStatus(initialStatus);
+      setJoiningDate(candidate.joiningDate || new Date().toISOString().split("T")[0]);
+      setWorkMode(candidate.workMode || "In-Office");
+      setNotes(candidate.notes || "");
+    }
+  }, [candidate]);
 
   if (!isOpen || !candidate) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (onConfirmJoining) {
-      onConfirmJoining(candidate, { joiningDate, workMode, notes });
+      onConfirmJoining(candidate, {
+        joiningStatus,
+        joiningDate,
+        workMode,
+        notes,
+      });
     } else {
-      toast.success(`Joining confirmed for ${candidate.name}!`);
+      toast.success(`Status updated for ${candidate.name}!`);
     }
     onClose();
   };
+
+  const candidateInitial = candidate?.name
+    ? candidate.name.trim().charAt(0).toUpperCase()
+    : "C";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
       <div className="bg-white rounded-2xl max-w-md w-full border border-slate-200/80 shadow-xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-100">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div>
             <h3 className="text-base font-bold text-slate-900">
-              Candidate Joining Details
+              Update Candidate Status
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Confirm onboarding & joining information
+              Update candidate post-hiring and onboarding status
             </p>
           </div>
           <button
@@ -43,88 +76,50 @@ const JoiningModal = ({ isOpen, onClose, candidate, onConfirmJoining }) => {
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Candidate Card Summary */}
-          <div className="p-3.5 bg-slate-50/70 rounded-xl border border-slate-200/70 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-slate-900">
-                {candidate.name}
-              </span>
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                • Selected
-              </span>
+          {/* Candidate Card Summary matching user screenshot */}
+          <div className="flex items-center gap-3 p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/80">
+            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-600 font-bold flex items-center justify-center text-lg shrink-0">
+              {candidateInitial}
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1">
-                <Briefcase size={12} className="text-slate-400" />
-                {candidate.role} ({candidate.department})
-              </span>
-              <span className="font-semibold text-slate-800">
-                {candidate.salary}
-              </span>
+            <div className="min-w-0 flex-1">
+              <h4 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                {candidate.name}
+              </h4>
+              <p className="text-xs text-slate-500 truncate">
+                {candidate.role || "Software Developer"}
+              </p>
             </div>
           </div>
 
-          {/* Joining Date Field */}
+          {/* JOINING STATUS Dropdown matching screenshot */}
           <div>
-            <label
-              htmlFor="joiningDate"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              Expected Joining Date
+            <label className="block text-[11px] font-bold text-slate-700 tracking-wider uppercase mb-1.5">
+              JOINING STATUS
             </label>
             <div className="relative">
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="joiningDate"
-                type="date"
-                value={joiningDate}
-                onChange={(e) => setJoiningDate(e.target.value)}
-                required
-                className="w-full h-9.5 pl-9 pr-3 text-xs text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 transition-colors"
-              />
+              <select
+                value={joiningStatus}
+                onChange={(e) => setJoiningStatus(e.target.value)}
+                className="w-full h-10 px-3.5 pr-9 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 appearance-none cursor-pointer transition-colors"
+              >
+                {JOINING_STATUS_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
+
+          {/* Expected Joining Date */}
+         
 
           {/* Work Mode */}
-          <div>
-            <label
-              htmlFor="workMode"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              Work Mode
-            </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <select
-                id="workMode"
-                value={workMode}
-                onChange={(e) => setWorkMode(e.target.value)}
-                className="w-full h-9.5 pl-9 pr-3 text-xs text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 transition-colors cursor-pointer"
-              >
-                <option value="In-Office">In-Office</option>
-                <option value="Hybrid">Hybrid</option>
-                <option value="Remote">Remote</option>
-              </select>
-            </div>
-          </div>
+          
 
           {/* Onboarding Notes */}
-          <div>
-            <label
-              htmlFor="notes"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              Notes / Instructions (Optional)
-            </label>
-            <textarea
-              id="notes"
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="E.g. Send offer letter, laptop setup required..."
-              className="w-full p-2.5 text-xs text-slate-800 bg-white border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 transition-colors resize-none"
-            />
-          </div>
+         
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -140,7 +135,7 @@ const JoiningModal = ({ isOpen, onClose, candidate, onConfirmJoining }) => {
               className="inline-flex items-center gap-1.5 px-4.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors cursor-pointer shadow-xs"
             >
               <CheckCircle2 size={13} />
-              <span>Confirm Joining</span>
+              <span>Update Status</span>
             </button>
           </div>
         </form>

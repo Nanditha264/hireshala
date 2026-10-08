@@ -48,7 +48,7 @@ const ApplicationFilters = ({
             className="w-full sm:w-auto h-8.5 appearance-none bg-slate-50/70 hover:bg-slate-50 border border-slate-200/90 text-slate-700 text-xs font-medium rounded-md pl-7.5 pr-7.5 transition-all cursor-pointer focus:outline-none focus:border-blue-500"
           >
             <option value="All">All Opportunities</option>
-            <option value="Jobs">Jobs</option>
+            <option value="Jobs">Jobs (full time)</option>
             <option value="Internships">Internships</option>
           </select>
           <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -88,6 +88,11 @@ const ApplicationFilters = ({
             <option value="Applied">Applied</option>
             <option value="Shortlisted">Shortlisted</option>
             <option value="Selected">Selected</option>
+            <option value="Joining Pending">Joining Pending</option>
+            <option value="Offer Accepted">Offer Accepted</option>
+            <option value="Joined">Joined</option>
+            <option value="Not Joined">Not Joined</option>
+            <option value="Offer Declined">Offer Declined</option>
             <option value="Under Review">Under Review</option>
             <option value="Rejected">Rejected</option>
           </select>

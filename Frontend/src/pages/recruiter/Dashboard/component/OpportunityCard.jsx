@@ -102,13 +102,13 @@ const OpportunityCard = ({
         </button>
 
         {/* Edit */}
-        <button
+        {/* <button
           type="button"
           onClick={() => onEdit && onEdit(item)}
           className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
         >
           Edit
-        </button>
+        </button> */}
 
         {/* Close / ReOpen */}
         {isItemActive ? (

@@ -54,11 +54,15 @@ const Selected = () => {
             return {
               id: item._id || item.id || `selected-${idx}`,
               applicationId: item._id || item.id,
+              candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
               name: candidateInfo.fullName || candidateInfo.name || item.name || "Candidate",
               email: candidateInfo.email || item.email || "candidate@example.com",
+              phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
+              mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
+              location: candidateInfo.location || item.location || "",
               role: jobInfo.title || jobInfo.jobTitle || item.role || "Software Developer",
               department: jobInfo.department || item.department || "Engineering",
-              type: isIntern ? "Internship" : "Job",
+              type: isIntern ? "Internship" : "Full Time",
               experience: candidateInfo.experience || item.experience || "Fresher",
               skills: Array.isArray(candidateInfo.skills)
                 ? candidateInfo.skills.join(", ")
@@ -74,7 +78,10 @@ const Selected = () => {
                     year: "numeric",
                   })
                 : (item.selectedOn || "05 Oct 2026"),
-              status: "Selected",
+              joiningDate: item.joiningDate || item.expectedJoiningDate || "",
+              resume: candidateInfo.resume || item.resume || null,
+              status: item.joiningStatus || (item.status && item.status !== "ACCEPTED" ? item.status : "Joining Pending"),
+              joiningStatus: item.joiningStatus || (item.status && item.status !== "ACCEPTED" ? item.status : "Joining Pending"),
             };
           });
           setCandidates(mapped);
@@ -97,9 +104,10 @@ const Selected = () => {
   // Summary stats cards
   const statsCards = useMemo(() => {
     const total = candidates.length;
-    const jobs = candidates.filter(
-      (c) => (c.type || "").toLowerCase() === "job"
-    ).length;
+    const jobs = candidates.filter((c) => {
+      const t = (c.type || "").toLowerCase();
+      return t === "full time" || t === "job";
+    }).length;
     const internships = candidates.filter(
       (c) => (c.type || "").toLowerCase() === "internship"
     ).length;
@@ -115,10 +123,10 @@ const Selected = () => {
   const positionOptions = useMemo(() => {
     let pool = candidates;
     if (opportunityType !== "All") {
-      const targetType = opportunityType === "Jobs" ? "job" : "internship";
-      pool = candidates.filter(
-        (c) => (c.type || "").toLowerCase() === targetType
-      );
+      pool = candidates.filter((c) => {
+        const t = (c.type || "").toLowerCase();
+        return opportunityType === "Jobs" ? (t === "full time" || t === "job") : t === "internship";
+      });
     }
     const roles = pool.map((c) => c.role).filter(Boolean);
     return Array.from(new Set(roles));
@@ -154,8 +162,9 @@ const Selected = () => {
       // 2. Filter by Opportunity Type
       if (opportunityType !== "All") {
         const itemType = (item.type || "").toLowerCase();
-        const targetType = opportunityType === "Jobs" ? "job" : "internship";
-        if (itemType !== targetType) return false;
+        const matchesJob = opportunityType === "Jobs" && (itemType === "full time" || itemType === "job");
+        const matchesIntern = opportunityType === "Internships" && itemType === "internship";
+        if (!matchesJob && !matchesIntern) return false;
       }
 
       // 3. Filter by Position
@@ -179,7 +188,21 @@ const Selected = () => {
   }, []);
 
   const handleConfirmJoining = useCallback((candidate, details) => {
-    toast.success(`Joining confirmed for ${candidate.name} on ${details.joiningDate}!`);
+    setCandidates((prev) =>
+      prev.map((c) =>
+        c.id === candidate.id || c.applicationId === candidate.applicationId
+          ? {
+              ...c,
+              joiningStatus: details.joiningStatus,
+              status: details.joiningStatus || c.status,
+              joiningDate: details.joiningDate,
+              workMode: details.workMode,
+              notes: details.notes,
+            }
+          : c
+      )
+    );
+    toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
     setIsJoiningModalOpen(false);
   }, []);
 
@@ -224,6 +247,16 @@ const Selected = () => {
         onViewProfile={handleViewProfile}
         renderActions={(candidate) => (
           <div className="inline-flex items-center gap-1.5">
+            
+            <button
+              type="button"
+              onClick={() => handleJoiningClick(candidate)}
+              className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer"
+              title="Candidate Joining"
+            >
+              <UserCheck size={12} />
+              <span>Update</span>
+            </button>
             <button
               type="button"
               onClick={() => handleViewProfile(candidate)}
@@ -232,15 +265,6 @@ const Selected = () => {
             >
               <Eye size={12} />
               <span>View</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleJoiningClick(candidate)}
-              className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer"
-              title="Candidate Joining"
-            >
-              <UserCheck size={12} />
-              <span>Joining</span>
             </button>
           </div>
         )}

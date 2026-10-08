@@ -32,6 +32,14 @@ const RecruiterSidebar = ({ closeSidebar }) => {
     if (itemPath === '/recruiter/shortlisted') {
       return location.pathname === '/recruiter/shortlisted' || location.pathname === '/recruiter/candidates';
     }
+    if (itemPath === '/recruiter/jobs') {
+      return (
+        location.pathname === '/recruiter/jobs' ||
+        location.pathname.startsWith('/recruiter/jobs/') ||
+        location.pathname === '/recruiter/internships' ||
+        location.pathname.startsWith('/recruiter/internships/')
+      );
+    }
     return location.pathname === itemPath;
   };
 

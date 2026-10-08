@@ -1,12 +1,13 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, Navigate } from "react-router-dom";
 
 import RecruiterLayout from "../layouts/RecruiterLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
-import Selected from "../pages/recruiter/selected/Selected";
 
 // Lazy-loaded pages
+const Selected = lazy(() => import("../pages/recruiter/selected/Selected"));
+const Setings = lazy(() => import("../pages/recruiter/Settings/Setings"));
 const InternshipDetails = lazy(() => import("../pages/recruiter/Internships/InternshipDetails/InternshipDetails"));
 const PostInternshipOpportunity = lazy(() => import("../pages/recruiter/PostOpportunity/PostInternshipOpportunity"));
 const PostOpportunity = lazy(
@@ -54,8 +55,6 @@ const Pricing = lazy(
   () => import("../pages/recruiter/Pricing/Pricing"),
 );
 
-// import ProtectedRoute from "./ProtectedRoute";
-
 const RecuriterRoute = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
@@ -71,6 +70,7 @@ const RecuriterRoute = () => {
 
           {/* Protected Recruiter Layout Routes */}
           <Route element={<RecruiterLayout />}>
+            <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="profile" element={<RecruiterProfile />} />
             <Route path="dashboard" element={<RecuriterDashboard />} />
             <Route path="notifications" element={<NotificationPage />} />

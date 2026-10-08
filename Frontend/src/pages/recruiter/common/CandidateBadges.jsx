@@ -3,7 +3,7 @@ import React from "react";
 /**
  * Reusable Opportunity Type Badge (Job / Internship)
  */
-export const TypeBadge = React.memo(({ type = "Job" }) => {
+export const TypeBadge = React.memo(({ type = "Full Time" }) => {
   const isInternship = (type || "").toLowerCase() === "internship";
 
   return (
@@ -14,7 +14,7 @@ export const TypeBadge = React.memo(({ type = "Job" }) => {
           : "bg-blue-50 text-blue-700 border-blue-200/60"
       }`}
     >
-      {isInternship ? "Internship" : "Job"}
+      {isInternship ? "Internship" : "Full Time"}
     </span>
   );
 });
@@ -43,15 +43,27 @@ export const StatusBadge = React.memo(({ status = "Applied" }) => {
   let styles = "bg-blue-50 text-blue-700 border-blue-200/60";
   let dotColor = "bg-blue-600";
 
-  if (normalized === "shortlisted") {
+  if (normalized === "shortlisted" || normalized === "joining_pending") {
     styles = "bg-amber-50 text-amber-700 border-amber-200/60";
     dotColor = "bg-amber-500";
-  } else if (normalized === "selected" || normalized === "accepted") {
+  } else if (
+    normalized === "selected" ||
+    normalized === "accepted" ||
+    normalized === "offer_accepted" ||
+    normalized === "joined"
+  ) {
     styles = "bg-emerald-50 text-emerald-700 border-emerald-200/60";
     dotColor = "bg-emerald-500";
-  } else if (normalized === "rejected") {
+  } else if (
+    normalized === "rejected" ||
+    normalized === "not_joined" ||
+    normalized === "offer_declined"
+  ) {
     styles = "bg-rose-50 text-rose-700 border-rose-200/60";
     dotColor = "bg-rose-500";
+  } else if (normalized === "under_review") {
+    styles = "bg-purple-50 text-purple-700 border-purple-200/60";
+    dotColor = "bg-purple-500";
   }
 
   return (

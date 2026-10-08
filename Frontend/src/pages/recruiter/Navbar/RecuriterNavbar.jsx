@@ -91,11 +91,13 @@ export default function RecuriterNavbar({ toggleSidebar }) {
       </button>
 
       {/* logo */}
-      <img
-        src={logoImg}
-        alt="Hireshala Logo"
-        className="absolute left-1/2 -translate-x-1/2 -ml-10 md:static md:translate-x-0 w-[240px] xs:w-[260px] sm:w-[280px] h-auto max-h-[60px] md:w-[22vw] md:max-w-[260px] lg:max-w-[290px] xl:max-w-[320px] md:h-auto object-contain object-center md:object-left lg:-ml-14 xl:-ml-16"
-      />
+      <Link to="/recruiter/dashboard" className="cursor-pointer">
+        <img
+          src={logoImg}
+          alt="Hireshala Logo"
+          className="absolute left-1/2 -translate-x-1/2 -ml-10 md:static md:translate-x-0 w-[240px] xs:w-[260px] sm:w-[280px] h-auto max-h-[60px] md:w-[22vw] md:max-w-[260px] lg:max-w-[290px] xl:max-w-[320px] md:h-auto object-contain object-center md:object-left lg:-ml-14 xl:-ml-16"
+        />
+      </Link>
 
       <div className="flex items-center justify-end gap-2 md:gap-6 shrink-0">
         {/* Notification Bell Button */}

@@ -17,6 +17,7 @@ import ApplicationFilters from "./ApplicationFilters";
 import ApplicationTable from "./ApplicationTable";
 import CandidateProfilePanel from "./CandidateProfilePanel";
 import ScheduleInterviewCalendarModal from "./ScheduleInterviewCalendarModal";
+import JoiningModal from "../selected/JoiningModal";
 
 const normalizeStatus = (rawStatus) => {
   if (!rawStatus) return "New";
@@ -31,6 +32,11 @@ const normalizeStatus = (rawStatus) => {
     rejected: "Rejected",
     accepted: "Selected",
     selected: "Selected",
+    joining_pending: "Joining Pending",
+    offer_accepted: "Offer Accepted",
+    joined: "Joined",
+    not_joined: "Not Joined",
+    offer_declined: "Offer Declined",
   };
   return map[key] || rawStatus;
 };
@@ -121,7 +127,7 @@ const mapApplicationItem = (item, index, defaultRole) => {
     item.type?.toUpperCase() === "INTERNSHIP" ||
     Boolean(item.internshipId || item.internship);
 
-  const oppType = isInternship ? "Internship" : "Job";
+  const oppType = isInternship ? "Internship" : "Full Time";
   const itemStatus = normalizeStatus(item.status || "New");
 
   return {
@@ -148,7 +154,8 @@ const mapApplicationItem = (item, index, defaultRole) => {
         : "View Profile",
     resume: extractResume(candidateInfo, item),
     email: candidateInfo.email || item.email || "applicant@example.com",
-    phone: candidateInfo.phone || item.phone,
+    phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
+    mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
     location: candidateInfo.location || item.location,
   };
 };
@@ -171,10 +178,12 @@ const Applications = () => {
         : DEFAULT_MOCK_CANDIDATES;
     let pool = source;
     if (filterType !== "All") {
-      const targetType = filterType === "Jobs" ? "job" : "internship";
-      pool = source.filter(
-        (c) => (c.type || "").toLowerCase() === targetType
-      );
+      pool = source.filter((c) => {
+        const t = (c.type || "").toLowerCase();
+        return filterType === "Jobs"
+          ? t === "full time" || t === "job" || c.applicationType?.toUpperCase() === "JOB"
+          : t === "internship" || c.applicationType?.toUpperCase() === "INTERNSHIP";
+      });
     }
     const roles = pool.map((c) => c.role).filter(Boolean);
     return Array.from(new Set(roles)).sort();
@@ -218,6 +227,8 @@ const Applications = () => {
   const [profileLoading, setProfileLoading] = useState(false);
   const [interviewCandidate, setInterviewCandidate] = useState(null);
   const [updatingCandidateId, setUpdatingCandidateId] = useState(null);
+  const [joiningCandidate, setJoiningCandidate] = useState(null);
+  const [isJoiningModalOpen, setIsJoiningModalOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Fetch Application Stats
@@ -295,6 +306,7 @@ const Applications = () => {
         } else if (filterType === "Jobs") {
           filtered = filtered.filter(
             (app) =>
+              app.type?.toLowerCase() === "full time" ||
               app.type?.toLowerCase() === "job" ||
               app.applicationType?.toUpperCase() === "JOB"
           );
@@ -308,13 +320,31 @@ const Applications = () => {
           const target = status.toLowerCase().replace(/[\s-]+/g, "_");
           filtered = filtered.filter((app) => {
             const raw = (app.status || "").toLowerCase().replace(/[\s-]+/g, "_");
+            const joinRaw = (app.joiningStatus || "").toLowerCase().replace(/[\s-]+/g, "_");
             if (target === "new" || target === "applied") {
               return raw === "new" || raw === "applied";
             }
             if (target === "interview_scheduled" || target === "interview") {
               return raw === "interview_scheduled" || raw === "interview";
             }
-            return raw === target;
+            if (target === "selected" || target === "accepted") {
+              return (
+                raw === "selected" ||
+                raw === "accepted" ||
+                raw === "joined" ||
+                raw === "offer_accepted" ||
+                raw === "joining_pending" ||
+                raw === "not_joined" ||
+                raw === "offer_declined" ||
+                joinRaw === "joined" ||
+                joinRaw === "offer_accepted" ||
+                joinRaw === "joining_pending" ||
+                joinRaw === "not_joined" ||
+                joinRaw === "offer_declined" ||
+                Boolean(app.joiningStatus)
+              );
+            }
+            return raw === target || joinRaw === target;
           });
         }
 
@@ -440,6 +470,41 @@ const Applications = () => {
     }
   };
 
+  const handleOpenJoiningModal = (candidate) => {
+    setJoiningCandidate(candidate);
+    setIsJoiningModalOpen(true);
+  };
+
+  const handleConfirmJoining = (candidate, details) => {
+    const updatedStatus = details.joiningStatus;
+    const targetId = candidate.applicationId || candidate.id || candidate._id;
+
+    setCandidates((prev) =>
+      prev.map((c) => {
+        const currentId = c.applicationId || c.id || c._id;
+        if (currentId === targetId) {
+          return {
+            ...c,
+            status: updatedStatus,
+            joiningStatus: details.joiningStatus,
+            joiningDate: details.joiningDate,
+            workMode: details.workMode,
+            notes: details.notes,
+          };
+        }
+        return c;
+      })
+    );
+
+    if (candidate.applicationId) {
+      updateRecruiterApplicationStatus(candidate.applicationId, details.joiningStatus).catch(() => {});
+    }
+
+    toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
+    setIsJoiningModalOpen(false);
+    setJoiningCandidate(null);
+  };
+
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header */}
@@ -501,6 +566,7 @@ const Applications = () => {
           onViewProfile={handleViewProfile}
           onScheduleInterview={handleScheduleInterview}
           onUpdateStatus={handleUpdateStatus}
+          onUpdateJoining={handleOpenJoiningModal}
         />
       </div>
 
@@ -520,6 +586,17 @@ const Applications = () => {
           onSuccess={handleInterviewScheduledSuccess}
         />
       )}
+
+      {/* Joining Status Modal */}
+      <JoiningModal
+        isOpen={isJoiningModalOpen}
+        onClose={() => {
+          setIsJoiningModalOpen(false);
+          setJoiningCandidate(null);
+        }}
+        candidate={joiningCandidate}
+        onConfirmJoining={handleConfirmJoining}
+      />
     </div>
   );
 };

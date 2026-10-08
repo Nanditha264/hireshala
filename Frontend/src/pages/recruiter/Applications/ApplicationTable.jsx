@@ -1,7 +1,17 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { Inbox, Loader2, MoreVertical, Eye, Calendar, UserCheck } from "lucide-react";
+import {
+  Inbox,
+  Loader2,
+  MoreVertical,
+  Eye,
+  UserCheck,
+  CheckCircle,
+  XCircle,
+  Clock,
+} from "lucide-react";
 import { DEFAULT_MOCK_CANDIDATES } from "./applicationMockData";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import StatusConfirmModal from "../common/StatusConfirmModal";
 
 const getInitials = (name) => {
   if (!name) return "C";
@@ -24,11 +34,24 @@ const ApplicationTable = ({
   onViewProfile,
   onScheduleInterview,
   onUpdateStatus,
+  onUpdateJoining,
 }) => {
   const [localPage, setLocalPage] = useState(1);
   const [localLimit, setLocalLimit] = useState(10);
   const [openActionMenuId, setOpenActionMenuId] = useState(null);
+  const [statusToConfirm, setStatusToConfirm] = useState(null);
   const actionMenuRef = useRef(null);
+
+  const handleConfirmStatusChange = () => {
+    if (statusToConfirm) {
+      onUpdateStatus?.(
+        statusToConfirm.candidate,
+        statusToConfirm.statusCode,
+        statusToConfirm.statusLabel
+      );
+      setStatusToConfirm(null);
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -68,8 +91,17 @@ const ApplicationTable = ({
 
     // 2. Filter by Opportunity Type (filterType: "All" | "Jobs" | "Internships")
     if (filterType && filterType !== "All") {
-      const targetType = filterType === "Jobs" ? "job" : "internship";
-      list = list.filter((item) => (item.type || "").toLowerCase() === targetType);
+      list = list.filter((item) => {
+        const itemType = (item.type || "").toLowerCase().trim();
+        const appType = (item.applicationType || "").toUpperCase().trim();
+        if (filterType === "Jobs" || filterType === "Job" || filterType === "Full Time") {
+          return itemType === "full time" || itemType === "job" || appType === "JOB";
+        }
+        if (filterType === "Internships" || filterType === "Internship") {
+          return itemType === "internship" || appType === "INTERNSHIP";
+        }
+        return true;
+      });
     }
 
     // 3. Filter by Position (position: "All" | specific role)
@@ -77,18 +109,33 @@ const ApplicationTable = ({
       list = list.filter((item) => (item.role || "") === position);
     }
 
-    // 4. Filter by Status (status: "All" | "Applied" | "Shortlisted" | "Selected" | "Under Review" | "Rejected")
+    // 4. Filter by Status (status: "All" | "Applied" | "Shortlisted" | "Selected" | "Under Review" | "Rejected" | Joining statuses)
     if (status && status !== "All") {
       const targetStatus = status.toLowerCase().replace(/[\s-]+/g, "_");
       list = list.filter((item) => {
         const itemSt = (item.status || "").toLowerCase().replace(/[\s-]+/g, "_");
+        const joinSt = (item.joiningStatus || "").toLowerCase().replace(/[\s-]+/g, "_");
         if (targetStatus === "applied" || targetStatus === "new") {
           return itemSt === "applied" || itemSt === "new";
         }
         if (targetStatus === "selected" || targetStatus === "accepted") {
-          return itemSt === "selected" || itemSt === "accepted";
+          return (
+            itemSt === "selected" ||
+            itemSt === "accepted" ||
+            itemSt === "joined" ||
+            itemSt === "offer_accepted" ||
+            itemSt === "joining_pending" ||
+            itemSt === "not_joined" ||
+            itemSt === "offer_declined" ||
+            joinSt === "joined" ||
+            joinSt === "offer_accepted" ||
+            joinSt === "joining_pending" ||
+            joinSt === "not_joined" ||
+            joinSt === "offer_declined" ||
+            Boolean(item.joiningStatus)
+          );
         }
-        return itemSt === targetStatus;
+        return itemSt === targetStatus || joinSt === targetStatus;
       });
     }
 
@@ -137,6 +184,7 @@ const ApplicationTable = ({
               <th className="px-4 py-2">CANDIDATE</th>
               <th className="px-4 py-2">POSITION</th>
               <th className="px-4 py-2">TYPE</th>
+              <th className="px-4 py-2">MOBILE NO.</th>
               <th className="px-4 py-2">EXPERIENCE</th>
               <th className="px-4 py-2">SKILLS</th>
               <th className="px-4 py-2">SALARY / STIPEND</th>
@@ -149,14 +197,14 @@ const ApplicationTable = ({
             {loading ? (
               [1, 2, 3].map((i) => (
                 <tr key={i} className="h-12 animate-pulse">
-                  <td colSpan={9} className="px-4 py-2.5">
+                  <td colSpan={10} className="px-4 py-2.5">
                     <div className="h-4 bg-slate-100 rounded w-full" />
                   </td>
                 </tr>
               ))
             ) : currentCandidates.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-10 text-center">
+                <td colSpan={10} className="py-10 text-center">
                   <div className="flex flex-col items-center justify-center">
                     <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/60 flex items-center justify-center text-slate-400 mb-2 shadow-2xs">
                       <Inbox className="size-5" />
@@ -170,7 +218,17 @@ const ApplicationTable = ({
               currentCandidates.map((candidate, idx) => {
                 const isUpdating =
                   updatingCandidateId === (candidate.applicationId || candidate.id || candidate._id);
-                const currentStatus = candidate.status || "Applied";
+                const currentStatus = candidate.joiningStatus || candidate.status || "Applied";
+                const normalizedStatus = (currentStatus || "").toLowerCase().replace(/[\s-]+/g, "_");
+                const isSelectedOrHired =
+                  normalizedStatus === "selected" ||
+                  normalizedStatus === "accepted" ||
+                  normalizedStatus === "joining_pending" ||
+                  normalizedStatus === "offer_accepted" ||
+                  normalizedStatus === "joined" ||
+                  normalizedStatus === "not_joined" ||
+                  normalizedStatus === "offer_declined" ||
+                  Boolean(candidate.joiningStatus);
                 const rowId = candidate.applicationId || candidate.id || candidate._id || idx;
 
                 const skillsList = (candidate.skills || "")
@@ -219,8 +277,14 @@ const ApplicationTable = ({
                           : "bg-blue-50 text-blue-700 border-blue-200/60"
                           }`}
                       >
-                        {candidate.type || "Job"}
+                        {(candidate.type || "").toLowerCase() === "internship" ? "Internship" : "Full Time"}
                       </span>
+                    </td>
+                    {/* MOBILE NO. */}
+                    <td className="px-4 py-2.5 whitespace-nowrap">
+                      <p className="text-xs font-medium text-slate-700">
+                        {candidate.phone || candidate.mobile || "—"}
+                      </p>
                     </td>
 
                     {/* EXPERIENCE */}
@@ -260,23 +324,39 @@ const ApplicationTable = ({
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${currentStatus === "Shortlisted"
-                            ? "bg-amber-50 text-amber-700 border-amber-200/60"
-                            : currentStatus === "Selected" || currentStatus === "Accepted"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-                              : currentStatus === "Rejected"
-                                ? "bg-rose-50 text-rose-700 border-rose-200/60"
-                                : "bg-blue-50 text-blue-700 border-blue-200/60"
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                            normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
+                              ? "bg-amber-50 text-amber-700 border-amber-200/60"
+                              : normalizedStatus === "selected" ||
+                                normalizedStatus === "accepted" ||
+                                normalizedStatus === "offer_accepted" ||
+                                normalizedStatus === "joined"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                                : normalizedStatus === "rejected" ||
+                                  normalizedStatus === "not_joined" ||
+                                  normalizedStatus === "offer_declined"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200/60"
+                                  : normalizedStatus === "under_review"
+                                    ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                                    : "bg-blue-50 text-blue-700 border-blue-200/60"
                             }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${currentStatus === "Shortlisted"
-                              ? "bg-amber-500"
-                              : currentStatus === "Selected" || currentStatus === "Accepted"
-                                ? "bg-emerald-500"
-                                : currentStatus === "Rejected"
-                                  ? "bg-rose-500"
-                                  : "bg-blue-600"
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
+                                ? "bg-amber-500"
+                                : normalizedStatus === "selected" ||
+                                  normalizedStatus === "accepted" ||
+                                  normalizedStatus === "offer_accepted" ||
+                                  normalizedStatus === "joined"
+                                  ? "bg-emerald-500"
+                                  : normalizedStatus === "rejected" ||
+                                    normalizedStatus === "not_joined" ||
+                                    normalizedStatus === "offer_declined"
+                                    ? "bg-rose-500"
+                                    : normalizedStatus === "under_review"
+                                      ? "bg-purple-500"
+                                      : "bg-blue-600"
                               }`}
                           />
                           {currentStatus}
@@ -284,33 +364,122 @@ const ApplicationTable = ({
                       )}
                     </td>
 
-                    {/* ACTION (QUICK SHORTLIST / SCHEDULE + VIEW + 3-DOT MENU) */}
+                    {/* ACTION (SHORTLIST / SELECT / REJECT / REVIEW / VIEW) */}
                     <td className="px-4 py-2.5 text-center whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
+                        {/* 1. When status is Under Review -> Shortlist, Select, Reject */}
+                        {currentStatus === "Under Review" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "SHORTLISTED", statusLabel: "Shortlisted" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Shortlist Candidate"
+                            >
+                              <UserCheck size={12} />
+                              <span>Shortlist</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "ACCEPTED", statusLabel: "Selected" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 bg-emerald-50 rounded-md transition-all border border-emerald-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Select Candidate"
+                            >
+                              <CheckCircle size={12} />
+                              <span>Select</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "REJECTED", statusLabel: "Rejected" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Reject Candidate"
+                            >
+                              <XCircle size={12} />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
+
+                        {/* 2. When status is Applied or New -> Review, Shortlist, Reject */}
                         {(currentStatus === "Applied" || currentStatus === "New") && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "UNDER_REVIEW", statusLabel: "Under Review" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-purple-700 hover:bg-purple-100 bg-purple-50 rounded-md transition-all border border-purple-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Mark Under Review"
+                            >
+                              <Clock size={12} />
+                              <span>Under Review</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "SHORTLISTED", statusLabel: "Shortlisted" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Shortlist Candidate"
+                            >
+                              <UserCheck size={12} />
+                              <span>Shortlist</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "REJECTED", statusLabel: "Rejected" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Reject Candidate"
+                            >
+                              <XCircle size={12} />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
+
+                        {/* 3. When status is Shortlisted -> Select, Reject */}
+                        {currentStatus === "Shortlisted" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "ACCEPTED", statusLabel: "Selected" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-emerald-700 hover:bg-emerald-100 bg-emerald-50 rounded-md transition-all border border-emerald-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Select Candidate"
+                            >
+                              <CheckCircle size={12} />
+                              <span>Select</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "REJECTED", statusLabel: "Rejected" })}
+                              disabled={isUpdating}
+                              className="h-7 px-2 text-xs font-medium text-rose-700 hover:bg-rose-100 bg-rose-50 rounded-md transition-all border border-rose-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                              title="Reject Candidate"
+                            >
+                              <XCircle size={12} />
+                              <span>Reject</span>
+                            </button>
+                          </>
+                        )}
+
+                        {/* 4. When status is Selected / Joined / Offer Accepted etc. -> Update */}
+                        {isSelectedOrHired && (
                           <button
                             type="button"
-                            onClick={() => onUpdateStatus?.(candidate, "SHORTLISTED", "Shortlisted")}
-                            className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer"
-                            title="Shortlist Candidate"
+                            onClick={() => onUpdateJoining?.(candidate)}
+                            disabled={isUpdating}
+                            className="h-7 px-2.5 text-xs font-medium text-blue-700 hover:bg-blue-100 bg-blue-50 rounded-md transition-all border border-blue-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                            title="Update Candidate Status"
                           >
                             <UserCheck size={12} />
-                            <span>Shortlist</span>
+                            <span>Update</span>
                           </button>
                         )}
 
-                        {currentStatus === "Shortlisted" && (
-                          <button
-                            type="button"
-                            onClick={() => onScheduleInterview?.(candidate)}
-                            className="h-7 px-2.5 text-xs font-medium text-purple-700 hover:bg-purple-100 bg-purple-50 rounded-md transition-all border border-purple-200/70 inline-flex items-center gap-1 cursor-pointer"
-                            title="Schedule Interview"
-                          >
-                            <Calendar size={12} />
-                            <span>Schedule</span>
-                          </button>
-                        )}
-
+                        {/* 5. View Details */}
                         <button
                           type="button"
                           onClick={() => onViewProfile?.(candidate)}
@@ -320,119 +489,6 @@ const ApplicationTable = ({
                           <Eye className="size-3" />
                           <span>View</span>
                         </button>
-
-                        <div className="relative inline-block text-left">
-                          <button
-                            type="button"
-                            title="More actions"
-                            onMouseDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setOpenActionMenuId(openActionMenuId === rowId ? null : rowId);
-                            }}
-                            className="size-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition cursor-pointer border border-slate-200"
-                          >
-                            <MoreVertical className="size-3.5" />
-                          </button>
-
-                          {openActionMenuId === rowId && (
-                            <div
-                              ref={actionMenuRef}
-                              onMouseDown={(e) => e.stopPropagation()}
-                              onClick={(e) => e.stopPropagation()}
-                              className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[170px] bg-white rounded-lg border border-slate-200 py-1 shadow-lg text-left"
-                            >
-                              <button
-                                type="button"
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenActionMenuId(null);
-                                  onViewProfile?.(candidate);
-                                }}
-                                className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                              >
-                                <Eye className="size-3.5 text-slate-400" />
-                                <span>View Profile</span>
-                              </button>
-
-                              {(currentStatus === "Applied" || currentStatus === "New") && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenActionMenuId(null);
-                                      onUpdateStatus?.(candidate, "SHORTLISTED", "Shortlisted");
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-blue-700 hover:bg-blue-50 transition cursor-pointer"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
-                                    <span>Shortlist</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenActionMenuId(null);
-                                      onUpdateStatus?.(candidate, "REJECTED", "Rejected");
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                                    <span>Reject</span>
-                                  </button>
-                                </>
-                              )}
-
-                              {currentStatus === "Shortlisted" && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenActionMenuId(null);
-                                      onUpdateStatus?.(candidate, "ACCEPTED", "Selected");
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-emerald-600 hover:bg-emerald-50 transition cursor-pointer"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                    <span>Select</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenActionMenuId(null);
-                                      onScheduleInterview?.(candidate);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-purple-700 hover:bg-purple-50 transition cursor-pointer"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-purple-600" />
-                                    <span>Schedule Interview</span>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onMouseDown={(e) => e.stopPropagation()}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setOpenActionMenuId(null);
-                                      onUpdateStatus?.(candidate, "REJECTED", "Rejected");
-                                    }}
-                                    className="w-full flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
-                                  >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                                    <span>Reject</span>
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          )}
-                        </div>
                       </div>
                     </td>
                   </tr>
@@ -451,6 +507,16 @@ const ApplicationTable = ({
         rowsPerPage={itemsPerPage}
         onPageChange={handlePageChange}
         onRowsPerPageChange={(newLimit) => onLimitChange?.(newLimit)}
+      />
+
+      {/* Confirmation Modal Before Changing Status */}
+      <StatusConfirmModal
+        isOpen={Boolean(statusToConfirm)}
+        candidate={statusToConfirm?.candidate}
+        statusCode={statusToConfirm?.statusCode}
+        statusLabel={statusToConfirm?.statusLabel}
+        onClose={() => setStatusToConfirm(null)}
+        onConfirm={handleConfirmStatusChange}
       />
     </div>
   );
