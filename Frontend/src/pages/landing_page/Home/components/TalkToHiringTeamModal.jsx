@@ -1,6 +1,7 @@
 import  { useState, useEffect, useRef } from "react";
 import { X, ArrowRight, Loader2, CheckCircle2,  } from "lucide-react";
 import toast from "react-hot-toast";
+import { submitManagedHiring } from "../../../../services/recuriter/managedHiring";
 
 const INITIAL_FORM = {
   companyName: "",
@@ -22,7 +23,7 @@ const INITIAL_FORM = {
 };
 
 // Reusable Input Field Component
-const InputField = ({ label, name, type = "text", placeholder, required, value, error, onChange, className = "" }) => (
+const InputField = ({ label, name, type = "text", placeholder, required, value, error, onChange, maxLength, className = "" }) => (
   <div className={className}>
     <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
       {label} {required && <span className="text-red-500 ml-0.5">*</span>}
@@ -33,6 +34,7 @@ const InputField = ({ label, name, type = "text", placeholder, required, value, 
       value={value}
       onChange={onChange}
       placeholder={placeholder}
+      maxLength={maxLength}
       className={`w-full h-11 px-4 text-xs sm:text-sm border rounded-xl outline-none transition bg-slate-50/50 focus:bg-white focus:border-blue-600 ${
         error ? "border-red-500 bg-red-50/20" : "border-slate-200"
       }`}
@@ -101,7 +103,23 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    let { name, value } = e.target;
+
+    // Contact Person Name: Only letters, spaces, dots, and hyphens (no numbers/symbols)
+    if (name === "contactPerson") {
+      value = value.replace(/[^a-zA-Z\s.-]/g, "");
+    }
+
+    // Phone / WhatsApp: Only numbers (0-9) and max 10 digits
+    if (name === "phone") {
+      value = value.replace(/\D/g, "").slice(0, 10);
+    }
+
+    // Number of Openings: Only positive numbers
+    if (name === "numberOfOpenings") {
+      value = value.replace(/\D/g, "");
+    }
+
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
@@ -124,19 +142,29 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (!f.companyName.trim()) errs.companyName = "Company Name is required";
     else if (f.companyName.trim().length < 2) errs.companyName = "Company Name must be at least 2 characters";
 
-    if (!f.contactPerson.trim()) errs.contactPerson = "Contact Person Name is required";
-    else if (!/^[a-zA-Z\s.-]+$/.test(f.contactPerson.trim())) errs.contactPerson = "Contact Person Name should contain only letters";
+    if (!f.contactPerson.trim()) {
+      errs.contactPerson = "Contact Person Name is required";
+    } else if (!/^[a-zA-Z\s.-]+$/.test(f.contactPerson.trim())) {
+      errs.contactPerson = "Contact Person Name should contain only letters";
+    }
 
     if (!f.workEmail.trim()) errs.workEmail = "Work Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.workEmail.trim())) errs.workEmail = "Enter a valid work email address";
 
-    const phoneDigits = f.phone.trim().replace(/\s+/g, "").replace(/^\+91/, "");
-    if (!f.phone.trim()) errs.phone = "Phone / WhatsApp number is required";
-    else if (!/^[6-9]\d{9}$/.test(phoneDigits)) errs.phone = "Enter a valid 10-digit Indian phone number";
+    const phoneDigits = f.phone.trim();
+    if (!phoneDigits) {
+      errs.phone = "Phone / WhatsApp number is required";
+    } else if (phoneDigits.length !== 10) {
+      errs.phone = "Phone number must be exactly 10 digits";
+    } else if (!/^[6-9]\d{9}$/.test(phoneDigits)) {
+      errs.phone = "Enter a valid 10-digit Indian mobile number (starts with 6-9)";
+    }
 
-    if (!f.website.trim()) errs.website = "Company Website is required";
-    else if (!/^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/.*)?$/i.test(f.website.trim())) {
-      errs.website = "Enter a valid website URL (e.g. https://company.com)";
+    const websiteRegex = /^(https?:\/\/)?(www\.)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
+    if (!f.website.trim()) {
+      errs.website = "Company Website is required";
+    } else if (!websiteRegex.test(f.website.trim())) {
+      errs.website = "Enter a valid website URL (e.g. https://company.com or company.com)";
     }
 
     if (!f.companyAddress.trim()) errs.companyAddress = "Company Address is required";
@@ -147,32 +175,88 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (isMultiEmpty(f.hiringType)) errs.hiringType = "Please select at least one hiring type";
     if (isMultiEmpty(f.candidateType)) errs.candidateType = "Please select at least one candidate type";
 
-    if (!f.numberOfOpenings.trim()) errs.numberOfOpenings = "Number of Openings is required";
-    else if (!/^[1-9]\d*$/.test(f.numberOfOpenings.trim())) errs.numberOfOpenings = "Please enter a valid positive number";
+    const openingsStr = String(f.numberOfOpenings || "").trim();
+    if (!openingsStr) errs.numberOfOpenings = "Number of Openings is required";
 
     if (isMultiEmpty(f.jobLocation)) errs.jobLocation = "Please select at least one location type";
     if (!f.salaryRange.trim()) errs.salaryRange = "Salary / Stipend Range is required";
     if (!f.hiringTimeline) errs.hiringTimeline = "Please select expected hiring timeline";
 
     if (!f.jobDetails.trim()) errs.jobDetails = "Hiring Requirement / Job Details are required";
-    else if (f.jobDetails.trim().length < 10) errs.jobDetails = "Please provide at least 10 characters detailing the role";
+
+    if (Object.keys(errs).length > 0) {
+      console.warn("⚠️ [TalkToHiringTeamModal] Validation failed for fields:", errs);
+    } else {
+      console.log("✅ [TalkToHiringTeamModal] All fields valid!");
+    }
 
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    return errs;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) {
-      toast.error("Please fill in all required fields correctly.");
+  const handleSubmit = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    console.log("🚀 [TalkToHiringTeamModal] Submit button clicked! Form data:", formData);
+
+    const errs = validate();
+    const errorKeys = Object.keys(errs);
+    if (errorKeys.length > 0) {
+      const firstError = errs[errorKeys[0]];
+      toast.error(firstError || "Please fill in all required fields.");
       return;
     }
+
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      const payload = {
+        companyName: (formData.companyName || "").trim(),
+        contactPersonName: (formData.contactPerson || "").trim(),
+        workEmail: (formData.workEmail || "").trim(),
+        phoneNumber: (formData.phone || "").trim(),
+        companyWebsite: (formData.website || "").trim(),
+        companyAddress: (formData.companyAddress || "").trim(),
+        country: (formData.country || "").trim(),
+        jobRole: (formData.jobRole || "").trim(),
+        hiringType: Array.isArray(formData.hiringType)
+          ? formData.hiringType.join(", ")
+          : (formData.hiringType || ""),
+        candidateType: Array.isArray(formData.candidateType)
+          ? formData.candidateType.join(", ")
+          : (formData.candidateType || ""),
+        numberOfOpenings: Number(formData.numberOfOpenings) || 1,
+        jobLocation: Array.isArray(formData.jobLocation)
+          ? formData.jobLocation.join(", ")
+          : (formData.jobLocation || ""),
+        experienceRequired: formData.experienceRequired || "Fresher (0 Years)",
+        salaryRange: (formData.salaryRange || "").trim(),
+        expectedHiringTimeline: formData.hiringTimeline || "Within 30 Days",
+        hiringRequirement: (formData.jobDetails || "").trim(),
+      };
+
+      console.log("📤 [TalkToHiringTeamModal] Calling submitManagedHiring API with payload:", payload);
+      const res = await submitManagedHiring(payload);
+      console.log("📥 [TalkToHiringTeamModal] API Response:", res);
+
+      if (res?.success) {
+        setIsSubmitted(true);
+        toast.success(res?.data?.message || res?.message || "Hiring requirement submitted successfully!");
+      } else {
+        const backendError =
+          (Array.isArray(res?.data?.code) && res?.data?.code[0]) ||
+          (Array.isArray(res?.error?.code) && res?.error?.code[0]) ||
+          (Array.isArray(res?.code) && res?.code[0]) ||
+          res?.message ||
+          res?.error?.message ||
+          "Validation failed. Please check your inputs.";
+
+        toast.error(backendError);
+      }
+    } catch (err) {
+      console.error("❌ Error in handleSubmit:", err);
+      toast.error("Something went wrong while submitting. Please try again.");
+    } finally {
       setIsSubmitting(false);
-      setIsSubmitted(true);
-      toast.success("Hiring requirement submitted successfully!");
-    }, 1000);
+    }
   };
 
   // ================= THANK YOU SUCCESS POPUP =================
@@ -232,7 +316,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
                 <InputField label="Company Name" name="companyName" placeholder="Enter company name" required value={formData.companyName} error={errors.companyName} onChange={handleChange} />
                 <InputField label="Contact Person Name" name="contactPerson" placeholder="Enter contact person name" required value={formData.contactPerson} error={errors.contactPerson} onChange={handleChange} />
                 <InputField label="Work Email" name="workEmail" type="email" placeholder="name@company.com" required value={formData.workEmail} error={errors.workEmail} onChange={handleChange} />
-                <InputField label="Phone Number / WhatsApp" name="phone" type="tel" placeholder="+91 XXXXX XXXXX" required value={formData.phone} error={errors.phone} onChange={handleChange} />
+                <InputField label="Phone Number / WhatsApp" name="phone" type="tel" placeholder="10-digit mobile number" required value={formData.phone} error={errors.phone} onChange={handleChange} maxLength={10} />
                 <InputField label="Company Website" name="website" type="url" placeholder="https://company.com" required value={formData.website} error={errors.website} onChange={handleChange} />
                 <InputField label="Company Address" name="companyAddress" placeholder="Enter company address" required value={formData.companyAddress} error={errors.companyAddress} onChange={handleChange} />
                 <InputField label="Country" name="country" placeholder="Enter country (e.g. India)" required value={formData.country} error={errors.country} onChange={handleChange} />
@@ -288,6 +372,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <button
             type="submit"
             form="hiringRequirementForm"
+            onClick={handleSubmit}
             disabled={isSubmitting}
             className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#012C95] to-[#0056E0] hover:from-[#012377] hover:to-[#0047C0] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-blue-900/20 disabled:opacity-75 disabled:cursor-not-allowed"
           >
