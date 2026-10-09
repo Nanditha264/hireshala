@@ -11,36 +11,79 @@ export default function Pricing() {
   const freeFeatures = [
     "5 job or internship posts per month",
     "30-day visibility per post",
-    "Up to 50 applications per job",
-    "View candidate applications",
-    "Candidate profile access",
-    "Shortlist candidates",
-    "Candidate status management",
-    "Standard HireShala support",
+    "Up to 50 applications per post",
+    "Candidate profiles and applications",
+    "Shortlisting and candidate status management",
+    "Standard support",
   ];
 
   const proFeatures = [
-    "10 job or internship posts per month",
-    "30-day visibility per post",
-    "Up to 1,000 applications per month",
-    "View candidate applications",
-    "Candidate profile access",
-    "Shortlist candidates",
-    "Candidate status management",
-    "Featured job visibility",
-    "Priority HireShala support",
+    { text: "10 posts per month", isBold: true },
+    { text: "30-day visibility per post", isBold: false },
+    { text: "Unlimited applications per post", isBold: true },
+    { text: "Candidate profile and resume access", isBold: false },
+    { text: "Shortlisting and candidate status management", isBold: false },
+    { text: "Featured job visibility", isBold: false },
+    { text: "Priority support", isBold: false },
   ];
 
   const comparisonRows = [
-    { feature: "Monthly subscription", free: "₹0", pro: "₹2,999" },
-    { feature: "Posts per month", free: "5", pro: "10" },
-    { feature: "Visibility per post", free: "30 days", pro: "30 days" },
-    { feature: "Application capacity", free: "Up to 50 / job", pro: "Up to 1,000 / month" },
-    { feature: "Candidate profiles", free: true, pro: true },
-    { feature: "Shortlisting", free: true, pro: true },
-    { feature: "Candidate status management", free: true, pro: true },
-    { feature: "Featured job visibility", free: false, pro: true },
-    { feature: "Support", free: "Standard", pro: "Priority" },
+    {
+      feature: "Monthly price",
+      free: "₹0",
+      freeClass: "text-slate-600 font-normal",
+      pro: "₹2,999",
+      proClass: "text-[#1D61E7] font-semibold",
+    },
+    {
+      feature: "Posts per month",
+      free: "5",
+      freeClass: "text-slate-600 font-normal",
+      pro: "10",
+      proClass: "text-[#1D61E7] font-semibold",
+    },
+    {
+      feature: "Visibility per post",
+      free: "30 days",
+      freeClass: "text-slate-600 font-normal",
+      pro: "30 days",
+      proClass: "text-slate-800 font-semibold",
+    },
+    {
+      feature: "Applications",
+      free: "Up to 50 per post",
+      freeClass: "text-slate-600 font-normal",
+      pro: "Unlimited per post",
+      proClass: "text-[#1D61E7] font-semibold",
+    },
+    {
+      feature: "Candidate profiles and resumes",
+      free: "Included",
+      freeClass: "text-emerald-600 font-semibold",
+      pro: "Included",
+      proClass: "text-emerald-600 font-semibold",
+    },
+    {
+      feature: "Shortlisting and status management",
+      free: "Included",
+      freeClass: "text-emerald-600 font-semibold",
+      pro: "Included",
+      proClass: "text-emerald-600 font-semibold",
+    },
+    {
+      feature: "Featured job visibility",
+      free: "Not included",
+      freeClass: "text-slate-500 font-normal",
+      pro: "Included",
+      proClass: "text-[#1D61E7] font-semibold",
+    },
+    {
+      feature: "Support",
+      free: "Standard",
+      freeClass: "text-slate-600 font-normal",
+      pro: "Priority",
+      proClass: "text-[#1D61E7] font-semibold",
+    },
   ];
 
   const handleUpgradeClick = () => {
@@ -65,24 +108,24 @@ export default function Pricing() {
 
       {/* Pricing Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-8 items-stretch">
-        {/* Card 1: FREE */}
+        {/* Card 1: Free */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between relative">
           <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">FREE</span>
+            <h3 className="text-base font-bold text-slate-900 mb-2">Free</h3>
             <div className="flex items-baseline gap-1">
-              <span className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">₹0</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">₹0</span>
               <span className="text-slate-400 text-xs sm:text-sm font-medium">/ month</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
-              Start hiring on HireShala with no monthly subscription.
+            <p className="text-xs text-slate-500 mt-1.5 mb-4">
+              Start hiring with essential recruitment tools.
             </p>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-bold text-slate-900 mb-3 uppercase tracking-wider">What's Included</p>
+              <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider">What's included</p>
               <ul className="space-y-2">
                 {freeFeatures.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
-                    <Check size={14} className="text-[#1D61E7] shrink-0 mt-0.5" />
+                    <Check size={14} className="text-emerald-500 shrink-0 mt-0.5" />
                     <span>{item}</span>
                   </li>
                 ))}
@@ -99,30 +142,30 @@ export default function Pricing() {
           </button>
         </div>
 
-        {/* Card 2: HIRING PRO (Featured) */}
+        {/* Card 2: Hiring Pro (Featured) */}
         <div className="bg-white border-2 border-[#1D61E7] rounded-2xl p-5 sm:p-6 shadow-md flex flex-col justify-between relative">
           {/* Most Popular Badge */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#1D61E7] text-white text-[10px] font-bold px-3.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
+          <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#1D61E7] text-white text-[11px] font-bold px-4 py-1 rounded-full uppercase tracking-wider shadow-xs">
             MOST POPULAR
           </div>
 
           <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">HIRING PRO</span>
+            <h3 className="text-base font-bold text-slate-900 mb-2">Hiring Pro</h3>
             <div className="flex items-baseline gap-1">
-              <span className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight">₹2,999</span>
+              <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">₹2,999</span>
               <span className="text-slate-400 text-xs sm:text-sm font-medium">/ month</span>
             </div>
-            <p className="text-xs text-slate-500 mt-1 mb-4">
-              For companies hiring regularly and needing more posting capacity.
+            <p className="text-xs text-slate-500 mt-1.5 mb-4">
+              Hire at scale with more posts and unlimited applications.
             </p>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-bold text-slate-900 mb-3 uppercase tracking-wider">Everything in Free, plus</p>
+              <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider">Everything in Free, plus</p>
               <ul className="space-y-2">
                 {proFeatures.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
-                    <Check size={14} className="text-[#1D61E7] shrink-0 mt-0.5" />
-                    <span className={idx >= 7 ? "font-medium text-slate-800" : ""}>{item}</span>
+                    <Check size={14} className="text-emerald-500 shrink-0 mt-0.5" />
+                    <span className={item.isBold ? "font-bold text-slate-900" : ""}>{item.text}</span>
                   </li>
                 ))}
               </ul>
@@ -151,10 +194,10 @@ export default function Pricing() {
         {/* Table Card */}
         <div className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs overflow-hidden">
           {/* Header Row */}
-          <div className="grid grid-cols-12 py-4 px-6 bg-slate-50/70 border-b border-slate-100 text-sm font-bold text-slate-800">
-            <div className="col-span-6">Feature</div>
-            <div className="col-span-3 text-center">Free</div>
-            <div className="col-span-3 text-center">Hiring Pro</div>
+          <div className="grid grid-cols-12 py-3 px-6 bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 tracking-wider uppercase">
+            <div className="col-span-6">FEATURE</div>
+            <div className="col-span-3 text-center">FREE</div>
+            <div className="col-span-3 text-center">HIRING PRO</div>
           </div>
 
           {/* Rows */}
@@ -162,35 +205,19 @@ export default function Pricing() {
             {comparisonRows.map((row, index) => (
               <div
                 key={index}
-                className="grid grid-cols-12 py-4 px-6 items-center text-slate-700 hover:bg-slate-50/40 transition-colors"
+                className="grid grid-cols-12 py-3.5 px-6 items-center hover:bg-slate-50/40 transition-colors"
               >
                 {/* Feature Name */}
                 <div className="col-span-6 text-slate-600 font-normal">{row.feature}</div>
 
                 {/* Free Value */}
-                <div className="col-span-3 text-center text-slate-600">
-                  {typeof row.free === "boolean" ? (
-                    row.free ? (
-                      <Check size={18} className="text-[#1D61E7] mx-auto" />
-                    ) : (
-                      <Minus size={18} className="text-slate-300 mx-auto" />
-                    )
-                  ) : (
-                    row.free
-                  )}
+                <div className={`col-span-3 text-center ${row.freeClass || "text-slate-600"}`}>
+                  {row.free}
                 </div>
 
                 {/* Pro Value */}
-                <div className="col-span-3 text-center text-slate-600">
-                  {typeof row.pro === "boolean" ? (
-                    row.pro ? (
-                      <Check size={18} className="text-[#1D61E7] mx-auto" />
-                    ) : (
-                      <Minus size={18} className="text-slate-300 mx-auto" />
-                    )
-                  ) : (
-                    row.pro
-                  )}
+                <div className={`col-span-3 text-center ${row.proClass || "text-slate-600"}`}>
+                  {row.pro}
                 </div>
               </div>
             ))}

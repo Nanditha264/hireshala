@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Plus, Search, X, ChevronDown, CheckCircle2, Clock, Mail, ArrowRight, Eye } from "lucide-react";
 import toast from "react-hot-toast";
 import { createTicket, getTickets, getTicketStats } from "../../../services/candidate/recruiter-support-tickets";
+import CommonPagination from "../../../components/admin/common/CommonPagination";
 
 const INITIAL_TICKETS = [
   {
@@ -45,6 +46,10 @@ export default function HelpSupport() {
   const [tickets, setTickets] = useState(INITIAL_TICKETS);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(5);
 
   // Modal States
   const [isRaiseModalOpen, setIsRaiseModalOpen] = useState(false);
@@ -104,6 +109,17 @@ export default function HelpSupport() {
 
     return matchesSearch && matchesStatus;
   });
+
+  // Reset page to 1 on filter/search change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter]);
+
+  const totalPages = Math.ceil(filteredTickets.length / itemsPerPage) || 1;
+  const paginatedTickets = React.useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return filteredTickets.slice(start, start + itemsPerPage);
+  }, [filteredTickets, currentPage, itemsPerPage]);
 
   const handleCreateTicket = async (e) => {
     e.preventDefault();
@@ -302,8 +318,8 @@ export default function HelpSupport() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredTickets.length > 0 ? (
-                filteredTickets.map((t) => (
+              {paginatedTickets.length > 0 ? (
+                paginatedTickets.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Ticket ID */}
                     <td className="py-2.5 px-4 text-xs font-medium text-[#1D61E7] whitespace-nowrap text-left">
@@ -373,6 +389,19 @@ export default function HelpSupport() {
             </tbody>
           </table>
         </div>
+
+        {/* Footer / Common Pagination */}
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={filteredTickets.length}
+          rowsPerPage={itemsPerPage}
+          onPageChange={(page) => setCurrentPage(page)}
+          onRowsPerPageChange={(limit) => {
+            setItemsPerPage(limit);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       {/* ========================================================= */}
