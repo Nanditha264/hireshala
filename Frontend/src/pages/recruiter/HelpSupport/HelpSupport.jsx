@@ -97,10 +97,10 @@ export default function HelpSupport() {
       statusFilter === "All"
         ? true
         : statusFilter === "Open"
-        ? ticket.status === "Open" || ticket.status === "In Progress"
-        : statusFilter === "Closed"
-        ? ticket.status === "Closed" || ticket.status === "Resolved"
-        : true;
+          ? ticket.status === "Open" || ticket.status === "In Progress"
+          : statusFilter === "Closed"
+            ? ticket.status === "Closed" || ticket.status === "Resolved"
+            : true;
 
     return matchesSearch && matchesStatus;
   });
@@ -148,12 +148,32 @@ export default function HelpSupport() {
     toast.success("Support ticket raised successfully!");
   };
 
+  const handleEmailSupportClick = (e) => {
+    e.preventDefault();
+    const mailtoUrl = "mailto:support@hireshala.com?subject=Recruiter%20Support%20Request";
+    const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=support@hireshala.com&su=Recruiter%20Support%20Request";
+
+    // Copy email to clipboard & show toast confirmation
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText("support@hireshala.com");
+    }
+    toast.success("Opening Email support (support@hireshala.com)...");
+
+    // Open Gmail web compose in a new tab
+    window.open(gmailUrl, "_blank", "noopener,noreferrer");
+
+    // Fallback: Trigger native desktop mail app as well
+    setTimeout(() => {
+      window.location.href = mailtoUrl;
+    }, 100);
+  };
+
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 font-inter">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Help & Support</h1>
+          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Help & Support</h1>
           <p className="text-sm text-slate-500 mt-1">
             Get help with your recruiter account, jobs, applications and verification.
           </p>
@@ -173,20 +193,27 @@ export default function HelpSupport() {
         {/* Card 1: HireShala Support */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 mb-1">HireShala Support</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-1">HireShala Support</h2>
             <p className="text-sm text-slate-500 leading-relaxed">
               Need help with your recruiter account? Raise a support ticket and our team will review your request.
             </p>
           </div>
 
-          <div className="bg-[#EEF4FF]/70 border border-[#D0E2FF] rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-5">
+          <div className="bg-[#EEF4FF]/70 border border-[#D0E2FF] rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-5">
             <div>
               <p className="text-xs font-medium text-slate-500">Support Email</p>
-              <p className="text-base font-bold text-[#1D61E7]">support@hireshala.com</p>
+              <a
+                href="mailto:support@hireshala.com?subject=Recruiter%20Support%20Request"
+                onClick={handleEmailSupportClick}
+                className="text-sm font-semibold text-[#1D61E7] mt-0.5 hover:underline block cursor-pointer"
+              >
+                support@hireshala.com
+              </a>
             </div>
             <a
-              href="mailto:support@hireshala.com"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1D61E7] hover:underline cursor-pointer"
+              href="mailto:support@hireshala.com?subject=Recruiter%20Support%20Request"
+              onClick={handleEmailSupportClick}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D61E7] hover:underline cursor-pointer"
             >
               <span>Email Support</span>
               <ArrowRight size={16} />
@@ -197,7 +224,7 @@ export default function HelpSupport() {
         {/* Card 2: Ticket Overview */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 mb-1">Ticket Overview</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-1">Ticket Overview</h2>
             <p className="text-sm text-slate-500">Track your support requests.</p>
           </div>
 
@@ -206,19 +233,19 @@ export default function HelpSupport() {
             <div className="border border-slate-200/80 rounded-xl p-3.5 bg-slate-50/50">
               <p className="text-xs text-slate-500 font-medium">Total Tickets</p>
               <p className="text-2xl font-bold text-slate-900 mt-1">{totalTicketsCount}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">All requests</p>
+
             </div>
             {/* Stat 2: Open */}
             <div className="border border-slate-200/80 rounded-xl p-3.5 bg-slate-50/50">
               <p className="text-xs text-slate-500 font-medium">Open</p>
               <p className="text-2xl font-bold text-[#1D61E7] mt-1">{openTicketsCount}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">In progress</p>
+
             </div>
             {/* Stat 3: Closed */}
             <div className="border border-slate-200/80 rounded-xl p-3.5 bg-slate-50/50">
               <p className="text-xs text-slate-500 font-medium">Closed</p>
               <p className="text-2xl font-bold text-emerald-600 mt-1">{closedTicketsCount}</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Resolved</p>
+
             </div>
           </div>
         </div>
@@ -229,7 +256,7 @@ export default function HelpSupport() {
         {/* Card Header + Controls */}
         <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">My Support Tickets</h2>
+            <h2 className="text-lg font-semibold text-slate-900">My Support Tickets</h2>
             <p className="text-sm text-slate-500 mt-0.5">View and track all your requests submitted to HireShala.</p>
           </div>
 
@@ -266,20 +293,20 @@ export default function HelpSupport() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
-              <tr className="bg-slate-50/60 text-[11px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                <th className="py-4 px-6">TICKET ID</th>
-                <th className="py-4 px-6">SUBJECT</th>
-                <th className="py-4 px-6">CATEGORY</th>
-                <th className="py-4 px-6">STATUS</th>
-                <th className="py-4 px-6 text-right sm:text-left">ACTION</th>
+              <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-500 text-[11px] font-medium uppercase tracking-wider h-9">
+                <th className="py-2 px-4 text-left whitespace-nowrap">TICKET ID</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">SUBJECT</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">CATEGORY</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">STATUS</th>
+                <th className="py-2 px-4 text-center whitespace-nowrap">ACTION</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredTickets.length > 0 ? (
                 filteredTickets.map((t) => (
-                  <tr key={t.id} className="hover:bg-slate-50/50 transition-colors group">
+                  <tr key={t.id} className="hover:bg-slate-50/60 transition-colors">
                     {/* Ticket ID */}
-                    <td className="py-4 px-6 font-bold text-[#1D61E7] text-sm whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-xs font-medium text-[#1D61E7] whitespace-nowrap text-left">
                       <button
                         type="button"
                         onClick={() => setSelectedTicket(t)}
@@ -290,35 +317,46 @@ export default function HelpSupport() {
                     </td>
 
                     {/* Subject */}
-                    <td className="py-4 px-6">
-                      <p className="font-semibold text-slate-800 text-sm">{t.subject}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{t.category}</p>
+                    <td className="py-2.5 px-4 whitespace-nowrap text-left">
+                      <div>
+                        <div
+                          onClick={() => setSelectedTicket(t)}
+                          className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer"
+                        >
+                          {t.subject}
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-normal mt-0.5">
+                          {t.category}
+                        </div>
+                      </div>
                     </td>
 
                     {/* Category */}
-                    <td className="py-4 px-6 text-sm text-slate-600 font-medium whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left">
                       {t.category}
                     </td>
 
                     {/* Status */}
-                    <td className="py-4 px-6 whitespace-nowrap">
+                    <td className="py-2.5 px-4 whitespace-nowrap text-left">
                       {t.status === "Closed" || t.status === "Resolved" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-700 border border-rose-200/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                           Closed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#1D61E7] border border-blue-100">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200/60">
+                          <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
                           Open
                         </span>
                       )}
                     </td>
 
                     {/* Action */}
-                    <td className="py-4 px-6 whitespace-nowrap text-right sm:text-left">
+                    <td className="py-2.5 px-4 whitespace-nowrap text-center">
                       <button
                         type="button"
                         onClick={() => setSelectedTicket(t)}
-                        className="px-4 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer"
+                        className="px-3 py-1 rounded-md border border-slate-200 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 transition-colors cursor-pointer shadow-2xs"
                       >
                         View
                       </button>
@@ -448,9 +486,8 @@ export default function HelpSupport() {
               </div>
               <div className="flex justify-between items-center text-sm">
                 <span className="text-slate-500 font-medium">Status:</span>
-                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                  selectedTicket.status === 'Closed' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-[#1D61E7]'
-                }`}>
+                <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${selectedTicket.status === 'Closed' ? 'bg-emerald-50 text-emerald-600' : 'bg-blue-50 text-[#1D61E7]'
+                  }`}>
                   {selectedTicket.status}
                 </span>
               </div>

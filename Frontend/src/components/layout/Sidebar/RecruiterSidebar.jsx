@@ -26,7 +26,7 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
     { name: 'Applications', path: '/recruiter/applications', icon: List },
     { name: 'Shortlisted', path: '/recruiter/shortlisted', icon: Star },
     { name: 'Selected', path: '/recruiter/selected', icon: Check },
-    { name: 'Pricing', path: '/recruiter/pricing', icon: Tag },
+    // { name: 'Offers and Onboarding', path: '/recruiter/offers', icon: Handshake },
   ];
 
   const checkIsActive = (itemPath) => {
@@ -173,6 +173,30 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
             </button>
           </div>
         )}
+
+        {/* Pricing Link */}
+        <NavLink
+          to="/recruiter/pricing"
+          onClick={() => { if (closeSidebar) closeSidebar(); }}
+          className={({ isActive }) => `
+            group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[14px] font-medium transition-all duration-150
+            ${isActive
+              ? 'bg-gradient-to-r from-blue-50 to-indigo-50/40 text-[#003996] font-semibold border-l-[3.5px] border-[#003996]'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-[#003996]'
+            }
+          `}
+        >
+          {({ isActive }) => (
+            <>
+              <Tag
+                size={19}
+                className={`transition-colors shrink-0 ${isActive ? 'text-[#003996]' : 'text-slate-400 group-hover:text-[#003996]'
+                  }`}
+              />
+              <span className="flex-1 truncate">Pricing</span>
+            </>
+          )}
+        </NavLink>
 
         {/* Help & Support Link */}
         <NavLink
