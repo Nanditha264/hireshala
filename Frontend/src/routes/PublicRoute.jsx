@@ -47,10 +47,11 @@ const PremiumInternship = lazy(
   () => import("../pages/landing_page/Premium/PremiumInternship"),
 );
 const CorporateLaunchpadLanding = lazy(
-  () => import("../pages/landing_page/Premium/CorporateLaunchpad"),
+  () =>
+    import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpad"),
 );
 const ManagedHiringList = lazy(
-    () => import("../pages/landing_page/managedhiring/ManagedHiringList"),
+  () => import("../pages/landing_page/managedhiring/ManagedHiringList"),
 
 );
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
@@ -233,8 +234,8 @@ const PublicRoute = () => {
           <Route
             path="/managed-hiring"
             element={<ManagedHiringList />}
-          />       
-               <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
+          />
+          <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
           <Route path="/jobs/Explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
           <Route path="/jobs/explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
           <Route path="/jobs/:slug" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />
@@ -255,6 +256,10 @@ const PublicRoute = () => {
           <Route
             path="/premium/corporate-launchpad"
             element={<CorporateLaunchpadLanding />}
+          />
+          <Route
+            path="/premium/corporate-launchpad/apply"
+            element={<CorporateLaunchpadApplication />}
           />
         </Route>
 

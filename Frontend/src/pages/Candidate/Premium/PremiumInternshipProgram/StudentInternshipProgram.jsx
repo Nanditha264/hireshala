@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import { HelpCircle } from "lucide-react";
 
-/* Team components */
-import HelpModal from "../../../landing_page/Premium/components/HelpModal";
-
 /* Page sections */
 import HeroBanner from "./components/HeroBanner";
 import ProgramOverview from "./components/ProgramOverview";
@@ -12,6 +9,7 @@ import AssuranceBanner from "./components/AssuranceBanner";
 import EnrollmentBar from "./components/EnrollmentBar";
 import FaqSection from "./components/FaqSection";
 import EnrollmentModal from "./components/EnrollmentModal";
+import InternshipEnquiryModal from "./components/InternshipEnquiryModal";
 
 export default function StudentInternshipProgram() {
   const [helpOpen, setHelpOpen] = useState(false);
@@ -55,10 +53,9 @@ export default function StudentInternshipProgram() {
         </button>
       </div>
 
-      <HelpModal
+      <InternshipEnquiryModal
         isOpen={helpOpen}
         onClose={handleCloseHelp}
-        defaultProgram="Internship Program"
       />
 
       <EnrollmentModal

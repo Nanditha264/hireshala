@@ -3,24 +3,28 @@ import React from "react";
 export default function TwelveMonthJourney() {
   const steps = [
     {
-      num: "01",
-      title: "Choose Your Domain",
-      desc: "Select a direction aligned with your interests and career goals.",
+      step: "STEP 01",
+      title: "Complete Registration",
+      desc: "Submit your details and pay the ₹1,000 registration fee.",
+      tag: "Start here",
     },
     {
-      num: "02",
-      title: "Build Practical Skills",
-      desc: "Develop job-relevant skills through structured learning and guidance.",
+      step: "STEP 02",
+      title: "Team Review & Processing",
+      desc: "Our team reviews your profile and contacts you about the next steps.",
+      tag: "After registration",
     },
     {
-      num: "03",
-      title: "Work on Projects",
-      desc: "Apply your learning through practical company-oriented projects.",
+      step: "STEP 03",
+      title: "Partner Company Process",
+      desc: "Follow the required coordination, documentation and company process.",
+      tag: "Within 60 days",
     },
     {
-      num: "04",
-      title: "Grow Your Career",
-      desc: "Build experience, portfolio and professional readiness for your next opportunity.",
+      step: "STEP 04",
+      title: "Deployment Outcome",
+      desc: "Deployment is completed, or the applicable refund policy is followed if the 60-day commitment is not met.",
+      tag: "60-day commitment",
     },
   ];
 
@@ -28,38 +32,43 @@ export default function TwelveMonthJourney() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
-          12-MONTH JOURNEY
+        <span className="font-hanken text-[#0052CC] font-bold text-[11px] tracking-wider uppercase block">
+          AFTER YOU REGISTER
         </span>
-        <h2 className="font-bold text-base sm:text-2xl text-slate-900 tracking-tight mt-1">
-          A clear path from learning to experience.
+        <h2 className="font-hanken font-semibold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
+          Your next steps, explained clearly
         </h2>
-        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
-          A structured four-stage process designed to build confidence, practical skills, and portfolio readiness.
+        <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+          Registration starts the process. HireShala’s team guides you through the next steps.
         </p>
       </div>
 
-      {/* 4-Step Card Container */}
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 lg:p-10 shadow-2xs mt-6 sm:mt-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 lg:gap-0 lg:divide-x divide-slate-100">
-          {steps.map((step, idx) => (
-            <div
-              key={step.num}
-              className={`flex flex-col justify-start ${idx > 0 ? "lg:pl-8 xl:pl-9" : ""
-                } ${idx < steps.length - 1 ? "lg:pr-8 xl:pr-9" : ""}`}
-            >
-              <span className="font-hanken text-[#0052CC] font-black text-sm sm:text-base tracking-wider block mb-2.5">
-                {step.num}
+      {/* 4 Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5 sm:mt-6">
+        {steps.map((item) => (
+          <div
+            key={item.step}
+            className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-blue-200 transition-all duration-200 flex flex-col justify-between"
+          >
+            <div>
+              <span className="font-hanken text-[#0052CC] font-semibold text-[10px] sm:text-[11px] uppercase tracking-wider block mb-2">
+                {item.step}
               </span>
-              <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug">
-                {step.title}
+              <h3 className="font-hanken font-semibold text-sm sm:text-base text-slate-900 leading-snug">
+                {item.title}
               </h3>
-              <p className="font-hanken mt-2 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
-                {step.desc}
+              <p className="font-hanken mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+                {item.desc}
               </p>
             </div>
-          ))}
-        </div>
+
+            <div className="mt-5">
+              <span className="font-hanken inline-block bg-slate-100/90 text-slate-600 text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-md">
+                {item.tag}
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   );

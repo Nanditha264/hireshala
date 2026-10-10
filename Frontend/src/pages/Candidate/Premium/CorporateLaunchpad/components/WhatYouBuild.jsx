@@ -1,92 +1,89 @@
 import React from "react";
-import {
-  Command,
-  AppWindow,
-  Zap,
-  CircleDot,
-  Diamond,
-  ArrowUpRight,
-} from "lucide-react";
 
 export default function WhatYouBuild() {
-  const cards = [
+  const benefits = [
     {
-      icon: Command,
-      title: "Real Company Projects",
-      desc: "Work on practical projects and understand how professional teams approach real-world problems.",
+      num: "01",
+      title: "Practical Skill Development",
+      desc: "Build skills aligned with your chosen domain and career direction.",
     },
     {
-      icon: AppWindow,
+      num: "02",
+      title: "Real Project Experience",
+      desc: "Apply what you learn through practical, company-oriented projects.",
+    },
+    {
+      num: "03",
+      title: "Professional Mentorship",
+      desc: "Get guidance and feedback to strengthen your professional approach.",
+    },
+    {
+      num: "04",
       title: "Corporate Exposure",
-      desc: "Experience professional workflows, collaboration, communication and workplace expectations.",
+      desc: "Understand professional communication, collaboration and workplace expectations.",
     },
     {
-      icon: Zap,
-      title: "In-Demand Skills",
-      desc: "Strengthen practical skills aligned with your chosen domain and career direction.",
-      iconColor: "text-amber-500",
-      bgColor: "bg-amber-50/80 border-amber-100/70",
+      num: "05",
+      title: "Portfolio Development",
+      desc: "Build project evidence that helps demonstrate your practical capabilities.",
     },
     {
-      icon: CircleDot,
-      title: "Expert Mentorship",
-      desc: "Learn with guidance, feedback and practical direction from experienced professionals.",
-    },
-    {
-      icon: Diamond,
-      title: "Professional Portfolio",
-      desc: "Build project evidence that helps you communicate your skills during future opportunities.",
-    },
-    {
-      icon: ArrowUpRight,
-      title: "Career Development",
-      desc: "Receive structured support to improve your confidence, profile and transition toward professional roles.",
+      num: "06",
+      title: "Partner Company Deployment",
+      desc: "Follow the program's defined process for deployment to a HireShala partner company.",
     },
   ];
 
   return (
     <div className="w-full">
+      {/* 60-day deployment commitment alert banner */}
+      <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 sm:p-4 flex items-start gap-3 mb-6 sm:mb-8 shadow-2xs">
+        <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+          <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </span>
+        <div>
+          <h4 className="font-hanken font-semibold text-xs sm:text-sm text-slate-900 leading-snug">
+            60-day deployment commitment
+          </h4>
+          <p className="font-hanken mt-0.5 text-xs text-slate-600 leading-relaxed font-normal">
+            HireShala commits to deploying eligible registered candidates to a partner company within 60 days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.
+          </p>
+        </div>
+      </div>
+
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
-          WHAT YOU BUILD
+        <span className="font-hanken text-[#0052CC] font-bold text-[11px] tracking-wider uppercase block">
+          PROGRAM BENEFITS
         </span>
-        <h2 className="font-bold text-base sm:text-2xl text-slate-900 tracking-tight mt-1">
-          Experience that goes beyond the classroom.
+        <h2 className="font-hanken font-semibold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
+          What you get with Corporate Launchpad
         </h2>
-        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
-          The Launchpad focuses on practical exposure so you can demonstrate what you can
-          do—not just what you have studied.
+        <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+          A guided path to build practical ability and workplace readiness.
         </p>
       </div>
 
-      {/* 6 Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-6 sm:mt-8">
-        {cards.map((c, idx) => {
-          const Icon = c.icon;
-          return (
-            <div
-              key={idx}
-              className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 lg:p-8 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-between h-full group"
-            >
-              <div>
-                <div
-                  className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 mb-5 sm:mb-6 transition-transform duration-200 group-hover:scale-105 ${c.bgColor || "bg-blue-50 border border-blue-100/80"
-                    } ${c.iconColor || "text-[#0052CC]"}`}
-                >
-                  <Icon className="w-5 h-5 stroke-[2]" />
-                </div>
-
-                <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
-                  {c.title}
-                </h3>
-                <p className="font-hanken mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
-                  {c.desc}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+      {/* 6 Benefits Cards Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mt-5 sm:mt-6">
+        {benefits.map((item) => (
+          <div
+            key={item.num}
+            className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-blue-200 transition-all duration-200 flex flex-col justify-start group"
+          >
+            <span className="font-hanken inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0052CC] font-semibold text-xs tracking-wide mb-3 w-fit">
+              {item.num}
+            </span>
+            <h3 className="font-hanken font-semibold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+              {item.title}
+            </h3>
+            <p className="font-hanken mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+              {item.desc}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -1,68 +1,69 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { HelpCircle } from "lucide-react";
 
-/* Team components */
-import HelpModal from "../../../landing_page/Premium/components/HelpModal";
+/* Modal components matching exact preview screenshots */
+import CorporateHelpModal from "./components/CorporateHelpModal";
+import CorporateRegistrationModal from "./components/CorporateRegistrationModal";
 
 /* Page sections */
 import CorporateHeroBanner from "./components/CorporateHeroBanner";
 import WhatYouBuild from "./components/WhatYouBuild";
 import TwelveMonthJourney from "./components/TwelveMonthJourney";
-import WhoItsFor from "./components/WhoItsFor";
 import ProgramInvestment from "./components/ProgramInvestment";
 import CorporateCtaBar from "./components/CorporateCtaBar";
 import CorporateFaqSection from "./components/CorporateFaqSection";
 
 export default function CorporateLaunchpad() {
-  const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [regOpen, setRegOpen] = useState(false);
 
   const handleOpenHelp = () => setHelpOpen(true);
   const handleCloseHelp = () => setHelpOpen(false);
 
+  const handleOpenReg = () => setRegOpen(true);
+  const handleCloseReg = () => setRegOpen(false);
+
   const handleScrollToExplore = () => {
-    const el = document.getElementById("what-you-build");
+    const el = document.getElementById("program-benefits");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-  const handleApply = () => {
-    navigate("/student/go-premium/corporate-launchpad/apply");
-  };
-
   return (
-    <main className="min-h-screen bg-[#F8FAFC] pb-16 pt-3 sm:pt-6">
-      <div className=" mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
+    <main className="min-h-screen bg-[#F8FAFC] pb-14 pt-3 sm:pt-5">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         {/* 1. Hero Banner matching exact screenshot */}
         <CorporateHeroBanner
           onExplore={handleScrollToExplore}
           onQuestion={handleOpenHelp}
-          onApply={handleApply}
+          onApply={handleOpenReg}
         />
 
-        {/* 2. What You Build */}
-        <div id="what-you-build" className="scroll-mt-6">
+        {/* 2. 60-Day Deployment Commitment & Program Benefits */}
+        <div id="program-benefits" className="scroll-mt-6">
           <WhatYouBuild />
         </div>
 
-        {/* 3. 12-Month Journey */}
-        <div id="journey-section" className="scroll-mt-6">
+        {/* 3. After You Register - 4 Steps */}
+        <div id="next-steps-section" className="scroll-mt-6">
           <TwelveMonthJourney />
         </div>
 
-        {/* 4. Who It's For */}
-        <WhoItsFor />
+        {/* 4. Transparent Pricing & Fee Summary */}
+        <ProgramInvestment
+          onEnroll={handleOpenReg}
+          onAsk={handleOpenHelp}
+        />
 
-        {/* 5. Program Investment */}
-        <ProgramInvestment onEnroll={handleOpenHelp} />
-
-        {/* 6. Frequently Asked Questions */}
+        {/* 5. Frequently Asked Questions */}
         <CorporateFaqSection />
 
-        {/* 7. Ready to Build Experience CTA Bar */}
-        <CorporateCtaBar onTalk={handleOpenHelp} />
+        {/* 6. Ready to Take Your Next Career Step CTA & Disclaimer */}
+        <CorporateCtaBar
+          onRegister={handleOpenReg}
+          onTalk={handleOpenHelp}
+        />
       </div>
 
       {/* Floating Action Button: NEED HELP */}
@@ -77,11 +78,16 @@ export default function CorporateLaunchpad() {
         </button>
       </div>
 
-      {/* Need Help / Enquiry Modal */}
-      <HelpModal
+      {/* Corporate Launchpad Registration Modal */}
+      <CorporateRegistrationModal
+        isOpen={regOpen}
+        onClose={handleCloseReg}
+      />
+
+      {/* Help & Enquiry Modal */}
+      <CorporateHelpModal
         isOpen={helpOpen}
         onClose={handleCloseHelp}
-        defaultProgram="Corporate Launchpad"
       />
     </main>
   );
