@@ -121,7 +121,12 @@ export default function Select({
   );
 
   return (
-    <div className={`w-full flex flex-col gap-1.5 ${className}`} ref={dropdownRef}>
+    <div
+      className={`w-full flex flex-col gap-1.5 transition-all ${
+        isOpen ? "relative z-30" : "relative z-0"
+      } ${className}`}
+      ref={dropdownRef}
+    >
       {label && (
         <label className="block text-sm font-bold text-gray-800 select-none">
           {label} {required && <span className="text-red-500">*</span>}
@@ -224,7 +229,7 @@ export default function Select({
                         }
                       `}
                     >
-                      <span className="truncate">{opt.label}</span>
+                      <span className="break-words line-clamp-2 leading-snug text-left">{opt.label}</span>
                       {isSelected && <Check size={16} className="shrink-0 text-[#2563EB]" />}
                     </div>
                   );

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import Select from "../../../../../components/Common_ui/Select/Select";
@@ -33,7 +32,6 @@ const TERMS_OPTIONS = [
 ];
 
 export default function CorporateRegistrationModal({ isOpen, onClose }) {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     fullName: "",
     mobileNumber: "",
@@ -99,12 +97,15 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
     if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
     if (!formData.mobileNumber.trim()) {
       newErrors.mobileNumber = "Mobile number is required";
-    } else if (!/^\d{10}$/.test(formData.mobileNumber.replace(/\D/g, ""))) {
-      newErrors.mobileNumber = "Please enter a valid 10-digit mobile number";
+    } else {
+      const digits = formData.mobileNumber.replace(/\D/g, "");
+      if (digits.length !== 10 && !(digits.length === 12 && digits.startsWith("91"))) {
+        newErrors.mobileNumber = "Please enter a valid 10-digit mobile number";
+      }
     }
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       newErrors.email = "Please enter a valid email address";
     }
     if (!formData.education) newErrors.education = "Please select your education";
@@ -149,11 +150,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
       };
 
       localStorage.setItem(userDraftKey, JSON.stringify(updatedDraft));
-      toast.success("Details saved! Proceeding to complete registration.");
+      toast.success("Registration details submitted successfully! Our team will contact you shortly.");
       onClose();
-      
     } catch (err) {
-      console.error("Error starting registration:", err);
+      console.error("Error submitting registration:", err);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -161,7 +161,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-[560px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp"
         onClick={(e) => e.stopPropagation()}
@@ -250,7 +253,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
           </div>
 
           {/* Education & Preferred Domain */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-20">
             <Select
               label="Education"
               required
@@ -279,7 +282,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
           </div>
 
           {/* Payment and program terms */}
-          <div>
+          <div className="relative z-10">
             <Select
               label="Payment and program terms"
               required

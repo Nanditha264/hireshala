@@ -52,7 +52,6 @@ const CorporateLaunchpadLanding = lazy(
 );
 const ManagedHiringList = lazy(
   () => import("../pages/landing_page/managedhiring/ManagedHiringList"),
-
 );
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 
@@ -254,7 +253,6 @@ const PublicRoute = () => {
             path="/premium/corporate-launchpad"
             element={<CorporateLaunchpadLanding />}
           />
-         
         </Route>
 
         {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
@@ -329,14 +327,6 @@ const PublicRoute = () => {
             <Route
               path="/student/go-premium/corporate-launchpad"
               element={<CorporateLaunchpad />}
-            />
-            <Route
-              path="/student/go-premium/corporate-launchpad/apply"
-              element={<CorporateLaunchpadApplication />}
-            />
-            <Route
-              path="/student/go-premium/corporate-launchpad/CorporateLaunchpadStudent"
-              element={<CorporateLaunchpadApplication />}
             />
             <Route
               path="/student/settings"
