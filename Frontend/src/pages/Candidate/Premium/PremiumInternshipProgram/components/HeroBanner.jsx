@@ -74,7 +74,7 @@ export default function HeroBanner({ onEnroll, onHowItWorks }) {
             </div>
 
             {/* Price */}
-            <div className="mt-2 font-black text-3xl sm:text-4xl lg:text-[40px] text-slate-950 tracking-tight">
+            <div className="mt-2 font-semibold text-3xl sm:text-4xl lg:text-[40px] text-slate-950 tracking-tight">
               ₹10,000
             </div>
             <p className="mt-0.5 text-xs text-slate-400 font-medium">

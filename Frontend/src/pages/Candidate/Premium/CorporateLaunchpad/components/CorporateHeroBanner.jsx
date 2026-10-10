@@ -5,10 +5,10 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
   return (
     <div className="w-full">
       {/* Breadcrumb */}
-      <div className="font-hanken flex items-center gap-1.5 text-xs font-medium mb-3 text-slate-500">
+      <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold mb-3.5 sm:mb-4 text-slate-500">
         <span className="hover:text-slate-700 transition-colors cursor-pointer">Go Premium</span>
         <span className="text-slate-300">/</span>
-        <span className="text-[#0052CC] font-semibold">Corporate Launchpad</span>
+        <span className="text-[#0052CC] font-bold">Corporate Launchpad</span>
       </div>
 
       {/* Main Royal Blue Hero Banner Card */}
@@ -21,37 +21,37 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
           {/* Left Column: Heading, Subtitle & Action Buttons */}
           <div className="flex-1 w-full max-w-xl text-left">
             {/* Pill Badge */}
-            <div className="font-hanken inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-md rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-semibold text-white tracking-wider uppercase mb-3.5 sm:mb-4">
+            <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-4 sm:mb-5">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
               <span>HIRESHALA · CORPORATE LAUNCHPAD</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-hanken font-semibold text-2xl sm:text-3xl lg:text-[38px] xl:text-[42px] leading-tight tracking-tight text-white">
+            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px] xl:text-[52px] leading-[1.14] tracking-tight text-white">
               Move from fresher to <br className="hidden lg:inline" />
               work-ready professional.
             </h1>
 
             {/* Description */}
-            <p className="font-hanken mt-2.5 sm:mt-3 text-xs sm:text-sm text-blue-50/90 leading-relaxed font-normal max-w-lg">
+            <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-blue-50/90 leading-relaxed font-normal max-w-xl">
               A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a HireShala partner company.
             </p>
 
             {/* Action Buttons */}
-            <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={onApply}
-                className="font-hanken h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-semibold text-xs sm:text-sm px-5 sm:px-6 rounded-full shadow-sm hover:shadow transition-all duration-150 cursor-pointer active:scale-98"
+                className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-bold text-sm sm:text-base px-6 sm:px-7 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
               >
                 <span>Register Now</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
               <button
                 type="button"
                 onClick={onQuestion}
-                className="font-hanken h-10 sm:h-11 inline-flex items-center justify-center gap-2 border border-white/30 bg-white/10 hover:bg-white/20 text-white font-medium text-xs sm:text-sm px-5 sm:px-6 rounded-full backdrop-blur-xs transition-all duration-150 cursor-pointer active:scale-98"
+                className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 border border-white/40 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base px-6 sm:px-7 rounded-full backdrop-blur-xs transition-all duration-200 cursor-pointer active:scale-98"
               >
                 <span>Help & Enquiry</span>
               </button>
@@ -61,17 +61,17 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
           {/* Right Column: Floating White Pricing Card */}
           <div className="w-full lg:w-[350px] xl:w-[360px] shrink-0 bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xl text-slate-900 border border-slate-100">
             {/* Top Row: Label */}
-            <span className="font-hanken text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-slate-400 block">
+            <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-slate-400 block">
               TOTAL PROGRAM FEE
             </span>
 
             {/* Price */}
-            <div className="font-hanken mt-1.5 font-bold text-2xl sm:text-3xl lg:text-[34px] text-slate-900 tracking-tight leading-none">
+            <div className="mt-1.5 font-semibold text-3xl sm:text-4xl lg:text-[40px] text-slate-950 tracking-tight leading-none">
               ₹1,20,000
             </div>
 
             {/* Subtitle */}
-            <p className="font-hanken mt-1.5 text-xs text-slate-500 font-normal">
+            <p className="mt-1.5 text-xs text-slate-400 font-medium">
               Complete 12-month program
             </p>
 
@@ -79,7 +79,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             <div className="border-t border-slate-100 my-4" />
 
             {/* Checklist items */}
-            <div className="space-y-2.5 font-hanken text-xs sm:text-[13px] text-slate-600 font-normal">
+            <div className="space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
               <div className="flex items-center gap-2.5">
                 <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
                   <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -108,13 +108,13 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
 
             {/* Start Your Registration Inner Card */}
             <div className="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/60 p-3.5 sm:p-4">
-              <span className="font-hanken text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                 START YOUR REGISTRATION
               </span>
-              <div className="font-hanken mt-1 font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
+              <div className="mt-1 font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
                 ₹1,000
               </div>
-              <p className="font-hanken mt-0.5 text-[11px] text-slate-500 font-normal">
+              <p className="mt-0.5 text-[11px] text-slate-500 font-normal">
                 Paid first · Adjusted against the total program fee
               </p>
             </div>
@@ -123,10 +123,10 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             <button
               type="button"
               onClick={onApply}
-              className="font-hanken mt-4 w-full h-11 inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-5 rounded-xl shadow-[0_4px_12px_rgba(37,99,235,0.2)] hover:shadow-[0_6px_16px_rgba(37,99,235,0.3)] transition-all cursor-pointer"
+              className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
             >
               <span>Begin Registration</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
         </div>

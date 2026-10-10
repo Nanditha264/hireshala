@@ -32,13 +32,13 @@ export default function TwelveMonthJourney() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-[11px] tracking-wider uppercase block">
+        <span className="text-[#0052CC] font-bold text-[11px] sm:text-xs tracking-wider uppercase block">
           AFTER YOU REGISTER
         </span>
-        <h2 className="font-hanken font-semibold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
+        <h2 className="font-bold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
           Your next steps, explained clearly
         </h2>
-        <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
           Registration starts the process. HireShala’s team guides you through the next steps.
         </p>
       </div>
@@ -48,22 +48,22 @@ export default function TwelveMonthJourney() {
         {steps.map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-blue-200 transition-all duration-200 flex flex-col justify-between"
+            className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xs hover:border-blue-200 transition-all duration-200 flex flex-col justify-between"
           >
             <div>
-              <span className="font-hanken text-[#0052CC] font-semibold text-[10px] sm:text-[11px] uppercase tracking-wider block mb-2">
+              <span className="text-[#0052CC] font-bold text-[10px] sm:text-[11px] uppercase tracking-wider block mb-2">
                 {item.step}
               </span>
-              <h3 className="font-hanken font-semibold text-sm sm:text-base text-slate-900 leading-snug">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
                 {item.title}
               </h3>
-              <p className="font-hanken mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+              <p className="mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                 {item.desc}
               </p>
             </div>
 
             <div className="mt-5">
-              <span className="font-hanken inline-block bg-slate-100/90 text-slate-600 text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-md">
+              <span className="inline-block bg-slate-100 text-slate-600 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-md">
                 {item.tag}
               </span>
             </div>

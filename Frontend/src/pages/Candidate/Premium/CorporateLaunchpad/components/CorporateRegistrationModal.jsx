@@ -172,10 +172,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
         {/* Header */}
         <div className="p-6 sm:p-7 pb-4 sm:pb-5 flex items-start justify-between gap-4 border-b border-slate-100 rounded-t-3xl bg-white">
           <div>
-            <h2 className="font-hanken font-bold text-2xl sm:text-[26px] text-slate-900 tracking-tight leading-tight">
+            <h2 className="font-bold text-2xl sm:text-[26px] text-slate-900 tracking-tight leading-tight">
               Corporate Launchpad Registration
             </h2>
-            <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+            <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
               Share your details to begin your registration.
             </p>
           </div>
@@ -189,7 +189,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 sm:p-7 pt-5 space-y-4 font-hanken">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-7 pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Full Name */}
             <div>
@@ -202,9 +202,8 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
                 value={formData.fullName}
                 onChange={handleChange}
                 placeholder="Enter your full name"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${
-                  errors.fullName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
+                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.fullName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
+                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
               />
               {errors.fullName && (
                 <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.fullName}</p>
@@ -222,9 +221,8 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
                 value={formData.mobileNumber}
                 onChange={handleChange}
                 placeholder="Enter mobile number"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${
-                  errors.mobileNumber ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
+                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.mobileNumber ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
+                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
               />
               {errors.mobileNumber && (
                 <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.mobileNumber}</p>
@@ -243,9 +241,8 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
               value={formData.email}
               onChange={handleChange}
               placeholder="you@example.com"
-              className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${
-                errors.email ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-              } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
+              className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.email ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
+                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
             />
             {errors.email && (
               <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.email}</p>
@@ -282,7 +279,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
           </div>
 
           {/* Payment and program terms */}
-          <div className="relative z-10">
+          <div className="relative ">
             <Select
               label="Payment and program terms"
               required

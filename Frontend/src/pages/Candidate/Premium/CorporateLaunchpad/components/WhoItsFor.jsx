@@ -24,7 +24,7 @@ export default function WhoItsFor() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
+        <span className="text-[#0052CC] font-bold text-xs sm:text-[13px] tracking-wider uppercase block">
           WHO IT'S FOR
         </span>
         <h2 className="font-bold text-base sm:text-2xl text-slate-900 tracking-tight mt-1">
@@ -42,10 +42,10 @@ export default function WhoItsFor() {
             key={idx}
             className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 lg:p-8 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-start h-full group"
           >
-            <h3 className="font-hanken font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+            <h3 className="font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
               {item.title}
             </h3>
-            <p className="font-hanken mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
+            <p className="mt-2.5 text-xs sm:text-[13.5px] text-slate-500 leading-relaxed font-normal">
               {item.desc}
             </p>
           </div>

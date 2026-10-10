@@ -41,13 +41,13 @@ export default function CorporateFaqSection() {
     <div className="w-full">
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-[11px] tracking-wider uppercase block">
+        <span className="text-[#0052CC] font-bold text-[11px] sm:text-xs tracking-wider uppercase block">
           FAQS
         </span>
-        <h2 className="font-hanken font-semibold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
+        <h2 className="font-bold text-xl sm:text-2xl text-slate-900 tracking-tight mt-1">
           Frequently asked questions
         </h2>
-        <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
           Important information before you register.
         </p>
       </div>
@@ -59,7 +59,7 @@ export default function CorporateFaqSection() {
           return (
             <div
               key={faq.id}
-              className="rounded-xl border border-slate-200/70 bg-white shadow-2xs overflow-hidden transition-all duration-150"
+              className="rounded-xl border border-slate-200/80 bg-white shadow-2xs overflow-hidden transition-all duration-150"
             >
               <button
                 type="button"
@@ -67,11 +67,11 @@ export default function CorporateFaqSection() {
                 className="w-full p-4 sm:p-4.5 flex items-center justify-between gap-3 text-left cursor-pointer group select-none"
                 aria-expanded={isOpen}
               >
-                <span className="font-hanken font-medium sm:font-semibold text-xs sm:text-sm text-slate-900 leading-snug">
+                <span className="font-bold text-xs sm:text-sm text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
                   {faq.q}
                 </span>
 
-                <span className="shrink-0 text-[#2563EB]">
+                <span className="shrink-0 text-[#0052CC]">
                   {isOpen ? (
                     <X className="w-4 h-4 stroke-[2]" />
                   ) : (
@@ -81,7 +81,7 @@ export default function CorporateFaqSection() {
               </button>
 
               {isOpen && (
-                <div className="px-4 pb-4 sm:px-4.5 sm:pb-4.5 pt-0 font-hanken text-xs text-slate-500 leading-relaxed font-normal">
+                <div className="px-4 pb-4 sm:px-4.5 sm:pb-4.5 pt-0 text-xs text-slate-500 leading-relaxed font-normal">
                   {faq.a}
                 </div>
               )}

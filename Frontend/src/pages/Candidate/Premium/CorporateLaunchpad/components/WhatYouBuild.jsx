@@ -44,10 +44,10 @@ export default function WhatYouBuild() {
           </svg>
         </span>
         <div>
-          <h4 className="font-hanken font-semibold text-xs sm:text-sm text-slate-900 leading-snug">
-            60-day deployment commitment
+          <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
+            60-Day Deployment Commitment
           </h4>
-          <p className="font-hanken mt-0.5 text-xs text-slate-600 leading-relaxed font-normal">
+          <p className="mt-0.5 text-xs text-slate-600 leading-relaxed font-normal">
             HireShala commits to deploying eligible registered candidates to a partner company within 60 days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.
           </p>
         </div>
@@ -55,13 +55,13 @@ export default function WhatYouBuild() {
 
       {/* Section Header */}
       <div>
-        <span className="font-hanken text-[#0052CC] font-bold text-[11px] tracking-wider uppercase block">
+        <span className="text-[#0052CC] font-bold text-[11px] sm:text-xs tracking-wider uppercase block">
           PROGRAM BENEFITS
         </span>
-        <h2 className="font-hanken font-semibold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
+        <h2 className="font-bold text-xl sm:text-2xl lg:text-[26px] text-slate-900 tracking-tight mt-1">
           What you get with Corporate Launchpad
         </h2>
-        <p className="font-hanken mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+        <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
           A guided path to build practical ability and workplace readiness.
         </p>
       </div>
@@ -71,15 +71,15 @@ export default function WhatYouBuild() {
         {benefits.map((item) => (
           <div
             key={item.num}
-            className="rounded-2xl border border-slate-200/70 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-sm hover:border-blue-200 transition-all duration-200 flex flex-col justify-start group"
+            className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xs hover:border-blue-200 transition-all duration-200 flex flex-col justify-start group"
           >
-            <span className="font-hanken inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0052CC] font-semibold text-xs tracking-wide mb-3 w-fit">
+            <span className="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0052CC] font-bold text-xs tracking-wide mb-3 w-fit">
               {item.num}
             </span>
-            <h3 className="font-hanken font-semibold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
+            <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">
               {item.title}
             </h3>
-            <p className="font-hanken mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+            <p className="mt-2 text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
               {item.desc}
             </p>
           </div>
