@@ -254,10 +254,7 @@ const PublicRoute = () => {
             path="/premium/corporate-launchpad"
             element={<CorporateLaunchpadLanding />}
           />
-          <Route
-            path="/premium/corporate-launchpad/apply"
-            element={<CorporateLaunchpadApplication />}
-          />
+         
         </Route>
 
         {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
