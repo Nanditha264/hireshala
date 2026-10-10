@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import RecuriterNavbar from "../../Navbar/RecuriterNavbar";
@@ -6,10 +7,12 @@ import RecruiterForm from "./RecruiterForm";
 
 /**
  * RecruiterInfo Page
- * Pixel-perfect Recruiter details form page matching Figma design specs.
+ * Recruiter details form page matching Image 2 design specs.
+ * Top heading and left sidebar stay fixed ("ruka rahe"), only the form card scrolls up and down.
  */
 const RecruiterInfo = () => {
   const navigate = useNavigate();
+  const formContainerRef = useRef(null);
 
   const handleSuccess = (data) => {
     console.log("Recruiter Information Submitted:", data);
@@ -21,8 +24,14 @@ const RecruiterInfo = () => {
     navigate("/recruiter/company-info", { state: { recruiterData: data } });
   };
 
+  const handleAsideWheel = (e) => {
+    if (formContainerRef.current) {
+      formContainerRef.current.scrollTop += e.deltaY;
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col font-inter relative bg-[#F2F5FC] text-[#101828] selection:bg-blue-100">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-inter relative bg-[#F8FAFC] text-[#101828] selection:bg-blue-100">
       {/* Recruiter Navbar */}
       <RecuriterNavbar />
 
@@ -30,10 +39,84 @@ const RecruiterInfo = () => {
       <BackgroundDesign />
 
       {/* Main Content Area */}
-      <main className="relative z-10 grow flex items-center justify-center mt-3 sm:mt-6 p-3 sm:p-6 lg:p-8">
-        <div className="w-full max-w-[1150px] bg-white rounded-[18px] sm:rounded-[24px] border border-[#BFC6D1] shadow-[0px_4px_24px_rgba(16,24,40,0.06)] p-4 sm:p-10 md:p-12 transition-all">
-          {/* Recruiter Form */}
-          <RecruiterForm onSubmitSuccess={handleSuccess} />
+      <main className="relative z-10 grow flex justify-center pt-3 pb-4 sm:pt-4 sm:pb-6 px-4 sm:px-6 lg:px-8 lg:overflow-hidden">
+        <div className="w-full max-w-[1240px] flex flex-col h-full">
+          {/* Page Header - Stays Fixed at Top */}
+          <div className="mb-3 sm:mb-4 shrink-0">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#101828] tracking-tight">
+              Complete your profile
+            </h1>
+            <p className="mt-0.5 text-xs sm:text-sm text-[#475467]">
+              Add your details and company information to continue setting up your recruiter account.
+            </p>
+          </div>
+
+          {/* 2-Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start grow lg:min-h-0 lg:overflow-hidden pb-1">
+            {/* Left Sidebar - Stays Fixed in Place */}
+            <aside
+              onWheel={handleAsideWheel}
+              className="lg:col-span-4 xl:col-span-3 space-y-4 shrink-0 select-none"
+            >
+              {/* Stepper Card */}
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs">
+                <p className="text-[11px] font-bold tracking-wider text-[#94A3B8] uppercase mb-4">
+                  PROFILE SETUP
+                </p>
+
+                {/* Step 1: Active */}
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-full bg-[#155EEF] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                    1
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-semibold text-[#101828] leading-tight">
+                      Recruiter details
+                    </h3>
+                    <p className="text-xs text-[#64748B] mt-0.5 leading-snug">
+                      Contact and professional information
+                    </p>
+                  </div>
+                </div>
+
+                {/* Connecting Line */}
+                <div className="w-[2px] h-6 bg-[#E2E8F0] ml-3.5 my-1.5" />
+
+                {/* Step 2: Inactive */}
+                <div className="flex items-start gap-3">
+                  <div className="w-7 h-7 rounded-full border border-[#CBD5E1] text-[#94A3B8] bg-white flex items-center justify-center font-semibold text-xs shrink-0">
+                    2
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-[#64748B] leading-tight">
+                      Company details
+                    </h3>
+                    <p className="text-xs text-[#94A3B8] mt-0.5 leading-snug">
+                      Organization and business information
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Helper Card */}
+              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+                <h4 className="text-xs font-bold text-[#101828]">
+                  Why is this needed?
+                </h4>
+                <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
+                  Accurate recruiter and company details help HireShala review your account.
+                </p>
+              </div>
+            </aside>
+
+            {/* Right Main Form Card - Scrolls Up & Down Only */}
+            <div
+              ref={formContainerRef}
+              className="lg:col-span-8 xl:col-span-9 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 md:p-9 shadow-xs lg:h-full lg:max-h-full lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent]"
+            >
+              <RecruiterForm onSubmitSuccess={handleSuccess} />
+            </div>
+          </div>
         </div>
       </main>
     </div>

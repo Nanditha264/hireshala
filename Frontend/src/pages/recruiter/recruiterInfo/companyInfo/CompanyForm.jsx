@@ -1,247 +1,96 @@
 import { useCallback, useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { FileText, Calendar, ArrowRight, Loader2 } from "lucide-react";
-import { FaLinkedin, FaInstagram, FaTwitter, FaFacebook } from "react-icons/fa";
+import { Check, Info, Loader2 } from "lucide-react";
 
-import InputField from "./components/InputField";
-import SocialField from "./components/SocialField";
-import LogoUploadField from "./components/LogoUploadField";
 import {
   EMAIL_REGEX,
   PHONE_REGEX,
-  INPUT_CLASS,
-  LABEL_CLASS,
-  ERROR_CLASS,
-  SUBMIT_BUTTON_STYLE,
+  ERROR_CLASS as ERROR_CLASSES,
 } from "../formConstants";
-import {
-  companyInfo,
-  companyLogoUpload,
-} from "../../../../services/recuriter/recruiter-profile";
+import { companyInfo } from "../../../../services/recuriter/recruiter-profile";
 
-const required = (label) => ({ required: `${label} is required` });
+const sanitizePhoneNumber = (value, maxLength = 10) =>
+  value.replace(/\D/g, "").slice(0, maxLength);
 
-// Helper function to create API payload from form data
-const createApiPayload = (data) => {
-  const payload = {
-    organizationName: data.organizationName,
-    industry: data.industry || "Technology",
-    officialEmail: data.officeEmail,
-    companyDescription: data.companyDescription,
-    contactNumber: data.contactNo,
-    location: data.location,
-    linkedin: data.linkedin || "",
-    instagram: data.instagram || "",
-    twitter: data.twitter || "",
-    facebook: data.facebook || "",
-    website: data.websiteUrl || "",
-    registrationDate: data.registrationDate,
-  };
-
-  // Remove empty optional fields
-  const optionalFields = [
-    "linkedin",
-    "instagram",
-    "twitter",
-    "facebook",
-    "website",
-  ];
-  optionalFields.forEach((key) => {
-    if (payload[key] === "") {
-      delete payload[key];
-    }
-  });
-
-  return payload;
-};
-
-// Helper function to handle logo upload
-const uploadCompanyLogo = async (companyId, logoFile) => {
-  if (!logoFile || !(logoFile instanceof File) || !companyId) {
-    return { success: true, skipped: true };
-  }
-
-  try {
-    const logoResponse = await companyLogoUpload(companyId, logoFile);
-
-    if (logoResponse && logoResponse.success) {
-      console.info("Company logo uploaded successfully");
-      return { success: true };
-    } else {
-      console.error(
-        "Logo upload failed:",
-        logoResponse?.error || "Unknown error",
-      );
-      return {
-        success: false,
-        message:
-          "Company created but logo upload failed. You can upload it later.",
-      };
-    }
-  } catch (error) {
-    console.error(
-      "Logo upload error:",
-      error instanceof Error ? error.message : String(error),
-    );
-    return {
-      success: false,
-      message:
-        "Company created but logo upload encountered an error. You can upload it later.",
-    };
-  }
-};
-
-// Helper function to save data to localStorage
-const saveToLocalStorage = (data) => {
-  try {
-    const dataToSave = {
-      organizationName: data.organizationName,
-      officeEmail: data.officeEmail,
-      companyLogo: data.companyLogo,
-      companyDescription: data.companyDescription,
-      contactNo: data.contactNo,
-      location: data.location,
-      linkedin: data.linkedin || "",
-      instagram: data.instagram || "",
-      twitter: data.twitter || "",
-      facebook: data.facebook || "",
-      websiteUrl: data.websiteUrl,
-      registrationDate: data.registrationDate,
-    };
-    localStorage.setItem("companyInfoData", JSON.stringify(dataToSave));
-  } catch (error) {
-    console.error(
-      "Failed to save to localStorage:",
-      error instanceof Error ? error.message : String(error),
-    );
-  }
-};
-
-// Helper function to extract company ID from response
-const extractCompanyId = (response) => {
-  return (
-    response.data?.id ||
-    response.data?._id ||
-    response.data?.data?.id ||
-    response.data?.data?._id
-  );
+const FIELD_ERROR_MESSAGES = {
+  required: (label) => `${label} is required`,
+  email: "Enter a valid official email",
+  phone: "Contact number must be exactly 10 digits",
+  whatsapp: "Whatsapp number must be exactly 10 digits",
 };
 
 const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
   const {
     register,
     handleSubmit,
-    watch,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm({ mode: "onTouched" });
 
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
 
-  // Load data from localStorage or API on component mount
+  // Load existing data from localStorage or API
   useEffect(() => {
     const loadCompanyData = async () => {
-      // First check localStorage
       const cachedData = localStorage.getItem("companyInfoData");
       if (cachedData) {
         try {
           const companyData = JSON.parse(cachedData);
-          console.log("Loading company data from localStorage:", companyData);
-
-          // Set all form fields from localStorage
           Object.keys(companyData).forEach((key) => {
-            let value = companyData[key];
-
-            // Convert date format if it's the registrationDate field
-            if (key === "registrationDate" && value) {
-              // If date is in DD-MM-YYYY format, convert to YYYY-MM-DD for date input
-              if (value.includes("-") && value.length === 10) {
-                const parts = value.split("-");
-                if (parts.length === 3 && parts[0].length === 2) {
-                  // DD-MM-YYYY -> YYYY-MM-DD
-                  value = `${parts[2]}-${parts[1]}-${parts[0]}`;
-                }
-              }
-            }
-
-            setValue(key, value);
+            setValue(key, companyData[key], {
+              shouldValidate: false,
+              shouldDirty: true,
+              shouldTouch: false,
+            });
           });
-          console.log("Company data loaded from localStorage");
         } catch (error) {
           console.error("Failed to load company data from localStorage:", error);
         }
       } else {
-        // No cached data - fetch from API
-        console.log("No cached company data, fetching from API...");
         try {
-          // Import the fetch function dynamically to avoid circular imports
-          const { default: PrivateApi } = await import("../../../../utils/privateApi");
-          
+          const { default: PrivateApi } = await import(
+            "../../../../utils/privateApi"
+          );
           const response = await PrivateApi.get("/companies");
-          console.log("Companies API response:", response.data);
-          
+
           if (response.data?.data) {
             const apiData = response.data.data;
-            console.log("Raw API data:", apiData);
-            
-            // Map API response to form fields with exact field names from your response
             const formData = {
-              organizationName: apiData.organizationName || "",
-              officeEmail: apiData.officialEmail || "",
-              companyDescription: apiData.companyDescription || "",
-              contactNo: apiData.contactNumber || "",
-              location: apiData.location || "",
+              organizationName:
+                apiData.organizationName || apiData.companyName || "",
+              officeEmail:
+                apiData.officialEmail || apiData.officeEmail || apiData.email || "",
+              contactNo:
+                apiData.contactNumber || apiData.contactNo || "",
+              whatsappNo:
+                apiData.whatsappNumber || apiData.whatsappNo || "",
               linkedin: apiData.linkedin || "",
               instagram: apiData.instagram || "",
-              twitter: apiData.twitter || "",
-              facebook: apiData.facebook || "",
-              websiteUrl: apiData.website || "",
-              registrationDate: apiData.registrationDate || "",
+              websiteUrl: apiData.website || apiData.websiteUrl || "",
+              registrationNumber: apiData.registrationNumber || "",
+              cinNumber: apiData.cinNumber || "",
+              yearFounded: apiData.yearFounded || "",
+              companySize: apiData.companySize || "",
+              headquartersLocation:
+                apiData.headquartersLocation || apiData.location || "",
+              fullAddress:
+                apiData.fullAddress || apiData.companyDescription || "",
             };
-            
-            console.log("Mapped form data:", formData);
-            
-            // Set form values
+
             Object.keys(formData).forEach((key) => {
-              let value = formData[key];
-              
-              // Convert ISO date to YYYY-MM-DD format for date input
-              if (key === "registrationDate" && value) {
-                try {
-                  // Handle ISO date format (2026-09-29T00:00:00.000Z)
-                  if (value.includes("T")) {
-                    value = value.split("T")[0]; // Extract YYYY-MM-DD part
-                  }
-                  // Handle DD-MM-YYYY format
-                  else if (value.includes("-") && value.length === 10) {
-                    const parts = value.split("-");
-                    if (parts.length === 3 && parts[0].length === 2) {
-                      value = `${parts[2]}-${parts[1]}-${parts[0]}`;
-                    }
-                  }
-                } catch (err) {
-                  console.error("Date conversion error:", err);
-                }
+              if (formData[key]) {
+                setValue(key, formData[key], {
+                  shouldValidate: false,
+                  shouldDirty: false,
+                  shouldTouch: false,
+                });
               }
-              
-              console.log(`Setting field "${key}" with value:`, value);
-              setValue(key, value, {
-                shouldValidate: false,
-                shouldDirty: false,
-                shouldTouch: false,
-              });
             });
-            
-            // Save to localStorage for future use (but don't persist to backend)
+
             localStorage.setItem("companyInfoData", JSON.stringify(formData));
-            console.log("✅ Company data saved to localStorage for form pre-fill only");
-          } else {
-            console.log("No company data found in API response");
           }
-        } catch (error) {
-          console.error("Error fetching company data from API:", error);
-          console.log("Error details:", error.response?.data || error.message);
-          // Don't show error to user - they may not have created company yet
+        } catch {
+          // Ignore prefill errors
         }
       }
     };
@@ -249,323 +98,489 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     loadCompanyData();
   }, [setValue]);
 
-  const handleContactInput = useCallback((event) => {
-    event.target.value = event.target.value.replace(/\D/g, "").slice(0, 10);
+  const handlePhoneInput = useCallback((event, maxLength = 10) => {
+    event.target.value = sanitizePhoneNumber(event.target.value, maxLength);
   }, []);
 
-  const submitForm = useCallback(
-    async (data) => {
-      setIsApiSubmitting(true);
-      try {
-        const apiPayload = createApiPayload(data);
-        const response = await companyInfo(apiPayload);
+  const submitForm = async (data) => {
+    setIsApiSubmitting(true);
+    try {
+      const apiPayload = {
+        organizationName: data.organizationName,
+        officialEmail: data.officeEmail,
+        contactNumber: data.contactNo,
+        whatsappNumber: data.whatsappNo || "",
+        linkedin: data.linkedin || "",
+        instagram: data.instagram || "",
+        website: data.websiteUrl || "",
+        registrationNumber: data.registrationNumber || "",
+        cinNumber: data.cinNumber || "",
+        yearFounded: data.yearFounded || "",
+        companySize: data.companySize,
+        location: data.headquartersLocation,
+        headquartersLocation: data.headquartersLocation,
+        fullAddress: data.fullAddress,
+        companyDescription:
+          data.fullAddress ||
+          `${data.organizationName} based in ${data.headquartersLocation}`,
+        industry: "Technology",
+        registrationDate: data.yearFounded
+          ? `${data.yearFounded}-01-01`
+          : new Date().toISOString().split("T")[0],
+      };
 
-        if (!response || response.success === undefined) {
-          throw new Error("Invalid response from server");
+      // Clean empty strings for optional fields
+      Object.keys(apiPayload).forEach((key) => {
+        if (apiPayload[key] === "") {
+          delete apiPayload[key];
+        }
+      });
+
+      const response = await companyInfo(apiPayload);
+
+      if (response && response.success !== false) {
+        try {
+          localStorage.setItem("companyInfoData", JSON.stringify(data));
+        } catch (storageError) {
+          console.error("Failed to save to localStorage:", storageError);
         }
 
-        if (!response.success) {
-          const errorMessage =
-            response.error?.message ||
-            response.error ||
-            "Failed to save company information. Please try again.";
-          alert(errorMessage);
-          return;
-        }
-
-        const companyId = extractCompanyId(response);
-
-        if (!companyId) {
-          console.warn(
-            "No company ID returned from API. Logo upload will be skipped.",
-          );
-        }
-
-        // Upload company logo
-        const logoResult = await uploadCompanyLogo(companyId, data.companyLogo);
-        if (!logoResult.success && logoResult.message) {
-          alert(logoResult.message);
-        }
-
-        // Save to localStorage
-        saveToLocalStorage(data);
-
-        // Call parent success handler
-        if (onSubmitSuccess) {
-          onSubmitSuccess(data);
-        }
-      } catch (error) {
-        console.error(
-          "Submission error:",
-          error instanceof Error ? error.message : String(error),
-        );
-        alert("An unexpected error occurred. Please try again.");
-      } finally {
-        setIsApiSubmitting(false);
+        onSubmitSuccess?.(data);
+      } else {
+        const errorMessage =
+          response?.error?.message ||
+          response?.error ||
+          "Failed to save company information. Please try again.";
+        alert(errorMessage);
       }
-    },
-    [onSubmitSuccess],
-  );
+    } catch (error) {
+      console.error("Submission error:", error);
+      alert("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsApiSubmitting(false);
+    }
+  };
 
-  const fieldProps = { register, errors };
+  // Thin, clean 1px border styling with subtle focus ring (never thick/mota)
+  const getInputClass = (hasError) =>
+    `w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#101828] placeholder:text-[#94A3B8] outline-none transition ${
+      hasError
+        ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
+        : "border-[#D0D5DD] focus:border-[#155EEF] focus:ring-1 focus:ring-[#155EEF]/20"
+    }`;
+
+  const getTextareaClass = (hasError) =>
+    `w-full p-3.5 rounded-lg border bg-white text-sm text-[#101828] placeholder:text-[#94A3B8] outline-none transition resize-y ${
+      hasError
+        ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
+        : "border-[#D0D5DD] focus:border-[#155EEF] focus:ring-1 focus:ring-[#155EEF]/20"
+    }`;
 
   return (
-    <form
-      onSubmit={handleSubmit(submitForm)}
-      className="space-y-4 sm:space-y-6"
-    >
-      {/* Header */}
-      <div>
-        <h2 className="text-[20px] sm:text-[24px] font-bold text-[#0B2A6B]">
-          Register Your Company
-        </h2>
-        <p className="mt-1 text-[13px] sm:text-[14px] text-[#64748B]">
-          Let's verify your organization before posting opportunities to
-          thousands of students.
-        </p>
-      </div>
-
-      {/* Organization Name & Official E-Mail */}
-      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-3.5 sm:gap-y-4">
-        <InputField
-          {...fieldProps}
-          id="organizationName"
-          label="Organization Name"
-          placeholder="Acme Technologies Pvt.Ltd"
-          rules={required("Organization Name")}
-        />
-
-        <InputField
-          {...fieldProps}
-          id="officeEmail"
-          label="Official E-Mail"
-          type="email"
-          placeholder="Careers@acme.com"
-          rules={{
-            ...required("Official E-Mail"),
-            pattern: {
-              value: EMAIL_REGEX,
-              message: "Enter valid official email",
-            },
-          }}
-        />
-      </div>
-
-      {/* Company Logo Upload */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-3.5 sm:gap-y-4">
-        <LogoUploadField
-          register={register}
-          errors={errors}
-          setValue={setValue}
-          watch={watch}
-        />
-      </div>
-
-      {/* Company Description */}
-      <div className="flex flex-col">
-        <label htmlFor="companyDescription" className={LABEL_CLASS}>
-          Company Description <span className="text-red-500">*</span>
-        </label>
-        <div className="relative flex items-start">
-          <FileText
-            size={17}
-            className="absolute left-2.5 sm:left-3.5 top-3 text-[#94A3B8] pointer-events-none"
-            aria-hidden="true"
-          />
-          <textarea
-            id="companyDescription"
-            rows={3}
-            placeholder="Acme builds AI-powered developer tools used by 200,000+ engineers worldwide."
-            aria-invalid={Boolean(errors.companyDescription)}
-            className={`${INPUT_CLASS} h-auto pl-9 sm:pl-10 pr-2.5 sm:pr-3.5 py-2.5 sm:py-3 resize-none ${
-              errors.companyDescription ? "border-red-500" : "border-[#D0D5DD]"
-            }`}
-            {...register("companyDescription", {
-              required: "Company Description is required",
-              minLength: {
-                value: 20,
-                message: "Description should be at least 20 characters",
-              },
-              maxLength: {
-                value: 1000,
-                message: "Description cannot exceed 1000 characters",
-              },
-            })}
-          />
+    <form onSubmit={handleSubmit(submitForm)}>
+      {/* ================= CARD HEADER ================= */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-[#101828]">
+            Company details
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[#475467]">
+            Add the official information for your organization.
+          </p>
         </div>
-        {errors.companyDescription && (
-          <span className={ERROR_CLASS} role="alert">
-            {errors.companyDescription.message}
-          </span>
-        )}
+
+        <span className="self-start sm:self-auto px-2.5 py-1 rounded-md bg-[#EFF4FF] border border-[#D1E0FF] text-[#155EEF] text-[11px] font-bold tracking-wide uppercase shrink-0">
+          STEP 2 OF 2
+        </span>
       </div>
 
-      {/* Contact Number & Location */}
-      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-3.5 sm:gap-y-4">
-        {/* Contact Number with prefilled +91 prefix */}
-        <div className="flex flex-col">
-          <label htmlFor="contactNo" className={LABEL_CLASS}>
-            Contact Number <span className="text-red-500">*</span>
-          </label>
-          <div className="relative flex items-center">
-            <span className="absolute left-2.5 sm:left-3.5 text-[#475467] font-semibold text-[12px] sm:text-[14px] pointer-events-none select-none">
-              +91
-            </span>
+      {/* Blue progress bar accent */}
+      <div className="h-[3px] w-full bg-[#155EEF] rounded-full mt-3.5 mb-7" />
+
+      {/* ================= SECTION 01: COMPANY INFORMATION ================= */}
+      <div>
+        {/* Section Header */}
+        <div className="flex items-center gap-2.5 mb-5">
+          <span className="w-6 h-6 rounded bg-[#EFF4FF] text-[#155EEF] font-bold text-xs flex items-center justify-center shrink-0">
+            01
+          </span>
+          <div>
+            <h3 className="text-sm font-bold text-[#101828]">
+              Company information
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Official contact details and online profiles.
+            </p>
+          </div>
+        </div>
+
+        {/* Fields Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+          {/* Company Name */}
+          <div>
+            <label
+              htmlFor="organizationName"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              COMPANY NAME <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
             <input
-              id="contactNo"
-              type="tel"
-              placeholder="9876543210"
-              maxLength={10}
-              onInput={handleContactInput}
-              aria-invalid={Boolean(errors.contactNo)}
-              className={`${INPUT_CLASS} pl-10 sm:pl-12 pr-2.5 sm:pr-3.5 ${
-                errors.contactNo ? "border-red-500" : "border-[#D0D5DD]"
-              }`}
-              {...register("contactNo", {
-                ...required("Contact Number"),
+              id="organizationName"
+              type="text"
+              placeholder="Registered company name"
+              className={getInputClass(errors.organizationName)}
+              {...register("organizationName", {
+                required: FIELD_ERROR_MESSAGES.required("Company Name"),
+              })}
+            />
+            {errors.organizationName && (
+              <span className={ERROR_CLASSES}>
+                {errors.organizationName.message}
+              </span>
+            )}
+          </div>
+
+          {/* Official Company Email */}
+          <div>
+            <label
+              htmlFor="officeEmail"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              OFFICIAL COMPANY EMAIL <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="officeEmail"
+              type="email"
+              placeholder="hr@company.com"
+              className={getInputClass(errors.officeEmail)}
+              {...register("officeEmail", {
+                required: FIELD_ERROR_MESSAGES.required(
+                  "Official Company Email"
+                ),
                 pattern: {
-                  value: PHONE_REGEX,
-                  message: "Contact number must be exactly 10 digits",
+                  value: EMAIL_REGEX,
+                  message: FIELD_ERROR_MESSAGES.email,
                 },
               })}
             />
+            {errors.officeEmail && (
+              <span className={ERROR_CLASSES}>
+                {errors.officeEmail.message}
+              </span>
+            )}
           </div>
-          {errors.contactNo && (
-            <span className={ERROR_CLASS} role="alert">
-              {errors.contactNo.message}
-            </span>
-          )}
-        </div>
 
-        <InputField
-          {...fieldProps}
-          id="location"
-          label="Location"
-          placeholder="Location"
-          rules={required("Location")}
-        />
-      </div>
-
-      {/* Social Media Handles */}
-      <div>
-        <p className="text-[12px] sm:text-[13px] font-semibold text-[#334155] mb-2 block">
-          Social Media Handles
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-3 sm:gap-y-4">
-          <SocialField
-            id="linkedin"
-            icon={FaLinkedin}
-            placeholder="linkedin.com/company/acmep-tech"
-            register={register}
-            rules={required("LinkedIn URL")}
-            required
-            hasError={Boolean(errors.linkedin)}
-            watch={watch}
-          />
-          <SocialField
-            id="instagram"
-            icon={FaInstagram}
-            placeholder="instagram.com/acme_tech"
-            register={register}
-            watch={watch}
-          />
-          <SocialField
-            id="twitter"
-            icon={FaTwitter}
-            placeholder="twitter.com/acmeTech"
-            register={register}
-            watch={watch}
-          />
-          <SocialField
-            id="facebook"
-            icon={FaFacebook}
-            placeholder="facebook.com/acmeTech"
-            register={register}
-            watch={watch}
-          />
-        </div>
-        {errors.linkedin && (
-          <span className={ERROR_CLASS} role="alert">
-            {errors.linkedin.message}
-          </span>
-        )}
-      </div>
-
-      {/* Website Link & Company Registration Date */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 sm:gap-x-6 gap-y-3.5 sm:gap-y-4 items-start">
-        <InputField
-          {...fieldProps}
-          id="websiteUrl"
-          label="Website Link"
-          placeholder="https://acme.com"
-          rules={required("Website Link")}
-        />
-
-        <div className="flex flex-col">
-          <label htmlFor="registrationDate" className={LABEL_CLASS}>
-            Company Registration Date <span className="text-red-500">*</span>
-          </label>
-
-          <div className="relative">
+          {/* Company Contact Number */}
+          <div>
+            <label
+              htmlFor="contactNo"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              COMPANY CONTACT NUMBER <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
             <input
-              id="registrationDate"
-              type="date"
-              min={new Date().toISOString().split("T")[0]}
-              onClick={(e) => e.currentTarget.showPicker?.()}
-              className={`${INPUT_CLASS} pr-9 sm:pr-10 cursor-pointer ${errors.registrationDate ? "border-red-500" : "border-[#D0D5DD]"}`}
-              {...register("registrationDate", required("Registration Date"))}
+              id="contactNo"
+              type="tel"
+              maxLength={10}
+              placeholder="+91 98765 43210"
+              className={getInputClass(errors.contactNo)}
+              onInput={(e) => handlePhoneInput(e, 10)}
+              {...register("contactNo", {
+                required: FIELD_ERROR_MESSAGES.required(
+                  "Company Contact Number"
+                ),
+                pattern: {
+                  value: PHONE_REGEX,
+                  message: FIELD_ERROR_MESSAGES.phone,
+                },
+              })}
             />
-            <Calendar
-              size={17}
-              className="absolute right-2.5 sm:right-3.5 top-3 text-[#94A3B8] pointer-events-none"
-              aria-hidden="true"
+            {errors.contactNo && (
+              <span className={ERROR_CLASSES}>{errors.contactNo.message}</span>
+            )}
+          </div>
+
+          {/* Company Whatsapp */}
+          <div>
+            <label
+              htmlFor="whatsappNo"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              COMPANY WHATSAPP <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="whatsappNo"
+              type="tel"
+              maxLength={10}
+              placeholder="+91 98765 43210"
+              className={getInputClass(errors.whatsappNo)}
+              onInput={(e) => handlePhoneInput(e, 10)}
+              {...register("whatsappNo", {
+                pattern: {
+                  value: PHONE_REGEX,
+                  message: FIELD_ERROR_MESSAGES.whatsapp,
+                },
+              })}
+            />
+            {errors.whatsappNo && (
+              <span className={ERROR_CLASSES}>
+                {errors.whatsappNo.message}
+              </span>
+            )}
+          </div>
+
+          {/* LinkedIn Company Page */}
+          <div>
+            <label
+              htmlFor="linkedin"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              LINKEDIN COMPANY PAGE <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="linkedin"
+              type="url"
+              placeholder="https://linkedin.com/company/..."
+              className={getInputClass(errors.linkedin)}
+              {...register("linkedin")}
             />
           </div>
 
-          {errors.registrationDate && (
-            <span className={ERROR_CLASS} role="alert">
-              {errors.registrationDate.message}
-            </span>
-          )}
+          {/* Instagram Profile */}
+          <div>
+            <label
+              htmlFor="instagram"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              INSTAGRAM PROFILE <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="instagram"
+              type="url"
+              placeholder="https://instagram.com/..."
+              className={getInputClass(errors.instagram)}
+              {...register("instagram")}
+            />
+          </div>
+
+          {/* Company Website - Spans 2 columns */}
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="websiteUrl"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              COMPANY WEBSITE <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="websiteUrl"
+              type="url"
+              placeholder="https://www.company.com"
+              className={getInputClass(errors.websiteUrl)}
+              {...register("websiteUrl")}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Action Buttons */}
-      <div className="pt-4 sm:pt-6 flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isApiSubmitting}
-          className={`flex-1 sm:flex-initial h-[46px] sm:h-[48px] px-6 sm:px-8 rounded-[10px] border border-[#0D5BEB] bg-white text-[#0D5BEB] font-semibold text-[14px] sm:text-[16px] hover:bg-blue-50 transition ${
-            isApiSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
-          }`}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          disabled={isSubmitting || isApiSubmitting}
-          style={
-            !(isSubmitting || isApiSubmitting) ? SUBMIT_BUTTON_STYLE : undefined
-          }
-          className={`flex-1 sm:flex-initial h-[46px] sm:h-[48px] px-5 sm:px-6 rounded-[10px] text-white font-semibold text-[14px] sm:text-[16px] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
-            isSubmitting || isApiSubmitting
-              ? "bg-[#CBD5E1] text-[#94A3B8] cursor-not-allowed"
-              : "hover:brightness-110 active:scale-[0.99]"
-          }`}
-        >
-          {isApiSubmitting ? (
-            <>
-              <Loader2 size={18} className="animate-spin shrink-0" />
-              <span>Saving...</span>
-            </>
-          ) : (
-            <>
-              <span>Save & Continue</span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </>
-          )}
-        </button>
+      {/* ================= SECTION 02: BUSINESS & REGISTRATION DETAILS ================= */}
+      <div className="mt-8">
+        {/* Section Header */}
+        <div className="flex items-center gap-2.5 mb-5">
+          <span className="w-6 h-6 rounded bg-[#EFF4FF] text-[#155EEF] font-bold text-xs flex items-center justify-center shrink-0">
+            02
+          </span>
+          <div>
+            <h3 className="text-sm font-bold text-[#101828]">
+              Business & registration details
+            </h3>
+            <p className="text-xs text-[#64748B]">
+              Help us identify and verify your organization.
+            </p>
+          </div>
+        </div>
+
+        {/* Fields Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+          {/* Registration Number */}
+          <div>
+            <label
+              htmlFor="registrationNumber"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              REGISTRATION NUMBER <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="registrationNumber"
+              type="text"
+              placeholder="Company registration number"
+              className={getInputClass(errors.registrationNumber)}
+              {...register("registrationNumber")}
+            />
+          </div>
+
+          {/* CIN Number */}
+          <div>
+            <label
+              htmlFor="cinNumber"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              CIN NUMBER <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="cinNumber"
+              type="text"
+              placeholder="Corporate Identity Number"
+              className={getInputClass(errors.cinNumber)}
+              {...register("cinNumber")}
+            />
+          </div>
+
+          {/* Year Founded */}
+          <div>
+            <label
+              htmlFor="yearFounded"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              YEAR FOUNDED <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="yearFounded"
+              type="text"
+              maxLength={4}
+              placeholder="e.g. 2018"
+              className={getInputClass(errors.yearFounded)}
+              {...register("yearFounded")}
+            />
+          </div>
+
+          {/* Company Size */}
+          <div>
+            <label
+              htmlFor="companySize"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              COMPANY SIZE <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <select
+              id="companySize"
+              className={`${getInputClass(errors.companySize)} cursor-pointer`}
+              {...register("companySize", {
+                required: FIELD_ERROR_MESSAGES.required("Company Size"),
+              })}
+            >
+              <option value="">Select employee count</option>
+              <option value="1-10">1-10 employees</option>
+              <option value="11-50">11-50 employees</option>
+              <option value="51-200">51-200 employees</option>
+              <option value="201-500">201-500 employees</option>
+              <option value="501-1000">501-1000 employees</option>
+              <option value="1000+">1000+ employees</option>
+            </select>
+            {errors.companySize && (
+              <span className={ERROR_CLASSES}>
+                {errors.companySize.message}
+              </span>
+            )}
+          </div>
+
+          {/* Headquarters Location - Spans 2 columns */}
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="headquartersLocation"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              HEADQUARTERS LOCATION <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <input
+              id="headquartersLocation"
+              type="text"
+              placeholder="City, State, Country"
+              className={getInputClass(errors.headquartersLocation)}
+              {...register("headquartersLocation", {
+                required: FIELD_ERROR_MESSAGES.required(
+                  "Headquarters Location"
+                ),
+              })}
+            />
+            {errors.headquartersLocation && (
+              <span className={ERROR_CLASSES}>
+                {errors.headquartersLocation.message}
+              </span>
+            )}
+          </div>
+
+          {/* Full Company Address - Spans 2 columns */}
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="fullAddress"
+              className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
+            >
+              FULL COMPANY ADDRESS <span className="text-red-500 font-bold ml-0.5">*</span>
+            </label>
+            <textarea
+              id="fullAddress"
+              rows={3}
+              placeholder="Building, street, area, city, state, postal code and country"
+              className={getTextareaClass(errors.fullAddress)}
+              {...register("fullAddress", {
+                required: FIELD_ERROR_MESSAGES.required("Full Company Address"),
+              })}
+            />
+            {errors.fullAddress && (
+              <span className={ERROR_CLASSES}>
+                {errors.fullAddress.message}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Info Note Box */}
+        <div className="mt-5 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex items-start gap-2.5">
+          <Info size={16} className="text-[#475467] shrink-0 mt-0.5" />
+          <p className="text-xs text-[#475467] leading-relaxed">
+            <strong className="text-[#101828] font-semibold">
+              Use official company information.
+            </strong>{" "}
+            Provide registration and CIN details where applicable to your
+            organization&apos;s legal structure.
+          </p>
+        </div>
+      </div>
+
+      {/* ================= FOOTER / ACTION ================= */}
+      <div className="mt-8 pt-6 border-t border-[#F1F5F9] flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p className="text-xs text-[#64748B] text-center sm:text-left">
+          Your information is used for account setup and verification.
+        </p>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isApiSubmitting}
+            className="w-1/2 sm:w-auto h-11 px-5 rounded-lg border border-[#D0D5DD] bg-white text-[#344054] font-semibold text-sm hover:bg-gray-50 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            ‹ Back
+          </button>
+
+          <button
+            type="submit"
+            disabled={isSubmitting || isApiSubmitting}
+            className="w-1/2 sm:w-auto h-11 px-6 rounded-lg bg-[#155EEF] hover:bg-[#004AC6] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isApiSubmitting ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <span>Complete Profile</span>
+                <Check size={16} strokeWidth={2.5} aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </form>
   );

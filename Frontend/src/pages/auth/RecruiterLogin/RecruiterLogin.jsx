@@ -119,7 +119,7 @@ export default function RecruiterLogin() {
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
       {/* LEFT HERO */}
-      <RecruiterLeftHero variant="image" />
+      <RecruiterLeftHero variant="login" />
   
       {/* RIGHT LOGIN SECTION */}
       <main

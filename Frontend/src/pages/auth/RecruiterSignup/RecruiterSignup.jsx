@@ -207,7 +207,7 @@ export default function RecruiterSignup() {
       style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
     >
       {/* LEFT HERO */}
-      <RecruiterLeftHero variant="image" />
+      <RecruiterLeftHero variant="registration" />
   
       {/* RIGHT PANEL */}
       <div className="flex w-full flex-1 lg:h-full lg:overflow-hidden">

@@ -1,10 +1,31 @@
 
+import { Link } from "react-router-dom";
+import { Check, ArrowUpRight } from "lucide-react";
+import MainLogo from "../../../assets/icons/main_logo.svg";
 import HireShalaLogo from "../../../assets/icons/logo.webp";
 import ShieldIcon from "../../../assets/icons/shieldIcon.svg";
 import RocketIcon from "../../../assets/icons/rocketIcon.svg";
 import ContainerIcon from "../../../assets/icons/containerIcon.svg";
 import RecruiterLeftPanel from "../../../assets/icons/recruiter_left.svg";
 import RecruiterMobileLeftPanel from "../../../assets/icons/recruiter_mobile.svg";
+
+export const registrationFeatures = [
+  {
+    icon: Check,
+    title: "Qualified Candidates",
+    description: "Find talent for your hiring needs.",
+  },
+  {
+    icon: ArrowUpRight,
+    title: "Jobs & Internships",
+    description: "Publish opportunities with ease.",
+  },
+  {
+    customIcon: true,
+    title: "Simple Hiring Management",
+    description: "Track applications and candidate progress.",
+  },
+];
 
 export const recruiterFeatures = [
   {
@@ -21,7 +42,160 @@ export const recruiterFeatures = [
   },
 ];
 
-export default function RecruiterLeftHero({ variant = "image" }) {
+export default function RecruiterLeftHero({ variant = "registration" }) {
+  if (variant === "registration" || variant === "signup" || variant === "login") {
+    return (
+      <>
+        {/* MOBILE HERO (lg:hidden) */}
+        <div className="flex flex-col relative w-full overflow-hidden text-white bg-[#004AC6] px-6 pt-7 pb-24 sm:pb-32 lg:hidden">
+          {/* Decorative background rings */}
+          <div className="absolute -top-20 -left-20 w-[16rem] h-[16rem] rounded-full border-[1.5rem] border-white/10 pointer-events-none" />
+          <div className="absolute -bottom-10 -right-16 w-[16rem] h-[16rem] rounded-full border-[1.5rem] border-white/10 pointer-events-none" />
+
+          {/* Top Logo */}
+          <div className="relative z-10 mb-5 pt-3">
+            <Link to="/" className="inline-block focus:outline-none -ml-[22px] sm:-ml-[26px]">
+              <img
+                src={MainLogo}
+                alt="HireShala"
+                className="w-40 sm:w-48 h-auto object-contain"
+              />
+            </Link>
+          </div>
+
+          {/* Content */}
+          <div className="relative z-10">
+            <h1 className="text-2xl sm:text-3xl font-bold leading-tight text-white tracking-tight">
+              Hire the right talent.
+              <br />
+              Grow your team.
+            </h1>
+
+            <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed max-w-[340px]">
+              Create your recruiter account to post jobs, review applications and connect with candidates—all in one place.
+            </p>
+
+            <div className="mt-5 flex flex-col gap-3.5 max-w-[340px]">
+              {registrationFeatures.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                  <div key={item.title} className="flex items-center gap-3.5">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.14] backdrop-blur-md border border-white/10">
+                      {item.customIcon ? (
+                        <svg
+                          className="h-4.5 w-4.5 text-white"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect width="18" height="18" x="3" y="3" rx="4" />
+                          <line x1="8" x2="16" y1="8" y2="8" />
+                          <line x1="8" x2="16" y1="12" y2="12" />
+                          <line x1="8" x2="16" y1="16" y2="16" />
+                        </svg>
+                      ) : (
+                        <IconComponent
+                          className="h-4.5 w-4.5 text-white"
+                          strokeWidth={2.5}
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-white leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="text-[11px] text-white/75 mt-0.5 leading-normal">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* DESKTOP HERO (hidden lg:flex) */}
+        <div className="hidden lg:flex relative w-1/2 min-w-0 h-full overflow-hidden bg-[#004AC6] flex-col justify-between px-10 xl:px-14 2xl:px-16 py-10 xl:py-12 select-none">
+          {/* Decorative background rings matching reference design */}
+          <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full border-[2.75rem] border-white/10 pointer-events-none" />
+          <div className="absolute -right-32 bottom-12 w-[26rem] h-[26rem] rounded-full border-[2.5rem] border-white/10 pointer-events-none" />
+
+          {/* Top Logo */}
+          <div className="relative z-10 pt-4 xl:pt-6">
+            <Link to="/" className="inline-block focus:outline-none -ml-[26px] xl:-ml-[30px]">
+              <img
+                src={MainLogo}
+                alt="HireShala"
+                className="w-48 xl:w-56 h-auto object-contain"
+              />
+            </Link>
+          </div>
+
+          {/* Main content block */}
+          <div className="relative z-10 flex flex-col justify-center my-auto pt-2 xl:pt-4">
+            {/* Headline */}
+            <h1 className="text-3xl sm:text-4xl xl:text-[40px] 2xl:text-[44px] font-bold text-white leading-[1.16] tracking-tight">
+              Hire the right talent.
+              <br />
+              Grow your team.
+            </h1>
+
+            {/* Subtext */}
+            <p className="mt-3.5 xl:mt-4 text-sm sm:text-base xl:text-[16px] text-white/80 leading-relaxed max-w-[460px]">
+              Create your recruiter account to post jobs, review applications and connect with candidates—all in one place.
+            </p>
+
+            {/* 3 feature items */}
+            <div className="mt-7 xl:mt-8 flex flex-col gap-4.5 xl:gap-5">
+              {registrationFeatures.map((item) => {
+                const IconComponent = item.icon;
+                return (
+                  <div key={item.title} className="flex items-center gap-4 xl:gap-5">
+                    <div className="flex h-12 w-12 xl:h-13 xl:w-13 shrink-0 items-center justify-center rounded-2xl bg-white/[0.14] backdrop-blur-md border border-white/10">
+                      {item.customIcon ? (
+                        <svg
+                          className="h-5 w-5 xl:h-6 xl:w-6 text-white"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect width="18" height="18" x="3" y="3" rx="4" />
+                          <line x1="8" x2="16" y1="8" y2="8" />
+                          <line x1="8" x2="16" y1="12" y2="12" />
+                          <line x1="8" x2="16" y1="16" y2="16" />
+                        </svg>
+                      ) : (
+                        <IconComponent
+                          className="h-5 w-5 xl:h-6 xl:w-6 text-white"
+                          strokeWidth={2.5}
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="text-base xl:text-[17px] font-bold text-white leading-snug">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs xl:text-sm text-white/75 mt-0.5 leading-normal">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+        </div>
+      </>
+    );
+  }
   if (variant === "gradient") {
     return (
       <>
