@@ -173,6 +173,21 @@ const ListingsTable = ({
 
   const [activeConfirmModal, setActiveConfirmModal] = useState(null);
 
+  const handleViewListing = (item) => {
+    const targetPath = item.isInternship
+      ? "/recruiter/internships/details"
+      : "/recruiter/jobs/details";
+
+    navigate(targetPath, {
+      state: {
+        jobData: item.rawJob,
+        jobId: item.id || item._id,
+        internshipData: item.rawJob,
+        internshipId: item.id || item._id,
+      },
+    });
+  };
+
   const handleEditListing = (item) => {
     setActiveConfirmModal({ type: "edit", item });
   };
@@ -520,7 +535,7 @@ const ListingsTable = ({
 
                       {/* DEPARTMENT */}
                       <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
-                        {item.mobile  || "96575432"}
+                        {item.mobile || "96575432"}
                       </td>
 
                       {/* LOCATION */}
@@ -579,7 +594,7 @@ const ListingsTable = ({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleEditListing(item)}
+                            onClick={() => handleViewListing(item)}
                             className="h-7 px-2 text-xs font-medium text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 rounded-md border border-slate-200 inline-flex items-center gap-1 transition-colors cursor-pointer"
                             title="View details"
                           >
