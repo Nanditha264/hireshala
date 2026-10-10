@@ -151,7 +151,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
       localStorage.setItem(userDraftKey, JSON.stringify(updatedDraft));
       toast.success("Details saved! Proceeding to complete registration.");
       onClose();
-      navigate("/student/go-premium/corporate-launchpad/apply");
+      
     } catch (err) {
       console.error("Error starting registration:", err);
       toast.error("Something went wrong. Please try again.");
