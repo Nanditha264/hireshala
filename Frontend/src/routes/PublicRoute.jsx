@@ -113,10 +113,7 @@ const CareerGuidance = lazy(
 const BookingTimeline = lazy(
   () => import("../pages/Candidate/CareerGuidance/BookingTimeline"),
 );
-const CorporateLaunchpadApplication = lazy(
-  () =>
-    import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpadApplication"),
-);
+
 const PlaceholderBlankPage = lazy(
   () => import("../pages/Candidate/Dashboard/component/PlaceholderBlankPage"),
 );
