@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Building2, X, Image as ImageIcon } from "lucide-react";
-import { ProfileSection, DetailItem } from "./ProfileSection";
+import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
 import defaultCompanyLogo from "../../../../assets/images/company_logo.svg";
 
 const CompanyDetails = ({ data, onEdit }) => {
@@ -9,93 +9,145 @@ const CompanyDetails = ({ data, onEdit }) => {
   if (!data) return null;
 
   const logoFileName = "Company Logo";
+  const logoSrc = data.logo || null;
 
-  // Use logo URL from API or fallback to default
-  const logoSrc = data.logo || defaultCompanyLogo;
-
-  const handleView = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsLogoModalOpen(true);
-  };
+  const companyInitial =
+    (data.organizationName?.trim()?.charAt(0) || "C").toLowerCase();
 
   return (
     <>
-      <ProfileSection title="Company Details" icon={Building2} onEdit={onEdit}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 md:gap-x-24 lg:gap-x-32 gap-y-6 sm:gap-y-7">
-          {/* Row 1 */}
-          <DetailItem
-            label="Organization Name"
-            value={data.organizationName || "—"}
-          />
-          <DetailItem
-            label="Official E-Mail"
-            value={data.officeEmail || data.officialEmail || "—"}
-          />
+      <ProfileCard>
+        <CardHeader
+          icon={Building2}
+          title="Company Information"
+          subtitle="Organization details"
+          onEdit={onEdit}
+          editLabel="Edit"
+        />
 
-          {/* Row 2: Company Logo with View button */}
-          <div className="sm:col-span-2 min-w-0">
-            <p className="text-[11px] sm:text-xs font-medium text-[#9CA3AF] mb-1">
-              Company Logo
-            </p>
-            <div className="flex items-center gap-3">
-              {/* Logo thumbnail preview */}
-              {data.logo ? (
-                <img
-                  src={data.logo}
-                  alt="Company Logo"
-                  className="w-10 h-10 object-contain border border-slate-200 rounded"
-                />
-              ) : (
-                <div className="w-10 h-10 bg-slate-100 border border-slate-200 rounded flex items-center justify-center">
-                  <ImageIcon size={20} className="text-slate-400" />
-                </div>
-              )}
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-sm text-slate-800 break-words">
-                  {logoFileName}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleView}
-                  className="text-blue-600 hover:text-blue-700 text-xs font-medium cursor-pointer ml-2 transition-colors"
-                >
-                  View
-                </button>
-              </div>
-            </div>
+        {/* Company Organization Branding Header */}
+        <div className="flex items-center gap-3.5 pb-5 mb-5 border-b border-slate-100">
+          <div className="w-11 h-11 rounded-lg border border-slate-200/80 bg-white flex items-center justify-center p-1 overflow-hidden shrink-0">
+            {logoSrc ? (
+              <img
+                src={logoSrc}
+                alt={data.organizationName || "Company Logo"}
+                className="w-full h-full object-contain"
+              />
+            ) : (
+              <span className="font-bold text-slate-800 text-lg uppercase">
+                {companyInitial}
+              </span>
+            )}
           </div>
+          <div>
+            <h3 className="text-sm font-bold text-slate-900 leading-snug">
+              {data.organizationName || "Company Name"}
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Registered organization
+            </p>
+          </div>
+        </div>
 
-          {/* Row 3: Company Description */}
+        {/* Detail Items Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
           <div className="sm:col-span-2">
             <DetailItem
-              label="Company Description"
-              value={data.companyDescription || "—"}
+              label="Company Name"
+              value={data.organizationName}
+              fallback="Not provided"
             />
           </div>
 
-          {/* Row 4: Contact Number & Location */}
-          <DetailItem label="Contact Number" value={data.contactNo || "—"} />
-          <DetailItem label="Location" value={data.location || "—"} />
-
-          {/* Row 5: LinkedIn & Instagram */}
-          <DetailItem label="LinkedIn" value={data.linkedin || "—"} />
-          <DetailItem label="Instagram" value={data.instagram || "—"} />
-
-          {/* Row 6: Twitter & Facebook */}
-          <DetailItem label="Twitter" value={data.twitter || "—"} />
-          <DetailItem label="Facebook" value={data.facebook || "—"} />
-
-          {/* Row 7: Website Link & Registration Date */}
-          <DetailItem label="Website Link" value={data.websiteUrl || "—"} />
           <DetailItem
-            label="Company Registration Date"
-            value={data.companyRegistrationDate || data.registrationDate || "—"}
+            label="Official Email"
+            value={data.officeEmail || data.officialEmail}
+            fallback="Not provided"
           />
-        </div>
-      </ProfileSection>
 
-      {/* Company Logo Preview Modal */}
+          <DetailItem
+            label="Contact Number"
+            value={data.contactNo}
+            fallback="Not provided"
+          />
+
+          <DetailItem
+            label="WhatsApp Number"
+            value={data.whatsappNo}
+            fallback="Not provided"
+          />
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Website"
+              value={data.websiteUrl}
+              fallback="Not provided"
+              isLink={Boolean(data.websiteUrl && data.websiteUrl !== "—")}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="LinkedIn Company Page"
+              value={data.linkedin}
+              fallback="Not provided"
+              isLink={Boolean(data.linkedin && data.linkedin !== "—")}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Instagram Profile"
+              value={data.instagram}
+              fallback="Not provided"
+              isLink={Boolean(data.instagram && data.instagram !== "—")}
+            />
+          </div>
+
+          <DetailItem
+            label="Registration Number"
+            value={data.companyRegistrationDate || data.registrationDate}
+            fallback="Not provided"
+          />
+
+          <DetailItem
+            label="CIN Number"
+            value={data.cinNumber}
+            fallback="Not provided"
+          />
+
+          <DetailItem
+            label="Year Founded"
+            value={data.yearFounded}
+            fallback="Not provided"
+          />
+
+          <DetailItem
+            label="Company Size"
+            value={data.companySize}
+            fallback="Not provided"
+          />
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Headquarters Location"
+              value={data.location}
+              fallback="Not provided"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Full Company Address"
+              value={data.companyDescription}
+              fallback="Not provided"
+            />
+          </div>
+        </div>
+      </ProfileCard>
+
+      {/* Company Logo Preview Modal (if modal needed) */}
       {isLogoModalOpen && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4 animate-fade-in">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative flex flex-col items-center">
@@ -125,10 +177,6 @@ const CompanyDetails = ({ data, onEdit }) => {
                 </div>
               )}
             </div>
-
-            <p className="mt-3 text-xs text-slate-500 font-medium">
-              {logoFileName}
-            </p>
 
             <button
               type="button"

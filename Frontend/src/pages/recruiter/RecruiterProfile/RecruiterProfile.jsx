@@ -1,8 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { Pencil } from "lucide-react";
 
+import RecruiterHeroCard from "./components/RecruiterHeroCard";
 import RecruiterDetails from "./components/RecruiterDetails";
+import IdentityVerificationCard from "./components/IdentityVerificationCard";
+import ProfileVerificationCard from "./components/ProfileVerificationCard";
 import CompanyDetails from "./components/CompanyDetails";
+import AccountDetailsCard from "./components/AccountDetailsCard";
+import NeedHelpCard from "./components/NeedHelpCard";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 
 import recruiterProfileData from "./recruiterProfileData";
@@ -21,12 +27,10 @@ const RecruiterProfile = () => {
     const fetchData = async () => {
       try {
         setError(null);
-        setLoading(true); // Start loading
-        
+        setLoading(true);
+
         // Check localStorage for cached data first
-        const cachedRecruiterData = localStorage.getItem(
-          "recruiterProfileData",
-        );
+        const cachedRecruiterData = localStorage.getItem("recruiterProfileData");
         const cachedCompanyData = localStorage.getItem("companyInfoData");
 
         // Helper function to format dates
@@ -51,9 +55,6 @@ const RecruiterProfile = () => {
             ? JSON.parse(cachedCompanyData)
             : {};
 
-          console.log("Parsed recruiter details:", recruiterDetails);
-          console.log("Parsed company details:", companyDetails);
-
           const mappedData = {
             recruiterDetails: {
               firstName: recruiterDetails.firstName || "",
@@ -67,6 +68,8 @@ const RecruiterProfile = () => {
               designation: recruiterDetails.designation || "",
               employeeId: recruiterDetails.employeeId || "",
               joiningDate: formatDate(recruiterDetails.joiningDate),
+              idProofType: recruiterDetails.idProofType || "",
+              idNumber: recruiterDetails.idNumber || "",
             },
             companyDetails: {
               organizationName: companyDetails.organizationName || "",
@@ -74,20 +77,21 @@ const RecruiterProfile = () => {
               logo: companyDetails.logo || null,
               companyDescription: companyDetails.companyDescription || "",
               contactNo: companyDetails.contactNumber || companyDetails.contactNo || "",
+              whatsappNo: companyDetails.whatsappNo || "",
               location: companyDetails.location || "",
               linkedin: companyDetails.linkedin || "",
               instagram: companyDetails.instagram || "",
               twitter: companyDetails.twitter || "",
               facebook: companyDetails.facebook || "",
               websiteUrl: companyDetails.website || companyDetails.websiteUrl || "",
-              companyRegistrationDate: formatDate(
-                companyDetails.registrationDate,
-              ),
+              companyRegistrationDate: formatDate(companyDetails.registrationDate),
+              cinNumber: companyDetails.cinNumber || "",
+              yearFounded: companyDetails.yearFounded || "",
+              companySize: companyDetails.companySize || "",
               industry: companyDetails.industry || "",
             },
           };
 
-          console.log("Setting profile data with mapped data:", mappedData);
           setProfileData(mappedData);
         }
 
@@ -97,19 +101,13 @@ const RecruiterProfile = () => {
           getMyCompany(),
         ]);
 
-        console.log("API Recruiter Response:", recruiterResponse);
-        console.log("API My Company Response:", myCompanyResponse);
-
         let recruiterData = {};
         let companyData = {};
 
         // Process recruiter profile response
         if (recruiterResponse.success && recruiterResponse.data?.data) {
           const apiData = recruiterResponse.data.data;
-          
-          console.log("🔍 Raw API Data:", apiData);
-          console.log("🔍 Available fields:", Object.keys(apiData));
-          
+
           recruiterData = {
             firstName: apiData.firstName || "",
             lastName: apiData.lastName || "",
@@ -122,53 +120,42 @@ const RecruiterProfile = () => {
             designation: apiData.designation || "",
             employeeId: apiData.employeeId || "",
             joiningDate: formatDate(apiData.joiningDate),
+            idProofType: apiData.idProofType || "",
+            idNumber: apiData.idNumber || "",
           };
-          
-          console.log("✅ Mapped recruiter data from API:", recruiterData);
-          console.log("✅ Data that will be displayed:");
-          console.log("  - First Name:", recruiterData.firstName || "—");
-          console.log("  - Last Name:", recruiterData.lastName || "—");
-          console.log("  - Company Name:", recruiterData.companyName || "—");
         }
 
         // Process company details response
         if (myCompanyResponse.success && myCompanyResponse.data?.data) {
           const apiData = myCompanyResponse.data.data;
-          
-          console.log("Company API Response:", apiData);
-          
-          // Extract company from companies array
+
           if (apiData.companies && apiData.companies.length > 0) {
             const company = apiData.companies[0];
-            
-            console.log("Company Data from API:", company);
-            
-            // Use API data and merge with existing data from localStorage/cache
-            // Priority: API data > existing cached data
+
             companyData = {
               organizationName: company.organizationName || "",
-              logo: company.logo || null, // Logo from API
+              logo: company.logo || null,
               industry: company.industry || "",
               verificationStatus: company.verificationStatus || "",
-              // Keep other fields empty - they will be filled from localStorage if available
-              officeEmail: "",
-              companyDescription: "",
-              contactNo: "",
-              location: "",
-              linkedin: "",
-              instagram: "",
-              twitter: "",
-              facebook: "",
-              websiteUrl: "",
-              companyRegistrationDate: "",
+              officeEmail: company.officialEmail || company.officeEmail || "",
+              companyDescription: company.companyDescription || "",
+              contactNo: company.contactNumber || company.contactNo || "",
+              whatsappNo: company.whatsappNumber || company.whatsappNo || "",
+              location: company.location || "",
+              linkedin: company.linkedin || "",
+              instagram: company.instagram || "",
+              twitter: company.twitter || "",
+              facebook: company.facebook || "",
+              websiteUrl: company.website || company.websiteUrl || "",
+              companyRegistrationDate: formatDate(company.registrationDate),
+              cinNumber: company.cinNumber || "",
+              yearFounded: company.yearFounded || "",
+              companySize: company.companySize || "",
             };
-            
-            console.log("Mapped Company Data:", companyData);
           }
         }
 
         // Merge API data with cached localStorage data
-        // This ensures we show localStorage fields if API doesn't have them
         setProfileData((prevData) => ({
           recruiterDetails:
             Object.keys(recruiterData).length > 0
@@ -177,28 +164,29 @@ const RecruiterProfile = () => {
           companyDetails:
             Object.keys(companyData).length > 0
               ? {
-                  // Merge: use API data first, then fall back to previous data
                   organizationName: companyData.organizationName || prevData.companyDetails.organizationName,
                   logo: companyData.logo || prevData.companyDetails.logo,
                   industry: companyData.industry || prevData.companyDetails.industry,
-                  // Use localStorage for fields not in API
-                  officeEmail: prevData.companyDetails.officeEmail,
-                  companyDescription: prevData.companyDetails.companyDescription,
-                  contactNo: prevData.companyDetails.contactNo,
-                  location: prevData.companyDetails.location,
-                  linkedin: prevData.companyDetails.linkedin,
-                  instagram: prevData.companyDetails.instagram,
-                  twitter: prevData.companyDetails.twitter,
-                  facebook: prevData.companyDetails.facebook,
-                  websiteUrl: prevData.companyDetails.websiteUrl,
-                  companyRegistrationDate: prevData.companyDetails.companyRegistrationDate,
-                  verificationStatus: companyData.verificationStatus,
+                  officeEmail: companyData.officeEmail || prevData.companyDetails.officeEmail,
+                  companyDescription: companyData.companyDescription || prevData.companyDetails.companyDescription,
+                  contactNo: companyData.contactNo || prevData.companyDetails.contactNo,
+                  whatsappNo: companyData.whatsappNo || prevData.companyDetails.whatsappNo,
+                  location: companyData.location || prevData.companyDetails.location,
+                  linkedin: companyData.linkedin || prevData.companyDetails.linkedin,
+                  instagram: companyData.instagram || prevData.companyDetails.instagram,
+                  twitter: companyData.twitter || prevData.companyDetails.twitter,
+                  facebook: companyData.facebook || prevData.companyDetails.facebook,
+                  websiteUrl: companyData.websiteUrl || prevData.companyDetails.websiteUrl,
+                  companyRegistrationDate: companyData.companyRegistrationDate || prevData.companyDetails.companyRegistrationDate,
+                  cinNumber: companyData.cinNumber || prevData.companyDetails.cinNumber,
+                  yearFounded: companyData.yearFounded || prevData.companyDetails.yearFounded,
+                  companySize: companyData.companySize || prevData.companyDetails.companySize,
+                  verificationStatus: companyData.verificationStatus || prevData.companyDetails.verificationStatus,
                 }
               : prevData.companyDetails,
         }));
-      } catch (error) {
-        console.error("Error fetching profile:", error);
-        // Keep existing data on error
+      } catch (err) {
+        console.error("Error fetching profile:", err);
         setError("Could not fetch latest data. Showing cached information.");
       } finally {
         setLoading(false);
@@ -216,16 +204,36 @@ const RecruiterProfile = () => {
     navigate("/recruiter/company-info");
   };
 
+  const handleHelpSupport = () => {
+    navigate("/recruiter/help-support");
+    window.scrollTo(0, 0);
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      mainEl.scrollTop = 0;
+    }
+  };
+
   return (
-    <div className="w-full flex flex-col gap-6 max-w-[1200px] mx-auto pb-8">
+    <div className="w-full flex flex-col gap-6 max-w-[1240px] mx-auto pb-10">
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-          Recruiter Profile
-        </h1>
-        <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
-          Manage your personal, organisational, and hiring information in one place.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+            My Profile
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
+            View and manage your recruiter account and company information.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleEditRecruiterDetails}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#0D5BEB] hover:bg-[#0B4FCB] text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer self-start sm:self-auto shadow-sm"
+        >
+          <Pencil size={14} />
+          <span>Edit Profile</span>
+        </button>
       </div>
 
       {/* Error Message */}
@@ -237,21 +245,54 @@ const RecruiterProfile = () => {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex justify-center items-center py-16">
+        <div className="flex justify-center items-center py-20">
           <Loader size="large" text="Loading recruiter profile..." />
         </div>
       ) : (
-        /* Card Sections */
-        <div className="space-y-6">
-          <RecruiterDetails
-            data={profileData.recruiterDetails}
+        <div className="flex flex-col gap-6">
+          {/* Top Hero Card */}
+          <RecruiterHeroCard
+            recruiterData={profileData.recruiterDetails}
+            companyData={profileData.companyDetails}
             onEdit={handleEditRecruiterDetails}
           />
 
-          <CompanyDetails
-            data={profileData.companyDetails}
-            onEdit={handleEditCompanyDetails}
-          />
+          {/* 2-Column Grid Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left Column (Recruiter Details & Verification) */}
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <RecruiterDetails
+                data={profileData.recruiterDetails}
+              />
+
+              <IdentityVerificationCard
+                data={profileData.recruiterDetails}
+              />
+
+              <ProfileVerificationCard />
+            </div>
+
+            {/* Right Column (Company Information & Account Details) */}
+            <div className="lg:col-span-5 flex flex-col gap-6">
+              <CompanyDetails
+                data={profileData.companyDetails}
+                onEdit={handleEditCompanyDetails}
+              />
+
+              <AccountDetailsCard
+                data={profileData.recruiterDetails}
+              />
+
+              <NeedHelpCard
+                onHelpClick={handleHelpSupport}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Footer Note */}
+          <p className="text-center text-[11px] sm:text-xs text-slate-400 mt-4 leading-normal">
+            HireShala Recruiter Portal · Keep your account information accurate and up to date.
+          </p>
         </div>
       )}
     </div>

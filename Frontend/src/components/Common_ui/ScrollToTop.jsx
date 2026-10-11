@@ -28,6 +28,13 @@ export default function ScrollToTop() {
     }
 
     window.scrollTo(0, 0);
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      mainEl.scrollTop = 0;
+    }
+    document.querySelectorAll(".overflow-y-auto").forEach((el) => {
+      el.scrollTop = 0;
+    });
   }, [pathname, hash]);
 
   return null;

@@ -53,19 +53,19 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
           <div className="absolute -bottom-10 -right-16 w-[16rem] h-[16rem] rounded-full border-[1.5rem] border-white/10 pointer-events-none" />
 
           {/* Top Logo */}
-          <div className="relative z-10 mb-5 pt-3">
-            <Link to="/" className="inline-block focus:outline-none -ml-[22px] sm:-ml-[26px]">
+          <div className="relative z-10 mb-5 pt-5 sm:pt-6">
+            <Link to="/" className="inline-block focus:outline-none -ml-[26px] sm:-ml-[30px]">
               <img
                 src={MainLogo}
                 alt="HireShala"
-                className="w-40 sm:w-48 h-auto object-contain"
+                className="w-48 sm:w-56 h-auto object-contain"
               />
             </Link>
           </div>
 
           {/* Content */}
           <div className="relative z-10">
-            <h1 className="text-2xl sm:text-3xl font-bold leading-tight text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-semibold leading-tight text-white tracking-tight">
               Hire the right talent.
               <br />
               Grow your team.
@@ -125,12 +125,12 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
           <div className="absolute -right-32 bottom-12 w-[26rem] h-[26rem] rounded-full border-[2.5rem] border-white/10 pointer-events-none" />
 
           {/* Top Logo */}
-          <div className="relative z-10 pt-4 xl:pt-6">
-            <Link to="/" className="inline-block focus:outline-none -ml-[26px] xl:-ml-[30px]">
+          <div className="relative z-10 pt-8 xl:pt-11">
+            <Link to="/" className="inline-block focus:outline-none -ml-[30px] xl:-ml-[34px]">
               <img
                 src={MainLogo}
                 alt="HireShala"
-                className="w-48 xl:w-56 h-auto object-contain"
+                className="w-56 xl:w-64 h-auto object-contain"
               />
             </Link>
           </div>
@@ -138,7 +138,7 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
           {/* Main content block */}
           <div className="relative z-10 flex flex-col justify-center my-auto pt-2 xl:pt-4">
             {/* Headline */}
-            <h1 className="text-3xl sm:text-4xl xl:text-[40px] 2xl:text-[44px] font-bold text-white leading-[1.16] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl xl:text-[40px] 2xl:text-[44px] font-semibold text-white leading-[1.16] tracking-tight">
               Hire the right talent.
               <br />
               Grow your team.

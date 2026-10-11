@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 import RecuriterNavbar from "../pages/recruiter/Navbar/RecuriterNavbar";
 import RecruiterSidebar from "../components/layout/Sidebar/RecruiterSidebar";
 
 const SIDEBAR_COLLAPSED_KEY = "hireshala_recruiter_sidebar_collapsed";
 
 export default function RecruiterLayout() {
+  const location = useLocation();
+  const mainRef = useRef(null);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(() => {
     if (typeof window !== "undefined") {
@@ -13,6 +15,12 @@ export default function RecruiterLayout() {
     }
     return false;
   });
+
+  useEffect(() => {
+    if (mainRef.current) {
+      mainRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -49,7 +57,7 @@ export default function RecruiterLayout() {
         </div>
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full h-full p-4 md:p-6 overflow-y-auto">
+        <main ref={mainRef} className="flex-1 w-full h-full p-4 md:p-6 overflow-y-auto">
           <Outlet context={{ isSidebarCollapsed: isCollapsed, toggleSidebar: toggleCollapse }} />
         </main>
       </div>

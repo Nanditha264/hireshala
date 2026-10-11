@@ -1,39 +1,52 @@
 import { UserRound } from "lucide-react";
-import { ProfileSection, DetailItem } from "./ProfileSection";
+import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
 
-const RecruiterDetails = ({ data, onEdit }) => {
+const RecruiterDetails = ({ data }) => {
   if (!data) return null;
 
   const linkedinValue =
     data.linkedinUrl === "https://linkedin.com/in/meera-nair"
-      ? "—"
+      ? null
       : data.linkedinUrl;
 
   return (
-    <ProfileSection
-      title="Recruiter Details"
-      icon={UserRound}
-      onEdit={onEdit}
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 md:gap-x-24 lg:gap-x-32 gap-y-6 sm:gap-y-7">
+    <ProfileCard>
+      <CardHeader
+        icon={UserRound}
+        title="Recruiter Information"
+        subtitle="Your personal and professional details"
+        rightBadge={
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-600 border border-blue-100">
+            Personal
+          </span>
+        }
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
         <DetailItem label="First Name" value={data.firstName} />
         <DetailItem label="Last Name" value={data.lastName} />
 
-        <DetailItem label="Personal Email ID" value={data.personalEmailId} />
-        <DetailItem label="Contact No." value={data.contactNo} />
+        <DetailItem label="Personal / Work Email" value={data.personalEmailId} />
+        <DetailItem label="Phone Number" value={data.contactNo} />
 
-        <DetailItem label="WhatsApp No." value={data.whatsappNo} />
-        <DetailItem label="LinkedIn URL" value={linkedinValue} />
-
-        <DetailItem label="Company Name" value={data.companyName} />
-        <DetailItem label="Company Email ID" value={data.companyEmailId} />
-
+        <DetailItem label="WhatsApp Number" value={data.whatsappNo} />
         <DetailItem label="Designation" value={data.designation} />
-        <DetailItem label="Employee ID" value={data.employeeId} />
 
-        <DetailItem label="Joining Date" value={data.joiningDate} />
+        <DetailItem label="Employee ID" value={data.employeeId} />
+        <DetailItem
+          label="Work Location"
+          value={data.location || (data.joiningDate ? `Joined: ${data.joiningDate}` : null)}
+        />
+
+        <div className="sm:col-span-2">
+          <DetailItem
+            label="LinkedIn Profile"
+            value={linkedinValue}
+            isLink={Boolean(linkedinValue)}
+          />
+        </div>
       </div>
-    </ProfileSection>
+    </ProfileCard>
   );
 };
 

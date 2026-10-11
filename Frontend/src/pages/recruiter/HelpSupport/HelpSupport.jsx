@@ -63,6 +63,15 @@ export default function HelpSupport() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Scroll to top on page mount
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    const mainEl = document.querySelector("main");
+    if (mainEl) {
+      mainEl.scrollTop = 0;
+    }
+  }, []);
+
   // Fetch real tickets from backend if available
   useEffect(() => {
     const fetchBackendTickets = async () => {
