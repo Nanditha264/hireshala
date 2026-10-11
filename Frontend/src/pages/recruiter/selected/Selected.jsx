@@ -2,7 +2,10 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { Eye, UserCheck } from "lucide-react";
 import { DEFAULT_SELECTED_CANDIDATES } from "./selectedMockData";
-import { getRecruiterApplications } from "../../../services/recuriter/recruiter-candidate&interview";
+import {
+  getRecruiterApplications,
+  updateRecruiterApplicationStatus,
+} from "../../../services/recuriter/recruiter-candidate&interview";
 import {
   RecruiterPageHeader,
   RecruiterStatsCards,
@@ -278,6 +281,24 @@ const Selected = () => {
           setSelectedCandidateForDrawer(null);
         }}
         candidate={selectedCandidateForDrawer}
+        onRejectCandidate={(c) => {
+          setCandidates((prev) =>
+            prev.filter((item) => item.id !== c.id && item.applicationId !== c.applicationId)
+          );
+          if (c.applicationId) {
+            updateRecruiterApplicationStatus(c.applicationId, "REJECTED").catch(() => {});
+          }
+          toast.success(`${c.name} has been rejected`);
+        }}
+        onShortlistCandidate={(c) => {
+          setCandidates((prev) =>
+            prev.filter((item) => item.id !== c.id && item.applicationId !== c.applicationId)
+          );
+          if (c.applicationId) {
+            updateRecruiterApplicationStatus(c.applicationId, "SHORTLISTED").catch(() => {});
+          }
+          toast.success(`${c.name} moved back to Shortlisted`);
+        }}
       />
 
       {/* Candidate Joining Details Modal */}

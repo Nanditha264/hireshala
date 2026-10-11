@@ -576,6 +576,7 @@ const Applications = () => {
         loading={profileLoading}
         onClose={handleCloseProfile}
         onScheduleInterview={handleScheduleInterview}
+        onUpdateStatus={handleUpdateStatus}
       />
 
       {/* Schedule Interview Modal */}

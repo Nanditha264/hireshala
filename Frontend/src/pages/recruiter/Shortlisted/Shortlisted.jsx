@@ -303,6 +303,8 @@ const Shortlisted = () => {
           setSelectedCandidateForDrawer(null);
         }}
         candidate={selectedCandidateForDrawer}
+        onSelectCandidate={handleSelectCandidate}
+        onRejectCandidate={handleRejectCandidate}
       />
 
       {/* Confirmation Modal Before Changing Status */}

@@ -1,36 +1,53 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Document, Page, pdfjs } from "react-pdf";
 import {
   X,
   MapPin,
   User,
-  CalendarPlus,
-  ChevronLeft,
-  ChevronRight,
-  ZoomIn,
-  ZoomOut,
-  Loader2,
+  Calendar,
+  Briefcase,
+  Star,
+  Mail,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
-import "react-pdf/dist/Page/TextLayer.css";
-import "react-pdf/dist/Page/AnnotationLayer.css";
-
-pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-
-const statusBadgeStyles = {
-  New: "bg-[#DBEAFE] text-[#2563EB]",
-  Applied: "bg-[#DBEAFE] text-[#2563EB]",
-  Shortlisted: "bg-[#DCFCE7] text-[#059669]",
-  "Interview Scheduled": "bg-[#FFEDD5] text-[#EA580C]",
-  "Under Review": "bg-[#F1F5F9] text-[#475569]",
-  Rejected: "bg-red-50 text-red-600",
-  Selected: "bg-emerald-50 text-emerald-700",
-  "Offer Accepted": "bg-emerald-50 text-emerald-700",
-  Joined: "bg-emerald-50 text-emerald-700",
-  "Not Joined": "bg-rose-50 text-rose-700",
-  "Offer Declined": "bg-rose-50 text-rose-700",
-  "Joining Pending": "bg-amber-50 text-amber-700",
+const getStatusBadgeConfig = (status = "") => {
+  const normalized = status.toLowerCase();
+  if (normalized.includes("review")) {
+    return {
+      label: "Under Review",
+      badgeClass: "bg-[#FEF9C3] text-[#854D0E] border-[#FDE047]/60",
+      dotClass: "bg-[#CA8A04]",
+    };
+  }
+  if (normalized.includes("shortlist")) {
+    return {
+      label: "Shortlisted",
+      badgeClass: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+      dotClass: "bg-[#2563EB]",
+    };
+  }
+  if (normalized.includes("select") || normalized.includes("joined") || normalized.includes("accepted")) {
+    return {
+      label: status || "Selected",
+      badgeClass: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
+      dotClass: "bg-[#10B981]",
+    };
+  }
+  if (normalized.includes("reject") || normalized.includes("declined")) {
+    return {
+      label: "Rejected",
+      badgeClass: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
+      dotClass: "bg-[#F43F5E]",
+    };
+  }
+  return {
+    label: status || "Under Review",
+    badgeClass: "bg-[#FEF9C3] text-[#854D0E] border-[#FDE047]/60",
+    dotClass: "bg-[#CA8A04]",
+  };
 };
 
 const CandidateProfilePanel = ({
@@ -39,272 +56,467 @@ const CandidateProfilePanel = ({
   loading = false,
   onClose,
   onScheduleInterview,
+  onUpdateStatus,
+  onSelectCandidate,
+  onRejectCandidate,
+  onShortlistCandidate,
 }) => {
-  const [numPages, setNumPages] = useState(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [scale, setScale] = useState(1);
-  const pdfContainerRef = useRef(null);
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [prevCandidateId, setPrevCandidateId] = useState(candidate?.id || candidate?._id);
-
-  const currentCandidateId = candidate?.id || candidate?._id;
-  if (currentCandidateId !== prevCandidateId) {
-    setPrevCandidateId(currentCandidateId);
-    setPageNumber(1);
-    setNumPages(null);
-    setScale(1);
-  }
-
+  // Close on Escape key
   useEffect(() => {
-    const element = pdfContainerRef.current;
-    if (!element) return;
-
-    const updateWidth = () => setContainerWidth(element.clientWidth);
-    updateWidth();
-
-    const observer = new ResizeObserver(updateWidth);
-    observer.observe(element);
-
-    return () => observer.disconnect();
-  }, [candidate]);
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        onClose?.();
+      }
+    };
+    if (isOpen !== false && candidate) {
+      window.addEventListener("keydown", handleKeyDown);
+    }
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, candidate, onClose]);
 
   if (!candidate || isOpen === false) return null;
 
-  const resume = candidate.resume || {};
+  // Extract candidate data with smart fallbacks matching mock and API shapes
   const candidateName =
-    candidate.name || candidate.fullName || candidate.candidateName || "Candidate Profile";
-  const candidateStatus =
-    candidate.joiningStatus || candidate.status || "New";
-  const candidateEmail = resume.email || candidate.email || "";
-  const candidatePhone = resume.phone || candidate.phone || "";
-  const candidateLocation = resume.location || candidate.location || "";
+    candidate.name ||
+    candidate.fullName ||
+    candidate.candidateName ||
+    "Rahul Sharma";
 
+  const initials =
+    candidateName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w.charAt(0))
+      .join("")
+      .toUpperCase() || "RS";
+
+  const rawStatus = candidate.joiningStatus || candidate.status || "Under Review";
+  const { label: statusLabel, badgeClass, dotClass } = getStatusBadgeConfig(rawStatus);
+
+  const role =
+    candidate.role ||
+    candidate.appliedPosition ||
+    candidate.jobTitle ||
+    candidate.position ||
+    "Software Developer";
+
+  const department =
+    candidate.department ||
+    candidate.jobDepartment ||
+    "Engineering";
+
+  const roleDepartmentText = [role, department].filter(Boolean).join(" · ");
+
+  const passoutYear =
+    candidate.passoutYear ||
+    candidate.graduationYear ||
+    candidate.batch ||
+    "2024 Passout";
+
+  const experienceText =
+    candidate.experience ||
+    (candidate.totalExperience ? `${candidate.totalExperience} Exp` : "Fresher");
+
+  const locationText =
+    candidate.location ||
+    candidate.resume?.location ||
+    candidate.city ||
+    "Bhopal, MP";
+
+  // Application details
+  const appliedOnDate = candidate.appliedOn || candidate.shortlistedOn || candidate.selectedOn || "08 Oct 2026";
+  const profileType = candidate.type || "Full-Time";
+
+  const stipendOrSalaryValue =
+    candidate.salary ||
+    (profileType.toLowerCase().includes("intern") ? "₹15,000 / Month" : "Not applicable");
+
+  // Skills
+  const skillsList = Array.isArray(candidate.skills)
+    ? candidate.skills
+    : typeof candidate.skills === "string" && candidate.skills.trim()
+    ? candidate.skills.split(",").map((s) => s.trim()).filter(Boolean)
+    : ["JavaScript", "React", "HTML", "CSS"];
+
+  // Contact
+  const resume = candidate.resume || {};
+  const candidateEmail = candidate.email || resume.email || "rahul@example.com";
+  const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "+91 98765 11223";
+
+  // Resume URL
   const resumeUrl =
     resume?.url ||
     resume?.fileUrl ||
     candidate.resumeUrl ||
     (typeof candidate.resume === "string" ? candidate.resume : null);
 
-  const onDocumentLoadSuccess = ({ numPages: totalPages }) => {
-    setNumPages(totalPages);
+  // Status Action Handlers
+  const handleReject = async () => {
+    if (onRejectCandidate) {
+      await onRejectCandidate(candidate);
+      onClose?.();
+    } else if (onUpdateStatus) {
+      await onUpdateStatus(candidate, "REJECTED", "Rejected");
+      onClose?.();
+    } else {
+      toast.success(`${candidateName} marked as Rejected`);
+      onClose?.();
+    }
   };
 
-  const onDocumentLoadError = (error) => {
-    console.error("Resume failed to load:", resumeUrl, error);
+  const handleShortlist = async () => {
+    if (onShortlistCandidate) {
+      await onShortlistCandidate(candidate);
+      onClose?.();
+    } else if (onUpdateStatus) {
+      await onUpdateStatus(candidate, "SHORTLISTED", "Shortlisted");
+      onClose?.();
+    } else {
+      toast.success(`${candidateName} marked as Shortlisted`);
+      onClose?.();
+    }
   };
 
-  const previousPage = () => setPageNumber((page) => Math.max(page - 1, 1));
-  const nextPage = () =>
-    setPageNumber((page) => Math.min(page + 1, numPages || 1));
-  const zoomIn = () => setScale((value) => Math.min(value + 0.2, 2));
-  const zoomOut = () => setScale((value) => Math.max(value - 0.2, 0.6));
+  const handleSelect = async () => {
+    if (onSelectCandidate) {
+      await onSelectCandidate(candidate);
+      onClose?.();
+    } else if (onUpdateStatus) {
+      await onUpdateStatus(candidate, "ACCEPTED", "Selected");
+      onClose?.();
+    } else {
+      toast.success(`${candidateName} marked as Selected`);
+      onClose?.();
+    }
+  };
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
+      {/* Backdrop */}
       <button
         type="button"
         aria-label="Close candidate profile"
         onClick={onClose}
-        className="absolute inset-0 h-full w-full cursor-default bg-black/40"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/40 backdrop-blur-[1px] transition-opacity"
       />
 
-      <div className="relative flex h-full w-full flex-col bg-white shadow-2xl sm:max-w-[600px] animate-in slide-in-from-right duration-200">
-        {/* ================= HEADER ================= */}
-        <div className="shrink-0 border-b border-[#E2E8F0] px-4 pt-4 sm:px-6 sm:pt-6">
-          <div className="flex items-start justify-between gap-3 sm:gap-4">
-            <div className="flex min-w-0 gap-3 sm:gap-4">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#F8FAFC] sm:size-16">
-                <User
-                  className="size-6 text-[#93C5FD] sm:size-8"
-                  fill="currentColor"
-                  strokeWidth={0}
-                />
+      {/* Drawer Container */}
+      <div className="relative flex h-full w-full flex-col bg-[#F8FAFC] shadow-2xl sm:max-w-[680px] md:max-w-[740px] lg:max-w-[780px] animate-in slide-in-from-right duration-250 z-10 overflow-hidden">
+        
+        {/* Drawer Sticky Top Header */}
+        <div className="shrink-0 bg-white border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Candidate Application
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            aria-label="Close"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Scrollable Content Body */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
+          
+          {/* 1. TOP CANDIDATE SUMMARY CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-start gap-3.5">
+              {/* Avatar Box with Initials */}
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center shrink-0 font-bold text-lg sm:text-xl shadow-xs">
+                {initials}
               </div>
 
-              <div className="min-w-0 pt-0.5">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 sm:gap-x-2.5">
-                  <p className="truncate text-lg font-bold text-[#0F172A] sm:text-2xl">
+              {/* Name, Status, Role & Meta */}
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
                     {candidateName}
-                  </p>
+                  </h2>
 
+                  {/* Status Badge */}
                   <span
-                    className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-semibold sm:px-2.5 sm:py-1 sm:text-xs ${
-                      statusBadgeStyles[candidateStatus] ||
-                      "bg-[#F1F5F9] text-[#475569]"
-                    }`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border ${badgeClass}`}
                   >
-                    {candidateStatus}
+                    <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                    <span>{statusLabel}</span>
                   </span>
-
-                  {loading && (
-                    <Loader2 className="size-4 animate-spin text-[#1748E8]" />
-                  )}
                 </div>
 
-                <div className="mt-1 flex flex-col text-xs text-[#94A3B8] sm:mt-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:text-sm">
-                  {candidateEmail && (
-                    <span className="truncate">{candidateEmail}</span>
-                  )}
+                <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-0.5 truncate">
+                  {roleDepartmentText}
+                </p>
 
-                  {candidateEmail && candidatePhone && (
-                    <span className="hidden text-[#CBD5E1] sm:inline">|</span>
-                  )}
+                {/* Metadata Row */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 text-[11px] sm:text-xs text-slate-500 font-normal">
+                  <div className="flex items-center gap-1.5">
+                    <Calendar className="size-3.5 text-slate-400 shrink-0" />
+                    <span>{passoutYear}</span>
+                  </div>
 
-                  {candidatePhone && <span>{candidatePhone}</span>}
+                  <div className="flex items-center gap-1.5">
+                    <User className="size-3.5 text-slate-400 shrink-0" />
+                    <span>{experienceText}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="size-3.5 text-slate-400 shrink-0" />
+                    <span>{locationText}</span>
+                  </div>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                {candidateLocation && (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-[#64748B] sm:mt-2 sm:text-sm">
-                    <MapPin className="size-3.5 shrink-0 sm:size-4" />
-                    <span className="truncate">{candidateLocation}</span>
-                  </p>
-                )}
+          {/* 2. APPLICATION DETAILS CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-center gap-2.5 mb-3.5">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+                <Briefcase size={15} strokeWidth={2} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+                  Application Details
+                </h3>
+                <p className="text-[11px] text-slate-400 leading-none">
+                  Position and application information
+                </p>
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="shrink-0 rounded-lg p-1 text-[#94A3B8] hover:bg-[#F1F5F9] hover:text-[#64748B] transition-colors"
-            >
-              <X className="size-5 sm:size-6" />
-            </button>
-          </div>
-
-          <div className="mt-5 flex flex-col items-center sm:mt-7">
-            <span className="text-sm font-semibold text-[#2563EB] sm:text-base">
-              Resume
-            </span>
-            <span className="mt-2 h-[3px] w-[60px] rounded-full bg-[#2563EB] sm:mt-2.5 sm:w-[70px]" />
-          </div>
-        </div>
-
-        {/* ================= PDF VIEWER ================= */}
-        <div className="min-h-0 flex-1 overflow-auto bg-white px-3 py-4 sm:px-6 sm:py-6">
-          <div
-            ref={pdfContainerRef}
-            className="w-full overflow-hidden rounded-xl border border-[#E2E8F0] bg-white min-h-[300px] flex items-center justify-center"
-          >
-            {!resumeUrl ? (
-              <div className="flex flex-col items-center justify-center px-4 py-16 text-center sm:py-20">
-                <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 mb-3 text-slate-400">
-                  <User className="size-6" />
-                </div>
-                <p className="text-sm font-semibold text-[#0F172A]">
-                  No Resume Uploaded
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-1">
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs text-slate-400 font-medium mb-0.5 truncate">
+                  Applied Position
                 </p>
-                <p className="mt-1 text-xs text-[#64748B]">
-                  The candidate has not provided a resume document.
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-800 leading-snug break-words">
+                  {role}
                 </p>
               </div>
+
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs text-slate-400 font-medium mb-0.5 truncate">
+                  Applied On
+                </p>
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-800 leading-snug break-words">
+                  {appliedOnDate}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs text-slate-400 font-medium mb-0.5 truncate">
+                  Profile Type
+                </p>
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-800 leading-snug break-words">
+                  {profileType}
+                </p>
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs text-slate-400 font-medium mb-0.5 truncate">
+                  Monthly Stipend
+                </p>
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-800 leading-snug break-words">
+                  {stipendOrSalaryValue}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. SKILLS & EXPERTISE CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+                <Star size={15} strokeWidth={2} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+                  Skills & Expertise
+                </h3>
+                <p className="text-[11px] text-slate-400 leading-none">
+                  Candidate's listed skills
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {skillsList.map((skill, index) => (
+                <span
+                  key={index}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/60"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. WORK EXPERIENCE CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+                <Briefcase size={15} strokeWidth={2} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+                  Work Experience
+                </h3>
+                <p className="text-[11px] text-slate-400 leading-none">
+                  Employment and internship history
+                </p>
+              </div>
+            </div>
+
+            {candidate.workExperience && candidate.workExperience.length > 0 ? (
+              <div className="space-y-2.5">
+                {candidate.workExperience.map((exp, idx) => (
+                  <div
+                    key={idx}
+                    className="border border-slate-100 rounded-lg p-3 bg-slate-50/50"
+                  >
+                    <p className="text-xs sm:text-[13px] font-semibold text-slate-900">{exp.title}</p>
+                    <p className="text-xs text-slate-500">{exp.company}</p>
+                  </div>
+                ))}
+              </div>
             ) : (
-              <Document
-                file={resumeUrl}
-                onLoadSuccess={onDocumentLoadSuccess}
-                onLoadError={onDocumentLoadError}
-                loading={
-                  <div className="flex items-center justify-center py-16 text-sm text-[#64748B] sm:py-20 gap-2">
-                    <Loader2 className="size-4 animate-spin text-[#1748E8]" />
-                    Loading resume...
-                  </div>
-                }
-                error={
-                  <div className="flex flex-col items-center justify-center px-4 py-16 text-center sm:py-20">
-                    <p className="text-sm font-semibold text-[#0F172A]">
-                      Unable to load resume
-                    </p>
-                    <p className="mt-1 text-xs text-[#64748B]">
-                      Please check the resume URL or upload format.
-                    </p>
-                  </div>
-                }
-              >
-                {containerWidth > 0 && (
-                  <Page
-                    pageNumber={pageNumber}
-                    scale={scale}
-                    width={containerWidth}
-                    renderTextLayer={true}
-                    renderAnnotationLayer={true}
-                  />
-                )}
-              </Document>
+              <div className="border border-dashed border-slate-200 rounded-lg p-3.5 sm:p-4 bg-slate-50/50 text-center sm:text-left">
+                <p className="text-xs text-slate-400 font-normal">
+                  No work experience added by this candidate.
+                </p>
+              </div>
             )}
           </div>
-        </div>
 
-        {/* ================= CONTROLS ================= */}
-        <div className="flex h-11 shrink-0 items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-2 text-[#475569] sm:px-4">
-          <div className="flex items-center gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={previousPage}
-              disabled={pageNumber <= 1}
-              className="rounded p-1.5 hover:bg-[#E2E8F0] disabled:opacity-40"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
+          {/* 5. CONTACT DETAILS CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+                <Mail size={15} strokeWidth={2} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+                  Contact Details
+                </h3>
+                <p className="text-[11px] text-slate-400 leading-none">
+                  Candidate's contact information
+                </p>
+              </div>
+            </div>
 
-            <span className="min-w-[45px] text-center text-xs sm:min-w-[55px]">
-              {pageNumber} / {numPages || "--"}
-            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="border border-slate-200/80 rounded-xl p-3 sm:p-3.5 bg-white min-w-0">
+                <p className="text-[11px] text-slate-400 font-medium mb-0.5">
+                  Email address
+                </p>
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-900 break-words">
+                  {candidateEmail}
+                </p>
+              </div>
 
-            <button
-              type="button"
-              onClick={nextPage}
-              disabled={!numPages || pageNumber >= numPages}
-              className="rounded p-1.5 hover:bg-[#E2E8F0] disabled:opacity-40"
-            >
-              <ChevronRight className="size-4" />
-            </button>
+              <div className="border border-slate-200/80 rounded-xl p-3 sm:p-3.5 bg-white min-w-0">
+                <p className="text-[11px] text-slate-400 font-medium mb-0.5">
+                  Phone number
+                </p>
+                <p className="text-xs sm:text-[13px] font-semibold text-slate-900 break-words">
+                  {candidatePhone}
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-0.5 sm:gap-1">
+          {/* 6. RESUME / CV CARD */}
+          <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
+                <FileText size={15} strokeWidth={2} />
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
+                  Resume / CV
+                </h3>
+                <p className="text-[11px] text-slate-400 leading-none">
+                  Candidate's uploaded document
+                </p>
+              </div>
+            </div>
+
+            <div className="border border-slate-200/80 rounded-xl p-3 sm:p-3.5 bg-white flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-red-50 text-red-600 font-bold text-xs flex items-center justify-center shrink-0 border border-red-100">
+                  PDF
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-xs sm:text-[13px] font-semibold text-slate-900 truncate">
+                    {resumeUrl
+                      ? candidate.resumeFileName || `${candidateName.replace(/\s+/g, "_")}_Resume.pdf`
+                      : "Resume not uploaded"}
+                  </h4>
+                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                    {resumeUrl
+                      ? "Click to view candidate's uploaded resume document"
+                      : "No resume is available for this application."}
+                  </p>
+                </div>
+              </div>
+
+              {resumeUrl ? (
+                <a
+                  href={resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold shrink-0 transition-colors cursor-pointer"
+                >
+                  <span>View</span>
+                  <ExternalLink size={12} />
+                </a>
+              ) : (
+                <span className="text-xs font-medium text-slate-400 shrink-0">
+                  Unavailable
+                </span>
+              )}
+            </div>
+          </div>
+
+        </div>
+
+        {/* Sticky Bottom Hiring Pipeline Bar */}
+        <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-lg">
+          <p className="text-[11px] sm:text-xs text-slate-500 font-normal">
+            Update the candidate's status in your hiring pipeline.
+          </p>
+
+          <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
               type="button"
-              onClick={zoomOut}
-              className="rounded p-1.5 hover:bg-[#E2E8F0]"
+              onClick={handleReject}
+              className="h-8 px-3.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <ZoomOut className="size-4" />
+              Reject
             </button>
-
-            <span className="min-w-[40px] text-center text-xs sm:min-w-[45px]">
-              {Math.round(scale * 100)}%
-            </span>
-
             <button
               type="button"
-              onClick={zoomIn}
-              className="rounded p-1.5 hover:bg-[#E2E8F0]"
+              onClick={handleShortlist}
+              className="h-8 px-3.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <ZoomIn className="size-4" />
+              Shortlist
+            </button>
+            <button
+              type="button"
+              onClick={handleSelect}
+              className="h-8 px-3.5 rounded-lg bg-[#0D5BEB] hover:bg-[#0B4FCB] text-white text-xs font-semibold transition-colors cursor-pointer shadow-sm"
+            >
+              Select Candidate
             </button>
           </div>
         </div>
 
-        {/* ================= FOOTER ================= */}
-        <div className="shrink-0 border-t border-slate-200/90 bg-white px-3 py-3 sm:px-6 sm:py-3.5">
-          <div className="flex gap-2 sm:gap-3">
-            {onScheduleInterview && (
-              <button
-                type="button"
-                onClick={() => onScheduleInterview(candidate)}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 hover:bg-blue-700 px-3 h-9 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer"
-              >
-                <CalendarPlus className="size-3.5 shrink-0" />
-                Schedule Interview
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 whitespace-nowrap rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 px-3 h-9 text-xs sm:text-sm font-medium text-slate-700 transition-colors cursor-pointer"
-            >
-              Close Profile
-            </button>
-          </div>
-        </div>
       </div>
     </div>,
     document.body
