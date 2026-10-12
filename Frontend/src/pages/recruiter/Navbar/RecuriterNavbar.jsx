@@ -72,7 +72,7 @@ export default function RecuriterNavbar({ toggleSidebar, isSidebarCollapsed = fa
       tokenStorage.removeToken();
       clearAuthStorage();
       toast.success("Signed out successfully!");
-      navigate("/recruiter-login");
+      navigate("/recruiter-login", { replace: true });
     }
   };
 

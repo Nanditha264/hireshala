@@ -113,6 +113,14 @@ export default function RecruiterLogin() {
     }
   };
 
+  const handleBack = () => {
+    if (location.state?.from === "/recruiter-signup" || location.state?.from?.pathname === "/recruiter-signup") {
+      navigate("/recruiter-signup");
+      return;
+    }
+    navigate("/");
+  };
+
   return (
     <div
       className="flex min-h-dvh min-h-screen w-full flex-col bg-[#004AC6] lg:h-screen lg:max-h-screen lg:flex-row lg:bg-white lg:overflow-hidden"
@@ -158,7 +166,7 @@ export default function RecruiterLogin() {
       >
         {/* BACK BUTTON */}
         <BackButton
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="
             left-5
             top-5

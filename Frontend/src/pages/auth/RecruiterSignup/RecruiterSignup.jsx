@@ -201,6 +201,10 @@ export default function RecruiterSignup() {
     }
   };
 
+  const handleBack = () => {
+    navigate("/");
+  };
+
   return (
     <div
       className="flex min-h-dvh min-h-screen w-full flex-col overflow-x-hidden bg-[#004AC6] lg:h-screen lg:max-h-screen lg:flex-row lg:bg-white lg:overflow-hidden"
@@ -238,7 +242,7 @@ export default function RecruiterSignup() {
     <div className="absolute left-0 top-0 z-30 hidden h-full w-full pointer-events-none lg:block">
       <div className="pointer-events-auto">
         <BackButton
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className=" left-5 top-5 md:left-12 md:top-9"
         />
       </div>
@@ -299,7 +303,7 @@ export default function RecruiterSignup() {
         "
       >
         <BackButton
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="left-0 top-0"
         />
       </div>
