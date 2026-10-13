@@ -82,27 +82,20 @@ export default function RecuriterNavbar({ toggleSidebar, isSidebarCollapsed = fa
       style={{ background: "linear-gradient(90deg, #012C95 0%, #012C95 100%)" }}
     >
       {/* Left side: Toggle button + Logo */}
-      <div className="flex items-center gap-2">
-        {/* Sidebar Toggle Button (Desktop & Mobile) */}
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          className="p-1.5 sm:p-2 text-white/90 hover:text-white hover:bg-white/10 rounded-lg transition-all cursor-pointer shrink-0 flex items-center justify-center active:scale-95"
-          title={isSidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          aria-label="Toggle Sidebar"
-        >
-          <Menu size={24} className="sm:w-6 sm:h-6" />
-        </button>
+      <button
+        type="button"
+        onClick={toggleSidebar}
+        className="md:hidden p-1 text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+      >
+        <Menu size={28} />
+      </button>
 
-        {/* logo */}
-        <Link to="/recruiter/dashboard" className="cursor-pointer flex items-center">
-          <img
-            src={logoImg}
-            alt="Hireshala Logo"
-            className="w-[180px] xs:w-[210px] sm:w-[240px] md:w-[22vw] md:max-w-[260px] lg:max-w-[290px] xl:max-w-[320px] h-auto max-h-[55px] md:max-h-[60px] object-contain object-left"
-          />
-        </Link>
-      </div>
+      {/* logo */}
+      <img
+        src={logoImg}
+        alt="Hireshala Logo"
+        className="absolute left-1/2 -translate-x-1/2 -ml-10 md:static md:translate-x-0 w-[240px] xs:w-[260px] sm:w-[280px] h-auto max-h-[60px] md:w-[22vw] md:max-w-[260px] lg:max-w-[290px] xl:max-w-[320px] md:h-auto object-contain object-center md:object-left lg:-ml-14 xl:-ml-16"
+      />
 
       <div className="flex items-center justify-end gap-2 md:gap-6 shrink-0">
         {/* Notification Bell Button */}
