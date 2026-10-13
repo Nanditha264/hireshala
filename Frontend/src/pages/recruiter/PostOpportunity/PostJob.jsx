@@ -233,73 +233,73 @@ export default function PostJob() {
     }
   };
 
-const saveJobOpportunity = async (editingJobId, payload) => {
-  if (editingJobId) {
-    return await updateJob(editingJobId, payload);
-  }
-  return await createJob(payload);
-};
-
-const buildJobPayload = (formData, selectedBenefits, ctcToggle, skills, hiringHighlights, status = "UNDER_REVIEW", postingPlan = "free") => {
-  const empType = formData.employmentType === "Contract" ? "CONTRACT" : "FULL_TIME";
-  const wm = mapWorkModeToBackend(formData.workMode);
-  const locationObj = parseLocationObject(formData.location);
-
-  const activeBenefits = Object.keys(selectedBenefits).filter(
-    (key) => selectedBenefits[key],
-  );
-
-  const packageData = {
-    isNotDisclosed: ctcToggle === "undisclosed",
-    minCTC: ctcToggle === "offered" && formData.ctcMin ? Number(formData.ctcMin) : null,
-    maxCTC: ctcToggle === "offered" && formData.ctcMax ? Number(formData.ctcMax) : null,
+  const saveJobOpportunity = async (editingJobId, payload) => {
+    if (editingJobId) {
+      return await updateJob(editingJobId, payload);
+    }
+    return await createJob(payload);
   };
 
-  const payload = {
-    title: formData.jobTitle.trim(),
-    employmentType: empType,
-    numberOfOpenings: Math.max(1, Number(formData.openings) || 1),
-    experience: formData.experienceLevel || "Fresher",
-    category: formData.jobCategory || "Engineering",
-    department: formData.domain || formData.jobCategory || "Engineering",
-    workMode: wm,
-    location: locationObj,
-    package: packageData,
-    aboutTheRole: cleanSingleText(formData.aboutRole) || "Job description",
-    roleResponsibilities: cleanArrayText(formData.rolesResp, "Role responsibilities"),
-    requirements: cleanArrayText(formData.requirements, "Role requirements"),
-    preferredQualifications: cleanArrayText(formData.preferredQual, "Preferred qualifications"),
-    eligibility: cleanArrayText(formData.eligibility, "Eligibility criteria"),
-    skills: skills.length ? skills : ["React.js", "Node.js"],
-    employeeBenefits: activeBenefits,
-    additionalEmployeeBenefits: cleanSingleText(formData.additionalBenefits),
-    hiringHighlights: hiringHighlights,
-    additionalCompensation: cleanSingleText(formData.additionalComp),
-    additionalInfo: cleanSingleText(formData.additionalInfo),
-    postingPlan,
-    plan: postingPlan === "premium" ? "PREMIUM" : "FREE",
-    status,
+  const buildJobPayload = (formData, selectedBenefits, ctcToggle, skills, hiringHighlights, status = "UNDER_REVIEW", postingPlan = "free") => {
+    const empType = formData.employmentType === "Contract" ? "CONTRACT" : "FULL_TIME";
+    const wm = mapWorkModeToBackend(formData.workMode);
+    const locationObj = parseLocationObject(formData.location);
+
+    const activeBenefits = Object.keys(selectedBenefits).filter(
+      (key) => selectedBenefits[key],
+    );
+
+    const packageData = {
+      isNotDisclosed: ctcToggle === "undisclosed",
+      minCTC: ctcToggle === "offered" && formData.ctcMin ? Number(formData.ctcMin) : null,
+      maxCTC: ctcToggle === "offered" && formData.ctcMax ? Number(formData.ctcMax) : null,
+    };
+
+    const payload = {
+      title: formData.jobTitle.trim(),
+      employmentType: empType,
+      numberOfOpenings: Math.max(1, Number(formData.openings) || 1),
+      experience: formData.experienceLevel || "Fresher",
+      category: formData.jobCategory || "Engineering",
+      department: formData.domain || formData.jobCategory || "Engineering",
+      workMode: wm,
+      location: locationObj,
+      package: packageData,
+      aboutTheRole: cleanSingleText(formData.aboutRole) || "Job description",
+      roleResponsibilities: cleanArrayText(formData.rolesResp, "Role responsibilities"),
+      requirements: cleanArrayText(formData.requirements, "Role requirements"),
+      preferredQualifications: cleanArrayText(formData.preferredQual, "Preferred qualifications"),
+      eligibility: cleanArrayText(formData.eligibility, "Eligibility criteria"),
+      skills: skills.length ? skills : ["React.js", "Node.js"],
+      employeeBenefits: activeBenefits,
+      additionalEmployeeBenefits: cleanSingleText(formData.additionalBenefits),
+      hiringHighlights: hiringHighlights,
+      additionalCompensation: cleanSingleText(formData.additionalComp),
+      additionalInfo: cleanSingleText(formData.additionalInfo),
+      postingPlan,
+      plan: postingPlan === "premium" ? "PREMIUM" : "FREE",
+      status,
+    };
+
+    if (formData.deadline) {
+      payload.applicationEndDate = new Date(formData.deadline).toISOString();
+    }
+
+    return payload;
   };
 
-  if (formData.deadline) {
-    payload.applicationEndDate = new Date(formData.deadline).toISOString();
-  }
+  const validateJobForm = (formData, ctcToggle) => {
+    if (!formData.jobTitle.trim()) return "Please enter a Job Title.";
+    if (!formData.openings || Number(formData.openings) <= 0) return "Number of Openings must be at least 1.";
+    if (!formData.experienceLevel) return "Please select an Experience Level.";
+    if (!formData.jobCategory) return "Please select a Job Category.";
+    if (!formData.workMode) return "Please select a Work Mode.";
+    if (!formData.location.trim()) return "Please enter a Location/Address.";
 
-  return payload;
-};
-
-const validateJobForm = (formData, ctcToggle) => {
-  if (!formData.jobTitle.trim()) return "Please enter a Job Title.";
-  if (!formData.openings || Number(formData.openings) <= 0) return "Number of Openings must be at least 1.";
-  if (!formData.experienceLevel) return "Please select an Experience Level.";
-  if (!formData.jobCategory) return "Please select a Job Category.";
-  if (!formData.workMode) return "Please select a Work Mode.";
-  if (!formData.location.trim()) return "Please enter a Location/Address.";
-
-  const isCtcInvalid = ctcToggle === "offered" && Boolean(formData.ctcMin) && Boolean(formData.ctcMax) && Number(formData.ctcMax) <= Number(formData.ctcMin);
-  if (isCtcInvalid) return "Maximum CTC must be greater than Minimum CTC.";
-  return null;
-};
+    const isCtcInvalid = ctcToggle === "offered" && Boolean(formData.ctcMin) && Boolean(formData.ctcMax) && Number(formData.ctcMax) <= Number(formData.ctcMin);
+    if (isCtcInvalid) return "Maximum CTC must be greater than Minimum CTC.";
+    return null;
+  };
 
   // Save Draft
   const [isSavingDraft, setIsSavingDraft] = useState(false);

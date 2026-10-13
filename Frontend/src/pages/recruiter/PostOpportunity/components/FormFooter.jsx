@@ -30,6 +30,7 @@ const FormFooter = ({
   onCancel,
   isSavingDraft = false,
   isSubmitting = false,
+  showSummary = true,
 }) => {
   const navigate = useNavigate();
   const isPremium = String(postingPlan).toLowerCase() === "premium";
@@ -47,7 +48,8 @@ const FormFooter = ({
   return (
     <div className="pt-6 border-t border-slate-100">
       {/* ---------------- SUMMARY CARD ---------------- */}
-      <div className="w-full bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 mb-6 shadow-2xs">
+      {showSummary && (
+        <div className="w-full bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 mb-6 shadow-2xs">
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
@@ -132,18 +134,19 @@ const FormFooter = ({
           </div>
         </div>
       </div>
+    )}
 
       {/* ---------------- ACTION BUTTONS ---------------- */}
-      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Left: Save as Draft secondary button */}
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        {/* Left: Save as Draft */}
         <div>
           {onSaveDraft && (
             <button
               type="button"
               disabled={isAnyLoading}
               onClick={onSaveDraft}
-              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#003996] font-semibold text-xs sm:text-sm transition-all shadow-2xs ${
-                isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 hover:text-[#003996] hover:border-blue-300 font-bold text-sm transition-all shadow-xs ${
+                isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
               }`}
             >
               {isSavingDraft ? (
@@ -153,7 +156,7 @@ const FormFooter = ({
                 </>
               ) : (
                 <>
-                  <Save size={15} />
+                  <Save size={16} />
                   <span>Save as Draft</span>
                 </>
               )}
@@ -162,13 +165,13 @@ const FormFooter = ({
         </div>
 
         {/* Right: Cancel & Publish Buttons */}
-        <div className="flex items-center justify-end gap-2.5 w-full sm:w-auto">
+        <div className="flex items-center justify-end gap-3 w-full sm:w-auto">
           <button
             type="button"
             disabled={isAnyLoading}
             onClick={handleCancel}
-            className={`flex-1 sm:flex-none px-4 h-9 rounded-lg border border-slate-200/90 text-slate-700 bg-white hover:bg-slate-50 font-medium text-xs sm:text-sm transition-colors shadow-2xs ${
-              isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+            className={`flex-1 sm:flex-none px-5 h-11 rounded-xl border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-bold text-sm transition-all shadow-xs ${
+              isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
             }`}
           >
             Cancel
@@ -177,8 +180,8 @@ const FormFooter = ({
           <button
             type="submit"
             disabled={isAnyLoading}
-            className={`flex-1 sm:flex-none px-5 h-9 rounded-lg w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer ${
-              isAnyLoading ? 'opacity-60 cursor-not-allowed' : ''
+            className={`flex-1 sm:flex-none px-6 h-11 rounded-xl bg-[#003996] hover:bg-[#002D7A] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 ${
+              isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
             }`}
           >
             {isSubmitting ? (
@@ -189,12 +192,12 @@ const FormFooter = ({
             ) : isPremium ? (
               <>
                 <span>Pay ₹2,999 & Publish</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={16} />
               </>
             ) : (
               <>
                 <span>Publish {isInternship ? 'Internship' : 'Job'}</span>
-                <ArrowRight size={15} />
+                <ArrowRight size={16} />
               </>
             )}
           </button>

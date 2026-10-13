@@ -125,53 +125,71 @@ export const DEPARTMENT_OPTIONS = [
 
 export const CATEGORY_OPTIONS = DOMAIN_OPTIONS;
 
-export const DURATION_OPTIONS = ["2 Months", "3 Months", "6 Months"];
+export const DURATION_OPTIONS = [
+  "1 Month",
+  "2 Months",
+  "3 Months",
+  "6 Months",
+  "Flexible",
+];
 
 export const INTERNSHIP_TYPE_OPTIONS = ["Paid", "Unpaid"];
 
 export const BENEFITS_LIST = [
   { key: "healthInsurance", label: "Health Insurance", icon: Heart },
-  { key: "providentFund", label: "Provident Fund", icon: Building },
-  { key: "paidLeaves", label: "Paid Leaves", icon: Calendar },
-  { key: "flexibleHours", label: "Flexible Working Hours", icon: Clock },
+  { key: "flexibleHours", label: "Flexible Hours", icon: Clock },
   { key: "performanceBonus", label: "Performance Bonus", icon: Zap },
-  { key: "annualBonus", label: "Annual Bonus", icon: Gift },
-  { key: "learningDevelopment", label: "Learning & Development", icon: BookOpen },
+  { key: "paidTimeOff", label: "Paid Time Off", icon: Gift },
+  { key: "learningAndDevelopment", label: "Learning & Development", icon: BookOpen },
   { key: "workFromHome", label: "Work From Home", icon: Home },
-  { key: "internetReimbursement", label: "Internet Reimbursement", icon: Wifi },
-  { key: "foodCoupons", label: "Food Coupons", icon: UtensilsCrossed },
-  { key: "employeeWellness", label: "Employee Wellness", icon: Heart },
-  { key: "maternityPaternity", label: "Maternity & Paternity", icon: Users },
+  { key: "internetAllowance", label: "Internet Allowance", icon: Wifi },
+  { key: "freeFood", label: "Free Food & Snacks", icon: UtensilsCrossed },
   { key: "relocationAssistance", label: "Relocation Assistance", icon: Truck },
-  { key: "cabFacility", label: "Cab Facility", icon: Car },
-  { key: "gratuity", label: "Gratuity", icon: Briefcase },
-  { key: "employeeStockOptions", label: "Employee Stock Options", icon: TrendingUp },
+  { key: "transportation", label: "Cab / Transportation", icon: Car },
+  { key: "stockOptions", label: "Stock Options / ESOPs", icon: TrendingUp },
+  { key: "teamOutings", label: "Team Outings", icon: Users },
 ];
 
 export const INITIAL_JOB_BENEFITS = {
   healthInsurance: false,
-  providentFund: false,
-  paidLeaves: false,
   flexibleHours: false,
   performanceBonus: false,
-  annualBonus: false,
-  learningDevelopment: false,
+  paidTimeOff: false,
+  learningAndDevelopment: false,
   workFromHome: false,
-  internetReimbursement: false,
-  foodCoupons: false,
-  employeeWellness: false,
-  maternityPaternity: false,
+  internetAllowance: false,
+  freeFood: false,
   relocationAssistance: false,
-  cabFacility: false,
-  gratuity: false,
-  employeeStockOptions: false,
+  transportation: false,
+  stockOptions: false,
+  teamOutings: false,
+};
+
+export const INTERNSHIP_PERKS_OPTIONS = [
+  { key: "certificate", label: "Internship Certificate" },
+  { key: "letterOfRec", label: "Letter of Recommendation" },
+  { key: "flexibleHours", label: "Flexible Hours" },
+  { key: "mentorship", label: "Mentorship" },
+  { key: "ppo", label: "Pre-placement Offer" },
+  { key: "wfh", label: "Work-from-Home Option" },
+  { key: "bonus", label: "Performance Bonus" },
+  { key: "realWorldProjects", label: "Real-world Projects" },
+];
+
+export const INITIAL_INTERNSHIP_PERKS = {
+  certificate: false,
+  letterOfRec: false,
+  flexibleHours: false,
+  mentorship: false,
+  ppo: false,
+  wfh: false,
+  bonus: false,
+  realWorldProjects: false,
 };
 
 export const INITIAL_INTERNSHIP_INCENTIVES = {
+  ...INITIAL_INTERNSHIP_PERKS,
   informalDressCode: false,
-  certificate: false,
-  flexibleHours: false,
-  letterOfRec: false,
   fiveDaysAWeek: false,
   freeSnacks: false,
 };
