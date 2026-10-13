@@ -467,7 +467,7 @@ const ListingsTable = ({
                 <th className="py-2 px-4 text-left whitespace-nowrap">S.NO.</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">POSITION</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">TYPE</th>
-                <th className="py-2 px-4 text-left whitespace-nowrap">Mobile NO.</th>
+                {/* <th className="py-2 px-4 text-left whitespace-nowrap">Mobile NO.</th> */}
                 <th className="py-2 px-4 text-left whitespace-nowrap">LOCATION</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">MODE</th>
                 <th className="py-2 px-4 text-center whitespace-nowrap">APPLICATIONS</th>
@@ -533,10 +533,7 @@ const ListingsTable = ({
                         </span>
                       </td>
 
-                      {/* DEPARTMENT */}
-                      <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
-                        {item.mobile || "96575432"}
-                      </td>
+                     
 
                       {/* LOCATION */}
                       <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left capitalize">
