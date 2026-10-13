@@ -7,7 +7,7 @@ import JobHeader from "./Components/JobHeader";
 import CandidateStatCards from "./Components/CandidateStatCards";
 import JobPerformance from "./Components/JobPerformance";
 import JobSummary from "./Components/JobSummary";
-import DeleteJobModal from "./Components/DeleteJobModal";
+import { ConfirmationModal } from "../../common";
 
 // Import API services
 import { getRecruiterPostedJobById, deleteJob } from "../../../../services/recuriter/recruiter-job";
@@ -25,7 +25,8 @@ import {
   formatPackageStr,
   formatDateStr,
   getStoredCompanyName,
-  extractDatePostedStr
+  extractDatePostedStr,
+  extractCompanyName,
 } from "../../../../utils/helper/detailsDataHelper";
 import { isDeadlineExpired } from "../../../../utils/helper/opportunityFormatter";
 
@@ -79,11 +80,7 @@ const getEmployeeBenefits = (job) => {
 };
 
 const getCompany = (job) => {
-  if (typeof job.companyId === "object") {
-    const name = job.companyId?.companyName || job.companyId?.organizationName;
-    if (name) return name;
-  }
-  return job.companyName || getStoredCompanyName() || mockJobDetailsData.company;
+  return extractCompanyName(job, getStoredCompanyName()) || mockJobDetailsData.company;
 };
 
 const buildJobData = (job) => {
@@ -260,8 +257,10 @@ const JobDetails = ({ jobDetails }) => {
   return (
     <main className="box-border min-h-screen w-full overflow-x-hidden bg-[#F2F5FC] px-1 sm:px-2 py-4 sm:py-6 font-inter">
       {/* Delete Confirmation Modal */}
-      <DeleteJobModal
+      <ConfirmationModal
         isOpen={showDeleteModal}
+        type="delete"
+        itemName={data.title}
         onClose={handleDeleteCancel}
         onConfirm={handleDeleteConfirm}
       />

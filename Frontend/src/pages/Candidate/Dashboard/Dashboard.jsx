@@ -9,24 +9,8 @@ import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import { getCandidateProfile, getCandidateDashboard } from "../../../services/candidate/candidateServices";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
-import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 import { Briefcase } from "lucide-react";
-
-function isManagedOpportunity(item) {
-  if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
-  const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
-    item.badge === "MANAGED" ||
-    badgeLower.includes("managed") ||
-    item.postedBy === "HireShala" ||
-    item.postedByType === "MANAGED_BY_HIRESHALA" ||
-    item.rawJob?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    comp.includes("hireshala")
-  );
-}
 
 function CardWrapper({ item, type, isMobile, cardFix }) {
   // cardFix targets the card's <a> as a DIRECT child — no extra div in between
@@ -181,12 +165,9 @@ export default function StudentPostLoginDashboard() {
   });
 
   useEffect(() => {
-    console.log("[Dashboard] 📊 useEffect running - about to fetch dashboard data...");
     const fetchProgress = async () => {
       try {
-        console.log("[Dashboard] Calling getCandidateDashboard()...");
         const result = await getCandidateDashboard();
-        console.log("[Dashboard] getCandidateDashboard result:", result?.success ? "SUCCESS" : "FAILED");
         
         if (result?.success) {
           const dashboardObj = result.data?.data || result.data;
@@ -206,9 +187,7 @@ export default function StudentPostLoginDashboard() {
         }
 
         // Fallback to getCandidateProfile
-        console.log("[Dashboard] Fallback: Calling getCandidateProfile()...");
         const profileResult = await getCandidateProfile();
-        console.log("[Dashboard] getCandidateProfile result:", profileResult?.success ? "SUCCESS" : "FAILED");
         
         if (profileResult?.success) {
           const candidateObj = profileResult.data?.data || profileResult.data;

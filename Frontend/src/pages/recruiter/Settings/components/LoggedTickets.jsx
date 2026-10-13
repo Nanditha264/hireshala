@@ -88,7 +88,6 @@ const LoggedTickets = ({ refreshTrigger }) => {
         );
       }
 
-      console.log("Recruiter tickets:", response);
 
       setTickets(response.data?.data?.tickets || []);
     } catch (error) {

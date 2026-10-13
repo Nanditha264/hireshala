@@ -16,7 +16,7 @@ const CompanyInfo = () => {
   const [submittedData, setSubmittedData] = useState(null);
 
   const handleSuccess = (data) => {
-    console.log("Company Information Submitted:", data);
+    setSubmittedData(data);
     navigate("/recruiter/dashboard");
   };
 

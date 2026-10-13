@@ -1,7 +1,5 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { mockInternships } from "../../../features/internships/mock/internships";
-import { mockJobs } from "../../../features/jobs/mock/jobs";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "../Internships/StudentOpportunityListPage";

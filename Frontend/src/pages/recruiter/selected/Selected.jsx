@@ -11,6 +11,7 @@ import {
   RecruiterStatsCards,
   RecruiterFilters,
   CandidateTable,
+  mapRecruiterApplication,
 } from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 import JoiningModal from "./JoiningModal";
@@ -45,48 +46,20 @@ const Selected = () => {
           (Array.isArray(payload) ? payload : []);
 
         if (Array.isArray(apps) && apps.length > 0) {
-          const mapped = apps.map((item, idx) => {
-            const candidateInfo = item.candidate || item.candidateId || item.applicant || {};
-            const jobInfo = item.job || item.jobId || item.internship || item.internshipId || {};
-            const isIntern =
-              item.applicationType === "INTERNSHIP" ||
-              Boolean(item.internship) ||
-              Boolean(item.internshipId) ||
-              (item.type || "").toLowerCase() === "internship";
-
-            return {
-              id: item._id || item.id || `selected-${idx}`,
-              applicationId: item._id || item.id,
-              candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
-              name: candidateInfo.fullName || candidateInfo.name || item.name || "Candidate",
-              email: candidateInfo.email || item.email || "candidate@example.com",
-              phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-              mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-              location: candidateInfo.location || item.location || "",
-              role: jobInfo.title || jobInfo.jobTitle || item.role || "Software Developer",
-              department: jobInfo.department || item.department || "Engineering",
-              type: isIntern ? "Internship" : "Full Time",
-              experience: candidateInfo.experience || item.experience || "Fresher",
-              skills: Array.isArray(candidateInfo.skills)
-                ? candidateInfo.skills.join(", ")
-                : (item.skills || "React, Node.js, SQL"),
-              salary: jobInfo.package?.maxCTC
-                ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA`
-                : (item.salary || (isIntern ? "₹15,000" : "₹5–7 LPA")),
-              salarySubtext: isIntern ? "Stipend / Month" : "Salary",
-              selectedOn: item.updatedAt
-                ? new Date(item.updatedAt).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })
-                : (item.selectedOn || "05 Oct 2026"),
-              joiningDate: item.joiningDate || item.expectedJoiningDate || "",
-              resume: candidateInfo.resume || item.resume || null,
-              status: item.joiningStatus || (item.status && item.status !== "ACCEPTED" ? item.status : "Joining Pending"),
-              joiningStatus: item.joiningStatus || (item.status && item.status !== "ACCEPTED" ? item.status : "Joining Pending"),
-            };
-          });
+          const mapped = apps.map((item, idx) => ({
+            ...mapRecruiterApplication(item, idx, "ACCEPTED"),
+            joiningDate: item.joiningDate || item.expectedJoiningDate || "",
+            status:
+              item.joiningStatus ||
+              (item.status && item.status !== "ACCEPTED"
+                ? item.status
+                : "Joining Pending"),
+            joiningStatus:
+              item.joiningStatus ||
+              (item.status && item.status !== "ACCEPTED"
+                ? item.status
+                : "Joining Pending"),
+          }));
           setCandidates(mapped);
         } else {
           setCandidates(DEFAULT_SELECTED_CANDIDATES);
@@ -190,6 +163,30 @@ const Selected = () => {
     setIsJoiningModalOpen(true);
   }, []);
 
+  const handleRejectCandidate = useCallback((candidate) => {
+    setCandidates((prev) =>
+      prev.filter(
+        (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
+      )
+    );
+    if (candidate.applicationId) {
+      updateRecruiterApplicationStatus(candidate.applicationId, "REJECTED").catch(() => {});
+    }
+    toast.success(`${candidate.name} has been rejected`);
+  }, []);
+
+  const handleShortlistCandidate = useCallback((candidate) => {
+    setCandidates((prev) =>
+      prev.filter(
+        (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
+      )
+    );
+    if (candidate.applicationId) {
+      updateRecruiterApplicationStatus(candidate.applicationId, "SHORTLISTED").catch(() => {});
+    }
+    toast.success(`${candidate.name} moved back to Shortlisted`);
+  }, []);
+
   const handleConfirmJoining = useCallback((candidate, details) => {
     setCandidates((prev) =>
       prev.map((c) =>
@@ -281,24 +278,8 @@ const Selected = () => {
           setSelectedCandidateForDrawer(null);
         }}
         candidate={selectedCandidateForDrawer}
-        onRejectCandidate={(c) => {
-          setCandidates((prev) =>
-            prev.filter((item) => item.id !== c.id && item.applicationId !== c.applicationId)
-          );
-          if (c.applicationId) {
-            updateRecruiterApplicationStatus(c.applicationId, "REJECTED").catch(() => {});
-          }
-          toast.success(`${c.name} has been rejected`);
-        }}
-        onShortlistCandidate={(c) => {
-          setCandidates((prev) =>
-            prev.filter((item) => item.id !== c.id && item.applicationId !== c.applicationId)
-          );
-          if (c.applicationId) {
-            updateRecruiterApplicationStatus(c.applicationId, "SHORTLISTED").catch(() => {});
-          }
-          toast.success(`${c.name} moved back to Shortlisted`);
-        }}
+        onRejectCandidate={handleRejectCandidate}
+        onShortlistCandidate={handleShortlistCandidate}
       />
 
       {/* Candidate Joining Details Modal */}

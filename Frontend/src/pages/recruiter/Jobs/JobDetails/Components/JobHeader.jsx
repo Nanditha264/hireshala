@@ -4,6 +4,7 @@ import remoteLocationIcon from "../../../../../assets/images/remote-location.svg
 import hireshalaBuildingIcon from "../../../../../assets/images/hireshala-building-logo.svg";
 import editPenIcon from "../../../../../assets/images/edit-pen.svg";
 import deleteBinIcon from "../../../../../assets/images/delete-bin.svg";
+import { StatusBadge } from "../../../common";
 
 /**
  *
@@ -60,19 +61,7 @@ const JobHeader = ({
             <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
               {displayTitle}
             </h1>
-            {status && (
-              <span className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium rounded-md border ${
-                status === "Closed" || status === "CLOSED" || status === "EXPIRED" || status === "Expired"
-                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                  : status === "Accepted" || status === "PUBLISHED"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : status === "Under Review" || status === "UNDER_REVIEW"
-                  ? "bg-amber-50 text-amber-700 border-amber-200"
-                  : "bg-slate-50 text-slate-700 border-slate-200"
-              }`}>
-                {status === "CLOSED" || status === "EXPIRED" || status === "Closed" || status === "Expired" ? "Expired" : status}
-              </span>
-            )}
+            {status && <StatusBadge status={status} />}
           </div>
 
           {/* Subtitle Metadata Container (Remote & HireShala & Date Posted) */}

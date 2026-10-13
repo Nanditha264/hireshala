@@ -5,64 +5,43 @@ import logo from "../../../../assets/icons/Company/hireshala logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
 import ContactSupport from "../../../Candidate/Dashboard/component/ContactSupport";
-import toast from "react-hot-toast";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
-import { clearAuthStorage } from "../../../../utils/helper/storageHelper";
-import { logoutHandler } from "../../../../services/constants/constantServices";
-// ================= SIGN OUT POPUP =================
-function SignOutPopup({ onConfirm, onCancel }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4">
-      {/* max-w instead of a hard width so it survives a 320px screen */}
-      <div className="w-full max-w-[303px] min-h-[192px] md:h-[192px] bg-white rounded-[16px] flex flex-col items-center justify-center gap-[13px] px-5 py-6 md:py-0 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
-        <div className="w-[54px] h-[54px] shrink-0 rounded-[12px] bg-[#FDECEC] flex items-center justify-center">
-          <LogoutIcon className="w-[26px] h-[26px] text-[#E02B2B]" />
-        </div>
-
-        <p className="text-[15px] text-[#2D3748] text-center">
-          Are you sure you want to sign out?
-        </p>
-
-        <div className="flex items-center gap-3 w-full">
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex-1 h-[42px] rounded-full border border-[#E02B2B] text-[#E02B2B] text-[15px] font-medium bg-white shadow-sm hover:bg-[#FDECEC] transition cursor-pointer"
-          >
-            YES
-          </button>
-
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 h-[42px] rounded-full border border-[#C3C6D5] text-[#2D3748] text-[15px] font-medium bg-white hover:bg-[#F1F5F9] transition cursor-pointer"
-          >
-            NO
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { useLogout } from "../../../../hooks/useLogout";
+import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
+import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
 
 function Header({
-  userName = tokenStorage.getCandidateFirstName() || "User",
-  fullName = `${tokenStorage.getCandidateFirstName()} ${tokenStorage.getCandidateLastName()}`.trim() || "User",
-  email = tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "user@email.com",
+  userName,
+  fullName,
+  email,
   avatar = profileAvatar,
-  onSignOut,
 }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isSignOutOpen, setIsSignOutOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const profileRef = useRef(null);
   const navigate = useNavigate();
 
+  const {
+    isLogoutModalOpen,
+    openLogoutModal,
+    closeLogoutModal,
+    handleSignOut,
+  } = useLogout("candidate");
+
+  const resolvedFirstName = userName || tokenStorage.getCandidateFirstName() || "User";
+  const resolvedFullName =
+    fullName ||
+    `${tokenStorage.getCandidateFirstName()} ${tokenStorage.getCandidateLastName()}`.trim() ||
+    "User";
+  const resolvedEmail =
+    email || tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "user@email.com";
+
   // Close profile dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (profileRef.current && !profileRef.current.contains(e.target))
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
         setIsProfileOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -73,22 +52,12 @@ function Header({
     navigate(path);
   };
 
-  const handleSignOut = async () => {
-    setIsSignOutOpen(false);
-    await logoutHandler();
-    clearAuthStorage();
-    toast.success("Logged out successfully!");
-    if (onSignOut) onSignOut();
-    else navigate("/candidate-login");
-  };
-
   const menuItemStyle =
     "w-full h-[48px] flex items-center gap-4 px-4 rounded-[8px] text-[16px] text-[#2D3748] hover:bg-[#F1F5F9] transition cursor-pointer";
 
   return (
     <>
       <header className="sticky top-0 z-30 w-full h-[64px] md:h-[79px] bg-[#012C95] flex items-center justify-between pl-2 pr-3 md:pr-5">
-        {/* overflow-hidden stops the oversized logo widening the whole page */}
         <div className="flex items-center min-w-0 overflow-hidden">
           <img
             src={logo}
@@ -98,10 +67,11 @@ function Header({
         </div>
 
         <div className="flex items-center gap-2 md:gap-5 shrink-0 pr-2 md:pr-6">
+          {/* Notification button */}
           <button
             type="button"
             aria-label="Notifications"
-            className="text-white hover:text-gray-200 transition-colors cursor-pointer p-1 md:p-0"
+            className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition cursor-pointer"
           >
             <Bell
               className="w-[22px] h-[22px] md:w-[26px] md:h-[26px]"
@@ -109,40 +79,42 @@ function Header({
             />
           </button>
 
-          {/* Profile Box — translucent pill on phones, original light pill from 768px up */}
+          {/* Profile Dropdown */}
           <div ref={profileRef} className="relative">
             <button
               type="button"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
               className="w-auto md:w-[140px] max-w-[150px] h-[44px] md:h-[51px] bg-white/10 md:bg-[#EEF4FF] border border-white/40 md:border-[#C3C6D5] rounded-full md:rounded-[20px] flex items-center pl-1 pr-2.5 md:px-3 gap-1.5 md:gap-2 hover:shadow transition cursor-pointer"
             >
-              <img
+              <UserAvatar
                 src={avatar}
-                alt="Profile"
-                className="w-9 h-9 md:w-8 md:h-8 shrink-0 rounded-full"
+                name={resolvedFullName}
+                className="w-9 h-9 md:w-8 md:h-8 shrink-0 rounded-full object-cover"
               />
 
               <span className="hidden md:inline text-[16px] font-medium text-[#2D3748] truncate min-w-0">
-                <b>{userName}</b>
+                <b>{resolvedFirstName}</b>
               </span>
 
               <ChevronDown
                 size={18}
                 strokeWidth={3}
-                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${isProfileOpen ? "rotate-180" : ""}`}
+                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${
+                  isProfileOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
 
-            {/* Dropdown menu */}
+            {/* Dropdown Menu */}
             {isProfileOpen && (
-              <div className="absolute right-0 mt-2 w-[calc(100vw-24px)] max-w-[288px] md:w-[288px] bg-white rounded-[12px] border border-[#C4C6D3] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] overflow-hidden z-20">
+              <div className="absolute right-0 mt-2 w-[calc(100vw-24px)] max-w-[288px] md:w-[288px] bg-white rounded-[12px] border border-[#C4C6D3] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] overflow-hidden z-20 animate-in fade-in duration-150">
                 {/* Header — name + email */}
                 <div className="bg-[#EEF4FF] px-5 py-4">
-                  <p className="text-[18px] font-bold text-[#1A202C] leading-tight">
-                    {fullName} 
+                  <p className="text-[18px] font-bold text-[#1A202C] leading-tight truncate">
+                    {resolvedFullName}
                   </p>
-                  <p className="text-[15px] text-[#2D3748] mt-1 break-all">
-                    {email}
+                  <p className="text-[15px] text-[#2D3748] mt-1 break-all truncate">
+                    {resolvedEmail}
                   </p>
                 </div>
 
@@ -166,7 +138,6 @@ function Header({
                     <span>Settings</span>
                   </button>
 
-                  {/* Contact Us — opens the Contact Support modal over the current page */}
                   <button
                     type="button"
                     onClick={() => {
@@ -180,13 +151,13 @@ function Header({
                   </button>
                 </div>
 
-                {/* Footer / Signout */}
-                <div className="px-2 py-3">
+                {/* Sign Out */}
+                <div className="p-2">
                   <button
                     type="button"
                     onClick={() => {
                       setIsProfileOpen(false);
-                      setIsSignOutOpen(true);
+                      openLogoutModal();
                     }}
                     className="w-full h-[48px] flex items-center gap-4 px-4 rounded-[8px] text-[16px] font-semibold text-[#E02B2B] hover:bg-[#FDECEC] transition cursor-pointer"
                   >
@@ -200,18 +171,19 @@ function Header({
         </div>
       </header>
 
-      {/* Contact Support modal — portals itself to document.body */}
+      {/* Contact Support modal */}
       <ContactSupport
         isOpen={isContactOpen}
         onClose={() => setIsContactOpen(false)}
       />
 
-      {isSignOutOpen && (
-        <SignOutPopup
-          onConfirm={handleSignOut}
-          onCancel={() => setIsSignOutOpen(false)}
-        />
-      )}
+      {/* Standard Shared Logout Confirmation Modal */}
+      <LogoutModal
+        isOpen={isLogoutModalOpen}
+        onClose={closeLogoutModal}
+        onConfirm={handleSignOut}
+        panelName="the portal"
+      />
     </>
   );
 }

@@ -4,6 +4,8 @@ import toast from "react-hot-toast";
 import { submitNeedHelp } from "../../../../../services/candidate/candidate-needhelp";
 import Select from "../../../../../components/Common_ui/Select/Select";
 
+import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
+
 const TOPIC_OPTIONS = [
   "₹1,000 registration fee",
   "Total program fee and payment schedule",
@@ -27,33 +29,8 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
 
   useEffect(() => {
     if (isOpen) {
-      let savedEmail = "";
-      let savedName = "";
-      try {
-        const userStr = localStorage.getItem("user");
-        if (userStr) {
-          const user = JSON.parse(userStr);
-          savedEmail = user.email || "";
-          savedName = user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim();
-        }
-        if (!savedEmail) {
-          const signupInfo = localStorage.getItem("candidate-signup-info");
-          if (signupInfo) {
-            const parsed = JSON.parse(signupInfo);
-            savedEmail = parsed.email || "";
-            if (!savedName) {
-              savedName = `${parsed.firstName || ""} ${parsed.lastName || ""}`.trim();
-            }
-          }
-        }
-        if (!savedName) {
-          const first = localStorage.getItem("candidate-firstName") || "";
-          const last = localStorage.getItem("candidate-lastName") || "";
-          savedName = `${first} ${last}`.trim();
-        }
-      } catch (e) {
-        console.error("Error reading saved user info:", e);
-      }
+      const savedName = tokenStorage.getUserName?.() || "";
+      const savedEmail = tokenStorage.getCandidateEmail?.() || "";
 
       setFormData((prev) => ({
         ...prev,

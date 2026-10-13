@@ -1,5 +1,5 @@
 import OpportunityBrowse from "./components/OpportunityBrowse";
-import { INTERNSHIPS, FILTERS } from "./data/Internships";
+import { FILTERS } from "./data/Internships";
 import { useInternships } from "../../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired, isManagedOpportunity } from "../../../../utils/helper/opportunityFormatter";
 

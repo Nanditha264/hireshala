@@ -16,6 +16,47 @@ import {
   recruiterProfile,
   getMyCompany,
 } from "../../../services/recuriter/recruiter-profile";
+import { formatDateStr } from "../../../utils/helper/detailsDataHelper";
+import { RecruiterPageHeader } from "../common";
+
+const mapRecruiterDetails = (data = {}) => ({
+  firstName: data.firstName || "",
+  lastName: data.lastName || "",
+  personalEmailId: data.personalEmail || data.personalEmailId || data.email || "",
+  contactNo: data.contactNo || data.contactNumber || "",
+  whatsappNo: data.whatsappNo || data.whatsappNumber || "",
+  linkedinUrl: data.linkedinUrl || data.linkedInUrl || "",
+  companyName: data.companyName || "",
+  companyEmailId: data.companyEmail || data.corporateEmail || data.companyEmailId || "",
+  designation: data.designation || "",
+  employeeId: data.employeeId || "",
+  joiningDate: formatDateStr(data.joiningDate) || "",
+  location: data.workLocation || data.location || "",
+  idProofType: data.idProofType || data.governmentIdType || "",
+  idNumber: data.idNumber || "",
+});
+
+const mapCompanyDetails = (data = {}) => ({
+  organizationName: data.organizationName || data.companyName || "",
+  officeEmail: data.officialEmail || data.officeEmail || data.companyEmail || data.email || "",
+  logo: data.logo || data.logoUrl || null,
+  companyDescription: data.companyDescription || data.description || "",
+  contactNo: data.contactNumber || data.contactNo || "",
+  whatsappNo: data.whatsappNumber || data.whatsappNo || "",
+  location: data.headquartersLocation || data.location || data.address || "",
+  linkedin: data.linkedin || data.linkedinUrl || "",
+  instagram: data.instagram || data.instagramUrl || "",
+  twitter: data.twitter || data.twitterUrl || "",
+  facebook: data.facebook || data.facebookUrl || "",
+  websiteUrl: data.website || data.websiteUrl || "",
+  registrationNumber: data.registrationNumber || data.cinNumber || "",
+  companyRegistrationDate: formatDateStr(data.registrationDate || data.companyRegistrationDate) || "",
+  cinNumber: data.cinNumber || "",
+  yearFounded: data.yearFounded || data.foundedYear || "",
+  companySize: data.companySize || data.numberOfEmployees || "",
+  industry: data.industry || data.domain || "",
+  verificationStatus: data.verificationStatus || "Under Review",
+});
 
 const RecruiterProfile = () => {
   const [profileData, setProfileData] = useState(recruiterProfileData);
@@ -29,162 +70,92 @@ const RecruiterProfile = () => {
         setError(null);
         setLoading(true);
 
-        // Check localStorage for cached data first
-        const cachedRecruiterData = localStorage.getItem("recruiterProfileData");
-        const cachedCompanyData = localStorage.getItem("companyInfoData");
-
-        // Helper function to format dates
-        const formatDate = (dateString) => {
-          if (!dateString) return "";
-          const date = new Date(dateString);
-          return date
-            .toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-            })
-            .replaceAll("/", "-");
+        // Safe JSON parsing helper
+        const safeParse = (str) => {
+          try {
+            return str ? JSON.parse(str) : null;
+          } catch {
+            return null;
+          }
         };
 
-        // If we have cached data, use it immediately
-        if (cachedRecruiterData || cachedCompanyData) {
-          const recruiterDetails = cachedRecruiterData
-            ? JSON.parse(cachedRecruiterData)
-            : {};
-          const companyDetails = cachedCompanyData
-            ? JSON.parse(cachedCompanyData)
-            : {};
+        // Check localStorage for cached data first
+        const cachedRecruiterData = safeParse(localStorage.getItem("recruiterProfileData"));
+        const cachedCompanyData = safeParse(localStorage.getItem("companyInfoData"));
+        const cachedUserData = safeParse(localStorage.getItem("user"));
 
-          const mappedData = {
+        const hasCached = Boolean(cachedRecruiterData || cachedCompanyData || cachedUserData);
+
+        // If we have cached data, use it immediately
+        if (hasCached) {
+          const recruiterDetails = cachedRecruiterData || cachedUserData || {};
+          const companyDetails = cachedCompanyData || {};
+
+          setProfileData((prev) => ({
             recruiterDetails: {
-              firstName: recruiterDetails.firstName || "",
-              lastName: recruiterDetails.lastName || "",
-              personalEmailId: recruiterDetails.personalEmail || "",
-              contactNo: recruiterDetails.contactNo || "",
-              whatsappNo: recruiterDetails.whatsappNo || "",
-              linkedinUrl: recruiterDetails.linkedInUrl || "",
-              companyName: recruiterDetails.companyName || "",
-              companyEmailId: recruiterDetails.companyEmail || "",
-              designation: recruiterDetails.designation || "",
-              employeeId: recruiterDetails.employeeId || "",
-              joiningDate: formatDate(recruiterDetails.joiningDate),
-              idProofType: recruiterDetails.idProofType || "",
-              idNumber: recruiterDetails.idNumber || "",
+              ...prev.recruiterDetails,
+              ...mapRecruiterDetails(recruiterDetails),
             },
             companyDetails: {
-              organizationName: companyDetails.organizationName || "",
-              officeEmail: companyDetails.officialEmail || companyDetails.officeEmail || "",
-              logo: companyDetails.logo || null,
-              companyDescription: companyDetails.companyDescription || "",
-              contactNo: companyDetails.contactNumber || companyDetails.contactNo || "",
-              whatsappNo: companyDetails.whatsappNo || "",
-              location: companyDetails.location || "",
-              linkedin: companyDetails.linkedin || "",
-              instagram: companyDetails.instagram || "",
-              twitter: companyDetails.twitter || "",
-              facebook: companyDetails.facebook || "",
-              websiteUrl: companyDetails.website || companyDetails.websiteUrl || "",
-              companyRegistrationDate: formatDate(companyDetails.registrationDate),
-              cinNumber: companyDetails.cinNumber || "",
-              yearFounded: companyDetails.yearFounded || "",
-              companySize: companyDetails.companySize || "",
-              industry: companyDetails.industry || "",
+              ...prev.companyDetails,
+              ...mapCompanyDetails(companyDetails),
             },
-          };
-
-          setProfileData(mappedData);
+          }));
         }
 
         // Fetch both recruiter and company data from APIs
-        const [recruiterResponse, myCompanyResponse] = await Promise.all([
+        const [recruiterResponse, myCompanyResponse] = await Promise.allSettled([
           recruiterProfile(),
           getMyCompany(),
         ]);
 
-        let recruiterData = {};
-        let companyData = {};
+        let recruiterData = null;
+        let companyData = null;
 
         // Process recruiter profile response
-        if (recruiterResponse.success && recruiterResponse.data?.data) {
-          const apiData = recruiterResponse.data.data;
-
-          recruiterData = {
-            firstName: apiData.firstName || "",
-            lastName: apiData.lastName || "",
-            personalEmailId: apiData.personalEmail || apiData.email || "",
-            contactNo: apiData.contactNumber || apiData.contactNo || "",
-            whatsappNo: apiData.whatsappNumber || apiData.whatsappNo || "",
-            linkedinUrl: apiData.linkedinUrl || apiData.linkedInUrl || "",
-            companyName: apiData.companyName || "",
-            companyEmailId: apiData.companyEmail || apiData.corporateEmail || "",
-            designation: apiData.designation || "",
-            employeeId: apiData.employeeId || "",
-            joiningDate: formatDate(apiData.joiningDate),
-            idProofType: apiData.idProofType || "",
-            idNumber: apiData.idNumber || "",
-          };
-        }
-
-        // Process company details response
-        if (myCompanyResponse.success && myCompanyResponse.data?.data) {
-          const apiData = myCompanyResponse.data.data;
-
-          if (apiData.companies && apiData.companies.length > 0) {
-            const company = apiData.companies[0];
-
-            companyData = {
-              organizationName: company.organizationName || "",
-              logo: company.logo || null,
-              industry: company.industry || "",
-              verificationStatus: company.verificationStatus || "",
-              officeEmail: company.officialEmail || company.officeEmail || "",
-              companyDescription: company.companyDescription || "",
-              contactNo: company.contactNumber || company.contactNo || "",
-              whatsappNo: company.whatsappNumber || company.whatsappNo || "",
-              location: company.location || "",
-              linkedin: company.linkedin || "",
-              instagram: company.instagram || "",
-              twitter: company.twitter || "",
-              facebook: company.facebook || "",
-              websiteUrl: company.website || company.websiteUrl || "",
-              companyRegistrationDate: formatDate(company.registrationDate),
-              cinNumber: company.cinNumber || "",
-              yearFounded: company.yearFounded || "",
-              companySize: company.companySize || "",
-            };
+        if (recruiterResponse.status === "fulfilled" && recruiterResponse.value?.success) {
+          const raw =
+            recruiterResponse.value.data?.data?.recruiter ||
+            recruiterResponse.value.data?.data ||
+            recruiterResponse.value.data?.recruiter ||
+            recruiterResponse.value.data;
+          if (raw && typeof raw === "object") {
+            recruiterData = mapRecruiterDetails(raw);
           }
         }
 
-        // Merge API data with cached localStorage data
-        setProfileData((prevData) => ({
-          recruiterDetails:
-            Object.keys(recruiterData).length > 0
-              ? recruiterData
-              : prevData.recruiterDetails,
-          companyDetails:
-            Object.keys(companyData).length > 0
-              ? {
-                  organizationName: companyData.organizationName || prevData.companyDetails.organizationName,
-                  logo: companyData.logo || prevData.companyDetails.logo,
-                  industry: companyData.industry || prevData.companyDetails.industry,
-                  officeEmail: companyData.officeEmail || prevData.companyDetails.officeEmail,
-                  companyDescription: companyData.companyDescription || prevData.companyDetails.companyDescription,
-                  contactNo: companyData.contactNo || prevData.companyDetails.contactNo,
-                  whatsappNo: companyData.whatsappNo || prevData.companyDetails.whatsappNo,
-                  location: companyData.location || prevData.companyDetails.location,
-                  linkedin: companyData.linkedin || prevData.companyDetails.linkedin,
-                  instagram: companyData.instagram || prevData.companyDetails.instagram,
-                  twitter: companyData.twitter || prevData.companyDetails.twitter,
-                  facebook: companyData.facebook || prevData.companyDetails.facebook,
-                  websiteUrl: companyData.websiteUrl || prevData.companyDetails.websiteUrl,
-                  companyRegistrationDate: companyData.companyRegistrationDate || prevData.companyDetails.companyRegistrationDate,
-                  cinNumber: companyData.cinNumber || prevData.companyDetails.cinNumber,
-                  yearFounded: companyData.yearFounded || prevData.companyDetails.yearFounded,
-                  companySize: companyData.companySize || prevData.companyDetails.companySize,
-                  verificationStatus: companyData.verificationStatus || prevData.companyDetails.verificationStatus,
-                }
-              : prevData.companyDetails,
-        }));
+        // Process company details response
+        if (myCompanyResponse.status === "fulfilled" && myCompanyResponse.value?.success) {
+          const rawComp =
+            myCompanyResponse.value.data?.data ||
+            myCompanyResponse.value.data;
+          let target = null;
+          if (Array.isArray(rawComp)) {
+            target = rawComp[0];
+          } else if (rawComp && Array.isArray(rawComp.companies)) {
+            target = rawComp.companies[0];
+          } else if (rawComp && typeof rawComp === "object") {
+            target = rawComp;
+          }
+          if (target) {
+            companyData = mapCompanyDetails(target);
+          }
+        }
+
+        // Merge non-empty API fields into state
+        setProfileData((prevData) => {
+          const cleanRecruiter = recruiterData
+            ? Object.fromEntries(Object.entries(recruiterData).filter(([_, v]) => Boolean(v)))
+            : {};
+          const cleanCompany = companyData
+            ? Object.fromEntries(Object.entries(companyData).filter(([_, v]) => Boolean(v)))
+            : {};
+
+          return {
+            recruiterDetails: { ...prevData.recruiterDetails, ...cleanRecruiter },
+            companyDetails: { ...prevData.companyDetails, ...cleanCompany },
+          };
+        });
       } catch (err) {
         console.error("Error fetching profile:", err);
         setError("Could not fetch latest data. Showing cached information.");
@@ -216,25 +187,15 @@ const RecruiterProfile = () => {
   return (
     <div className="w-full flex flex-col gap-6 max-w-[1240px] mx-auto pb-10">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            My Profile
-          </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
-            View and manage your recruiter account and company information.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleEditRecruiterDetails}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-[#0D5BEB] hover:bg-[#0B4FCB] text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer self-start sm:self-auto shadow-sm"
-        >
-          <Pencil size={14} />
-          <span>Edit Profile</span>
-        </button>
-      </div>
+      <RecruiterPageHeader
+        title="My Profile"
+        subtitle="View and manage your recruiter account and company information."
+        action={{
+          onClick: handleEditRecruiterDetails,
+          label: "Edit Profile",
+          icon: Pencil,
+        }}
+      />
 
       {/* Error Message */}
       {error && (

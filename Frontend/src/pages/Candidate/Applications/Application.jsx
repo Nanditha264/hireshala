@@ -9,88 +9,13 @@ import { applications as defaultApplications } from "./data/applicationData";
 import { getCandidateApplications } from "../../../services/candidate/applicationServices";
 import { getPublicJobs } from "../../../services/jobs/publicJobService";
 import { getPublicInternships } from "../../../services/internship/publicInternshipService";
-import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
+import {
+  formatPackageStr,
+  extractLogoUrl,
+  extractCompanyName,
+  formatLocationStr,
+} from "../../../utils/helper/detailsDataHelper";
 
-const extractUrl = (val) => {
-  if (!val) return null;
-  if (typeof val === "string" && val.trim()) return val.trim();
-  return val?.url || val?.secure_url || val?.src || null;
-};
-
-const extractLogoFromSources = (targetOpp, item) => {
-  const logoSources = [
-    targetOpp?.companyId?.logo,
-    targetOpp?.companyId?.companyLogo,
-    targetOpp?.companyId?.logoUrl,
-    item?.companyId?.logo,
-    item?.companyId?.companyLogo,
-    item?.companyId?.logoUrl,
-    targetOpp?.companyLogo,
-    targetOpp?.logo,
-    targetOpp?.logoUrl,
-    item?.companyLogo,
-    item?.logo,
-    item?.logoUrl,
-    targetOpp?.companyDetails?.logo,
-    targetOpp?.companyDetails?.companyLogo,
-    item?.companyDetails?.logo,
-    item?.companyDetails?.companyLogo,
-    targetOpp?.recruiterId?.logo,
-    targetOpp?.recruiterId?.companyLogo,
-    item?.recruiterId?.logo,
-    item?.recruiterId?.companyLogo,
-  ];
-
-  for (const src of logoSources) {
-    const url = extractUrl(src);
-    if (url) return url;
-  }
-  return "";
-};
-
-const extractCompanyNameFromSources = (targetOpp, item) => {
-  const compNameSources = [
-    targetOpp?.companyId?.organizationName,
-    targetOpp?.companyId?.companyName,
-    targetOpp?.companyId?.name,
-    item?.companyId?.organizationName,
-    item?.companyId?.companyName,
-    item?.companyId?.name,
-    targetOpp?.organizationName,
-    targetOpp?.companyName,
-    item?.organizationName,
-    item?.companyName,
-    targetOpp?.companyDetails?.organizationName,
-    targetOpp?.companyDetails?.companyName,
-    item?.companyDetails?.organizationName,
-    item?.companyDetails?.companyName,
-    targetOpp?.recruiterId?.organizationName,
-    targetOpp?.recruiterId?.companyName,
-    item?.recruiterId?.organizationName,
-    item?.recruiterId?.companyName,
-    (targetOpp?.company && targetOpp.company !== "HireShala Partner" && targetOpp.company !== "HireShala" ? targetOpp.company : null),
-    (item?.company && item.company !== "HireShala Partner" && item.company !== "HireShala" ? item.company : null),
-  ];
-
-  for (const name of compNameSources) {
-    if (name && typeof name === "string" && name.trim()) {
-      return name.trim();
-    }
-  }
-  return "HireShala";
-};
-
-const formatSalary = (targetOpp) => {
-  return formatPackageStr(targetOpp?.package, targetOpp?.stipend, targetOpp?.internshipType);
-};
-
-const formatLocation = (location) => {
-  if (!location) return "India";
-  if (typeof location === "string") return location;
-  const city = location.city || "";
-  const state = location.state ? `, ${location.state}` : "";
-  return `${city}${state}` || "India";
-};
 
 const formatAppRecord = (item, idx, oppMap) => {
   const isJob = item?.applicationType === "JOB" || Boolean(item?.jobId);
@@ -99,10 +24,10 @@ const formatAppRecord = (item, idx, oppMap) => {
   const fullOpp = (oppId && oppMap.get(String(oppId))) || (typeof oppRef === "object" ? oppRef : {});
   const targetOpp = { ...oppRef, ...fullOpp };
 
-  const logo = extractLogoFromSources(targetOpp, item);
-  const compName = extractCompanyNameFromSources(targetOpp, item);
-  const sal = formatSalary(targetOpp);
-  const loc = formatLocation(targetOpp?.location);
+  const logo = extractLogoUrl(targetOpp, item);
+  const compName = extractCompanyName(targetOpp, item);
+  const sal = formatPackageStr(targetOpp?.package, targetOpp?.stipend, targetOpp?.internshipType);
+  const loc = formatLocationStr(targetOpp?.location) || "India";
 
   return {
     id: item?._id || idx + 1,

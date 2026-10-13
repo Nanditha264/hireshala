@@ -7,6 +7,7 @@ import profileImg from "../../../../assets/images/male avatar.svg";
 import bellIcon from "../../../../assets/icons/bell.svg";
 import hireshalaLogo from "../../../../assets/images/Hireshala_Logo.svg";
 import NotificationCard from "./NotificationCard.jsx";
+import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import {
   getCandidateProfile,
@@ -430,13 +431,11 @@ export default function NotificationDrawer({
             )}
           </button>
 
-          <img
+          <UserAvatar
             src={profileImg}
-            alt={displayName}
-            className="w-[36px] h-[36px] rounded-full object-cover border border-white/30"
-            onError={(e) => {
-              e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0A2665&color=fff`;
-            }}
+            name={displayName}
+            size="36px"
+            className="border border-white/30"
           />
         </div>
       </div>
@@ -481,19 +480,10 @@ export default function NotificationDrawer({
           "
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <img
+            <UserAvatar
               src={profileImg}
-              alt={displayName}
-              className="
-                w-[32px]
-                h-[32px]
-                rounded-full
-                object-cover
-                shrink-0
-              "
-              onError={(e) => {
-                e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=0A2665&color=fff`;
-              }}
+              name={displayName}
+              size="32px"
             />
 
             <span

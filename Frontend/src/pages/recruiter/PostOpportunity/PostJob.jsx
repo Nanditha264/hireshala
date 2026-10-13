@@ -1,4 +1,4 @@
-import  { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Briefcase,
@@ -7,18 +7,7 @@ import {
   MapPin,
   Calendar,
   Star,
-  Heart,
-  Clock,
-  Zap,
-  Gift,
-  BookOpen,
-  Home,
-  Wifi,
   Grid3X3,
-  UtensilsCrossed,
-  Truck,
-  Car,
-  TrendingUp,
   Check,
 } from "lucide-react";
 import RecuriterNavbar from "../Navbar/RecuriterNavbar";
@@ -32,159 +21,26 @@ import FormFooter from "./components/FormFooter";
 import UnderReviewModal from "./components/UnderReviewModal";
 import { createJob, updateJob } from "../../../services/recuriter/recruiter-job";
 import usePostingQuota from "../../../hooks/usePostingQuota";
+import {
+  EXPERIENCE_LEVEL_OPTIONS,
+  JOB_CATEGORY_OPTIONS,
+  DOMAIN_OPTIONS,
+  WORK_MODE_OPTIONS,
+  BENEFITS_LIST,
+  RECOMMENDED_SKILLS,
+  AVAILABLE_HIGHLIGHTS,
+  INITIAL_JOB_BENEFITS,
+  safeParse,
+  parseLocationString,
+  parseLocationObject,
+  mapWorkModeToBackend,
+  mapWorkModeToFrontend,
+  cleanSingleText,
+  cleanArrayText,
+  formatDeadlineDate,
+} from "./postingHelpers";
 
-// --- STATIC CONFIG DATA ---
-const EXPERIENCE_LEVEL_OPTIONS = [
-  "Fresher",
-  "0-1 Years",
-  "1-2 Years",
-  "2-4 Years",
-  "5+ Years",
-];
-const JOB_CATEGORY_OPTIONS = [
-  "Engineering",
-  "Design",
-  "Product",
-  "Marketing",
-  "Sales",
-  "HR & Operations",
-  "Finance & Accounting",
-  "Customer Support",
-  "Operations",
-  "Legal",
-  "Business Development",
-  "Content & Communications",
-  "Quality Assurance",
-  "Supply Chain & Logistics",
-  "Research & Development",
-  "Administration",
-];
-const DOMAIN_OPTIONS = [
-  "Quantum Computing",
-  "AR/VR (Augmented & Virtual Reality)",
-  "Internet of Things (IoT)",
-  "Network Engineering",
-  "Cloud Computing",
-  "Data Analytics",
-  "Software Development",
-  "Web Development",
-  "Mobile App Development",
-  "Artificial Intelligence (AI)",
-  "Machine Learning (ML)",
-  "Data Science",
-  "Ethical Hacking",
-  "System Administration",
-  "Database Administration",
-  "Data Engineering",
-  "DevOps",
-  "Cybersecurity",
-  "Blockchain",
-  "UI/UX Design",
-  "Game Development",
-  "Embedded Systems",
-  "Robotics",
-  "Big Data",
-  "Natural Language Processing (NLP)",
-  "Computer Vision",
-  "E-commerce",
-  "FinTech",
-  "EdTech",
-  "HealthTech",
-];
-const WORK_MODE_OPTIONS = ["On-site", "Remote", "Hybrid", "Open to all"];
-const BENEFITS_LIST = [
-  { key: "healthInsurance", label: "Health Insurance", icon: Heart },
-  { key: "providentFund", label: "Provident Fund", icon: Building },
-  { key: "paidLeaves", label: "Paid Leaves", icon: Calendar },
-  { key: "flexibleHours", label: "Flexible Working Hours", icon: Clock },
-  { key: "performanceBonus", label: "Performance Bonus", icon: Zap },
-  { key: "annualBonus", label: "Annual Bonus", icon: Gift },
-  {
-    key: "learningDevelopment",
-    label: "Learning & Development",
-    icon: BookOpen,
-  },
-  { key: "workFromHome", label: "Work From Home", icon: Home },
-  { key: "internetReimbursement", label: "Internet Reimbursement", icon: Wifi },
-  { key: "foodCoupons", label: "Food Coupons", icon: UtensilsCrossed },
-  { key: "employeeWellness", label: "Employee Wellness", icon: Heart },
-  { key: "maternityPaternity", label: "Maternity & Paternity", icon: Users },
-  { key: "relocationAssistance", label: "Relocation Assistance", icon: Truck },
-  { key: "cabFacility", label: "Cab Facility", icon: Car },
-  { key: "gratuity", label: "Gratuity", icon: Briefcase },
-  {
-    key: "employeeStockOptions",
-    label: "Employee Stock Options",
-    icon: TrendingUp,
-  },
-];
-// --- HELPER UTILITIES ---
-const mapWorkModeToBackend = (workMode) => {
-  if (workMode === "Remote" || workMode === "Open to all") return "REMOTE";
-  if (workMode === "Hybrid") return "HYBRID";
-  return "WORK_FROM_OFFICE";
-};
 
-const mapWorkModeToFrontend = (workMode) => {
-  if (workMode === "REMOTE") return "Remote";
-  if (workMode === "HYBRID") return "Hybrid";
-  return "On-site";
-};
-
-const sanitizeHtml = (htmlStr) => {
-  if (!htmlStr || typeof htmlStr !== "string") return htmlStr || "";
-  const trimmed = htmlStr.trim();
-  if (trimmed === "<p></p>" || trimmed === "<p><br></p>") return "";
-  return trimmed
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "");
-};
-
-const cleanSingleText = (htmlStr) => {
-  if (!htmlStr || typeof htmlStr !== "string") return htmlStr || "";
-  return sanitizeHtml(htmlStr);
-};
-
-const cleanArrayText = (val, defaultVal) => {
-  if (!val) return [defaultVal];
-  if (Array.isArray(val)) {
-    const cleaned = val.map(sanitizeHtml).filter(Boolean);
-    return cleaned.length ? cleaned : [defaultVal];
-  }
-  if (typeof val === "string" && val.trim()) {
-    const sanitized = sanitizeHtml(val);
-    return sanitized ? [sanitized] : [defaultVal];
-  }
-  return [defaultVal];
-};
-
-const parseLocationString = (loc) => {
-  if (!loc) return "";
-  if (typeof loc === "string") return loc;
-  const parts = [];
-  if (loc.city) parts.push(loc.city);
-  if (loc.state) parts.push(loc.state);
-  return parts.join(", ");
-};
-
-const parseLocationObject = (locationStr) => {
-  const locString = (locationStr || "").trim();
-  const locParts = locString.split(",").map((s) => s.trim()).filter(Boolean);
-  return {
-    city: locParts[0] || "Default City",
-    state: locParts[1] || locParts[0] || "Default State",
-    country: "India",
-  };
-};
-
-const safeParse = (val) => {
-  if (typeof val === "string") {
-    try {
-      return JSON.parse(val);
-    } catch (e) {}
-  }
-  return val;
-};
 
 const getInitialJobData = (editItem) => {
   if (!editItem) return null;
@@ -194,14 +50,7 @@ const getInitialJobData = (editItem) => {
   const locStr = parseLocationString(editItem.location);
 
   const deadlineVal = editItem.applicationEndDate || editItem.applicationDeadline || editItem.deadline;
-  let formattedDeadline = "";
-  if (deadlineVal) {
-    try {
-      formattedDeadline = new Date(deadlineVal).toISOString().split("T")[0];
-    } catch (e) {
-      formattedDeadline = String(deadlineVal).split("T")[0];
-    }
-  }
+  const formattedDeadline = formatDeadlineDate(deadlineVal);
 
   const parsedPkg = safeParse(editItem.package);
   const parsedStipend = safeParse(editItem.stipend);
@@ -295,52 +144,14 @@ export default function PostJob() {
     hiringHighlights: "",
   });
   // Benefits Toggles
-  const [selectedBenefits, setSelectedBenefits] = useState({
-    healthInsurance: false,
-    providentFund: false,
-    paidLeaves: false,
-    flexibleHours: false,
-    performanceBonus: false,
-    annualBonus: false,
-    learningDevelopment: false,
-    workFromHome: false,
-    internetReimbursement: false,
-    foodCoupons: false,
-    employeeWellness: false,
-    maternityPaternity: false,
-    relocationAssistance: false,
-    cabFacility: false,
-    gratuity: false,
-    employeeStockOptions: false,
-  });
+  const [selectedBenefits, setSelectedBenefits] = useState(INITIAL_JOB_BENEFITS);
   // Dynamic Skill Pills State
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState("");
-  const recommendedSkills = [
-    "HTML",
-    "CSS",
-    "Tailwind CSS",
-    "Redux",
-    "REST API",
-    "Next.js",
-    "Docker",
-    "GraphQL",
-    "PostgreSQL",
-    "Kubernetes",
-    "Python",
-    "Figma",
-  ];
+  const recommendedSkills = RECOMMENDED_SKILLS;
   // Dynamic Highlights Pill State
   const [hiringHighlights, setHiringHighlights] = useState([]);
-  const availableHighlights = [
-    "Fast Hiring",
-    "Immediate Joiners Preferred",
-    "Flexible Culture",
-    "Career Growth",
-    "Startup Environment",
-    "Product Company",
-    "MNC",
-  ];
+  const availableHighlights = AVAILABLE_HIGHLIGHTS;
 
   // Pre-fill form if editing an existing job
   useEffect(() => {

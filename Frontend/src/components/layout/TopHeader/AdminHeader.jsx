@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import LogoutModal from "../../Common_ui/Logout/LogoutModal";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   ChevronDown,
   LogOut,
@@ -12,42 +12,47 @@ import {
   Settings,
 } from "lucide-react";
 import logoImg from "../../../assets/icons/Company/hireshala logo.svg";
+import { useLogout } from "../../../hooks/useLogout";
+
+const PAGE_TITLES = {
+  "/admin/dashboard": "Admin Dashboard",
+  "/admin/industry-partners": "Industry Partners Management",
+  "/admin/content-management": "Content Management",
+  "/admin/career-support": "Career Support",
+  "/admin/recruiter-account-status": "Recruiter Account Status",
+  "/admin/internship-posted-list": "Internship Posted List",
+  "/admin/job-posted-list": "Job Posted List",
+  "/admin/premium-internship-program": "Premium Internship Program",
+  "/admin/enroll-internship-program": "Enroll Internship Program",
+  "/admin/corporate-launchpad-program": "Enquiry-Corporate Launchpad Program",
+  "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
+  "/admin/account-status-student": "Account Status (Student)",
+  "/admin/payment-management": "Payment Management",
+  "/admin/recruiter-account-management": "Recruiter Account Management",
+  "/admin/role-and-permission": "Role and Permission",
+  "/admin/settings": "Settings",
+  "/admin/profile": "My Profile",
+  "/admin/dashboard/support-tickets": "Support Tickets",
+  "/admin/dashboard/refunds": "Refund Status",
+  "/admin/dashboard/add-employer": "Add Employer",
+  "/admin/dashboard/announcements": "Announcements",
+  "/admin/dashboard/add-job-post": "Add Job Post",
+  "/admin/dashboard/add-internship-post": "Add Internship Post",
+  "/admin/total-sub-admin": "",
+};
 
 export default function AdminHeader({ toggleSidebar }) {
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-
-  const navigate = useNavigate();
   const location = useLocation();
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
-  const pageTitles = {
-    "/admin/dashboard": "Admin Dashboard",
-    "/admin/industry-partners": "Industry Partners Management",
-    "/admin/content-management": "Content Management",
-    "/admin/career-support": "Career Support",
-    "/admin/recruiter-account-status": "Recruiter Account Status",
-    "/admin/internship-posted-list": "Internship Posted List",
-    "/admin/job-posted-list": "Job Posted List",
-    "/admin/premium-internship-program": "Premium Internship Program",
-    "/admin/enroll-internship-program": "Enroll Internship Program",
-    "/admin/corporate-launchpad-program": "Enquiry-Corporate Launchpad Program",
-    "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
-    "/admin/account-status-student": "Account Status (Student)",
-    "/admin/payment-management": "Payment Management",
-    "/admin/recruiter-account-management": "Recruiter Account Management",
-    "/admin/role-and-permission": "Role and Permission",
-    "/admin/settings": "Settings",
-    "/admin/profile": "My Profile",
-    "/admin/dashboard/support-tickets": "Support Tickets",
-    "/admin/dashboard/refunds": "Refund Status",
-    "/admin/dashboard/add-employer": "Add Employer",
-    "/admin/dashboard/announcements": "Announcements",
-    "/admin/dashboard/add-job-post": "Add Job Post",
-    "/admin/dashboard/add-internship-post": "Add Internship Post",
-    "/admin/total-sub-admin": "",
-  };
+  const {
+    isLogoutModalOpen,
+    openLogoutModal: triggerLogoutModal,
+    closeLogoutModal,
+    handleSignOut,
+  } = useLogout("admin");
 
-  const pageTitle = pageTitles[location.pathname] || "Admin Dashboard";
+  const pageTitle = PAGE_TITLES[location.pathname] || "Admin Dashboard";
 
   const closeProfileDropdown = () => {
     setIsProfileDropdownOpen(false);
@@ -55,17 +60,7 @@ export default function AdminHeader({ toggleSidebar }) {
 
   const openLogoutModal = () => {
     closeProfileDropdown();
-    setIsLogoutModalOpen(true);
-  };
-
-  const handleSignOut = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("user");
-
-    setIsLogoutModalOpen(false);
-    setIsProfileDropdownOpen(false);
-
-    navigate("/", { replace: true });
+    triggerLogoutModal();
   };
 
   return (

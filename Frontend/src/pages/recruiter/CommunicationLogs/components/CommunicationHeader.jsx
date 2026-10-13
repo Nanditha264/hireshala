@@ -1,5 +1,6 @@
-import  { useState, useEffect, useRef } from 'react';
-import { Search, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Search, ChevronDown, X } from 'lucide-react';
+import { RecruiterPageHeader } from "../../common";
 
 export default function CommunicationHeader({
     searchQuery,
@@ -37,10 +38,10 @@ export default function CommunicationHeader({
     return (
         <div className="flex flex-col gap-4">
             {showTitle && (
-                <div>
-                    <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Communication Logs</h1>
-                    <p className="text-slate-500 text-xs sm:text-sm mt-1 font-normal">View and track all your support tickets and communications.</p>
-                </div>
+                <RecruiterPageHeader
+                    title="Communication Logs"
+                    subtitle="View and track all your support tickets and communications."
+                />
             )}
 
             {/* Search Bar and Status Filter in 1 Row on Mobile & Desktop */}

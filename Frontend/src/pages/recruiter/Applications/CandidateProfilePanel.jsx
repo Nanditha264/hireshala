@@ -12,43 +12,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import toast from "react-hot-toast";
-
-const getStatusBadgeConfig = (status = "") => {
-  const normalized = status.toLowerCase();
-  if (normalized.includes("review")) {
-    return {
-      label: "Under Review",
-      badgeClass: "bg-[#FEF9C3] text-[#854D0E] border-[#FDE047]/60",
-      dotClass: "bg-[#CA8A04]",
-    };
-  }
-  if (normalized.includes("shortlist")) {
-    return {
-      label: "Shortlisted",
-      badgeClass: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
-      dotClass: "bg-[#2563EB]",
-    };
-  }
-  if (normalized.includes("select") || normalized.includes("joined") || normalized.includes("accepted")) {
-    return {
-      label: status || "Selected",
-      badgeClass: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
-      dotClass: "bg-[#10B981]",
-    };
-  }
-  if (normalized.includes("reject") || normalized.includes("declined")) {
-    return {
-      label: "Rejected",
-      badgeClass: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
-      dotClass: "bg-[#F43F5E]",
-    };
-  }
-  return {
-    label: status || "Under Review",
-    badgeClass: "bg-[#FEF9C3] text-[#854D0E] border-[#FDE047]/60",
-    dotClass: "bg-[#CA8A04]",
-  };
-};
+import { StatusBadge } from "../common";
 
 const CandidateProfilePanel = ({
   candidate,
@@ -93,7 +57,6 @@ const CandidateProfilePanel = ({
       .toUpperCase() || "RS";
 
   const rawStatus = candidate.joiningStatus || candidate.status || "Under Review";
-  const { label: statusLabel, badgeClass, dotClass } = getStatusBadgeConfig(rawStatus);
 
   const role =
     candidate.role ||
@@ -241,12 +204,7 @@ const CandidateProfilePanel = ({
                   </h2>
 
                   {/* Status Badge */}
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border ${badgeClass}`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
-                    <span>{statusLabel}</span>
-                  </span>
+                  <StatusBadge status={rawStatus} />
                 </div>
 
                 <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-0.5 truncate">

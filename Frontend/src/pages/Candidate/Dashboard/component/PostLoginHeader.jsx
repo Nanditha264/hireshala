@@ -16,44 +16,12 @@ import containerIcon from "../../../../assets/icons/Container.svg";
 import frame50Logo from "../../../../assets/icons/Frame 50.svg";
 import NotificationDrawer from "../../Notifications/components/NotificationDrawer";
 import ContactSupport from "./ContactSupport";
-import toast from "react-hot-toast";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
-import { clearAuthStorage } from "../../../../utils/helper/storageHelper";
+import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
+import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
+import { useLogout } from "../../../../hooks/useLogout";
 import { getCandidateProfile, getUnreadNotificationCount } from "../../../../services/candidate/candidateServices";
 
-function SignOutPopup({ onConfirm, onCancel }) {
-  return (
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/30 px-4">
-      <div className="w-[303px] h-[192px] bg-white rounded-[16px] flex flex-col items-center justify-center gap-[13px] px-5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)]">
-        <div className="w-[54px] h-[54px] rounded-[12px] bg-[#FDECEC] flex items-center justify-center">
-          <LogOut size={26} className="text-[#E02B2B]" />
-        </div>
-
-        <p className="text-[15px] text-[#2D3748] text-center">
-          Are you sure you want to sign out?
-        </p>
-
-        <div className="flex items-center gap-3 w-full">
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex-1 h-[42px] rounded-full border border-[#E02B2B] text-[#E02B2B] text-[15px] font-medium bg-white hover:bg-[#FDECEC] transition cursor-pointer"
-          >
-            YES
-          </button>
-
-          <button
-            type="button"
-            onClick={onCancel}
-            className="flex-1 h-[42px] rounded-full border border-[#C3C6D5] text-[#2D3748] text-[15px] font-medium bg-white hover:bg-[#F1F5F9] transition cursor-pointer"
-          >
-            NO
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 function getHeaderTitle(isCorporateLaunchpad, isInternshipProgram, defaultTitle) {
   if (isCorporateLaunchpad) return "Corporate Launchpad";
@@ -76,11 +44,17 @@ export default function PostLoginHeader({
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [dropdownCoords, setDropdownCoords] = useState({ top: 0, right: 0 });
-  const [isSignOutOpen, setIsSignOutOpen] = useState(false);
   const buttonRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const {
+    isLogoutModalOpen,
+    openLogoutModal,
+    closeLogoutModal,
+    handleSignOut,
+  } = useLogout("candidate");
 
   const isCorporateLaunchpad = location.pathname.includes("corporate-launchpad");
   const isInternshipProgram = location.pathname.includes("internship-program");
@@ -110,14 +84,6 @@ export default function PostLoginHeader({
       });
     }
     setIsProfileDropdownOpen(!isProfileDropdownOpen);
-  };
-
-  const handleSignOut = () => {
-    setIsSignOutOpen(false);
-    tokenStorage.removeToken();
-    clearAuthStorage();
-    toast.success("Logged out successfully!");
-    navigate("/candidate-login");
   };
 
   const headerTitle = getHeaderTitle(isCorporateLaunchpad, isInternshipProgram, title);
@@ -281,17 +247,10 @@ export default function PostLoginHeader({
               className="relative z-10 flex items-center justify-between px-2 sm:px-3 w-[72px] lg:w-auto lg:min-w-[130px] h-[38px] lg:h-[51px] border border-white/20 lg:border-[#C3C6D5] rounded-full lg:rounded-[20px] bg-white/15 lg:bg-[#EEF4FF] hover:bg-white/25 lg:hover:bg-[#E4EDFF] transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98] gap-2 shrink-0"
             >
               <div className="flex items-center gap-2">
-                <img
+                <UserAvatar
                   src={profileImg}
-                  alt="User Profile"
+                  name={firstName || "Candidate"}
                   className="w-[28px] h-[28px] lg:w-[32px] lg:h-[32px] rounded-full object-cover shrink-0"
-                  onError={(e) => {
-                    if (!e.currentTarget.dataset.fallback) {
-                      e.currentTarget.dataset.fallback = "true";
-                      e.currentTarget.src =
-                        "https://ui-avatars.com/api/?name=Piyush&background=0A2665&color=fff";
-                    }
-                  }}
                 />
                 <span className="hidden lg:inline text-[16px] font-semibold text-[#31373F]">
                   {firstName}
@@ -374,7 +333,7 @@ export default function PostLoginHeader({
                         type="button"
                         onClick={() => {
                           setIsProfileDropdownOpen(false);
-                          setIsSignOutOpen(true);
+                          openLogoutModal();
                         }}
                         className="flex items-center gap-[16px] w-[270px] h-[48px] px-[16px] py-[12px] rounded-[8px] bg-transparent hover:bg-gradient-to-r hover:from-[#BFC5FF] hover:to-[#F4F5FF] transition-all duration-300 cursor-pointer"
                       >
@@ -397,14 +356,12 @@ export default function PostLoginHeader({
         onClose={() => setIsContactOpen(false)}
       />
 
-      {isSignOutOpen &&
-        createPortal(
-          <SignOutPopup
-            onConfirm={handleSignOut}
-            onCancel={() => setIsSignOutOpen(false)}
-          />,
-          document.body,
-        )}
+      <LogoutModal
+        isOpen={isLogoutModalOpen}
+        onClose={closeLogoutModal}
+        onConfirm={handleSignOut}
+        panelName="the portal"
+      />
     </header>
   );
 }

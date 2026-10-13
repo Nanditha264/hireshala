@@ -107,7 +107,7 @@ const CompanyDetails = ({ data, onEdit }) => {
 
           <DetailItem
             label="Registration Number"
-            value={data.companyRegistrationDate || data.registrationDate}
+            value={data.registrationNumber || data.cinNumber || data.companyRegistrationDate}
             fallback="Not provided"
           />
 

@@ -18,147 +18,8 @@ import ApplicationTable from "./ApplicationTable";
 import CandidateProfilePanel from "./CandidateProfilePanel";
 import ScheduleInterviewCalendarModal from "./ScheduleInterviewCalendarModal";
 import JoiningModal from "../selected/JoiningModal";
+import { mapRecruiterApplication } from "../common";
 
-const normalizeStatus = (rawStatus) => {
-  if (!rawStatus) return "New";
-  const key = String(rawStatus).toLowerCase().replace(/[\s-]+/g, "_");
-  const map = {
-    new: "New",
-    applied: "Applied",
-    shortlisted: "Shortlisted",
-    interview_scheduled: "Interview Scheduled",
-    interview: "Interview Scheduled",
-    under_review: "Under Review",
-    rejected: "Rejected",
-    accepted: "Selected",
-    selected: "Selected",
-    joining_pending: "Joining Pending",
-    offer_accepted: "Offer Accepted",
-    joined: "Joined",
-    not_joined: "Not Joined",
-    offer_declined: "Offer Declined",
-  };
-  return map[key] || rawStatus;
-};
-
-const formatDate = (dateStr) => {
-  if (!dateStr) return "";
-  try {
-    const d = new Date(dateStr);
-    if (Number.isNaN(d.getTime())) return dateStr;
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  } catch {
-    return dateStr;
-  }
-};
-
-const extractCandidateInfo = (item) => {
-  const sources = [item?.candidate, item?.candidateId, item?.applicant, item?.user];
-  for (const src of sources) {
-    if (src && typeof src === "object") return src;
-  }
-  return {};
-};
-
-const extractJobInfo = (item) => {
-  const sources = [
-    item?.job,
-    item?.jobId,
-    item?.internship,
-    item?.internshipId,
-    item?.opportunity,
-    item?.opportunityId,
-  ];
-  for (const src of sources) {
-    if (src && typeof src === "object") return src;
-  }
-  return {};
-};
-
-const extractCandidateName = (candidateInfo, item) => {
-  if (candidateInfo.fullName) return candidateInfo.fullName;
-  if (candidateInfo.name) return candidateInfo.name;
-  if (candidateInfo.firstName) {
-    return `${candidateInfo.firstName} ${candidateInfo.lastName || ""}`.trim();
-  }
-  if (candidateInfo.userId?.fullName) return candidateInfo.userId.fullName;
-  if (candidateInfo.userId?.name) return candidateInfo.userId.name;
-  if (item.candidateName) return item.candidateName;
-  if (item.applicantName) return item.applicantName;
-  if (item.name) return item.name;
-  if (candidateInfo.email) return candidateInfo.email.split("@")[0];
-  if (item.email) return item.email.split("@")[0];
-  return "Applicant";
-};
-
-const extractRoleName = (jobInfo, item, defaultRole) => {
-  return (
-    jobInfo.title ||
-    jobInfo.jobTitle ||
-    jobInfo.role ||
-    item.jobTitle ||
-    item.role ||
-    item.title ||
-    defaultRole ||
-    "Software Developer"
-  );
-};
-
-const extractResume = (candidateInfo, item) => {
-  return (
-    candidateInfo.resume ||
-    item.resume || {
-      url: candidateInfo.resumeUrl || item.resumeUrl,
-      email: candidateInfo.email || item.email,
-      phone: candidateInfo.phone || item.phone,
-      location: candidateInfo.location || item.location,
-    }
-  );
-};
-
-const mapApplicationItem = (item, index, defaultRole) => {
-  const candidateInfo = extractCandidateInfo(item);
-  const jobInfo = extractJobInfo(item);
-  const isInternship =
-    item.applicationType?.toUpperCase() === "INTERNSHIP" ||
-    item.type?.toUpperCase() === "INTERNSHIP" ||
-    Boolean(item.internshipId || item.internship);
-
-  const oppType = isInternship ? "Internship" : "Full Time";
-  const itemStatus = normalizeStatus(item.status || "New");
-
-  return {
-    id: item._id || item.id || `app-${index}`,
-    _id: item._id || item.id,
-    candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
-    applicationId: item._id || item.id,
-    jobId: jobInfo._id || item.jobId,
-    internshipId: item.internshipId || item.internship?._id,
-    type: oppType,
-    applicationType: oppType === "Internship" ? "INTERNSHIP" : "JOB",
-    name: extractCandidateName(candidateInfo, item),
-    role: extractRoleName(jobInfo, item, defaultRole),
-    department: jobInfo.department || jobInfo.category || item.department || "Engineering",
-    experience: candidateInfo.experience || candidateInfo.experienceLevel || item.experience || "Fresher",
-    skills: Array.isArray(candidateInfo.skills) && candidateInfo.skills.length > 0 ? candidateInfo.skills.join(", ") : (item.skills || "JavaScript, React, HTML, CSS"),
-    salary: jobInfo.package?.maxCTC ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA` : (item.salary || (isInternship ? "₹15,000" : "₹4–6 LPA")),
-    salarySubtext: isInternship ? "Stipend / Month" : "Salary",
-    appliedDate: formatDate(item.appliedDate || item.createdAt),
-    status: itemStatus,
-    action:
-      itemStatus === "Shortlisted"
-        ? "Schedule Interview"
-        : "View Profile",
-    resume: extractResume(candidateInfo, item),
-    email: candidateInfo.email || item.email || "applicant@example.com",
-    phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-    mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-    location: candidateInfo.location || item.location,
-  };
-};
 
 const Applications = () => {
   const [searchParams] = useSearchParams();
@@ -291,7 +152,7 @@ const Applications = () => {
         }
 
         const normalized = apps.map((item, index) =>
-          mapApplicationItem(item, index, "Software Developer")
+          mapRecruiterApplication(item, index, "New")
         );
         setAllCandidatesPool(normalized);
 

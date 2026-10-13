@@ -47,7 +47,6 @@ async function logoutHandler() {
 async function ForotPasswordHandler(email) {
   try {
     const response = await API.post("/auth/forgot-password", { email });
-    console.log("password forgot", response);
     return ApiResponseMessage.success(response.data);
   } catch (er) {
     return ApiResponseMessage.err(er);
@@ -60,7 +59,6 @@ async function VerifyPasswordHandler(email, otp) {
       email,
       otp,
     });
-    console.log("verify reset otp", response.data);
     return ApiResponseMessage.success(response.data);
   } catch (er) {
     return ApiResponseMessage.err(er);
@@ -74,7 +72,6 @@ async function resetPasswordHandler(email, newPassword, confirmPassword) {
       newPassword,
       confirmPassword,
     });
-    console.log("reset password handler", response.data);
     return ApiResponseMessage.success(response.data);
   } catch (er) {
     return ApiResponseMessage.err(er);
@@ -94,7 +91,6 @@ async function changePasswordHandler(
       newPassword,
       confirmPassword,
     });
-    console.log("change password", response.data);
     return ApiResponseMessage.success(response.data);
   } catch (er) {
     return ApiResponseMessage.err(er);
@@ -104,7 +100,6 @@ async function changePasswordHandler(
 async function changeEmailHandler(newEmail) {
   try {
     const response = await API.patch("/auth/change-email", { newEmail });
-    console.log("change email handler", response.data);
     return ApiResponseMessage.success(response.data);
   } catch (er) {
     return ApiResponseMessage.err(er);

@@ -1,3 +1,5 @@
+import { tokenStorage } from "./tokenStorage";
+
 export const cleanText = (htmlOrText) => {
   if (!htmlOrText) return "";
   if (typeof htmlOrText !== "string") return String(htmlOrText);
@@ -172,21 +174,7 @@ export const formatDateStr = (dStr) => {
 };
 
 export const getStoredCompanyName = () => {
-  try {
-    const uStr = localStorage.getItem("user");
-    if (uStr) {
-      const u = JSON.parse(uStr);
-      if (u?.companyName || u?.companyId?.companyName) return u?.companyName || u?.companyId?.companyName;
-    }
-    const infoStr = localStorage.getItem("recruiter-signup-info");
-    if (infoStr) {
-      const info = JSON.parse(infoStr);
-      if (info?.companyName) return info.companyName;
-    }
-  } catch {
-    // ignore error
-  }
-  return null;
+  return tokenStorage.getRecruiterCompanyName?.() || null;
 };
 
 export const extractDatePostedStr = (obj) => {
@@ -198,3 +186,57 @@ export const extractDatePostedStr = (obj) => {
   }
   return formatDateStr(new Date());
 };
+
+export const extractLogoUrl = (...sources) => {
+  for (const src of sources) {
+    if (!src) continue;
+    if (typeof src === "string" && src.trim()) return src.trim();
+    if (typeof src === "object") {
+      const url =
+        src.logo ||
+        src.companyLogo ||
+        src.logoUrl ||
+        src.companyId?.logo ||
+        src.companyId?.companyLogo ||
+        src.companyId?.logoUrl ||
+        src.companyDetails?.logo ||
+        src.companyDetails?.companyLogo ||
+        src.recruiterId?.logo ||
+        src.recruiterId?.companyLogo ||
+        src.url ||
+        src.secure_url ||
+        src.src;
+      if (typeof url === "string" && url.trim()) return url.trim();
+      if (url?.url || url?.secure_url) return url.url || url.secure_url;
+    }
+  }
+  return "";
+};
+
+export const extractCompanyName = (...sources) => {
+  for (const src of sources) {
+    if (!src) continue;
+    if (typeof src === "string" && src.trim() && src !== "HireShala Partner" && src !== "HireShala") {
+      return src.trim();
+    }
+    if (typeof src === "object") {
+      const name =
+        src.organizationName ||
+        src.companyName ||
+        src.name ||
+        src.companyId?.organizationName ||
+        src.companyId?.companyName ||
+        src.companyId?.name ||
+        src.companyDetails?.organizationName ||
+        src.companyDetails?.companyName ||
+        src.recruiterId?.organizationName ||
+        src.recruiterId?.companyName ||
+        src.company;
+      if (name && typeof name === "string" && name.trim() && name !== "HireShala Partner" && name !== "HireShala") {
+        return name.trim();
+      }
+    }
+  }
+  return "HireShala";
+};
+

@@ -3,88 +3,88 @@ import { Check, Minus, Sparkles, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
+const FREE_FEATURES = [
+  "5 job or internship posts per month",
+  "30-day visibility per post",
+  "Up to 50 applications per post",
+  "Candidate profiles and applications",
+  "Shortlisting and candidate status management",
+  "Standard support",
+];
+
+const PRO_FEATURES = [
+  { text: "10 posts per month", isBold: true },
+  { text: "30-day visibility per post", isBold: false },
+  { text: "Unlimited applications per post", isBold: true },
+  { text: "Candidate profile and resume access", isBold: false },
+  { text: "Shortlisting and candidate status management", isBold: false },
+  { text: "Featured job visibility", isBold: false },
+  { text: "Priority support", isBold: false },
+];
+
+const COMPARISON_ROWS = [
+  {
+    feature: "Monthly price",
+    free: "₹0",
+    freeClass: "text-slate-600 font-normal",
+    pro: "₹2,999",
+    proClass: "text-[#1D61E7] font-semibold",
+  },
+  {
+    feature: "Posts per month",
+    free: "5",
+    freeClass: "text-slate-600 font-normal",
+    pro: "10",
+    proClass: "text-[#1D61E7] font-semibold",
+  },
+  {
+    feature: "Visibility per post",
+    free: "30 days",
+    freeClass: "text-slate-600 font-normal",
+    pro: "30 days",
+    proClass: "text-slate-800 font-semibold",
+  },
+  {
+    feature: "Applications",
+    free: "Up to 50 per post",
+    freeClass: "text-slate-600 font-normal",
+    pro: "Unlimited per post",
+    proClass: "text-[#1D61E7] font-semibold",
+  },
+  {
+    feature: "Candidate profiles and resumes",
+    free: "Included",
+    freeClass: "text-emerald-600 font-semibold",
+    pro: "Included",
+    proClass: "text-emerald-600 font-semibold",
+  },
+  {
+    feature: "Shortlisting and status management",
+    free: "Included",
+    freeClass: "text-emerald-600 font-semibold",
+    pro: "Included",
+    proClass: "text-emerald-600 font-semibold",
+  },
+  {
+    feature: "Featured job visibility",
+    free: "Not included",
+    freeClass: "text-slate-500 font-normal",
+    pro: "Included",
+    proClass: "text-[#1D61E7] font-semibold",
+  },
+  {
+    feature: "Support",
+    free: "Standard",
+    freeClass: "text-slate-600 font-normal",
+    pro: "Priority",
+    proClass: "text-[#1D61E7] font-semibold",
+  },
+];
+
 export default function Pricing() {
   const navigate = useNavigate();
   const [selectedPlan, setSelectedPlan] = useState("Free");
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
-
-  const freeFeatures = [
-    "5 job or internship posts per month",
-    "30-day visibility per post",
-    "Up to 50 applications per post",
-    "Candidate profiles and applications",
-    "Shortlisting and candidate status management",
-    "Standard support",
-  ];
-
-  const proFeatures = [
-    { text: "10 posts per month", isBold: true },
-    { text: "30-day visibility per post", isBold: false },
-    { text: "Unlimited applications per post", isBold: true },
-    { text: "Candidate profile and resume access", isBold: false },
-    { text: "Shortlisting and candidate status management", isBold: false },
-    { text: "Featured job visibility", isBold: false },
-    { text: "Priority support", isBold: false },
-  ];
-
-  const comparisonRows = [
-    {
-      feature: "Monthly price",
-      free: "₹0",
-      freeClass: "text-slate-600 font-normal",
-      pro: "₹2,999",
-      proClass: "text-[#1D61E7] font-semibold",
-    },
-    {
-      feature: "Posts per month",
-      free: "5",
-      freeClass: "text-slate-600 font-normal",
-      pro: "10",
-      proClass: "text-[#1D61E7] font-semibold",
-    },
-    {
-      feature: "Visibility per post",
-      free: "30 days",
-      freeClass: "text-slate-600 font-normal",
-      pro: "30 days",
-      proClass: "text-slate-800 font-semibold",
-    },
-    {
-      feature: "Applications",
-      free: "Up to 50 per post",
-      freeClass: "text-slate-600 font-normal",
-      pro: "Unlimited per post",
-      proClass: "text-[#1D61E7] font-semibold",
-    },
-    {
-      feature: "Candidate profiles and resumes",
-      free: "Included",
-      freeClass: "text-emerald-600 font-semibold",
-      pro: "Included",
-      proClass: "text-emerald-600 font-semibold",
-    },
-    {
-      feature: "Shortlisting and status management",
-      free: "Included",
-      freeClass: "text-emerald-600 font-semibold",
-      pro: "Included",
-      proClass: "text-emerald-600 font-semibold",
-    },
-    {
-      feature: "Featured job visibility",
-      free: "Not included",
-      freeClass: "text-slate-500 font-normal",
-      pro: "Included",
-      proClass: "text-[#1D61E7] font-semibold",
-    },
-    {
-      feature: "Support",
-      free: "Standard",
-      freeClass: "text-slate-600 font-normal",
-      pro: "Priority",
-      proClass: "text-[#1D61E7] font-semibold",
-    },
-  ];
 
   const handleUpgradeClick = () => {
     toast.success("Redirecting to Pro Plan checkout...");
@@ -123,7 +123,7 @@ export default function Pricing() {
             <div className="border-t border-slate-100 pt-4">
               <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider">What's included</p>
               <ul className="space-y-2">
-                {freeFeatures.map((item, idx) => (
+                {FREE_FEATURES.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
                     <Check size={14} className="text-emerald-500 shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -162,7 +162,7 @@ export default function Pricing() {
             <div className="border-t border-slate-100 pt-4">
               <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider">Everything in Free, plus</p>
               <ul className="space-y-2">
-                {proFeatures.map((item, idx) => (
+                {PRO_FEATURES.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
                     <Check size={14} className="text-emerald-500 shrink-0 mt-0.5" />
                     <span className={item.isBold ? "font-bold text-slate-900" : ""}>{item.text}</span>
@@ -202,7 +202,7 @@ export default function Pricing() {
 
           {/* Rows */}
           <div className="divide-y divide-slate-100 text-sm">
-            {comparisonRows.map((row, index) => (
+            {COMPARISON_ROWS.map((row, index) => (
               <div
                 key={index}
                 className="grid grid-cols-12 py-3.5 px-6 items-center hover:bg-slate-50/40 transition-colors"

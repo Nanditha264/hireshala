@@ -79,8 +79,6 @@ const RaiseNewTicket = ({ onTicketCreated }) => {
       );
     }
 
-    console.log("Support ticket created:", response);
-
     const ticket = response.data.data;
 
     const ticketData = {

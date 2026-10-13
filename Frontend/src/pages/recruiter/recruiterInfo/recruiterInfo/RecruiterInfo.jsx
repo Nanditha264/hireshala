@@ -15,7 +15,6 @@ const RecruiterInfo = () => {
   const formContainerRef = useRef(null);
 
   const handleSuccess = (data) => {
-    console.log("Recruiter Information Submitted:", data);
     try {
       sessionStorage.setItem("recruiterFormData", JSON.stringify(data));
     } catch {

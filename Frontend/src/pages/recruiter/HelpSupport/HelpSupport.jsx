@@ -3,6 +3,7 @@ import { Plus, Search, X, ChevronDown, CheckCircle2, Clock, Mail, ArrowRight, Ey
 import toast from "react-hot-toast";
 import { createTicket, getTickets, getTicketStats } from "../../../services/candidate/recruiter-support-tickets";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import { RecruiterPageHeader } from "../common";
 
 const INITIAL_TICKETS = [
   {
@@ -88,8 +89,8 @@ export default function HelpSupport() {
           }));
           setTickets(formatted);
         }
-      } catch (err) {
-        console.log("Using fallback initial tickets data", err);
+      } catch {
+        // Fallback to initial static tickets when backend is unreachable
       }
     };
     fetchBackendTickets();
@@ -162,8 +163,8 @@ export default function HelpSupport() {
         subject: formData.subject.trim(),
         message: formData.message.trim(),
       });
-    } catch (err) {
-      console.log("API create failed, adding locally", err);
+    } catch {
+      // API create failed, proceeding with local state fallback
     }
 
     setTickets([newTicketObj, ...tickets]);
@@ -196,21 +197,16 @@ export default function HelpSupport() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 font-inter">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">Help & Support</h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Get help with your recruiter account, jobs, applications and verification.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsRaiseModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#1D61E7] hover:bg-blue-700 text-white font-semibold rounded-xl shadow-xs transition-all duration-200 cursor-pointer text-sm shrink-0 active:scale-[0.98]"
-        >
-          <Plus size={18} />
-          <span>Raise New Ticket</span>
-        </button>
+      <div className="mb-6">
+        <RecruiterPageHeader
+          title="Help & Support"
+          subtitle="Get help with your recruiter account, jobs, applications and verification."
+          action={{
+            onClick: () => setIsRaiseModalOpen(true),
+            label: "Raise New Ticket",
+            icon: Plus,
+          }}
+        />
       </div>
 
       {/* Top Cards Section (Grid 2 Cols) */}

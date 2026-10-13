@@ -8,6 +8,7 @@ import deleteBinIcon from "../../../assets/icons/delete-bin.svg";
 import { getRecruiterPostedJobs, deleteJob } from "../../../services/recuriter/recruiter-job";
 import { getRecruiterPostedInternships, deleteInternship } from "../../../services/recuriter/recruiter-internship";
 import Loader from "../../../components/Common_ui/Loader/Loader";
+import { ConfirmationModal } from "../common";
 
 // Table headers configuration
 const TABLE_HEADERS = [
@@ -64,50 +65,7 @@ const ActionMenuPopup = ({ isOpen, onClose, onEdit, onDelete, isEditable = false
   );
 };
 
-const DeleteModal = ({ isOpen, onClose, onConfirm }) => {
-  if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 bg-black/30 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
-      <div className="w-[221px] md:w-[303px] h-[192px] bg-white rounded-[16px] shadow-[0px_10px_30px_rgba(0,0,0,0.18)] overflow-hidden flex flex-col items-center justify-center text-center p-3 relative animate-in fade-in zoom-in-95 duration-150 gap-[13px] mx-auto">
-        <div className="w-[221px] md:w-[303px] h-[10px] bg-[#0A2E8F] absolute top-0 left-0 right-0 rounded-t-[16px]" />
-
-        <div className="w-[48px] h-[48px] bg-[#EAF0F8] rounded-[14px] flex items-center justify-center shrink-0 mx-auto mt-2 p-0">
-          <img 
-            src={deleteBinIcon} 
-            alt="Delete" 
-            className="w-[30px] h-[30px] object-contain shrink-0 self-center m-auto translate-x-[5px]" 
-          />
-        </div>
-
-        <p className="w-full max-w-[280px] h-[40px] font-inter font-normal text-[14px] leading-[20px] tracking-normal text-[#444652] text-center flex items-center justify-center">
-          <span className="hidden md:inline">Are you sure you want to delete?</span>
-          <span className="flex flex-col items-center justify-center md:hidden">
-            <span>Are you sure you want to</span>
-            <span>delete?</span>
-          </span>
-        </p>
-
-        <div className="flex items-center justify-center gap-2.5 w-full pb-0.5">
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="w-[80px] h-[30px] rounded-[12px] border border-[#BA1A1A] bg-white font-inter font-semibold text-[12px] leading-[16px] text-[#BA1A1A] hover:bg-red-50 transition cursor-pointer flex items-center justify-center gap-[8px]"
-          >
-            YES
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-[80px] h-[30px] rounded-[12px] border border-[#8095C9] bg-white font-inter font-semibold text-[12px] leading-[16px] text-[#444652] hover:bg-blue-50/50 transition cursor-pointer flex items-center justify-center gap-[8px]"
-          >
-            NO
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const TableRow = ({ item, index, isActiveMenu, onToggleMenu, onCloseMenu, onDeleteRequest, onEditRequest, onClick }) => {
   return (
@@ -356,8 +314,10 @@ export default function UnderReviewListings({ listType = "jobs" }) {
         </div>
       </div>
 
-      <DeleteModal
+      <ConfirmationModal
         isOpen={Boolean(deleteModalItem)}
+        type="delete"
+        itemName={deleteModalItem?.title}
         onClose={handleModalClose}
         onConfirm={handleConfirmDelete}
       />

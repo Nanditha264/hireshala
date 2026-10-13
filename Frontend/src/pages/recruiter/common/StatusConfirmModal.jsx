@@ -37,19 +37,6 @@ const STATUS_CONFIGS = {
     description:
       "Great choice! The candidate will be marked as Selected and moved to your Selected Candidates list.",
   },
-  SELECTED: {
-    icon: CheckCircle,
-    title: "Select Candidate",
-    confirmText: "Yes, Select Candidate",
-    badgeLabel: "Selected",
-    gradient: "from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700",
-    shadowColor: "shadow-emerald-500/25",
-    iconBg: "bg-emerald-50 text-emerald-600 ring-8 ring-emerald-50/70",
-    statusBadge: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
-    infoBg: "bg-emerald-50/60 border-emerald-100 text-emerald-800",
-    description:
-      "Great choice! The candidate will be marked as Selected and moved to your Selected Candidates list.",
-  },
   REJECTED: {
     icon: XCircle,
     title: "Reject Candidate",
@@ -77,6 +64,8 @@ const STATUS_CONFIGS = {
       "Candidate profile will be marked as Under Review to signify screening is in progress.",
   },
 };
+
+STATUS_CONFIGS.SELECTED = STATUS_CONFIGS.ACCEPTED;
 
 const StatusConfirmModal = ({
   isOpen,

@@ -9,9 +9,7 @@ import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
  */
 export async function submitManagedHiring(payload) {
   try {
-    console.log("🚀 [API Service] Sending POST /managed/hiring with payload:", payload);
     const response = await API.post("/managed/hiring", payload);
-    console.log("✅ [API Service] Response received:", response);
     return ApiResponseMessage.success(response.data);
   } catch (error) {
     console.error("❌ [API Service] Error sending managed hiring request:", error);

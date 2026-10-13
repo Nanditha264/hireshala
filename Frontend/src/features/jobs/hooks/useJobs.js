@@ -1,5 +1,4 @@
 import { useOpportunities } from "../../../hooks/useOpportunities";
-import { mockJobs } from "../mock/jobs";
 
 export function useJobs(options = {}) {
   const { excludeManaged = true, ...rest } = options;

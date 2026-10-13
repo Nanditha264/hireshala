@@ -1,5 +1,4 @@
 import { useOpportunities } from "../../../hooks/useOpportunities";
-import { mockInternships } from "../mock/internships";
 import { getPublicInternships } from "../../../services/internship/publicInternshipService";
 
 export function useInternships(options = {}) {

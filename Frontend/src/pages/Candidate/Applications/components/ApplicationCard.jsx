@@ -1,4 +1,4 @@
-import  { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle, Ban, X } from "lucide-react";
 import CompanyLogo from "../../../../features/internships/components/CompanyLogo";
@@ -36,6 +36,15 @@ const ApplicationCard = ({ application = {} }) => {
   const closeOfferModal = () => {
     setIsOfferModalOpen(false);
   };
+
+  useEffect(() => {
+    if (!isOfferModalOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") closeOfferModal();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOfferModalOpen]);
 
   const handleCardClick = () => {
     navigate(targetPath, {
@@ -140,11 +149,14 @@ const ApplicationCard = ({ application = {} }) => {
       {/* JOB OFFER POPUP MODAL */}
       {isOfferModalOpen && (
         <dialog
-  open
-  aria-labelledby="job-offer-title"
-  aria-describedby="job-offer-description"
-  className="fixed inset-0 z-[999] m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-black/30 p-4 backdrop-blur-[1px] max-sm:p-3"
->
+          open
+          aria-labelledby="job-offer-title"
+          aria-describedby="job-offer-description"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeOfferModal();
+          }}
+          className="fixed inset-0 z-[999] m-0 flex h-full w-full max-h-none max-w-none items-center justify-center border-0 bg-black/30 p-4 backdrop-blur-[1px] max-sm:p-3"
+        >
           <div className="relative w-full max-w-[36.5rem] rounded-2xl bg-white px-10 pb-10 pt-8 shadow-[0_20px_50px_rgba(15,23,42,0.2)] max-sm:max-h-[90vh] max-sm:overflow-y-auto max-sm:rounded-xl max-sm:px-5 max-sm:pb-7 max-sm:pt-6">
             <button
               type="button"

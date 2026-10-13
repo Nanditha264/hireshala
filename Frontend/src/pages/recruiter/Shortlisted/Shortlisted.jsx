@@ -12,6 +12,7 @@ import {
   RecruiterFilters,
   CandidateTable,
   StatusConfirmModal,
+  mapRecruiterApplication,
 } from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 
@@ -38,46 +39,9 @@ const Shortlisted = () => {
           (Array.isArray(payload) ? payload : []);
 
         if (Array.isArray(apps) && apps.length > 0) {
-          const mapped = apps.map((item, idx) => {
-            const candidateInfo = item.candidate || item.candidateId || item.applicant || {};
-            const jobInfo = item.job || item.jobId || item.internship || item.internshipId || {};
-            const isIntern =
-              item.applicationType === "INTERNSHIP" ||
-              Boolean(item.internship) ||
-              Boolean(item.internshipId) ||
-              (item.type || "").toLowerCase() === "internship";
-
-            return {
-              id: item._id || item.id || `shortlisted-${idx}`,
-              applicationId: item._id || item.id,
-              candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
-              name: candidateInfo.fullName || candidateInfo.name || item.name || "Candidate",
-              email: candidateInfo.email || item.email || "candidate@example.com",
-              phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-              mobile: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || "",
-              location: candidateInfo.location || item.location || "",
-              role: jobInfo.title || jobInfo.jobTitle || item.role || "Software Developer",
-              department: jobInfo.department || item.department || "Engineering",
-              type: isIntern ? "Internship" : "Full Time",
-              experience: candidateInfo.experience || item.experience || "Fresher",
-              skills: Array.isArray(candidateInfo.skills)
-                ? candidateInfo.skills.join(", ")
-                : (item.skills || "React, Node.js, SQL"),
-              salary: jobInfo.package?.maxCTC
-                ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA`
-                : (item.salary || (isIntern ? "₹15,000" : "₹5–7 LPA")),
-              salarySubtext: isIntern ? "Stipend / Month" : "Salary",
-              shortlistedOn: item.updatedAt
-                ? new Date(item.updatedAt).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })
-                : (item.shortlistedOn || "04 Oct 2026"),
-              resume: candidateInfo.resume || item.resume || null,
-              status: "Shortlisted",
-            };
-          });
+          const mapped = apps.map((item, idx) =>
+            mapRecruiterApplication(item, idx, "SHORTLISTED")
+          );
           setCandidates(mapped);
         } else {
           setCandidates(DEFAULT_SHORTLISTED_CANDIDATES);

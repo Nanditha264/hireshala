@@ -21,7 +21,7 @@ async function companyInfo(data) {
 
 async function recruiterProfile() {
   try {
-    const response = await PrivateApi.get("recruiter/profile");
+    const response = await PrivateApi.get("/recruiter/profile");
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);

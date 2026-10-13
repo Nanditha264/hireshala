@@ -6,6 +6,8 @@
 
 export const AUTH_STORAGE_KEYS = [
   "token",
+  "accessToken",
+  "refreshToken",
   "name",
   "email",
   "user",

@@ -1,12 +1,11 @@
-import { useState, useRef, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Link, NavLink } from "react-router-dom";
 import {
   User,
   Briefcase,
   Crown,
   ChevronDown,
   ChevronUp,
-  ChevronRight,
   Menu,
   X,
   GraduationCap,
@@ -15,23 +14,80 @@ import {
 } from "lucide-react";
 import Logo from "../../../assets/icons/main_logo.svg";
 
-export default function Navbar() {
-  const location = useLocation();
+const NAV_LINKS = [
+  {
+    label: "Internships",
+    path: "/internships",
+  },
+  {
+    label: "Job Opportunities",
+    path: "/jobs",
+  },
+  {
+    label: "Managed Hiring",
+    path: "/managed-hiring",
+    icon: <Crown size={18} className="text-yellow-400 fill-yellow-400/20" />,
+  },
+];
 
+const SIGNUP_LINKS = [
+  {
+    label: "Candidate Sign Up",
+    path: "/candidate-signup",
+    icon: User,
+  },
+  {
+    label: "Recruiter Sign Up",
+    path: "/recruiter-signup",
+    icon: Building2,
+  },
+];
+
+const MOBILE_MENU_ITEMS = [
+  {
+    label: "Internships",
+    path: "/internships",
+    icon: GraduationCap,
+  },
+  {
+    label: "Job Opportunities",
+    path: "/jobs",
+    icon: Briefcase,
+  },
+  {
+    label: "Managed Hiring",
+    path: "/managed-hiring",
+    icon: Crown,
+    iconClass: "text-[#F59E0B] fill-[#F59E0B]",
+    hoverClass: "group-hover:text-[#F59E0B]",
+  },
+  {
+    label: "Candidate Login",
+    path: "/candidate-login",
+    icon: User,
+  },
+  {
+    label: "Recruiter Login",
+    path: "/recruiter-login",
+    icon: Building2,
+  },
+];
+
+export default function Navbar() {
   const [signupOpen, setSignupOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [mobilePremiumOpen, setMobilePremiumOpen] = useState(false);
   const [mobileSignupOpen, setMobileSignupOpen] = useState(false);
 
-  const premiumRef = useRef(null);
   const signupRef = useRef(null);
 
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+    setMobileSignupOpen(false);
+  }, []);
+
+  // Handle outside click and escape key for signup dropdown
   useEffect(() => {
     function handleClickOutside(e) {
-      if (premiumRef.current && !premiumRef.current.contains(e.target)) {
-        setPremiumOpen(false);
-      }
-
       if (signupRef.current && !signupRef.current.contains(e.target)) {
         setSignupOpen(false);
       }
@@ -39,8 +95,8 @@ export default function Navbar() {
 
     function handleKeyDown(e) {
       if (e.key === "Escape") {
-        setPremiumOpen(false);
         setSignupOpen(false);
+        closeMobileMenu();
       }
     }
 
@@ -50,54 +106,18 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [closeMobileMenu]);
 
+  // Close mobile drawer on desktop resize
   useEffect(() => {
     function handleResize() {
-      if (window.innerWidth >= 1024) {
-        setIsMobileMenuOpen(false);
-        setMobileSignupOpen(false);
+      if (window.innerWidth >= 1280) {
+        closeMobileMenu();
       }
     }
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const navLinks = [
-    {
-      label: "Internships",
-      path: "/internships",
-    },
-    {
-      label: "Job Opportunities",
-      path: "/jobs",
-    },
-    {
-      label: "Managed Hiring",
-      path: "/managed-hiring",
-      icon: (
-        <Crown
-          size={18}
-          className="text-yellow-400 fill-yellow-400/20"
-        />
-      ),
-    },
-  ];
-
-
-
-  const signupLinks = [
-    {
-      label: "Recruiter Sign Up",
-      path: "/recruiter-signup",
-    },
-    {
-      label: "Candidate Sign Up",
-      path: "/candidate-signup",
-    },
-  ];
-
-
+  }, [closeMobileMenu]);
 
   return (
     <nav className="sticky top-0 z-50 w-full h-[69px] xl:h-[88px] bg-[#012C95] px-5 xl:px-6 flex items-center justify-between select-none rounded-b-[3px] xl:rounded-none text-white text-sm 2xl:text-lg font-normal">
@@ -114,30 +134,25 @@ export default function Navbar() {
 
       {/* 2. Desktop Navigation & Action Items */}
       <div className="hidden xl:flex flex-1 items-center justify-between w-full ml-10 xl:ml-20 2xl:ml-32">
-        {navLinks.map((link) => (
+        {NAV_LINKS.map((link) => (
           <NavLink
             key={link.label}
             to={link.path}
             className={({ isActive }) =>
-              `flex items-center gap-1.5 whitespace-nowrap text-white transition-all duration-200 ${isActive
-                ? "font-semibold underline underline-offset-6"
-                : ""
+              `flex items-center gap-1.5 whitespace-nowrap text-white transition-all duration-200 ${
+                isActive ? "font-semibold underline underline-offset-6" : ""
               }`
             }
           >
-            {link.icon && link.icon}
+            {link.icon}
             {link.label}
           </NavLink>
         ))}
-
-        {/* Premium Dropdown */}
-
 
         {/* Right Action Group */}
         <div className="flex items-center gap-6 2xl:gap-8">
           {/* Auth Links */}
           <div className="flex items-center gap-4 2xl:gap-6">
-            {/* Candidate Login */}
             <Link
               to="/candidate-login"
               className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
@@ -148,7 +163,6 @@ export default function Navbar() {
 
             <span className="h-7 w-px bg-white shrink-0" />
 
-            {/* Recruiter Login */}
             <Link
               to="/recruiter-login"
               className="flex items-center gap-1.5 whitespace-nowrap text-white transform-gpu transition-all duration-200 ease-out hover:scale-115 hover:-translate-y-0.5 hover:text-white origin-center"
@@ -170,11 +184,11 @@ export default function Navbar() {
               onClick={() => setSignupOpen((prev) => !prev)}
               onFocus={() => setSignupOpen(true)}
               onBlur={(e) => {
-                if (!signupRef.current.contains(e.relatedTarget)) {
+                if (!signupRef.current?.contains(e.relatedTarget)) {
                   setSignupOpen(false);
                 }
               }}
-              className="flex items-center gap-1 bg-linear-to-l from-[#C0DCFE] to-[#F8FBFE] text-[#012C95] px-4 py-2 rounded-lg font-normal cursor-pointer transform-gpu hover:scale-110 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-200 ease-out whitespace-nowrap"
+              className="flex items-center gap-1 bg-gradient-to-l from-[#C0DCFE] to-[#F8FBFE] text-[#012C95] px-4 py-2 rounded-lg font-normal cursor-pointer transform-gpu hover:scale-110 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 transition-all duration-200 ease-out whitespace-nowrap"
               aria-haspopup="true"
               aria-expanded={signupOpen}
             >
@@ -183,29 +197,26 @@ export default function Navbar() {
               </span>
               <ChevronDown
                 size={20}
-                className={`transition-transform duration-200 ${signupOpen ? "rotate-180" : ""
-                  }`}
+                className={`transition-transform duration-200 ${
+                  signupOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
 
             <div
-              className={`absolute top-full right-0 w-52 pt-2 z-50 transition-all duration-200 origin-top-right ${signupOpen
-                ? "opacity-100 scale-100 pointer-events-auto translate-y-0"
-                : "opacity-0 scale-95 pointer-events-none -translate-y-2"
-                }`}
+              className={`absolute top-full right-0 w-52 pt-2 z-50 transition-all duration-200 origin-top-right ${
+                signupOpen
+                  ? "opacity-100 scale-100 pointer-events-auto translate-y-0"
+                  : "opacity-0 scale-95 pointer-events-none -translate-y-2"
+              }`}
             >
               <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-100">
-                {signupLinks.map((item) => (
+                {SIGNUP_LINKS.map((item) => (
                   <Link
                     key={item.label}
                     to={item.path}
-                    className="block px-4 py-3 text-sm text-[#012C95] font-medium hover:bg-gray-200 transition-colors focus:bg-gray-200 focus:outline-none"
+                    className="block px-4 py-3 text-sm text-[#012C95] font-medium hover:bg-gray-100 transition-colors focus:bg-gray-100 focus:outline-none"
                     onClick={() => setSignupOpen(false)}
-                    onBlur={(e) => {
-                      if (!signupRef.current.contains(e.relatedTarget)) {
-                        setSignupOpen(false);
-                      }
-                    }}
                   >
                     {item.label}
                   </Link>
@@ -225,7 +236,7 @@ export default function Navbar() {
         {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
       </button>
 
-      {/* 4. Responsive Mobile Drawer - Exact Match to Sidebar Menu.png */}
+      {/* 4. Responsive Mobile Drawer */}
       {isMobileMenuOpen && (
         <div className="xl:hidden fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs animate-fade-in">
           <div className="w-full max-w-[320px] sm:max-w-[360px] bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto animate-slide-left rounded-l-3xl">
@@ -233,10 +244,7 @@ export default function Navbar() {
               {/* Top Header Bar */}
               <div className="h-[64px] bg-[#012C95] px-6 flex items-center justify-end border-b border-[#012C95]">
                 <button
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
+                  onClick={closeMobileMenu}
                   className="text-white hover:opacity-80 p-1 cursor-pointer focus:outline-none"
                   aria-label="Close menu"
                 >
@@ -246,92 +254,29 @@ export default function Navbar() {
 
               {/* Menu List Items */}
               <div className="flex flex-col py-2">
-                {/* Internships */}
-                <Link
-                  to="/internships"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
-                  className="flex items-center gap-4 px-6 py-4.5 border-b border-gray-100 hover:bg-blue-50/50 transition-colors group"
-                >
-                  <GraduationCap
-                    size={22}
-                    className="text-[#012C95] shrink-0"
-                  />
-                  <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#012C95]">
-                    Internships
-                  </span>
-                </Link>
-
-                {/* Job Opportunities */}
-                <Link
-                  to="/jobs"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
-                  className="flex items-center gap-4 px-6 py-4.5 border-b border-gray-100 hover:bg-blue-50/50 transition-colors group"
-                >
-                  <Briefcase size={22} className="text-[#012C95] shrink-0" />
-                  <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#012C95]">
-                    Job Opportunities
-                  </span>
-                </Link>
-
-
-                <Link
-                  to="/managed-hiring"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-6 py-4.5 border-b border-gray-100 hover:bg-amber-50/40 transition-colors group cursor-pointer focus:outline-none"
-                >
-                  <div className="flex items-center gap-4">
-                    <Crown
-                      size={22}
-                      className="text-[#F59E0B] fill-[#F59E0B] shrink-0"
-                    />
-
-                    <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#F59E0B]">
-                      Managed Hiring
-                    </span>
-                  </div>
-                </Link>
-
-               
-
-
-                {/* Candidate Login */}
-                <Link
-                  to="/candidate-login"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
-                  className="flex items-center gap-4 px-6 py-4.5 border-b border-gray-100 hover:bg-blue-50/50 transition-colors group"
-                >
-                  <User size={22} className="text-[#012C95] shrink-0" />
-                  <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#012C95]">
-                    Candidate Login
-                  </span>
-                </Link>
-
-                {/* Recruiter Login */}
-                <Link
-                  to="/recruiter-login"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setMobileSignupOpen(false);
-                  }}
-                  className="flex items-center gap-4 px-6 py-4.5 border-b border-gray-100 hover:bg-blue-50/50 transition-colors group"
-                >
-                  <Building2 size={22} className="text-[#012C95] shrink-0" />
-                  <span className="font-bold text-[16px] text-[#334155] group-hover:text-[#012C95]">
-                    Recruiter Login
-                  </span>
-                </Link>
+                {MOBILE_MENU_ITEMS.map((item) => {
+                  const IconComponent = item.icon;
+                  return (
+                    <Link
+                      key={item.label}
+                      to={item.path}
+                      onClick={closeMobileMenu}
+                      className="flex items-center gap-4 px-6 py-4.5 border-b border-gray-100 hover:bg-blue-50/50 transition-colors group"
+                    >
+                      <IconComponent
+                        size={22}
+                        className={`shrink-0 ${item.iconClass || "text-[#012C95]"}`}
+                      />
+                      <span
+                        className={`font-bold text-[16px] text-[#334155] ${
+                          item.hoverClass || "group-hover:text-[#012C95]"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
@@ -356,35 +301,26 @@ export default function Navbar() {
 
               {mobileSignupOpen && (
                 <div className="mt-2.5 flex flex-col gap-2 transition-all">
-                  <Link
-                    to="/candidate-signup"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setMobileSignupOpen(false);
-                    }}
-                    className="w-full bg-white hover:bg-[#F0F7FF] border border-[#BFDBFE] text-[#012C95] font-semibold text-[15px] py-3 px-5 rounded-xl flex items-center gap-3 transition-colors shadow-xs"
-                  >
-                    <User size={18} className="text-[#012C95]" />
-                    <span>Candidate Sign Up</span>
-                  </Link>
-                  <Link
-                    to="/recruiter-signup"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      setMobileSignupOpen(false);
-                    }}
-                    className="w-full bg-white hover:bg-[#F0F7FF] border border-[#BFDBFE] text-[#012C95] font-semibold text-[15px] py-3 px-5 rounded-xl flex items-center gap-3 transition-colors shadow-xs"
-                  >
-                    <Building2 size={18} className="text-[#012C95]" />
-                    <span>Recruiter Sign Up</span>
-                  </Link>
+                  {SIGNUP_LINKS.map((item) => {
+                    const IconComponent = item.icon;
+                    return (
+                      <Link
+                        key={item.label}
+                        to={item.path}
+                        onClick={closeMobileMenu}
+                        className="w-full bg-white hover:bg-[#F0F7FF] border border-[#BFDBFE] text-[#012C95] font-semibold text-[15px] py-3 px-5 rounded-xl flex items-center gap-3 transition-colors shadow-xs"
+                      >
+                        <IconComponent size={18} className="text-[#012C95]" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
               )}
             </div>
           </div>
         </div>
-      )
-      }
-    </nav >
+      )}
+    </nav>
   );
 }

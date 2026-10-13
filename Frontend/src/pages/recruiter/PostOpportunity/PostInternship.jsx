@@ -1,4 +1,4 @@
-import  { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Briefcase, Users, Clock, Building, Grid3X3, MapPin, Calendar } from 'lucide-react';
 import RecuriterNavbar from "../Navbar/RecuriterNavbar";
@@ -13,45 +13,19 @@ import UnderReviewModal from './components/UnderReviewModal';
 import { createInternship, updateInternship } from '../../../services/recuriter/recruiter-internship';
 import toast from 'react-hot-toast';
 import usePostingQuota from '../../../hooks/usePostingQuota';
-// importing....
-
-// Helper to parse stringified JSON safely
-const safeParse = (val) => {
-  if (typeof val === 'string') {
-    try { return JSON.parse(val); } catch (e) { }
-  }
-  return val;
-};
-
-const parseLocationString = (loc) => {
-  if (!loc) return '';
-  if (typeof loc === 'string') return loc;
-  const parts = [];
-  if (loc.city) parts.push(loc.city);
-  if (loc.state) parts.push(loc.state);
-  return parts.join(', ');
-};
-
-const cleanItemStr = (val) => {
-  if (Array.isArray(val)) {
-    return val.map((s) => (typeof s === "string" ? s.replace(/<[^>]*>?/gm, "").trim() : s)).filter(Boolean).join("\n");
-  }
-  if (typeof val === "string" && val.trim()) {
-    if (val.includes("<p>") || val.includes("<li>")) {
-      return val
-        .split(/<\/(?:p|li)>/i)
-        .map((s) => s.replace(/<[^>]*>?/gm, "").trim())
-        .filter(Boolean)
-        .join("\n");
-    }
-    return val;
-  }
-  return "";
-};
-
-const joinArr = (primary, fallback) => {
-  return cleanItemStr(primary) || cleanItemStr(fallback) || "";
-};
+import {
+  DEPARTMENT_OPTIONS,
+  CATEGORY_OPTIONS,
+  DURATION_OPTIONS,
+  INTERNSHIP_TYPE_OPTIONS,
+  RECOMMENDED_SKILLS,
+  INITIAL_INTERNSHIP_INCENTIVES,
+  safeParse,
+  parseLocationString,
+  cleanItemStr,
+  joinArr,
+  formatDeadlineDate,
+} from './postingHelpers';
 
 const getStipendVal = (editItem, key) => {
   const parsedStipend = safeParse(editItem?.stipend);
@@ -84,19 +58,12 @@ const getInitialFormData = (editItem) => {
   if (itemMode === 'REMOTE') wMode = 'Remote';
   else if (itemMode === 'HYBRID') wMode = 'Hybrid';
 
-  const mappedIncentives = { informalDressCode: false, certificate: false, flexibleHours: false, letterOfRec: false, fiveDaysAWeek: false, freeSnacks: false };
+  const mappedIncentives = { ...INITIAL_INTERNSHIP_INCENTIVES };
   const perksArr = Array.isArray(editItem.perks) ? editItem.perks : (Array.isArray(editItem.employeeBenefits) ? editItem.employeeBenefits : []);
   perksArr.forEach(p => { if (typeof p === 'string' && p in mappedIncentives) mappedIncentives[p] = true; });
 
   const deadlineVal = editItem.applicationDeadline || editItem.applicationEndDate || editItem.deadline;
-  let formattedDeadline = '';
-  if (deadlineVal) {
-    try {
-      formattedDeadline = new Date(deadlineVal).toISOString().split('T')[0];
-    } catch (e) {
-      formattedDeadline = String(deadlineVal).split('T')[0];
-    }
-  }
+  const formattedDeadline = formatDeadlineDate(deadlineVal);
 
   const formData = {
     title: editItem.title || '',
@@ -171,11 +138,7 @@ const saveInternshipOpportunity = async (editItem, isEditing, payload) => {
   return await createInternship(payload);
 };
 
-const RECOMMENDED_SKILLS = ['HTML', 'CSS', 'Tailwind CSS', 'Redux', 'REST API', 'Next.js', 'Docker', 'GraphQL', 'PostgreSQL', 'Kubernetes', 'Python', 'Figma'];
-const DEPARTMENT_OPTIONS = ['Engineering', 'Marketing', 'Design', 'Sales', 'HR', 'Finance', 'Operations', 'Customer Support', 'Legal', 'Business Development', 'Content & Communications', 'Quality Assurance', 'Supply Chain & Logistics', 'Research & Development', 'Administration'];
-const CATEGORY_OPTIONS = ['Quantum Computing', 'AR/VR (Augmented & Virtual Reality)', 'Internet of Things (IoT)', 'Network Engineering', 'Cloud Computing', 'Data Analytics', 'Software Development', 'Web Development', 'Mobile App Development', 'Artificial Intelligence (AI)', 'Machine Learning (ML)', 'Data Science', 'Ethical Hacking', 'System Administration', 'Database Administration', 'Data Engineering', 'DevOps', 'Cybersecurity', 'Blockchain', 'UI/UX Design', 'Game Development', 'Embedded Systems', 'Robotics', 'Big Data', 'Natural Language Processing (NLP)', 'Computer Vision', 'E-commerce', 'FinTech', 'EdTech', 'HealthTech'];
-const DURATION_OPTIONS = ['2 Months', '3 Months', '6 Months'];
-const INTERNSHIP_TYPE_OPTIONS = ['Paid', 'Unpaid'];
+
 
 // MAIN PAGE COMPONENT
 export default function PostInternship() {
@@ -201,7 +164,7 @@ export default function PostInternship() {
   // Skills & Incentives State
   const [skills, setSkills] = useState([]);
   const [skillInput, setSkillInput] = useState('');
-  const [incentives, setIncentives] = useState({ informalDressCode: false, certificate: false, flexibleHours: false, letterOfRec: false, fiveDaysAWeek: false, freeSnacks: false, });
+  const [incentives, setIncentives] = useState(INITIAL_INTERNSHIP_INCENTIVES);
 
   // Populate form if editing
   useEffect(() => {
