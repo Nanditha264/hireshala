@@ -19,6 +19,9 @@ const SkillsSection = ({
   setSkillInput,
   addSkill,
   removeSkill,
+  clearSkills,
+  onClearAll,
+  setSkills,
   recommendedSkills = [],
   pillBorderColor = 'border-blue-200',
 }) => {
@@ -34,6 +37,18 @@ const SkillsSection = ({
   const handleAddClick = () => {
     if (skillInput.trim()) {
       addSkill(skillInput.trim());
+    }
+  };
+
+  const handleClearAll = () => {
+    if (typeof clearSkills === 'function') {
+      clearSkills();
+    } else if (typeof onClearAll === 'function') {
+      onClearAll();
+    } else if (typeof setSkills === 'function') {
+      setSkills([]);
+    } else if (typeof removeSkill === 'function') {
+      [...skills].forEach((s) => removeSkill(s));
     }
   };
 
@@ -54,9 +69,7 @@ const SkillsSection = ({
           {skills.length > 0 && (
             <button
               type="button"
-              onClick={() => {
-                [...skills].forEach((s) => removeSkill(s));
-              }}
+              onClick={handleClearAll}
               className="text-[11px] font-medium text-slate-400 hover:text-rose-600 transition-colors cursor-pointer flex items-center gap-1"
               title="Clear all skills"
             >

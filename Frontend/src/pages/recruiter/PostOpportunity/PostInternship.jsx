@@ -310,7 +310,7 @@ export default function PostInternship() {
   };
 
   const removeSkill = (skillToRemove) => {
-    setSkills(skills.filter((skill) => skill !== skillToRemove));
+    setSkills((prev) => prev.filter((skill) => skill !== skillToRemove));
   };
 
   const handleTabChange = (tab) => {
@@ -587,23 +587,25 @@ export default function PostInternship() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 items-start">
                   {/* Stipend * */}
                   <div className="p-4 rounded-2xl border border-slate-200/90 bg-[#F8FAFE] space-y-2.5">
-                    <label className="block text-sm font-bold text-gray-800">
-                      Stipend <span className="text-red-500">*</span>
-                    </label>
-                    <div className="flex items-center gap-2.5">
-                      {['Paid', 'Unpaid'].map((type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => handleInternshipTypeChange(type)}
-                          className={`flex-1 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border-2 ${formData.internshipType === type
-                            ? 'bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs'
-                            : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-                            }`}
-                        >
-                          {type}
-                        </button>
-                      ))}
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-sm font-bold text-gray-800">
+                        Stipend <span className="text-red-500">*</span>
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        {['Paid', 'Unpaid'].map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => handleInternshipTypeChange(type)}
+                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${formData.internshipType === type
+                              ? 'bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs'
+                              : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-slate-50'
+                              }`}
+                          >
+                            {type}
+                          </button>
+                        ))}
+                      </div>
                     </div>
 
                     {formData.internshipType === 'Paid' ? (
@@ -743,6 +745,7 @@ export default function PostInternship() {
                     setSkillInput={setSkillInput}
                     addSkill={addSkill}
                     removeSkill={removeSkill}
+                    clearSkills={() => setSkills([])}
                     recommendedSkills={RECOMMENDED_SKILLS}
                     pillBorderColor="border-blue-200"
                   />

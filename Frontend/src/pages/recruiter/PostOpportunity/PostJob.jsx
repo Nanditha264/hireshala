@@ -210,7 +210,7 @@ export default function PostJob() {
     }
   };
   const removeSkill = (skillToRemove) => {
-    setSkills(skills.filter((skill) => skill !== skillToRemove));
+    setSkills((prev) => prev.filter((skill) => skill !== skillToRemove));
   };
   // Highlights Management
   const addHighlight = (highlight) => {
@@ -645,6 +645,7 @@ export default function PostJob() {
                 setSkillInput={setSkillInput}
                 addSkill={addSkill}
                 removeSkill={removeSkill}
+                clearSkills={() => setSkills([])}
                 recommendedSkills={recommendedSkills}
                 pillBorderColor="border-[#165DFF]"
               />
