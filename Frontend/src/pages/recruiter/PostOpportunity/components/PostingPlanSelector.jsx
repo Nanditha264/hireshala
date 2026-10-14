@@ -11,6 +11,7 @@ const PostingPlanSelector = ({
   onTypeChange,
   selectedPlan = "free", // 'free' | 'premium'
   onPlanChange,
+  showOpportunityType = true,
   quota = {
     total: 5,
     used: 3,
@@ -35,54 +36,58 @@ const PostingPlanSelector = ({
       <div className="absolute top-0 left-0 right-0 h-[2.5px] bg-linear-to-r from-blue-600 via-[#003996] to-indigo-500" />
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-        {/* ================= 1. OPPORTUNITY TYPE SELECTOR ================= */}
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#003996] ring-4 ring-blue-500/15" />
-            <span className="text-xs font-bold text-slate-800 tracking-tight select-none">
-              Opportunity:
-            </span>
-          </div>
+        {/* ================= 1. OPPORTUNITY TYPE SELECTOR (OPTIONAL) ================= */}
+        {showOpportunityType && (
+          <>
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#003996] ring-4 ring-blue-500/15" />
+                <span className="text-xs font-bold text-slate-800 tracking-tight select-none">
+                  Opportunity:
+                </span>
+              </div>
 
-          <div className="inline-flex p-1 bg-slate-100/90 rounded-xl border border-slate-200/70 gap-1 shadow-2xs">
-            {/* Job Toggle Button */}
-            <button
-              type="button"
-              onClick={() => onTypeChange && onTypeChange("job")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
-                isJob
-                  ? "bg-[#003996] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
-              }`}
-            >
-              <Briefcase
-                size={13}
-                className={isJob ? "text-white" : "text-slate-400"}
-              />
-              <span>Job Opening</span>
-            </button>
+              <div className="inline-flex p-1 bg-slate-100/90 rounded-xl border border-slate-200/70 gap-1 shadow-2xs">
+                {/* Job Toggle Button */}
+                <button
+                  type="button"
+                  onClick={() => onTypeChange && onTypeChange("job")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
+                    isJob
+                      ? "bg-[#003996] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                  }`}
+                >
+                  <Briefcase
+                    size={13}
+                    className={isJob ? "text-white" : "text-slate-400"}
+                  />
+                  <span>Job Opening</span>
+                </button>
 
-            {/* Internship Toggle Button */}
-            <button
-              type="button"
-              onClick={() => onTypeChange && onTypeChange("internship")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
-                isInternship
-                  ? "bg-[#003996] text-white shadow-xs"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
-              }`}
-            >
-              <GraduationCap
-                size={14}
-                className={isInternship ? "text-white" : "text-slate-400"}
-              />
-              <span>Internship</span>
-            </button>
-          </div>
-        </div>
+                {/* Internship Toggle Button */}
+                <button
+                  type="button"
+                  onClick={() => onTypeChange && onTypeChange("internship")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 cursor-pointer active:scale-95 ${
+                    isInternship
+                      ? "bg-[#003996] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-white/70"
+                  }`}
+                >
+                  <GraduationCap
+                    size={14}
+                    className={isInternship ? "text-white" : "text-slate-400"}
+                  />
+                  <span>Internship</span>
+                </button>
+              </div>
+            </div>
 
-        {/* Divider on desktop */}
-        <div className="hidden lg:block h-6 w-px bg-slate-200/80" />
+            {/* Divider on desktop */}
+            <div className="hidden lg:block h-6 w-px bg-slate-200/80" />
+          </>
+        )}
 
         {/* ================= 2. POSTING PLAN SELECTOR ================= */}
         <div className="flex items-center gap-2.5">

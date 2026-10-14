@@ -137,9 +137,14 @@ const FormFooter = ({
     )}
 
       {/* ---------------- ACTION BUTTONS ---------------- */}
-      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-        {/* Left: Save as Draft */}
-        <div>
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2">
+        {/* Left: Required text indicator */}
+        <div className="text-xs text-slate-400 font-medium select-none">
+          Fields marked <span className="text-red-500 font-bold">*</span> are required.
+        </div>
+
+        {/* Right: Save as Draft, Cancel & Publish Buttons */}
+        <div className="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
           {onSaveDraft && (
             <button
               type="button"
@@ -162,10 +167,7 @@ const FormFooter = ({
               )}
             </button>
           )}
-        </div>
 
-        {/* Right: Cancel & Publish Buttons */}
-        <div className="flex items-center justify-end gap-3 w-full sm:w-auto">
           <button
             type="button"
             disabled={isAnyLoading}
@@ -188,11 +190,6 @@ const FormFooter = ({
               <>
                 <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin shrink-0" />
                 <span>Publishing...</span>
-              </>
-            ) : isPremium ? (
-              <>
-                <span>Pay ₹2,999 & Publish</span>
-                <ArrowRight size={16} />
               </>
             ) : (
               <>
