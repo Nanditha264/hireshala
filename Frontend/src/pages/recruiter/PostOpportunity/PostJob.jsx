@@ -52,13 +52,29 @@ const WORK_MODE_OPTIONS = [
   { id: "Hybrid", label: "Hybrid", symbol: "⇄" },
 ];
 
+const EMPLOYMENT_TYPE_OPTIONS = [
+  "Full-time",
+  "Contract",
+  "Part-time",
+  "Internship",
+];
+
+const CTC_OFFERED_OPTIONS = [
+  { label: "CTC disclosed", value: "offered" },
+  { label: "Not disclosed", value: "undisclosed" },
+];
+
 const getInitialJobData = (editItem) => {
   if (!editItem) return null;
 
   const empType =
     editItem.employmentType === "CONTRACT" || editItem.employmentType === "Contract"
       ? "Contract"
-      : "Full-time";
+      : editItem.employmentType === "PART_TIME" || editItem.employmentType === "Part-time"
+      ? "Part-time"
+      : editItem.employmentType === "INTERNSHIP" || editItem.employmentType === "Internship"
+      ? "Internship"
+      : editItem.employmentType || "Full-time";
   const wm = mapWorkModeToFrontend(editItem.workMode || editItem.mode);
   const locStr = parseLocationString(editItem.location);
 
@@ -156,7 +172,7 @@ export default function PostJob() {
   // Form State
   const [formData, setFormData] = useState({
     jobTitle: "",
-    employmentType: "Full-time",
+    employmentType: "",
     openings: "",
     experienceLevel: "",
     jobCategory: "",
@@ -283,7 +299,14 @@ export default function PostJob() {
   };
 
   const buildJobPayload = (status = "UNDER_REVIEW", planOverride = postingPlan) => {
-    const empType = formData.employmentType === "Contract" ? "CONTRACT" : "FULL_TIME";
+    const empType =
+      formData.employmentType === "Contract"
+        ? "CONTRACT"
+        : formData.employmentType === "Part-time"
+        ? "PART_TIME"
+        : formData.employmentType === "Internship"
+        ? "INTERNSHIP"
+        : "FULL_TIME";
     const wm = mapWorkModeToBackend(formData.workMode);
     const locationObj = parseLocationObject(formData.location);
 
@@ -318,7 +341,14 @@ export default function PostJob() {
       hiringHighlights: hiringHighlights,
       additionalCompensation: cleanSingleText(formData.additionalComp),
       additionalInfo: cleanSingleText(formData.additionalInfo),
-      contactEmail: cleanSingleText(formData.contactEmail),
+      contactEmail: cleanSingleText(formData.contactEmail) || (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem("user") || "{}");
+          return u.email || "";
+        } catch {
+          return "";
+        }
+      })(),
       postingPlan: planOverride,
       plan: planOverride === "premium" ? "PREMIUM" : "FREE",
       status,
@@ -379,6 +409,10 @@ export default function PostJob() {
       toast.error("Number of Openings must be at least 1.");
       return;
     }
+    if (!formData.employmentType) {
+      toast.error("Please select an Employment Type.");
+      return;
+    }
     if (!formData.experienceLevel) {
       toast.error("Please select an Experience Level.");
       return;
@@ -405,10 +439,6 @@ export default function PostJob() {
     }
     if (!formData.eligibility.trim()) {
       toast.error("Please specify 'Who Can Apply / Eligibility'.");
-      return;
-    }
-    if (!formData.contactEmail?.trim()) {
-      toast.error("Please enter the Admin Contact Email.");
       return;
     }
     if (!confirmAccuracy) {
@@ -470,37 +500,31 @@ export default function PostJob() {
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Job Details</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Specify the role, department, work mode and timeline.
+                    Start with the core information candidates need to understand the role.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-6">
-                {/* Profile / Role & Job Category Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                  {/* Profile / Role * */}
-                  <div>
-                    <label htmlFor="jobTitle" className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Profile / Role <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <Briefcase size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="jobTitle"
-                        type="text"
-                        placeholder="e.g. Senior Frontend Developer"
-                        value={formData.jobTitle}
-                        maxLength={70}
-                        onChange={(e) => handleInputChange("jobTitle", e.target.value)}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
-                    <span className="text-[11px] text-gray-400 mt-1 block">
-                      Specific role names attract better applicants.
-                    </span>
-                  </div>
+              <div className="space-y-4">
+                {/* Profile / Role * (Full Width) */}
+                <div>
+                  <label htmlFor="jobTitle" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                    Profile / Role <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="jobTitle"
+                    type="text"
+                    placeholder="e.g. Software Developer"
+                    value={formData.jobTitle}
+                    maxLength={70}
+                    onChange={(e) => handleInputChange("jobTitle", e.target.value)}
+                    className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                    required
+                  />
+                </div>
 
+                {/* 2-Column Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 items-start">
                   {/* Job Category * */}
                   <div>
                     <CustomSelect
@@ -508,236 +532,199 @@ export default function PostJob() {
                       value={formData.jobCategory}
                       onChange={(val) => handleInputChange("jobCategory", val)}
                       placeholder="Select category"
-                      icon={Building}
                       options={JOB_CATEGORY_OPTIONS}
                       required={true}
+                      size="sm"
                     />
                   </div>
-                </div>
 
-                {/* Domain & Location Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                  {/* Domain */}
+                  {/* Domain / Specialization */}
                   <div>
                     <CustomSelect
-                      label="Domain"
+                      label="Domain / Specialization"
                       value={formData.domain}
                       onChange={(val) => handleInputChange("domain", val)}
                       placeholder="Select domain"
-                      icon={Grid3X3}
                       options={DOMAIN_OPTIONS}
                       required={false}
+                      size="sm"
                     />
                   </div>
 
                   {/* Location * */}
                   <div>
-                    <label htmlFor="location" className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <label htmlFor="location" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Location <span className="text-red-500">*</span>
                     </label>
-                    <div className="relative">
-                      <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="location"
-                        type="text"
-                        placeholder="e.g. Complete Office Address, Bengaluru"
-                        value={formData.location}
-                        maxLength={100}
-                        onChange={(e) => handleInputChange("location", e.target.value)}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
+                    <input
+                      id="location"
+                      type="text"
+                      placeholder="e.g. Bengaluru, India"
+                      value={formData.location}
+                      maxLength={100}
+                      onChange={(e) => handleInputChange("location", e.target.value)}
+                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                      required
+                    />
                   </div>
-                </div>
 
-                {/* Work Mode & Number of Openings Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                   {/* Work Mode * */}
                   <fieldset className="border-none p-0 m-0">
-                    <legend className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <legend className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Work Mode <span className="text-red-500">*</span>
                     </legend>
-                    <div className="flex flex-wrap gap-2.5">
-                      {WORK_MODE_OPTIONS.map((mode) => (
-                        <button
-                          key={mode.id}
-                          type="button"
-                          onClick={() => handleInputChange("workMode", mode.id)}
-                          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-10 min-h-[48px] rounded-[8px] text-xs sm:text-sm font-bold transition-all border-2 ${
-                            formData.workMode === mode.id
-                              ? "bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs"
-                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          <span className="font-mono text-base opacity-90">{mode.symbol}</span>
-                          <span>{mode.label}</span>
-                        </button>
-                      ))}
+                    <div className="flex items-center gap-2.5 h-10">
+                      {WORK_MODE_OPTIONS.map((mode) => {
+                        const isSelected = formData.workMode === mode.id;
+                        return (
+                          <label
+                            key={mode.id}
+                            className={`flex-1 flex items-center justify-center gap-2 h-full px-3 rounded-xl border cursor-pointer text-xs font-medium transition-all ${
+                              isSelected
+                                ? "border-[#2563EB] bg-blue-50/30 text-gray-900 shadow-2xs"
+                                : "border-[#D1D5DB] bg-white text-gray-700 hover:border-[#9CA3AF] hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="workMode"
+                              value={mode.id}
+                              checked={isSelected}
+                              onChange={() => handleInputChange("workMode", mode.id)}
+                              className="w-3.5 h-3.5 text-blue-600 border-[#D1D5DB] focus:ring-blue-500 cursor-pointer accent-[#2563EB]"
+                            />
+                            <span className="select-none">{mode.label}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </fieldset>
 
                   {/* Number of Openings * */}
                   <div>
-                    <label htmlFor="openings" className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <label htmlFor="openings" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Number of Openings <span className="text-red-500">*</span>
                     </label>
-                    <div className="relative">
-                      <Users size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="openings"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="e.g. 5"
-                        value={formData.openings}
-                        onChange={(e) => {
-                          const sanitized = e.target.value.replace(/\D/g, "").replace(/^0+/, "");
-                          handleInputChange("openings", sanitized);
-                        }}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
+                    <input
+                      id="openings"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 5"
+                      value={formData.openings}
+                      onChange={(e) => {
+                        const sanitized = e.target.value.replace(/\D/g, "").replace(/^0+/, "");
+                        handleInputChange("openings", sanitized);
+                      }}
+                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                      required
+                    />
                   </div>
-                </div>
 
-                {/* Employment Type & Experience Level Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                   {/* Employment Type * */}
-                  <fieldset className="border-none p-0 m-0">
-                    <legend className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Employment Type <span className="text-red-500">*</span>
-                    </legend>
-                    <div className="flex flex-wrap gap-2.5">
-                      {["Full-time", "Contract"].map((type) => (
-                        <button
-                          key={type}
-                          type="button"
-                          onClick={() => handleInputChange("employmentType", type)}
-                          className={`flex-1 sm:flex-none flex items-center justify-center px-8 min-h-[48px] rounded-[8px] text-xs sm:text-sm font-bold transition-all border-2 ${
-                            formData.employmentType === type
-                              ? "bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs"
-                              : "bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-slate-50"
-                          }`}
-                        >
-                          {type}
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
+                  <div>
+                    <CustomSelect
+                      label="Employment Type"
+                      value={formData.employmentType}
+                      onChange={(val) => handleInputChange("employmentType", val)}
+                      placeholder="Select employment type"
+                      options={EMPLOYMENT_TYPE_OPTIONS}
+                      required={true}
+                      size="sm"
+                    />
+                  </div>
 
-                  {/* Experience Level * */}
+                  {/* Experience Level */}
                   <div>
                     <CustomSelect
                       label="Experience Level"
                       value={formData.experienceLevel}
                       onChange={(val) => handleInputChange("experienceLevel", val)}
-                      placeholder="Select experience level"
-                      icon={Star}
+                      placeholder="Select experience"
                       options={EXPERIENCE_LEVEL_OPTIONS}
-                      required={true}
+                      required={false}
+                      size="sm"
                     />
                   </div>
-                </div>
 
-                {/* CTC & Application Deadline Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 items-start">
-                  {/* Annual CTC Offered? * */}
-                  <div className="p-4 rounded-2xl border border-slate-200/90 bg-[#F8FAFE] space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <label className="block text-sm font-bold text-gray-800">
-                        Annual CTC Offered? <span className="text-red-500">*</span>
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        {[
-                          { id: "offered", label: "CTC Offered" },
-                          { id: "undisclosed", label: "Not Disclosed" },
-                        ].map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setCtcToggle(item.id)}
-                            className={`px-3 py-1 rounded-lg text-xs font-bold transition-all border ${
-                              ctcToggle === item.id
-                                ? "bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs"
-                                : "bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-slate-50"
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        ))}
+                  {/* CTC Offered * */}
+                  <div>
+                    <CustomSelect
+                      label="CTC Offered"
+                      value={ctcToggle}
+                      onChange={(val) => {
+                        setCtcToggle(val);
+                        handleInputChange("ctcOffered", val);
+                      }}
+                      placeholder="CTC disclosed"
+                      options={CTC_OFFERED_OPTIONS}
+                      required={true}
+                      size="sm"
+                    />
+                  </div>
+
+                  {/* Minimum & Maximum CTC */}
+                  {ctcToggle === "offered" ? (
+                    <>
+                      <div>
+                        <label htmlFor="ctcMin" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Minimum CTC (₹ per year)
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="ctcMin"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="e.g. 400000"
+                            value={formData.ctcMin}
+                            onChange={(e) => handleNumericInputChange("ctcMin", e.target.value, 8)}
+                            className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl pl-3.5 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
+                            ₹ / yr
+                          </span>
+                        </div>
                       </div>
-                    </div>
 
-                    {ctcToggle === "offered" ? (
-                      <div className="pt-1 space-y-2">
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <span className="block text-[11px] font-semibold text-slate-600 mb-1">
-                              Min CTC (₹)
-                            </span>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
-                                ₹
-                              </span>
-                              <input
-                                id="ctcMin"
-                                type="text"
-                                inputMode="numeric"
-                                placeholder="4,00,000"
-                                value={formData.ctcMin}
-                                onChange={(e) => handleNumericInputChange("ctcMin", e.target.value, 8)}
-                                className="w-full min-h-[42px] bg-white border border-[#D7DFEA] rounded-[12px] pl-8 pr-3 py-1.5 text-xs text-gray-700 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-xs"
-                              />
-                            </div>
-                          </div>
-
-                          <div>
-                            <span className="block text-[11px] font-semibold text-slate-600 mb-1">
-                              Max CTC (₹)
-                            </span>
-                            <div className="relative">
-                              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium">
-                                ₹
-                              </span>
-                              <input
-                                id="ctcMax"
-                                type="text"
-                                inputMode="numeric"
-                                placeholder="12,00,000"
-                                value={formData.ctcMax}
-                                onChange={(e) => handleNumericInputChange("ctcMax", e.target.value, 8)}
-                                className={`w-full min-h-[42px] bg-white border ${
-                                  isCtcInvalid ? "border-red-500" : "border-[#D7DFEA]"
-                                } rounded-[12px] pl-8 pr-3 py-1.5 text-xs text-gray-700 outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-xs`}
-                              />
-                            </div>
-                          </div>
+                      <div>
+                        <label htmlFor="ctcMax" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Maximum CTC (₹ per year)
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="ctcMax"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="e.g. 700000"
+                            value={formData.ctcMax}
+                            onChange={(e) => handleNumericInputChange("ctcMax", e.target.value, 8)}
+                            className={`w-full h-10 bg-white border ${
+                              isCtcInvalid ? "border-red-500" : "border-[#D1D5DB] hover:border-[#9CA3AF]"
+                            } focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl pl-3.5 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200`}
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
+                            ₹ / yr
+                          </span>
                         </div>
                         {isCtcInvalid && (
-                          <p className="text-red-500 text-xs font-semibold">
+                          <p className="text-red-500 text-[11px] font-semibold mt-1">
                             Maximum CTC must be greater than Minimum CTC.
                           </p>
                         )}
                       </div>
-                    ) : (
-                      <div className="flex items-center gap-2 p-2.5 bg-blue-50/70 border border-blue-200/80 rounded-xl text-blue-900 text-xs font-medium">
-                        <Sparkles size={15} className="text-blue-600 shrink-0" />
-                        <span>Compensation will not be disclosed to candidates.</span>
-                      </div>
-                    )}
-                  </div>
+                    </>
+                  ) : (
+                    <div className="col-span-1 md:col-span-2 flex items-center gap-2 p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl text-blue-900 text-xs font-medium">
+                      <Sparkles size={15} className="text-blue-600 shrink-0" />
+                      <span>Compensation will not be disclosed to candidates.</span>
+                    </div>
+                  )}
 
                   {/* Application Deadline * */}
                   <div>
-                    <label htmlFor="deadline" className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Application Deadline <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                      <Calendar
-                        size={18}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                      />
                       <input
                         id="deadline"
                         type="date"
@@ -745,31 +732,28 @@ export default function PostJob() {
                         value={formData.deadline}
                         onChange={(e) => handleInputChange("deadline", e.target.value)}
                         onClick={(e) => e.currentTarget.showPicker?.()}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
+                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                         required
                       />
                     </div>
-                    <span className="text-[11px] text-gray-400 mt-1 block">
-                      Applications close on the selected date.
-                    </span>
                   </div>
-                </div>
 
-                {/* Additional Compensation (Optional) */}
-                <div>
-                  <label htmlFor="additionalComp" className="block text-sm font-bold text-gray-800 mb-1.5">
-                    Additional Compensation <span className="text-gray-400 font-normal text-xs">(Optional)</span>
-                  </label>
-                  <div className="relative">
-                    <Briefcase size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                  {/* Additional Compensation */}
+                  <div>
+                    <label htmlFor="additionalComp" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      Additional Compensation
+                    </label>
                     <input
                       id="additionalComp"
                       type="text"
-                      placeholder="e.g. Performance Bonus, Joining Bonus, ESOPs, Retention Bonus, Variable Pay"
+                      placeholder="e.g. Performance bonus, incentives"
                       value={formData.additionalComp}
                       onChange={(e) => handleInputChange("additionalComp", e.target.value)}
-                      className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
                     />
+                    <span className="text-[11px] text-slate-400 mt-1 block">
+                      Optional: bonus, incentives, joining bonus or other compensation.
+                    </span>
                   </div>
                 </div>
               </div>
@@ -850,7 +834,7 @@ export default function PostJob() {
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* Required Skills * */}
                 <div>
                   <SkillsSection
@@ -863,27 +847,27 @@ export default function PostJob() {
                     recommendedSkills={recommendedSkills}
                     pillBorderColor="border-blue-200"
                   />
-                  <span className="text-[11px] text-gray-400 mt-1.5 block">
+                  <span className="text-[11px] text-slate-400 mt-1 block">
                     Add relevant technical skills, tools, or domain proficiencies.
                   </span>
                 </div>
 
                 {/* Who Can Apply / Eligibility * */}
                 <div>
-                  <label htmlFor="eligibility" className="block text-sm font-bold text-gray-800 mb-1.5">
+                  <label htmlFor="eligibility" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                     Who Can Apply? <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     id="eligibility"
-                    rows={4}
+                    rows={3}
                     value={formData.eligibility}
                     maxLength={1000}
                     onChange={(e) => handleInputChange("eligibility", e.target.value)}
                     placeholder="Describe eligible experience, degrees, qualifications, minimum years, or other criteria..."
-                    className="w-full bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] p-3.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                    className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
                     required
                   />
-                  <div className="flex justify-between items-center text-[11px] text-gray-400 mt-1">
+                  <div className="flex justify-between items-center text-[11px] text-slate-400 mt-1">
                     <span>Clearly explain who is eligible to apply.</span>
                     <span>{formData.eligibility.length}/1000 characters</span>
                   </div>
@@ -905,30 +889,30 @@ export default function PostJob() {
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* Employee Benefits */}
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="block text-sm font-bold text-gray-800">Employee Benefits</label>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <label className="block text-xs font-semibold text-slate-700 select-none">Employee Benefits</label>
                     <span className="text-xs text-slate-500 font-medium">
                       {Object.values(selectedBenefits).filter(Boolean).length} selected
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3.5 gap-x-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3 gap-x-6">
                     {BENEFITS_LIST.map((item) => {
                       const isSelected = selectedBenefits[item.key];
                       return (
                         <label
                           key={item.key}
-                          className="flex items-center gap-2.5 cursor-pointer select-none group"
+                          className="flex items-center gap-2 cursor-pointer select-none group"
                         >
                           <input
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => handleBenefitToggle(item.key)}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer transition-all shrink-0"
+                            className="w-4 h-4 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500 cursor-pointer transition-all shrink-0 accent-[#2563EB]"
                           />
-                          <span className="text-xs sm:text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
+                          <span className="text-xs text-slate-700 group-hover:text-slate-900 transition-colors">
                             {item.label}
                           </span>
                         </label>
@@ -939,7 +923,7 @@ export default function PostJob() {
 
                 {/* Additional Employee Benefits */}
                 <div>
-                  <label htmlFor="additionalBenefits" className="block text-sm font-bold text-gray-800 mb-1.5">
+                  <label htmlFor="additionalBenefits" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                     Additional Employee Benefits
                   </label>
                   <textarea
@@ -949,17 +933,17 @@ export default function PostJob() {
                     maxLength={1500}
                     onChange={(e) => handleInputChange("additionalBenefits", e.target.value)}
                     placeholder="Describe additional benefits, health coverage, bonuses, or perks you can provide..."
-                    className="w-full bg-white border border-[#D7DFEA] rounded-[14px] p-4 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none shadow-xs"
+                    className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
                   />
-                  <div className="text-[11px] text-gray-400 mt-1">
+                  <div className="text-[11px] text-slate-400 mt-1">
                     <span>{formData.additionalBenefits.length}/1500 characters</span>
                   </div>
                 </div>
 
                 {/* Hiring Highlights */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-800 mb-1">Hiring Highlights</label>
-                  <p className="text-xs text-gray-500 mb-3">
+                  <label className="block text-xs font-semibold text-slate-700 mb-0.5 select-none">Hiring Highlights</label>
+                  <p className="text-[11px] text-slate-500 mb-2.5">
                     Select tags that describe this opportunity — shown prominently on the job listing
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
@@ -970,13 +954,13 @@ export default function PostJob() {
                           key={index}
                           type="button"
                           onClick={() => (isSelected ? removeHighlight(item) : addHighlight(item))}
-                          className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 border cursor-pointer ${
+                          className={`inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 border cursor-pointer ${
                             isSelected
-                              ? "bg-blue-50 text-blue-600 border-blue-600 shadow-2xs"
-                              : "bg-white text-gray-600 border-slate-300 hover:border-blue-400 hover:text-blue-600"
+                              ? "bg-blue-50 text-[#155EEF] border-[#155EEF] shadow-2xs font-semibold"
+                              : "bg-white text-slate-600 border-[#D1D5DB] hover:border-blue-400 hover:text-blue-600"
                           }`}
                         >
-                          {isSelected && <Check size={12} strokeWidth={3} className="text-blue-600" />}
+                          {isSelected && <Check size={11} strokeWidth={3} className="text-[#155EEF]" />}
                           <span>{item}</span>
                         </button>
                       );
@@ -1001,77 +985,29 @@ export default function PostJob() {
               </div>
 
               <div>
-                <label htmlFor="additionalInfo" className="block text-sm font-bold text-gray-800 mb-2">
+                <label htmlFor="additionalInfo" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                   Additional Information
                 </label>
                 <textarea
                   id="additionalInfo"
-                  rows={4}
+                  rows={3}
                   value={formData.additionalInfo}
                   maxLength={1500}
                   onChange={(e) => handleInputChange("additionalInfo", e.target.value)}
                   placeholder="Any extra guidance for candidates..."
-                  className="w-full bg-white border border-[#D7DFEA] rounded-[14px] p-4 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none shadow-xs"
+                  className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
                 />
-                <div className="text-[11px] text-gray-400 mt-1">
+                <div className="text-[11px] text-slate-400 mt-1">
                   <span>{formData.additionalInfo.length}/1500 characters</span>
                 </div>
               </div>
             </section>
 
-            {/* ================= SECTION 06: ADMIN CONTACT INFORMATION ================= */}
-            <section>
-              <div className="flex items-start gap-3 pb-4 mb-6 border-b border-slate-100">
-                <span className="w-8 h-8 rounded-lg bg-[#EFF4FF] text-[#155EEF] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                  06
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Admin Contact Information</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Internal contact information for HireShala admin support.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-5">
-                {/* For admin use only alert box */}
-                <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 sm:p-5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm select-none" aria-hidden="true">🔒</span>
-                    <h4 className="text-sm font-bold text-slate-900">For admin use only</h4>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                    This email is for HireShala admin communication and support related to this job. It will not be displayed to candidates.
-                  </p>
-                </div>
-
-                {/* Admin Contact Email Field */}
-                <div>
-                  <label htmlFor="contactEmail" className="block text-sm font-bold text-gray-800 mb-1.5">
-                    Admin Contact Email <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="contactEmail"
-                    type="email"
-                    placeholder="Enter admin contact email"
-                    value={formData.contactEmail}
-                    maxLength={80}
-                    onChange={(e) => handleInputChange("contactEmail", e.target.value)}
-                    className="w-full min-h-[48px] bg-white border border-[#D7DFEA] rounded-[14px] px-4 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-xs"
-                    required
-                  />
-                  <span className="text-[11px] sm:text-xs text-gray-400 mt-1.5 block">
-                    Use the email address authorized for internal job-related communication.
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            {/* ================= SECTION 07: FINAL REVIEW ================= */}
+            {/* ================= SECTION 06: FINAL REVIEW ================= */}
             <section className="space-y-4">
               <div className="flex items-start gap-3 pb-4 border-b border-slate-100">
                 <span className="w-8 h-8 rounded-lg bg-[#EFF4FF] text-[#155EEF] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                  07
+                  06
                 </span>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Final Review</h3>
@@ -1082,13 +1018,13 @@ export default function PostJob() {
               </div>
 
               {/* Review Card */}
-              <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+              <div className="bg-[#F8FAFC] rounded-xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5">
                 <div>
-                  <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <ShieldCheck size={20} className="text-[#003996] shrink-0" />
+                  <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <ShieldCheck size={18} className="text-[#155EEF] shrink-0" />
                     <span>Ready to publish your opportunity?</span>
                   </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
                     Review the role, compensation, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by HireShala before publication.
                   </p>
                 </div>
@@ -1096,9 +1032,9 @@ export default function PostJob() {
                 {/* Checkbox Card */}
                 <label
                   htmlFor="confirmAccuracy"
-                  className={`flex items-start sm:items-center gap-3 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer select-none ${
+                  className={`flex items-start sm:items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
                     confirmAccuracy
-                      ? "bg-blue-50/80 border-[#003996] text-[#003996] shadow-2xs ring-2 ring-blue-500/15"
+                      ? "bg-blue-50/80 border-[#155EEF] text-[#155EEF] shadow-2xs ring-2 ring-blue-500/15"
                       : "bg-white border-slate-200 hover:border-slate-300 text-slate-800"
                   }`}
                 >
@@ -1107,10 +1043,10 @@ export default function PostJob() {
                     type="checkbox"
                     checked={confirmAccuracy}
                     onChange={(e) => setConfirmAccuracy(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#003996] focus:ring-blue-500 cursor-pointer shrink-0 mt-0.5 sm:mt-0"
+                    className="w-4 h-4 rounded border-slate-300 text-[#155EEF] focus:ring-blue-500 cursor-pointer shrink-0 mt-0.5 sm:mt-0 accent-[#155EEF]"
                     required
                   />
-                  <span className="text-xs sm:text-sm font-semibold leading-snug">
+                  <span className="text-xs font-semibold leading-snug">
                     I confirm that the information is accurate and the opportunity is genuine.
                   </span>
                 </label>

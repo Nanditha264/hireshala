@@ -1,7 +1,19 @@
 
 import Select from '../../../../components/Common_ui/Select/Select';
 
-const CustomSelect = ({ label, value, onChange, placeholder, icon, options, required = false }) => {
+const CustomSelect = ({
+  label,
+  value,
+  onChange,
+  placeholder,
+  icon,
+  options,
+  required = false,
+  className = "",
+  size = "sm",
+  labelClassName = "",
+  buttonClassName = "",
+}) => {
   return (
     <Select
       label={label}
@@ -11,6 +23,10 @@ const CustomSelect = ({ label, value, onChange, placeholder, icon, options, requ
       icon={icon}
       options={options}
       required={required}
+      className={className}
+      size={size}
+      labelClassName={labelClassName}
+      buttonClassName={buttonClassName}
     />
   );
 };

@@ -21,6 +21,9 @@ export default function Select({
   icon: Icon = null,
   innerLabel = "",
   dropdownPosition = "auto",
+  size = "default",
+  labelClassName = "",
+  buttonClassName = "",
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -128,7 +131,15 @@ export default function Select({
       ref={dropdownRef}
     >
       {label && (
-        <label className="block text-sm font-bold text-gray-800 select-none">
+        <label
+          className={`block select-none ${
+            labelClassName
+              ? labelClassName
+              : size === "sm"
+              ? "text-xs font-semibold text-slate-800"
+              : "text-sm font-bold text-gray-800"
+          }`}
+        >
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
@@ -142,7 +153,9 @@ export default function Select({
           aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
           className={`
-            w-full ${innerLabel ? "h-[54px]" : "h-12"} px-4 rounded-xl border text-left text-sm font-medium
+            w-full ${innerLabel ? "h-[54px]" : size === "sm" ? "h-10" : "h-12"} ${
+              size === "sm" ? "px-3.5 text-xs" : "px-4 text-sm"
+            } rounded-xl border text-left font-medium
             flex items-center justify-between gap-2 transition-all duration-200 cursor-pointer
             ${
               disabled
@@ -153,10 +166,11 @@ export default function Select({
                 ? "bg-white border-[#2563EB] ring-2 ring-[#2563EB]/20 text-gray-900 shadow-sm"
                 : "bg-white border-[#D1D5DB] text-gray-900 hover:border-[#9CA3AF]"
             }
+            ${buttonClassName}
           `}
         >
           <div className="flex items-center gap-2.5 truncate">
-            {Icon && <Icon size={18} className="shrink-0 text-gray-400 pointer-events-none" />}
+            {Icon && <Icon size={size === "sm" ? 16 : 18} className="shrink-0 text-gray-400 pointer-events-none" />}
             <div className="flex flex-col truncate text-left">
               {innerLabel && (
                 <span className="text-[11px] text-gray-400 font-normal leading-none mb-1">
@@ -166,14 +180,14 @@ export default function Select({
               <span
                 className={`truncate ${
                   !selectedOption ? "text-gray-400 font-normal" : "text-gray-800 font-semibold"
-                }`}
+                } ${size === "sm" ? "text-xs" : "text-sm"}`}
               >
                 {selectedOption ? selectedOption.label : placeholder}
               </span>
             </div>
           </div>
           <ChevronDown
-            size={18}
+            size={size === "sm" ? 16 : 18}
             className={`shrink-0 text-gray-500 transition-transform duration-200 ${
               isOpen ? "rotate-180 text-[#2563EB]" : ""
             }`}
@@ -220,7 +234,7 @@ export default function Select({
                       aria-selected={isSelected}
                       onClick={() => handleSelect(opt.value)}
                       className={`
-                        px-3.5 py-2.5 rounded-lg text-xs sm:text-sm cursor-pointer
+                        ${size === "sm" ? "px-3 py-2 text-xs" : "px-3.5 py-2.5 text-xs sm:text-sm"} rounded-lg cursor-pointer
                         flex items-center justify-between gap-2 transition-colors
                         ${
                           isSelected
