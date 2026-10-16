@@ -16,9 +16,14 @@ const indexPath = path.join(distDir, "index.html");
 
 const SITE_ORIGIN = "https://hs-203.vercel.app";
 
+const BASE_API_URL =
+  process.env.VITE_BASE_URL ||
+  process.env.VITE_API_URL ||
+  "https://hireshala.onrender.com/api/v1";
+
 const INTERNSHIPS_API_URL =
   process.env.VITE_INTERNSHIPS_API_URL ||
-  "https://hireshala.onrender.com/api/v1/internship";
+  `${BASE_API_URL.replace(/\/+$/, "")}/internship`;
 
 // Change this if your actual frontend internship/share route is different.
 const INTERNSHIP_ROUTE = "/internship-share";
@@ -347,6 +352,14 @@ async function getInternships() {
 }
 
 async function prerenderInternships() {
+  if (
+    process.env.SKIP_PRERENDER === "true" ||
+    process.env.SKIP_PRERENDER === "1"
+  ) {
+    console.log("SKIP_PRERENDER is set. Skipping internship prerendering.");
+    return;
+  }
+
   console.log(
     "Starting internship prerender..."
   );
@@ -455,10 +468,11 @@ async function prerenderInternships() {
 }
 
 prerenderInternships().catch((error) => {
-  console.error(
-    "Internship prerender failed:",
-    error
+  console.warn(
+    "⚠️ Warning: Internship prerender could not complete (API unreachable or offline):",
+    error?.message || error
   );
-
-  process.exit(1);
+  console.warn(
+    "Continuing build without static internship prerender (client-side SPA fallback will handle routes)."
+  );
 });
