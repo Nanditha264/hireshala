@@ -3,7 +3,7 @@ name: Deploy HS Live
 on:
   push:
     branches:
-      - devops
+      - deployement
 
 permissions:
   id-token: write
