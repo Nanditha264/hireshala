@@ -31,7 +31,7 @@ import usePostingQuota from "../../../hooks/usePostingQuota";
 import {
   EXPERIENCE_LEVEL_OPTIONS,
   JOB_CATEGORY_OPTIONS,
-  DOMAIN_OPTIONS,
+  DEPARTMENT_OPTIONS,
   BENEFITS_LIST,
   RECOMMENDED_SKILLS,
   AVAILABLE_HIGHLIGHTS,
@@ -56,7 +56,6 @@ const EMPLOYMENT_TYPE_OPTIONS = [
   "Full-time",
   "Contract",
   "Part-time",
-  "Internship",
 ];
 
 const CTC_OFFERED_OPTIONS = [
@@ -121,8 +120,8 @@ const getInitialJobData = (editItem) => {
       employmentType: empType,
       openings: (editItem.numberOfOpenings ?? editItem.openings ?? "1").toString(),
       experienceLevel: editItem.experience || "",
-      jobCategory: editItem.category || "",
-      domain: editItem.department || "",
+      jobCategory: editItem.department || editItem.category || "",
+      department: editItem.department || editItem.category || "",
       workMode: wm || "On-site",
       location: locStr,
       deadline: formattedDeadline,
@@ -176,7 +175,7 @@ export default function PostJob() {
     openings: "",
     experienceLevel: "",
     jobCategory: "",
-    domain: "",
+    department: "",
     workMode: "On-site",
     location: "",
     deadline: "",
@@ -325,14 +324,14 @@ export default function PostJob() {
       employmentType: empType,
       numberOfOpenings: Math.max(1, Number(formData.openings) || 1),
       experience: formData.experienceLevel || "Fresher",
-      category: formData.jobCategory || "Engineering",
-      department: formData.domain || formData.jobCategory || "Engineering",
+      category: formData.department || formData.jobCategory || "Engineering",
+      department: formData.department || formData.jobCategory || "Engineering",
       workMode: wm,
       location: locationObj,
       package: packageData,
       aboutTheRole: cleanSingleText(formData.aboutRole) || "Job description",
       roleResponsibilities: cleanArrayText(formData.rolesResp, "Role responsibilities"),
-      requirements: cleanArrayText(formData.requirements, "Role requirements"),
+      requirements: cleanArrayText(formData.requirements || formData.eligibility, "Role requirements"),
       preferredQualifications: cleanArrayText(formData.preferredQual, "Preferred qualifications"),
       eligibility: cleanArrayText(formData.eligibility, "Eligibility criteria"),
       skills: skills.length ? skills : ["React.js", "Node.js"],
@@ -389,8 +388,8 @@ export default function PostJob() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.jobCategory) {
-      toast.error("Please select a Job Category.");
+    if (!formData.department && !formData.jobCategory) {
+      toast.error("Please select a Department.");
       return;
     }
     if (!formData.jobTitle.trim()) {
@@ -525,28 +524,18 @@ export default function PostJob() {
 
                 {/* 2-Column Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 items-start">
-                  {/* Job Category * */}
+                  {/* Department * */}
                   <div>
                     <CustomSelect
-                      label="Job Category"
-                      value={formData.jobCategory}
-                      onChange={(val) => handleInputChange("jobCategory", val)}
-                      placeholder="Select category"
-                      options={JOB_CATEGORY_OPTIONS}
+                      label="Department"
+                      value={formData.department || formData.jobCategory}
+                      onChange={(val) => {
+                        handleInputChange("department", val);
+                        handleInputChange("jobCategory", val);
+                      }}
+                      placeholder="Select department"
+                      options={DEPARTMENT_OPTIONS}
                       required={true}
-                      size="sm"
-                    />
-                  </div>
-
-                  {/* Domain / Specialization */}
-                  <div>
-                    <CustomSelect
-                      label="Domain / Specialization"
-                      value={formData.domain}
-                      onChange={(val) => handleInputChange("domain", val)}
-                      placeholder="Select domain"
-                      options={DOMAIN_OPTIONS}
-                      required={false}
                       size="sm"
                     />
                   </div>
@@ -647,19 +636,60 @@ export default function PostJob() {
                   </div>
 
                   {/* CTC Offered * */}
+                  <fieldset className="border-none p-0 m-0">
+                    <legend className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      CTC Offered <span className="text-red-500">*</span>
+                    </legend>
+                    <div className="flex items-center gap-2.5 h-10">
+                      {[
+                        { id: "offered", label: "CTC Disclosed" },
+                        { id: "undisclosed", label: "Not Disclosed" },
+                      ].map((item) => {
+                        const isSelected = ctcToggle === item.id;
+                        return (
+                          <label
+                            key={item.id}
+                            className={`flex-1 flex items-center justify-center gap-2 h-full px-3 rounded-xl border cursor-pointer text-xs font-medium transition-all ${
+                              isSelected
+                                ? "border-[#2563EB] bg-blue-50/30 text-gray-900 shadow-2xs font-semibold"
+                                : "border-[#D1D5DB] bg-white text-gray-700 hover:border-[#9CA3AF] hover:bg-slate-50"
+                            }`}
+                          >
+                            <input
+                              type="radio"
+                              name="ctcOfferedRadio"
+                              value={item.id}
+                              checked={isSelected}
+                              onChange={() => {
+                                setCtcToggle(item.id);
+                                handleInputChange("ctcOffered", item.id);
+                              }}
+                              className="w-3.5 h-3.5 text-blue-600 border-[#D1D5DB] focus:ring-blue-500 cursor-pointer accent-[#2563EB]"
+                            />
+                            <span className="select-none">{item.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+
+                  {/* Application Deadline * */}
                   <div>
-                    <CustomSelect
-                      label="CTC Offered"
-                      value={ctcToggle}
-                      onChange={(val) => {
-                        setCtcToggle(val);
-                        handleInputChange("ctcOffered", val);
-                      }}
-                      placeholder="CTC disclosed"
-                      options={CTC_OFFERED_OPTIONS}
-                      required={true}
-                      size="sm"
-                    />
+                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      Application Deadline <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="deadline"
+                        type="date"
+                        min={new Date().toISOString().split("T")[0]}
+                        value={formData.deadline}
+                        onChange={(e) => handleInputChange("deadline", e.target.value)}
+                        onClick={(e) => e.currentTarget.showPicker?.()}
+                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                        required
+                      />
+                    </div>
                   </div>
 
                   {/* Minimum & Maximum CTC */}
@@ -683,6 +713,11 @@ export default function PostJob() {
                             ₹ / yr
                           </span>
                         </div>
+                        {formData.ctcMin && !isNaN(Number(formData.ctcMin)) && Number(formData.ctcMin) > 0 && (
+                          <span className="text-[11px] text-blue-600 font-medium mt-1 block">
+                            ₹ {Number(formData.ctcMin).toLocaleString("en-IN")} / year
+                          </span>
+                        )}
                       </div>
 
                       <div>
@@ -705,11 +740,15 @@ export default function PostJob() {
                             ₹ / yr
                           </span>
                         </div>
-                        {isCtcInvalid && (
+                        {isCtcInvalid ? (
                           <p className="text-red-500 text-[11px] font-semibold mt-1">
                             Maximum CTC must be greater than Minimum CTC.
                           </p>
-                        )}
+                        ) : formData.ctcMax && !isNaN(Number(formData.ctcMax)) && Number(formData.ctcMax) > 0 ? (
+                          <span className="text-[11px] text-blue-600 font-medium mt-1 block">
+                            ₹ {Number(formData.ctcMax).toLocaleString("en-IN")} / year
+                          </span>
+                        ) : null}
                       </div>
                     </>
                   ) : (
@@ -719,27 +758,8 @@ export default function PostJob() {
                     </div>
                   )}
 
-                  {/* Application Deadline * */}
-                  <div>
-                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Application Deadline <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="deadline"
-                        type="date"
-                        min={new Date().toISOString().split("T")[0]}
-                        value={formData.deadline}
-                        onChange={(e) => handleInputChange("deadline", e.target.value)}
-                        onClick={(e) => e.currentTarget.showPicker?.()}
-                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
-                        required
-                      />
-                    </div>
-                  </div>
-
                   {/* Additional Compensation */}
-                  <div>
+                  <div className="col-span-1 md:col-span-2">
                     <label htmlFor="additionalComp" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Additional Compensation
                     </label>
@@ -792,28 +812,6 @@ export default function PostJob() {
                     value={formData.rolesResp}
                     onChange={(val) => handleInputChange("rolesResp", val)}
                     placeholder="List key responsibilities, daily tasks, core deliverables, and expectations..."
-                    maxLength={4000}
-                  />
-                </div>
-
-                {/* Requirements */}
-                <div>
-                  <RichTextArea
-                    label="Requirements"
-                    value={formData.requirements}
-                    onChange={(val) => handleInputChange("requirements", val)}
-                    placeholder="Describe key qualifications, technical requirements, and core competencies..."
-                    maxLength={4000}
-                  />
-                </div>
-
-                {/* Preferred Qualifications */}
-                <div>
-                  <RichTextArea
-                    label="Preferred Qualifications"
-                    value={formData.preferredQual}
-                    onChange={(val) => handleInputChange("preferredQual", val)}
-                    placeholder="Mention nice-to-have skills, additional certifications, or domain experience..."
                     maxLength={4000}
                   />
                 </div>
