@@ -20,7 +20,7 @@ const OG_IMAGE_PATH = "/og-image.png";
 const BASE_API_URL =
   process.env.VITE_BASE_URL ||
   process.env.VITE_API_URL ||
-  "https://hireshala.onrender.com/api/v1";
+  "https://hireshala-202.onrender.com/api/v1";
 
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||

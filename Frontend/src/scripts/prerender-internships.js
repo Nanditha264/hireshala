@@ -19,7 +19,7 @@ const SITE_ORIGIN = "https://hireshala.vercel.app";
 const BASE_API_URL =
   process.env.VITE_BASE_URL ||
   process.env.VITE_API_URL ||
-  "https://hireshala.onrender.com/api/v1";
+  "https://hireshala-202.onrender.com/api/v1";
 
 const INTERNSHIPS_API_URL =
   process.env.VITE_INTERNSHIPS_API_URL ||
