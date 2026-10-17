@@ -1,21 +1,34 @@
-import { createManagedHiring } from "../repositories/managed-hiring.repository.js";
+import { createManagedHiringRequest } from "../repositories/managed-hiring.repository.js";
 
 import logger from "../../../config/logger.config.js";
 
-/* -------------------------------------------------------------------------- */
-/*                         Create Managed Hiring                              */
-/* -------------------------------------------------------------------------- */
 
-export const createManagedHiringService = async (managedHiringData) => {
-  try {
-    const managedHiring = await createManagedHiring(managedHiringData);
+export const submitManagedHiringRequestService = async (data) => {
+  const requestData = {
+    company: {
+      name: data.companyName,
+      contactPersonName: data.contactPersonName,
+      workEmail: data.workEmail,
+      phone: data.phoneNumber,
+      website: data.companyWebsite,
+      address: data.companyAddress,
+      country: data.country,
+    },
 
-    return managedHiring;
-  } catch (error) {
-    logger.error("Failed to create managed hiring request", {
-      message: error.message,
-    });
+    hiring: {
+      jobRole: data.jobRole,
+      hiringType: data.hiringType,
+      candidateType: data.candidateType,
+      numberOfOpenings: data.numberOfOpenings,
+      jobLocation: data.jobLocation,
+      experienceRequired: data.experienceRequired,
+      salaryRange: data.salaryRange,
+      expectedTimeline: data.expectedHiringTimeline,
+      jobDetails: data.hiringRequirement,
+    },
 
-    throw error;
-  }
+    status: "NEW",
+  };
+
+  return createManagedHiringRequest(requestData);
 };

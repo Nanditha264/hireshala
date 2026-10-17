@@ -1,164 +1,133 @@
 import mongoose from "mongoose";
 
-export const MANAGED_HIRING_STATUS = Object.freeze({
+export const MANAGED_HIRING_STATUS = {
   NEW: "NEW",
   CONTACTED: "CONTACTED",
   IN_PROGRESS: "IN_PROGRESS",
   COMPLETED: "COMPLETED",
-  REJECTED: "REJECTED",
-});
+  CANCELLED: "CANCELLED",
+};
 
-const managedHiringSchema = new mongoose.Schema(
+const managedHiringRequestSchema = new mongoose.Schema(
   {
-    /* -------------------------------------------------------------------------- */
-    /*                           Company Details                                  */
-    /* -------------------------------------------------------------------------- */
-
-    companyName: {
-      type: String,
-      required: [true, "Company name is required"],
-      trim: true,
-      minlength: 2,
-      maxlength: 100,
+    company: {
+      name: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      contactPersonName: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      workEmail: {
+        type: String,
+        required: true,
+        trim: true,
+        lowercase: true,
+      },
+      phone: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      website: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      address: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+      country: {
+        type: String,
+        required: true,
+        trim: true,
+      },
     },
 
-    contactPersonName: {
-      type: String,
-      required: [true, "Contact person name is required"],
-      trim: true,
-      minlength: 2,
-      maxlength: 100,
+    hiring: {
+      jobRole: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+
+      hiringType: {
+        type: String,
+        enum: ["FULL_TIME", "INTERNSHIP", "CONTRACT", "PART_TIME"],
+        required: true,
+      },
+
+      candidateType: {
+        type: String,
+        enum: ["FRESHER", "EXPERIENCED", "BOTH"],
+        required: true,
+      },
+
+      numberOfOpenings: {
+        type: Number,
+        required: true,
+        min: 1,
+        validate: {
+          validator: Number.isInteger,
+          message: "Number of openings must be an integer",
+        },
+      },
+
+      jobLocation: {
+        type: String,
+        enum: ["ONSITE", "HYBRID", "REMOTE"],
+        required: true,
+      },
+
+      experienceRequired: {
+        type: String,
+        enum: ["FRESHER", "1-2_YEARS", "2-5_YEARS", "5_PLUS_YEARS"],
+        required: true,
+      },
+
+      salaryRange: {
+        type: String,
+        required: true,
+        trim: true,
+      },
+
+      expectedTimeline: {
+        type: String,
+        enum: [
+          "WITHIN_7_DAYS",
+          "WITHIN_15_DAYS",
+          "WITHIN_30_DAYS",
+          "MORE_THAN_30_DAYS",
+        ],
+        required: true,
+      },
+
+      jobDetails: {
+        type: String,
+        required: true,
+        trim: true,
+      },
     },
-
-    workEmail: {
-      type: String,
-      required: [true, "Work email is required"],
-      lowercase: true,
-      trim: true,
-    },
-
-    phoneNumber: {
-      type: String,
-      required: [true, "Phone number is required"],
-      trim: true,
-    },
-
-    companyWebsite: {
-      type: String,
-      required: [true, "Company website is required"],
-      trim: true,
-    },
-
-    companyAddress: {
-      type: String,
-      required: [true, "Company address is required"],
-      trim: true,
-      maxlength: 300,
-    },
-
-    country: {
-      type: String,
-      required: [true, "Country is required"],
-      trim: true,
-      maxlength: 100,
-    },
-
-    /* -------------------------------------------------------------------------- */
-    /*                          Hiring Requirements                               */
-    /* -------------------------------------------------------------------------- */
-
-    jobRole: {
-      type: String,
-      required: [true, "Job role is required"],
-      trim: true,
-      maxlength: 150,
-    },
-
-    hiringType: {
-      type: String,
-      required: [true, "Hiring type is required"],
-      trim: true,
-    },
-
-    candidateType: {
-      type: String,
-      required: [true, "Candidate type is required"],
-      trim: true,
-    },
-
-    numberOfOpenings: {
-      type: Number,
-      required: [true, "Number of openings is required"],
-      min: 1,
-    },
-
-    jobLocation: {
-      type: String,
-      required: [true, "Job location is required"],
-      trim: true,
-    },
-
-    experienceRequired: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-
-    salaryRange: {
-      type: String,
-      required: [true, "Salary / stipend range is required"],
-      trim: true,
-    },
-
-    expectedHiringTimeline: {
-      type: String,
-      required: [true, "Expected hiring timeline is required"],
-      trim: true,
-    },
-
-    hiringRequirement: {
-      type: String,
-      required: [true, "Hiring requirement / job details are required"],
-      trim: true,
-      maxlength: 5000,
-    },
-
-    /* -------------------------------------------------------------------------- */
-    /*                              Hiring Status                                 */
-    /* -------------------------------------------------------------------------- */
 
     status: {
       type: String,
       enum: Object.values(MANAGED_HIRING_STATUS),
-      default: MANAGED_HIRING_STATUS.NEW,
-      index: true,
+      default: "NEW",
     },
   },
   {
     timestamps: true,
-    versionKey: false,
-  },
+  }
 );
 
-/* -------------------------------------------------------------------------- */
-/*                                  Indexes                                   */
-/* -------------------------------------------------------------------------- */
+const ManagedHiringRequest = mongoose.model(
+  "ManagedHiringRequest",
+  managedHiringRequestSchema
+);
 
-managedHiringSchema.index({
-  status: 1,
-  createdAt: -1,
-});
-
-managedHiringSchema.index({
-  workEmail: 1,
-});
-
-managedHiringSchema.index({
-  companyName: "text",
-  contactPersonName: "text",
-  jobRole: "text",
-});
-
-const ManagedHiring = mongoose.model("ManagedHiring", managedHiringSchema);
-
-export default ManagedHiring;
+export default ManagedHiringRequest;

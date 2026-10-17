@@ -142,7 +142,7 @@ app.use("/api/v1/recruiter", recruiterRouter);
 app.use("/api/v1/recruiter-enquiry", recruiterEnquiryRoutes);
 
 // Managed Hiring
-app.use("/api/v1/managed/hiring", managedHiringRoutes);
+app.use("/api/v1/managed-hiring", managedHiringRoutes);
 
 // College Enquiry
 app.use("/api/v1/college-enquiries", collegeEnquiryRoutes);

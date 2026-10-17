@@ -2,7 +2,7 @@ import express from "express";
 
 // ======================= controllers ======================= //
 
-import { createManagedHiringController } from "../controllers/managed-hiring.controller.js";
+import { submitManagedHiringRequestController } from "../controllers/managed-hiring.controller.js";
 
 // ======================= validations ======================= //
 
@@ -21,13 +21,18 @@ const router = express.Router();
  *   description: Managed Hiring APIs
  */
 
+
 /**
  * @swagger
- * /api/v1/managed/hiring:
+ * /api/v1/managed-hiring:
  *   post:
  *     summary: Submit a managed hiring request
- *     description: Public API for companies to submit their hiring requirements to the HireShala hiring team. Authentication is not required.
- *     tags: [Managed Hiring]
+ *     description: >
+ *       Public API for companies to submit their hiring requirements to the
+ *       HireShala hiring team. Authentication is not required.
+ *       The request status is assigned by the backend.
+ *     tags:
+ *       - Managed Hiring
  *
  *     requestBody:
  *       required: true
@@ -35,6 +40,7 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             additionalProperties: false
  *             required:
  *               - companyName
  *               - contactPersonName
@@ -48,26 +54,33 @@ const router = express.Router();
  *               - candidateType
  *               - numberOfOpenings
  *               - jobLocation
+ *               - experienceRequired    
  *               - salaryRange
  *               - expectedHiringTimeline
  *               - hiringRequirement
  *             properties:
- *
  *               companyName:
  *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
  *                 example: "Tech Solutions Pvt Ltd"
  *
  *               contactPersonName:
  *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
  *                 example: "Rahul Sharma"
  *
  *               workEmail:
  *                 type: string
  *                 format: email
+ *                 maxLength: 150
  *                 example: "rahul@techsolutions.com"
  *
  *               phoneNumber:
  *                 type: string
+ *                 minLength: 10
+ *                 maxLength: 15
  *                 example: "9876543210"
  *
  *               companyWebsite:
@@ -77,62 +90,128 @@ const router = express.Router();
  *
  *               companyAddress:
  *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 300
  *                 example: "Sector 62, Noida, Uttar Pradesh"
  *
  *               country:
  *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
  *                 example: "India"
  *
  *               jobRole:
  *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 150
  *                 example: "MERN Stack Developer"
  *
  *               hiringType:
  *                 type: string
- *                 example: "Full Time"
+ *                 enum:
+ *                   - FULL_TIME
+ *                   - INTERNSHIP
+ *                   - CONTRACT
+ *                   - PART_TIME
+ *                 example: "FULL_TIME"
  *
  *               candidateType:
  *                 type: string
- *                 example: "Experienced"
+ *                 enum:
+ *                   - FRESHER
+ *                   - EXPERIENCED
+ *                   - BOTH
+ *                 example: "EXPERIENCED"
  *
  *               numberOfOpenings:
- *                 type: integer
- *                 minimum: 1
+ *                 oneOf:
+ *                   - type: integer
+ *                     minimum: 1
+ *                   - type: string
+ *                     pattern: '^[1-9]\d*$'
  *                 example: 5
  *
  *               jobLocation:
  *                 type: string
- *                 example: "Noida"
+ *                 enum:
+ *                   - ONSITE
+ *                   - HYBRID
+ *                   - REMOTE
+ *                 example: "HYBRID"
  *
  *               experienceRequired:
  *                 type: string
- *                 example: "1-3 Years"
+ *                 enum:
+ *                   - FRESHER
+ *                   - 1-2_YEARS
+ *                   - 2-5_YEARS
+ *                   - 5_PLUS_YEARS
+ *                 example: "1-2_YEARS"
  *
  *               salaryRange:
  *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 100
  *                 example: "6-10 LPA"
  *
  *               expectedHiringTimeline:
  *                 type: string
- *                 example: "Within 30 Days"
+ *                 enum:
+ *                   - WITHIN_7_DAYS
+ *                   - WITHIN_15_DAYS
+ *                   - WITHIN_30_DAYS
+ *                   - MORE_THAN_30_DAYS
+ *                 example: "WITHIN_30_DAYS"
  *
  *               hiringRequirement:
  *                 type: string
- *                 example: "We are looking for MERN Stack Developers with good knowledge of React, Node.js and MongoDB."
+ *                 minLength: 20
+ *                 maxLength: 5000
+ *                 example: >
+ *                   We are looking for MERN Stack Developers with good
+ *                   knowledge of React, Node.js and MongoDB.
  *
  *     responses:
- *       201:
+ *       '201':
  *         description: Managed hiring request submitted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Managed hiring request submitted successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: "671234567890abcdef123456"
+ *                     status:
+ *                       type: string
+ *                       enum:
+ *                         - NEW
+ *                         - CONTACTED
+ *                         - IN_PROGRESS
+ *                         - COMPLETED
+ *                         - CANCELLED
+ *                       example: "NEW"
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
  *
- *       400:
+ *       '400':
  *         description: Validation error
  *
- *       500:
+ *       '500':
  *         description: Internal server error
  */
-
 // ===================== create managed hiring ===================== //
 
-router.post("/", validateCreateManagedHiring, createManagedHiringController);
+router.post("/", validateCreateManagedHiring, submitManagedHiringRequestController);
 
 export default router;
