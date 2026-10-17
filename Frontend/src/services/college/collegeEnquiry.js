@@ -18,6 +18,7 @@ export async function submitCollegeEnquiry(enquiryData) {
         : Array.isArray(enquiryData.courses)
         ? enquiryData.courses
         : [],
+      otherCourse: enquiryData.otherCourse?.trim() || "",
       collegeEmail: enquiryData.collegeEmail?.trim().toLowerCase(),
       collegeContactNumber: String(enquiryData.collegeContactNumber || "").trim(),
       tpoName: enquiryData.tpoName?.trim(),
