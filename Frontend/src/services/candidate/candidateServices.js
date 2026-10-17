@@ -123,49 +123,20 @@ async function updateCandidatePreferences(data) {
   }
 }
 
-async function uploadCandidateResume(file) {
+
+async function uploadCandidateResume(resumeUrl) {
   try {
-    const formData = new FormData();
-    formData.append("resume", file);
-    // DO NOT set Content-Type header - Axios will handle it automatically
-    // Setting it manually causes the boundary to be incorrect
     const response = await PrivateApi.post(
       "/candidate/profile/resume",
-      formData,
+      { resumeUrl }
     );
+
     return ApiResponseMessage.success(response.data);
   } catch (err) {
-    // Enhanced error handling for file upload errors
-    const errorCode = err.response?.data?.code;
-    // Check for known error codes
-    if (errorCode === "CLOUDINARY_UPLOAD_DENIED") {
-      return ApiResponseMessage.err({
-        ...err,
-        response: {
-          ...err.response,
-          data: {
-            ...err.response?.data,
-            message:
-              "Unable to upload file. Please try again later or contact support.",
-          },
-        },
-      });
-    } else if (errorCode === "CLOUDINARY_AUTH_FAILED") {
-      return ApiResponseMessage.err({
-        ...err,
-        response: {
-          ...err.response,
-          data: {
-            ...err.response?.data,
-            message:
-              "Server upload configuration issue. Please contact support.",
-          },
-        },
-      });
-    }
     return ApiResponseMessage.err(err);
   }
 }
+
 
 async function getCandidateResume() {
   try {
