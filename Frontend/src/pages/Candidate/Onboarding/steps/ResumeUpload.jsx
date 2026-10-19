@@ -38,7 +38,7 @@ const ResumeUpload = () => {
             setResumeUrl(rUrl);
             try {
               localStorage.setItem("candidateResumeUrl", rUrl);
-            } catch (e) {}
+            } catch (e) { }
           }
         }
       } catch (err) {
@@ -96,8 +96,7 @@ const ResumeUpload = () => {
           })
         );
 
-        const returnPath = location.state?.from || "/profile";
-        navigate(returnPath);
+        navigate("/student/dashboard");
       },
     });
   };
@@ -158,6 +157,7 @@ const ResumeUpload = () => {
             onClick={handleSubmitResume}
             onBack={() => navigate("/career-preferences")}
             isLoading={isLoading}
+
           />
         </section>
       </div>
