@@ -109,11 +109,29 @@ const CandidateProfilePanel = ({
   const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "+91 98765 11223";
 
   // Resume URL
-  const resumeUrl =
-    resume?.url ||
-    resume?.fileUrl ||
+  const rawResumeUrl =
     candidate.resumeUrl ||
-    (typeof candidate.resume === "string" ? candidate.resume : null);
+    (typeof candidate.resume === "string" ? candidate.resume : null) ||
+    resume?.url ||
+    resume?.secureUrl ||
+    resume?.fileUrl ||
+    resume?.filePath ||
+    (typeof candidate.resumeId === "string" ? candidate.resumeId : null) ||
+    candidate.resumeId?.url ||
+    candidate.resumeId?.secureUrl ||
+    candidate.rawItem?.resumeUrl ||
+    (typeof candidate.rawItem?.resume === "string" ? candidate.rawItem.resume : null) ||
+    candidate.rawItem?.resume?.url ||
+    candidate.rawItem?.resume?.secureUrl ||
+    (typeof candidate.rawItem?.resumeId === "string" ? candidate.rawItem.resumeId : null) ||
+    candidate.rawItem?.resumeId?.url ||
+    candidate.rawItem?.resumeId?.secureUrl ||
+    null;
+
+  const resumeUrl =
+    rawResumeUrl && typeof rawResumeUrl === "string" && rawResumeUrl.trim() && rawResumeUrl.trim() !== "#"
+      ? (/^https?:\/\//i.test(rawResumeUrl.trim()) ? rawResumeUrl.trim() : `https://${rawResumeUrl.trim()}`)
+      : null;
 
   // Status Action Handlers
   const handleReject = async () => {

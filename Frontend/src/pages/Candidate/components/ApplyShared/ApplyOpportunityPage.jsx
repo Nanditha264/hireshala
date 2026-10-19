@@ -28,14 +28,20 @@ const saveAppliedIdToLocalStorage = (targetId) => {
 };
 
 const processResumeUpload = async (resume) => {
-  if (typeof resume === "string" || (resume && resume.url)) {
-    const url = typeof resume === "string" ? resume : resume.url;
+  if (typeof resume === "string" || (resume && (resume.url || resume.secureUrl))) {
+    let url = typeof resume === "string" ? resume : (resume.url || resume.secureUrl);
+    if (typeof url === "string" && url.trim()) {
+      url = url.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        url = `https://${url}`;
+      }
+    }
     return {
       success: true,
       data: {
         url,
-        fileName: "Resume Link",
-        fileType: "link",
+        fileName: resume?.fileName || "Resume Link",
+        fileType: resume?.fileType || "link",
       },
     };
   }
@@ -86,7 +92,7 @@ const ApplyOpportunityPage = ({
   const [resume, setResume] = useState(() => {
     try {
       const savedUrl = localStorage.getItem("candidateResumeUrl");
-      const isBad = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
+      const isBad = !savedUrl || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
       if (!isBad) {
         return {
           url: savedUrl.trim(),
@@ -115,7 +121,7 @@ const ApplyOpportunityPage = ({
           setProfileProgress(pct);
         }
         const savedUrl = localStorage.getItem("candidateResumeUrl");
-        const isBadSaved = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
+        const isBadSaved = !savedUrl || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
         if (!isBadSaved) {
           setResume({
             url: savedUrl.trim(),
@@ -123,8 +129,8 @@ const ApplyOpportunityPage = ({
             isExisting: true,
           });
         } else {
-          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || "");
-          const isBadExisting = !existingUrl || existingUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(existingUrl.trim());
+          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || p?.resume?.secureUrl || "");
+          const isBadExisting = !existingUrl || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(existingUrl.trim());
           if (!isBadExisting) {
             setResume({
               url: existingUrl.trim(),

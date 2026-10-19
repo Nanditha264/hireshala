@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link2, Globe } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
@@ -16,6 +16,7 @@ const ResumeUpload = () => {
   const { isLoading, handleSubmit } = useSubmitHandler();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Load existing user-entered resume URL on mount if available
   useEffect(() => {
@@ -32,7 +33,7 @@ const ResumeUpload = () => {
         if (res?.success && isMounted) {
           const c = res.data?.data || res.data || {};
           const resume = c.resume;
-          const rUrl = typeof resume === "string" ? resume : (resume?.url || "");
+          const rUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
           if (rUrl) {
             setResumeUrl(rUrl);
             try {
@@ -95,7 +96,8 @@ const ResumeUpload = () => {
           })
         );
 
-        navigate("/student/dashboard");
+        const returnPath = location.state?.from || "/profile";
+        navigate(returnPath);
       },
     });
   };

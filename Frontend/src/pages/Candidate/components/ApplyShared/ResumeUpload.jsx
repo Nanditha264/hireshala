@@ -47,13 +47,13 @@ const ResumeUpload = ({ resume, setResume }) => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const rawUrl = typeof resume === "string" ? resume : (resume?.url || "");
+    const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
     const savedUrl = localStorage.getItem("candidateResumeUrl") || "";
 
     const candidateUrl = rawUrl || savedUrl;
 
     if (candidateUrl) {
-      if (isIpOrLocalhost(candidateUrl) || candidateUrl.includes("cloudinary.com")) {
+      if (isIpOrLocalhost(candidateUrl)) {
         // Clear out invalid IP / internal address
         try {
           localStorage.removeItem("candidateResumeUrl");
@@ -136,7 +136,7 @@ const ResumeUpload = ({ resume, setResume }) => {
     } catch (e) {}
     setError("");
 
-    const rawUrl = typeof resume === "string" ? resume : (resume?.url || "");
+    const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
     const savedUrl = localStorage.getItem("candidateResumeUrl") || "";
     const existing = rawUrl || savedUrl;
 
@@ -153,8 +153,8 @@ const ResumeUpload = ({ resume, setResume }) => {
     setIsEditing(true);
   };
 
-  const rawUrl = typeof resume === "string" ? resume : (resume?.url || urlInput);
-  const activeUrl = rawUrl && !rawUrl.includes("cloudinary.com") && !isIpOrLocalhost(rawUrl) ? rawUrl : "";
+  const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || urlInput);
+  const activeUrl = rawUrl && !isIpOrLocalhost(rawUrl) ? rawUrl : "";
 
   return (
     <div className="w-full py-2 px-4 sm:px-6 rounded-xl sm:rounded-2xl border border-[#CBDDF8] bg-[#F0F4FC] flex flex-col justify-center">

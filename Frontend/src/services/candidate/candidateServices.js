@@ -124,12 +124,41 @@ async function updateCandidatePreferences(data) {
 }
 
 
-async function uploadCandidateResume(resumeUrl) {
+async function uploadCandidateResume(resumeInput) {
   try {
-    const response = await PrivateApi.post(
-      "/candidate/profile/resume",
-      { resumeUrl }
-    );
+    let response;
+    if (typeof window !== "undefined" && resumeInput instanceof File) {
+      const formData = new FormData();
+      formData.append("resume", resumeInput);
+      response = await PrivateApi.post(
+        "/candidate/profile/resume",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+    } else if (typeof window !== "undefined" && resumeInput instanceof FormData) {
+      response = await PrivateApi.post(
+        "/candidate/profile/resume",
+        resumeInput,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+    } else {
+      const url =
+        typeof resumeInput === "object"
+          ? (resumeInput?.url || resumeInput?.resumeUrl || resumeInput?.secureUrl || "")
+          : resumeInput;
+      response = await PrivateApi.post(
+        "/candidate/profile/resume",
+        { resumeUrl: url }
+      );
+    }
 
     return ApiResponseMessage.success(response.data);
   } catch (err) {

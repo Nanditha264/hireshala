@@ -32,7 +32,7 @@ const CandidateProfileSection = ({
         {editPath && (
           <button
             type="button"
-            onClick={() => navigate(editPath)}
+            onClick={() => navigate(editPath, { state: { from: "/profile" } })}
             className="flex items-center gap-1 sm:gap-1.5 rounded-lg border border-[#2563EB] px-2 sm:px-3.5 py-0.5 sm:py-1.5 text-[11px] sm:text-sm font-medium text-[#2563EB] transition hover:bg-[#EEF4FF] cursor-pointer"
           >
             <Pencil size={11} className="sm:hidden" />
