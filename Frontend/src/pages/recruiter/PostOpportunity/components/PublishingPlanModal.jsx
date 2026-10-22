@@ -45,7 +45,7 @@ const PublishingPlanModal = ({
         {/* Modal Header */}
         <div>
           <span className="block text-[11px] font-extrabold text-[#155EEF] tracking-widest uppercase mb-1">
-            HireShala · Publishing Options
+            Hireshala · Publishing Options
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Choose your publishing plan

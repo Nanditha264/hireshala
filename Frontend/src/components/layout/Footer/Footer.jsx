@@ -39,7 +39,7 @@ export default function Footer() {
       links: [
         { label: "Jobs", to: "/jobs" },
         { label: "Internships", to: "/internships" },
-        { label: "Managed Hiring", to: "/managed-hiring" },
+        { label: "Premium Opportunities", to: "/premium-opportunities" },
         { label: "Premium Internship Program", to: "/candidate-login" },
         { label: "Premium Corporate Launchpad", to: "/candidate-login" },
         { label: "Career Guidance", to: "/candidate-login" },
@@ -71,20 +71,20 @@ export default function Footer() {
     },
     {
       icon: Mail,
-      label: "hello@hireshala.com",
-      href: "mailto:hello@hireshala.com",
+      label: "hello@Hireshala.com",
+      href: "mailto:hello@Hireshala.com",
     },
   ];
 
   const socialLinks = [
     {
       label: "Instagram",
-      href: "https://www.instagram.com/hireshala.india/",
+      href: "https://www.instagram.com/Hireshala.india/",
       icon: igIcon,
     },
     {
       label: "LinkedIn",
-      href: "https://www.linkedin.com/company/hireshala-india/about/",
+      href: "https://www.linkedin.com/company/Hireshala-india/about/",
       icon: LinkedinIcon,
     },
     {
@@ -312,7 +312,7 @@ export default function Footer() {
         {/* WHATSAPP CHANNEL BANNER */}
         <div className="mt-8 flex flex-col items-center justify-center  border-white/15 pt-8 px-4 text-center">
           <h4 className="text-sm font-semibold text-white md:text-lg">
-            Stay Updated with HireShala
+            Stay Updated with Hireshala
           </h4>
 
           <p className="mt-1 max-w-2xl text-sm leading-6 text-white/80">
@@ -362,7 +362,7 @@ export default function Footer() {
 
           {/* Copyright */}
           <div className="text-sm font-light text-white/90">
-            © {currentYear} HireShala. All rights reserved.
+            © {currentYear} Hireshala. All rights reserved.
           </div>
         </div>
       </div>

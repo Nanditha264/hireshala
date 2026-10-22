@@ -15,12 +15,12 @@ const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 const saveAppliedIdToLocalStorage = (targetId) => {
   if (!targetId) return;
   try {
-    const stored = localStorage.getItem("hireshala_applied_ids");
+    const stored = localStorage.getItem("Hireshala_applied_ids");
     const ids = stored ? JSON.parse(stored) : [];
     const targetIdStr = String(targetId);
     if (!ids.includes(targetIdStr)) {
       ids.push(targetIdStr);
-      localStorage.setItem("hireshala_applied_ids", JSON.stringify(ids));
+      localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
     }
   } catch (err) {
     // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)

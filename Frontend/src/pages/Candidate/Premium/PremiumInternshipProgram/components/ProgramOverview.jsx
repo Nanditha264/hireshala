@@ -37,9 +37,9 @@ export default function ProgramOverview() {
         </p>
 
         <p className="mt-4 sm:mt-5 text-sm sm:text-base text-slate-600 leading-relaxed max-w-4xl font-normal">
-          The HireShala Internship Program is designed for college students, fresh graduates
+          The Hireshala Internship Program is designed for college students, fresh graduates
           and career starters who want to gain practical industry experience. After successful
-          enrollment, HireShala works with partner companies to support your internship selection journey.
+          enrollment, Hireshala works with partner companies to support your internship selection journey.
         </p>
       </div>
 

@@ -58,7 +58,7 @@ export default function CandidateSignup() {
 
   useEffect(() => {
     setAuthMeta({
-      title: "Candidate Registration | HireShala",
+      title: "Candidate Registration | Hireshala",
       description:
         "Create your candidate account to connect with top tech companies and internships.",
     });

@@ -189,7 +189,7 @@ export default function PostLoginHeader({
           <div className="flex items-center justify-center shrink-0">
             <img
               src={frame50Logo}
-              alt="HireShala"
+              alt="Hireshala"
               className="lg:hidden w-[175px] h-[41.48px] object-contain shrink-0"
             />
             <h1

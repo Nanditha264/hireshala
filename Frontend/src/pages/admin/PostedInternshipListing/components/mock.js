@@ -61,12 +61,12 @@ export const internshipsData = [
         status: "Live",
         location: "Gurugram",
         description: "Engage with enterprise partners and academic institutions, identify lead opportunities, and support the business development team.",
-        companyWebsite: "hireshala.com",
+        companyWebsite: "Hireshala.com",
         skills: ["Lead Generation", "Client Communication", "CRM", "Market Outreach"],
         recruiter: {
             name: "Aman Gupta",
             role: "Head of Talent",
-            email: "aman@hireshala.com",
+            email: "aman@Hireshala.com",
             phone: "+91 98711 22334"
         },
         openings: 5
@@ -181,12 +181,12 @@ export const internshipsData = [
         status: "Pending",
         location: "Noida",
         description: "Build robust Android applications using Kotlin, Jetpack Compose, and Retrofit with clean architecture.",
-        companyWebsite: "hireshala.com",
+        companyWebsite: "Hireshala.com",
         skills: ["Kotlin", "Android SDK", "Jetpack Compose", "REST APIs"],
         recruiter: {
             name: "Aman Gupta",
             role: "Head of Talent",
-            email: "aman@hireshala.com",
+            email: "aman@Hireshala.com",
             phone: "+91 98711 22334"
         },
         openings: 3

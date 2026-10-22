@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { Check, ArrowUpRight } from "lucide-react";
 import MainLogo from "../../../assets/icons/main_logo.svg";
-import HireShalaLogo from "../../../assets/icons/logo.webp";
+import HireshalaLogo from "../../../assets/icons/logo.webp";
 import ShieldIcon from "../../../assets/icons/shieldIcon.svg";
 import RocketIcon from "../../../assets/icons/rocketIcon.svg";
 import ContainerIcon from "../../../assets/icons/containerIcon.svg";
@@ -57,7 +57,7 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
             <Link to="/" className="inline-block focus:outline-none -ml-[26px] sm:-ml-[30px]">
               <img
                 src={MainLogo}
-                alt="HireShala"
+                alt="Hireshala"
                 className="w-48 sm:w-56 h-auto object-contain"
               />
             </Link>
@@ -129,7 +129,7 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
             <Link to="/" className="inline-block focus:outline-none -ml-[30px] xl:-ml-[34px]">
               <img
                 src={MainLogo}
-                alt="HireShala"
+                alt="Hireshala"
                 className="w-56 xl:w-64 h-auto object-contain"
               />
             </Link>
@@ -202,7 +202,7 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
         <div className="flex flex-col relative w-full overflow-hidden text-white bg-gradient-to-br from-[#0A56D8] via-[#004AC6] to-[#003AA3] px-6 pt-8 pb-14 lg:hidden">
           <div className="absolute -top-24 -left-24 w-[20rem] h-[20rem] rounded-full border-[1.5rem] border-white/10 pointer-events-none" />
           <div className="flex flex-col items-center justify-center text-center">
-            <img src={HireShalaLogo} alt="HireShala" className="w-56 object-contain" />
+            <img src={HireshalaLogo} alt="Hireshala" className="w-56 object-contain" />
             <div className="flex items-center justify-center gap-1.5 mt-1">
               <span className="w-3 h-[1px] bg-[#4DA7FB] opacity-80"></span>
               <p className="text-[9px] font-bold uppercase text-white tracking-[0.2em]">
@@ -235,8 +235,8 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
           <div className="relative z-10 flex flex-col justify-center h-full px-8 lg:px-10 xl:px-14 2xl:px-16 py-8">
             <div className="absolute top-20 left-8 flex flex-col items-center">
               <img
-                src={HireShalaLogo}
-                alt="HireShala"
+                src={HireshalaLogo}
+                alt="Hireshala"
                 className="w-72 object-contain"
               />
               <div className="flex items-center justify-center gap-1 mt-1">
@@ -277,7 +277,7 @@ export default function RecruiterLeftHero({ variant = "registration" }) {
   return (
     <>
       <div className="flex relative w-full lg:hidden bg-[#004AC6]">
-        <img src={RecruiterMobileLeftPanel} alt="HireShala Mobile Background" className="w-full h-auto object-cover" />
+        <img src={RecruiterMobileLeftPanel} alt="Hireshala Mobile Background" className="w-full h-auto object-cover" />
       </div>
 
       <div className="hidden lg:flex relative w-1/2 min-w-0 bg-white items-center justify-center overflow-hidden">

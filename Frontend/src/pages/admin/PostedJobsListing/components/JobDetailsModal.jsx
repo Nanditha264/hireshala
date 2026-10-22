@@ -57,7 +57,7 @@ const JobDetailsModal = ({ job, onClose }) => {
                         </div>
                         <div>
                             <div className="flex items-center gap-2 mb-0.5">
-                                <h3 className="text-base font-bold text-slate-800">{(job.company !== 'HireShala Partner' ? job.company : null) || 'HireShala'}</h3>
+                                <h3 className="text-base font-bold text-slate-800">{(job.company !== 'Hireshala Partner' ? job.company : null) || 'Hireshala'}</h3>
                                 {job.isVerified && (
                                     <span className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-200 rounded-full">
                                         <BadgeCheck className="w-3 h-3" />

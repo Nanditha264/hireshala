@@ -1,5 +1,5 @@
 import  { memo, useMemo } from "react";
-import hireshalaIcon from "../../../assets/images/logo/correct_hireshala_logo.svg";
+import HireshalaIcon from "../../../assets/images/logo/correct_Hireshala_logo.svg";
 import microsoftIcon from "../../../assets/icons/Company/microsoft_border.svg";
 import swiggyIcon from "../../../assets/images/logo/swiggy_correct_logo.svg";
 import tcsIcon from "../../../assets/images/logo/tcs_correct_logo.svg";
@@ -61,7 +61,7 @@ const CompanyLogo = memo(function CompanyLogo({ company, logo, item, className =
     if (compName.includes("zomato")) return { selectedIcon: zomatoIcon, altText: "Zomato" };
     if (compName.includes("paytm")) return { selectedIcon: paytmIcon, altText: "Paytm" };
 
-    return { selectedIcon: hireshalaIcon, altText: company || "HireShala" };
+    return { selectedIcon: HireshalaIcon, altText: company || "Hireshala" };
   }, [company, logo, item]);
 
   return (
@@ -73,7 +73,7 @@ const CompanyLogo = memo(function CompanyLogo({ company, logo, item, className =
         className="w-full h-full object-contain rounded-xl"
         onError={(e) => {
           e.currentTarget.onerror = null;
-          e.currentTarget.src = hireshalaIcon;
+          e.currentTarget.src = HireshalaIcon;
         }}
       />
     </div>

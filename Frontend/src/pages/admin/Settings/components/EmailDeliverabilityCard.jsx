@@ -68,7 +68,7 @@ const EmailDeliverabilityCard = ({ onSendTestMail }) => {
                 className="font-mono font-bold text-[11px] sm:text-[16px] leading-[15px] sm:leading-[24px] tracking-normal text-[#0B1C30] mt-0.5 truncate"
                 style={{ fontFamily: "'Liberation Mono', monospace", fontWeight: 700, color: "#0B1C30" }}
               >
-                smtp.hireshala.com:587 (TLS)
+                smtp.Hireshala.com:587 (TLS)
               </div>
             </div>
           </div>
@@ -96,7 +96,7 @@ const EmailDeliverabilityCard = ({ onSendTestMail }) => {
               className="text-right font-inter font-bold text-[10px] sm:text-[16px] leading-[14px] sm:leading-[24px] tracking-normal text-[#0B1C30] whitespace-nowrap"
               style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#0B1C30" }}
             >
-              HireShala Team &lt;no-reply@hireshala.com&gt;
+              Hireshala Team &lt;no-reply@Hireshala.com&gt;
             </div>
           </div>
 

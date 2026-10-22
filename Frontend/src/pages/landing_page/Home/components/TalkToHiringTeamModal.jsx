@@ -275,7 +275,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <span className="inline-block px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full mb-2">Requirement Submitted</span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-hanken">Thank You! 🎉</h3>
           <p className="mt-2 text-xs sm:text-sm text-slate-600 font-inter leading-relaxed max-w-md mx-auto">
-            Your hiring requirement has been submitted successfully to HireShala. Our team will review details & contact you.
+            Your hiring requirement has been submitted successfully to Hireshala. Our team will review details & contact you.
           </p>
           <div className="mt-5 p-4 bg-slate-50 border border-slate-200/70 rounded-2xl text-left space-y-2 text-xs text-slate-700 font-inter">
             <p className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">🚀 What happens next?</p>
@@ -298,7 +298,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <button type="button" onClick={handleDone} className="absolute top-5 right-5 sm:top-6 sm:right-6 p-2 text-white/90 hover:text-white bg-white/15 hover:bg-white/25 rounded-full transition cursor-pointer">
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
-          <span className="inline-block px-3 py-1 mb-2 text-[11px] font-bold tracking-wider uppercase text-white bg-white/20 border border-white/30 rounded-full">Hire With HireShala</span>
+          <span className="inline-block px-3 py-1 mb-2 text-[11px] font-bold tracking-wider uppercase text-white bg-white/20 border border-white/30 rounded-full">Hire With Hireshala</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-hanken">Talk to Hiring Team</h2>
           <p className="mt-1 text-xs sm:text-sm text-blue-100/90 font-inter">Share your hiring requirement and our team will help you find the right candidates.</p>
         </div>
@@ -364,7 +364,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
         {/* FOOTER */}
         <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 sm:px-8 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
           <div className="text-center sm:text-left">
-            <h4 className="text-xs sm:text-sm font-bold text-slate-800 font-hanken">HireShala Hiring Support</h4>
+            <h4 className="text-xs sm:text-sm font-bold text-slate-800 font-hanken">Hireshala Hiring Support</h4>
             <p className="text-[11px] sm:text-xs text-slate-500 max-w-md font-inter leading-relaxed">
               Our hiring team will review your requirement and contact you to discuss the next steps and applicable service terms.
             </p>

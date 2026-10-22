@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Bell } from "lucide-react";
-import logo from "../../../../assets/icons/Company/hireshala logo.svg";
+import logo from "../../../../assets/icons/Company/Hireshala logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
 import ContactSupport from "../../../Candidate/Dashboard/component/ContactSupport";
@@ -61,7 +61,7 @@ function Header({
         <div className="flex items-center min-w-0 overflow-hidden">
           <img
             src={logo}
-            alt="HireShala Logo"
+            alt="Hireshala Logo"
             className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
           />
         </div>

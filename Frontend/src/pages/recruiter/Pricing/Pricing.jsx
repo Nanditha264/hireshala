@@ -188,7 +188,7 @@ export default function Pricing() {
       <div className="max-w-5xl mx-auto mb-6">
         <div className="mb-6">
           <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Plan Comparison</h2>
-          <p className="text-sm text-slate-500 mt-0.5">Compare the two HireShala recruiter plans.</p>
+          <p className="text-sm text-slate-500 mt-0.5">Compare the two Hireshala recruiter plans.</p>
         </div>
 
         {/* Table Card */}

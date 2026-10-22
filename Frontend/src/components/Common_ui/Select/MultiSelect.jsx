@@ -3,7 +3,7 @@ import { ChevronDown, Check, X, Search } from "lucide-react";
 
 /**
  * Custom MultiSelect Component
- * High-performance, secure HireShala UI multi-option selector with memoization & ARIA roles.
+ * High-performance, secure Hireshala UI multi-option selector with memoization & ARIA roles.
  */
 export default function MultiSelect({
   label,

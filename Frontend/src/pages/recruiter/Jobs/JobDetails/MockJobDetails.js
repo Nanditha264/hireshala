@@ -2,7 +2,7 @@ export const mockJobDetailsData = {
   id: "job-1",
   title: "Front End Development",
   mode: "Remote",
-  company: "HireShala",
+  company: "Hireshala",
   allCandidates: 0,
   newCandidates: 0,
   performance: {
@@ -12,7 +12,7 @@ export const mockJobDetailsData = {
     finishedApps: 0,
   },
   aboutRole:
-    "We are looking  for a highly skilled and passionate Front End Developer to join our core engineering team at HireShala. You will be responsible for building high-performance, accessible and beautiful user interfaces that empower thousands of recruiters and candidates.",
+    "We are looking  for a highly skilled and passionate Front End Developer to join our core engineering team at Hireshala. You will be responsible for building high-performance, accessible and beautiful user interfaces that empower thousands of recruiters and candidates.",
   requiredSkills: ["React.js", "TypeScript", "Tailwind CSS", "UX/UI Design", "REST APIs"],
   datePosted: "28 June 2024",
   estimatedPay: "35,000-55,000/month",

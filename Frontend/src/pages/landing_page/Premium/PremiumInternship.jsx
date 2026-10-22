@@ -78,12 +78,12 @@ const PremiumInternship = () => {
 
   // Set document metadata for SEO
   useEffect(() => {
-    document.title = "Premium Internship Program | HireShala";
+    document.title = "Premium Internship Program | Hireshala";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
       metaDescription.setAttribute(
         "content",
-        "Join the HireShala Premium Internship Program to get real work experience on live projects, expert mentorship, and verified internship opportunities."
+        "Join the Hireshala Premium Internship Program to get real work experience on live projects, expert mentorship, and verified internship opportunities."
       );
     }
   }, []);

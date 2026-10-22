@@ -196,7 +196,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isDashboardActive = path === "/student/dashboard" || path === "/student" || path === "/student/";
   const isInternshipsActive = path.includes("/internships") || path.includes("/internship");
   const isJobsActive = path.includes("/job-openings") || (path.includes("/job") && !path.includes("/internship"));
-  const isManagedHiring = path.includes("/managed-hiring");
+  const isManagedHiring = path.includes("/premium-opportunities");
   const isCareerGuidanceActive = path.includes("/career-support") || path.includes("/career-guidance");
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");
@@ -227,10 +227,12 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
       isActive: isJobsActive,
     },
     {
-      to: "/student/managed-hiring",
+      to: "/student/premium-opportunities",
       label: "Premium Opportunities",
       Icon: Star,
       isActive: isManagedHiring,
+      isPremium: true,
+      badge: "PRO",
     },
     {
       to: "/student/career-support",
@@ -278,7 +280,16 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
                 className={getItemClass(open, isPremiumTheme, item.isActive)}
               >
                 <item.Icon size={20} className={getIconClass(isPremiumTheme, item.isActive)} />
-                {open && <span className="h-[24px] flex items-center">{item.label}</span>}
+                {open && (
+                  <div className="flex items-center justify-between flex-1 min-w-0">
+                    <span className="h-[24px] flex items-center truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-xs shrink-0">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+                )}
               </Link>
             ))}
 

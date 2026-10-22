@@ -9,10 +9,10 @@ const ApplicationList = ({ applications = [], activeTab = "all" }) => {
     const getEmptyInfo = () => {
       if (activeTab === "managed") {
         return {
-          title: "No Managed Hiring Applications",
-          desc: "You haven't applied to any Managed Hiring opportunities yet. Explore fast-track hiring roles curated by HireShala.",
-          btnText: "Explore Managed Hiring",
-          link: "/student/managed-hiring",
+          title: "No Premium Opportunities Applications",
+          desc: "You haven't applied to any Premium Opportunities opportunities yet. Explore fast-track hiring roles curated by Hireshala.",
+          btnText: "Explore Premium Opportunities",
+          link: "/student/premium-opportunities",
         };
       }
       if (activeTab === "job") {

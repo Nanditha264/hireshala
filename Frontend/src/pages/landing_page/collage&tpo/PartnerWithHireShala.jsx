@@ -301,7 +301,7 @@ const StateSelect = ({ value, onChange, error }) => {
    MAIN COMPONENT
 ========================================================= */
 
-export default function PartnerWithHireShalaForm({
+export default function PartnerWithHireshalaForm({
   onSubmitted,
   isSubmitted: controlledIsSubmitted,
   setIsSubmitted: controlledSetIsSubmitted,
@@ -453,7 +453,7 @@ export default function PartnerWithHireShalaForm({
 
             {/* Heading */}
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#002068] sm:text-3xl">
-              Thank You for Partnering With HireShala
+              Thank You for Partnering With Hireshala
             </h2>
 
             {/* Description */}
@@ -504,7 +504,7 @@ export default function PartnerWithHireShalaForm({
 
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-[#002068] sm:text-4xl">
-              Partner With HireShala
+              Partner With Hireshala
             </h1>
 
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600">

@@ -138,7 +138,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
   })();
 
   const title = opp.title || (isJob ? "Software Development Engineer" : "Software Engineering Intern");
-  const company = opp.company || "HireShala";
+  const company = opp.company || "Hireshala";
   const rawLocStr = typeof opp.location === "string" ? opp.location : (opp.location?.city || "India");
   const cleanedLocStr = rawLocStr.replace(/^location:\s*/i, "").trim();
   const locParts = cleanedLocStr.split(",").map((p) => p.trim()).filter(Boolean);
@@ -146,7 +146,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     (p, index) => locParts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
   ).join(", ") || "India";
   const workMode = opp.workMode || "HYBRID";
-  const badge = opp.badge || (opp.isManaged ? "Managed by HireShala" : "Posted Directly by Company");
+  const badge = opp.badge || (opp.isManaged ? "Managed by Hireshala" : "Posted Directly by Company");
 
   const numberOfOpenings = opp.numberOfOpenings || opp.openings || 1;
   const datePosted = opp.datePosted || opp.postedDate || opp.postDate || "Recently";
@@ -393,8 +393,8 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     : "STIPEND";
 
   const isManaged = Boolean(
-    opportunity?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    opportunity?.postedType === "MANAGED_BY_HIRESHALA" ||
+    opportunity?.postedByType === "MANAGED_BY_Hireshala" ||
+    opportunity?.postedType === "MANAGED_BY_Hireshala" ||
     opportunity?.isManaged ||
     badge?.toLowerCase().includes("managed") ||
     opp?.managedBy?.toLowerCase().includes("managed")
@@ -591,7 +591,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                   </svg>
 
                   <span className="truncate">
-                    MANAGED BY HIRESHALA
+                    MANAGED BY Hireshala
                   </span>
                 </span>
               ) : (

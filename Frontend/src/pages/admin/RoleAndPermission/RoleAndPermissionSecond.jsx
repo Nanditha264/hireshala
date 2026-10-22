@@ -374,7 +374,7 @@ const BasicInformation = ({
             name="email"
             value={formData.email}
             onChange={onInputChange}
-            placeholder="agam@hireshala.com"
+            placeholder="agam@Hireshala.com"
             className={`${INPUT_CLASS} ${errors.email ? "admin-input-error" : ""
               }`}
           />

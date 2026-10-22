@@ -24,7 +24,7 @@ const subAdmins = [
   {
     id: 1,
     name: "Rohan Sharma",
-    email: "rohan@hireshala.com",
+    email: "rohan@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Limited Access",
@@ -34,7 +34,7 @@ const subAdmins = [
   {
     id: 2,
     name: "Anjanay Verma",
-    email: "anjanay@hireshala.com",
+    email: "anjanay@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -44,7 +44,7 @@ const subAdmins = [
   {
     id: 3,
     name: "Vikram Singh",
-    email: "vikram@hireshala.com",
+    email: "vikram@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -54,7 +54,7 @@ const subAdmins = [
   {
     id: 4,
     name: "Priya Sharma",
-    email: "priya@hireshala.com",
+    email: "priya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -64,7 +64,7 @@ const subAdmins = [
   {
     id: 5,
     name: "Rahul Mehta",
-    email: "rahul@hireshala.com",
+    email: "rahul@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Limited Access",
@@ -74,7 +74,7 @@ const subAdmins = [
   {
     id: 6,
     name: "Aman Gupta",
-    email: "aman@hireshala.com",
+    email: "aman@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Full Access",
@@ -84,7 +84,7 @@ const subAdmins = [
   {
     id: 7,
     name: "Neha Kapoor",
-    email: "neha@hireshala.com",
+    email: "neha@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Limited Access",
@@ -94,7 +94,7 @@ const subAdmins = [
   {
     id: 8,
     name: "Arjun Malhotra",
-    email: "arjun@hireshala.com",
+    email: "arjun@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -104,7 +104,7 @@ const subAdmins = [
   {
     id: 9,
     name: "Sneha Patel",
-    email: "sneha@hireshala.com",
+    email: "sneha@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -114,7 +114,7 @@ const subAdmins = [
   {
     id: 10,
     name: "Karan Joshi",
-    email: "karan@hireshala.com",
+    email: "karan@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -124,7 +124,7 @@ const subAdmins = [
   {
     id: 11,
     name: "Pooja Verma",
-    email: "pooja@hireshala.com",
+    email: "pooja@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -134,7 +134,7 @@ const subAdmins = [
   {
     id: 12,
     name: "Nikhil Jain",
-    email: "nikhil@hireshala.com",
+    email: "nikhil@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -144,7 +144,7 @@ const subAdmins = [
   {
     id: 13,
     name: "Aditi Singh",
-    email: "aditi@hireshala.com",
+    email: "aditi@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -154,7 +154,7 @@ const subAdmins = [
   {
     id: 14,
     name: "Ritesh Kumar",
-    email: "ritesh@hireshala.com",
+    email: "ritesh@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -164,7 +164,7 @@ const subAdmins = [
   {
     id: 15,
     name: "Simran Kaur",
-    email: "simran@hireshala.com",
+    email: "simran@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -174,7 +174,7 @@ const subAdmins = [
   {
     id: 16,
     name: "Mohit Agarwal",
-    email: "mohit@hireshala.com",
+    email: "mohit@Hireshala.com",
     password: "siddhant",
     role: "Finance Executive",
     access: "Limited Access",
@@ -184,7 +184,7 @@ const subAdmins = [
   {
     id: 17,
     name: "Kavya Nair",
-    email: "kavya@hireshala.com",
+    email: "kavya@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Full Access",
@@ -194,7 +194,7 @@ const subAdmins = [
   {
     id: 18,
     name: "Aditya Rao",
-    email: "aditya@hireshala.com",
+    email: "aditya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Limited Access",
@@ -204,7 +204,7 @@ const subAdmins = [
   {
     id: 19,
     name: "Megha Shah",
-    email: "megha@hireshala.com",
+    email: "megha@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -214,7 +214,7 @@ const subAdmins = [
   {
     id: 20,
     name: "Varun Malhotra",
-    email: "varun@hireshala.com",
+    email: "varun@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -224,7 +224,7 @@ const subAdmins = [
   {
     id: 21,
     name: "Isha Gupta",
-    email: "isha@hireshala.com",
+    email: "isha@Hireshala.com",
     password: "siddhant",
     role: "Training Coordinator",
     access: "Full Access",
@@ -234,7 +234,7 @@ const subAdmins = [
   {
     id: 22,
     name: "Yash Tiwari",
-    email: "yash@hireshala.com",
+    email: "yash@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -244,7 +244,7 @@ const subAdmins = [
   {
     id: 23,
     name: "Riya Mehta",
-    email: "riya@hireshala.com",
+    email: "riya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -254,7 +254,7 @@ const subAdmins = [
   {
     id: 24,
     name: "Abhishek Joshi",
-    email: "abhishek@hireshala.com",
+    email: "abhishek@Hireshala.com",
     password: "siddhant",
     role: "Corporate Relations",
     access: "Limited Access",
@@ -264,7 +264,7 @@ const subAdmins = [
   {
     id: 25,
     name: "Tanvi Kapoor",
-    email: "tanvi@hireshala.com",
+    email: "tanvi@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -274,7 +274,7 @@ const subAdmins = [
   {
     id: 26,
     name: "Saurabh Mishra",
-    email: "saurabh@hireshala.com",
+    email: "saurabh@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -934,7 +934,7 @@ function ConfigureSubAdminModal({ onClose }) {
               onChange={(event) =>
                 handleChange("email", event.target.value)
               }
-              placeholder="agam@hireshala.com"
+              placeholder="agam@Hireshala.com"
               className={`${inputClass} ${errors.email ? "border-red-500" : ""
                 }`}
             />

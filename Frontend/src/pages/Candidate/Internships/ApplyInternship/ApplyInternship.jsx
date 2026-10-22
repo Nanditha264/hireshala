@@ -18,7 +18,7 @@ const extractLogoUrl = (val) => {
   return val?.url || val?.secure_url || val?.src || null;
 };
 
-const isValidCompany = (c) => Boolean(c && c !== "HireShala Partner" && c !== "HireShala");
+const isValidCompany = (c) => Boolean(c && c !== "Hireshala Partner" && c !== "Hireshala");
 
 const extractCompanyName = (item) => {
   return (
@@ -32,7 +32,7 @@ const extractCompanyName = (item) => {
     item?.recruiterId?.organizationName ||
     item?.recruiterId?.companyName ||
     item?.organizationName ||
-    "HireShala"
+    "Hireshala"
   );
 };
 
@@ -85,7 +85,7 @@ const transformInternshipData = (item) => {
     mode: displayMode,
     workMode: rawMode,
     postedByType: item?.postedByType,
-    managedBy: item?.postedByType === "MANAGED_BY_HIRESHALA" ? "Managed by HireShala" : "Direct Employer",
+    managedBy: item?.postedByType === "MANAGED_BY_Hireshala" ? "Managed by Hireshala" : "Direct Employer",
     type: "Internship",
     rawJob: item,
   };

@@ -15,7 +15,7 @@ const NeedHelpCard = ({ onHelpClick }) => {
           Questions about your recruiter profile?
         </h4>
         <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-          Contact HireShala support for help with verification or account details.
+          Contact Hireshala support for help with verification or account details.
         </p>
 
         <button

@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import PostLoginHeader from "../pages/Candidate/Dashboard/component/PostLoginHeader";
 import PostLoginSidebar from "../pages/Candidate/Dashboard/component/PostLoginSidebar";
 
-const STORAGE_KEY = "hireshala_student_sidebar_open";
+const STORAGE_KEY = "Hireshala_student_sidebar_open";
 
 export default function CandidateLayout() {
   const location = useLocation();

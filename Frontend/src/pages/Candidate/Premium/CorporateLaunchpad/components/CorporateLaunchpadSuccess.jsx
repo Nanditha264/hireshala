@@ -119,7 +119,7 @@ const CorporateLaunchpadSuccess = ({ applicationData }) => {
             Application Submitted Successfully
           </h2>
           <p className="mx-auto mt-3 max-w-[650px] text-[14px] leading-6 text-[#6C7D98] sm:text-[15px]">
-            Thank you for applying to the HireShala Corporate LaunchPad
+            Thank you for applying to the Hireshala Corporate LaunchPad
             Program. Your candidate profile has been registered in our
             admissions evaluation queue.
           </p>
@@ -215,7 +215,7 @@ const CorporateLaunchpadSuccess = ({ applicationData }) => {
               Profile verification usually takes 3-5 business days.
             </NextItem>
             <NextItem>
-              You'll receive updates via Email, SMS, and your HireShala Dashboard.
+              You'll receive updates via Email, SMS, and your Hireshala Dashboard.
             </NextItem>
             <NextItem>
               Keep your profile and resume updated during the review process.

@@ -1,4 +1,4 @@
-import hireShalaLogo from "../../../../assets/images/logo/correct_hireshala_logo.svg";
+import HireshalaLogo from "../../../../assets/images/logo/correct_Hireshala_logo.svg";
 import swiggyLogo from "../../../../assets/images/logo/swiggy_correct_logo.svg";
 import paytmLogo from "../../../../assets/images/logo/paytm.svg";
 import tcsLogo from "../../../../assets/images/logo/tcs_correct_logo.svg";
@@ -15,8 +15,8 @@ import credLogo from "../../../../assets/images/logo/cred.svg";
 import { formatLocation } from "../../../../utils/helper/opportunityFormatter";
 
 const logoMap = {
-  "hireshala partner": hireShalaLogo,
-  hireshala: hireShalaLogo,
+  "Hireshala partner": HireshalaLogo,
+  Hireshala: HireshalaLogo,
   microsoft: microsoftLogo,
   google: googleLogo,
   amazon: amazonLogo,
@@ -54,12 +54,12 @@ const resolveCompanyLogo = (data) => {
     extractUrl(data?.rawJob?.companyId?.companyLogo);
   const companyName = data?.company;
   if (logoProp) return logoProp;
-  if (!companyName) return hireShalaLogo;
+  if (!companyName) return HireshalaLogo;
   const name = companyName.trim().toLowerCase();
   for (const [key, val] of Object.entries(logoMap)) {
     if (name.includes(key)) return val;
   }
-  return hireShalaLogo;
+  return HireshalaLogo;
 };
 
 const resolveWorkModeText = (data) => {
@@ -96,13 +96,13 @@ const resolvePostedByTypeInfo = (data) => {
     "";
 
   const isManaged =
-    postedByType === "MANAGED_BY_HIRESHALA" ||
+    postedByType === "MANAGED_BY_Hireshala" ||
     String(postedByType).toLowerCase().includes("managed");
 
   if (isManaged) {
     return {
       isManaged: true,
-      label: "MANAGED BY HIRESHALA",
+      label: "MANAGED BY Hireshala",
       colorClass: "text-[#434654]",
     };
   }
@@ -133,7 +133,7 @@ const JobInfoCard = ({ data = {}, metrics = [] }) => {
               className="h-full w-full object-contain"
               onError={(e) => {
                 e.currentTarget.onerror = null;
-                e.currentTarget.src = hireShalaLogo;
+                e.currentTarget.src = HireshalaLogo;
               }}
             />
           </div>

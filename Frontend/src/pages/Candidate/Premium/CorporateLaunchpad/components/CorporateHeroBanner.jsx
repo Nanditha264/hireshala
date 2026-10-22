@@ -23,7 +23,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-4 sm:mb-5">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-              <span>HIRESHALA · CORPORATE LAUNCHPAD</span>
+              <span>Hireshala · CORPORATE LAUNCHPAD</span>
             </div>
 
             {/* Main Headline */}
@@ -34,7 +34,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-blue-50/90 leading-relaxed font-normal max-w-xl">
-              A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a HireShala partner company.
+              A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a Hireshala partner company.
             </p>
 
             {/* Registration Waiting List Badge (from 2nd image) */}

@@ -897,7 +897,7 @@ export default function PostInternship() {
                     <span>Ready to submit your opportunity?</span>
                   </h4>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Check the role, stipend, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by HireShala before publication.
+                    Check the role, stipend, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by Hireshala before publication.
                   </p>
                 </div>
 

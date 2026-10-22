@@ -500,7 +500,7 @@ const CorporateLaunchpadForm = ({
                 >
                   <strong>Information Accuracy:</strong> I confirm that all
                   details provided in this application are accurate, authentic,
-                  and subject to verification by the HireShala admissions
+                  and subject to verification by the Hireshala admissions
                   committee.
                 </CheckboxField>
               </DeclarationWrapper>
@@ -511,7 +511,7 @@ const CorporateLaunchpadForm = ({
                   checked={formData.declaration2}
                   onChange={(val) => onChange("declaration2", val)}
                 >
-                  <strong>Terms & Conditions:</strong> I agree to the HireShala
+                  <strong>Terms & Conditions:</strong> I agree to the Hireshala
                   Terms of Service and Corporate LaunchPad application
                   guidelines.
                 </CheckboxField>
@@ -525,7 +525,7 @@ const CorporateLaunchpadForm = ({
                 >
                   <strong>Privacy Policy:</strong> I consent to the storage and
                   processing of my candidate profile in accordance with the
-                  HireShala Privacy Policy.
+                  Hireshala Privacy Policy.
                 </CheckboxField>
               </DeclarationWrapper>
 

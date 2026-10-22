@@ -40,7 +40,7 @@ export default function InternshipCard({ item, active = false, onClick }) {
             color: isManaged ? "#D97706" : "#A855F7",
           }}
         >
-          {isManaged ? "MANAGED BY HIRESHALA" : item.badge || "POSTED DIRECTLY BY COMPANY"}
+          {isManaged ? "MANAGED BY Hireshala" : item.badge || "POSTED DIRECTLY BY COMPANY"}
         </span>
 
         <h3 className="text-[14px]  font-semibold text-gray-900 truncate leading-snug mt-0.5 ">

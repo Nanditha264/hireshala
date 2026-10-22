@@ -54,7 +54,7 @@ const StatsCards = () => {
           } else if (card.id === "internships" && stats.internshipApplications !== null) {
             displayValue = stats.internshipApplications;
           } else if (
-            (card.id === "Managed Hiring" || card.id === "managed-hiring") &&
+            (card.id === "Premium Opportunities" || card.id === "managed-hiring") &&
             stats.managedHiringApplications !== null
           ) {
             displayValue = stats.managedHiringApplications;

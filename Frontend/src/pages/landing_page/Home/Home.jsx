@@ -57,7 +57,7 @@ const Home = () => {
         onCardClick={setSelectedOpportunity}
       />
 
-      {/* 3. Managed Hiring Section */}
+      {/* 3. Premium Opportunities Section */}
       <ManagedHiringSection
         opportunities={filteredManaged}
         onCardClick={setSelectedOpportunity}

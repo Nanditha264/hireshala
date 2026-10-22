@@ -3,7 +3,7 @@ import { ChevronDown, Search, Check } from "lucide-react";
 
 /**
  * Custom Select Component
- * High-performance, secure HireShala UI Selector with memoized filtering,
+ * High-performance, secure Hireshala UI Selector with memoized filtering,
  * WCAG accessibility, and click-outside optimization.
  */
 export default function Select({

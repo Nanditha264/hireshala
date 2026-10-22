@@ -30,7 +30,7 @@ export default function RecruiterProfileDropdown({
   const firstName = recruiterInfo.firstName?.trim() || "";
   const lastName = recruiterInfo.lastName?.trim() || "";
   const displayName = firstName ? `${firstName} ${lastName}`.trim() : "User";
-  const displayEmail = recruiterInfo.email || "user@hireshala.com";
+  const displayEmail = recruiterInfo.email || "user@Hireshala.com";
 
   // Calculate coordinates to align dropdown nicely under the trigger button
   const updatePosition = useCallback(() => {

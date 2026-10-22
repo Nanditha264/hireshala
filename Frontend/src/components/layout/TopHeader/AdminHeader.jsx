@@ -11,7 +11,7 @@ import {
   UserRound,
   Settings,
 } from "lucide-react";
-import logoImg from "../../../assets/icons/Company/hireshala logo.svg";
+import logoImg from "../../../assets/icons/Company/Hireshala logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
 
 const PAGE_TITLES = {

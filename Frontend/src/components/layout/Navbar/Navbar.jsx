@@ -24,8 +24,8 @@ const NAV_LINKS = [
     path: "/jobs",
   },
   {
-    label: "Managed Hiring",
-    path: "/managed-hiring",
+    label: "Premium Opportunities",
+    path: "/premium-opportunities",
     icon: <Crown size={18} className="text-yellow-400 fill-yellow-400/20" />,
   },
 ];
@@ -55,8 +55,8 @@ const MOBILE_MENU_ITEMS = [
     icon: Briefcase,
   },
   {
-    label: "Managed Hiring",
-    path: "/managed-hiring",
+    label: "Premium Opportunities",
+    path: "/premium-opportunities",
     icon: Crown,
     iconClass: "text-[#F59E0B] fill-[#F59E0B]",
     hoverClass: "group-hover:text-[#F59E0B]",

@@ -1,7 +1,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import remoteLocationIcon from "../../../../../assets/images/remote-location.svg";
-import hireshalaBuildingIcon from "../../../../../assets/images/hireshala-building-logo.svg";
+import HireshalaBuildingIcon from "../../../../../assets/images/Hireshala-building-logo.svg";
 import editPenIcon from "../../../../../assets/images/edit-pen.svg";
 import deleteBinIcon from "../../../../../assets/images/delete-bin.svg";
 import { StatusBadge } from "../../../common";
@@ -12,7 +12,7 @@ import { StatusBadge } from "../../../common";
  * @param {Object} props
  * @param {string} props.title - Job title name
  * @param {string} props.mode - Work mode (e.g. Remote)
- * @param {string} props.company - Company name (e.g. HireShala)
+ * @param {string} props.company - Company name (e.g. Hireshala)
  * @param {Function} [props.onBack] - Handler for back button click
  * @param {Function} [props.onEdit] - Handler for edit button click
  * @param {Function} [props.onDelete] - Handler for delete button click
@@ -24,7 +24,7 @@ const noop = () => {
 const JobHeader = ({
   title = "Front End Development",
   mode = "Remote",
-  company = "HireShala",
+  company = "Hireshala",
   location = "",
   datePosted = "",
   status = "",
@@ -37,7 +37,7 @@ const JobHeader = ({
 }) => {
   const displayTitle = title || "Front End Development";
   const displayMode = mode || "Remote";
-  const displayCompany = company || "HireShala";
+  const displayCompany = company || "Hireshala";
   return (
     <header className="w-full space-y-4">
       {/* Back Navigation Button (Desktop Only) */}
@@ -64,7 +64,7 @@ const JobHeader = ({
             {status && <StatusBadge status={status} />}
           </div>
 
-          {/* Subtitle Metadata Container (Remote & HireShala & Date Posted) */}
+          {/* Subtitle Metadata Container (Remote & Hireshala & Date Posted) */}
           <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2">
             <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
               <img src={remoteLocationIcon} alt="Location" className="w-3 h-3 object-contain shrink-0 opacity-70" />
@@ -72,7 +72,7 @@ const JobHeader = ({
             </span>
             <span className="w-1 h-1 rounded-full bg-slate-300 inline-block shrink-0" aria-hidden="true" />
             <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
-              <img src={hireshalaBuildingIcon} alt="Company" className="w-3 h-3 object-contain shrink-0 opacity-70" />
+              <img src={HireshalaBuildingIcon} alt="Company" className="w-3 h-3 object-contain shrink-0 opacity-70" />
               {displayCompany}
             </span>
             {datePosted && (

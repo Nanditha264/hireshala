@@ -3,7 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import RecuriterNavbar from "../pages/recruiter/Navbar/RecuriterNavbar";
 import RecruiterSidebar from "../components/layout/Sidebar/RecruiterSidebar";
 
-const SIDEBAR_COLLAPSED_KEY = "hireshala_recruiter_sidebar_collapsed";
+const SIDEBAR_COLLAPSED_KEY = "Hireshala_recruiter_sidebar_collapsed";
 
 export default function RecruiterLayout() {
   const location = useLocation();

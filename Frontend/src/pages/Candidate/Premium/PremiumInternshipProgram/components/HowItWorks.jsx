@@ -20,7 +20,7 @@ export default function HowItWorks() {
     {
       number: "04",
       title: "Selection Within 30 Days",
-      desc: "HireShala provides internship selection support within 30 days. If not selected, 100% refund applies as per program terms.",
+      desc: "Hireshala provides internship selection support within 30 days. If not selected, 100% refund applies as per program terms.",
     },
   ];
 

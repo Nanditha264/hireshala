@@ -58,7 +58,7 @@ export function useSEO({
     setMetaTag("property", "og:description", ogDescription || description);
     setMetaTag("property", "og:type", ogType);
     setMetaTag("property", "og:url", canonical);
-    setMetaTag("property", "og:site_name", "HireShala");
+    setMetaTag("property", "og:site_name", "Hireshala");
 
     // 5. Twitter Card Tags
     setMetaTag("name", "twitter:card", twitterCard);

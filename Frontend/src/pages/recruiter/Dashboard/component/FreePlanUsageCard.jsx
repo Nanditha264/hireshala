@@ -4,7 +4,7 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 
 /**
  * FreePlanUsageCard component
- * Clean, professional, and attractive usage card matching HireShala portal theme.
+ * Clean, professional, and attractive usage card matching Hireshala portal theme.
  */
 const FreePlanUsageCard = ({
   used = 3,

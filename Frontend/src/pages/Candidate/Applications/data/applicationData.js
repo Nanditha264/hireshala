@@ -34,13 +34,13 @@ export const statsCards = [
     description: "No of internship application you've applied",
   },
   {
-    id: "Managed Hiring",
+    id: "Premium Opportunities",
     icon: UserRoundCheck,
     iconColor: "#10B981",
     iconBg: "#ECFDF5",
-    label: "MANAGED HIRING",
+    label: "Premium Opportunities",
     value: 0,
-    description: "No of managed hiring applications",
+    description: "No of Premium Opportunities applications",
   },
 ];
 // Application Tabs
@@ -59,7 +59,7 @@ export const applicationTabs = [
   },
   {
     id: "managed",
-    label: "Managed Hiring",
+    label: "Premium Opportunities",
   },
 ];
 
@@ -166,8 +166,8 @@ export const applications = [
     type: "managed",
     isManaged: true,
     logo: AmazonLogo,
-    companyName: "HireShala Managed",
-    jobTitle: "Managed Hiring - Full Stack Developer",
+    companyName: "Hireshala Managed",
+    jobTitle: "Premium Opportunities - Full Stack Developer",
     location: "Bengaluru, Karnataka",
     salary: "₹ 85K/mo",
     employmentType: "Full-Time",
@@ -179,8 +179,8 @@ export const applications = [
     type: "managed",
     isManaged: true,
     logo: MicrosoftLogo,
-    companyName: "HireShala Managed",
-    jobTitle: "Managed Hiring - QA Automation Associate",
+    companyName: "Hireshala Managed",
+    jobTitle: "Premium Opportunities - QA Automation Associate",
     location: "Noida / Remote",
     salary: "₹ 65K/mo",
     employmentType: "Full-Time",

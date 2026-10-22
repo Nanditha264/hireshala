@@ -99,12 +99,12 @@ const CorporateLaunchpad = () => {
 
   // Set document title and metadata for SEO
   useEffect(() => {
-    document.title = "Premium Corporate Launchpad | HireShala";
+    document.title = "Premium Corporate Launchpad | Hireshala";
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
       metaDescription.setAttribute(
         "content",
-        "Join the HireShala Premium Corporate Launchpad to kickstart your career. Work on real projects, learn from professionals, and secure your place in tech."
+        "Join the Hireshala Premium Corporate Launchpad to kickstart your career. Work on real projects, learn from professionals, and secure your place in tech."
       );
     }
   }, []);

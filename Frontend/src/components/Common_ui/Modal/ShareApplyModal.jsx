@@ -13,7 +13,7 @@ export default function ShareApplyModal({
   onClose,
 }) {
   const isManaged = badge?.toLowerCase().includes("managed");
-  const displayBadgeText = isManaged ? "MANAGED BY HIRESHALA" : "POSTED DIRECTLY BY COMPANY";
+  const displayBadgeText = isManaged ? "MANAGED BY Hireshala" : "POSTED DIRECTLY BY COMPANY";
 
   // Share URL Generators
   const resolvedUrl = shareUrl || window.location.href;

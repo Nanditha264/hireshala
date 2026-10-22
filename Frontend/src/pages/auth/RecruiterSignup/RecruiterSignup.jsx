@@ -47,9 +47,9 @@ export default function RecruiterSignup() {
 
   useEffect(() => {
     setAuthMeta({
-      title: "Recruiter Registration | HireShala",
+      title: "Recruiter Registration | Hireshala",
       description:
-        "Register your company on HireShala to hire top candidates and interns.",
+        "Register your company on Hireshala to hire top candidates and interns.",
     });
   }, []);
 

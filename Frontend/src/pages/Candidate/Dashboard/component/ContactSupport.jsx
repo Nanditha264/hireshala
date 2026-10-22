@@ -248,7 +248,7 @@ export default function ContactSupport({ isOpen, onClose }) {
                 Contact Us
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-[#667085]">
-                Need help? Connect with the HireShala support team through WhatsApp, email, call, or submit a support request.
+                Need help? Connect with the Hireshala support team through WhatsApp, email, call, or submit a support request.
               </p>
             </div>
 
@@ -286,7 +286,7 @@ export default function ContactSupport({ isOpen, onClose }) {
 
             {/* 2. Email Support */}
             <a
-              href="mailto:support@hireshala.com"
+              href="mailto:support@Hireshala.com"
               className="flex items-center gap-3.5 rounded-2xl border border-[#E2E9FF] bg-white p-4 shadow-sm transition-all hover:border-[#0055FF]/40 hover:shadow-md"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF4FF] text-[#0055FF]">
@@ -297,7 +297,7 @@ export default function ContactSupport({ isOpen, onClose }) {
                   Email Support
                 </h3>
                 <span className="text-xs font-semibold text-[#0055FF] hover:underline">
-                  support@hireshala.com
+                  support@Hireshala.com
                 </span>
               </div>
             </a>
@@ -346,7 +346,7 @@ export default function ContactSupport({ isOpen, onClose }) {
                     name="fullName"
                     value={form.fullName}
                     onChange={handleChange}
-                    placeholder="HireShala"
+                    placeholder="Hireshala"
                     className={`w-full rounded-xl border ${
                       errors.fullName ? "border-red-500" : "border-[#E2E9FF]"
                     } bg-[#F8FAFD] px-4 py-3 text-sm text-[#172033] outline-none focus:border-[#0055FF]`}
@@ -365,7 +365,7 @@ export default function ContactSupport({ isOpen, onClose }) {
                     name="email"
                     value={form.email}
                     onChange={handleChange}
-                    placeholder="hireshala.com@gmail.com"
+                    placeholder="Hireshala.com@gmail.com"
                     className={`w-full rounded-xl border ${
                       errors.email ? "border-red-500" : "border-[#E2E9FF]"
                     } bg-[#F8FAFD] px-4 py-3 text-sm text-[#172033] outline-none focus:border-[#0055FF]`}
@@ -415,7 +415,7 @@ export default function ContactSupport({ isOpen, onClose }) {
                       <option value="">Select a subject</option>
                       <option value="Job / Internship">Job / Internship</option>
                       <option value="Application Status">Application Status</option>
-                      <option value="Managed Hiring">Managed Hiring</option>
+                      <option value="Premium Opportunities">Premium Opportunities</option>
                       <option value="Career Support">Career Support</option>
                       <option value="Profile / Account">Profile / Account</option>
                       <option value="Payment / Refund">Payment / Refund</option>

@@ -12,7 +12,7 @@ const AccountDetailsCard = ({ data }) => {
       <CardHeader
         icon={UserCheck}
         title="Account Details"
-        subtitle="Your HireShala account"
+        subtitle="Your Hireshala account"
       />
 
       <div className="flex flex-col gap-4">

@@ -16,7 +16,7 @@ const recruiterStats = [
   },
   {
     id: 2,
-    title: "Managed Hiring",
+    title: "Premium Opportunities",
     value: 96,
     icon: Building2,
     iconBg: "bg-[#FFF5E5]",

@@ -35,7 +35,7 @@ const services = [
   },
 ];
 
-export default function HireShalaServices() {
+export default function HireshalaServices() {
   return (
     <section className="w-full">
       {/* ======================================================
@@ -43,10 +43,10 @@ export default function HireShalaServices() {
       ====================================================== */}
       <div className="mb-4 sm:mb-5">
         <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#0052CC]">
-          HIRESHALA PROGRAMS
+          Hireshala PROGRAMS
         </span>
         <h2 className="font-hanken text-xl font-bold leading-snug text-[#0F172A] sm:text-2xl">
-          HireShala Services
+          Hireshala Services
         </h2>
         <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-sm">
           Track your enrollment and service status

@@ -10,7 +10,7 @@ export default function CorporateCtaBar({ onRegister, onTalk }) {
             Ready to take your next career step?
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-blue-100/90 font-normal leading-relaxed">
-            Register for Corporate Launchpad or speak with the HireShala team first.
+            Register for Corporate Launchpad or speak with the Hireshala team first.
           </p>
         </div>
 

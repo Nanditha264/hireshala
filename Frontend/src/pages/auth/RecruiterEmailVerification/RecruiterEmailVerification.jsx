@@ -82,7 +82,7 @@ export default function RecruiterEmailVerification() {
 
   useEffect(() => {
     setAuthMeta({
-      title: "Recruiter Email Verification | HireShala",
+      title: "Recruiter Email Verification | Hireshala",
       description: "Verify your recruiter corporate email address.",
     });
 

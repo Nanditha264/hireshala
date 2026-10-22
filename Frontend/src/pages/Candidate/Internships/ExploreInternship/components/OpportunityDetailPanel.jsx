@@ -35,7 +35,7 @@ import { isDeadlineExpired, formatLocation } from "../../../../../utils/helper/o
 
 const loadAppliedIdsFromStorage = () => {
   try {
-    const stored = localStorage.getItem("hireshala_applied_ids");
+    const stored = localStorage.getItem("Hireshala_applied_ids");
     return stored ? new Set(JSON.parse(stored)) : new Set();
   } catch (err) {
     return new Set();
@@ -44,7 +44,7 @@ const loadAppliedIdsFromStorage = () => {
 
 const saveAppliedIdsToStorage = (idsSet) => {
   try {
-    localStorage.setItem("hireshala_applied_ids", JSON.stringify(Array.from(idsSet)));
+    localStorage.setItem("Hireshala_applied_ids", JSON.stringify(Array.from(idsSet)));
   } catch (err) {
     // Ignore storage errors
   }
@@ -324,7 +324,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             <div className="relative shrink-0">
               <LogoAvatar item={item} size={54} className="md:!w-[58px] md:!h-[58px] shadow-xs border-slate-200" />
               {isManagedHiring && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4" title="Managed Hiring by HireShala">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4" title="Premium Opportunities by Hireshala">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-4 w-4 bg-[#0046BD] items-center justify-center text-[9px] text-white font-black">
                     ⚡
@@ -341,7 +341,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 {isManagedHiring && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0046BD] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
                     <Zap className="w-3 h-3 fill-current text-[#0046BD]" />
-                    <span>Managed Hiring</span>
+                    <span>Premium Opportunities</span>
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">

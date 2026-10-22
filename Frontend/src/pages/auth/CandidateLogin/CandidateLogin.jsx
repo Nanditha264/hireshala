@@ -196,7 +196,7 @@ function CandidateLogin() {
           </h2>
           <p className="mb-4 font-['Inter'] font-normal text-sm leading-relaxed tracking-normal align-middle text-slate-500 lg:text-base lg:mb-5">
             Every Great Career Begins with One Click. <br />
-            Login to explore new opportunities at HireShala platform.
+            Login to explore new opportunities at Hireshala platform.
           </p>
 
           <form

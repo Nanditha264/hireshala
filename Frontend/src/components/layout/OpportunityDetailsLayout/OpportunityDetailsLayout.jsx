@@ -65,7 +65,7 @@ function getJobSchema(opportunity, isJob, origin) {
 function getSEOConfig(opportunity, isJob, href, jobSchema) {
   if (!opportunity) {
     return {
-      title: "Opportunity Details | HireShala",
+      title: "Opportunity Details | Hireshala",
       description: "Opportunity details and requirements.",
       canonical: href,
       ogTitle: "Opportunity Details",
@@ -82,7 +82,7 @@ function getSEOConfig(opportunity, isJob, href, jobSchema) {
   const timeVal = isJob ? opportunity.experience : opportunity.duration;
 
   return {
-    title: `${opportunity.title} ${roleText} at ${opportunity.company} | HireShala`,
+    title: `${opportunity.title} ${roleText} at ${opportunity.company} | Hireshala`,
     description: `Apply for ${opportunity.title} at ${opportunity.company} in ${opportunity.location}. ${salaryText}: ${salaryVal}, ${timeText}: ${timeVal}.`,
     canonical: href,
     ogTitle: `${opportunity.title} - ${opportunity.company}`,

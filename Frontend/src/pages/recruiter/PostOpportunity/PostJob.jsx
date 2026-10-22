@@ -1023,7 +1023,7 @@ export default function PostJob() {
                     <span>Ready to publish your opportunity?</span>
                   </h4>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    Review the role, compensation, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by HireShala before publication.
+                    Review the role, compensation, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by Hireshala before publication.
                   </p>
                 </div>
 

@@ -255,12 +255,12 @@ export default function StudentPostLoginDashboard() {
         />
       </div>
 
-      {/* Managed Hiring Row */}
+      {/* Premium Opportunities Row */}
       <div className="w-full mb-12">
         <CardCarouselSection
-          title="Managed Hiring for you"
+          title="Premium Opportunities for you"
           subtitle="Recommended based on your profile and skills."
-          viewAllLink="/student/managed-hiring"
+          viewAllLink="/student/premium-opportunities"
           items={candidateManaged}
           type="managed"
           isSidebarOpen={isSidebarOpen}

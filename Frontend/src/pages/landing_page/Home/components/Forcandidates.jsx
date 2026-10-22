@@ -88,7 +88,7 @@ import {
               </div>
             </div>
   
-            {/* Card 2 — Managed Hiring */}
+            {/* Card 2 — Premium Opportunities */}
             <div className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
               <div>
                 <div className="mb-4 flex items-center justify-between">
@@ -102,7 +102,7 @@ import {
                 </div>
   
                 <h3 className="text-lg font-bold text-slate-900">
-                Managed Hiring
+                Premium Opportunities
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
@@ -135,7 +135,7 @@ import {
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    HireShala-managed hiring for client companies
+                    Hireshala-Premium Opportunities for client companies
                   </li>
                   
                 </ul>
@@ -143,10 +143,10 @@ import {
   
               <div className="mt-6">
                 <a
-                  href="/managed-hiring"
+                  href="/premium-opportunities"
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition duration-200 cursor-pointer"
                 >
-                  <span>Get Support</span>
+                  <span>Explore Premium-Opportunities</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>

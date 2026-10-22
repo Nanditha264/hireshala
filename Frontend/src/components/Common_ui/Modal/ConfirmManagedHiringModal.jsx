@@ -5,7 +5,7 @@ import { getCandidateProfile } from "../../../services/candidate/candidateServic
 
 /**
  * ConfirmManagedHiringModal
- * Dynamic Managed Hiring application & payment confirmation popup modal.
+ * Dynamic Premium Opportunities application & payment confirmation popup modal.
  */
 export default function ConfirmManagedHiringModal({
   isOpen,
@@ -162,7 +162,7 @@ export default function ConfirmManagedHiringModal({
           {/* Top Row: Tag & Close Button */}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-white/80 font-inter">
-              HIRESHALA · MANAGED HIRING
+              Hireshala · Premium Opportunities
             </span>
             <button
               type="button"
@@ -209,16 +209,16 @@ export default function ConfirmManagedHiringModal({
                   {roleTitle}
                 </h4>
                 <p className="text-xs text-[#0066FF] font-semibold mt-0.5">
-                  Managed Hiring Application
+                  Premium Opportunities Application
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Managed Hiring Benefits */}
+          {/* Premium Opportunities Benefits */}
           <div>
             <h4 className="text-sm font-bold text-slate-900 mb-3">
-              Managed Hiring Benefits
+              Premium Opportunities Benefits
             </h4>
 
             <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
@@ -239,7 +239,7 @@ export default function ConfirmManagedHiringModal({
           <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl">
             <div>
               <span className="text-sm font-bold text-slate-900 block">
-                Managed Hiring
+                Premium Opportunities
               </span>
               <span className="text-[11px] text-slate-500 font-medium">
                 One-time service charge
@@ -275,7 +275,7 @@ export default function ConfirmManagedHiringModal({
               Your application will be automatically submitted after successful payment.
             </p>
             <p className="text-[10px] text-slate-400 text-center font-medium mt-1">
-              By continuing, you agree to HireShala's Managed Hiring service terms.
+              By continuing, you agree to Hireshala's Premium Opportunities service terms.
             </p>
           </div>
         </div>

@@ -26,13 +26,13 @@ const transformJobData = (j) => {
     j.companyId?.companyName ||
     j.companyId?.name ||
     j.companyName ||
-    (j.company !== "HireShala Partner" && j.company !== "HireShala" ? j.company : null) ||
+    (j.company !== "Hireshala Partner" && j.company !== "Hireshala" ? j.company : null) ||
     j.companyDetails?.organizationName ||
     j.companyDetails?.companyName ||
     j.recruiterId?.organizationName ||
     j.recruiterId?.companyName ||
     j.organizationName ||
-    "HireShala";
+    "Hireshala";
   const logo =
     extractUrl(j.companyId?.logo) ||
     extractUrl(j.companyId?.companyLogo) ||
@@ -66,7 +66,7 @@ const transformJobData = (j) => {
     mode: displayMode,
     workMode: rawMode,
     postedByType: j.postedByType,
-    managedBy: j.postedByType === "MANAGED_BY_HIRESHALA" ? "Managed by HireShala" : "Direct Employer",
+    managedBy: j.postedByType === "MANAGED_BY_Hireshala" ? "Managed by Hireshala" : "Direct Employer",
     type: "Job",
     rawJob: j,
   };

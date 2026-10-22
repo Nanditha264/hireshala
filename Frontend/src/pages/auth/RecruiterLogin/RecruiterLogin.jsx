@@ -39,7 +39,7 @@ export default function RecruiterLogin() {
 
   useEffect(() => {
     setAuthMeta({
-      title: "Recruiter Login | HireShala",
+      title: "Recruiter Login | Hireshala",
       description: "Log in to your recruiter portal to manage job postings, applications, and campus hiring.",
     });
 

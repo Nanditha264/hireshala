@@ -37,14 +37,14 @@ const ManagedHiring = () => {
         ========================= */}
           <div className="mb-5 flex items-center gap-3 sm:mb-6 sm:gap-4">
 
-            {/* Managed Hiring */}
+            {/* Premium Opportunities */}
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 shadow-md backdrop-blur-md sm:px-4 sm:py-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
                 <Users className="h-4 w-4 text-blue-100" />
               </span>
 
               <span className="text-[11px] font-semibold tracking-tight text-white sm:text-[14px]">
-                Managed Hiring
+                Premium Opportunities
               </span>
             </div>
 
@@ -60,7 +60,7 @@ const ManagedHiring = () => {
             HEADING
         ========================= */}
           <h1 className="max-w-4xl text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[48px]">
-            Hireshala-managed hiring with{" "}
+            Hireshala-Premium Opportunities with{" "}
             <span className="text-[#67E8F9]">
               client companies.
             </span>
