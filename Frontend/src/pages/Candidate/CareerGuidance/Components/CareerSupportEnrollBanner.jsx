@@ -2,29 +2,44 @@ import React, { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import ConsultationForm from "./ConsultationForm";
 
-const CareerSupportEnrollBanner = ({ candidateId }) => {
+const CareerSupportEnrollBanner = ({ candidateId, selectedPlan }) => {
   const [showModal, setShowModal] = useState(false);
+
+  const bannerText =
+    selectedPlan?.bannerText || "Get 1 year of Career Support for just ₹999.";
 
   return (
     <>
-      <div className="mt-4 flex flex-col gap-6">
+      <div className="mt-4 flex flex-col gap-4">
         {/* ================= BANNER CARD ================= */}
-        <div className="rounded-[24px] border border-[#DCE6FF] bg-[#F0F5FF] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-          {/* Left Text */}
-          <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#172033]">
-              Ready to get started?
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[#667085]">
-              Get 1 year of Career Support for just ₹999.
-            </p>
+        <div className="flex flex-col justify-between gap-4 rounded-[24px] border border-[#DCE6FF] bg-[#F0F5FF] p-6 shadow-sm sm:flex-row sm:items-center sm:p-7">
+          {/* Left: Rocket + Text */}
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E5EEFF] shadow-xs">
+              <span
+                className="select-none text-2xl"
+                role="img"
+                aria-label="rocket"
+              >
+                🚀
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold text-[#172033] sm:text-2xl">
+                Ready to get started?
+              </h2>
+              <p className="mt-0.5 text-xs text-[#667085] sm:text-sm">
+                {bannerText}
+              </p>
+            </div>
           </div>
 
-          {/* Right Button */}
+          {/* Right: Button */}
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#012C95] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#001F6B] hover:shadow-md active:scale-95 shrink-0 cursor-pointer"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#012C95] px-6 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#001F6B] hover:shadow-md active:scale-95"
           >
             <span>Enroll Now</span>
             <ArrowRight size={18} />
@@ -32,15 +47,17 @@ const CareerSupportEnrollBanner = ({ candidateId }) => {
         </div>
 
         {/* ================= DISCLAIMER NOTE ================= */}
-        <p className="text-center text-xs text-[#8A96A6] max-w-4xl mx-auto leading-relaxed pb-4">
-          Career opportunities and interview support depend on candidate profile and available openings. Enrollment does not guarantee a job or internship.
+        <p className="mx-auto max-w-4xl text-center text-xs leading-relaxed text-[#8A96A6]">
+          Career opportunities and interview support depend on candidate profile
+          and available openings. Enrollment does not guarantee a job or
+          internship.
         </p>
       </div>
 
       {/* ================= ENROLLMENT MODAL ================= */}
       {showModal && (
         <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-4 py-6 overflow-y-auto"
+          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 px-4 py-6"
           onClick={() => setShowModal(false)}
         >
           <div
@@ -58,7 +75,10 @@ const CareerSupportEnrollBanner = ({ candidateId }) => {
             </button>
 
             {/* Consultation Form inside modal */}
-            <ConsultationForm candidateId={candidateId} />
+            <ConsultationForm
+              candidateId={candidateId}
+              selectedPlan={selectedPlan}
+            />
           </div>
         </div>
       )}

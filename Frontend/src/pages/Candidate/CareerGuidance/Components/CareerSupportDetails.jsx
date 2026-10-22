@@ -1,33 +1,6 @@
 import React from "react";
 import { Check } from "lucide-react";
 
-const whatsIncludedItems = [
-  {
-    title: "Resume Support",
-    description: "Improve your resume & profile.",
-  },
-  {
-    title: "Career Guidance",
-    description: "Guidance for jobs & internships.",
-  },
-  {
-    title: "Opportunity Updates",
-    description: "Get relevant job & internship updates.",
-  },
-  {
-    title: "Interview Support",
-    description: "Support when you're shortlisted.",
-  },
-  {
-    title: "Direct Support",
-    description: "Call, Email & WhatsApp support.",
-  },
-  {
-    title: "1-Year Access",
-    description: "Ongoing support for 12 months.",
-  },
-];
-
 const comparisonRows = [
   { feature: "Browse Jobs & Internships", free: true, paid: true },
   { feature: "Apply to Opportunities", free: true, paid: true },
@@ -36,40 +9,145 @@ const comparisonRows = [
   { feature: "Opportunity Updates", free: false, paid: true },
   { feature: "Interview Support", free: false, paid: true },
   { feature: "Call / Email / WhatsApp", free: false, paid: true },
-  { feature: "Support Duration", free: false, paidText: "1 Year" },
+  { feature: "Support Duration", free: false, isDuration: true },
 ];
 
-const CareerSupportDetails = () => {
+const CareerSupportDetails = ({ selectedPlan }) => {
+  const journeyText = selectedPlan?.journeyText || "12-month";
+  const accessTitle = selectedPlan?.accessTitle || "12 Months Access";
+  const accessDesc = selectedPlan?.accessDesc || "Ongoing support for 12 months.";
+  const planName = selectedPlan?.name || "1 Year Plan";
+  const supportDuration = selectedPlan?.supportDuration || "12 Months";
+
+  const whatsIncludedItems = [
+    {
+      title: "Resume Support",
+      description: "Build ATS friendly resume.",
+      icon: (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M7 8h10" />
+          <path d="M7 12h10" />
+          <path d="M7 16h6" />
+        </svg>
+      ),
+    },
+    {
+      title: "Career Guidance",
+      description: "1 on 1 session with professionals.",
+      icon: (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="7" r="4" />
+          <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
+          <path d="M12 11v3" />
+        </svg>
+      ),
+    },
+    {
+      title: "Get notified for premium opportunities",
+      description: "Stay ahead with curated opportunities.",
+      icon: (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 2a3.5 3.5 0 0 0-3.5 3.5c0 1.2.6 2.3 1.5 2.9A3.5 3.5 0 0 0 6 12a3.5 3.5 0 0 0 5 3.1V21a1 1 0 0 0 2 0v-5.9A3.5 3.5 0 0 0 18 12a3.5 3.5 0 0 0-4-3.6c.9-.6 1.5-1.7 1.5-2.9A3.5 3.5 0 0 0 12 2z" />
+        </svg>
+      ),
+    },
+    {
+      title: "Direct Support",
+      description: "Support through calls, email and WhatsApp.",
+      icon: (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+      ),
+    },
+    {
+      title: accessTitle,
+      description: accessDesc,
+      icon: (
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15 15" />
+        </svg>
+      ),
+    },
+  ];
+
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {/* ================= LEFT CARD: WHAT'S INCLUDED ================= */}
-      <div className="rounded-[24px] border border-[#C7D0E0] bg-white p-6 shadow-sm flex flex-col justify-between">
+      <div className="flex flex-col justify-between rounded-[24px] border border-[#C7D0E0] bg-white p-6 shadow-sm">
         <div>
           {/* Header */}
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-[#172033]">
+            <h2 className="text-xl font-bold text-[#172033]">
               What's Included
             </h2>
             <p className="mt-1 text-xs text-[#667085]">
-              Everything you need throughout your 1-year career journey.
+              Everything you need throughout your {journeyText} career journey.
             </p>
           </div>
 
-          {/* Grid of 6 feature items */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {/* Grid of 5 feature items */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {whatsIncludedItems.map((item, index) => (
               <div
                 key={index}
-                className="flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F4F5FF] p-4 transition-all duration-200 hover:border-[#0055FF]/30 hover:bg-[#EEF3FF]"
+                className="flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F8FAFF] p-4 transition-all duration-200 hover:border-[#0055FF]/30 hover:bg-[#EEF3FF]"
               >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E2E9FF] text-[#0048B5]">
-                  <Check size={16} strokeWidth={2.5} />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EBF2FE] text-[#0055FF]">
+                  {item.icon}
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-[#172033]">
                     {item.title}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#667085] leading-relaxed">
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#667085]">
                     {item.description}
                   </p>
                 </div>
@@ -80,11 +158,11 @@ const CareerSupportDetails = () => {
       </div>
 
       {/* ================= RIGHT CARD: FREE VS CAREER SUPPORT ================= */}
-      <div className="rounded-[24px] border border-[#C7D0E0] bg-white p-6 shadow-sm flex flex-col justify-between">
+      <div className="flex flex-col justify-between rounded-[24px] border border-[#C7D0E0] bg-white p-6 shadow-sm">
         <div>
           {/* Header */}
           <div className="mb-6">
-            <h2 className="text-xl font-semibold text-[#172033]">
+            <h2 className="text-xl font-bold text-[#172033]">
               Free vs Career Support
             </h2>
             <p className="mt-1 text-xs text-[#667085]">
@@ -95,16 +173,16 @@ const CareerSupportDetails = () => {
           {/* Table */}
           <div className="w-full">
             {/* Table Header */}
-            <div className="grid grid-cols-[1fr_80px_100px] items-center pb-3 border-b border-[#E2E9FF] px-2">
-              <span className="text-xs font-semibold text-[#526078] tracking-wide">
+            <div className="grid grid-cols-[1fr_80px_100px] items-center border-b border-[#E2E9FF] pb-3 px-2 sm:grid-cols-[1fr_90px_120px]">
+              <span className="text-xs font-semibold tracking-wide text-[#526078]">
                 Features
               </span>
-              <span className="text-xs font-semibold text-[#526078] text-center">
+              <span className="text-center text-xs font-semibold text-[#526078]">
                 Free
               </span>
               <div className="flex justify-center">
-                <span className="rounded-lg bg-[#F4F5FF] px-3.5 py-1 text-xs font-bold text-[#0055FF]">
-                  ₹999
+                <span className="rounded-md bg-[#F4F7FF] px-3 py-1 text-xs font-bold text-[#172033]">
+                  {planName}
                 </span>
               </div>
             </div>
@@ -114,7 +192,7 @@ const CareerSupportDetails = () => {
               {comparisonRows.map((row, index) => (
                 <div
                   key={index}
-                  className="grid grid-cols-[1fr_80px_100px] items-center py-3 px-2 transition-colors hover:bg-[#F8FAFD]"
+                  className="grid grid-cols-[1fr_80px_100px] items-center py-2.5 px-2 transition-colors hover:bg-[#F8FAFD] sm:grid-cols-[1fr_90px_120px]"
                 >
                   {/* Feature Name */}
                   <span className="text-xs font-medium text-[#172033]">
@@ -122,24 +200,30 @@ const CareerSupportDetails = () => {
                   </span>
 
                   {/* Free Column */}
-                  <div className="flex justify-center items-center">
+                  <div className="flex items-center justify-center">
                     {row.free ? (
-                      <Check size={16} strokeWidth={2.5} className="text-[#334155]" />
+                      <Check
+                        size={16}
+                        strokeWidth={2.5}
+                        className="text-[#0055FF]"
+                      />
                     ) : (
-                      <span className="text-[#94A3B8] font-medium">—</span>
+                      <span className="font-medium text-[#94A3B8]">—</span>
                     )}
                   </div>
 
-                  {/* Paid ₹999 Column */}
-                  <div className="flex justify-center items-center">
-                    {row.paidText ? (
-                      <span className="text-xs font-bold text-[#172033]">
-                        {row.paidText}
+                  {/* Paid Plan Column */}
+                  <div className="flex items-center justify-center rounded-md bg-[#F8FAFF]/70 py-1">
+                    {row.isDuration ? (
+                      <span className="text-xs font-medium text-[#172033]">
+                        {supportDuration}
                       </span>
-                    ) : row.paid ? (
-                      <Check size={16} strokeWidth={2.5} className="text-[#0048B5]" />
                     ) : (
-                      <span className="text-[#94A3B8] font-medium">—</span>
+                      <Check
+                        size={16}
+                        strokeWidth={2.5}
+                        className="text-[#0055FF]"
+                      />
                     )}
                   </div>
                 </div>

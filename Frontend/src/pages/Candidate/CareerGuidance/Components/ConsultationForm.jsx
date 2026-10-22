@@ -21,7 +21,7 @@ import {
 // A Set rather than an array — .has() is a direct lookup instead of a scan.
 const ALLOWED_TLDS = new Set(["com", "in"]);
 
-const ConsultationForm = ({ candidateId }) => {
+const ConsultationForm = ({ candidateId, selectedPlan }) => {
   const [formData, setFormData] = useState({
     fullName: "",
     mobile: "",
@@ -178,7 +178,10 @@ const handlePayment = async () => {
     }
 
     // Create Razorpay order
-    const paymentResponse = await createPaymentOrder(consultationId);
+    const paymentResponse = await createPaymentOrder(
+      consultationId,
+      selectedPlan?.planId || "6a991a366ac8d7b93845ae2b"
+    );
 
     console.log("Payment Order Response:", paymentResponse);
 
@@ -292,9 +295,16 @@ const handlePayment = async () => {
           </div>
 
           <div>
-            <h2 className="text-xl font-semibold text-[#172033]">
-              Consultation Details
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-semibold text-[#172033]">
+                Consultation Details
+              </h2>
+              {selectedPlan && (
+                <span className="rounded-full bg-[#E2E9FF] px-2.5 py-0.5 text-xs font-semibold text-[#0048B5]">
+                  {selectedPlan.name} • {selectedPlan.price}
+                </span>
+              )}
+            </div>
 
             <p className="mt-1 text-xs text-[#667085]">
               Provide your profile coordinates and schedule your preferred
