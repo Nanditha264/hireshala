@@ -57,15 +57,39 @@ const managedHiringRequestSchema = new mongoose.Schema(
       },
 
       hiringType: {
-        type: String,
-        enum: ["FULL_TIME", "INTERNSHIP", "CONTRACT", "PART_TIME"],
+        type: [{
+          type: String,
+          enum: ["FULL_TIME", "INTERNSHIP", "CONTRACT", "PART_TIME"],
+        }],
         required: true,
+        validate: {
+          validator: (values) => values.length > 0,
+          message: "Select at least one hiring type",
+        },
       },
 
       candidateType: {
-        type: String,
-        enum: ["FRESHER", "EXPERIENCED", "BOTH"],
+        type: [{
+          type: String,
+          enum: ["FRESHER", "EXPERIENCED", "BOTH"],
+        }],
         required: true,
+        validate: {
+          validator: (values) => values.length > 0,
+          message: "Select at least one candidate type",
+        },
+      },
+
+      jobLocation: {
+        type: [{
+          type: String,
+          enum: ["ONSITE", "HYBRID", "REMOTE"],
+        }],
+        required: true,
+        validate: {
+          validator: (values) => values.length > 0,
+          message: "Select at least one job location",
+        },
       },
 
       numberOfOpenings: {
@@ -76,12 +100,6 @@ const managedHiringRequestSchema = new mongoose.Schema(
           validator: Number.isInteger,
           message: "Number of openings must be an integer",
         },
-      },
-
-      jobLocation: {
-        type: String,
-        enum: ["ONSITE", "HYBRID", "REMOTE"],
-        required: true,
       },
 
       experienceRequired: {

@@ -106,16 +106,30 @@ const managedHiringBaseSchema = z
       .trim()
       .min(2, "Job role is required")
       .max(150, "Job role cannot exceed 150 characters"),
+      
+    hiringType: z
+      .array(
+        z.enum(Object.values(MANAGED_HIRING_TYPE), {
+          error: "Please select a valid hiring type",
+        }),
+      )
+      .min(1, "Select at least one hiring type"),
 
-    hiringType: z.enum(
-      Object.values(MANAGED_HIRING_TYPE),
-      { error: "Please select a valid hiring type" },
-    ),
+    candidateType: z
+      .array(
+        z.enum(Object.values(MANAGED_CANDIDATE_TYPE), {
+          error: "Please select a valid candidate type",
+        }),
+      )
+      .min(1, "Select at least one candidate type"),
 
-    candidateType: z.enum(
-      Object.values(MANAGED_CANDIDATE_TYPE),
-      { error: "Please select a valid candidate type" },
-    ),
+    jobLocation: z
+      .array(
+        z.enum(Object.values(MANAGED_JOB_LOCATION), {
+          error: "Please select a valid job location",
+        }),
+      )
+      .min(1, "Select at least one job location"),
 
     numberOfOpenings: z
       .union([
@@ -129,11 +143,6 @@ const managedHiringBaseSchema = z
           .int("Number of openings must be a whole number")
           .min(1, "At least one opening is required"),
       ),
-
-    jobLocation: z.enum(
-      Object.values(MANAGED_JOB_LOCATION),
-      { error: "Please select a valid job location" },
-    ),
 
     experienceRequired: z.preprocess(
       emptyStringToUndefined,
