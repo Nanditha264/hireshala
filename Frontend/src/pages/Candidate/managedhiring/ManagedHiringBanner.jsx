@@ -44,7 +44,7 @@ const ManagedHiring = () => {
               </span>
 
               <span className="text-[11px] font-semibold tracking-tight text-white sm:text-[14px]">
-                Premium Opportunities
+                Premium Opportunities • Managed by Hireshala
               </span>
             </div>
 
@@ -59,18 +59,19 @@ const ManagedHiring = () => {
           {/* =========================
             HEADING
         ========================= */}
-          <h1 className="max-w-4xl text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[48px]">
-            Hireshala-Premium Opportunities with{" "}
-            <span className="text-[#67E8F9]">
-              client companies.
+          <h1 className="max-w-4xl text-[26px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[40px] lg:text-[50px]">
+            Exclusive Opportunities.
+            <br />
+            <span className="text-[#38BDF8] sm:text-[#22D3EE]">
+              Dedicated Hiring Support.
             </span>
           </h1>
 
           {/* =========================
             DESCRIPTION
         ========================= */}
-          <p className="mt-3 max-w-2xl text-[12px] font-medium leading-6 text-blue-50 sm:mt-4 sm:text-[15px]">
-            Interview support from application to joining.
+          <p className="mt-3 max-w-2xl text-[13px] font-medium leading-6 text-blue-50 sm:mt-4 sm:text-[16px]">
+            Managed directly by Hireshala, with support from application to joining.
           </p>
 
           {/* =========================
