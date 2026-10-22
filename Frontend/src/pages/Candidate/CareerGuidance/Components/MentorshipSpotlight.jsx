@@ -142,20 +142,6 @@ const MentorshipSpotlight = () => {
                       {item.description}
                     </p>
                   </div>
-
-                  {/* PRICE CARD - RIGHT SIDE */}
-
-                  <div className="absolute z-20 bottom-5 right-5 flex h-[72px] w-[160px] flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:relative sm:bottom-auto sm:right-auto sm:ml-auto sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7">
-                    <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-YEAR CAREER
-                      <br />
-                      SUPPORT
-                    </span>
-
-                    <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">
-                      {item.price}
-                    </strong>
-                  </div>
                 </div>
               )}
 
@@ -211,20 +197,6 @@ const MentorshipSpotlight = () => {
                       xl:h-[240px]
                     "
                   />
-
-                  {/* PRICE CARD - RIGHT SIDE */}
-
-                  <div className="absolute z-30 bottom-[10px] right-[6px] flex h-[72px] w-[160px] flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:bottom-[10px] sm:right-[8px] sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7 lg:bottom-[17px] lg:right-[320px]">
-                    <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-YEAR CAREER
-                      <br />
-                      SUPPORT
-                    </span>
-
-                    <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">
-                      {item.price}
-                    </strong>
-                  </div>
                 </div>
               )}
 
@@ -257,20 +229,6 @@ const MentorshipSpotlight = () => {
                     <p className="mt-3 w-full max-w-[525px] text-[11px] leading-[17px] text-[#CFDEFF] sm:text-[14px] sm:leading-[24px]">
                       {item.description}
                     </p>
-                  </div>
-
-                  {/* PRICE CARD - RIGHT SIDE */}
-
-                  <div className="absolute z-20 bottom-5 right-5 flex h-[72px] w-[160px] shrink-0 flex-col justify-center rounded-[14px] border border-[#2864B6] bg-[#073B8F] px-4 sm:relative sm:bottom-auto sm:right-auto sm:ml-auto sm:h-[120px] sm:w-[245px] sm:rounded-[18px] sm:px-7">
-                    <span className="text-[6px] font-semibold uppercase leading-[8px] text-white sm:text-[8px] sm:leading-3">
-                      1-YEAR CAREER
-                      <br />
-                      SUPPORT
-                    </span>
-
-                    <strong className="mt-1 text-[28px] font-bold leading-none text-white sm:mt-2 sm:text-[36px]">
-                      {item.price}
-                    </strong>
                   </div>
                 </div>
               )}
