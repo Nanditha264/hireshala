@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Bell } from "lucide-react";
-import logo from "../../../../assets/icons/Company/HireShala_Logo.svg";
+import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
-import ContactSupport from "../../../Candidate/Dashboard/component/ContactSupport";
+import ContactSupport from "../../Dashboard/component/ContactSupport";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { useLogout } from "../../../../hooks/useLogout";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";

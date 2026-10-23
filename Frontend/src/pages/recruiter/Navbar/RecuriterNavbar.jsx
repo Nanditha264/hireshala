@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 
-import logoImg from "../../../assets/icons/Company/hireshala logo.svg";
+import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 
 import NotificationBell from "./components/NotificationBell";
 import RecruiterProfileDropdown from "./components/RecruiterProfileDropdown";
