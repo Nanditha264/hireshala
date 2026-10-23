@@ -7,8 +7,8 @@ import {
 import { updatePersonalInformationSchema, corporateLaunchpadApplicationSchema } from "../validations/corporateLaunchpad.validation.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 import corporateLaunchpadController from "../controllers/corporateLaunchpad.controller.js";
-import { createSupportQuerySchema } from "../validations/supportQuery.validation.js";
-import { createSupportQuery } from "../controllers/supportQuery.controller.js";
+import { internshipProgramQuerySchema } from "../validations/internshipProgramQuery.validation.js"
+import { createInternshipProgramQuery } from "../controllers/internshipProgramQuery.controller.js";
 
 import {
   createHelpEnquiryController,
@@ -557,12 +557,12 @@ router.patch(
 
 /**
  * @swagger
- * /api/v1/premium/corporate-launchpad/support-query:
+ * /api/v1/premium/internship-program/help-enquiries:
  *   post:
- *     summary: Submit a Support Query
- *     description: Submit a query related to Corporate Launchpad Program
- *     tags:
- *       - Support Queries
+ *     summary: Submit a Help & Enquiry request
+ *     description: Public API for submitting questions about the internship program
+ *     tags: [Help & Enquiry]
+ *
  *     requestBody:
  *       required: true
  *       content:
@@ -572,8 +572,10 @@ router.patch(
  *             required:
  *               - name
  *               - email
- *               - subject
- *               - query
+ *               - phoneNumber
+ *               - whatsappNumber 
+ *               - topic
+ *               - question
  *             properties:
  *               name:
  *                 type: string
@@ -582,28 +584,35 @@ router.patch(
  *                 type: string
  *                 format: email
  *                 example: sagarika@example.com
- *               subject:
+ *               phoneNumber: 
+*                  type: string
+*                  example: "9876543210"
+ *               topic:
  *                 type: string
- *                 description: Select a subject from the available options.
+ *                 description: Select a topic from the available options.
  *                 enum:
- *                   - Internship Program Details
- *                   - Corporate Launchpad Inquiry
- *                   - Eligibility & Selection Process
- *                   - Fees, Payment & Refund Terms
- *                   - Domains & Live Projects
- *                   - Partner Companies & Placement
- *                   - Application Status
- *                   - Technical Support / Login Issue
- *                   - Other Query
- *                 example: Internship Program Details
- *               query:
+ *                   - Software Development
+ *                   - Web Development
+ *                   - Mobile App Development
+ *                   - Data Analytics
+ *                   - Artificial Intelligence / Machine Learning
+ *                   - Digital Marketing
+ *                   - Human Resources / Recruitment
+ *                   - Graphic Design / UI/UX
+ *                   - Business Development / Sales
+ *                   - Finance / Accounting
+ *                   - Content Writing
+ *                   - Other / Need Guidance
+ *                 example: Software Development
+ *               question:
  *                 type: string
  *                 example: I would like to know more about the internship program.
  *           example:
  *             name: Sagarika Jaiswal
  *             email: sagarika@example.com
- *             subject: Internship Program Details
- *             query: I would like to know more about the internship program.
+ *             phoneNumber: "9876543210"
+ *             profile: Software Development
+ *             question: I would like to know more about the internship program.
  *     responses:
  *       201:
  *         description: Query submitted successfully.
@@ -611,10 +620,10 @@ router.patch(
  *         description: Invalid request data.
  */
 router.post(
-  "/corporate-launchpad/support-query",
-  authMiddleware,
-  validate(createSupportQuerySchema),
-  createSupportQuery,
+  "/internship-program/help-enquiries",
+  //authMiddleware,
+  validate(internshipProgramQuerySchema),
+  createInternshipProgramQuery,
 );
 
 
