@@ -1,4 +1,4 @@
-import HireshalaLogo from "../../../../../assets/images/logo/correct_Hireshala_logo.svg";
+import HireshalaLogo from "../../../../../assets/images/logo/correct_hireshala_logo.svg";
 import swiggyLogo from "../../../../../assets/images/logo/swiggy_correct_logo.svg";
 import paytmLogo from "../../../../../assets/images/logo/paytm.svg";
 import tcsLogo from "../../../../../assets/images/logo/tcs_correct_logo.svg";

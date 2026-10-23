@@ -1,4 +1,4 @@
-import  { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useTokenValidation } from "../../../hooks/useTokenValidation";
 import ProfileCompletionCard from "./component/ProfileCompletionCard";
@@ -168,7 +168,7 @@ export default function StudentPostLoginDashboard() {
     const fetchProgress = async () => {
       try {
         const result = await getCandidateDashboard();
-        
+
         if (result?.success) {
           const dashboardObj = result.data?.data || result.data;
           const fetchedPercentage =
@@ -188,7 +188,7 @@ export default function StudentPostLoginDashboard() {
 
         // Fallback to getCandidateProfile
         const profileResult = await getCandidateProfile();
-        
+
         if (profileResult?.success) {
           const candidateObj = profileResult.data?.data || profileResult.data;
           setCompletionPercentage(candidateObj?.profileCompletionPercentage || 0);

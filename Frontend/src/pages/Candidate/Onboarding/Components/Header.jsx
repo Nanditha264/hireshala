@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Bell } from "lucide-react";
-import logo from "../../../../assets/icons/Company/Hireshala logo.svg";
+import logo from "../../../../assets/icons/Company/HireShala_Logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
 import ContactSupport from "../../../Candidate/Dashboard/component/ContactSupport";
@@ -99,9 +99,8 @@ function Header({
               <ChevronDown
                 size={18}
                 strokeWidth={3}
-                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${
-                  isProfileOpen ? "rotate-180" : ""
-                }`}
+                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${isProfileOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 

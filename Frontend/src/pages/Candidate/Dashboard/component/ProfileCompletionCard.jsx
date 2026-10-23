@@ -1,4 +1,4 @@
-import  { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/Common_ui/Button/Button";
 import { CheckCircle, AlertCircle } from "lucide-react";
@@ -58,10 +58,10 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
         const result = await getCandidateDashboard();
         if (result?.success) {
           const data = result.data?.data || result.data;
-          
-          const fetchedPercentage = 
-            data?.profileCompletionPercentage ?? 
-            data?.completionPercentage ?? 
+
+          const fetchedPercentage =
+            data?.profileCompletionPercentage ??
+            data?.completionPercentage ??
             data?.percentage;
           if (fetchedPercentage !== undefined && propPercentage === undefined) {
             setCompletionPercentage(fetchedPercentage);
@@ -88,7 +88,7 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
                 newBadges.push({ label: formatSectionLabel(sec), completed: false });
               });
             }
-            
+
             setIncompleteSections(incSections);
             if (newBadges.length > 0) {
               setBadges(newBadges);
@@ -146,11 +146,11 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
   };
 
   return (
-    <div 
+    <div
       className="bg-[#FFFFFF] rounded-[16px] border border-[#C3C6D5] shadow-[0px_1px_2px_0px_#0000000D] p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between font-inter w-full min-h-[177px] relative overflow-hidden shrink-0 opacity-100 gap-4 md:gap-[10px]"
       style={{ transform: "rotate(0deg)" }}
     >
-      <div 
+      <div
         className="hidden md:block absolute rounded-full pointer-events-none z-0"
         style={{
           width: '256px',
@@ -209,11 +209,11 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
       </div>
 
       <div className="mt-3 md:mt-0 w-full md:w-auto shrink-0 z-10 relative flex justify-center">
-        <Button 
-          variant="primary" 
+        <Button
+          variant="primary"
           onClick={() => navigate('/student/profile')}
           className="w-full md:w-[160px] h-[48px] md:h-[56px] px-[32px] py-[16px] rounded-[12px] font-semibold text-white flex items-center justify-center cursor-pointer hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-2 hover:ring-white/90"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
             transition: "all 300ms linear"
           }}

@@ -1,7 +1,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import remoteLocationIcon from "../../../../../assets/images/remote-location.svg";
-import HireshalaBuildingIcon from "../../../../../assets/images/Hireshala-building-logo.svg";
+import HireshalaBuildingIcon from "../../../../../assets/images/hireshala-building-logo.svg";
 import editPenIcon from "../../../../../assets/images/edit-pen.svg";
 import deleteBinIcon from "../../../../../assets/images/delete-bin.svg";
 import { StatusBadge } from "../../../common";

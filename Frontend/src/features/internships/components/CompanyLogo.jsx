@@ -1,5 +1,5 @@
 import  { memo, useMemo } from "react";
-import HireshalaIcon from "../../../assets/images/logo/correct_Hireshala_logo.svg";
+import HireshalaIcon from "../../../assets/images/logo/correct_hireshala_logo.svg";
 import microsoftIcon from "../../../assets/icons/Company/microsoft_border.svg";
 import swiggyIcon from "../../../assets/images/logo/swiggy_correct_logo.svg";
 import tcsIcon from "../../../assets/images/logo/tcs_correct_logo.svg";
