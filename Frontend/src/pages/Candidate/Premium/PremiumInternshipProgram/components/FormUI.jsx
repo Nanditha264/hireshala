@@ -1,5 +1,6 @@
 import React from "react";
-import { ChevronDown, UploadCloud, Check, X, FileText } from "lucide-react";
+import { ChevronDown, UploadCloud, Check, X, FileText, Link2, ExternalLink } from "lucide-react";
+import { sanitizeAndValidateUrl } from "../../../components/ApplyShared/ResumeUpload";
 import pdfIcon from "../../../../../assets/icons/pdficon.png";
 
 // Flat replacements for the nested ternaries Sonar flagged
@@ -127,82 +128,94 @@ export function StepCard({ stepNumber, title, badge, description, headerRight, c
 }
 
 const ACCEPTED_RESUME_TYPES = ".pdf,.doc,.docx";
-const ACCEPTED_RESUME_EXTS = new Set([".pdf", ".doc", ".docx"]);
-const MAX_RESUME_SIZE_MB = 3;
-
 export function ResumeUpload({ onFileSelect, initialResumeUrl }) {
-  const inputRef = React.useRef(null);
-  const [file, setFile] = React.useState(null);
-  const [isDragging, setIsDragging] = React.useState(false);
+  const [url, setUrl] = React.useState("");
   const [error, setError] = React.useState("");
 
-  const formatSize = (bytes) => (bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`);
+  React.useEffect(() => {
+    const saved = initialResumeUrl || localStorage.getItem("candidateResumeUrl") || "";
+    if (saved) {
+      const v = sanitizeAndValidateUrl(saved);
+      if (v.isValid) {
+        setUrl(v.formatted);
+        if (onFileSelect) onFileSelect(v.formatted);
+      }
+    }
+  }, [initialResumeUrl]);
 
-  const validateAndSetFile = (selectedFile) => {
-    if (!selectedFile) return;
-    const ext = selectedFile.name.slice(selectedFile.name.lastIndexOf(".")).toLowerCase();
-    if (!ACCEPTED_RESUME_EXTS.has(ext)) {
-      setError("Unsupported file type. Please upload a PDF, DOC, or DOCX file.");
-      setFile(null);
+  const handleUrlChange = (e) => {
+    const val = e.target.value;
+    setUrl(val);
+    if (error) setError("");
+
+    const trimmed = val.trim();
+    if (!trimmed) {
       if (onFileSelect) onFileSelect(null);
       return;
     }
-    if (selectedFile.size > MAX_RESUME_SIZE_MB * 1024 * 1024) {
-      setError(`File is too large. Maximum size is ${MAX_RESUME_SIZE_MB}MB.`);
-      setFile(null);
+
+    const { isValid, formatted } = sanitizeAndValidateUrl(trimmed);
+    if (isValid) {
+      setError("");
+      if (onFileSelect) onFileSelect(formatted);
+      try {
+        localStorage.setItem("candidateResumeUrl", formatted);
+      } catch (e) {}
+    } else {
       if (onFileSelect) onFileSelect(null);
-      return;
     }
-    setError("");
-    setFile(selectedFile);
-    if (onFileSelect) onFileSelect(selectedFile);
   };
 
-  const handleInputChange = (e) => validateAndSetFile(e.target.files?.[0]);
-  const handleDropzoneClick = () => inputRef.current?.click();
-  const handleDrop = (e) => { e.preventDefault(); setIsDragging(false); validateAndSetFile(e.dataTransfer.files?.[0]); };
-  const handleDragOver = (e) => { e.preventDefault(); setIsDragging(true); };
-  const handleDragLeave = (e) => { e.preventDefault(); setIsDragging(false); };
-  const handleRemoveFile = (e) => { e.stopPropagation(); setFile(null); setError(""); if (inputRef.current) inputRef.current.value = ""; if (onFileSelect) onFileSelect(null); };
+  const handleBlur = () => {
+    if (!url.trim()) return;
+    const { isValid, message } = sanitizeAndValidateUrl(url);
+    if (!isValid) {
+      setError(message || "Please enter a valid web URL (e.g. https://drive.google.com/...)");
+    } else {
+      setError("");
+    }
+  };
 
   return (
-    <div className="mt-2 w-full rounded-3xl border border-[#C3C6D5] bg-white pt-4 px-4 sm:px-[30px] pb-6">
-      <span className="font-inter font-semibold text-[15px] leading-7 text-[#171E21]">Resume / CV</span>
-      <input ref={inputRef} type="file" accept={ACCEPTED_RESUME_TYPES} onChange={handleInputChange} className="hidden" />
-      {!file ? (
-        <button type="button" onClick={handleDropzoneClick}
-          onDrop={handleDrop} onDragOver={handleDragOver} onDragLeave={handleDragLeave}
-          className={`relative mt-2 w-full rounded-2xl border border-dashed cursor-pointer bg-[#E0E7F7]/[0.58] py-8 sm:py-10 px-4 sm:px-6 flex flex-col items-center text-center transition-colors ${isDragging ? "border-[#2563EB] bg-[#E0E7F7]" : "border-black/20"}`}>
-          <div className="w-[62px] h-[62px] rounded-xl bg-[#DBE1FF] flex items-center justify-center">
-            <UploadCloud size={32} className="text-[#19409A]" />
-          </div>
-          <p className="mt-3 font-['Hanken_Grotesk'] font-semibold text-[20px] leading-7 text-[#00205F]">Upload Resume</p>
-          <p className="mt-2 max-w-[365px] font-inter font-normal text-[14px] leading-5 text-[#444652]">
-            Drag and drop your file here, or click to{" "}
-            <span className="font-inter underline decoration-solid decoration-[rgba(0,38,252,1)] underline-offset-2 text-[rgba(0,38,252,1)]">browse</span>{" "}your local computer.
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            {["PDF", "DOCX", "DOC"].map((type) => (
-              <span key={type} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8FF] border border-[#C4C6D4] font-inter font-bold text-[11px] leading-4 tracking-[0.55px] text-[#747683]">
-                <img src={pdfIcon} alt={`${type} icon`} className="w-[12px] h-[12px]" />{type}
-              </span>
-            ))}
-          </div>
-          <p className="mt-4 font-['Hanken_Grotesk'] font-semibold text-[14px] leading-4 tracking-[0.24px] text-[#747683]">Maximum file size: {MAX_RESUME_SIZE_MB}MB</p>
-        </button>
-      ) : (
-        <div className="relative mt-2 rounded-2xl border border-[#C3C6D5] bg-[#F8FAFC] py-6 px-4 sm:px-6 flex items-center gap-4">
-          <div className="w-[48px] h-[48px] rounded-xl bg-[#DBE1FF] flex items-center justify-center shrink-0"><FileText size={24} className="text-[#19409A]" /></div>
-          <div className="flex-1 min-w-0">
-            <p className="font-inter font-semibold text-[14px] leading-5 text-[#0F172A] truncate">{file.name}</p>
-            <p className="font-inter font-normal text-[12px] leading-4 text-[#64748B] mt-0.5">{formatSize(file.size)}</p>
-          </div>
-          <button type="button" onClick={handleRemoveFile} aria-label="Remove file" className="w-8 h-8 rounded-full border border-[#E2E8F0] bg-white flex items-center justify-center shrink-0 hover:bg-[#F1F5F9]">
-            <X size={16} className="text-[#64748B]" />
-          </button>
-        </div>
+    <div className="mt-2 w-full rounded-2xl border border-[#CBDDF8] bg-[#F0F4FC] p-4 sm:p-5">
+      <div className="flex items-center justify-between mb-2">
+        <label className="font-inter font-semibold text-[14px] leading-5 text-[#002B76] flex items-center gap-1.5">
+          <Link2 size={16} className="text-[#2554E0]" />
+          <span>Resume Link / Drive URL <span className="text-[#DC2626]">*</span></span>
+        </label>
+        {url && sanitizeAndValidateUrl(url).isValid && (
+          <a
+            href={sanitizeAndValidateUrl(url).formatted}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1 text-[12px] font-semibold text-[#2554E0] hover:underline"
+          >
+            <span>View Link</span>
+            <ExternalLink size={12} />
+          </a>
+        )}
+      </div>
+
+      <div className="relative w-full">
+        <input
+          type="url"
+          value={url}
+          onChange={handleUrlChange}
+          onBlur={handleBlur}
+          placeholder="https://drive.google.com/file/d/... or https://..."
+          className="w-full h-11 px-3.5 py-2 rounded-xl border border-[#CBDDF8] bg-white text-sm text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2554E0] focus:ring-2 focus:ring-[#2554E0]/20 transition shadow-2xs"
+        />
+      </div>
+
+      <p className="mt-2 text-[11px] text-[#64748B]">
+        Please share a viewable Google Drive, OneDrive, Dropbox, or public portfolio link (ensure link sharing is set to "Anyone with link can view").
+      </p>
+
+      {error && (
+        <p className="mt-1.5 text-xs font-semibold text-[#DC2626] flex items-center gap-1">
+          {error}
+        </p>
       )}
-      {error && <p className="mt-2 font-inter font-normal text-[13px] leading-5 text-[#DC2626]">{error}</p>}
     </div>
   );
 }

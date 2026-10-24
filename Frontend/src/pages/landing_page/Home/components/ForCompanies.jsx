@@ -45,29 +45,29 @@ const ForCompanies = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-600">
-                Post jobs for free and manage applications directly.
+              Post jobs and internships for free on Hireshala and manage your hiring process directly.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Post Jobs/Internships for free.
+                  Post Jobs and Internships for Free
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Get applications from interested candidates.
+                  Receive Applications from Interested Candidates
 
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Review applications and shortlist suitable candidates.
+                  Review Applications and Shortlist Candidates
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Coordinate interviews and make hiring decisions yourself.
+                  Manage Interviews and Make Hiring Decisions
                 </li>
               </ul>
             </div>

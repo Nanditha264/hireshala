@@ -41,27 +41,29 @@ const CareerProgram = () => {
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Selection support within 30 days
+                  30-Day Selection Guarantee
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  100% refund if not selected within 30 days
+                  100% Refund if Not Selected Within 30 Days
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Direct company internship opportunities
+                  Direct Internship Opportunities with Companies
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Personalized selection support
+                  Personalized Support Throughout the Selection Process
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Complete 1-on-1 Mentorship & Guidance
+                  One-on-One Mentorship and Career Guidance
                 </li>
               </ul>
             </div>
@@ -102,31 +104,34 @@ const CareerProgram = () => {
               <ul className="mt-6 space-y-3 text-sm text-slate-200">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Work on live projects
+                  Work on Live Projects
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Gain hands-on domain experience
+                  Gain Hands-On Industry Experience
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Get industry-focused training
+                  Learn Through Industry-Focused Training
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Work with partner companies
+                  Work with Partner Companies
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Build professional experience & confidence
-                </li>
+                  Build Skills and Professional Confidence
+                  </li>
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
-                  Get career support throughout the program
+                  Get Career Support Throughout the Program
                 </li>
               </ul>
             </div>
