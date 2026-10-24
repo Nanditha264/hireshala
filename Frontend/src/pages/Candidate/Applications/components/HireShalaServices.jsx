@@ -8,7 +8,7 @@ const services = [
     title: "Career Support",
     description: "Get personalized support to help you find the right job or internship and grow your career.",
     badge: "Not Enrolled",
-    priceText: "₹999 / Year",
+    priceText: "Starting at just 349",
     buttonText: "Enroll Now",
     link: "/student/career-support",
     Icon: User,
