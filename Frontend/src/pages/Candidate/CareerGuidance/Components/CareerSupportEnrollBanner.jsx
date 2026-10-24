@@ -6,7 +6,7 @@ const CareerSupportEnrollBanner = ({ candidateId, selectedPlan }) => {
   const [showModal, setShowModal] = useState(false);
 
   const bannerText =
-    selectedPlan?.bannerText || "Get 1 year of Career Support for just ₹999.";
+    selectedPlan?.bannerText || "Get personalized career support starting at ₹349/month.";
 
   return (
     <>
@@ -30,7 +30,7 @@ const CareerSupportEnrollBanner = ({ candidateId, selectedPlan }) => {
                 Ready to get started?
               </h2>
               <p className="mt-0.5 text-xs text-[#667085] sm:text-sm">
-                {bannerText}
+              Get personalized career support starting at ₹349/month.
               </p>
             </div>
           </div>

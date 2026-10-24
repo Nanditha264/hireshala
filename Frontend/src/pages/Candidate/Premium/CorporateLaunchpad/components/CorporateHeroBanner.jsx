@@ -27,9 +27,9 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px] xl:text-[52px] leading-[1.14] tracking-tight text-white">
-              Move from fresher to <br className="hidden lg:inline" />
-              work-ready professional.
+            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px]  leading-[1.14] tracking-tight text-white">
+              Move From Fresher To <br className="hidden lg:inline" />
+              Work-Ready Professional.
             </h1>
 
             {/* Description */}

@@ -235,7 +235,7 @@ export default function StudentPostLoginDashboard() {
       <div className="w-full">
         <CardCarouselSection
           title="Internships for you"
-          subtitle="Recommended based on your profile and skills."
+          subtitle="Explore All Opportunities"
           viewAllLink="/student/opportunities/internships"
           items={candidateInternships}
           type="internship"
@@ -247,7 +247,7 @@ export default function StudentPostLoginDashboard() {
       <div className="w-full mb-6">
         <CardCarouselSection
           title="Jobs for you"
-          subtitle="Recommended based on your profile and skills."
+          subtitle="Explore All Opportunities"
           viewAllLink="/student/opportunities/job-openings"
           items={candidateJobs}
           type="job"
@@ -259,7 +259,7 @@ export default function StudentPostLoginDashboard() {
       <div className="w-full mb-12">
         <CardCarouselSection
           title="Premium Opportunities for you"
-          subtitle="Recommended based on your profile and skills."
+          subtitle="Explore All Opportunities"
           viewAllLink="/student/premium-opportunities"
           items={candidateManaged}
           type="managed"

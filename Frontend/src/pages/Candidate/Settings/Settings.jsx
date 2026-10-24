@@ -185,7 +185,7 @@ export default function Settings() {
                 {/* Input-style preview box */}
                 <div className="bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-between min-w-0">
                   <span className="font-hanken font-semibold text-xs text-slate-800 truncate">
-                    {currentUser?.email || "callmemisskajal@gmail.com"}
+                    {currentUser?.email || "..........."}
                   </span>
                   <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0 ml-1.5" />
                 </div>

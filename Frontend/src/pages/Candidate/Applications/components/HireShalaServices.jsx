@@ -6,7 +6,7 @@ const services = [
   {
     id: "career-support",
     title: "Career Support",
-    description: "1-year support for your job, internship and career journey.",
+    description: "Get personalized support to help you find the right job or internship and grow your career.",
     badge: "Not Enrolled",
     priceText: "₹999 / Year",
     buttonText: "Enroll Now",
