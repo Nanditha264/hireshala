@@ -53,26 +53,30 @@ import {
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Search jobs & internships
+                    Explore Jobs & Internships
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Create your free account
+                    Create a Free Account
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Apply directly to companies
+                    Apply Directly to Companies
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Track your applications
+                    Track Your Applications
+
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    No application fee
+                    No Application Fees
                   </li>
                 </ul>
               </div>
@@ -112,26 +116,30 @@ import {
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    100% interview process support
+                    Support Throughout the Interview Process
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Fast interview coordination
+                    Faster Interview Scheduling
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Regular selection & rejection updates
+                    Regular Selection Updates
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Clear communication throughout
+                    Clear and Timely Communication
+
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Joining support
+                    Support Until Joining
                   </li>
                  
                   
@@ -158,7 +166,7 @@ import {
                   </div>
   
                   <span className="rounded-md bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800">
-                  ₹999 / YEAR
+                  Starting at just ₹349
                   </span>
                 </div>
   
@@ -167,32 +175,36 @@ import {
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                Get 1-year personalized support for your job & internship journey.
+                Get personalized support to help you find the right job or internship and grow your career.
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Resume & profile support
+                    Resume and Profile Improvement
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Job & internship guidance
+                    Job and Internship Guidance
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Updates on relevant opportunities
+                    Updates on Relevant Opportunities
+
                   </li>
   
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Get updates via Call, Email & WhatsApp
+                    Support via Call, Email, and WhatsApp
+
                   </li>
                   <li className="flex items-center">
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Ongoing career guidance & support
+                    Ongoing Career Guidance
                   </li>
                 </ul>
               </div>
