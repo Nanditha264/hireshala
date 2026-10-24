@@ -624,7 +624,7 @@ function AcademicCredentials() {
             <h3
               className={`${sectionHeading} mt-8 md:mt-9`}
             >
-              Higher Education
+              Highest Education
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 md:gap-y-5 mt-4">

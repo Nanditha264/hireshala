@@ -24,6 +24,9 @@ export default function Select({
   size = "default",
   labelClassName = "",
   buttonClassName = "",
+  creatable = false,
+  creatableText = "Use",
+  searchPlaceholder = "Search options...",
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -76,8 +79,13 @@ export default function Select({
   // Memoize currently selected option lookup
   const selectedOption = useMemo(() => {
     const targetVal = String(value ?? "");
-    return normalizedOptions.find((opt) => opt.value === targetVal);
-  }, [normalizedOptions, value]);
+    const found = normalizedOptions.find((opt) => opt.value === targetVal);
+    if (found) return found;
+    if (creatable && targetVal) {
+      return { label: targetVal, value: targetVal };
+    }
+    return null;
+  }, [normalizedOptions, value, creatable]);
 
   // Auto-enable search if searchable is true OR if list has 8 or more items
   const shouldShowSearch = searchable || normalizedOptions.length >= 8;
@@ -89,6 +97,13 @@ export default function Select({
     return normalizedOptions.filter((opt) =>
       opt.label.toLowerCase().includes(lowerSearch)
     );
+  }, [normalizedOptions, searchTerm]);
+
+  // Check if current search has an exact case-insensitive match
+  const hasExactMatch = useMemo(() => {
+    if (!searchTerm.trim()) return false;
+    const lower = searchTerm.trim().toLowerCase();
+    return normalizedOptions.some((opt) => opt.label.toLowerCase() === lower);
   }, [normalizedOptions, searchTerm]);
 
   // Optimized click-outside listener: Only attaches when open
@@ -211,7 +226,17 @@ export default function Select({
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search options..."
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (filteredOptions.length > 0) {
+                          handleSelect(filteredOptions[0].value);
+                        } else if (creatable && searchTerm.trim()) {
+                          handleSelect(searchTerm.trim());
+                        }
+                      }
+                    }}
+                    placeholder={searchPlaceholder}
                     className="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all"
                     autoFocus
                   />
@@ -220,7 +245,22 @@ export default function Select({
             )}
 
             <div className="max-h-48 sm:max-h-52 overflow-y-auto p-1 scrollbar-thin scrollbar-thumb-slate-200">
-              {filteredOptions.length === 0 ? (
+              {creatable && searchTerm.trim() && !hasExactMatch && (
+                <div
+                  role="option"
+                  onClick={() => handleSelect(searchTerm.trim())}
+                  className="p-2 sm:px-3 sm:py-2 text-xs rounded-lg cursor-pointer flex items-center justify-between gap-2 transition-colors bg-blue-50/80 hover:bg-blue-100 text-[#2563EB] font-semibold border border-dashed border-[#2563EB]/40 mb-1.5"
+                >
+                  <span className="truncate">
+                    + {creatableText} &ldquo;{searchTerm.trim()}&rdquo;
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#2563EB] bg-white px-2 py-0.5 rounded-full border border-blue-200 shrink-0">
+                    Custom
+                  </span>
+                </div>
+              )}
+
+              {filteredOptions.length === 0 && (!creatable || !searchTerm.trim() || hasExactMatch) ? (
                 <div className="px-3 py-4 text-xs text-center text-slate-400">
                   No matching options found
                 </div>
