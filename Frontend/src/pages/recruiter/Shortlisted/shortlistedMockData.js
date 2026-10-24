@@ -15,6 +15,9 @@ export const DEFAULT_SHORTLISTED_CANDIDATES = [
     status: "Shortlisted",
     phone: "+91 98765 43210",
     location: "Bangalore, India",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "short-002",
@@ -32,6 +35,9 @@ export const DEFAULT_SHORTLISTED_CANDIDATES = [
     status: "Shortlisted",
     phone: "+91 98765 12345",
     location: "Mumbai, India",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "short-003",
@@ -49,5 +55,8 @@ export const DEFAULT_SHORTLISTED_CANDIDATES = [
     status: "Shortlisted",
     phone: "+91 98765 67890",
     location: "Delhi NCR, India",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
 ];

@@ -14,6 +14,9 @@ export const DEFAULT_MOCK_CANDIDATES = [
     salary: "₹4–6 LPA",
     salarySubtext: "Salary",
     status: "Under Review",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "mock-2",
@@ -30,6 +33,9 @@ export const DEFAULT_MOCK_CANDIDATES = [
     salary: "₹5–7 LPA",
     salarySubtext: "Salary",
     status: "Shortlisted",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "mock-3",
@@ -46,6 +52,9 @@ export const DEFAULT_MOCK_CANDIDATES = [
     salary: "₹15,000",
     salarySubtext: "Stipend / Month",
     status: "Selected",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "mock-4",
@@ -62,6 +71,9 @@ export const DEFAULT_MOCK_CANDIDATES = [
     salary: "₹6–8 LPA",
     salarySubtext: "Salary",
     status: "Under Review",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
   {
     id: "mock-5",
@@ -78,5 +90,8 @@ export const DEFAULT_MOCK_CANDIDATES = [
     salary: "₹18,000",
     salarySubtext: "Stipend / Month",
     status: "Under Review",
+    resumeUrl:
+      "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
+    updatedAt: "2026-10-24T10:00:00.000Z",
   },
 ];

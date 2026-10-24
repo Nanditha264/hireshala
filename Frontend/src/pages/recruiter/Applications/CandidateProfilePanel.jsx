@@ -10,6 +10,7 @@ import {
   Mail,
   FileText,
   ExternalLink,
+  Link2,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { StatusBadge } from "../common";
@@ -108,21 +109,26 @@ const CandidateProfilePanel = ({
   const candidateEmail = candidate.email || resume.email || "rahul@example.com";
   const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "+91 98765 11223";
 
-  // Resume URL
+  // Resume URL resolution
   const rawResumeUrl =
     candidate.resumeUrl ||
+    candidate.resumeLink ||
     (typeof candidate.resume === "string" ? candidate.resume : null) ||
     resume?.url ||
     resume?.secureUrl ||
     resume?.fileUrl ||
     resume?.filePath ||
+    resume?.link ||
     (typeof candidate.resumeId === "string" ? candidate.resumeId : null) ||
     candidate.resumeId?.url ||
     candidate.resumeId?.secureUrl ||
     candidate.rawItem?.resumeUrl ||
+    candidate.rawItem?.resumeLink ||
     (typeof candidate.rawItem?.resume === "string" ? candidate.rawItem.resume : null) ||
     candidate.rawItem?.resume?.url ||
     candidate.rawItem?.resume?.secureUrl ||
+    candidate.rawItem?.resume?.fileUrl ||
+    candidate.rawItem?.resume?.link ||
     (typeof candidate.rawItem?.resumeId === "string" ? candidate.rawItem.resumeId : null) ||
     candidate.rawItem?.resumeId?.url ||
     candidate.rawItem?.resumeId?.secureUrl ||
@@ -132,6 +138,42 @@ const CandidateProfilePanel = ({
     rawResumeUrl && typeof rawResumeUrl === "string" && rawResumeUrl.trim() && rawResumeUrl.trim() !== "#"
       ? (/^https?:\/\//i.test(rawResumeUrl.trim()) ? rawResumeUrl.trim() : `https://${rawResumeUrl.trim()}`)
       : null;
+
+  const hasResume = Boolean(resumeUrl || (resume && (resume.fileName || resume.url || resume.secureUrl)));
+
+  const isPdf = Boolean(
+    (resumeUrl && /\.pdf($|\?)/i.test(resumeUrl)) ||
+    (resume?.fileName && /\.pdf$/i.test(resume.fileName)) ||
+    resume?.fileType === "application/pdf" ||
+    (typeof resumeUrl === "string" && resumeUrl.toLowerCase().includes(".pdf"))
+  );
+
+  const resumeDisplayText =
+    resumeUrl ||
+    (resume?.fileName && resume.fileName !== "Resume.url" ? resume.fileName : null) ||
+    "Resume Link";
+
+  const resumeDateVal =
+    candidate.resume?.updatedAt ||
+    candidate.resumeUpdatedAt ||
+    candidate.updatedAt ||
+    candidate.appliedOn ||
+    candidate.shortlistedOn ||
+    candidate.selectedOn ||
+    null;
+
+  const resumeDateText = (() => {
+    if (!resumeDateVal) return "Updated on 24/10/2026";
+    try {
+      const d = new Date(resumeDateVal);
+      if (!Number.isNaN(d.getTime())) {
+        return `Updated on ${d.toLocaleDateString("en-GB")}`;
+      }
+      return `Updated on ${resumeDateVal}`;
+    } catch {
+      return `Updated on ${resumeDateVal}`;
+    }
+  })();
 
   // Status Action Handlers
   const handleReject = async () => {
@@ -407,7 +449,7 @@ const CandidateProfilePanel = ({
             </div>
           </div>
 
-          {/* 6. RESUME / CV CARD */}
+          {/* 6. RESUME LINK CARD */}
           <div className="bg-white border border-slate-200/90 rounded-xl p-4 sm:p-5 shadow-2xs">
             <div className="flex items-center gap-2.5 mb-3">
               <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100/60">
@@ -415,7 +457,7 @@ const CandidateProfilePanel = ({
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">
-                  Resume / CV
+                  Resume Link
                 </h3>
                 <p className="text-[11px] text-slate-400 leading-none">
                   Candidate's uploaded document
@@ -423,41 +465,71 @@ const CandidateProfilePanel = ({
               </div>
             </div>
 
-            <div className="border border-slate-200/80 rounded-xl p-3 sm:p-3.5 bg-white flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-red-50 text-red-600 font-bold text-xs flex items-center justify-center shrink-0 border border-red-100">
-                  PDF
-                </div>
-                <div className="min-w-0">
-                  <h4 className="text-xs sm:text-[13px] font-semibold text-slate-900 truncate">
-                    {resumeUrl
-                      ? candidate.resumeFileName || `${candidateName.replace(/\s+/g, "_")}_Resume.pdf`
-                      : "Resume not uploaded"}
-                  </h4>
-                  <p className="text-[11px] text-slate-400 mt-0.5 truncate">
-                    {resumeUrl
-                      ? "Click to view candidate's uploaded resume document"
-                      : "No resume is available for this application."}
-                  </p>
+            {hasResume && resumeUrl ? (
+              /* Resume Card matching Image 1 */
+              <div className="w-full rounded-xl border border-slate-200 bg-white p-2.5 sm:p-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 w-full">
+                  {/* File Type Icon */}
+                  {isPdf ? (
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#FFF5F5] border border-red-100/60 flex items-center justify-center shrink-0 text-red-500">
+                      <FileText size={16} className="text-red-500" />
+                    </div>
+                  ) : (
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#EEF4FF] border border-blue-100/60 flex items-center justify-center shrink-0 text-[#2563EB]">
+                      <Link2 size={16} />
+                    </div>
+                  )}
+
+                  {/* Resume Details */}
+                  <div className="flex-1 min-w-0">
+                    {/* Link & Uploaded Badge */}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <a
+                        href={resumeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={resumeUrl}
+                        className="text-[12px] sm:text-[13px] font-semibold text-[#2563EB] hover:underline truncate inline-flex items-center gap-1 min-w-0 flex-1"
+                      >
+                        <span className="truncate">{resumeDisplayText}</span>
+                        <ExternalLink size={12} className="shrink-0" />
+                      </a>
+
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 border border-emerald-200 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-medium text-emerald-700 shrink-0">
+                        Uploaded ✓
+                      </span>
+                    </div>
+
+                    {/* Upload Date */}
+                    <div className="mt-1 flex items-center justify-between">
+                      <p className="text-[10px] sm:text-[11px] text-gray-400">
+                        {resumeDateText}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              {resumeUrl ? (
-                <a
-                  href={resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-                >
-                  <span>View</span>
-                  <ExternalLink size={12} />
-                </a>
-              ) : (
+            ) : (
+              /* No Resume State */
+              <div className="border border-dashed border-slate-200 rounded-xl p-3 sm:p-3.5 bg-slate-50/50 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-400">
+                    <FileText size={16} />
+                  </div>
+                  <div className="min-w-0">
+                    <h4 className="text-xs sm:text-[13px] font-semibold text-slate-700 truncate">
+                      Resume not uploaded
+                    </h4>
+                    <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                      No resume is available for this application.
+                    </p>
+                  </div>
+                </div>
                 <span className="text-xs font-medium text-slate-400 shrink-0">
                   Unavailable
                 </span>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
         </div>
