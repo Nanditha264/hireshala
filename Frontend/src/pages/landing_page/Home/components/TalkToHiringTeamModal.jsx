@@ -182,7 +182,12 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (!f.salaryRange.trim()) errs.salaryRange = "Salary / Stipend Range is required";
     if (!f.hiringTimeline) errs.hiringTimeline = "Please select expected hiring timeline";
 
-    if (!f.jobDetails.trim()) errs.jobDetails = "Hiring Requirement / Job Details are required";
+    if (!f.jobDetails.trim()) {
+  errs.jobDetails = "Hiring Requirement / Job Details are required";
+} else if (f.jobDetails.trim().length < 20) {
+  errs.jobDetails =
+    "Job details must be at least 20 characters";
+}
 
     if (Object.keys(errs).length > 0) {
       console.warn("⚠️ [TalkToHiringTeamModal] Validation failed for fields:", errs);
