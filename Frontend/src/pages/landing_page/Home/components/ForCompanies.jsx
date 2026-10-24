@@ -51,22 +51,23 @@ const ForCompanies = () => {
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Post job for free
+                  Post Jobs/Internships for free.
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Receive candidate applications
+                  Get applications from interested candidates.
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Review and manage candidates
+                  Review applications and shortlist suitable candidates.
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Handle screening & interviews yourself
+                  Coordinate interviews and make hiring decisions yourself.
                 </li>
               </ul>
             </div>

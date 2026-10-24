@@ -133,10 +133,7 @@ import {
                     <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
                     Joining support
                   </li>
-                  <li className="flex items-center">
-                    <CheckCircle2 className="mr-2 h-3.5 w-3.5 flex-shrink-0 text-emerald-500" />
-                    Hireshala-Premium Opportunities for client companies
-                  </li>
+                 
                   
                 </ul>
               </div>

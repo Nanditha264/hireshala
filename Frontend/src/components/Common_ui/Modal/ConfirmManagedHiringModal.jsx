@@ -1,11 +1,23 @@
 import { useState, useEffect } from "react";
-import { X, Briefcase, Check, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import {
+  X,
+  Briefcase,
+  Clock,
+  ShieldCheck,
+  Bell,
+  Handshake,
+  CreditCard,
+  Info,
+  Loader2,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";
 
 /**
  * ConfirmManagedHiringModal
  * Dynamic Premium Opportunities application & payment confirmation popup modal.
+ * Styled precisely to match Hireshala Premium Opportunities Figma/Design specification.
  */
 export default function ConfirmManagedHiringModal({
   isOpen,
@@ -14,6 +26,7 @@ export default function ConfirmManagedHiringModal({
   userName = "",
   onConfirmSuccess,
 }) {
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dynamicUserName, setDynamicUserName] = useState(userName || "");
 
@@ -96,42 +109,50 @@ export default function ConfirmManagedHiringModal({
     opportunity?.role ||
     opportunity?.profile ||
     opportunity?.designation ||
-    "Software Developer";
+    "Full Stack Developer";
 
-  const applicantName = dynamicUserName || "Candidate";
-
-  const isJobType =
+  const isInternship =
     String(opportunity?.opportunityType || opportunity?.type || opportunity?.category || "")
       .toLowerCase()
-      .includes("job") ||
+      .includes("intern") ||
     String(opportunity?.applicationType || "")
       .toLowerCase()
-      .includes("job");
+      .includes("intern");
 
-  const categoryText = isJobType ? "JOB APPLICATION" : "INTERNSHIP APPLICATION";
-  const amount = opportunity?.price || opportunity?.amount || opportunity?.fee || 200;
+  const opportunityBadge = isInternship
+    ? "Premium Internship Opportunity"
+    : "Premium Job Opportunity";
 
-  const benefitsList =
-    Array.isArray(opportunity?.benefits) && opportunity.benefits.length > 0
-      ? opportunity.benefits
-      : [
-          "100% Interview Support",
-          "Interview Scheduling",
-          "Selection / Rejection Updates",
-          "Clear Communication",
-          "Joining Support",
-        ];
+  const workType =
+    opportunity?.workMode ||
+    opportunity?.workType ||
+    opportunity?.jobType ||
+    opportunity?.employmentType ||
+    opportunity?.timing ||
+    "Full-time";
+
+  const experienceText =
+    opportunity?.experience ||
+    opportunity?.experienceRequired ||
+    opportunity?.experienceLevel ||
+    "0 - 2 Years";
+
+  const amount =
+    opportunity?.price ??
+    opportunity?.amount ??
+    opportunity?.fee ??
+    199;
 
   const handleContinueAndPay = async () => {
     setIsSubmitting(true);
     try {
       // Simulate payment processing / application submission
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 800));
+
       toast.success("Application & Payment completed successfully!", {
         duration: 4000,
         style: {
-          background: "#0066FF",
+          background: "#0047BA",
           color: "#fff",
           borderRadius: "14px",
           fontWeight: "bold",
@@ -150,133 +171,223 @@ export default function ConfirmManagedHiringModal({
     }
   };
 
+  const handlePolicyClick = (e) => {
+    e.preventDefault();
+    onClose?.();
+    navigate("/candidate/help-support");
+  };
+
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
-      {/* Modal Container */}
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      {/* Modal Card */}
       <div
-        className="relative w-full max-w-[440px] bg-white rounded-[24px] shadow-2xl overflow-hidden transform transition-all animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-[480px] bg-white rounded-[22px] shadow-2xl overflow-hidden transform transition-all animate-in zoom-in-95 duration-200 font-inter"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header - Vibrant Blue Gradient */}
-        <div className="relative bg-gradient-to-r from-[#0052D4] via-[#0066FF] to-[#1E90FF] p-6 text-white">
-          {/* Top Row: Tag & Close Button */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest text-white/80 font-inter">
-              Hireshala · Premium Opportunities
-            </span>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-              aria-label="Close modal"
-            >
-              <X size={15} strokeWidth={2.5} />
-            </button>
-          </div>
+        {/* Header - Deep Royal Blue with ambient curve glow */}
+        <div className="relative bg-[#0047BA] px-6 py-5 text-white overflow-hidden">
+          {/* Background curved glow decoration */}
+          <div
+            className="absolute -top-16 -right-16 w-56 h-56 rounded-full pointer-events-none opacity-20"
+            style={{
+              background: "radial-gradient(circle, #60A5FA 0%, transparent 70%)",
+            }}
+          />
+          <div
+            className="absolute bottom-0 right-10 w-40 h-24 rounded-full pointer-events-none opacity-15"
+            style={{
+              background: "radial-gradient(circle, #93C5FD 0%, transparent 70%)",
+            }}
+          />
 
-          {/* Title & Subtitles */}
-          <h3 className="text-xl sm:text-[22px] font-extrabold text-white mt-3 leading-tight">
-            Confirm Your Application
-          </h3>
-
-          <div className="mt-2 space-y-0.5 text-xs sm:text-sm text-white/90">
-            <p>
-              You're applying for{" "}
-              <strong className="font-extrabold text-white">{roleTitle}</strong>
-            </p>
-            <p>
-              Applying as{" "}
-              <strong className="font-extrabold text-white">{applicantName}</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Body Content */}
-        <div className="p-6 space-y-5 bg-white">
-          {/* Application Category */}
-          <div>
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-              {categoryText}
-            </span>
-
-            {/* Target Role Card */}
-            <div className="flex items-center gap-3.5 p-3.5 bg-[#F0F6FF] border border-[#E0EDFF] rounded-2xl">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 text-[#0066FF] flex items-center justify-center shrink-0 shadow-xs">
-                <Briefcase size={20} className="stroke-[2.2]" />
-              </div>
+          <div className="relative z-10 flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <ShieldCheck
+                className="w-10 h-10 text-white shrink-0 stroke-[2.2]"
+              />
               <div className="min-w-0">
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                  {roleTitle}
-                </h4>
-                <p className="text-xs text-[#0066FF] font-semibold mt-0.5">
-                  Premium Opportunities Application
+                <h3 className="text-[19px] sm:text-[21px] font-bold text-white tracking-tight leading-snug truncate">
+                  Confirm Your Application
+                </h3>
+                <p className="text-[13px] sm:text-[14px] text-blue-100/90 font-normal mt-0.5 truncate">
+                  Hireshala Premium Opportunities
                 </p>
               </div>
             </div>
-          </div>
 
-          {/* Premium Opportunities Benefits */}
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10 transition cursor-pointer shrink-0 mt-0.5"
+              aria-label="Close modal"
+            >
+              <X size={20} strokeWidth={2.2} />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 pt-5 bg-white space-y-4">
+          {/* Role Header & Metadata */}
           <div>
-            <h4 className="text-sm font-bold text-slate-900 mb-3">
-              Premium Opportunities Benefits
+            <h4 className="text-[19px] sm:text-[20px] font-bold text-[#0F172A] leading-snug">
+              {roleTitle}
             </h4>
 
-            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
-              {benefitsList.map((benefit) => (
-                <div key={benefit} className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                    <Check size={11} strokeWidth={3} />
-                  </div>
-                  <span className="text-xs font-semibold text-slate-700 truncate">
-                    {benefit}
-                  </span>
-                </div>
-              ))}
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-[12px] sm:text-[13px] text-[#334155] font-medium">
+              <div className="flex items-center gap-1.5">
+                <Briefcase className="w-4 h-4 text-[#0047BA]" strokeWidth={2} />
+                <span>{opportunityBadge}</span>
+              </div>
+              <span className="text-slate-300">|</span>
+              <div className="flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-[#0047BA]" strokeWidth={2} />
+                <span>{workType}</span>
+              </div>
+              <span className="text-slate-300">|</span>
+              <div className="flex items-center gap-1.5">
+                {/* 3-bar experience indicator */}
+                <svg
+                  className="w-3.5 h-3.5 text-[#0047BA]"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                >
+                  <rect x="2" y="9" width="2.5" height="5" rx="1" />
+                  <rect x="6.75" y="6" width="2.5" height="8" rx="1" />
+                  <rect x="11.5" y="3" width="2.5" height="11" rx="1" />
+                </svg>
+                <span>{experienceText}</span>
+              </div>
             </div>
+
+            <p className="text-[13px] text-slate-500 mt-2 font-normal">
+              Review your application benefits and fee before continuing.
+            </p>
           </div>
 
-          {/* Payment Card */}
-          <div className="flex items-center justify-between p-4 bg-slate-50 border border-slate-100 rounded-2xl">
-            <div>
-              <span className="text-sm font-bold text-slate-900 block">
-                Premium Opportunities
-              </span>
-              <span className="text-[11px] text-slate-500 font-medium">
-                One-time service charge
-              </span>
-            </div>
-            <div className="text-right">
-              <span className="text-2xl font-black text-[#0066FF]">
-                ₹{amount}
-              </span>
-            </div>
-          </div>
+          {/* Divider */}
+          <div className="h-px bg-slate-100" />
 
-          {/* Action Button */}
+          {/* Your Premium Benefits */}
           <div>
+            <h5 className="text-[15px] font-bold text-[#0F172A] mb-3">
+              Your Premium Benefits
+            </h5>
+
+            <div className="space-y-3.5">
+              {/* Benefit 1 */}
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
+                  <ShieldCheck className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
+                </div>
+                <div>
+                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
+                    100% Interview Guarantee
+                  </p>
+                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
+                    A guaranteed interview opportunity under the applicable program terms.
+                  </p>
+                </div>
+              </div>
+
+              {/* Benefit 2 */}
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
+                  <Bell className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
+                </div>
+                <div>
+                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
+                    Selection & Rejection Updates
+                  </p>
+                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
+                    Receive updates on your application status.
+                  </p>
+                </div>
+              </div>
+
+              {/* Benefit 3 */}
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
+                  <Handshake className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
+                </div>
+                <div>
+                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
+                    Onboarding Support
+                  </p>
+                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
+                    Get guidance through the onboarding process if you are selected.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Application Fee Box */}
+          <div className="bg-[#EFF6FF] rounded-[16px] p-4 flex items-center justify-between border border-[#DBEAFE]/60">
+            <div>
+              <span className="text-[12px] sm:text-[13px] text-[#475569] font-medium block">
+                Application fee
+              </span>
+              <div className="text-[26px] sm:text-[28px] font-bold text-[#0047BA] leading-tight my-0.5">
+                ₹{amount}
+              </div>
+              <span className="text-[11px] sm:text-[12px] text-slate-500 font-normal">
+                One opportunity · One application
+              </span>
+            </div>
+            <div className="text-[#0047BA] pr-1 shrink-0">
+              <CreditCard className="w-10 h-10 stroke-[1.8]" />
+            </div>
+          </div>
+
+          {/* Terms & Refund Disclaimer */}
+          <div className="flex items-start gap-2.5 pt-1">
+            <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" strokeWidth={2} />
+            <div className="text-[11px] sm:text-[12px] text-slate-600 leading-normal">
+              <span>
+                The fee covers your application to this opportunity only. It does not guarantee selection or a job offer. Please review the guarantee and refund terms before payment.
+              </span>
+              <div>
+                <button
+                  type="button"
+                  onClick={handlePolicyClick}
+                  className="text-[#0047BA] font-semibold hover:underline inline-flex items-center gap-1 mt-1 text-[11px] sm:text-[12px] cursor-pointer"
+                >
+                  <span>View Guarantee & Refund Policy</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-1/2 h-[46px] rounded-[10px] border border-[#0047BA] text-[#0047BA] font-semibold text-[14px] hover:bg-blue-50/50 transition cursor-pointer flex items-center justify-center"
+            >
+              Cancel
+            </button>
+
             <button
               type="button"
               disabled={isSubmitting}
               onClick={handleContinueAndPay}
-              className="w-full h-12 bg-[#0066FF] hover:bg-[#0052D4] disabled:bg-blue-400 text-white font-bold text-sm sm:text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-blue-500/25 active:scale-[0.99] transition-all cursor-pointer disabled:cursor-not-allowed"
+              className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {isSubmitting ? (
                 <span className="flex items-center gap-2">
-                  <Loader2 size={18} className="animate-spin text-white shrink-0" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                   <span>Processing...</span>
                 </span>
               ) : (
-                <span>Continue & Pay ₹{amount} →</span>
+                <span>Proceed to Pay ₹{amount}</span>
               )}
             </button>
-
-            {/* Footer Terms Note */}
-            <p className="text-[11px] text-slate-400 text-center font-medium mt-3 leading-tight">
-              Your application will be automatically submitted after successful payment.
-            </p>
-            <p className="text-[10px] text-slate-400 text-center font-medium mt-1">
-              By continuing, you agree to Hireshala's Premium Opportunities service terms.
-            </p>
           </div>
         </div>
       </div>
