@@ -43,7 +43,7 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm">
-          <span>Manage your jobs, internships and candidates from one place.</span>
+          <span>Manage your job and internship postings, applications, and candidates in one place.</span>
         </div>
       </div>
 

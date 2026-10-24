@@ -92,7 +92,7 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8 font-inter">
+    <div className="min-h-screen bg-[#F8FAFC] p-4   font-inter">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 max-w-5xl mx-auto">
         <div>

@@ -11,7 +11,7 @@ const CareerProgram = () => {
             Career Programs
           </span>
 
-          <h2 className="mt-1 text-xl md:text-3xl font-extrabold text-slate-900 font-inter">
+          <h2 className="mt-1 text-xl md:text-3xl font-extrabold text-slate-900  font-inter">
             Build Your Career.
           </h2>
 
@@ -81,7 +81,7 @@ const CareerProgram = () => {
           </div>
 
           {/* Corporate Launchpad */}
-          <div className="flex flex-col justify-between rounded-2xl bg-[#0b1329] p-8 text-white shadow-md transition duration-200 hover:-translate-y-1">
+          <div className="flex flex-col justify-between rounded-2xl bg-[#00143D] p-8 text-white shadow-md transition duration-200 hover:-translate-y-1">
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-extrabold text-blue-400">

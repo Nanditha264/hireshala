@@ -67,7 +67,7 @@ const ForCompanies = () => {
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Manage Interviews and Make Hiring Decisions
+                  Coordinate interviews and make hiring decisions yourself.
                 </li>
               </ul>
             </div>
@@ -85,7 +85,7 @@ const ForCompanies = () => {
           </div>
 
           {/* Card 2 — Managed Hiring */}
-          <div className="relative flex flex-col justify-between rounded-2xl bg-[#0b1329] p-8 text-white shadow-md">
+          <div className="relative flex flex-col justify-between rounded-2xl bg-[#00143D] p-8 text-white shadow-md">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <span className="rounded-md bg-blue-900/60 px-2.5 py-1 text-xs font-semibold text-blue-300">
