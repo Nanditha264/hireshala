@@ -15,7 +15,6 @@ import {
   MoreVertical,
   Edit3,
   Lock,
-  Unlock,
   Trash2,
   Users,
   CheckCircle2,
@@ -193,8 +192,7 @@ const ListingsTable = ({
   };
 
   const handleToggleClose = (item) => {
-    const isAct = item.status?.toUpperCase() === "ACTIVE";
-    setActiveConfirmModal({ type: isAct ? "close" : "reopen", item });
+    setActiveConfirmModal({ type: "close", item });
   };
 
   const handleDelete = (item) => {
@@ -634,28 +632,21 @@ const ListingsTable = ({
                                   <span>Edit</span>
                                 </button>
 
-                                <button
-                                  type="button"
-                                  onMouseDown={(e) => e.stopPropagation()}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveActionMenuId(null);
-                                    handleToggleClose(item);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
-                                >
-                                  {isActiveStatus ? (
-                                    <>
-                                      <Lock className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Close</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Unlock className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Reopen</span>
-                                    </>
-                                  )}
-                                </button>
+                                {isActiveStatus && (
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setActiveActionMenuId(null);
+                                      handleToggleClose(item);
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                  >
+                                    <Lock className="w-3.5 h-3.5 text-slate-500" />
+                                    <span>Close</span>
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"

@@ -329,25 +329,21 @@ const JobSummary = ({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleClose}
-            disabled={isUpdatingStatus}
-            className="w-full mt-4 py-2.5 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm text-center transition-colors shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isCurrentlyClosed
-              ? isIntern
-                ? "Reopen Internship"
-                : "Reopen Job"
-              : isIntern
-              ? "Close Internship"
-              : "Close Job"}
-          </button>
+          {!isCurrentlyClosed && (
+            <button
+              type="button"
+              onClick={onToggleClose}
+              disabled={isUpdatingStatus}
+              className="w-full mt-4 py-2.5 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-sm text-center transition-colors shadow-2xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isIntern ? "Close Internship" : "Close Job"}
+            </button>
+          )}
 
           <p className="text-xs text-slate-500 mt-3 font-normal leading-relaxed">
             {isIntern
-              ? "Closing an internship hides it from candidates. You can reopen it later."
-              : "Closing a job hides it from candidates. You can reopen it later."}
+              ? "Closing an internship hides it from candidates."
+              : "Closing a job hides it from candidates."}
           </p>
         </div>
       </div>
