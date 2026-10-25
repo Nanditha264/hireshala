@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Tag } from "lucide-react";
 
 import profileImg from "../../../../assets/images/male avatar.svg";
 import iconPeople2 from "../../../../assets/icons/Icon_people2.svg";
@@ -12,6 +12,11 @@ const DEFAULT_MENU_ITEMS = [
     label: "Your Profile",
     path: "/recruiter/profile",
     icon: iconPeople2,
+  },
+  {
+    label: "Plans & Pricing",
+    path: "/recruiter/pricing",
+    iconLucide: Tag,
   },
 ];
 
@@ -29,7 +34,9 @@ export default function RecruiterProfileDropdown({
 
   const firstName = recruiterInfo.firstName?.trim() || "";
   const lastName = recruiterInfo.lastName?.trim() || "";
-  const displayName = firstName ? `${firstName} ${lastName}`.trim() : "User";
+  const displayName = firstName
+    ? `${firstName} ${lastName}`.trim()
+    : recruiterInfo.name?.trim() || "User";
   const displayEmail = recruiterInfo.email || "user@Hireshala.com";
 
   // Calculate coordinates to align dropdown nicely under the trigger button
@@ -83,23 +90,31 @@ export default function RecruiterProfileDropdown({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label="User profile menu"
-        className="relative z-10 flex items-center gap-1 md:justify-between px-2 md:px-3 h-[38px] md:h-[51px] md:w-[163px] border border-[#C3C6D5] rounded-full md:rounded-[20px] bg-[#EEF4FF] hover:bg-[#E4EDFF] transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98]"
+        className="relative z-10 flex items-center justify-between gap-3 px-3 h-[42px] md:h-[48px] md:min-w-[170px] md:max-w-[220px] border border-[#CBD5E1] rounded-full md:rounded-[22px] bg-[#EEF4FF] hover:bg-[#E4EDFF] transition-all duration-200 cursor-pointer shadow-sm active:scale-[0.98]"
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
           <UserAvatar
             src={profileImg}
             name={displayName}
-            className="w-7 h-7 md:w-[30px] md:h-[30px] rounded-full object-cover"
+            className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full object-cover shrink-0 ring-2 ring-white/90 shadow-2xs"
           />
-          <span className="hidden md:block text-[15px] font-semibold text-[#31373F] truncate max-w-[85px]">
-            {firstName || "User"}
-            <h5 className="text-[10px] font-normal text-[#434653] truncate ">Recruiter</h5>
-          </span>
+          <div className="hidden md:flex flex-col text-left min-w-0 justify-center">
+            <span className="text-[13.5px] font-semibold text-slate-900 truncate leading-tight tracking-tight">
+              {displayName}
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+              <span className="text-[11px] font-medium text-slate-600 leading-tight">
+                Recruiter
+              </span>
+            </div>
+          </div>
         </div>
         <ChevronDown
-          size={18}
-          className={`text-[#4B5563] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""
-            }`}
+          size={16}
+          className={`text-slate-600 transition-transform duration-200 shrink-0 ${
+            isOpen ? "rotate-180" : ""
+          }`}
         />
       </button>
 
@@ -126,9 +141,14 @@ export default function RecruiterProfileDropdown({
             >
               {/* User Info Header */}
               <div className="bg-[#EEF4FF] p-4 border-b border-[#C4C6D3] flex flex-col justify-center shrink-0">
-                <h4 className="text-base font-bold text-[#121C28] truncate leading-tight">
-                  {displayName}
-                </h4>
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-base font-bold text-[#121C28] truncate leading-tight">
+                    {displayName}
+                  </h4>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-[#012C95]">
+                    Recruiter
+                  </span>
+                </div>
                 <p className="text-sm font-normal text-[#434653] truncate mt-1">
                   {displayEmail}
                 </p>
@@ -149,6 +169,9 @@ export default function RecruiterProfileDropdown({
                         alt=""
                         className="w-4 h-4 object-contain shrink-0"
                       />
+                    )}
+                    {item.iconLucide && (
+                      <item.iconLucide size={16} className="text-[#003996] shrink-0" />
                     )}
                     <span className="text-sm text-[#121C28] font-normal group-hover:font-semibold transition-all">
                       {item.label}
