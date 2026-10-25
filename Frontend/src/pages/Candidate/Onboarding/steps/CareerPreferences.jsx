@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import Stepper from "../Components/Stepper";
@@ -35,6 +35,7 @@ const CareerPreferences = () => {
   const { percentage, setPercentage } = useProfilePercentage();
   const { isLoading, handleSubmit } = useSubmitHandler();
 
+  const [openToWork, setOpenToWork] = useState(true);
   const [opportunity, setOpportunity] = useState("");
   const [workMode, setWorkMode] = useState("");
   const [role, setRole] = useState("");
@@ -150,6 +151,9 @@ const CareerPreferences = () => {
           if (locVal) {
             setLocation(mapCityToOption(locVal));
           }
+          if (prefs.openToWork !== undefined) {
+            setOpenToWork(Boolean(prefs.openToWork));
+          }
         }
       } catch (err) {
         console.error("Failed to load candidate preferences from DB:", err);
@@ -164,6 +168,7 @@ const CareerPreferences = () => {
         if (savedData.role) setRole(savedData.role);
         if (savedData.location) setLocation(mapCityToOption(savedData.location));
         if (savedData.customCity) setCustomCity(savedData.customCity);
+        if (savedData.openToWork !== undefined) setOpenToWork(savedData.openToWork);
       } catch (error) {
         console.error("Failed to load career preferences from localStorage:", error);
       }
@@ -185,6 +190,7 @@ const CareerPreferences = () => {
     role,
     location,
     customCity,
+    openToWork,
   });
 
   // =========================================================
@@ -235,6 +241,7 @@ const CareerPreferences = () => {
       skills: roleArr.length ? roleArr : ["Communication"],
       availabilityToJoin: "Immediate",
       willingToRelocate: false,
+      openToWork,
     };
 
     await handleSubmit(
@@ -277,10 +284,11 @@ const CareerPreferences = () => {
             </div>
           </div>
 
+
           {/* =================================================
               PREFERENCES FORM GRID
           ================================================= */}
-          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
             {/* ROW 1 LEFT: CHOOSE AN OPPORTUNITY */}
             <Select
               label="Choose an opportunity"
@@ -381,6 +389,68 @@ const CareerPreferences = () => {
                   </p>
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* =================================================
+              OPEN TO WORK? CARD (BOTTOM)
+          ================================================= */}
+          <div className="mt-6 rounded-2xl border border-[#D5DAE3] bg-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#EEF4FF] text-[#1D61E7] border border-[#D0E2FF] flex items-center justify-center shrink-0">
+                <Check size={20} strokeWidth={2.5} />
+              </div>
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-[#20242A] tracking-tight flex items-center gap-1">
+                  <span>Open to Work?</span>
+                  <span className="text-[#1D61E7]">*</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-[#98A2B3] font-normal mt-0.5">
+                  Let recruiters know if you&apos;re currently looking for opportunities.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 self-start md:self-center">
+              {/* Yes, I'm open */}
+              <button
+                type="button"
+                onClick={() => setOpenToWork(true)}
+                className={`px-4 sm:px-5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all cursor-pointer ${
+                  openToWork
+                    ? "border-2 border-[#1D61E7] bg-blue-50/50 text-[#1D61E7] shadow-2xs"
+                    : "border-[#D5DAE3] bg-white hover:bg-slate-50 text-[#475467] font-medium"
+                }`}
+              >
+                <span
+                  className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                    openToWork
+                      ? "border-4 border-[#1D61E7] bg-white"
+                      : "border border-slate-300 bg-white"
+                  }`}
+                />
+                <span>Yes, I&apos;m open</span>
+              </button>
+
+              {/* Not now */}
+              <button
+                type="button"
+                onClick={() => setOpenToWork(false)}
+                className={`px-4 sm:px-5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-center gap-2.5 transition-all cursor-pointer ${
+                  !openToWork
+                    ? "border-2 border-[#1D61E7] bg-blue-50/50 text-[#1D61E7] font-semibold shadow-2xs"
+                    : "border-[#D5DAE3] bg-white hover:bg-slate-50 text-[#475467] font-medium"
+                }`}
+              >
+                <span
+                  className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                    !openToWork
+                      ? "border-4 border-[#1D61E7] bg-white"
+                      : "border border-slate-300 bg-white"
+                  }`}
+                />
+                <span>Not now</span>
+              </button>
             </div>
           </div>
 

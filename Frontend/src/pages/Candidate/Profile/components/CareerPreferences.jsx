@@ -56,6 +56,11 @@ const CareerPreferences = ({ profileData }) => {
 
   const rightColumn = [
     {
+      icon: Briefcase,
+      label: "Open to Work",
+      value: preferences.openToWork === false ? "Not now" : "Yes, I'm open",
+    },
+    {
       icon: Monitor,
       label: "Preferred Work Mode",
       value: preferences.workMode || "NA",
@@ -65,7 +70,6 @@ const CareerPreferences = ({ profileData }) => {
       label: "Availability to Join",
       value: preferences.availabilityToJoin || "NA",
     },
-
     {
       icon: Plane,
       label: "Ready to Relocate",
