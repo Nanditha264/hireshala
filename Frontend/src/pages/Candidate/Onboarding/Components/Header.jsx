@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Bell } from "lucide-react";
+import { ChevronDown, Bell, LayoutDashboard } from "lucide-react";
 import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
@@ -119,6 +119,15 @@ function Header({
 
                 {/* Menu Items */}
                 <div className="px-2 py-3 flex flex-col gap-1 border-b border-dashed border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={() => go("/student/dashboard")}
+                    className={menuItemStyle}
+                  >
+                    <LayoutDashboard className="w-[22px] h-[22px] shrink-0 text-[#2D3748]" />
+                    <span>Dashboard</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => go("/student/profile")}
