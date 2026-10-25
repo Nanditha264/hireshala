@@ -501,20 +501,18 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
 
             {/* 4. Apply By / Deadline */}
             <div className="flex items-center gap-3">
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                isExpired
+              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${isExpired
                   ? "bg-red-50 text-red-600 border-red-200"
                   : "bg-amber-50 text-amber-600 border-amber-100/80"
-              }`}>
+                }`}>
                 <CalendarDays className="h-4 w-4" strokeWidth={1.8} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Apply By
                 </p>
-                <p className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${
-                  isExpired ? "text-red-600" : "text-slate-900"
-                }`} title={deadlineDisplay}>
+                <p className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${isExpired ? "text-red-600" : "text-slate-900"
+                  }`} title={deadlineDisplay}>
                   {deadlineDisplay || "Open"}
                 </p>
               </div>
@@ -555,6 +553,9 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           </div>
         </div>
 
+
+        <PremiumOpportunityBanner variant="mini" />
+
         {/* ================= ABOUT THE ROLE ================= */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-3.5 pb-3 border-b border-slate-100">
@@ -580,11 +581,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
               <p className="text-xs sm:text-sm text-slate-400 italic">No description provided for this role.</p>
             )
           }
-
-          {/* Mini Premium Opportunity Promo Banner */}
-          <div className="mt-3.5 pt-3 border-t border-slate-100">
-            <PremiumOpportunityBanner variant="mini" />
-          </div>
         </div>
 
         {/* ================= HIRING HIGHLIGHTS ================= */}

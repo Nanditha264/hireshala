@@ -47,14 +47,14 @@ export default function DescriptionSection({
 }) {
   return (
     <div className="mt-10 space-y-8 text-slate-700 leading-relaxed text-[15px]">
+      {/* Mini Premium Banner (Above About the Role) */}
+      <PremiumOpportunityBanner variant="mini" />
+
       {/* About the Role */}
       {description && (
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-bold text-[#0D1B3E]">About the Role</h2>
           {renderHtmlOrList(description)}
-          <div className="mt-3">
-            <PremiumOpportunityBanner variant="mini" />
-          </div>
         </div>
       )}
 
