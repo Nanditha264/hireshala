@@ -32,8 +32,7 @@ const AdminRouter = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
-        <Route path="login" element={<AdminLogin />} />
-        {/* <Route element={<ProtectedRoute redirectTo="/candidate-login" allowedRoles={["admin", "sub-admin"]} />}> */}
+        {/* Common predictable /admin/login route is disabled to prevent automated guessing */}
         {/* Admin Layout */}
         <Route path="/" element={<AdminLayout />}>
           <Route path="dashboard" element={<Dashboard />} />

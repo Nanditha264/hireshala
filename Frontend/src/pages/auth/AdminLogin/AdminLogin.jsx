@@ -19,10 +19,35 @@ export default function AdminLogin() {
   const [errors, setErrors] = useState({ email: "", password: "" });
 
   useEffect(() => {
-    setAuthMeta({
-      title: "Admin Login | HireShala",
-      description: "System Control & Administration platform login.",
-    });
+    // Anti-Google & Anti-Crawler Shield: ensures Google NEVER indexes or snippets this URL
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.setAttribute("name", "robots");
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.setAttribute(
+      "content",
+      "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    );
+
+    let metaGoogle = document.querySelector('meta[name="googlebot"]');
+    if (!metaGoogle) {
+      metaGoogle = document.createElement("meta");
+      metaGoogle.setAttribute("name", "googlebot");
+      document.head.appendChild(metaGoogle);
+    }
+    metaGoogle.setAttribute(
+      "content",
+      "noindex, nofollow, noarchive, nosnippet"
+    );
+
+    document.title = "System Control";
+
+    return () => {
+      metaRobots?.remove();
+      metaGoogle?.remove();
+    };
   }, []);
 
   const handleBack = () => {

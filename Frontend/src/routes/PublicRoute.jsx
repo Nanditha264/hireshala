@@ -260,9 +260,11 @@ const PublicRoute = () => {
 
         {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
         <Route element={<GuestRoute />}>
-          {/* Admin Auth */}
-          <Route path="/admin-login" element={<AdminLogin />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
+          {/* Super Admin Secret Route (Unguessable & Anti-Crawl) */}
+          <Route
+            path={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
+            element={<AdminLogin />}
+          />
 
           {/* Recruiter Auth */}
           <Route path="/recruiter-login" element={<RecruiterLogin />} />
