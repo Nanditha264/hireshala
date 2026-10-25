@@ -246,10 +246,11 @@ export default function PostInternship() {
   // Populate form if editing
   useEffect(() => {
     if (editItem) {
-      const statusStr = String(editItem.status || editItem.rawStatus || '').toUpperCase();
-      if (statusStr && statusStr !== 'DRAFT' && statusStr !== 'REJECT' && statusStr !== 'REJECTED') {
-        alert('Only draft or rejected listings can be edited.');
-        navigate('/recruiter/internships', { replace: true });
+      const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
+      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+      if (statusStr && !isAllowedToEdit) {
+        toast.error("Only draft or rejected listings can be edited.");
+        navigate("/recruiter/internships", { replace: true });
         return;
       }
       if (editItem.postingPlan || editItem.plan) {

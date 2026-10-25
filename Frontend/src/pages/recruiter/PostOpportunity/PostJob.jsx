@@ -209,8 +209,9 @@ export default function PostJob() {
   useEffect(() => {
     const editItem = location.state?.editItem;
     if (editItem) {
-      const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase();
-      if (statusStr && statusStr !== "DRAFT" && statusStr !== "REJECT" && statusStr !== "REJECTED") {
+      const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
+      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+      if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
         navigate("/recruiter/jobs", { replace: true });
         return;

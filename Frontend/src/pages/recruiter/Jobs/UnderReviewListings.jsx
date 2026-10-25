@@ -34,7 +34,7 @@ const ActionMenuPopup = ({ isOpen, onClose, onEdit, onDelete, isEditable = false
         <button
           type="button"
           disabled={!isEditable}
-          title={!isEditable ? "Only draft or rejected listings can be edited" : undefined}
+          title={!isEditable ? "Only draft, under review, or rejected listings can be edited" : undefined}
           onClick={isEditable ? onEdit : undefined}
           className={`w-full h-[40px] px-2 flex items-center gap-3 rounded-[6px] ${
             isEditable ? "cursor-pointer hover:bg-slate-50" : "opacity-40 cursor-not-allowed"
@@ -122,7 +122,7 @@ const TableRow = ({ item, index, isActiveMenu, onToggleMenu, onCloseMenu, onDele
         <ActionMenuPopup
           isOpen={isActiveMenu}
           onClose={onCloseMenu}
-          isEditable={["DRAFT", "REJECT", "REJECTED"].includes(String(item.status || item.rawStatus || "").toUpperCase())}
+          isEditable={["DRAFT", "REJECT", "REJECTED"].includes(String(item.status || item.rawStatus || item.rawJob?.status || "").toUpperCase().replace(/[-_]/g, " "))}
           onEdit={() => {
             onCloseMenu();
             onEditRequest(item);
