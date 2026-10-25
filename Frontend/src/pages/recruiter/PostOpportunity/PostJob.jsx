@@ -233,6 +233,13 @@ export default function PostJob() {
         return benMap;
       });
     }
+
+    if (location.state?.plan) {
+      const p = String(location.state.plan).toLowerCase();
+      if (p === "starter" || p === "premium" || p === "paid") {
+        setPostingPlan("premium");
+      }
+    }
   }, [location.state, navigate]);
 
   // Synchronized Validation State for Minimum & Maximum CTC
@@ -1071,6 +1078,9 @@ export default function PostJob() {
         onSelectPlan={handlePublishWithPlan}
         opportunityType="job"
         isSubmitting={isSubmitting}
+        usedCount={postingQuota.used}
+        remainingCount={postingQuota.remaining}
+        freeLimit={postingQuota.total}
       />
 
       <UnderReviewModal

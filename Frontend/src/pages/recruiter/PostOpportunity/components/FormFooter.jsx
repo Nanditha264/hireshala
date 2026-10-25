@@ -95,7 +95,7 @@ const FormFooter = ({
               }`}
             >
               {isPremium ? <Sparkles size={13} /> : <CheckCircle2 size={13} />}
-              {isPremium ? "Premium Featured" : "Free Plan"}
+              {isPremium ? "Starter (Per Job Post)" : "Free Plan"}
             </span>
           </div>
 
@@ -104,7 +104,7 @@ const FormFooter = ({
             <span className="text-slate-500 font-medium">Application Limit</span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200/80">
               <Users size={13} className="text-slate-400" />
-              {isPremium ? "1,000 applications" : "50 applications"}
+              {isPremium ? "Unlimited applications" : "50 applications"}
             </span>
           </div>
         </div>

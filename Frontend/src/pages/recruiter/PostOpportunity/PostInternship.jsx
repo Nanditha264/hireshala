@@ -264,7 +264,13 @@ export default function PostInternship() {
       setSkills(initialData.skills);
       setPerks(initialData.perks);
     }
-  }, [editItem, navigate]);
+    if (location.state?.plan) {
+      const p = String(location.state.plan).toLowerCase();
+      if (p === 'starter' || p === 'premium' || p === 'paid') {
+        setPostingPlan('premium');
+      }
+    }
+  }, [editItem, location.state, navigate]);
 
   // Handlers
   const handleInputChange = (field, value) => {
@@ -944,6 +950,9 @@ export default function PostInternship() {
         onSelectPlan={handlePublishWithPlan}
         opportunityType="internship"
         isSubmitting={submitting}
+        usedCount={postingQuota.used}
+        remainingCount={postingQuota.remaining}
+        freeLimit={postingQuota.total}
       />
 
       <UnderReviewModal
