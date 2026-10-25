@@ -7,7 +7,7 @@ import { LuFileText } from "react-icons/lu";
 import {
   LayoutDashboard,
   Briefcase,
-  
+
   File,
   GraduationCap,
   Sparkles,
@@ -27,6 +27,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       name: "Dashboard",
       path: "/admin/dashboard",
       icon: LayoutDashboard,
+    },
+    {
+      name: "User Management",
+      path: "/admin/user-management",
+      icon: LuUsers,
     },
     {
       name: "Industry Partners",
@@ -79,7 +84,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Rocket,
     },
     {
-      name: "Account Status (Student)",
+      name: "User Management",
       path: "/admin/account-status-student",
       icon: UserCheck,
     },
@@ -108,7 +113,7 @@ const AdminSidebar = ({ closeSidebar }) => {
 
   return (
     <div className="w-[310px] h-full bg-white border-r border-gray-200 overflow-y-auto shrink-0 flex flex-col">
-      
+
       {/* Navigation Links */}
       <nav className="flex-1 py-6 px-4 flex flex-col gap-2">
         {menuItems.map((item) => {
@@ -122,10 +127,9 @@ const AdminSidebar = ({ closeSidebar }) => {
               className={({ isActive }) =>
                 `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
                 text-[15px] font-medium transition-colors
-                ${
-                  isActive
-                    ? "bg-[#E7EEF8] text-[#012C95]"
-                    : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
+                ${isActive
+                  ? "bg-[#E7EEF8] text-[#012C95]"
+                  : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
                 }`
               }
             >
@@ -159,10 +163,9 @@ const AdminSidebar = ({ closeSidebar }) => {
           className={({ isActive }) =>
             `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
             text-[15px] font-medium transition-colors
-            ${
-              isActive
-                ? "bg-[#E7EEF8] text-[#012C95]"
-                : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
+            ${isActive
+              ? "bg-[#E7EEF8] text-[#012C95]"
+              : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
             }`
           }
         >

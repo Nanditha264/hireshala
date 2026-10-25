@@ -71,7 +71,7 @@ const StudentAccountTable = () => {
             <div className="overflow-x-auto scrollbar-none">
                 <table className="w-full text-left border-collapse min-w-[940px] lg:min-w-full table-auto">
                     <thead>
-                        <tr className="border-b border-slate-200/80 bg-slate-50/50 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
+                        <tr className="border-b border-slate-200/80 bg-slate-50/50 text-[10px] sm:text-[10px] font-semibold uppercase tracking-wider text-slate-500 leading-snug">
                             <th className="py-3 px-2 w-10 text-center">S.NO.</th>
                             <th className="py-3 px-2 sm:px-3">STUDENT NAME & EMAIL</th>
                             <th className="py-3 px-2">UNIQUE ID</th>

@@ -47,6 +47,7 @@ const AdminRouter = () => {
           <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
           <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
           <Route path="account-status-student" element={<StudentAccountStatus />} />
+          <Route path="user-management" element={<StudentAccountStatus />} />
           <Route path="payment-management" element={<PaymentManagement />} />
           <Route path="recruiter-account-management" element={<RecruiterManagement />} />
           <Route path="role-and-permission" element={<RolePermission />} />
