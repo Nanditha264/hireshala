@@ -581,9 +581,9 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             )
           }
 
-          {/* Compact Premium Opportunity Promo Banner */}
-          <div className="mt-4 pt-3.5 border-t border-slate-100">
-            <PremiumOpportunityBanner />
+          {/* Mini Premium Opportunity Promo Banner */}
+          <div className="mt-3.5 pt-3 border-t border-slate-100">
+            <PremiumOpportunityBanner variant="mini" />
           </div>
         </div>
 

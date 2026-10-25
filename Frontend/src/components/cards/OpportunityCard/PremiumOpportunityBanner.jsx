@@ -2,8 +2,49 @@ import React from "react";
 import { Crown, Check, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-export default function PremiumOpportunityBanner({ className = "" }) {
+export default function PremiumOpportunityBanner({ className = "", variant = "default" }) {
   const navigate = useNavigate();
+
+  const handleExplore = () => {
+    navigate("/student/premium-opportunities");
+  };
+
+  if (variant === "mini") {
+    return (
+      <div
+        className={`w-full rounded-xl bg-gradient-to-r from-[#021845] via-[#042466] to-[#021845] border border-[#163B7C] p-2.5 sm:px-4 sm:py-2.5 shadow-sm relative overflow-hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 ${className}`}
+      >
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[#092257] border border-[#1C3E84] flex items-center justify-center shrink-0 shadow-inner">
+            <Crown size={15} className="text-[#FACC15] fill-[#FACC15]" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[9.5px] font-bold text-[#FACC15] uppercase tracking-wider">
+                HireShala Premium
+              </span>
+              <span className="text-white/30 text-[9.5px]">•</span>
+              <span className="text-[11px] font-semibold text-white">
+                More Opportunities. <span className="text-[#3B82F6]">More Support.</span>
+              </span>
+            </div>
+            <p className="text-[10px] text-blue-200/80 font-light mt-0.5 truncate">
+              Interview Guarantee • Selection Updates • Onboarding Support
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExplore}
+          className="shrink-0 self-end sm:self-center px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#EAB308] hover:from-[#FEF08A] hover:to-[#FACC15] text-[#0F172A] font-semibold text-[10.5px] flex items-center gap-1.5 shadow-2xs transition-all hover:scale-[1.01] active:scale-[0.98] cursor-pointer"
+        >
+          <span>Explore Premium</span>
+          <ArrowRight size={11} strokeWidth={2.2} />
+        </button>
+      </div>
+    );
+  }
 
   const benefits = [
     "Interview Guarantee",
@@ -11,10 +52,6 @@ export default function PremiumOpportunityBanner({ className = "" }) {
     "Onboarding Support",
     "Access to Premium Opportunities",
   ];
-
-  const handleExplore = () => {
-    navigate("/student/premium-opportunities");
-  };
 
   return (
     <div

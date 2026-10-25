@@ -1,5 +1,7 @@
 
 
+import PremiumOpportunityBanner from "../../../cards/OpportunityCard/PremiumOpportunityBanner";
+
 const renderHtmlOrList = (content) => {
   if (!content) return null;
 
@@ -50,6 +52,9 @@ export default function DescriptionSection({
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-bold text-[#0D1B3E]">About the Role</h2>
           {renderHtmlOrList(description)}
+          <div className="mt-3">
+            <PremiumOpportunityBanner variant="mini" />
+          </div>
         </div>
       )}
 
