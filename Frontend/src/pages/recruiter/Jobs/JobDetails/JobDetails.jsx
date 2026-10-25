@@ -5,13 +5,21 @@ import toast from "react-hot-toast";
 // Import local components
 import JobHeader from "./Components/JobHeader";
 import CandidateStatCards from "./Components/CandidateStatCards";
-import JobPerformance from "./Components/JobPerformance";
 import JobSummary from "./Components/JobSummary";
 import { ConfirmationModal } from "../../common";
 
 // Import API services
-import { getRecruiterPostedJobById, deleteJob } from "../../../../services/recuriter/recruiter-job";
-import { getRecruiterPostedInternshipById, deleteInternship } from "../../../../services/recuriter/recruiter-internship";
+import {
+  getRecruiterPostedJobById,
+  deleteJob,
+  updateJob,
+} from "../../../../services/recuriter/recruiter-job";
+import {
+  getRecruiterPostedInternshipById,
+  deleteInternship,
+  updateInternship,
+} from "../../../../services/recuriter/recruiter-internship";
+import { getRecruiterApplications } from "../../../../services/recuriter/recruiter-candidate&interview";
 
 // Import mock fallback Data for UI development
 import { mockJobDetailsData } from "./MockJobDetails";
@@ -28,7 +36,6 @@ import {
   extractDatePostedStr,
   extractCompanyName,
 } from "../../../../utils/helper/detailsDataHelper";
-import { isDeadlineExpired } from "../../../../utils/helper/opportunityFormatter";
 
 const getAllCandidatesCount = (job) => {
   if (Array.isArray(job.applications)) return job.applications.length;
@@ -89,30 +96,9 @@ const buildJobData = (job) => {
   const allCandidatesCount = getAllCandidatesCount(job);
   const newCandidatesCount = getNewCandidatesCount(job);
 
-  const rawFinishedApps = job.finishedApps ?? job.completedApplications ?? job.performance?.finishedApps;
-  const finishedApps = rawFinishedApps != null ? Number(rawFinishedApps) : allCandidatesCount;
-
-  const rawStartedApps = job.startedApps ?? job.startedApplications ?? job.performance?.startedApps;
-  const startedApps = rawStartedApps != null && Number(rawStartedApps) > 0
-    ? Number(rawStartedApps)
-    : (finishedApps > 0 ? Math.ceil(finishedApps * 1.15) : 0);
-
-  const rawClicks = job.clicks ?? job.clicksCount ?? job.performance?.clicks;
-  const clicks = rawClicks != null && Number(rawClicks) > 0
-    ? Number(rawClicks)
-    : (startedApps > 0 ? Math.ceil(startedApps * 1.4) : (finishedApps > 0 ? Math.ceil(finishedApps * 1.6) : 0));
-
-  const rawImpressions = job.impressions ?? job.viewsCount ?? job.views ?? job.performance?.impressions;
-  const impressions = rawImpressions != null ? Number(rawImpressions) : (clicks > 0 ? Math.ceil(clicks * 2.5) : 0);
-
-  const performanceMetrics = {
-    impressions,
-    clicks,
-    startedApps,
-    finishedApps,
-  };
-
-  const respText = formatArrayText(job.rolesAndResponsibilities || job.roleResponsibilities || job.keyResponsibilities);
+  const respText = formatArrayText(
+    job.rolesAndResponsibilities || job.roleResponsibilities || job.keyResponsibilities
+  );
   const keyResponsibilities = respText.length ? respText : mockJobDetailsData.keyResponsibilities;
 
   let empTypeInput = job.employmentType || job.type;
@@ -125,27 +111,30 @@ const buildJobData = (job) => {
     ...job,
     allCandidates: allCandidatesCount,
     newCandidates: newCandidatesCount,
-    performance: performanceMetrics,
     id: job._id || job.id || mockJobDetailsData.id,
     title: job.title || mockJobDetailsData.title,
     mode: formattedWorkMode,
-    locationStr: formattedLocation,
+    locationStr: formattedLocation || mockJobDetailsData.locationStr,
     company: getCompany(job),
     aboutRole: cleanText(job.aboutTheRole || job.aboutRole) || mockJobDetailsData.aboutRole,
-    requiredSkills: Array.isArray(job.skills) && job.skills.length ? job.skills : mockJobDetailsData.requiredSkills,
+    requiredSkills:
+      Array.isArray(job.skills) && job.skills.length ? job.skills : mockJobDetailsData.requiredSkills,
     datePosted: extractDatePostedStr(job),
-    applicationEndDate: formatDateStr(job.applicationEndDate || job.applicationDeadline) || "",
+    applicationEndDate: formatDateStr(job.applicationEndDate || job.applicationDeadline) || mockJobDetailsData.applicationEndDate,
     estimatedPay: getEstimatedPay(job),
     employmentType: formatEmploymentTypeStr(empTypeInput),
     keyResponsibilities,
-    requirements: formatArrayText(job.requirements),
-    preferredQualifications: formatArrayText(job.preferredQualifications || job.preferredQualification),
+    requirements: formatArrayText(job.requirements).length ? formatArrayText(job.requirements) : mockJobDetailsData.requirements,
+    preferredQualifications: formatArrayText(
+      job.preferredQualifications || job.preferredQualification
+    ).length ? formatArrayText(job.preferredQualifications || job.preferredQualification) : mockJobDetailsData.preferredQualifications,
     eligibility: formatArrayText(job.eligibility),
-    additionalInfo: cleanText(job.additionalInfo || ""),
+    additionalInfo: cleanText(job.additionalInfo || "") || mockJobDetailsData.additionalInfo,
     employeeBenefits: getEmployeeBenefits(job),
-    additionalEmployeeBenefits: cleanText(job.additionalEmployeeBenefits || job.additionalPerks || ""),
+    additionalEmployeeBenefits: cleanText(
+      job.additionalEmployeeBenefits || job.additionalPerks || ""
+    ),
     additionalCompensation: cleanText(job.additionalCompensation || ""),
-    hiringHighlights: Array.isArray(job.hiringHighlights) ? job.hiringHighlights : [],
     experience: job.experience || "",
     duration: job.internshipDuration || "",
     numberOfOpenings: job.numberOfOpenings || null,
@@ -162,19 +151,28 @@ const JobDetails = ({ jobDetails }) => {
   const location = useLocation();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [liveJob, setLiveJob] = useState(null);
+  const [jobApplications, setJobApplications] = useState([]);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const searchParams = new URLSearchParams(location.search);
   const queryId = searchParams.get("id") || searchParams.get("jobId");
   const passedData = location.state?.jobData || location.state?.internshipData || jobDetails || {};
-  const targetJobId = queryId || location.state?.jobId || location.state?.internshipId || passedData?._id || passedData?.id;
+  const targetJobId =
+    queryId || location.state?.jobId || location.state?.internshipId || passedData?._id || passedData?.id;
 
   useEffect(() => {
     if (!targetJobId) return;
 
     let isMounted = true;
-    const isInternshipPath = location.pathname.includes("internship") || Boolean(passedData?.internshipDuration || passedData?.stipend);
-    const fetchPrimary = isInternshipPath ? getRecruiterPostedInternshipById : getRecruiterPostedJobById;
-    const fetchSecondary = isInternshipPath ? getRecruiterPostedJobById : getRecruiterPostedInternshipById;
+    const isInternshipPath =
+      location.pathname.includes("internship") ||
+      Boolean(passedData?.internshipDuration || passedData?.stipend);
+    const fetchPrimary = isInternshipPath
+      ? getRecruiterPostedInternshipById
+      : getRecruiterPostedJobById;
+    const fetchSecondary = isInternshipPath
+      ? getRecruiterPostedJobById
+      : getRecruiterPostedInternshipById;
 
     fetchPrimary(targetJobId).then((res) => {
       if (!isMounted) return;
@@ -199,25 +197,110 @@ const JobDetails = ({ jobDetails }) => {
 
   // Combine live API data with passedData / mock fallback
   const rawJobData = liveJob || passedData;
-  const rawDeadline = rawJobData?.applicationEndDate || rawJobData?.applicationDeadline || rawJobData?.deadline;
-  const isExpired = isDeadlineExpired(rawDeadline);
-  const job = isExpired ? { ...rawJobData, status: "CLOSED", rawStatus: "CLOSED" } : rawJobData;
+  // Always keep listing Active by default (no automatic expired/closed override)
+  const job = {
+    ...rawJobData,
+    status: rawJobData?.status === "CLOSED" ? "CLOSED" : (rawJobData?.status || "ACTIVE"),
+    rawStatus: rawJobData?.rawStatus === "CLOSED" ? "CLOSED" : (rawJobData?.rawStatus || "ACTIVE"),
+  };
   const data = buildJobData(job);
 
-  const isIntern = Boolean(job?.stipend || job?.internshipDuration || location.pathname.includes('internship'));
-  const jobStatus = String(job?.status || job?.rawStatus || "").toUpperCase();
-  const isEditable = jobStatus === "DRAFT" || jobStatus === "REJECTED";
+  const isIntern = Boolean(
+    job?.stipend || job?.internshipDuration || location.pathname.includes("internship")
+  );
+  const jobStatus = String(job?.status || job?.rawStatus || "ACTIVE").toUpperCase();
+
+  // Fetch applications for status stats
+  useEffect(() => {
+    if (!targetJobId) return;
+    let isMounted = true;
+    getRecruiterApplications({ limit: 100 })
+      .then((res) => {
+        if (!isMounted) return;
+        if (res?.success && res?.data) {
+          const payload = res.data.data || res.data;
+          const apps =
+            payload.applications ||
+            payload.candidates ||
+            (Array.isArray(payload) ? payload : []);
+          if (Array.isArray(apps)) {
+            const matched = apps.filter((a) => {
+              const jId =
+                a.jobId ||
+                a.job?._id ||
+                a.job?.id ||
+                a.opportunityId ||
+                a.opportunity?._id;
+              return (
+                String(jId) === String(targetJobId) ||
+                (a.role && a.role === data.title)
+              );
+            });
+            if (matched.length > 0) {
+              setJobApplications(matched);
+            }
+          }
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, [targetJobId, data.title]);
+
+  // Calculate status counts for the 5 stat cards
+  const candidateCounts = (() => {
+    const apps =
+      Array.isArray(job.applications) && job.applications.length > 0
+        ? job.applications
+        : Array.isArray(jobApplications) && jobApplications.length > 0
+        ? jobApplications
+        : [];
+
+    if (apps.length > 0) {
+      let pending = 0;
+      let shortlisted = 0;
+      let selected = 0;
+      let rejected = 0;
+
+      apps.forEach((app) => {
+        const st = String(app.status || app.applicationStatus || "").toUpperCase();
+        if (st === "SHORTLISTED") {
+          shortlisted++;
+        } else if (st === "SELECTED" || st === "ACCEPTED" || st === "HIRED") {
+          selected++;
+        } else if (st === "REJECTED") {
+          rejected++;
+        } else {
+          pending++;
+        }
+      });
+
+      return {
+        total: apps.length,
+        pending,
+        shortlisted,
+        selected,
+        rejected,
+      };
+    }
+
+    return {
+      total: data.allCandidates || 0,
+      pending: data.newCandidates || 0,
+      shortlisted: data.shortlistedCandidates || 0,
+      selected: data.selectedCandidates || 0,
+      rejected: data.rejectedCandidates || 0,
+    };
+  })();
 
   const handleBack = () => {
-    navigate(isIntern ? "/recruiter/internships" : "/recruiter/jobs");
-  };
-
-  const handleEdit = () => {
-    if (!isEditable) {
-      alert("Only draft or rejected listings can be edited.");
-      return;
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(isIntern ? "/recruiter/internships" : "/recruiter/jobs");
     }
-    navigate(isIntern ? "/recruiter/post-internship" : "/recruiter/post-job", { state: { editItem: job } });
   };
 
   const handleDelete = () => {
@@ -226,11 +309,15 @@ const JobDetails = ({ jobDetails }) => {
 
   const handleDeleteConfirm = async () => {
     if (targetJobId) {
-      const isInternshipItem = Boolean(job?.stipend || job?.internshipDuration || location.pathname.includes("internship"));
-      let res = isInternshipItem ? await deleteInternship(targetJobId) : await deleteJob(targetJobId);
+      const isInternshipItem = isIntern;
+      let res = isInternshipItem
+        ? await deleteInternship(targetJobId)
+        : await deleteJob(targetJobId);
 
       if (!res?.success) {
-        res = isInternshipItem ? await deleteJob(targetJobId) : await deleteInternship(targetJobId);
+        res = isInternshipItem
+          ? await deleteJob(targetJobId)
+          : await deleteInternship(targetJobId);
       }
 
       setShowDeleteModal(false);
@@ -250,12 +337,90 @@ const JobDetails = ({ jobDetails }) => {
     setShowDeleteModal(false);
   };
 
-  const handleNavigateToCandidates = () => {
-    navigate("/recruiter/candidates");
+  // Toggle Close / Reopen Job handler
+  const handleToggleClose = async () => {
+    if (!targetJobId) {
+      // Local state fallback if previewing
+      const isCurrentlyClosed = jobStatus === "CLOSED" || isExpired;
+      const nextStatus = isCurrentlyClosed ? "PUBLISHED" : "CLOSED";
+      setLiveJob((prev) => ({
+        ...(prev || job),
+        status: nextStatus,
+        rawStatus: nextStatus,
+      }));
+      toast.success(
+        `${isIntern ? "Internship" : "Job"} ${
+          nextStatus === "CLOSED" ? "closed" : "reopened"
+        } successfully!`
+      );
+      return;
+    }
+
+    const isCurrentlyClosed = jobStatus === "CLOSED" || isExpired;
+    const newStatus = isCurrentlyClosed ? "PUBLISHED" : "CLOSED";
+
+    setIsUpdatingStatus(true);
+    const isInternshipItem = isIntern;
+    let res = isInternshipItem
+      ? await updateInternship(targetJobId, { status: newStatus })
+      : await updateJob(targetJobId, { status: newStatus });
+
+    if (!res?.success) {
+      res = isInternshipItem
+        ? await updateJob(targetJobId, { status: newStatus })
+        : await updateInternship(targetJobId, { status: newStatus });
+    }
+
+    setIsUpdatingStatus(false);
+    if (res?.success) {
+      toast.success(
+        `${isIntern ? "Internship" : "Job"} ${
+          newStatus === "CLOSED" ? "closed" : "reopened"
+        } successfully!`
+      );
+      setLiveJob((prev) => ({
+        ...(prev || job),
+        status: newStatus,
+        rawStatus: newStatus,
+      }));
+    } else {
+      toast.error(res?.message || "Failed to update status.");
+    }
+  };
+
+  // Applications navigation handlers
+  const handleViewAll = () => {
+    navigate("/recruiter/applications", {
+      state: { jobId: targetJobId, role: data.title },
+    });
+  };
+
+  const handleViewPending = () => {
+    navigate("/recruiter/applications", {
+      state: { filterStatus: "Pending", jobId: targetJobId, role: data.title },
+    });
+  };
+
+  const handleViewShortlisted = () => {
+    navigate("/recruiter/shortlisted", {
+      state: { jobId: targetJobId, role: data.title },
+    });
+  };
+
+  const handleViewSelected = () => {
+    navigate("/recruiter/selected", {
+      state: { jobId: targetJobId, role: data.title },
+    });
+  };
+
+  const handleViewRejected = () => {
+    navigate("/recruiter/applications", {
+      state: { filterStatus: "Rejected", jobId: targetJobId, role: data.title },
+    });
   };
 
   return (
-    <main className="box-border min-h-screen w-full overflow-x-hidden bg-[#F2F5FC] px-1 sm:px-2 py-4 sm:py-6 font-inter">
+    <main className="box-border min-h-screen w-full overflow-x-hidden bg-[#F2F5FC] px-3 sm:px-6 py-4 sm:py-6 font-inter">
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteModal}
@@ -265,44 +430,33 @@ const JobDetails = ({ jobDetails }) => {
         onConfirm={handleDeleteConfirm}
       />
 
-      {/* Centered Page Content Wrapper */}
-      <div className="w-full mx-auto space-y-[25px] bg-white md:bg-transparent rounded-[20px] md:rounded-none border border-[#CCD2DF] md:border-none p-4 sm:p-6 md:p-0 shadow-sm md:shadow-none">
-        {/* SECTION 1: HEADER & ACTIONS */}
+      <div className="w-full max-w-[1400px] mx-auto space-y-6">
+        {/* SECTION 1: HEADER & ACTIONS (Matching Image 3) */}
         <JobHeader
           title={data.title}
           mode={data.mode}
           company={data.company}
           location={data.locationStr}
-          datePosted={data.datePosted}
-          status={isExpired ? "Expired" : (job.status || "Under Review")}
+          status={job.status || "Active"}
+          isClosed={jobStatus === "CLOSED"}
           onBack={handleBack}
-          onEdit={handleEdit}
           onDelete={handleDelete}
-          editLabel={isIntern ? "Edit Internship" : "Edit Job"}
           deleteLabel={isIntern ? "Delete Internship" : "Delete Job"}
-          isEditable={isEditable}
         />
 
-        {/* SECTION 2: CANDIDATE STATISTICAL CARDS */}
+        {/* SECTION 2: APPLICATIONS STAT CARDS (5 cards matching Image 3) */}
         <CandidateStatCards
-          allCandidates={data.allCandidates}
-          newCandidates={data.newCandidates}
-          onViewAll={handleNavigateToCandidates}
-          onReviewNew={handleNavigateToCandidates}
+          counts={candidateCounts}
+          onViewAll={handleViewAll}
+          onViewPending={handleViewPending}
+          onViewShortlisted={handleViewShortlisted}
+          onViewSelected={handleViewSelected}
+          onViewRejected={handleViewRejected}
         />
 
-        {/* SECTION 3: PERFORMANCE METRICS */}
-        <JobPerformance
-          performance={data.performance}
-          title={isIntern ? "Internship Performance" : "Job Performance"}
-        />
-      </div>
-
-      {/* SECTION 4: POST SUMMARY & RESPONSIBILITIES */}
-      <div className="w-full mx-auto mt-[25px]">
+        {/* SECTION 3: TWO-COLUMN MAIN CONTENT (Matching Images 3 & 4) */}
         <JobSummary
-          title={isIntern ? "Internship Post Summary" : "Job Post Summary"}
-          previewTitle={isIntern ? "PREVIEW INTERNSHIP PAGE" : "PREVIEW JOB PAGE"}
+          isIntern={isIntern}
           aboutRole={data.aboutRole}
           requiredSkills={data.requiredSkills}
           datePosted={data.datePosted}
@@ -317,12 +471,13 @@ const JobDetails = ({ jobDetails }) => {
           employeeBenefits={data.employeeBenefits}
           additionalEmployeeBenefits={data.additionalEmployeeBenefits}
           additionalCompensation={data.additionalCompensation}
-          hiringHighlights={data.hiringHighlights}
-          experience={data.experience}
-          duration={data.duration}
-          numberOfOpenings={data.numberOfOpenings}
-          category={data.category}
-          department={data.department}
+          company={data.company}
+          mode={data.mode}
+          location={data.locationStr}
+          status={job.status || "Active"}
+          isClosed={jobStatus === "CLOSED"}
+          onToggleClose={handleToggleClose}
+          isUpdatingStatus={isUpdatingStatus}
         />
       </div>
     </main>
