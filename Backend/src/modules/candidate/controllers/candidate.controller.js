@@ -53,11 +53,33 @@ const updateSection = asyncHandler(async (req, res) => {
   );
 });
 
+// Get Resume
+const getResume = asyncHandler(async (req, res) => {
+  const profile = await candidateService.getCandidateProfile(req.user.id);
+  const resume = profile?.resume || null;
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      resume,
+      "Candidate resume fetched successfully",
+    ),
+  );
+});
+
 // Upload Resume
 const updateResume = asyncHandler(async (req, res) => {
+  const resumeUrl =
+    req.file?.path ||
+    req.file?.secure_url ||
+    req.body?.resumeUrl ||
+    req.body?.url ||
+    req.body?.secureUrl ||
+    req.body?.resumeLink ||
+    (typeof req.body?.resume === "string" ? req.body.resume : req.body?.resume?.url);
+
   const updatedProfile = await candidateService.updateCandidateResume(
     req.user.id,
-    req.body.resumeUrl,
+    resumeUrl,
   );
 
   return res.status(200).json(
@@ -89,9 +111,7 @@ const getDashboard = asyncHandler(async (req, res) => {
   return res.status(200).json(
     new ApiResponse(
       200,
-
       dashboard,
-
       "Candidate dashboard fetched successfully",
     ),
   );
@@ -99,14 +119,10 @@ const getDashboard = asyncHandler(async (req, res) => {
 
 export default {
   signupCandidate,
-
   getProfile,
-
   updateSection,
-
+  getResume,
   updateResume,
-
   deleteResume,
-
   getDashboard,
 };

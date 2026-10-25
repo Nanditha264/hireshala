@@ -7,6 +7,7 @@ import * as InternshipRepository from "../../internship/repositories/internship.
 import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
 import { createNotification } from "../../notification/services/notification.service.js";
 import { NOTIFICATION_TYPES } from "../../notification/models/notification.model.js";
+import candidateService from "../../candidate/services/candidate.service.js";
 
 
 
@@ -57,7 +58,18 @@ const applyForOpportunity = async (
 
 
 
-  const resumeData = data.resume || candidateProfile?.resume || null;
+  let resumeData = data.resume || (data.resumeUrl ? { url: data.resumeUrl } : null) || candidateProfile?.resume || null;
+  if (typeof resumeData === "string") {
+    resumeData = { url: resumeData.trim(), fileName: "Resume Link", fileType: "link" };
+  } else if (resumeData && typeof resumeData === "object" && (resumeData.url || resumeData.secureUrl)) {
+    const validUrl = (resumeData.url || resumeData.secureUrl).trim();
+    resumeData = {
+      ...resumeData,
+      url: validUrl,
+      fileName: resumeData.fileName || "Resume Link",
+      fileType: resumeData.fileType || "link",
+    };
+  }
 
   const application = await applicationRepository
     .createApplication({
@@ -69,6 +81,13 @@ const applyForOpportunity = async (
       ...(resumeData ? { resume: resumeData, resumeId: resumeData.url || resumeData._id || resumeData } : {}),
 
     });
+
+  // If candidate profile does not have a resume URL yet, sync it
+  if (resumeData?.url && (!candidateProfile?.resume || !candidateProfile?.resume?.url)) {
+    try {
+      await candidateService.updateCandidateResume(candidateId, resumeData.url);
+    } catch (e) {}
+  }
 
   await createNotification({
     recipient: candidateId,

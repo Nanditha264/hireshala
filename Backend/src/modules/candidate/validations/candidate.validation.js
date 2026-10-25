@@ -58,82 +58,66 @@ const addressSchema = z.object({
 });
 
 // PERSONAL
-export const personalUpdateSchema =
-  z.object({
-firstName: z
-  .string()
-  .min(2)
-  .max(50)
-  .trim()
-  .optional(),
-
-lastName: z
-  .string()
-  .min(2)
-  .max(50)
-  .trim()
-  .optional(),
-
-    gender: z
-      .string()
-      .optional(),
-
-    contactNumber: z
-      .string()
-      .regex(
-        /^[6-9]\d{9}$/,
-        "Invalid contact number"
-      )
-      .optional(),
-
-    whatsappNumber: z
-      .string()
-      .regex(
-        /^[6-9]\d{9}$/,
-        "Invalid WhatsApp number"
-      )
-      .optional(),
-
-    dateOfBirth: z
-      .string()
-      .optional(),
-
-    currentAddress: addressSchema.optional(),
-
-    permanentAddress: z
-      .object({
-        sameAsCurrent: z.boolean().optional(),
-
-        address: addressSchema.optional(),
-      })
-      .optional(),
-  })
-  .strict();
-
+export const personalUpdateSchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object") return raw;
+    const data = { ...raw };
+    if (data.permanentAddress && typeof data.permanentAddress === "object") {
+      const p = data.permanentAddress;
+      if (!p.address && (p.addressLine1 || p.city || p.state || p.pincode)) {
+        data.permanentAddress = {
+          sameAsCurrent: Boolean(p.sameAsCurrent),
+          address: {
+            addressLine1: p.addressLine1 || "",
+            addressLine2: p.addressLine2 || "",
+            city: p.city || "",
+            state: p.state || "",
+            country: p.country || "India",
+            pincode: p.pincode || "",
+          },
+        };
+      }
+    }
+    return data;
+  },
+  z
+    .object({
+      firstName: z.string().min(2).max(50).trim().optional(),
+      lastName: z.string().min(2).max(50).trim().optional(),
+      gender: z.string().optional(),
+      contactNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid contact number").optional(),
+      whatsappNumber: z.string().regex(/^[6-9]\d{9}$/, "Invalid WhatsApp number").optional(),
+      dateOfBirth: z.union([z.string(), z.date()]).optional(),
+      currentAddress: addressSchema.optional(),
+      permanentAddress: z
+        .union([
+          z.object({
+            sameAsCurrent: z.boolean().optional(),
+            address: addressSchema.optional(),
+          }),
+          addressSchema.extend({ sameAsCurrent: z.boolean().optional() }),
+        ])
+        .optional(),
+    })
+    .passthrough()
+);
 
 // ACADEMICS
-export const academicsUpdateSchema =
-  z.object({
+export const academicsUpdateSchema = z
+  .object({
     schoolEducation: z
       .object({
         tenth: z
           .object({
-            percentageRange: z
-              .string()
-              .optional(),
+            percentageRange: z.string().optional(),
           })
           .partial()
           .optional(),
 
         twelfthOrDiploma: z
           .object({
-            type: z
-              .string()
-              .optional(),
-
-            percentageRange: z
-              .string()
-              .optional(),
+            type: z.string().optional(),
+            percentageRange: z.string().optional(),
           })
           .partial()
           .optional(),
@@ -143,140 +127,105 @@ export const academicsUpdateSchema =
 
     higherEducation: z
       .object({
-        collegeName: z
-          .string()
-          .optional(),
-
-        collegeLocation: z
-          .string()
-          .optional(),
-
-        degree: z
-          .string()
-          .optional(),
-
-        branch: z
-          .string()
-          .optional(),
-
-        passingYear: z
-          .number()
-          .optional(),
+        collegeName: z.string().optional(),
+        collegeLocation: z.string().optional(),
+        collegeState: z.string().optional(),
+        degree: z.string().optional(),
+        branch: z.string().optional(),
+        passingYear: z.union([z.number(), z.string().transform((v) => Number(v) || undefined)]).optional(),
       })
       .partial()
       .optional(),
-
   })
-  .strict();
-
+  .passthrough();
 
 // EXPERIENCE
+const experienceItemSchema = z
+  .object({
+    companyName: z.string().trim().min(1, "Company name is required").max(150),
+    jobTitle: z.string().trim().min(1, "Job title is required").max(150),
+    startDate: z.union([z.string(), z.date()]).nullable().optional(),
+    endDate: z.union([z.string(), z.date()]).nullable().optional(),
+    currentlyWorking: z.boolean().optional(),
+  })
+  .passthrough();
 
-const experienceItemSchema = z.object({
-  companyName: z
-    .string()
-    .trim()
-    .min(1, "Company name is required")
-    .max(150),
-
-  jobTitle: z
-    .string()
-    .trim()
-    .min(1, "Job title is required")
-    .max(150),
-
-  startDate: z.string(),
-
-  endDate: z
-    .string()
-    .optional(),
-
-  currentlyWorking: z
-    .boolean()
-    .optional(),
-});
-
-
-export const experienceUpdateSchema =
-  z
-    .object({
-
-      hasInternshipExperience: z
-        .boolean()
-        .optional(),
-
-      internshipExperiences: z
-        .array(experienceItemSchema)
-        .optional(),
-
-      hasFullTimeExperience: z
-        .boolean()
-        .optional(),
-
-      fullTimeExperiences: z
-        .array(experienceItemSchema)
-        .optional(),
-
-    })
-    .strict();
+export const experienceUpdateSchema = z
+  .object({
+    hasInternshipExperience: z.boolean().optional(),
+    internshipExperiences: z.array(experienceItemSchema).optional(),
+    hasFullTimeExperience: z.boolean().optional(),
+    fullTimeExperiences: z.array(experienceItemSchema).optional(),
+  })
+  .passthrough();
 
 
 // PREFERENCES
-export const preferencesUpdateSchema = z
-  .object({
-  preferredJobTypes: z
-  .array(z.enum(["Full-Time Job", "Internship", "Both"]))
-  .min(1, "Please select at least one opportunity"),
+export const preferencesUpdateSchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== "object") return raw;
+    const data = { ...raw };
 
-preferredDomains: z
-  .array(z.string().trim())
-  .min(1, "Please add at least one preferred domain"),
+    // Map opportunity -> preferredJobTypes
+    if (!data.preferredJobTypes && data.opportunity) {
+      data.preferredJobTypes = data.opportunity;
+    }
 
-    preferredLocations: z
-      .array(z.string().trim())
-      .min(1, "Please add at least one preferred location")
-      .max(5, "You can select a maximum of 5 locations"),
-
-    preferredRoles: z
-      .array(z.string().trim())
-      .min(1, "Please add at least one preferred domain"),
-
-    skills: z
-      .array(
-        z.string()
-          .trim()
-          .min(1, "Skill cannot be empty")
-          .max(50, "Skill cannot exceed 50 characters")
-      )
-      .min(1, "Please add at least one skill")
-      .refine(
-        (skills) =>
-          new Set(
-            skills.map((skill) => skill.toLowerCase().trim())
-          ).size === skills.length,
-        {
-          message: "Duplicate skills are not allowed",
-        }
-      ),
-
-    workMode: z.enum(
-      ["On-site", "Remote", "Hybrid", "Open to all"],
-      {
-        errorMap: () => ({
-          message: "Please select your preferred work mode",
-        }),
+    // Map location / city / cities -> preferredLocations
+    if (!data.preferredLocations) {
+      const loc = data.location || data.cities || data.city;
+      if (loc) {
+        data.preferredLocations = loc;
       }
-    ),
+    }
 
-    availabilityToJoin: z.enum(
-      ["Immediate", "Within a Month", "2-3 Months"],
-      {
-        errorMap: () => ({
-          message: "Please select your availability to join",
-        }),
-      }
-    ),
+    // Map role / roles -> preferredRoles & preferredDomains
+    if (!data.preferredRoles && (data.role || data.roles || data.preferredDomains)) {
+      data.preferredRoles = data.role || data.roles || data.preferredDomains;
+    }
+    if (!data.preferredDomains && data.preferredRoles) {
+      data.preferredDomains = data.preferredRoles;
+    }
 
-    willingToRelocate: z.boolean().optional(),
-  })
-  .strict();
+    return data;
+  },
+  z
+    .object({
+      preferredJobTypes: z.preprocess((val) => {
+        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
+        return val;
+      }, z.array(z.string().trim()).min(1, "Please select at least one opportunity")),
+
+      preferredLocations: z.preprocess((val) => {
+        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
+        return val;
+      }, z.array(z.string().trim()).min(1, "Please add at least one preferred location")),
+
+      preferredRoles: z.preprocess((val) => {
+        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
+        return [];
+      }, z.array(z.string().trim()).default([])),
+
+      preferredDomains: z.preprocess((val) => {
+        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
+        return [];
+      }, z.array(z.string().trim()).default([])),
+
+      skills: z.preprocess((val) => {
+        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
+        return [];
+      }, z.array(z.string().trim()).default([])),
+
+      workMode: z.string().trim().min(1, "Please select your preferred work mode"),
+
+      availabilityToJoin: z.string().optional().default("Immediate"),
+
+      willingToRelocate: z.boolean().optional().default(false),
+    })
+    .passthrough()
+);

@@ -13,8 +13,19 @@ export const createApplicationSchema = z.object({
   jobId: objectId.optional(),
 
   internshipId: objectId.optional(),
-  resumeId: objectId.optional(),
+  resumeId: z.any().optional(),
 
+  resume: z.union([
+    z.string().trim(),
+    z.object({
+      url: z.string().trim(),
+      fileName: z.string().optional(),
+      fileType: z.string().optional(),
+      publicId: z.string().optional(),
+    }).passthrough(),
+  ]).optional(),
+
+  resumeUrl: z.string().trim().optional(),
 }).refine(
   (data)=>{
 

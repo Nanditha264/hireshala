@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import ApiError from "../../../utils/apiError.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
@@ -69,7 +70,17 @@ export const getCandidateApplicationsController = asyncHandler(
 export const getApplicationDetailsController = asyncHandler(
   async (req, res) => {
     const candidateId = req.user.id; 
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
+
+    if (!applicationId || !mongoose.Types.ObjectId.isValid(applicationId)) {
+      return res.status(404).json(
+        new ApiError(
+          404,
+          null,
+          "Application not found."
+        )
+      );
+    }
 
     const application = await applicationService.getApplicationDetails(
       applicationId
@@ -85,7 +96,8 @@ export const getApplicationDetailsController = asyncHandler(
       );
     }
 
-    if (String(application.candidateId) !== String(candidateId)) {
+    const appCandidateId = application.candidateId?._id || application.candidateId;
+    if (String(appCandidateId) !== String(candidateId)) {
       return res.status(403).json(
         new ApiError(
           403,

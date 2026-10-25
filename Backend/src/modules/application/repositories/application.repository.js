@@ -128,6 +128,14 @@ const getApplicationById = async (applicationId) => {
 
 // Application Summary
 const getApplicationSummary = async (candidateId) => {
+  if (!candidateId || !mongoose.Types.ObjectId.isValid(candidateId)) {
+    return {
+      totalApplications: 0,
+      jobApplications: 0,
+      internshipApplications: 0,
+    };
+  }
+
   const result = await Application.aggregate([
     {
       $match: {
@@ -305,9 +313,10 @@ const getCandidateProfile = async (applicationId) => {
       email: data.candidateId?.email || null,
     },
     resume: {
+      url: typeof resObj === "object" ? resObj?.url || resObj?.secureUrl : (resObj || null),
       secureUrl: typeof resObj === "object" ? resObj?.url || resObj?.secureUrl : (resObj || null),
       publicId: typeof resObj === "object" ? resObj?.publicId : null,
-      fileName: typeof resObj === "object" ? resObj?.fileName : null,
+      fileName: typeof resObj === "object" ? resObj?.fileName || "Resume Link" : "Resume Link",
     },
   };
 };

@@ -78,6 +78,12 @@ const registerCandidate = async (data) => {
   };
 };
 
+const safeDate = (d) => {
+  if (!d) return null;
+  const parsed = new Date(d);
+  return isNaN(parsed.getTime()) ? null : parsed;
+};
+
 // Get Profile
 const getCandidateProfile = async (userId) => {
   const candidate = await candidateRepository.getProfile(userId);
@@ -86,7 +92,30 @@ const getCandidateProfile = async (userId) => {
     throw new ApiError(404, "Candidate profile not found");
   }
 
-  return candidate;
+  const candidateObj = candidate.toObject ? candidate.toObject() : { ...candidate };
+
+  // Attach email from populated user
+  if (!candidateObj.email && candidate.userId?.email) {
+    candidateObj.email = candidate.userId.email;
+  }
+
+  // Ensure permanentAddress fields are easily accessible to frontend
+  if (candidateObj.personal?.permanentAddress) {
+    const perm = candidateObj.personal.permanentAddress;
+    const addr = perm.address || {};
+    candidateObj.personal.permanentAddress = {
+      ...perm,
+      addressLine1: addr.addressLine1 || perm.addressLine1 || "",
+      addressLine2: addr.addressLine2 || perm.addressLine2 || "",
+      city: addr.city || perm.city || "",
+      state: addr.state || perm.state || "",
+      country: addr.country || perm.country || "India",
+      pincode: addr.pincode || perm.pincode || "",
+      sameAsCurrent: perm.sameAsCurrent || false,
+    };
+  }
+
+  return candidateObj;
 };
 
 // Update Profile Section
@@ -95,6 +124,34 @@ export const updateCandidateSection = async (userId, section, data) => {
 
   if (!profile) {
     throw new ApiError(404, "Candidate profile not found");
+  }
+
+  // Personal section normalization
+  if (section === "personal") {
+    if (data.permanentAddress && typeof data.permanentAddress === "object") {
+      const p = data.permanentAddress;
+      const sameAsCurrent = Boolean(p.sameAsCurrent);
+      const isNested = p.address && typeof p.address === "object";
+      const addrFields = isNested
+        ? p.address
+        : {
+            addressLine1: p.addressLine1 || "",
+            addressLine2: p.addressLine2 || "",
+            city: p.city || "",
+            state: p.state || "",
+            country: p.country || "India",
+            pincode: p.pincode || "",
+          };
+
+      data.permanentAddress = {
+        sameAsCurrent,
+        address: sameAsCurrent && data.currentAddress ? { ...data.currentAddress } : addrFields,
+      };
+    }
+
+    if (data.dateOfBirth) {
+      data.dateOfBirth = safeDate(data.dateOfBirth);
+    }
   }
 
   // Experience section business logic
@@ -114,8 +171,8 @@ export const updateCandidateSection = async (userId, section, data) => {
     ) {
       data.internshipExperiences = data.internshipExperiences.map((exp) => ({
         ...exp,
-        startDate: exp.startDate ? new Date(exp.startDate) : null,
-        endDate: exp.endDate ? new Date(exp.endDate) : null,
+        startDate: safeDate(exp.startDate),
+        endDate: safeDate(exp.endDate),
       }));
     }
 
@@ -126,14 +183,56 @@ export const updateCandidateSection = async (userId, section, data) => {
     ) {
       data.fullTimeExperiences = data.fullTimeExperiences.map((exp) => ({
         ...exp,
-        startDate: exp.startDate ? new Date(exp.startDate) : null,
-        endDate: exp.endDate ? new Date(exp.endDate) : null,
+        startDate: safeDate(exp.startDate),
+        endDate: safeDate(exp.endDate),
       }));
     }
   }
 
   if (section === "experience" && data.hasExperience === false) {
     data.experiences = [];
+  }
+
+  if (section === "preferences") {
+    // Normalize opportunity -> preferredJobTypes
+    if (!data.preferredJobTypes && data.opportunity) {
+      data.preferredJobTypes = Array.isArray(data.opportunity) ? data.opportunity : [data.opportunity];
+    } else if (typeof data.preferredJobTypes === "string") {
+      data.preferredJobTypes = [data.preferredJobTypes];
+    }
+
+    // Normalize location -> preferredLocations
+    if (!data.preferredLocations) {
+      const loc = data.location || data.cities || data.city;
+      if (loc) {
+        data.preferredLocations = Array.isArray(loc) ? loc : [loc];
+      }
+    } else if (typeof data.preferredLocations === "string") {
+      data.preferredLocations = [data.preferredLocations];
+    }
+
+    // Normalize role -> preferredRoles & preferredDomains
+    if (!data.preferredRoles) {
+      const r = data.role || data.roles || data.preferredDomains;
+      if (r) {
+        data.preferredRoles = Array.isArray(r) ? r : [r];
+      }
+    } else if (typeof data.preferredRoles === "string") {
+      data.preferredRoles = [data.preferredRoles];
+    }
+
+    if (!data.preferredDomains && data.preferredRoles) {
+      data.preferredDomains = data.preferredRoles;
+    }
+
+    // Standardize workMode
+    if (data.workMode && typeof data.workMode === "string") {
+      const wmLower = data.workMode.toLowerCase();
+      if (wmLower.includes("open") || wmLower.includes("all")) data.workMode = "Open to all";
+      else if (wmLower.includes("hybrid")) data.workMode = "Hybrid";
+      else if (wmLower.includes("onsite") || wmLower.includes("on-site")) data.workMode = "On-site";
+      else if (wmLower.includes("remote")) data.workMode = "Remote";
+    }
   }
 
   // Update profile
@@ -153,15 +252,73 @@ export const updateCandidateSection = async (userId, section, data) => {
   );
 };
 
-// Update Resume Link
-const updateCandidateResume = async (userId, resumeUrl) => {
-  if (!resumeUrl) {
+const INVALID_FILE_EXTS = new Set([
+  "pdf", "doc", "docx", "txt", "rtf", "odt", "png", "jpg", "jpeg", "gif", "zip", "rar", "tar", "gz"
+]);
+
+const validateAndFormatResumeUrl = (urlStr) => {
+  if (!urlStr || typeof urlStr !== "string") {
     throw new ApiError(400, "Resume link is required");
   }
 
-  if (typeof resumeUrl !== "string" || !resumeUrl.trim()) {
-    throw new ApiError(400, "Resume link must be a valid URL");
+  let trimmed = urlStr.trim();
+  if (!trimmed) {
+    throw new ApiError(400, "Resume link cannot be empty");
   }
+
+  if (/^[a-zA-Z]:[\\\/]/i.test(trimmed) || /^\/[a-zA-Z0-9_\-]/i.test(trimmed) || /^file:\/\//i.test(trimmed)) {
+    throw new ApiError(400, "File paths are not supported. Only public web links (e.g. Google Drive, OneDrive) are accepted.");
+  }
+
+  const plainFileMatch = trimmed.match(/^([a-zA-Z0-9_\-\s]+)\.([a-zA-Z0-9]+)$/i);
+  if (plainFileMatch) {
+    const ext = plainFileMatch[2].toLowerCase();
+    if (INVALID_FILE_EXTS.has(ext)) {
+      throw new ApiError(400, "Only resume URLs are accepted (e.g. Google Drive link), not local file names.");
+    }
+  }
+
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+    const hostname = parsed.hostname.toLowerCase();
+
+    if (!isHttp) {
+      throw new ApiError(400, "Only http:// or https:// URLs are accepted");
+    }
+
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(hostname) || /^(\d{1,3}\.){3}\d{1,3}(:\d+)?(\/.*)?$/i.test(hostname)) {
+      throw new ApiError(400, "IP addresses and localhost URLs are not allowed. Please enter a public URL.");
+    }
+
+    const hostParts = hostname.split(".");
+    if (hostParts.length < 2) {
+      throw new ApiError(400, "Please enter a valid website link (e.g. https://drive.google.com/...).");
+    }
+
+    const tld = hostParts[hostParts.length - 1];
+    if (INVALID_FILE_EXTS.has(tld)) {
+      throw new ApiError(400, "Please enter a valid web link (e.g. Google Drive / OneDrive), not a file name.");
+    }
+
+    if (!/^[a-z]{2,24}$/i.test(tld)) {
+      throw new ApiError(400, "Please enter a valid website URL.");
+    }
+
+    return parsed.href;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    throw new ApiError(400, "Please enter a valid resume URL (e.g. https://drive.google.com/...)");
+  }
+};
+
+// Update Resume Link
+const updateCandidateResume = async (userId, resumeUrl) => {
+  const formattedUrl = validateAndFormatResumeUrl(resumeUrl);
 
   const profile = await candidateRepository.getProfile(userId);
 
@@ -170,7 +327,7 @@ const updateCandidateResume = async (userId, resumeUrl) => {
   }
 
   const resume = {
-    url: resumeUrl.trim(),
+    url: formattedUrl,
   };
 
   const updatedProfile = await candidateRepository.updateResume(

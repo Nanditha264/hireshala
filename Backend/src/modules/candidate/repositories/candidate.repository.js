@@ -11,7 +11,7 @@ export const findCandidateByUserId = async (userId) => {
   });
 };
 const getProfile = (userId) => {
-  return Candidate.findOne({ userId });
+  return Candidate.findOne({ userId }).populate("userId", "email isActive role isEmailVerified");
 };
 
 const findCandidateById = async (id) => {

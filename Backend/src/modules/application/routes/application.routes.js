@@ -159,6 +159,12 @@ router.get(
 );
 
 router.get(
+  "/:applicationId",
+  authMiddleware,
+  applicationController.getApplicationDetailsController,
+);
+
+router.get(
   "/candidate/profile/:applicationId",
   authMiddleware,
   requireRecruiter,
