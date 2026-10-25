@@ -63,6 +63,19 @@ const STATUS_CONFIGS = {
     description:
       "Candidate profile will be marked as Under Review to signify screening is in progress.",
   },
+  PENDING_INTERVIEW: {
+    icon: Clock,
+    title: "Mark Pending Interview",
+    confirmText: "Yes, Mark Pending Interview",
+    badgeLabel: "Pending Interview",
+    gradient: "from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700",
+    shadowColor: "shadow-purple-500/25",
+    iconBg: "bg-purple-50 text-purple-600 ring-8 ring-purple-50/70",
+    statusBadge: "bg-purple-50 text-purple-700 border-purple-200/80",
+    infoBg: "bg-purple-50/60 border-purple-100 text-purple-800",
+    description:
+      "Candidate profile will be marked as Pending Interview to signify interview scheduling is in progress.",
+  },
 };
 
 STATUS_CONFIGS.SELECTED = STATUS_CONFIGS.ACCEPTED;

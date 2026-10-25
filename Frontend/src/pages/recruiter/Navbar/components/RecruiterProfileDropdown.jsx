@@ -93,13 +93,13 @@ export default function RecruiterProfileDropdown({
           />
           <span className="hidden md:block text-[15px] font-semibold text-[#31373F] truncate max-w-[85px]">
             {firstName || "User"}
+            <h5 className="text-[10px] font-normal text-[#434653] truncate ">Recruiter</h5>
           </span>
         </div>
         <ChevronDown
           size={18}
-          className={`text-[#4B5563] transition-transform duration-200 shrink-0 ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={`text-[#4B5563] transition-transform duration-200 shrink-0 ${isOpen ? "rotate-180" : ""
+            }`}
         />
       </button>
 

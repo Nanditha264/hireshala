@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 
 const statusColorMap = {
   All: 'text-black font-semibold',
-  'Under Review': 'text-indigo-600',
+  'Pending': 'text-indigo-600',
   Onhold: 'text-orange-600',
   Accepted: 'text-emerald-600',
   Resolved: 'text-emerald-600',
@@ -55,20 +55,21 @@ export default function StatusFilterDropdown({ value, onChange, options = [] }) 
             const textColorClass = statusColorMap[opt] || 'text-slate-800';
 
             return (
-             <li
+              <li
                 key={opt}
                 role="option"
                 tabIndex={0}
                 aria-selected={value === opt}
                 onClick={() => handleSelect(opt)}
-                 onKeyDown={(e) => {
-                         if (e.key === 'Enter' || e.key === ' ') {
-                                     e.preventDefault();
-                                      handleSelect(opt);
-                                       } }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelect(opt);
+                  }
+                }}
                 className={`cursor-pointer px-4 py-2.5 text-sm font-medium transition-colors hover:bg-slate-50 ${textColorClass}`}>
                 {opt}
-             </li>
+              </li>
             );
           })}
         </ul>

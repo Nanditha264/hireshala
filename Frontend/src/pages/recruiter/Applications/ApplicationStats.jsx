@@ -18,8 +18,8 @@ const ApplicationStats = ({
       value: totalApplications,
     },
     {
-      id: "under review",
-      label: "under reviewd",
+      id: "Pending Interview",
+      label: "Pending Interview",
       value: appliedCount,
     },
     {

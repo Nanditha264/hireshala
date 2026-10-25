@@ -13,7 +13,7 @@ export const DEFAULT_MOCK_CANDIDATES = [
     skills: "JavaScript, React, HTML, CSS",
     salary: "₹4–6 LPA",
     salarySubtext: "Salary",
-    status: "Under Review",
+    status: "Pending Interview",
     resumeUrl:
       "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
     updatedAt: "2026-10-24T10:00:00.000Z",
@@ -70,7 +70,7 @@ export const DEFAULT_MOCK_CANDIDATES = [
     skills: "Figma, Adobe XD, CSS",
     salary: "₹6–8 LPA",
     salarySubtext: "Salary",
-    status: "Under Review",
+    status: "Pending Interview",
     resumeUrl:
       "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
     updatedAt: "2026-10-24T10:00:00.000Z",
@@ -89,7 +89,7 @@ export const DEFAULT_MOCK_CANDIDATES = [
     skills: "Node.js, Express, MongoDB",
     salary: "₹18,000",
     salarySubtext: "Stipend / Month",
-    status: "Under Review",
+    status: "Pending Interview",
     resumeUrl:
       "https://res.cloudinary.com/jr4zuslf/image/upload/v1790627097/hireshala/upload-cfe11bc3-f2af-4561-867b-656e3da0b8ae.pdf",
     updatedAt: "2026-10-24T10:00:00.000Z",

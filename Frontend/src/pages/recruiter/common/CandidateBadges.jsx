@@ -61,17 +61,23 @@ export const StatusBadge = React.memo(({ status = "Applied" }) => {
   ) {
     styles = "bg-rose-50 text-rose-700 border-rose-200/60";
     dotColor = "bg-rose-500";
-  } else if (normalized === "under_review") {
+  } else if (
+    normalized === "under_review" ||
+    normalized === "pending_interview" ||
+    normalized === "pending_internview"
+  ) {
     styles = "bg-purple-50 text-purple-700 border-purple-200/60";
     dotColor = "bg-purple-500";
   }
+
+  const displayLabel = status === "Under Review" ? "Pending Interview" : status;
 
   return (
     <span
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${styles}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
-      <span>{status}</span>
+      <span>{displayLabel}</span>
     </span>
   );
 });

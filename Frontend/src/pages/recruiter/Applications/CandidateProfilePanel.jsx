@@ -57,7 +57,7 @@ const CandidateProfilePanel = ({
       .join("")
       .toUpperCase() || "RS";
 
-  const rawStatus = candidate.joiningStatus || candidate.status || "Under Review";
+  const rawStatus = candidate.joiningStatus || candidate.status || "Pending Interview";
 
   const role =
     candidate.role ||
