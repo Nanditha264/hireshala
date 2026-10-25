@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Check, ArrowRight, Zap } from "lucide-react";
+import { Check, ArrowRight, Zap, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -88,9 +88,9 @@ const COMPARISON_ROWS = [
   },
   {
     feature: "Featured job visibility",
-    free: "Not included",
-    freeType: "text",
-    freeClass: "text-slate-400 font-normal",
+    free: "Included",
+    freeType: "check",
+    freeClass: "text-emerald-600 font-semibold",
     starter: "Included",
     starterType: "check",
     starterClass: "text-emerald-600 font-semibold",
@@ -152,18 +152,18 @@ export default function Pricing() {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-8 font-inter pb-8">
+    <div className="w-full space-y-7 font-inter pb-8">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
             Plans &amp; Pricing
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
             Find the right plan to connect with the talent your business needs.
           </p>
         </div>
-        <div className="bg-white border border-slate-200/80 rounded-full px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs self-start sm:self-center">
+        <div className="bg-white border border-slate-200/80 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs self-start sm:self-center">
           Current Plan: <span className="font-bold text-slate-900">Free</span>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function Pricing() {
       {/* Pricing Cards Section */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
         {/* Card 1: Free */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
+        <div className="bg-white border border-slate-200/80 rounded-xl p-6 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Free</h3>
@@ -179,16 +179,16 @@ export default function Pricing() {
             </div>
 
             <div className="flex items-baseline gap-1 mt-3">
-              <span className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">₹0</span>
-              <span className="text-slate-400 text-xs sm:text-sm font-medium">/ month</span>
+              <span className="text-3xl font-bold text-slate-900 tracking-tight">₹0</span>
+              <span className="text-slate-400 text-xs sm:text-sm font-normal">/ month</span>
             </div>
 
-            <p className="text-xs text-slate-500 mt-1.5 mb-4 leading-relaxed">
+            <p className="text-xs text-slate-500 mt-1.5 mb-5 leading-relaxed">
               Post jobs and internships with essential recruitment tools.
             </p>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider uppercase">
+              <p className="text-[11px] font-semibold text-slate-500 mb-3 tracking-wider uppercase">
                 WHAT'S INCLUDED
               </p>
               <ul className="space-y-2.5">
@@ -215,7 +215,7 @@ export default function Pricing() {
         </div>
 
         {/* Card 2: Starter */}
-        <div className="bg-white border-2 border-[#1D61E7] rounded-2xl p-5 sm:p-6 shadow-md flex flex-col justify-between relative">
+        <div className="bg-white border-2 border-[#1D61E7] rounded-xl p-6 shadow-xs flex flex-col justify-between relative">
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Starter</h3>
@@ -225,18 +225,18 @@ export default function Pricing() {
             </div>
 
             <div className="mt-3">
-              <div className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">₹2,999</div>
+              <div className="text-3xl font-bold text-slate-900 tracking-tight">₹2,999</div>
               <p className="text-xs text-slate-500 font-normal mt-0.5">
                 Per job posting · One-time payment
               </p>
             </div>
 
-            <p className="text-xs text-slate-500 mt-1.5 mb-4 leading-relaxed">
+            <p className="text-xs text-slate-500 mt-1.5 mb-5 leading-relaxed">
               Promote your job, expand your reach and manage applicants in one place.
             </p>
 
             <div className="border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-bold text-slate-900 mb-3 tracking-wider uppercase">
+              <p className="text-[11px] font-semibold text-[#1D61E7] mb-3 tracking-wider uppercase">
                 EVERYTHING IN FREE, PLUS
               </p>
               <ul className="space-y-2.5">
@@ -278,18 +278,18 @@ export default function Pricing() {
       </div>
 
       {/* Compare Plans Section */}
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">Compare plans</h2>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">Compare plans</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
             Everything you need to choose the right hiring option.
           </p>
         </div>
 
         {/* Comparison Table Card */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs overflow-hidden">
+        <div className="bg-white border border-slate-200/80 rounded-xl shadow-2xs overflow-hidden">
           {/* Table Header Row */}
-          <div className="grid grid-cols-12 py-3 px-6 bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 tracking-wider uppercase">
+          <div className="grid grid-cols-12 py-3 px-5 sm:px-6 bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
             <div className="col-span-6 text-left">FEATURE</div>
             <div className="col-span-3 text-left">FREE</div>
             <div className="col-span-3 text-left">STARTER</div>
@@ -300,15 +300,15 @@ export default function Pricing() {
             {COMPARISON_ROWS.map((row, index) => (
               <div
                 key={index}
-                className="grid grid-cols-12 py-3.5 px-6 items-center hover:bg-slate-50/40 transition-colors"
+                className="grid grid-cols-12 py-3 px-5 sm:px-6 items-center hover:bg-slate-50/40 transition-colors"
               >
                 {/* Feature Name */}
-                <div className="col-span-6 text-slate-600 font-normal">
+                <div className="col-span-6 text-slate-700 font-medium text-xs">
                   {row.feature}
                 </div>
 
                 {/* Free Value */}
-                <div className="col-span-3 text-left">
+                <div className="col-span-3 text-left text-xs">
                   {row.freeType === "check" ? (
                     <div className="flex items-center gap-1.5 text-emerald-600 font-semibold">
                       <Check size={14} strokeWidth={2.5} />
@@ -320,7 +320,7 @@ export default function Pricing() {
                 </div>
 
                 {/* Starter Value */}
-                <div className="col-span-3 text-left">
+                <div className="col-span-3 text-left text-xs">
                   {row.starterType === "check" ? (
                     <div className="flex items-center gap-1.5 text-emerald-600 font-semibold">
                       <Check size={14} strokeWidth={2.5} />
@@ -337,60 +337,64 @@ export default function Pricing() {
       </div>
 
       {/* Frequently Asked Questions Section */}
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <div>
-          <h2 className="text-2xl font-semibold text-slate-900 tracking-tight">
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
             Frequently asked questions
           </h2>
         </div>
 
         {/* 2x2 FAQ Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {FAQS.map((faq, idx) => (
             <div
               key={idx}
-              className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs hover:shadow-xs transition-shadow"
+              className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-colors"
             >
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1.5">{faq.question}</h3>
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{faq.answer}</p>
+              <h3 className="text-sm font-semibold text-slate-900 mb-1.5">{faq.question}</h3>
+              <p className="text-xs text-slate-500 leading-relaxed">{faq.answer}</p>
             </div>
           ))}
         </div>
 
-        {/* Disclaimer / Fine Print */}
-        <p className="text-xs text-slate-400 pt-2 leading-relaxed">
-          Starter pricing is charged per job posting. Each Starter post has 30-day visibility. Taxes,
-          if applicable, will be shown before payment. Promotional placement and candidate access are
-          subject to HireShala's platform policies.
-        </p>
+        {/* Disclaimer / Notice Box */}
+        <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-slate-500 leading-relaxed shadow-2xs">
+          <Info size={15} className="text-slate-400 shrink-0 mt-0.5" />
+          <p>
+            <span className="font-semibold text-slate-700">Note: </span>
+            Starter pricing is charged per job posting. Each Starter post has 30-day visibility. Taxes,
+            if applicable, will be shown before payment. Promotional placement and candidate access are
+            subject to HireShala&apos;s platform policies.
+          </p>
+        </div>
       </div>
 
       {/* Starter Plan Modal */}
       {isStarterModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-[#1D61E7] mx-auto mb-4">
-              <Zap size={28} />
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-xl relative animate-in fade-in zoom-in-95 duration-150 border border-slate-100">
+            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-[#1D61E7] mx-auto mb-3.5">
+              <Zap size={24} />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-2">Post a Job with Starter</h3>
-            <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
+            <h3 className="text-lg font-bold text-slate-900 mb-1.5">Post a Job with Starter</h3>
+            <p className="text-xs text-slate-500 mb-5 leading-relaxed">
               You are selecting the Starter plan at{" "}
               <span className="font-bold text-slate-800">₹2,999</span> per job post with unlimited
               applications, job promotion, and priority support.
             </p>
 
-            <div className="flex gap-3">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setIsStarterModalOpen(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmStarter}
-                className="flex-1 py-2.5 rounded-xl bg-[#1D61E7] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition-colors cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl bg-[#1D61E7] hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-colors cursor-pointer"
               >
                 Proceed to Post Job
               </button>
