@@ -110,25 +110,28 @@ const validateCompanyOwner = (company, recruiterId) => {
  */
 export const createCompanyService = async (companyData, recruiterId) => {
   try {
-    /*
-     * Sirf current recruiter ki company check.
-     *
-     * Email ya organizationName ki uniqueness
-     * check nahi kar rahe.
-     */
     const recruiterCompany = await findCompanyByRecruiterId(recruiterId);
 
     if (recruiterCompany) {
-      throw new ApiError(400, "Recruiter can create only one company.");
+      return await updateCompany(recruiterCompany._id, companyData);
     }
 
-    /*
-     * Company ko recruiter ke saath associate kar rahe hain.
-     */
+    let effectiveRecruiterId = recruiterId;
+    try {
+      const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
+      const rec = await Recruiter.findOne({
+        $or: [
+          { userId: recruiterId },
+          { _id: (await import("mongoose")).default.Types.ObjectId.isValid(recruiterId) ? recruiterId : null },
+        ],
+      }).select("_id");
+      if (rec) effectiveRecruiterId = rec._id;
+    } catch {}
+
     return await createCompany({
       ...companyData,
 
-      createdBy: recruiterId,
+      createdBy: effectiveRecruiterId,
       createdByModel: "Recruiter",
     });
   } catch (error) {
@@ -138,6 +141,10 @@ export const createCompanyService = async (companyData, recruiterId) => {
 
     throw error;
   }
+};
+
+export const getMyCompanyService = async (recruiterId) => {
+  return await findCompanyByRecruiterId(recruiterId);
 };
 
 /* -------------------------------------------------------------------------- */

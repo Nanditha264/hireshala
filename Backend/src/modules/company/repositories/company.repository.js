@@ -75,10 +75,26 @@ export const findCompanyByEmail = async (officialEmail) => {
  * Isliye recruiter ki company createdBy + createdByModel
  * ke basis par identify hogi.
  */
-export const findCompanyByRecruiterId = async (recruiterId) => {
+export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
+  let recruiterId = recruiterIdOrUserId;
+  try {
+    const Recruiter = mongoose.model("Recruiter");
+    const rec = await Recruiter.findOne({
+      $or: [
+        { userId: recruiterIdOrUserId },
+        { _id: mongoose.Types.ObjectId.isValid(recruiterIdOrUserId) ? recruiterIdOrUserId : null },
+      ],
+    }).select("_id");
+    if (rec) {
+      recruiterId = rec._id;
+    }
+  } catch {}
+
   return await Company.findOne({
-    createdBy: recruiterId,
-    createdByModel: "Recruiter",
+    $or: [
+      { createdBy: recruiterId, createdByModel: "Recruiter" },
+      { createdBy: recruiterIdOrUserId, createdByModel: "Recruiter" },
+    ],
   });
 };
 

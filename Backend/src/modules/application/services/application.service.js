@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import applicationRepository 
 from "../repositories/application.repository.js";
 import {Status} from "../models/application.model.js";
@@ -8,6 +9,7 @@ import { findCandidateByUserId } from "../../candidate/repositories/candidate.re
 import { createNotification } from "../../notification/services/notification.service.js";
 import { NOTIFICATION_TYPES } from "../../notification/models/notification.model.js";
 import candidateService from "../../candidate/services/candidate.service.js";
+import Recruiter from "../../recruiter/models/recruiter.model.js";
 
 
 
@@ -162,25 +164,41 @@ const getApplicationSummary = async (
 
 };
 
+// Helper: Resolve recruiter document id from either userId or recruiterId
+const resolveRecruiterDocId = async (recruiterIdOrUserId) => {
+  if (!recruiterIdOrUserId) return null;
+  const recruiter = await Recruiter.findOne({
+    $or: [
+      { userId: recruiterIdOrUserId },
+      { _id: mongoose.Types.ObjectId.isValid(recruiterIdOrUserId) ? recruiterIdOrUserId : null },
+    ],
+  }).select("_id");
+  return recruiter ? recruiter._id : recruiterIdOrUserId;
+};
+
 // --------------------------------------------------- //
 //         Recruiter Application Stats                 //
 // --------------------------------------------------- //
-const getRecruiterApplicationStats = async (recruiterId) => {
-
-    const recruiterJobs = await JobRepository.findRecruiterPostedJobs(recruiterId);
-    const recruiterInternships = await InternshipRepository.getRecruiterInternships(recruiterId);
+const getRecruiterApplicationStats = async (recruiterIdOrUserId) => {
+    const recruiterDocId = await resolveRecruiterDocId(recruiterIdOrUserId);
+    const recruiterJobs = await JobRepository.findRecruiterPostedJobs(recruiterDocId);
+    const recruiterInternships = await InternshipRepository.getRecruiterInternships(recruiterDocId);
 
     const jobIds = recruiterJobs.map(job => job._id);
     const internshipIds = recruiterInternships.map(internship => internship._id);
 
-    console.log("RECRUITER JOB IDS:", jobIds);
-
     if(jobIds.length === 0 && internshipIds.length === 0){
         return {
             totalApplicant: 0,
+            totalApplications: 0,
+            total: 0,
             newApplicant : 0,
+            applied: 0,
             shortlisted : 0,
             interview : 0,
+            selected: 0,
+            accepted: 0,
+            rejected: 0,
         }
     }
 
@@ -197,9 +215,15 @@ const getRecruiterApplicationStats = async (recruiterId) => {
 
     return {
         totalApplicant: totalApplicant,
+        totalApplications: totalApplicant,
+        total: totalApplicant,
         newApplicant : statsMap[Status.APPLIED] || 0,
+        applied: statsMap[Status.APPLIED] || 0,
         shortlisted : statsMap[Status.SHORTLISTED] || 0,
         interview : statsMap[Status.INTERVIEW_SCHEDULED] || 0,
+        selected: (statsMap[Status.SELECTED] || 0) + (statsMap[Status.ACCEPTED] || 0),
+        accepted: (statsMap[Status.ACCEPTED] || 0) + (statsMap[Status.SELECTED] || 0),
+        rejected: statsMap[Status.REJECTED] || 0,
     }
 
 };
@@ -208,10 +232,21 @@ const getRecruiterApplicationStats = async (recruiterId) => {
 // --------------------------------------------------- //
 //         Recruiter Applications                      //
 // --------------------------------------------------- //
-const getRecruiterJobApplications = async (recruiterId, type, page, limit) => {
+const getRecruiterJobApplications = async (arg1, arg2, arg3, arg4) => {
+    let recruiterIdOrUserId, type, page, limit, status, search, jobId;
+    if (typeof arg1 === "object" && !mongoose.Types.ObjectId.isValid(arg1)) {
+      ({ recruiterId: recruiterIdOrUserId, applicationType: type, page = 1, limit = 10, status, search, jobId } = arg1);
+    } else {
+      recruiterIdOrUserId = arg1;
+      type = arg2;
+      page = arg3 || 1;
+      limit = arg4 || 10;
+    }
+
+    const recruiterDocId = await resolveRecruiterDocId(recruiterIdOrUserId);
     const [recruiterJobs, recruiterInternships] = await Promise.all([
-      JobRepository.findRecruiterPostedJobs(recruiterId),
-      InternshipRepository.getRecruiterInternships(recruiterId),
+      JobRepository.findRecruiterPostedJobs(recruiterDocId),
+      InternshipRepository.getRecruiterInternships(recruiterDocId),
     ]);
     return applicationRepository.getRecruiterApplications({
       jobIds: recruiterJobs.map(job => job._id),
@@ -219,6 +254,9 @@ const getRecruiterJobApplications = async (recruiterId, type, page, limit) => {
       applicationType: type?.toUpperCase(),
       page,
       limit,
+      status,
+      search,
+      jobId,
     });
 }
 

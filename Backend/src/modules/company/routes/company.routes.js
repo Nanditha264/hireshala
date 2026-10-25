@@ -10,6 +10,7 @@ import {
   /* Recruiter / Public Controllers                                         */
   /* ---------------------------------------------------------------------- */
   createCompanyController,
+  getMyCompanyController,
   getCompanyByIdController,
   getAllCompanyLogosController,
   updateCompanyController,
@@ -27,7 +28,7 @@ import {
   exportCompaniesController,
 } from "../controllers/company.controller.js";
 
-import {authMiddleware} from "../../../middlewares/auth.middleware.js";
+import { authMiddleware, optionalAuthMiddleware } from "../../../middlewares/auth.middleware.js";
 
 import {
   adminMiddleware,
@@ -135,8 +136,7 @@ const router = express.Router();
 
 router.get(
   "/",
-  // authMiddleware,
-  // adminMiddleware,
+  optionalAuthMiddleware,
   validateCompanyQuery,
   getAdminCompaniesController,
 );
@@ -430,6 +430,12 @@ router.post(
  */
 
 router.get("/logos", getAllCompanyLogosController);
+
+/* -------------------------------------------------------------------------- */
+/*                           7.5 Get Current Recruiter Company                */
+/* -------------------------------------------------------------------------- */
+
+router.get("/my", authMiddleware, getMyCompanyController);
 
 /* -------------------------------------------------------------------------- */
 /*                           8. Get Company By Id                             */

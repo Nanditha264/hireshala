@@ -184,15 +184,27 @@ export const getRecruiterApplicationsController = asyncHandler(
 
     const recruiterId = req.user.id;
     const query = req.validatedQuery || req.query;
-    const { applicationType: requestedType, type, page = 1, limit = 10 } = query;
+    const {
+      applicationType: requestedType,
+      type,
+      page = 1,
+      limit = 10,
+      status,
+      search,
+      jobId,
+      job,
+    } = query;
     const applicationType = requestedType || type;
 
-    const result = await applicationService.getRecruiterJobApplications(
+    const result = await applicationService.getRecruiterJobApplications({
       recruiterId,
       applicationType,
-      Number(page),
-      Number(limit)
-    );
+      page: Number(page),
+      limit: Number(limit),
+      status,
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
 
     return res.status(200).json(
       new ApiResponse(
@@ -211,7 +223,7 @@ export const getRecruiterApplicationsController = asyncHandler(
  */
 export const getCandidateProfileController = asyncHandler(
   async (req, res) => {
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
 
     const candidateProfile = await applicationService.getCandidateProfile(
       applicationId,
@@ -255,7 +267,7 @@ export const getCandidateProfileController = asyncHandler(
 export const updateApplicationStatusController = asyncHandler(
   async (req, res) => {
     const recruiterId = req.user.id;
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
     const { status  } = req.body;
 
     const updatedApplication = await applicationService.updateApplicationStatus(

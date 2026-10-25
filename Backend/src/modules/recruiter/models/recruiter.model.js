@@ -80,6 +80,48 @@ const recruiterSchema = new mongoose.Schema(
       type: Date,
     },
 
+    workLocation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    governmentIdType: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    idProofType: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    idNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    companyEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    contactNo: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    whatsappNo: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     // ==========================================
     // COMPANY DETAILS
     // ==========================================

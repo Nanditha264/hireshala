@@ -38,12 +38,46 @@ const companySchema = new mongoose.Schema(
       type: String,
       required: [true, "Contact number is required"],
       trim: true,
-      match: [/^[6-9]\d{9}$/, "Invalid contact number"],
+    },
+    whatsappNumber: {
+      type: String,
+      trim: true,
+      default: "",
     },
     location: {
       type: String,
       required: [true, "Location is required"],
       trim: true,
+    },
+    headquartersLocation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    fullAddress: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    registrationNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    cinNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    yearFounded: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    companySize: {
+      type: String,
+      trim: true,
+      default: "",
     },
     linkedin: {
       type: String,
@@ -74,7 +108,7 @@ const companySchema = new mongoose.Schema(
     },
     registrationDate: {
       type: Date,
-      required: [true, "Registration date is required"],
+      default: Date.now,
     },
     logo: {
       type: String,

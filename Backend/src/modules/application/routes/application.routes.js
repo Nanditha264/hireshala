@@ -342,6 +342,14 @@ router.patch(
   applicationController.updateApplicationStatusController,
 );
 
+router.patch(
+  "/recruiter/applications/:id/status",
+  authMiddleware,
+  requireRecruiter,
+  validateApplicationStatusBody,
+  applicationController.updateApplicationStatusController,
+);
+
 // --------------------------------------------------- //
 //         Get Candidate Profile                       //
 // --------------------------------------------------- //
@@ -388,6 +396,13 @@ router.patch(
  */
 router.get(
   "/candidate/profile/:applicationId",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getCandidateProfileController,
+);
+
+router.get(
+  "/candidate/profile/:id",
   authMiddleware,
   requireRecruiter,
   applicationController.getCandidateProfileController,

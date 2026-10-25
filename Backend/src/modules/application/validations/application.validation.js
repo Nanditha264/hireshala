@@ -43,22 +43,18 @@ export const createApplicationSchema = z.object({
 
 
 export const getRecruiterApplicationsSchema = z.object({
-
-  query: z.object({
-
-    type: z.enum([
-      "JOB",
-      "INTERNSHIP"
-    ]).optional(),
-
-    applicationType: z.enum(["JOB", "INTERNSHIP"]).optional(),
-
-    page: z.coerce.number().int().positive().optional(),
-
-    limit: z.coerce.number().int().positive().optional(),
-
-  }),
-
+  query: z
+    .object({
+      type: z.enum(["JOB", "INTERNSHIP"]).optional(),
+      applicationType: z.enum(["JOB", "INTERNSHIP"]).optional(),
+      page: z.coerce.number().int().positive().optional(),
+      limit: z.coerce.number().int().positive().optional(),
+      status: z.string().optional(),
+      search: z.string().optional(),
+      jobId: z.string().optional(),
+      job: z.string().optional(),
+    })
+    .passthrough(),
 });
 
 export const getCandidateApplicationsSchema = z.object({

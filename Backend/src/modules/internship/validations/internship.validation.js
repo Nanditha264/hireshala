@@ -29,9 +29,9 @@ const emptyStringToUndefined = (value) => {
 
 const normalizeWorkMode = (value) => {
   if (typeof value === "string") {
-    const trimmedValue = value.trim();
+    const trimmedValue = value.trim().toUpperCase();
 
-    return trimmedValue === "" ? undefined : trimmedValue.toUpperCase();
+    return trimmedValue === "" || trimmedValue === "ALL" ? undefined : trimmedValue;
   }
 
   return value;
@@ -116,11 +116,10 @@ const internshipBaseSchema = z
       .min(20, "Requirements must be at least 20 characters")
       .max(4000),
 
-    preferredQualification: z
-      .string()
-      .trim()
-      .min(20, "Preferred qualification must be at least 20 characters")
-      .max(4000),
+    preferredQualification: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(4000).optional().default(""),
+    ),
 
     eligibility: z
       .string()
@@ -155,9 +154,22 @@ const internshipBaseSchema = z
       z.string().trim().max(1000).optional(),
     ),
 
+    contactEmail: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email().or(z.literal("")).optional(),
+    ),
+
+    applicationInstructions: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(4000).optional(),
+    ),
+
+    postingPlan: z.string().trim().optional(),
+    plan: z.string().trim().optional(),
+
     status: z.enum(Object.values(INTERNSHIP_STATUS)).optional(),
   })
-  .strict();
+  .passthrough();
 
 /* -------------------------------------------------------------------------- */
 /*                               Create Schema                                */
@@ -198,14 +210,14 @@ export const createInternshipSchema = z
         .extend({
           status: z.literal(INTERNSHIP_STATUS.DRAFT),
         })
-        .strict(),
+        .passthrough(),
 
       // Under_Review → all fields required
       internshipBaseSchema
         .extend({
           status: z.literal(INTERNSHIP_STATUS.UNDER_REVIEW),
         })
-        .strict(),
+        .passthrough(),
     ]),
   )
   .refine(
@@ -252,11 +264,13 @@ export const publicInternshipQuerySchema = z
     department: optionalFilterSchema("Department"),
 
     category: optionalFilterSchema("Category"),
-    status: z.preprocess(
-      (value) =>
-        typeof value === "string" ? value.trim().toUpperCase() : value,
-      z.enum(Object.values(INTERNSHIP_STATUS)).optional(),
-    ),
+    status: z.preprocess((value) => {
+      if (typeof value === "string") {
+        const upper = value.trim().toUpperCase();
+        return upper === "" || upper === "ALL" ? undefined : upper;
+      }
+      return value;
+    }, z.enum(Object.values(INTERNSHIP_STATUS)).optional()),
   })
   .transform((query) =>
     Object.fromEntries(
@@ -267,23 +281,26 @@ export const publicInternshipQuerySchema = z
 /*                               Update Schema                                */
 /* -------------------------------------------------------------------------- */
 
-export const updateInternshipSchema = internshipBaseSchema.partial().refine(
-  (data) => {
-    if (!data.stipend) return true;
+export const updateInternshipSchema = internshipBaseSchema
+  .partial()
+  .refine(
+    (data) => {
+      if (!data.stipend) return true;
 
-    const { min, max } = data.stipend;
+      const { min, max } = data.stipend;
 
-    if (min === undefined || max === undefined) {
-      return true;
-    }
+      if (min === undefined || max === undefined) {
+        return true;
+      }
 
-    return max >= min;
-  },
-  {
-    path: ["stipend", "max"],
-    message: "Maximum stipend must be greater than or equal to minimum stipend",
-  },
-);
+      return max >= min;
+    },
+    {
+      path: ["stipend", "max"],
+      message: "Maximum stipend must be greater than or equal to minimum stipend",
+    },
+  )
+  .passthrough();
 
 /* -------------------------------------------------------------------------- */
 /*                            Validation Middleware                           */

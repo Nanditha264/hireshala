@@ -30,8 +30,11 @@ const ticketSchema = new mongoose.Schema(
       type: String,
       enum: [
         "JOB_POSTING",
+        "CANDIDATE_APPLICATIONS",
         "CANDIDATE_SCREENING",
         "PROFILE_VERIFICATION",
+        "ACCOUNT_LOGIN",
+        "PAYMENT_BILLING",
         "OTHER",
       ],
       required: true,
@@ -45,7 +48,7 @@ const ticketSchema = new mongoose.Schema(
       type: String,
       required: [true, "Ticket subject is required"],
       trim: true,
-      minlength: [5, "Subject must be at least 5 characters"],
+      minlength: [3, "Subject must be at least 3 characters"],
       maxlength: [150, "Subject cannot exceed 150 characters"],
     },
 
@@ -56,8 +59,12 @@ const ticketSchema = new mongoose.Schema(
       type: String,
       required: [true, "Ticket description is required"],
       trim: true,
-      minlength: [10, "Description must be at least 10 characters"],
+      minlength: [5, "Description must be at least 5 characters"],
       maxlength: [2000, "Description cannot exceed 2000 characters"],
+    },
+    message: {
+      type: String,
+      trim: true,
     },
 
     // ==========================================

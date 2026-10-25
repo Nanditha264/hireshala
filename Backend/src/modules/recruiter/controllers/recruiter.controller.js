@@ -201,3 +201,98 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     )
   );
 });
+
+/**
+ * Get available plans
+ * GET /api/v1/recruiter/plans
+ */
+export const getPlans = asyncHandler(async (req, res) => {
+  const plans = [
+    {
+      id: "free",
+      name: "Free",
+      price: 0,
+      currency: "INR",
+      billingPeriod: "monthly",
+      postsPerMonth: 5,
+      visibilityDays: 30,
+      applicationsPerPost: 50,
+      features: [
+        "5 job or internship posts per month",
+        "30-day visibility per post",
+        "Up to 50 applications per post",
+        "Candidate profiles and applications",
+        "Shortlisting and candidate status management",
+        "Standard support",
+      ],
+    },
+    {
+      id: "starter",
+      name: "Starter",
+      price: 2999,
+      currency: "INR",
+      billingPeriod: "per_post",
+      postsPerMonth: "unlimited",
+      visibilityDays: 30,
+      applicationsPerPost: "unlimited",
+      features: [
+        "Unlimited applications per job posting",
+        "Job promotion included to improve visibility",
+        "30-day job post visibility",
+        "Candidate profile and resume access",
+        "Featured job visibility",
+        "Shortlisting and candidate status management",
+        "Priority support",
+      ],
+    },
+  ];
+
+  return res.status(200).json(
+    new ApiResponse(200, plans, "Plans fetched successfully")
+  );
+});
+
+/**
+ * Get recruiter monthly posting quota
+ * GET /api/v1/recruiter/quota
+ */
+export const getQuota = asyncHandler(async (req, res) => {
+  const Job = (await import("../../job/models/job.model.js")).default;
+  const Internship = (await import("../../internship/models/internship.model.js")).default;
+  const Recruiter = (await import("../models/recruiter.model.js")).default;
+
+  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id");
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+  let usedCount = 0;
+  if (recruiter) {
+    const [jobsThisMonth, internshipsThisMonth] = await Promise.all([
+      Job.countDocuments({
+        recruiterId: recruiter._id,
+        createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      }),
+      Internship.countDocuments({
+        recruiterId: recruiter._id,
+        createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      }),
+    ]);
+    usedCount = jobsThisMonth + internshipsThisMonth;
+  }
+
+  const FREE_LIMIT = 5;
+  const quota = {
+    total: FREE_LIMIT,
+    used: Math.min(FREE_LIMIT, usedCount),
+    remaining: Math.max(0, FREE_LIMIT - usedCount),
+    appsPerPost: 50,
+    paidPrice: "₹2,999",
+    month: now.getMonth(),
+    year: now.getFullYear(),
+  };
+
+  return res.status(200).json(
+    new ApiResponse(200, quota, "Recruiter quota fetched successfully")
+  );
+});

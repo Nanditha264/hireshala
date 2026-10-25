@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Application from "../models/application.model.js";
 import Candidate from "../../candidate/models/candidate.model.js";
+import Recruiter from "../../recruiter/models/recruiter.model.js";
 import ApiError from "../../../utils/apiError.util.js";
 
 // Create Application
@@ -217,6 +218,9 @@ const getRecruiterApplications = async ({
   applicationType,
   page = 1,
   limit = 10,
+  status,
+  search,
+  jobId,
 }) => {
   const ownership = [];
 
@@ -236,7 +240,59 @@ const getRecruiterApplications = async ({
       applicationType: "INTERNSHIP",
     });
   }
-  const query = ownership.length ? { $or: ownership } : { _id: null };
+
+  const queryConditions = [];
+  if (ownership.length) {
+    queryConditions.push({ $or: ownership });
+  } else {
+    queryConditions.push({ _id: null });
+  }
+
+  if (jobId && mongoose.Types.ObjectId.isValid(jobId)) {
+    const objId = new mongoose.Types.ObjectId(jobId);
+    queryConditions.push({
+      $or: [{ jobId: objId }, { internshipId: objId }],
+    });
+  }
+
+  if (status && status !== "ALL") {
+    const s = status.toUpperCase();
+    if (s === "ACCEPTED" || s === "SELECTED") {
+      queryConditions.push({ status: { $in: ["ACCEPTED", "SELECTED"] } });
+    } else {
+      queryConditions.push({ status: s });
+    }
+  }
+
+  if (search && search.trim()) {
+    const s = search.trim();
+    const matchingCandidates = await Candidate.find({
+      $or: [
+        { firstName: { $regex: s, $options: "i" } },
+        { lastName: { $regex: s, $options: "i" } },
+      ],
+    }).select("userId").lean();
+
+    const candidateUserIds = matchingCandidates.map((c) => c.userId).filter(Boolean);
+
+    let matchingUserIds = [];
+    try {
+      const User = mongoose.model("User");
+      const users = await User.find({
+        email: { $regex: s, $options: "i" },
+      }).select("_id").lean();
+      matchingUserIds = users.map((u) => u._id);
+    } catch {}
+
+    const allUserIds = Array.from(new Set([
+      ...candidateUserIds.map((id) => id.toString()),
+      ...matchingUserIds.map((id) => id.toString()),
+    ])).map((id) => new mongoose.Types.ObjectId(id));
+
+    queryConditions.push({ candidateId: { $in: allUserIds } });
+  }
+
+  const query = queryConditions.length === 1 ? queryConditions[0] : { $and: queryConditions };
   const skip = (page - 1) * limit;
 
   const [applications, total] = await Promise.all([
@@ -245,24 +301,43 @@ const getRecruiterApplications = async ({
       .skip(skip)
       .limit(limit)
       .populate("candidateId", "firstName lastName email profilePicture")
-      .populate("jobId", "title companyName location")
-      .populate("internshipId", "title companyName location")
+      .populate("jobId", "title companyName location workMode")
+      .populate("internshipId", "title companyName location workMode")
       .lean(),
     Application.countDocuments(query),
   ]);
 
   const userIds = applications.map(a => a.candidateId?._id || a.candidateId).filter(Boolean);
-  const candidateProfiles = await Candidate.find({ userId: { $in: userIds } }).select("userId resume").lean();
-  const resumeMap = {};
+  const candidateProfiles = await Candidate.find({ userId: { $in: userIds } })
+    .select("userId resume firstName lastName personal academics experience skills")
+    .lean();
+  const candidateMap = {};
   candidateProfiles.forEach(c => {
-    if (c.userId) resumeMap[c.userId.toString()] = c.resume;
+    if (c.userId) candidateMap[c.userId.toString()] = c;
   });
 
   const formattedApplications = applications.map((app) => {
     const userIdStr = app.candidateId?._id ? app.candidateId._id.toString() : app.candidateId?.toString();
-    const resumeObj = app.resume || (userIdStr ? resumeMap[userIdStr] : null);
+    const candidateProfile = userIdStr ? candidateMap[userIdStr] : null;
+    const resumeObj = app.resume || (candidateProfile ? candidateProfile.resume : null);
+
+    const candidateObj = app.candidateId && typeof app.candidateId === "object" ? {
+      ...app.candidateId,
+      firstName: app.candidateId.firstName || candidateProfile?.firstName || "",
+      lastName: app.candidateId.lastName || candidateProfile?.lastName || "",
+      personal: candidateProfile?.personal || {},
+      skills: candidateProfile?.skills || [],
+    } : {
+      _id: app.candidateId,
+      firstName: candidateProfile?.firstName || "",
+      lastName: candidateProfile?.lastName || "",
+      personal: candidateProfile?.personal || {},
+      skills: candidateProfile?.skills || [],
+    };
+
     return {
       ...app,
+      candidateId: candidateObj,
       resume: app.resume || resumeObj,
       resumeId: app.resumeId || (resumeObj?.url ? resumeObj : resumeObj),
     };
@@ -290,27 +365,36 @@ const getCandidateProfile = async (applicationId) => {
   const data = await Application
     .findById(applicationId)
     .populate("candidateId", "firstName lastName email profilePicture")
+    .populate("jobId", "title companyName location workMode")
+    .populate("internshipId", "title companyName location workMode")
     .populate("resumeId", "url publicId")
     .lean();
 
-  // 1. Check if application exists
   if (!data) {
-    throw new Error("Application not found");
+    throw new ApiError(404, "Application not found");
   }
 
-  let candResume = null;
+  let cand = null;
   if (data.candidateId?._id) {
-    const cand = await Candidate.findOne({ userId: data.candidateId._id }).select("resume").lean();
-    candResume = cand?.resume || null;
+    cand = await Candidate.findOne({ userId: data.candidateId._id }).lean();
   }
 
-  const resObj = data.resume || data.resumeId || candResume;
+  const resObj = data.resume || data.resumeId || cand?.resume;
+  const candName = cand ? `${cand.firstName || ''} ${cand.lastName || ''}`.trim() : '';
+  const fallbackName = `${data.candidateId?.firstName || ''} ${data.candidateId?.lastName || ''}`.trim();
 
-  // 2. Return payload safely using optional chaining and fallbacks
   return {
+    ...data,
     candidate: {
-      name: `${data.candidateId?.firstName || ''} ${data.candidateId?.lastName || ''}`.trim() || "N/A",
+      name: candName || fallbackName || "Candidate",
+      firstName: cand?.firstName || data.candidateId?.firstName || "",
+      lastName: cand?.lastName || data.candidateId?.lastName || "",
       email: data.candidateId?.email || null,
+      phone: cand?.personal?.phone || cand?.personal?.mobile || null,
+      personal: cand?.personal || null,
+      academics: cand?.academics || [],
+      experience: cand?.experience || [],
+      skills: cand?.skills || [],
     },
     resume: {
       url: typeof resObj === "object" ? resObj?.url || resObj?.secureUrl : (resObj || null),
@@ -327,23 +411,28 @@ const getCandidateProfile = async (applicationId) => {
 //--------------------------------------------------- //
 //        Recruiter Ownership Verification            //
 //--------------------------------------------------- //
-const verifyRecruiterOwnership = async (applicationId, recruiterId) => {
+const verifyRecruiterOwnership = async (applicationId, recruiterIdOrUserId) => {
     const application = await Application.findById(applicationId)
-    .populate("jobId", "recruiterId")
-    .populate("internshipId", "recruiterId")
-    .lean();
+      .populate("jobId", "recruiterId")
+      .populate("internshipId", "recruiterId")
+      .lean();
 
     if (!application) {
         throw new ApiError(404, "Application not found");
     }
 
+    const recruiterDoc = await Recruiter.findOne({
+      $or: [
+        { userId: recruiterIdOrUserId },
+        { _id: mongoose.Types.ObjectId.isValid(recruiterIdOrUserId) ? recruiterIdOrUserId : null },
+      ],
+    }).select("_id");
 
-    // Check if the recruiter owns the job or internship associated with the application
-    if (application.applicationType === "JOB" && application.jobId.recruiterId.toString() !== recruiterId) {
-        throw new ApiError(403, "Unauthorized: You do not own this job application");
-    }
-    if (application.applicationType === "INTERNSHIP" && application.internshipId.recruiterId.toString() !== recruiterId) {
-        throw new ApiError(403, "Unauthorized: You do not own this internship application");
+    const effectiveRecruiterId = recruiterDoc ? recruiterDoc._id.toString() : recruiterIdOrUserId.toString();
+    const oppRecruiterId = application.jobId?.recruiterId?.toString() || application.internshipId?.recruiterId?.toString();
+
+    if (!oppRecruiterId || oppRecruiterId !== effectiveRecruiterId) {
+        throw new ApiError(403, "Unauthorized: You do not own this application");
     }
 
     return true;

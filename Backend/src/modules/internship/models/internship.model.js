@@ -120,7 +120,8 @@ const internshipSchema = new mongoose.Schema(
 
     preferredQualification: {
       type: String,
-      required: [true, "Preferred qualification is required"],
+      required: false,
+      default: "",
       trim: true,
       maxlength: 4000,
     },
@@ -172,6 +173,30 @@ const internshipSchema = new mongoose.Schema(
       trim: true,
       default: "",
       maxlength: 1000,
+    },
+
+    postingPlan: {
+      type: String,
+      enum: ["FREE", "PREMIUM", "free", "premium"],
+      default: "free",
+    },
+
+    plan: {
+      type: String,
+      enum: ["FREE", "PREMIUM"],
+      default: "FREE",
+    },
+
+    contactEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    applicationInstructions: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     status: {

@@ -70,17 +70,12 @@ const companyBaseSchema = z
     organizationName: z
       .string()
       .trim()
-      .min(3, "Organization name must be at least 3 characters")
-      .max(100, "Organization name cannot exceed 100 characters")
-      .regex(
-        /^[A-Za-z0-9\s&.,()-]+$/,
-        "Organization name contains invalid characters",
-      ),
-    industry: z
-      .string()
-      .trim()
-      .min(2, "Industry is required")
-      .max(100, "Industry cannot exceed 100 characters"),
+      .min(2, "Organization name must be at least 2 characters")
+      .max(100, "Organization name cannot exceed 100 characters"),
+    industry: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional().default("Technology"),
+    ),
     officialEmail: z
       .string()
       .trim()
@@ -92,23 +87,54 @@ const companyBaseSchema = z
       z
         .string()
         .trim()
-        .min(20, "Description should be at least 20 characters")
-        .max(1000, "Description cannot exceed 1000 characters")
+        .max(2000, "Description cannot exceed 2000 characters")
         .optional(),
     ),
 
-    contactNumber: z.coerce
-      .string()
-      .regex(
-        /^[6-9]\d{9}$/,
-        "Contact number must be a valid 10-digit Indian mobile number",
-      ),
+    contactNumber: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.string().trim().optional(),
+    ),
 
-    location: z
-      .string()
-      .trim()
-      .min(2, "Location is required")
-      .max(200, "Location cannot exceed 200 characters"),
+    whatsappNumber: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().optional(),
+    ),
+
+    location: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(200).optional().default("India"),
+    ),
+
+    headquartersLocation: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(200).optional(),
+    ),
+
+    fullAddress: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(500).optional(),
+    ),
+
+    registrationNumber: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+
+    cinNumber: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+
+    yearFounded: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.string().trim().max(50).optional(),
+    ),
+
+    companySize: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(50).optional(),
+    ),
 
     linkedin: optionalUrlSchema,
 
@@ -120,11 +146,9 @@ const companyBaseSchema = z
 
     website: optionalUrlSchema,
 
-    registrationDate: z.coerce.date({
-      error: "Invalid registration date",
-    }),
+    registrationDate: z.coerce.date().optional(),
   })
-  .strict();
+  .passthrough();
 
 /* -------------------------------------------------------------------------- */
 /*                         Recruiter Create Schema                            */
@@ -137,15 +161,6 @@ export const createCompanySchema = companyBaseSchema;
 /*                           Admin Create Schema                              */
 /* -------------------------------------------------------------------------- */
 
-// Admin creates a company from:
-// Industry Partners → Add Company.
-//
-// Industry is required because Admin Dashboard
-// displays Industry in the company table.
-//
-// IMPORTANT:
-// Add "industry" to Company model also if Admin company
-// should store this value.
 export const adminCreateCompanySchema = companyBaseSchema;
 
 /* -------------------------------------------------------------------------- */
@@ -153,7 +168,7 @@ export const adminCreateCompanySchema = companyBaseSchema;
 /* -------------------------------------------------------------------------- */
 
 // PATCH allows partial company updates.
-export const updateCompanySchema = companyBaseSchema.partial().strict();
+export const updateCompanySchema = companyBaseSchema.partial().passthrough();
 
 /* -------------------------------------------------------------------------- */
 /*                              Query Schema                                  */

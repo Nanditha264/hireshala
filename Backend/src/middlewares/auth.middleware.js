@@ -83,3 +83,38 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
 
   next();
 });
+
+export const optionalAuthMiddleware = asyncHandler(async (req, res, next) => {
+  let token = null;
+  if (req.cookies && req.cookies.accessToken) {
+    token = req.cookies.accessToken;
+  } else {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.split(" ")[1];
+    }
+  }
+
+  if (!token) {
+    return next();
+  }
+
+  try {
+    const decoded = jwt.verify(token, jwtConfig.secret);
+    if (decoded && decoded.id) {
+      const user = await findUserById(decoded.id);
+      if (user && user.isActive) {
+        req.user = {
+          id: user._id,
+          email: user.email,
+          role: user.role,
+          sessionId: decoded.sessionId,
+        };
+      }
+    }
+  } catch (err) {
+    // Ignore invalid tokens for optional auth
+  }
+
+  next();
+});

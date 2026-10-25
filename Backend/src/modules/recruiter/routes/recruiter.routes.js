@@ -9,6 +9,8 @@ import {
   getTicket,
   getTicketStats,
   getDashboardStats,
+  getPlans,
+  getQuota,
 } from "../controllers/recruiter.controller.js";
 
 import {
@@ -318,6 +320,19 @@ router.get(
   authMiddleware,
   getDashboardStats
 );
+
+router.get(
+  "/plans",
+  authMiddleware,
+  getPlans
+);
+
+router.get(
+  "/quota",
+  authMiddleware,
+  getQuota
+);
+
 
 
 /**

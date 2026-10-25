@@ -8,12 +8,12 @@ export const JOB_WORK_MODES = Object.freeze({
 
 export const JOB_STATUS = Object.freeze({
   DRAFT: "DRAFT",
-  UNDER_REVIEW : "UNDER_REVIEW",
+  UNDER_REVIEW: "UNDER_REVIEW",
   PUBLISHED: "PUBLISHED",
-  REJECTED : "REJECTED",
+  REJECTED: "REJECTED",
   CLOSED: "CLOSED",
   EXPIRED: "EXPIRED",
-  ON_HOLD : "ON_HOLD"
+  ON_HOLD: "ON_HOLD"
 });
 
 export const JOB_POSTED_BY_TYPES = Object.freeze({
@@ -212,11 +212,27 @@ const jobSchema = new mongoose.Schema(
       default: JOB_STATUS.DRAFT,
       index: true,
     },
-    views: {
-      type: Number,
-      default: 0,
-      min : 0
+    postingPlan: {
+      type: String,
+      enum: ["FREE", "PREMIUM", "free", "premium"],
+      default: "free",
     },
+    plan: {
+      type: String,
+      enum: ["FREE", "PREMIUM"],
+      default: "FREE",
+    },
+    contactEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    applicationInstructions: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
   },
   {
     timestamps: true,

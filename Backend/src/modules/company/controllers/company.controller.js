@@ -7,6 +7,7 @@ import { Parser } from "json2csv";
 
 import {
   createCompanyService,
+  getMyCompanyService,
   getCompanyByIdService,
   getAllCompanyLogosService,
   updateCompanyService,
@@ -66,6 +67,14 @@ export const createCompanyController = asyncHandler(async (req, res) => {
   return res
     .status(201)
     .json(new ApiResponse(201, company, "Company created successfully."));
+});
+
+export const getMyCompanyController = asyncHandler(async (req, res) => {
+  const company = await getMyCompanyService(req.user.id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company fetched successfully."));
 });
 
 /* -------------------------------------------------------------------------- */
@@ -198,6 +207,13 @@ export const getAllCompanyLogosController = asyncHandler(async (req, res) => {
  */
 
 export const getAdminCompaniesController = asyncHandler(async (req, res) => {
+  if (req.user && (req.user.role === "recruiter" || req.user.role === "employer")) {
+    const company = await getMyCompanyService(req.user.id);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, company, "Company fetched successfully."));
+  }
+
   const result = await getAdminCompaniesService(req.validatedQuery);
 
   return res
