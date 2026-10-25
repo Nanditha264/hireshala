@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Check, ArrowRight, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { getRecruiterPlans, getRecruiterQuota } from "../../../services/recuriter/recruiter-profile";
 
 const FREE_FEATURES = [
   "5 job or internship posts per month",
@@ -138,6 +139,25 @@ const FAQS = [
 
 export default function Pricing() {
   const navigate = useNavigate();
+  const [currentPlan, setCurrentPlan] = useState("Free");
+  const [quota, setQuota] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    Promise.allSettled([getRecruiterPlans(), getRecruiterQuota()]).then(([plansRes, quotaRes]) => {
+      if (!isMounted) return;
+      if (quotaRes.status === "fulfilled" && quotaRes.value?.success) {
+        const q = quotaRes.value.data?.data || quotaRes.value.data;
+        if (q) {
+          setQuota(q);
+          if (q.currentPlan) setCurrentPlan(q.currentPlan);
+        }
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="w-full space-y-7 font-inter pb-8">
@@ -152,7 +172,12 @@ export default function Pricing() {
           </p>
         </div>
         <div className="bg-white border border-slate-200/80 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs self-start sm:self-center">
-          Current Plan: <span className="font-bold text-slate-900">Free</span>
+          Current Plan: <span className="font-bold text-slate-900">{currentPlan}</span>
+          {quota && quota.remaining !== undefined && (
+            <span className="text-slate-500 font-normal ml-1.5">
+              ({quota.remaining} of {quota.total || 5} free posts left)
+            </span>
+          )}
         </div>
       </div>
 

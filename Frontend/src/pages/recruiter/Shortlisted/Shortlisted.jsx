@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Eye, CheckCircle, XCircle } from "lucide-react";
 import { DEFAULT_SHORTLISTED_CANDIDATES } from "./shortlistedMockData";
 import {
+  getShortlistedCandidates,
   getRecruiterApplications,
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
@@ -29,11 +30,12 @@ const Shortlisted = () => {
     let isMounted = true;
     setLoading(true);
 
-    getRecruiterApplications({ status: "SHORTLISTED", limit: 100 })
+    getShortlistedCandidates({ limit: 100 })
       .then((res) => {
         if (!isMounted) return;
         const payload = res?.data?.data || res?.data;
         const apps =
+          payload?.shortlistedCandidates ||
           payload?.applications ||
           payload?.candidates ||
           (Array.isArray(payload) ? payload : []);

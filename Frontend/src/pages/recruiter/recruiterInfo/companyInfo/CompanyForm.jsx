@@ -51,10 +51,11 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
           const { default: PrivateApi } = await import(
             "../../../../utils/privateApi"
           );
-          const response = await PrivateApi.get("/companies");
+          let response = await PrivateApi.get("/company-info");
 
-          if (response.data?.data) {
-            const apiData = response.data.data;
+          const rawData = response.data?.data;
+          if (rawData && !Array.isArray(rawData)) {
+            const apiData = rawData.company || rawData;
             const formData = {
               organizationName:
                 apiData.organizationName || apiData.companyName || "",

@@ -3,7 +3,12 @@ import PrivateApi from "../../utils/privateApi";
 
 async function recruiterProfileInfo(data) {
   try {
-    const response = await PrivateApi.patch("/recruiter/profile", data);
+    let response;
+    try {
+      response = await PrivateApi.patch("/recruiter/info", data);
+    } catch {
+      response = await PrivateApi.patch("/recruiter/profile", data);
+    }
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -12,7 +17,7 @@ async function recruiterProfileInfo(data) {
 
 async function companyInfo(data) {
   try {
-    const response = await PrivateApi.post("/companies", data);
+    const response = await PrivateApi.post("/company-info", data);
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -21,7 +26,12 @@ async function companyInfo(data) {
 
 async function recruiterProfile() {
   try {
-    const response = await PrivateApi.get("/recruiter/profile");
+    let response;
+    try {
+      response = await PrivateApi.get("/recruiter/info");
+    } catch {
+      response = await PrivateApi.get("/recruiter/profile");
+    }
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -30,7 +40,7 @@ async function recruiterProfile() {
 
 async function getCompanyDetails() {
   try {
-    const response = await PrivateApi.get("/companies");
+    const response = await PrivateApi.get("/company-info");
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -39,8 +49,7 @@ async function getCompanyDetails() {
 
 async function getMyCompany() {
   try {
-    // Just get the companies list - use only what's available
-    const response = await PrivateApi.get("/companies");
+    const response = await PrivateApi.get("/company-info");
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -49,10 +58,15 @@ async function getMyCompany() {
 
 async function getCompanyById(id) {
   try {
-    const response = await PrivateApi.get(`/companies/${id}`);
+    const response = await PrivateApi.get(`/company-info/${id}`);
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
-    return ApiResponseMessage.err(error_);
+    try {
+      const fb = await PrivateApi.get(`/companies/${id}`);
+      return ApiResponseMessage.success(fb.data);
+    } catch {
+      return ApiResponseMessage.err(error_);
+    }
   }
 }
 
@@ -61,11 +75,41 @@ async function companyLogoUpload(id, logoFile) {
   try {
     const formData = new FormData();
     formData.append("logo", logoFile);
-    const response = await PrivateApi.post(`/companies/${id}/logo`, formData, {
+    const endpoint = id ? `/company-info/${id}/logo` : "/company-info/logo";
+    const response = await PrivateApi.post(endpoint, formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
     });
+    return ApiResponseMessage.success(response.data);
+  } catch (error_) {
+    try {
+      const formData = new FormData();
+      formData.append("logo", logoFile);
+      const response = await PrivateApi.post(`/companies/${id}/logo`, formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      return ApiResponseMessage.success(response.data);
+    } catch {
+      return ApiResponseMessage.err(error_);
+    }
+  }
+}
+
+async function getRecruiterPlans() {
+  try {
+    const response = await PrivateApi.get("/recruiter/plans");
+    return ApiResponseMessage.success(response.data);
+  } catch (error_) {
+    return ApiResponseMessage.err(error_);
+  }
+}
+
+async function getRecruiterQuota() {
+  try {
+    const response = await PrivateApi.get("/recruiter/quota");
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -81,4 +125,6 @@ export {
   getMyCompany,
   getCompanyById,
   companyLogoUpload,
+  getRecruiterPlans,
+  getRecruiterQuota,
 };

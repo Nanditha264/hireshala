@@ -18,8 +18,11 @@ const OpportunityCard = ({
   const displayLocation = parseLocationString(item.location);
   const displayWorkMode = parseFieldString(item.workMode, "Remote");
 
-  const statusStr = String(item.status || "").toLowerCase();
-  const isItemActive = statusStr === "active" || statusStr === "published";
+  const statusStr = String(item.status || item.rawStatus || "").toLowerCase();
+  const isItemUnderReview = statusStr.includes("review");
+  const isItemDraft = statusStr === "draft";
+  const isItemRejected = statusStr.includes("reject");
+  const isItemActive = !isItemUnderReview && !isItemDraft && !isItemRejected && (statusStr === "active" || statusStr === "published");
 
   const displayType =
     item.type?.toLowerCase() === "internship" || item.isInternship
@@ -43,8 +46,20 @@ const OpportunityCard = ({
 
         {/* Badges Row */}
         <div className="flex items-center gap-2 mt-1.5">
-          {/* Active / Closed Badge */}
-          {isItemActive ? (
+          {/* Status Badge */}
+          {isItemUnderReview ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
+              Under Review
+            </span>
+          ) : isItemDraft ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/60">
+              Draft
+            </span>
+          ) : isItemRejected ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/60">
+              Rejected
+            </span>
+          ) : isItemActive ? (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E8F8F0] text-[#16A34A]">
               Active
             </span>

@@ -487,10 +487,13 @@ const ListingsTable = ({
               ) : (
                 paginatedListings.map((item, index) => {
                   const sno = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
-                  const isActiveStatus = item.status === "Active";
                   const rawStatusNormalized = String(
                     item.rawStatus || item.status || item.rawJob?.status || ""
                   ).toUpperCase().replace(/[-_]/g, " ");
+                  const isUnderReview = rawStatusNormalized.includes("REVIEW");
+                  const isDraft = rawStatusNormalized === "DRAFT";
+                  const isRejected = ["REJECT", "REJECTED"].includes(rawStatusNormalized);
+                  const isActiveStatus = !isUnderReview && !isDraft && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
                   const isEditable = ["DRAFT", "REJECT", "REJECTED"].includes(rawStatusNormalized);
 
                   return (
@@ -563,14 +566,29 @@ const ListingsTable = ({
 
                       {/* STATUS */}
                       <td className="py-2.5 px-4 whitespace-nowrap text-left">
-                        {isActiveStatus ? (
+                        {isUnderReview ? (
+                          <span className="bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            Under Review
+                          </span>
+                        ) : isDraft ? (
+                          <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                            Draft
+                          </span>
+                        ) : isRejected ? (
+                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            Rejected
+                          </span>
+                        ) : isActiveStatus ? (
                           <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                          <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                             Closed
                           </span>
                         )}
