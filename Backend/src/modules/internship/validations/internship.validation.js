@@ -101,19 +101,19 @@ const internshipBaseSchema = z
     aboutRole: z
       .string()
       .trim()
-      .min(20, "About role must be at least 20 characters")
+      .min(3, "About role must be at least 3 characters")
       .max(4000),
 
     rolesAndResponsibilities: z
       .string()
       .trim()
-      .min(20, "Roles and responsibilities must be at least 20 characters")
+      .min(3, "Roles and responsibilities must be at least 3 characters")
       .max(4000),
 
     requirements: z
       .string()
       .trim()
-      .min(20, "Requirements must be at least 20 characters")
+      .min(3, "Requirements must be at least 3 characters")
       .max(4000),
 
     preferredQualification: z.preprocess(
@@ -124,7 +124,7 @@ const internshipBaseSchema = z
     eligibility: z
       .string()
       .trim()
-      .min(20, "Eligibility must be at least 20 characters")
+      .min(3, "Eligibility must be at least 3 characters")
       .max(4000),
 
     additionalInfo: z.preprocess(

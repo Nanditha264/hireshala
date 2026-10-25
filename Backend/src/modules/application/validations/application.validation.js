@@ -85,20 +85,33 @@ export const getApplicationByIdSchema = z.object({
 
 });
 
+const normalizeApplicationStatus = (val) => {
+  if (typeof val !== "string") return val;
+  const upper = val.trim().toUpperCase().replace(/\s+/g, "_");
+  if (upper === "JOINED" || upper === "OFFER_ACCEPTED") return "ACCEPTED";
+  if (upper === "JOINING_PENDING" || upper === "HIRED") return "SELECTED";
+  if (upper === "PENDING_INTERVIEW") return "APPLIED";
+  return upper;
+};
+
 export const updateApplicationStatusSchema = z.object({
+  params: z
+    .object({
+      applicationId: z.string().optional(),
+      id: z.string().optional(),
+    })
+    .passthrough(),
 
-  params: z.object({
-
-    applicationId: z.string(),
-
-  }),
-
-  body: z.object({
-
-    status: z.enum(Object.values(Status)),
-
-  }),
-})
+  body: z
+    .object({
+      status: z.preprocess(
+        normalizeApplicationStatus,
+        z.enum(Object.values(Status)).or(z.string()),
+      ),
+      note: z.string().optional(),
+    })
+    .passthrough(),
+});
 
 
 export const getCandidateProfileSchema = z.object({
