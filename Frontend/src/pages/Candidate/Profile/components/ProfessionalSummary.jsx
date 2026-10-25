@@ -35,7 +35,7 @@ const ProfessionalSummary = ({ profileData }) => {
 
   return (
     <CandidateProfileSection
-      title="Professional Summary"
+      title="Work Experience"
       icon={Briefcase}
       editPath="/work-experience"
     >
@@ -63,9 +63,8 @@ const ProfessionalSummary = ({ profileData }) => {
             return (
               <div
                 key={job._id || `${compName}-${roleName}-${index}`}
-                className={`relative flex gap-3 sm:gap-4 ${
-                  !isLast ? "mb-4 sm:mb-5" : ""
-                }`}
+                className={`relative flex gap-3 sm:gap-4 ${!isLast ? "mb-4 sm:mb-5" : ""
+                  }`}
               >
                 {/* Timeline */}
                 <div className="relative w-6 flex-shrink-0">
@@ -74,9 +73,8 @@ const ProfessionalSummary = ({ profileData }) => {
 
                   {/* Line */}
                   <div
-                    className={`absolute left-1/2 top-3 -translate-x-1/2 w-[2px] bg-[#10B981] ${
-                      index === 0 ? "h-[34px]" : "h-[24px]"
-                    }`}
+                    className={`absolute left-1/2 top-3 -translate-x-1/2 w-[2px] bg-[#10B981] ${index === 0 ? "h-[34px]" : "h-[24px]"
+                      }`}
                   />
 
                   {/* Bottom Dot for last item */}

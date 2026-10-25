@@ -12,6 +12,11 @@ const AcademicDetails = ({ profileData }) => {
   const twelfthOrDiplomaScore = schoolEdu.twelfthOrDiploma?.percentageRange || academicDetails.diploma?.score || "NA";
   const diplomaType = schoolEdu.twelfthOrDiploma?.type || "12th / Diploma";
 
+  const hasPostGraduation = Boolean(
+    academicDetails.postGraduation &&
+    (academicDetails.postGraduation.college || academicDetails.postGraduation.degree || academicDetails.postGraduation.collegeName)
+  );
+
   return (
     <CandidateProfileSection
       title="Academic Details"
@@ -44,7 +49,7 @@ const AcademicDetails = ({ profileData }) => {
       </div>
 
       {/* Higher Education / Graduation */}
-      <div className="border-b border-[#E2E8F0] px-3 sm:px-6 py-3 sm:py-4">
+      <div className={`px-3 sm:px-6 py-3 sm:py-4 ${hasPostGraduation ? "border-b border-[#E2E8F0]" : ""}`}>
         <div className="flex items-start gap-2 sm:gap-3">
           <ProfileFieldIcon icon={Landmark} mobileSize={18} desktopSize={21} marginTop="mt-0.5 sm:mt-1" />
 
@@ -85,9 +90,9 @@ const AcademicDetails = ({ profileData }) => {
         </div>
       </div>
 
-      {/* Post Graduation (If present) */}
-      {academicDetails.postGraduation && (
-        <div className="border-b border-[#E2E8F0] px-3 sm:px-6 py-3 sm:py-4">
+      {/* Post Graduation (Only if explicitly filled) */}
+      {hasPostGraduation && (
+        <div className="px-3 sm:px-6 py-3 sm:py-4">
           <div className="flex items-start gap-2 sm:gap-3">
             <ProfileFieldIcon icon={Landmark} mobileSize={18} desktopSize={21} marginTop="mt-0.5 sm:mt-1" />
 
@@ -101,7 +106,12 @@ const AcademicDetails = ({ profileData }) => {
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 mt-2.5">
-                
+                <div className="col-span-1 sm:order-1">
+                  <p className="text-[11px] sm:text-[12px] text-[#94A3B8]">Degree</p>
+                  <p className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words">
+                    {academicDetails.postGraduation?.degree || "NA"}
+                  </p>
+                </div>
 
                 <div className="col-span-1 sm:order-3 ml-2 sm:ml-6">
                   <p className="text-[11px] sm:text-[12px] text-[#94A3B8]">Year Of Passing</p>

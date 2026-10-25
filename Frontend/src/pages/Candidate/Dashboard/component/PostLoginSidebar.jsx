@@ -107,9 +107,8 @@ function PremiumProgramSection({
         type="button"
         onClick={handleBtnClick}
         title="Premium Program"
-        className={`flex items-center bg-transparent border-0 p-0 shadow-none cursor-pointer ${
-          open ? "justify-between w-full h-[24px]" : "justify-center"
-        }`}
+        className={`flex items-center bg-transparent border-0 p-0 shadow-none cursor-pointer ${open ? "justify-between w-full h-[24px]" : "justify-center"
+          }`}
       >
         <div className="flex items-center gap-3">
           <Crown
@@ -126,9 +125,8 @@ function PremiumProgramSection({
           <ChevronDown
             size={16}
             strokeWidth={3}
-            className={`text-[#CA8A04] shrink-0 !w-[16px] !h-[16px] transition-transform duration-200 ${
-              isGoPremiumOpen ? "rotate-180" : ""
-            }`}
+            className={`text-[#CA8A04] shrink-0 !w-[16px] !h-[16px] transition-transform duration-200 ${isGoPremiumOpen ? "rotate-180" : ""
+              }`}
           />
         )}
       </button>
@@ -248,13 +246,11 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     },
   ];
 
-  const asideClass = `fixed lg:sticky top-0 left-0 h-screen overflow-y-auto no-scrollbar ${
-    isPremiumTheme ? "bg-[#06328A] border-[#1B3A8A]" : "bg-[#FFFFFF] border-[#44465366]"
-  } flex flex-col justify-between z-40 shrink-0 border-r transition-all duration-300 ${
-    open
+  const asideClass = `fixed lg:sticky top-0 left-0 h-screen overflow-y-auto no-scrollbar ${isPremiumTheme ? "bg-[#06328A] border-[#1B3A8A]" : "bg-[#FFFFFF] border-[#44465366]"
+    } flex flex-col justify-between z-40 shrink-0 border-r transition-all duration-300 ${open
       ? "translate-x-0 w-[280px] sm:w-[304px] shadow-2xl rounded-r-[24px] lg:rounded-none"
       : "-translate-x-full lg:translate-x-0 w-0 lg:w-[80px] opacity-0 lg:opacity-100 pointer-events-none lg:pointer-events-auto"
-  }`;
+    }`;
 
   return (
     <>
@@ -284,7 +280,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
                   <div className="flex items-center justify-between flex-1 min-w-0">
                     <span className="h-[24px] flex items-center truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-xs shrink-0">
+                      <span className="ml-[1px] px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-xs shrink-0">
                         {item.badge}
                       </span>
                     )}
