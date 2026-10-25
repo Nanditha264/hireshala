@@ -6,7 +6,8 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { ChevronDown, LogOut, Menu } from "lucide-react";
+import { ChevronDown, LogOut, Menu, LayoutDashboard } from "lucide-react";
+import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "../../Onboarding/Components/Icons";
 import SearchBar from "../../../../components/Common_ui/SearchBar/SearchBar";
 import profileImg from "../../../../assets/images/male avatar.svg";
 import bellIcon from "../../../../assets/icons/bell.svg";
@@ -89,9 +90,10 @@ export default function PostLoginHeader({
   const headerTitle = getHeaderTitle(isCorporateLaunchpad, isInternshipProgram, title);
 
   const menuItems = [
-    { type: "link", to: "/student/profile", icon: iconPeople2, label: "Your Profile", iconSize: "w-[16px] h-[16px]" },
-    { type: "link", to: "/candidate/settings", icon: settingsIcon, label: "Settings", iconSize: "w-[20.1px] h-[20px]" },
-    { type: "action", action: () => setIsContactOpen(true), icon: containerIcon, label: "Contact Us", iconSize: "w-[20px] h-[16px]" },
+    { type: "link", to: "/student/dashboard", IconComponent: LayoutDashboard, label: "Dashboard" },
+    { type: "link", to: "/student/profile", IconComponent: UserIcon, label: "Your Profile" },
+    { type: "link", to: "/candidate/settings", IconComponent: SettingsIcon, label: "Settings" },
+    { type: "action", action: () => setIsContactOpen(true), IconComponent: MailIcon, label: "Contact Us" },
   ];
   const [profileData, setProfileData] = useState(() => {
     const fn = typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
@@ -273,25 +275,27 @@ export default function PostLoginHeader({
                   />
 
                   <div
-                    className="fixed z-50 w-[288px] h-[324px] bg-[#FFFFFF] border border-[#C4C6D3] rounded-[12px] shadow-[0px_25px_50px_-12px_#00000040] overflow-hidden flex flex-col justify-between"
+                    className="fixed z-50 w-[288px] bg-white rounded-[12px] border border-[#C4C6D3] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] overflow-hidden animate-in fade-in duration-150 flex flex-col"
                     style={{
                       top: `${dropdownCoords.top}px`,
                       right: `${dropdownCoords.right}px`,
                     }}
                   >
-                    <div className="bg-[#EEF4FF] h-[85px] p-[20px] border-b border-[#C4C6D3] flex flex-col justify-center shrink-0">
-                      <h4 className="w-[246px] text-[16px] font-bold leading-[20px] text-[#121C28] flex items-center truncate">
+                    {/* Header — name + email */}
+                    <div className="bg-[#EEF4FF] px-5 py-4">
+                      <p className="text-[18px] font-bold text-[#1A202C] leading-tight truncate">
                         {fullName}
-                      </h4>
-                      <p className="w-[246px] text-[14px] font-normal leading-[24px] text-[#434653] truncate flex items-center">
+                      </p>
+                      <p className="text-[15px] text-[#2D3748] mt-1 break-all truncate">
                         {userEmail}
                       </p>
                     </div>
 
-                    {/* Menu Items Loop */}
-                    <div className="h-[168px] p-[8px] flex flex-col gap-[4px]">
+                    {/* Menu Items */}
+                    <div className="px-2 py-3 flex flex-col gap-1 border-b border-dashed border-[#E2E8F0]">
                       {menuItems.map((item) => {
-                        const itemBtnClass = "flex items-center gap-[16px] w-[270px] h-[48px] px-[16px] py-[12px] rounded-[8px] bg-transparent hover:bg-gradient-to-r hover:from-[#BFC5FF] hover:to-[#F4F5FF] transition-all duration-300 ease-linear cursor-pointer";
+                        const menuItemStyle =
+                          "w-full h-[48px] flex items-center gap-4 px-4 rounded-[8px] text-[16px] text-[#2D3748] hover:bg-[#F1F5F9] transition cursor-pointer";
 
                         if (item.type === "link") {
                           return (
@@ -299,12 +303,14 @@ export default function PostLoginHeader({
                               key={item.to}
                               to={item.to}
                               onClick={() => setIsProfileDropdownOpen(false)}
-                              className={itemBtnClass}
+                              className={menuItemStyle}
                             >
-                              <img src={item.icon} alt={item.label} className={`${item.iconSize} object-contain shrink-0`} />
-                              <span className="h-[24px] text-[16px] font-normal leading-[24px] text-[#121C28] flex items-center whitespace-nowrap">
-                                {item.label}
-                              </span>
+                              {item.IconComponent ? (
+                                <item.IconComponent className="w-[22px] h-[22px] shrink-0 text-[#2D3748]" />
+                              ) : (
+                                <img src={item.icon} alt={item.label} className={`${item.iconSize} object-contain shrink-0`} />
+                              )}
+                              <span>{item.label}</span>
                             </Link>
                           );
                         }
@@ -317,30 +323,31 @@ export default function PostLoginHeader({
                               setIsProfileDropdownOpen(false);
                               item.action();
                             }}
-                            className={itemBtnClass}
+                            className={menuItemStyle}
                           >
-                            <img src={item.icon} alt={item.label} className={`${item.iconSize} object-contain shrink-0`} />
-                            <span className="h-[24px] text-[16px] font-normal leading-[24px] text-[#121C28] flex items-center whitespace-nowrap">
-                              {item.label}
-                            </span>
+                            {item.IconComponent ? (
+                              <item.IconComponent className="w-[22px] h-[22px] shrink-0 text-[#2D3748]" />
+                            ) : (
+                              <img src={item.icon} alt={item.label} className={`${item.iconSize} object-contain shrink-0`} />
+                            )}
+                            <span>{item.label}</span>
                           </button>
                         );
                       })}
                     </div>
 
-                    <div className="h-[69px] pt-[12px] pr-[8px] pb-[8px] pl-[8px] border-t border-[#C4C6D3] shrink-0">
+                    {/* Sign Out */}
+                    <div className="p-2">
                       <button
                         type="button"
                         onClick={() => {
                           setIsProfileDropdownOpen(false);
                           openLogoutModal();
                         }}
-                        className="flex items-center gap-[16px] w-[270px] h-[48px] px-[16px] py-[12px] rounded-[8px] bg-transparent hover:bg-gradient-to-r hover:from-[#BFC5FF] hover:to-[#F4F5FF] transition-all duration-300 cursor-pointer"
+                        className="w-full h-[48px] flex items-center gap-4 px-4 rounded-[8px] text-[16px] font-semibold text-[#E02B2B] hover:bg-[#FDECEC] transition cursor-pointer"
                       >
-                        <LogOut size={20} className="text-[#BA1A1A] shrink-0" />
-                        <span className="text-[16px] font-semibold text-[#BA1A1A]">
-                          Sign Out
-                        </span>
+                        <LogoutIcon className="w-[22px] h-[22px] shrink-0 text-[#E02B2B]" />
+                        <span>Sign Out</span>
                       </button>
                     </div>
                   </div>
