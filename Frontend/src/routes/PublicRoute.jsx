@@ -59,6 +59,9 @@ const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 const RecruiterLogin = lazy(
   () => import("../pages/auth/RecruiterLogin/RecruiterLogin"),
 );
+const AdminLogin = lazy(
+  () => import("../pages/auth/AdminLogin/AdminLogin"),
+);
 const RecruiterSignup = lazy(
   () => import("../pages/auth/RecruiterSignup/RecruiterSignup"),
 );
@@ -257,6 +260,10 @@ const PublicRoute = () => {
 
         {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
         <Route element={<GuestRoute />}>
+          {/* Admin Auth */}
+          <Route path="/admin-login" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<AdminLogin />} />
+
           {/* Recruiter Auth */}
           <Route path="/recruiter-login" element={<RecruiterLogin />} />
           <Route path="/recruiter-signup" element={<RecruiterSignup />} />

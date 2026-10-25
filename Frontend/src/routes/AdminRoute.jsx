@@ -26,11 +26,13 @@ const EnquiryPremiumInternship = lazy(() => import("../pages/admin/EnquiryPremiu
 const EnrollInternshipProgram = lazy(() => import("../pages/admin/EnrollInternship/EnrollInternshipProgram"));
 const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermissionSecond"));
 const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
+const AdminLogin = lazy(() => import("../pages/auth/AdminLogin/AdminLogin"));
 
 const AdminRouter = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
+        <Route path="login" element={<AdminLogin />} />
         {/* <Route element={<ProtectedRoute redirectTo="/candidate-login" allowedRoles={["admin", "sub-admin"]} />}> */}
         {/* Admin Layout */}
         <Route path="/" element={<AdminLayout />}>
