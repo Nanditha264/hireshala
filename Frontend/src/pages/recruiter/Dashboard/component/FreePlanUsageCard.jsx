@@ -9,7 +9,7 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
 const FreePlanUsageCard = ({
   used = 3,
   total = 5,
-  paidPrice = "₹999",
+  paidPrice = "₹2,999",
   onPaidPostClick,
 }) => {
   const navigate = useNavigate();

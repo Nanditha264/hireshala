@@ -450,9 +450,7 @@ const RecuriterDashboard = () => {
           opportunities={opportunities}
           loading={loading}
           onApplications={handleApplicationsClick}
-          onEdit={handleOpenEdit}
           onClose={handleOpenClose}
-          onReopen={handleOpenReopen}
           onDelete={handleOpenDelete}
         />
       </div>

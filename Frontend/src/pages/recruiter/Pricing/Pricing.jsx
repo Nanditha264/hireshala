@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { Check, ArrowRight, Zap, Info } from "lucide-react";
+import React from "react";
+import { Check, ArrowRight, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
 
 const FREE_FEATURES = [
   "5 job or internship posts per month",
@@ -139,17 +138,6 @@ const FAQS = [
 
 export default function Pricing() {
   const navigate = useNavigate();
-  const [isStarterModalOpen, setIsStarterModalOpen] = useState(false);
-
-  const handleStarterClick = () => {
-    setIsStarterModalOpen(true);
-  };
-
-  const handleConfirmStarter = () => {
-    setIsStarterModalOpen(false);
-    toast.success("Proceeding to post a Starter job...");
-    navigate("/recruiter/post-job", { state: { plan: "starter" } });
-  };
 
   return (
     <div className="w-full space-y-7 font-inter pb-8">
@@ -264,7 +252,7 @@ export default function Pricing() {
           <div className="mt-6 pt-2">
             <button
               type="button"
-              onClick={handleStarterClick}
+              onClick={() => navigate("/recruiter/post-job")}
               className="w-full py-2.5 rounded-xl bg-[#1D61E7] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer text-center active:scale-[0.99] flex items-center justify-center gap-1.5"
             >
               <span>Post a Job with Starter</span>
@@ -368,40 +356,6 @@ export default function Pricing() {
           </p>
         </div>
       </div>
-
-      {/* Starter Plan Modal */}
-      {isStarterModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 text-center shadow-xl relative animate-in fade-in zoom-in-95 duration-150 border border-slate-100">
-            <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-[#1D61E7] mx-auto mb-3.5">
-              <Zap size={24} />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1.5">Post a Job with Starter</h3>
-            <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-              You are selecting the Starter plan at{" "}
-              <span className="font-bold text-slate-800">₹2,999</span> per job post with unlimited
-              applications, job promotion, and priority support.
-            </p>
-
-            <div className="flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => setIsStarterModalOpen(false)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmStarter}
-                className="flex-1 py-2.5 rounded-xl bg-[#1D61E7] hover:bg-blue-700 text-white font-bold text-xs shadow-md transition-colors cursor-pointer"
-              >
-                Proceed to Post Job
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

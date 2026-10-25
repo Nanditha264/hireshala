@@ -8,9 +8,7 @@ import {
 const OpportunityCard = ({
   item,
   onApplications,
-  onEdit,
   onClose,
-  onReopen,
   onDelete,
 }) => {
   if (!item) return null;
@@ -101,31 +99,14 @@ const OpportunityCard = ({
           Application
         </button>
 
-        {/* Edit */}
-        {/* <button
-          type="button"
-          onClick={() => onEdit && onEdit(item)}
-          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
-        >
-          Edit
-        </button> */}
-
-        {/* Close / ReOpen */}
-        {isItemActive ? (
+        {/* Close (if active) */}
+        {isItemActive && (
           <button
             type="button"
             onClick={() => onClose && onClose(item)}
             className="flex-1 sm:flex-initial text-center justify-center border border-amber-200/70 bg-amber-50/70 hover:bg-amber-100 text-amber-800 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
           >
             Close
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onReopen && onReopen(item)}
-            className="flex-1 sm:flex-initial text-center justify-center border border-emerald-200/70 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
-          >
-            ReOpen
           </button>
         )}
 

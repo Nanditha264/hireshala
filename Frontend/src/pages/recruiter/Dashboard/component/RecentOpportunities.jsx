@@ -13,9 +13,9 @@ const RecentOpportunities = ({
   opportunities = [],
   loading,
   onApplications,
-  onEdit,
+
   onClose,
-  onReopen,
+
   onDelete,
 }) => {
   const navigate = useNavigate();
@@ -126,9 +126,7 @@ const RecentOpportunities = ({
               key={item.id}
               item={item}
               onApplications={onApplications}
-              onEdit={onEdit}
               onClose={onClose}
-              onReopen={onReopen}
               onDelete={onDelete}
             />
           ))
