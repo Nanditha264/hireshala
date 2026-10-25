@@ -78,12 +78,20 @@ export default function HelpSupport() {
     const fetchBackendTickets = async () => {
       try {
         const res = await getTickets(1, 20);
-        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const formatted = res.data.map((t) => ({
-            id: t.ticketNumber || t._id || `HS-${Math.floor(10000 + Math.random() * 90000)}`,
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : (Array.isArray(res?.data?.data)
+              ? res.data.data
+              : (Array.isArray(res?.data?.data?.tickets)
+                  ? res.data.data.tickets
+                  : (Array.isArray(res?.data?.tickets) ? res.data.tickets : [])));
+
+        if (rawList.length > 0) {
+          const formatted = rawList.map((t) => ({
+            id: t.ticketNumber || t.id || t._id || `HS-${Math.floor(10000 + Math.random() * 90000)}`,
             subject: t.subject || "Support Ticket",
             category: t.category || "General",
-            status: t.status === "resolved" ? "Closed" : "Open",
+            status: (t.status === "RESOLVED" || t.status === "resolved" || t.status === "CLOSED" || t.status === "closed") ? "Closed" : "Open",
             message: t.message || t.description || "",
             createdAt: t.createdAt ? new Date(t.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Recently",
           }));
