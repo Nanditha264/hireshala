@@ -27,6 +27,15 @@ import {
 
 import { validate } from "../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import {
+  getMyCompanyController,
+  createCompanyController,
+  updateMyCompanyController,
+} from "../../company/controllers/company.controller.js";
+import {
+  getShortlistedCandidatesController,
+  getSelectedCandidatesController,
+} from "../../application/controllers/application.controller.js";
 
 const router = Router();
 
@@ -332,6 +341,73 @@ router.get(
   authMiddleware,
   getQuota
 );
+
+router.get(
+  "/company-info",
+  authMiddleware,
+  getMyCompanyController
+);
+
+router.post(
+  "/company-info",
+  authMiddleware,
+  createCompanyController
+);
+
+router.patch(
+  "/company-info",
+  authMiddleware,
+  updateMyCompanyController
+);
+
+router.get(
+  "/shortlisted",
+  authMiddleware,
+  getShortlistedCandidatesController
+);
+
+router.get(
+  "/shortlisted-candidates",
+  authMiddleware,
+  getShortlistedCandidatesController
+);
+
+router.get(
+  "/selected",
+  authMiddleware,
+  getSelectedCandidatesController
+);
+
+router.get(
+  "/selected-candidates",
+  authMiddleware,
+  getSelectedCandidatesController
+);
+
+router.get(
+  "/info",
+  authMiddleware,
+  getProfile
+);
+
+router.patch(
+  "/info",
+  authMiddleware,
+  updateProfile
+);
+
+router.post(
+  "/info",
+  authMiddleware,
+  updateProfile
+);
+
+router.get(
+  "/dashboard",
+  authMiddleware,
+  getDashboardStats
+);
+
 
 
 

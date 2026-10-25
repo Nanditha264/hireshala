@@ -11,6 +11,7 @@ import {
   /* ---------------------------------------------------------------------- */
   createCompanyController,
   getMyCompanyController,
+  updateMyCompanyController,
   getCompanyByIdController,
   getAllCompanyLogosController,
   updateCompanyController,
@@ -436,6 +437,14 @@ router.get("/logos", getAllCompanyLogosController);
 /* -------------------------------------------------------------------------- */
 
 router.get("/my", authMiddleware, getMyCompanyController);
+
+/* -------------------------------------------------------------------------- */
+/*                           7.6 Company Info Aliases                         */
+/* -------------------------------------------------------------------------- */
+
+router.get("/company-info", authMiddleware, getMyCompanyController);
+router.post("/company-info", authMiddleware, validateCreateCompany, createCompanyController);
+router.patch("/company-info", authMiddleware, validateUpdateCompany, updateMyCompanyController);
 
 /* -------------------------------------------------------------------------- */
 /*                           8. Get Company By Id                             */

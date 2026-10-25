@@ -91,11 +91,11 @@ export const createJobService = async (jobData, user) => {
 
     jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
 
-    // Recruiter-created jobs always start as DRAFT
-    if (jobData.status === JOB_STATUS.UNDER_REVIEW) {
-      jobData.status = JOB_STATUS.UNDER_REVIEW;
-    } else {
+    // Recruiter-created jobs: when posted, go to UNDER_REVIEW, unless explicitly DRAFT
+    if (jobData.status === JOB_STATUS.DRAFT) {
       jobData.status = JOB_STATUS.DRAFT;
+    } else {
+      jobData.status = JOB_STATUS.UNDER_REVIEW;
     }
     jobData.publishedAt = null;
   }

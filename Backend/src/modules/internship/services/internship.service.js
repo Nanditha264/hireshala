@@ -104,6 +104,14 @@ export const createInternshipService = async (
     internshipData.companyId = company._id;
     internshipData.recruiterId = recruiter._id;
 
+    // Recruiter-created internships: when posted, go to UNDER_REVIEW, unless explicitly DRAFT
+    if (internshipData.status === "DRAFT") {
+      internshipData.status = "DRAFT";
+    } else {
+      internshipData.status = "UNDER_REVIEW";
+    }
+    internshipData.publishedAt = null;
+
     return await createInternship(internshipData);
   } catch (error) {
     logger.error("Failed to create internship", {

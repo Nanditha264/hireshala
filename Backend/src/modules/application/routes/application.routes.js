@@ -286,6 +286,40 @@ router.get(
 );
 
 // --------------------------------------------------- //
+//         Recruiter Shortlisted Candidates            //
+// --------------------------------------------------- //
+router.get(
+  "/recruiter/shortlisted",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getShortlistedCandidatesController,
+);
+
+router.get(
+  "/recruiter/shortlisted-candidates",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getShortlistedCandidatesController,
+);
+
+// --------------------------------------------------- //
+//         Recruiter Selected Candidates               //
+// --------------------------------------------------- //
+router.get(
+  "/recruiter/selected",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getSelectedCandidatesController,
+);
+
+router.get(
+  "/recruiter/selected-candidates",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getSelectedCandidatesController,
+);
+
+// --------------------------------------------------- //
 //         Update Application Status                   //
 // --------------------------------------------------- //
 
@@ -348,6 +382,20 @@ router.patch(
   requireRecruiter,
   validateApplicationStatusBody,
   applicationController.updateApplicationStatusController,
+);
+
+router.patch(
+  "/recruiter/applications/:applicationId/shortlist",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.shortlistCandidateController,
+);
+
+router.patch(
+  "/recruiter/applications/:id/shortlist",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.shortlistCandidateController,
 );
 
 // --------------------------------------------------- //

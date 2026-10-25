@@ -1,4 +1,4 @@
-﻿import express from "express"
+import express from "express"
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
@@ -20,6 +20,7 @@ import collegeEnquiryRoutes from "./modules/college-enquiry/index.js";
 import applicationRouter from "./modules/application/routes/application.routes.js";
 import interviewRouter from "./modules/interview/routes/interview.routes.js";
 import companyRouter from "./modules/company/index.js";
+import companyInfoRouter from "./modules/company/routes/company-info.routes.js";
 import premiumRoutes from "./modules/premium/index.js";
 import adminRouter from "./modules/admin/admin.routes.js";
 
@@ -148,6 +149,7 @@ app.use("/api/v1/managed-hiring", managedHiringRoutes);
 app.use("/api/v1/college-enquiries", collegeEnquiryRoutes);
 
 // Company
+app.use("/api/v1/company-info", companyInfoRouter);
 app.use("/api/v1/companies", companyRouter);
 
 // Jobs

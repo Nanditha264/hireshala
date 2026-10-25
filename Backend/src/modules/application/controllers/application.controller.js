@@ -290,16 +290,168 @@ export const updateApplicationStatusController = asyncHandler(
   }
 );
 
+/**
+ * @desc    Get shortlisted candidates for recruiter
+ * @route   GET /api/v1/applications/recruiter/shortlisted
+ * @access  Private (Recruiter)
+ */
+export const getShortlistedCandidatesController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const query = req.query || {};
+    const {
+      applicationType,
+      type,
+      page = 1,
+      limit = 100,
+      search,
+      jobId,
+      job,
+    } = query;
+
+    const result = await applicationService.getRecruiterJobApplications({
+      recruiterId,
+      applicationType: applicationType || type,
+      page: Number(page),
+      limit: Number(limit),
+      status: "SHORTLISTED",
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
+
+    const applications = result.applications || [];
+    const total = result.pagination?.total ?? applications.length;
+    const jobs = applications.filter((a) => {
+      const isJobType = a.applicationType === "JOB";
+      const hasJobId = !!a.jobId;
+      return isJobType || hasJobId;
+    }).length;
+    const internships = applications.filter((a) => {
+      const isInternType = a.applicationType === "INTERNSHIP";
+      const hasInternId = !!a.internshipId;
+      return isInternType || hasInternId;
+    }).length;
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          ...result,
+          shortlistedCandidates: applications,
+          candidates: applications,
+          stats: {
+            total,
+            jobs,
+            internships,
+          },
+        },
+        "Shortlisted candidates fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Mark candidate as Shortlisted
+ * @route   PATCH /api/v1/applications/recruiter/applications/:id/shortlist
+ * @access  Private (Recruiter)
+ */
+export const shortlistCandidateController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const applicationId = req.params.applicationId || req.params.id;
+
+    const updatedApplication = await applicationService.updateApplicationStatus(
+      applicationId,
+      recruiterId,
+      "SHORTLISTED"
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          applicationId: updatedApplication._id,
+          status: updatedApplication.status,
+          statusHistory: updatedApplication.statusHistory,
+        },
+        "Candidate shortlisted successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get selected candidates for recruiter
+ * @route   GET /api/v1/applications/recruiter/selected
+ * @access  Private (Recruiter)
+ */
+export const getSelectedCandidatesController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const query = req.query || {};
+    const {
+      applicationType,
+      type,
+      page = 1,
+      limit = 100,
+      search,
+      jobId,
+      job,
+    } = query;
+
+    const result = await applicationService.getRecruiterJobApplications({
+      recruiterId,
+      applicationType: applicationType || type,
+      page: Number(page),
+      limit: Number(limit),
+      status: "ACCEPTED",
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
+
+    const applications = result.applications || [];
+    const total = result.pagination?.total ?? applications.length;
+    const jobs = applications.filter((a) => {
+      const isJobType = a.applicationType === "JOB";
+      const hasJobId = !!a.jobId;
+      return isJobType || hasJobId;
+    }).length;
+    const internships = applications.filter((a) => {
+      const isInternType = a.applicationType === "INTERNSHIP";
+      const hasInternId = !!a.internshipId;
+      return isInternType || hasInternId;
+    }).length;
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          ...result,
+          selectedCandidates: applications,
+          candidates: applications,
+          stats: {
+            total,
+            jobs,
+            internships,
+          },
+        },
+        "Selected candidates fetched successfully."
+      )
+    );
+  }
+);
+
 export default {
   createApplicationController,
   getCandidateApplicationsController,
   getApplicationDetailsController,
   getApplicationSummaryController,
-
-
-
   getRecruiterApplicationStatsController,
   getRecruiterApplicationsController,
   getCandidateProfileController,
   updateApplicationStatusController,
+  getShortlistedCandidatesController,
+  shortlistCandidateController,
+  getSelectedCandidatesController,
 };
