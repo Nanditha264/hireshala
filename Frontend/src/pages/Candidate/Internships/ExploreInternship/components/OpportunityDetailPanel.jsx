@@ -29,6 +29,7 @@ import {
 import LogoAvatar from "./LogoAvatar";
 import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareApplyModal";
 import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
+import PremiumOpportunityBanner from "../../../../../components/cards/OpportunityCard/PremiumOpportunityBanner";
 import { Link, useNavigate } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
 import { isDeadlineExpired, formatLocation } from "../../../../../utils/helper/opportunityFormatter";
@@ -579,7 +580,12 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
               <p className="text-xs sm:text-sm text-slate-400 italic">No description provided for this role.</p>
             )
           }
-        </div >
+
+          {/* Compact Premium Opportunity Promo Banner */}
+          <div className="mt-4 pt-3.5 border-t border-slate-100">
+            <PremiumOpportunityBanner />
+          </div>
+        </div>
 
         {/* ================= HIRING HIGHLIGHTS ================= */}
         {

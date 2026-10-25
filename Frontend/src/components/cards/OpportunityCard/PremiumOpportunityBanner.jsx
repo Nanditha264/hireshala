@@ -1,0 +1,80 @@
+import React from "react";
+import { Crown, Check, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+
+export default function PremiumOpportunityBanner({ className = "" }) {
+  const navigate = useNavigate();
+
+  const benefits = [
+    "Interview Guarantee",
+    "Selection & Rejection Updates",
+    "Onboarding Support",
+    "Access to Premium Opportunities",
+  ];
+
+  const handleExplore = () => {
+    navigate("/student/premium-opportunities");
+  };
+
+  return (
+    <div
+      className={`w-full rounded-xl bg-gradient-to-r from-[#021845] via-[#042466] to-[#021845] border border-[#163B7C] p-3.5 sm:p-4.5 lg:px-6 lg:py-3.5 shadow-md relative overflow-hidden ${className}`}
+    >
+      {/* Subtle background glow effect */}
+      <div className="absolute -right-20 -top-20 w-48 h-48 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute -left-20 -bottom-20 w-48 h-48 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
+
+      <div className="relative z-10 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 lg:gap-6">
+        {/* Left Side: Crown Icon + Title + Description */}
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#092257] border border-[#1C3E84] flex items-center justify-center shrink-0 shadow-inner">
+            <Crown size={20} className="text-[#FACC15] fill-[#FACC15]" />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <span className="block text-[10px] font-semibold tracking-wider text-[#FACC15] uppercase">
+              HireShala - Premium Opportunities
+            </span>
+            <h3 className="text-sm sm:text-base lg:text-[17px] font-semibold text-white tracking-normal mt-0.5">
+              More Opportunities.{" "}
+              <span className="text-[#3B82F6] font-medium">More Support.</span>
+            </h3>
+            <p className="text-[11px] sm:text-xs text-blue-200/80 font-light mt-0.5 leading-relaxed max-w-xl">
+              Get access to premium job and internship opportunities with interview guarantee,
+              selection/rejection updates and onboarding support.
+            </p>
+          </div>
+        </div>
+
+        {/* Middle: Subtle Divider */}
+        <div className="hidden xl:block h-12 w-px bg-blue-400/20 shrink-0 self-center" />
+
+        {/* Middle/Benefits: 4 Checklist items */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+          {benefits.map((benefit) => (
+            <div key={benefit} className="flex items-center gap-2">
+              <span className="w-4 h-4 rounded-full bg-[#FACC15] text-[#021845] flex items-center justify-center shrink-0 shadow-2xs">
+                <Check size={10} strokeWidth={2.8} />
+              </span>
+              <span className="text-[11px] sm:text-xs font-normal text-slate-100 tracking-normal">
+                {benefit}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Right Side: CTA Button */}
+        <div className="shrink-0 self-start sm:self-center xl:self-center w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleExplore}
+            className="w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-[#FDE047] via-[#FACC15] to-[#EAB308] hover:from-[#FEF08A] hover:to-[#FACC15] text-[#0F172A] font-medium text-[11px] sm:text-xs flex items-center justify-center gap-2 shadow-sm hover:shadow-amber-500/15 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+          >
+            <span>Explore Premium Opportunities</span>
+            <ArrowRight size={13} strokeWidth={2.2} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

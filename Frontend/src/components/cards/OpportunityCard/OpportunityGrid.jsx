@@ -1,6 +1,7 @@
 import React from "react";
 import OpportunityCard from "./OpportunityCard";
 import SkeletonCard from "../InternshipCard/SkeletonCard";
+import PremiumOpportunityBanner from "./PremiumOpportunityBanner";
 
 const SKELETON_KEYS = ["skel-1", "skel-2", "skel-3", "skel-4"];
 const TOTAL_ROWS = 5;
@@ -104,27 +105,33 @@ export default function OpportunityGrid({
 
   return (
     <>
-      {/* Mobile View: 5 Horizontal sliding rows of cards, center-aligned  ff*/}
-    
-
+      {/* Mobile View: 5 Horizontal sliding rows of cards, center-aligned */}
       <div className="flex flex-col gap-6 sm:hidden w-full items-center justify-center">
         {rows.map((rowCards, idx) => {
           const rowKey = rowCards[0]?.id ? `${type}-row-${rowCards[0].id}` : `${type}-row-empty`;
           return (
-            <HorizontalScrollRow key={rowKey} label={`Opportunity row ${idx + 1}`}>
-              {rowCards.map((item) => (
-                <div
-                  key={item.id}
-                  className={`min-w-[85vw] max-w-[320px] shrink-0 flex justify-center items-center mx-auto [&>a]:transition-none! [&>a]:transform-none! ${cardFix}`}
-                >
-                  <OpportunityCard
-                    opportunity={item}
-                    type={type}
-                    onClick={onCardClick}
-                  />
+            <React.Fragment key={rowKey}>
+              <HorizontalScrollRow label={`Opportunity row ${idx + 1}`}>
+                {rowCards.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`min-w-[85vw] max-w-[320px] shrink-0 flex justify-center items-center mx-auto [&>a]:transition-none! [&>a]:transform-none! ${cardFix}`}
+                  >
+                    <OpportunityCard
+                      opportunity={item}
+                      type={type}
+                      onClick={onCardClick}
+                    />
+                  </div>
+                ))}
+              </HorizontalScrollRow>
+
+              {((items.length >= 8 && idx === 1) || (items.length < 8 && idx === rows.length - 1)) && (
+                <div className="w-full px-1 my-2">
+                  <PremiumOpportunityBanner />
                 </div>
-              ))}
-            </HorizontalScrollRow>
+              )}
+            </React.Fragment>
           );
         })}
 
@@ -139,16 +146,29 @@ export default function OpportunityGrid({
         )}
       </div>
 
-      {/* Desktop View: Grid layout */}
+      {/* Desktop View: Grid layout with banner after 8 items (or after all items if < 8) */}
       <div className={`hidden sm:grid ${gridCols} justify-items-center ${gridGap} ${cardFix}`}>
-        {items.map((item) => (
-          <OpportunityCard
-            key={item.id}
-            opportunity={item}
-            type={type}
-            onClick={onCardClick}
-          />
-        ))}
+        {items.map((item, index) => {
+          const showBanner =
+            (items.length >= 8 && (index + 1) % 8 === 0) ||
+            (items.length < 8 && index === items.length - 1);
+
+          return (
+            <React.Fragment key={item.id || item._id || index}>
+              <OpportunityCard
+                opportunity={item}
+                type={type}
+                onClick={onCardClick}
+              />
+
+              {showBanner && (
+                <div className="col-span-full w-full justify-self-stretch py-4 my-2">
+                  <PremiumOpportunityBanner />
+                </div>
+              )}
+            </React.Fragment>
+          );
+        })}
 
         {isLoadingMore && (
           <>
