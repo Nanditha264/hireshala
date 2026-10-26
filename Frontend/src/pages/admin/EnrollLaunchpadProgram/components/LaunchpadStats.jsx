@@ -32,7 +32,7 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
 
       {/* Value Row (Pinned to Bottom with mt-auto for perfect horizontal alignment across all cards) */}
       <div className="flex items-baseline justify-between mt-auto pt-1">
-        <span className="text-2xl sm:text-[20px] font-semibold text-slate-900 tracking-tight leading-none">
+        <span className="text-lg sm:text-[21px] font-bold text-slate-900 tracking-tight leading-none">
           {value}
         </span>
       </div>

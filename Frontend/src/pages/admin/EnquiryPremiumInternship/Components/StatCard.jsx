@@ -27,7 +27,7 @@ export default function StatCard({ icon, label, value, tone = 'primary' }) {
         <span className="text-xs sm:text-sm font-semibold text-slate-800">
           {label}
         </span>
-        <span className={`text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight ${currentTone.valColor}`}>
+        <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none ${currentTone.valColor}`}>
           {value}
         </span>
       </div>

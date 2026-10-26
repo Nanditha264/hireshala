@@ -17,7 +17,7 @@ export default function StatCard({ icon, iconBg, label, value }) {
         <p className="text-[9px] font-semibold tracking-tight text-[#718096] uppercase leading-tight whitespace-nowrap sm:text-xs sm:tracking-wide">
           {label}
         </p>
-        <p className="text-lg font-semibold text-[#1a202c] leading-tight mt-0.5 sm:text-2xl">
+        <p className="text-lg sm:text-[21px] font-bold text-[#1a202c] tracking-tight leading-none mt-1">
           {value}
         </p>
       </div>

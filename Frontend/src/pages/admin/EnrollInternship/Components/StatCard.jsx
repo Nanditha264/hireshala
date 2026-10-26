@@ -10,7 +10,7 @@ export default function StatCard({ label, value, icon: Icon, bg, fg }) {
         <p className="text-[10px] uppercase tracking-wider text-[#585F6C] font-semibold whitespace-pre-line leading-tight">
           {label}
         </p>
-        <p className={`text-2xl font-bold leading-tight mt-0.5 ${fg}`}>
+        <p className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-1 ${fg}`}>
           {value}
         </p>
       </div>
