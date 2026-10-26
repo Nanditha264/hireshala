@@ -1,6 +1,17 @@
 import React, { memo, useState, useRef, useEffect, useMemo } from "react";
-import { Search, RotateCcw, ChevronDown, Check, X } from "lucide-react";
+import {
+  Search,
+  RotateCcw,
+  ChevronDown,
+  Check,
+  X,
+  Download,
+  SlidersHorizontal,
+  FileSpreadsheet,
+  FileText,
+} from "lucide-react";
 import { MOCK_USERS_DATA } from "../data/userManagementMockData";
+import EnquiryDatePicker from "../../../../components/admin/enquiry/EnquiryDatePicker";
 
 /**
  * Clean, modern FilterSelect Dropdown matching screenshot
@@ -195,7 +206,28 @@ const UserManagementFilters = memo(function UserManagementFilters({
   onFilterChange,
   onResetFilters,
   tableData = [],
+  fromDate = "",
+  onFromDateChange,
+  toDate = "",
+  onToDateChange,
+  onResetAll,
+  onExport,
 }) {
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showFilters, setShowFilters] = useState(true);
+
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setShowExportMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   // Dynamically extract unique values from actual table data
   const dynamicOptions = useMemo(() => {
     const data =
@@ -217,7 +249,6 @@ const UserManagementFilters = memo(function UserManagementFilters({
         : arr.sort((a, b) => a.localeCompare(b));
     };
 
-    // Calculate percentage range options based on actual row values
     const getPercentRanges = (field) => {
       const hasAbove60 = data.some((r) => parseFloat(r[field]) >= 60);
       const hasBelow60 = data.some((r) => parseFloat(r[field]) < 60);
@@ -328,76 +359,192 @@ const UserManagementFilters = memo(function UserManagementFilters({
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
-      {/* Top Search Bar Row */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by name, email, mobile no, unique ID, college, city..."
-            className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 rounded-xl pl-10 pr-9 text-xs sm:text-[13px] text-slate-800 placeholder-[#94A3B8] transition-colors outline-hidden shadow-2xs"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange("")}
-              className="w-5 h-5 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
-              title="Clear search"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+    <div className="flex flex-col gap-4 p-4 sm:p-5 border-b border-slate-100">
+      {/* Master Toolbar Row: Search on Left | Created Date + Filters Toggle + Reset + Export on Right */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4">
+        {/* Search Bar */}
+        <div className="flex-1 min-w-[240px] max-w-full lg:max-w-md">
+          <div className="relative flex items-center">
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search by name, unique ID, email, mobile no, college, city..."
+              className="w-full h-10 pl-10 pr-9 text-xs sm:text-[13px] rounded-xl border border-slate-200 bg-white placeholder-[#94A3B8] text-slate-800 outline-none hover:border-slate-300 focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 transition-all shadow-2xs"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange("")}
+                className="w-5 h-5 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 absolute right-3 transition-colors cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
-        {activeFilterCount > 0 && (
-          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-[#0A58D0] font-semibold text-xs border border-blue-200/70 shadow-2xs">
-              <span>{activeFilterCount} Filter{activeFilterCount > 1 ? "s" : ""} Applied</span>
-            </span>
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="h-10 inline-flex items-center gap-1.5 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
-              title="Reset all filters"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Clear</span>
-            </button>
+        {/* Action Controls Group: Date + Filters Toggle + Reset + Export */}
+        <div className="flex items-end gap-2 sm:gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
+          {/* Created Date From & To */}
+          <div className="flex flex-col gap-1.5 shrink-0">
+            <label className="text-xs font-semibold text-slate-700 select-none">
+              Created Date
+            </label>
+            <div className="flex items-center gap-1.5">
+              <EnquiryDatePicker
+                value={fromDate}
+                onChange={onFromDateChange}
+                label="From"
+                placeholder="DD/MM/YYYY"
+              />
+              <EnquiryDatePicker
+                value={toDate}
+                onChange={onToDateChange}
+                label="To"
+                placeholder="DD/MM/YYYY"
+              />
+            </div>
           </div>
-        )}
-      </div>
 
-      {/* Balanced 4-Column Filter Grid (4 x 3 = 12 cells, 100% filled, zero orphan items) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {filterList.map((item) => (
-          <FilterSelect
-            key={item.key}
-            label={item.label}
-            value={filters[item.key]}
-            onChange={(val) => onFilterChange(item.key, val)}
-            options={item.options}
-            placeholder={item.placeholder}
-          />
-        ))}
-
-        {/* 12th Cell: Aligned Reset Action Button */}
-        <div className="flex flex-col justify-end">
-          <label className="text-xs font-semibold text-transparent select-none mb-1.5 hidden lg:block">
-            &nbsp;
-          </label>
+          {/* Filters Toggle Accordion Button */}
           <button
             type="button"
-            onClick={onResetFilters}
-            className="w-full h-10 inline-flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+            onClick={() => setShowFilters((prev) => !prev)}
+            className={`h-10 inline-flex items-center gap-2 px-3 sm:px-3.5 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer select-none shadow-2xs ${
+              activeFilterCount > 0
+                ? "bg-blue-50/70 border border-[#0A58D0] text-[#0A58D0]"
+                : showFilters
+                ? "bg-slate-100 border border-slate-300 text-slate-800"
+                : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-700"
+            }`}
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
-            <span>Reset All Filters</span>
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#0A58D0] text-white text-[10px] font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+            <ChevronDown
+              className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                showFilters ? "rotate-180" : ""
+              }`}
+            />
           </button>
+
+          {/* Reset All Button */}
+          <button
+            type="button"
+            onClick={onResetAll || onResetFilters}
+            className="h-10 inline-flex items-center gap-1.5 px-3.5 sm:px-4 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+            <span>Reset</span>
+          </button>
+
+          {/* Export Dropdown Button */}
+          <div className="relative" ref={exportMenuRef}>
+            <button
+              type="button"
+              onClick={() => setShowExportMenu((prev) => !prev)}
+              className="h-10 inline-flex items-center gap-2 px-3.5 sm:px-4 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-[0.98] text-white rounded-xl text-xs sm:text-[13px] font-semibold shadow-xs hover:shadow transition-all cursor-pointer whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>Export</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-white/80 transition-transform duration-200 ${
+                  showExportMenu ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {showExportMenu && (
+              <div className="absolute right-0 mt-1.5 w-44 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    if (onExport) onExport("csv");
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A58D0] transition-colors cursor-pointer text-left"
+                >
+                  <FileText className="w-4 h-4 text-slate-400" />
+                  <span>Export as CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowExportMenu(false);
+                    if (onExport) onExport("excel");
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#0A58D0] transition-colors cursor-pointer text-left"
+                >
+                  <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  <span>Export as Excel</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Expandable 11 Filters Grid Section */}
+      {showFilters && (
+        <div className="bg-[#f8fafd] border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between pb-1 border-b border-slate-200/60">
+            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#0A58D0]" /> Filter Candidates
+            </span>
+            {activeFilterCount > 0 && (
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-slate-500 font-medium">
+                  <span className="font-bold text-[#0A58D0]">{activeFilterCount}</span> filter{activeFilterCount > 1 ? "s" : ""} active
+                </span>
+                <span className="text-slate-300">•</span>
+                <button
+                  type="button"
+                  onClick={onResetFilters}
+                  className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                >
+                  Clear All
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Balanced Grid: 6 cols on xl, 4 cols on lg, 3 cols on md (12 cells total) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-3.5">
+            {filterList.map((item) => (
+              <FilterSelect
+                key={item.key}
+                label={item.label}
+                value={filters[item.key]}
+                onChange={(val) => onFilterChange(item.key, val)}
+                options={item.options}
+                placeholder={item.placeholder}
+              />
+            ))}
+
+            {/* 12th Cell: Aligned Reset Action Button */}
+            <div className="flex flex-col justify-end">
+              <label className="text-xs font-semibold text-transparent select-none mb-1.5 hidden md:block">
+                &nbsp;
+              </label>
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="w-full h-10 inline-flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
+                <span>Reset All Filters</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 });

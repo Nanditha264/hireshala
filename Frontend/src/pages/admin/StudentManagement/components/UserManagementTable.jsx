@@ -154,7 +154,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
  */
 export const UserTableRow = memo(function UserTableRow({ user, onView }) {
   return (
-    <tr className="hover:bg-blue-50/30 transition-colors border-b border-slate-100/90 text-xs text-slate-700">
+    <tr className="group hover:bg-[#F6F9FE] transition-colors border-b border-slate-100/90 text-xs text-slate-700">
       <td className="px-3.5 py-3 text-center font-medium text-slate-500">
         {user.sNo}
       </td>
@@ -226,11 +226,11 @@ export const UserTableRow = memo(function UserTableRow({ user, onView }) {
       <td className="px-3.5 py-3 whitespace-nowrap font-medium text-slate-800">
         {user.preferredProfile}
       </td>
-      <td className="px-3.5 py-3 text-center whitespace-nowrap sticky right-0 bg-white border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.03)] group-hover:bg-blue-50/30">
+      <td className="px-3.5 py-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
         <button
           type="button"
           onClick={() => onView(user)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-400 hover:border-blue-500 text-[#0A58D0] rounded-lg text-xs font-medium transition-colors cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50/70 hover:bg-[#0A58D0] text-[#0A58D0] hover:text-white border border-blue-200/90 hover:border-[#0A58D0] rounded-lg text-xs font-semibold transition-all cursor-pointer active:scale-95 shadow-2xs"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>View</span>
@@ -343,7 +343,7 @@ const UserManagementTable = memo(function UserManagementTable({
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+      <div className="w-full">
         {/* Responsive Table Scroll Container */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1700px]">
@@ -368,7 +368,7 @@ const UserManagementTable = memo(function UserManagementTable({
                 <th className="px-3.5 py-3 text-center">Full Time Exp.</th>
                 <th className="px-3.5 py-3 text-center">Total Exp.</th>
                 <th className="px-3.5 py-3">Preferred Profile</th>
-                <th className="px-3.5 py-3 text-center sticky right-0 bg-[#F8FAFC]">Action</th>
+                <th className="px-3.5 py-3 text-center sticky right-0 bg-[#F8FAFC] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">Action</th>
               </tr>
             </thead>
             <tbody>

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import UserManagementHeader from "./components/UserManagementHeader";
 import UserManagementStats from "./components/UserManagementStats";
 import UserManagementFilters from "./components/UserManagementFilters";
 import UserManagementTable from "./components/UserManagementTable";
@@ -28,13 +27,8 @@ const INITIAL_FILTERS = {
 };
 
 const StudentAccountStatus = () => {
-  const [dateRangeText, setDateRangeText] = useState(
-    "12 Oct 2022"
-  );
-  const [dateFilter, setDateFilter] = useState({
-    startDate: "2022-10-12",
-    endDate: "2022-10-12",
-  });
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [stats, setStats] = useState(DEFAULT_USER_STATS);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
@@ -208,43 +202,26 @@ const StudentAccountStatus = () => {
       result = result.filter((u) => u && u.totalExp === filters.totalExp);
     }
 
-    const dateRange = dateFilter.startDate;
-    if (dateRange) {
-      if (!dateFilter.endDate || dateFilter.startDate === dateFilter.endDate) {
-        result = result.filter((item) => {
-          const itemDate = item.createdDate || item.createdAt;
-          const itemRaw = itemDate ? String(itemDate).slice(0, 10) : "";
-
-          const createdDate = itemRaw
-            ? new Date(`${itemRaw}T00:00:00`)
-            : null;
-
-          const selectedDate = new Date(
-            `${dateRange}T00:00:00`
-          );
-
-          const matchesDate =
-            createdDate &&
-            !Number.isNaN(createdDate.getTime()) &&
-            !Number.isNaN(selectedDate.getTime()) &&
-            createdDate.getTime() === selectedDate.getTime();
-
-          return matchesDate;
-        });
-      } else {
-        const start = dateFilter.startDate;
-        const end = dateFilter.endDate;
-        result = result.filter((u) => {
-          const d = u.createdDate || u.createdAt;
-          if (!d) return true;
-          const dStr = String(d).slice(0, 10);
-          return dStr >= start && dStr <= end;
-        });
-      }
+    if (fromDate || toDate) {
+      result = result.filter((u) => {
+        const itemDate = u.createdDate || u.createdAt;
+        if (!itemDate) return true;
+        const dStr = String(itemDate).slice(0, 10);
+        if (fromDate && toDate) {
+          return dStr >= fromDate && dStr <= toDate;
+        }
+        if (fromDate) {
+          return dStr >= fromDate;
+        }
+        if (toDate) {
+          return dStr <= toDate;
+        }
+        return true;
+      });
     }
 
     return result;
-  }, [searchQuery, filters, dateFilter]);
+  }, [searchQuery, filters, fromDate, toDate]);
 
   const displayedUsers = serverUsers || filteredMockUsers;
   const currentTotal = serverUsers ? totalCount : 4892;
@@ -260,9 +237,13 @@ const StudentAccountStatus = () => {
     setCurrentPage(1);
   }, []);
 
-  const handleDateRangeChange = useCallback(({ startDate, endDate, label }) => {
-    setDateRangeText(label);
-    setDateFilter({ startDate, endDate });
+  const handleFromDateChange = useCallback((val) => {
+    setFromDate(val);
+    setCurrentPage(1);
+  }, []);
+
+  const handleToDateChange = useCallback((val) => {
+    setToDate(val);
     setCurrentPage(1);
   }, []);
 
@@ -274,8 +255,8 @@ const StudentAccountStatus = () => {
 
   const handleResetAll = useCallback(() => {
     handleResetFilters();
-    setDateRangeText("12 Oct 2022");
-    setDateFilter({ startDate: "2022-10-12", endDate: "2022-10-12" });
+    setFromDate("");
+    setToDate("");
     fetchStats();
   }, [handleResetFilters, fetchStats]);
 
@@ -361,38 +342,45 @@ const StudentAccountStatus = () => {
 
   return (
     <div className="space-y-5">
-      {/* 1. Header with Date Range, Reset, Export */}
-      <UserManagementHeader
-        dateRange={dateRangeText}
-        startDate={dateFilter.startDate}
-        endDate={dateFilter.endDate}
-        onDateRangeChange={handleDateRangeChange}
-        onResetAll={handleResetAll}
-        onExport={handleExport}
-      />
+      {/* 1. Page Title & Subtitle */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+
+          <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-0.5">
+            Monitor registered candidate accounts, credentials, educational profiles, and account statuses.
+          </p>
+        </div>
+      </div>
 
       {/* 2. Top 6 Metric Cards */}
       <UserManagementStats stats={stats} />
 
-      {/* 3. Search Bar + 11 Filter Dropdowns */}
-      <UserManagementFilters
-        searchQuery={searchQuery}
-        onSearchChange={handleSearchChange}
-        filters={filters}
-        onFilterChange={handleFilterChange}
-        onResetFilters={handleResetFilters}
-        tableData={serverUsers || MOCK_USERS_DATA}
-      />
+      {/* 3. Unified Filter Toolbar & Data Table Container */}
+      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col">
+        <UserManagementFilters
+          searchQuery={searchQuery}
+          onSearchChange={handleSearchChange}
+          filters={filters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
+          tableData={serverUsers || MOCK_USERS_DATA}
+          fromDate={fromDate}
+          onFromDateChange={handleFromDateChange}
+          toDate={toDate}
+          onToDateChange={handleToDateChange}
+          onResetAll={handleResetAll}
+          onExport={handleExport}
+        />
 
-      {/* 4. 20-Column Data Table with Pagination & View Modal */}
-      <UserManagementTable
-        users={displayedUsers}
-        totalCount={currentTotal}
-        currentPage={currentPage}
-        pageSize={pageSize}
-        onPageChange={handlePageChange}
-        isLoading={isLoading}
-      />
+        <UserManagementTable
+          users={displayedUsers}
+          totalCount={currentTotal}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          onPageChange={handlePageChange}
+          isLoading={isLoading}
+        />
+      </div>
     </div>
   );
 };
