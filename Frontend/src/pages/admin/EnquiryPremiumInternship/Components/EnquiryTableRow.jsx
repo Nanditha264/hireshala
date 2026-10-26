@@ -29,11 +29,11 @@ export default function EnquiryTableRow({ enquiry, onViewProfile }) {
       <td className="py-4 px-4 text-xs whitespace-nowrap">
         <StatusBadge status={enquiry.status} />
       </td>
-      <td className="py-4 px-4 text-xs text-center sticky whitespace-nowrap">
+      <td className="py-4 px-4 text-xs text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f6f9fe] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
         <button
           type="button"
           onClick={() => onViewProfile(enquiry)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-400 text-blue-600 hover:bg-blue-50 hover:border-blue-500 font-medium text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-400 text-[#0A58D0] hover:bg-blue-50 hover:border-blue-500 font-medium text-xs transition-colors cursor-pointer active:scale-95"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>View</span>

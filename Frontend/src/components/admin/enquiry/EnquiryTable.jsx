@@ -32,7 +32,7 @@ export default function EnquiryTable({
 
   return (
     <div className="w-full overflow-x-auto border border-slate-100 rounded-xl">
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-collapse text-left min-w-[1080px]">
         <thead>
           <tr className="bg-[#f8fafd] border-b border-slate-200/80">
             {columns.map((col) => (
@@ -47,7 +47,7 @@ export default function EnquiryTable({
                 </div>
               </th>
             ))}
-            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap">
+            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap sticky right-0 bg-[#f8fafd] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>
@@ -66,7 +66,7 @@ export default function EnquiryTable({
             enquiries.map((enquiry) => (
               <tr
                 key={enquiry.id}
-                className="border-b border-slate-100 hover:bg-blue-50/20 transition-colors"
+                className="group border-b border-slate-100 hover:bg-blue-50/20 transition-colors"
               >
                 {columns.map((col) => {
                   if (col.key === 'status') {
@@ -110,12 +110,12 @@ export default function EnquiryTable({
                   );
                 })}
 
-                {/* Action Button */}
-                <td className="py-4 px-4 text-xs text-center whitespace-nowrap">
+                {/* Sticky Action Column with View Button */}
+                <td className="py-4 px-4 text-xs text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#f6f9fe] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                   <button
                     type="button"
                     onClick={() => onViewProfile(enquiry)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-400 text-[#0A58D0] hover:bg-blue-50 hover:border-blue-500 font-medium text-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-400 text-[#0A58D0] hover:bg-blue-50 hover:border-blue-500 font-medium text-xs transition-colors cursor-pointer active:scale-95"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>View</span>

@@ -32,7 +32,7 @@ export default function EnquiryTable({
 
   return (
     <div className="w-full overflow-x-auto border border-slate-100 rounded-xl">
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-collapse text-left min-w-[1080px]">
         <thead>
           <tr className="bg-[#f8fafd] border-b border-slate-200/80">
             {columns.map((col) => (
@@ -47,7 +47,7 @@ export default function EnquiryTable({
                 </div>
               </th>
             ))}
-            <th className="py-3.5 px-4 text-xs font-semibold sticky text-slate-700 tracking-tight text-center whitespace-nowrap">
+            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap sticky right-0 bg-[#f8fafd] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>
