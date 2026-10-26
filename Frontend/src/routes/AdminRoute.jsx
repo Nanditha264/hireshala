@@ -18,7 +18,7 @@ const InternshipPostListing = lazy(() => import("../pages/admin/PostedInternship
 const StudentAccountStatus = lazy(() => import("../pages/admin/StudentManagement/StudentAccountStatus"));
 const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
 const PaymentManagement = lazy(() => import("../pages/admin/PaymentManagement/PaymentManagement"));
-const CareerGuidance = lazy(() => import("../pages/admin/CareerGuidance/CareerGuidance"));
+const CareerSupport = lazy(() => import("../pages/admin/CareerSupport/CareerSupport"));
 const MyProfile = lazy(() => import("../pages/admin/MyProfile/MyProfile"));
 const JobsPostListing = lazy(() => import("../pages/admin/PostedJobsListing/JobsPostListing"));
 const RecruiterAccountStatus = lazy(() => import("../pages/admin/RecruiterAccountStatus/RecruiterAccountStatus"));
@@ -38,7 +38,7 @@ const AdminRouter = () => {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="industry-partners" element={<IndustryPartners />} />
           <Route path="content-management" element={<ContentManagement />} />
-          <Route path="career-support" element={<CareerGuidance />} />
+          <Route path="career-support" element={<CareerSupport />} />
           <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
           <Route path="internship-posted-list" element={<InternshipPostListing />} />
           <Route path="job-posted-list" element={<JobsPostListing />} />
