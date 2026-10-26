@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useMemo } from "react";
 import { Eye, ChevronLeft, ChevronRight, X, User, Mail, Phone, MapPin, GraduationCap, Briefcase, Award } from "lucide-react";
 
 /**
@@ -226,11 +226,11 @@ export const UserTableRow = memo(function UserTableRow({ user, onView }) {
       <td className="px-3.5 py-3 whitespace-nowrap font-medium text-slate-800">
         {user.preferredProfile}
       </td>
-      <td className="px-3.5 py-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-blue-50/30">
+      <td className="px-3.5 py-3 text-center whitespace-nowrap sticky right-0 bg-white border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.03)] group-hover:bg-blue-50/30">
         <button
           type="button"
           onClick={() => onView(user)}
-          className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-[#0A58D0] hover:text-white border border-[#0A58D0] text-[#0A58D0] rounded-full text-xs font-semibold transition-all shadow-2xs cursor-pointer active:scale-95"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-blue-50 border border-blue-400 hover:border-blue-500 text-[#0A58D0] rounded-lg text-xs font-medium transition-colors cursor-pointer active:scale-95"
         >
           <Eye className="w-3.5 h-3.5" />
           <span>View</span>
@@ -241,7 +241,7 @@ export const UserTableRow = memo(function UserTableRow({ user, onView }) {
 });
 
 /**
- * Reusable Pagination controls matching reference screenshot
+ * Reusable Pagination controls with dynamic page windowing
  */
 export const TablePagination = memo(function TablePagination({
   currentPage = 1,
@@ -253,65 +253,71 @@ export const TablePagination = memo(function TablePagination({
   const startRecord = (currentPage - 1) * recordsPerPage + 1;
   const endRecord = Math.min(currentPage * recordsPerPage, totalRecords);
 
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    if (currentPage <= 4) {
+      return [1, 2, 3, 4, 5, "...", totalPages];
+    }
+    if (currentPage >= totalPages - 3) {
+      return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
+  }, [currentPage, totalPages]);
+
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-white border-t border-slate-200 rounded-b-2xl">
-      <div className="text-xs sm:text-[13px] text-slate-500 font-medium">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 py-4 bg-white border-t border-slate-100 rounded-b-2xl">
+      <div className="text-xs text-slate-500 font-medium">
         Showing <span className="font-semibold text-slate-700">{startRecord}</span> -{" "}
         <span className="font-semibold text-slate-700">{endRecord}</span> of{" "}
         <span className="font-semibold text-slate-900">{totalRecords.toLocaleString()}</span> users
       </div>
 
       {/* Page Numbers */}
-      <div className="inline-flex items-center gap-1.5">
+      <div className="inline-flex items-center gap-1">
         <button
           type="button"
           disabled={currentPage <= 1}
           onClick={() => onPageChange(currentPage - 1)}
-          className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg border border-slate-200 text-[#0A58D0] flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        {Array.from(
-          { length: Math.min(5, Math.max(1, totalPages)) },
-          (_, i) => i + 1
-        ).map((pageNum) => (
-          <button
-            key={pageNum}
-            type="button"
-            onClick={() => onPageChange(pageNum)}
-            className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-              currentPage === pageNum
-                ? "bg-[#0A58D0] text-white shadow-2xs"
-                : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-            }`}
-          >
-            {pageNum}
-          </button>
-        ))}
-
-        {totalPages > 5 && (
-          <>
-            <span className="px-1 text-slate-400 text-xs">...</span>
+        {pageNumbers.map((p, idx) => {
+          if (p === "...") {
+            return (
+              <span
+                key={`dots-${idx}`}
+                className="w-7 h-8 flex items-center justify-center text-xs text-slate-400 select-none"
+              >
+                ...
+              </span>
+            );
+          }
+          const isActive = currentPage === p;
+          return (
             <button
+              key={p}
               type="button"
-              onClick={() => onPageChange(totalPages)}
-              className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                currentPage === totalPages
+              onClick={() => onPageChange(p)}
+              className={`h-8 min-w-[32px] px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                isActive
                   ? "bg-[#0A58D0] text-white shadow-2xs"
-                  : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              {totalPages}
+              {p}
             </button>
-          </>
-        )}
+          );
+        })}
 
         <button
           type="button"
           disabled={currentPage >= totalPages}
           onClick={() => onPageChange(currentPage + 1)}
-          className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg border border-slate-200 text-[#0A58D0] flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

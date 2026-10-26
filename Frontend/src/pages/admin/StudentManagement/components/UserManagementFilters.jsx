@@ -60,13 +60,12 @@ export const FilterSelect = memo(function FilterSelect({
   return (
     <div
       ref={dropdownRef}
-      className={`flex flex-col min-w-0 relative ${
-        isOpen ? "z-30" : "z-10"
-      } ${className}`}
+      className={`flex flex-col min-w-0 relative ${isOpen ? "z-30" : "z-10"
+        } ${className}`}
     >
       {/* Label */}
       {label && (
-        <label className="text-[13px] font-medium text-[#1E293B] mb-1.5 truncate">
+        <label className="text-xs font-semibold text-slate-700 mb-1.5 truncate select-none">
           {label}
         </label>
       )}
@@ -76,18 +75,16 @@ export const FilterSelect = memo(function FilterSelect({
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className={`w-full h-10 px-3.5 rounded-xl border text-left text-[13px] flex items-center justify-between gap-1.5 transition-all cursor-pointer shadow-2xs select-none ${
-            isOpen
-              ? "bg-white border-[#0A58D0] ring-2 ring-[#0A58D0]/15 text-slate-900"
-              : isSelected
-              ? "bg-blue-50/40 border-[#0A58D0] text-[#0A58D0] font-semibold"
-              : "bg-white border-[#E2E8F0] hover:border-slate-300 text-slate-700 font-normal"
-          }`}
+          className={`w-full h-10 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] flex items-center justify-between gap-1.5 transition-all cursor-pointer shadow-2xs select-none ${isOpen
+            ? "bg-white border-[#0A58D0] ring-2 ring-[#0A58D0]/10 text-slate-900"
+            : isSelected
+              ? "bg-blue-50/50 border-[#0A58D0] text-[#0A58D0] font-semibold"
+              : "bg-white border-slate-200 hover:border-slate-300 text-slate-700 font-normal"
+            }`}
         >
           <span
-            className={`truncate ${
-              isSelected ? "text-slate-900 font-semibold" : "text-[#94A3B8]"
-            }`}
+            className={`truncate ${isSelected ? "text-slate-900 font-semibold" : "text-[#94A3B8]"
+              }`}
           >
             {value || placeholder}
           </span>
@@ -109,9 +106,8 @@ export const FilterSelect = memo(function FilterSelect({
               </span>
             )}
             <ChevronDown
-              className={`w-4 h-4 text-[#94A3B8] transition-transform duration-200 ${
-                isOpen ? "rotate-180 text-[#0A58D0]" : ""
-              }`}
+              className={`w-4 h-4 text-[#94A3B8] transition-transform duration-200 ${isOpen ? "rotate-180 text-[#0A58D0]" : ""
+                }`}
             />
           </div>
         </button>
@@ -146,11 +142,10 @@ export const FilterSelect = memo(function FilterSelect({
                   setIsOpen(false);
                   setSearchTerm("");
                 }}
-                className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
-                  !value
-                    ? "bg-blue-50/70 text-[#0A58D0] font-bold"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 font-medium"
-                }`}
+                className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${!value
+                  ? "bg-blue-50/70 text-[#0A58D0] font-bold"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 font-medium"
+                  }`}
               >
                 <span>{placeholder}</span>
                 {!value && <Check className="w-3.5 h-3.5 text-[#0A58D0]" />}
@@ -172,11 +167,10 @@ export const FilterSelect = memo(function FilterSelect({
                         setIsOpen(false);
                         setSearchTerm("");
                       }}
-                      className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
-                        isOptSelected
-                          ? "bg-blue-50/70 text-[#0A58D0] font-bold"
-                          : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
-                      }`}
+                      className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${isOptSelected
+                        ? "bg-blue-50/70 text-[#0A58D0] font-bold"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                        }`}
                     >
                       <span className="truncate">{opt}</span>
                       {isOptSelected && (
@@ -248,21 +242,22 @@ const UserManagementFilters = memo(function UserManagementFilters({
     };
   }, [tableData]);
 
-  // All 11 filters structured in exact 5-column layout with dynamically extracted options
+  // Calculate active filter count
+  const activeFilterCount = useMemo(() => {
+    return Object.values(filters || {}).filter(
+      (v) => Boolean(v && String(v).trim() !== "")
+    ).length;
+  }, [filters]);
+
+  // All 11 filters structured in exact 4-column balanced layout
   const filterList = useMemo(
     () => [
-      // Row 1 (5 items)
+      // Row 1: Demographics & Geography (4 items)
       {
         key: "gender",
         label: "Gender",
         placeholder: "Select Gender",
         options: dynamicOptions.gender,
-      },
-      {
-        key: "passingYear",
-        label: "Passing Year",
-        placeholder: "Select Passing Year",
-        options: dynamicOptions.passingYear,
       },
       {
         key: "currentState",
@@ -283,7 +278,19 @@ const UserManagementFilters = memo(function UserManagementFilters({
         options: dynamicOptions.collegeState,
       },
 
-      // Row 2 (5 items)
+      // Row 2: Academics (4 items)
+      {
+        key: "degree",
+        label: "Degree",
+        placeholder: "Select Degree",
+        options: dynamicOptions.degree,
+      },
+      {
+        key: "passingYear",
+        label: "Passing Year",
+        placeholder: "Select Passing Year",
+        options: dynamicOptions.passingYear,
+      },
       {
         key: "tenthPercentage",
         label: "10th %",
@@ -296,11 +303,13 @@ const UserManagementFilters = memo(function UserManagementFilters({
         placeholder: "Select Range",
         options: dynamicOptions.twelfthPercentage,
       },
+
+      // Row 3: Experience (3 items + 1 Reset Action button in column 4)
       {
-        key: "degree",
-        label: "Degree",
-        placeholder: "Select Degree",
-        options: dynamicOptions.degree,
+        key: "totalExp",
+        label: "Total Experience",
+        placeholder: "Select Range",
+        options: dynamicOptions.totalExp,
       },
       {
         key: "internshipExp",
@@ -314,21 +323,13 @@ const UserManagementFilters = memo(function UserManagementFilters({
         placeholder: "Select Option",
         options: dynamicOptions.fullTimeExp,
       },
-
-      // Row 3 (1 item, aligns in column 1)
-      {
-        key: "totalExp",
-        label: "Total Experience",
-        placeholder: "Select Range",
-        options: dynamicOptions.totalExp,
-      },
     ],
     [dynamicOptions]
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-      {/* Search Bar + Reset Filters Row */}
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs space-y-4">
+      {/* Top Search Bar Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -337,13 +338,13 @@ const UserManagementFilters = memo(function UserManagementFilters({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, email, mobile no, unique ID, college, city..."
-            className="w-full h-10 bg-white border border-[#E2E8F0] hover:border-slate-300 focus:bg-white focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 rounded-xl pl-10 pr-9 text-[13px] text-slate-800 placeholder-[#94A3B8] transition-colors outline-hidden shadow-2xs"
+            className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:bg-white focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 rounded-xl pl-10 pr-9 text-xs sm:text-[13px] text-slate-800 placeholder-[#94A3B8] transition-colors outline-hidden shadow-2xs"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              className="w-5 h-5 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
+              className="w-5 h-5 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 absolute right-3 top-1/2 -translate-y-1/2 transition-colors cursor-pointer"
               title="Clear search"
             >
               <X className="w-3.5 h-3.5" />
@@ -351,18 +352,26 @@ const UserManagementFilters = memo(function UserManagementFilters({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onResetFilters}
-          className="h-10 inline-flex items-center justify-center gap-1.5 px-4 bg-white border border-[#BFDBFE] hover:bg-blue-50/60 active:scale-98 rounded-xl text-[13px] font-semibold text-[#0A58D0] shadow-2xs transition-all cursor-pointer shrink-0"
-        >
-          <RotateCcw className="w-3.5 h-3.5 text-[#0A58D0]" />
-          <span>Reset Filters</span>
-        </button>
+        {activeFilterCount > 0 && (
+          <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-[#0A58D0] font-semibold text-xs border border-blue-200/70 shadow-2xs">
+              <span>{activeFilterCount} Filter{activeFilterCount > 1 ? "s" : ""} Applied</span>
+            </span>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="h-10 inline-flex items-center gap-1.5 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-xl transition-colors cursor-pointer shadow-2xs"
+              title="Reset all filters"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Clear</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* 5-Column Grid: Exactly aligns Row 1, Row 2, and Row 3 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-4">
+      {/* Balanced 4-Column Filter Grid (4 x 3 = 12 cells, 100% filled, zero orphan items) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {filterList.map((item) => (
           <FilterSelect
             key={item.key}
@@ -373,6 +382,21 @@ const UserManagementFilters = memo(function UserManagementFilters({
             placeholder={item.placeholder}
           />
         ))}
+
+        {/* 12th Cell: Aligned Reset Action Button */}
+        <div className="flex flex-col justify-end">
+          <label className="text-xs font-semibold text-transparent select-none mb-1.5 hidden lg:block">
+            &nbsp;
+          </label>
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="w-full h-10 inline-flex items-center justify-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
+            <span>Reset All Filters</span>
+          </button>
+        </div>
       </div>
     </div>
   );

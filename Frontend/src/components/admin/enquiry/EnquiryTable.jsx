@@ -1,0 +1,131 @@
+import React from 'react';
+import { ChevronsUpDown, ArrowUp, ArrowDown, Eye } from 'lucide-react';
+
+const toneByStatus = {
+  Resolved: {
+    bg: 'bg-emerald-50 text-emerald-600 border-emerald-200/60',
+    dot: 'bg-emerald-500',
+  },
+  Pending: {
+    bg: 'bg-amber-50 text-amber-600 border-amber-200/60',
+    dot: 'bg-amber-500',
+  },
+};
+
+export default function EnquiryTable({
+  columns = [],
+  enquiries = [],
+  onViewProfile,
+  sortConfig,
+  onSort,
+}) {
+  const renderSortIcon = (key) => {
+    if (!sortConfig || sortConfig.key !== key) {
+      return <ChevronsUpDown className="w-3.5 h-3.5 text-blue-400 opacity-80" />;
+    }
+    return sortConfig.direction === 'asc' ? (
+      <ArrowUp className="w-3.5 h-3.5 text-[#0A58D0]" />
+    ) : (
+      <ArrowDown className="w-3.5 h-3.5 text-[#0A58D0]" />
+    );
+  };
+
+  return (
+    <div className="w-full overflow-x-auto border border-slate-100 rounded-xl">
+      <table className="w-full border-collapse text-left">
+        <thead>
+          <tr className="bg-[#f8fafd] border-b border-slate-200/80">
+            {columns.map((col) => (
+              <th
+                key={col.key}
+                onClick={() => onSort && onSort(col.key)}
+                className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight select-none cursor-pointer hover:bg-slate-100/60 transition-colors whitespace-nowrap"
+              >
+                <div className="flex items-center gap-1.5">
+                  <span>{col.label}</span>
+                  {renderSortIcon(col.key)}
+                </div>
+              </th>
+            ))}
+            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap">
+              Action
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {enquiries.length === 0 ? (
+            <tr>
+              <td
+                colSpan={columns.length + 1}
+                className="py-12 px-6 text-center text-sm text-slate-400"
+              >
+                No enquiries match your search or filters.
+              </td>
+            </tr>
+          ) : (
+            enquiries.map((enquiry) => (
+              <tr
+                key={enquiry.id}
+                className="border-b border-slate-100 hover:bg-blue-50/20 transition-colors"
+              >
+                {columns.map((col) => {
+                  if (col.key === 'status') {
+                    const statusConfig = toneByStatus[enquiry.status] || {
+                      bg: 'bg-slate-50 text-slate-600 border-slate-200',
+                      dot: 'bg-slate-400',
+                    };
+                    return (
+                      <td key={col.key} className="py-4 px-4 text-xs whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-normal whitespace-nowrap shadow-2xs ${statusConfig.bg}`}
+                        >
+                          <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
+                          <span>{enquiry.status}</span>
+                        </span>
+                      </td>
+                    );
+                  }
+
+                  const isBold = col.key === 'name' || col.key === 'uniqueId';
+                  let cellVal = enquiry[col.key];
+                  if (col.key === 'mobile' && !cellVal) {
+                    cellVal = enquiry.whatsapp;
+                  }
+
+                  return (
+                    <td
+                      key={col.key}
+                      className={`py-4 px-4 text-xs whitespace-nowrap ${
+                        isBold
+                          ? 'font-medium text-slate-800'
+                          : col.key === 'sNo'
+                          ? 'text-slate-700'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      {cellVal !== undefined && cellVal !== null && cellVal !== ''
+                        ? cellVal
+                        : '—'}
+                    </td>
+                  );
+                })}
+
+                {/* Action Button */}
+                <td className="py-4 px-4 text-xs text-center whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => onViewProfile(enquiry)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-400 text-[#0A58D0] hover:bg-blue-50 hover:border-blue-500 font-medium text-xs transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View</span>
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

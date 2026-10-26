@@ -19,6 +19,7 @@ import {
   UserCog,
   ShieldCheck,
   Compass,
+  Mail,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -64,9 +65,14 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: LuFileText,
     },
     {
-      name: "Premium Internship Program",
+      name: "Internship Program Enquiries",
       path: "/admin/premium-internship-program",
       icon: Sparkles,
+    },
+    {
+      name: "Contact Us Enquiries",
+      path: "/admin/contact-us-enquiries",
+      icon: Mail,
     },
     {
       name: "Enroll Internship Program",
@@ -74,7 +80,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: GraduationCap,
     },
     {
-      name: "Corporate Launchpad Program",
+      name: "Corporate Launchpad Enquiries",
       path: "/admin/corporate-launchpad-program",
       icon: Award,
     },
@@ -83,11 +89,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/enroll-launchpad-program",
       icon: Rocket,
     },
-    {
-      name: "User Management",
-      path: "/admin/account-status-student",
-      icon: UserCheck,
-    },
+
     {
       name: "Payment Management",
       path: "/admin/payment-management",

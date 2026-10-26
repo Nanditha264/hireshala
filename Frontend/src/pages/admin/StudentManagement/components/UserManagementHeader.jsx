@@ -616,19 +616,19 @@ const UserManagementHeader = memo(function UserManagementHeader({
 
       {/* Header Actions Toolbar */}
       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-end sm:self-auto">
-        {/* Modern Pill-Shaped Date Range Picker Trigger */}
+        {/* Modern Date Range Picker Trigger */}
         <div className="relative" ref={datePickerRef}>
           <button
             type="button"
             onClick={() => setShowDatePicker((prev) => !prev)}
-            className={`inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-[13px] font-semibold transition-all cursor-pointer select-none group bg-white ${
+            className={`h-10 inline-flex items-center gap-2 sm:gap-2.5 px-4 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer select-none group bg-white shadow-2xs ${
               showDatePicker
-                ? "border border-[#0A58D0] ring-3 ring-[#0A58D0]/10 text-slate-900 shadow-sm"
-                : "border border-slate-200/90 hover:border-slate-300 text-slate-800 shadow-xs hover:shadow-sm"
+                ? "border border-[#0A58D0] ring-2 ring-[#0A58D0]/10 text-slate-900"
+                : "border border-slate-200 hover:border-slate-300 text-slate-800"
             }`}
           >
             <CalendarDays
-              className="w-4 h-4 sm:w-[17px] sm:h-[17px] text-[#0A58D0] shrink-0"
+              className="w-4 h-4 text-[#0A58D0] shrink-0"
               strokeWidth={2}
             />
             <span className="font-semibold text-slate-800 tracking-tight whitespace-nowrap">
@@ -641,7 +641,7 @@ const UserManagementHeader = memo(function UserManagementHeader({
             />
           </button>
 
-          {/* Visual Day-by-Day Calendar Popover with Exact Matching UI */}
+          {/* Visual Day-by-Day Calendar Popover */}
           {showDatePicker && (
             <div className="absolute right-0 mt-2 bg-transparent z-50 animate-in fade-in slide-in-from-top-1 duration-150">
               <DateRangeCalendar
@@ -661,9 +661,9 @@ const UserManagementHeader = memo(function UserManagementHeader({
         <button
           type="button"
           onClick={onResetAll}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-[#BFDBFE] hover:bg-blue-50/70 active:scale-98 rounded-full text-xs sm:text-[13px] font-semibold text-[#0A58D0] shadow-2xs transition-all cursor-pointer"
+          className="h-10 inline-flex items-center gap-1.5 px-4 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-[#0A58D0]" />
+          <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
           <span>Reset</span>
         </button>
 
@@ -672,9 +672,9 @@ const UserManagementHeader = memo(function UserManagementHeader({
           <button
             type="button"
             onClick={() => setShowExportMenu((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-98 text-white rounded-full text-xs sm:text-[13px] font-semibold shadow-xs hover:shadow-md transition-all cursor-pointer"
+            className="h-10 inline-flex items-center gap-2 px-4 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-[0.98] text-white rounded-xl text-xs sm:text-[13px] font-semibold shadow-xs hover:shadow transition-all cursor-pointer"
           >
-            <Download className="w-4 h-4 text-white" />
+            <Download className="w-3.5 h-3.5 text-white" />
             <span>Export</span>
             <ChevronDown
               className={`w-3.5 h-3.5 text-white/80 transition-transform duration-200 ${

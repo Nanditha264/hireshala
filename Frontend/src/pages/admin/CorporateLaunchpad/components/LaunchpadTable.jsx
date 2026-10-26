@@ -1,144 +1,181 @@
-import { useState, useMemo } from "react";
-import { Search, Download, X } from "lucide-react";
-import CommonPagination from "../../../../components/admin/common/CommonPagination";
-import StatusFilterDropdown from "../../../../components/admin/common/StatusFilterDropdown";
-import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
+import React, { useState, useMemo } from 'react';
+import { Search, ChevronDown, Download } from 'lucide-react';
+import CommonPagination from '../../../../components/admin/common/CommonPagination';
 
 export default function LaunchpadTable({
   items = [],
   columns = [],
   statusOptions = [],
-  searchPlaceholder = "Search...",
-  searchFields = ["name", "email", "phone", "whatsapp"],
+  searchPlaceholder = 'Search...',
+  searchFields = ['name', 'email'],
   onOpenViewProfile,
   onExportCSV,
-  itemTypeLabel = "records.",
+  itemTypeLabel = 'records.',
+  // Fallback props if called with alternate API:
+  enquiries,
+  onViewProfile,
 }) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const actualItems = enquiries || items || [];
+  const handleView = onOpenViewProfile || onViewProfile;
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  // Filter logic
+  // Filter items based on search and status
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      const term = searchTerm.toLowerCase();
-      const matchesSearch = searchFields.some((field) => {
-        const val = item[field];
-        return val && String(val).toLowerCase().includes(term);
-      });
+    return actualItems.filter((item) => {
+      // 1. Status filter
+      if (statusFilter && statusFilter.toUpperCase() !== 'ALL') {
+        const itemStatus = (item.status || '').toLowerCase();
+        if (itemStatus !== statusFilter.toLowerCase()) {
+          return false;
+        }
+      }
 
-      const matchesStatus =
-        statusFilter === "ALL" ||
-        (item.status || "").toUpperCase() === statusFilter.toUpperCase() ||
-        (statusFilter === "Running" && (item.status || "").includes("Running"));
+      // 2. Search term
+      if (searchTerm.trim()) {
+        const term = searchTerm.toLowerCase().trim();
+        const matches = searchFields.some((field) => {
+          const val = item[field];
+          return val && String(val).toLowerCase().includes(term);
+        });
+        if (!matches) return false;
+      }
 
-      return matchesSearch && matchesStatus;
+      return true;
     });
-  }, [items, searchTerm, statusFilter, searchFields]);
+  }, [actualItems, statusFilter, searchTerm, searchFields]);
 
-  // Pagination logic
   const totalItems = filteredItems.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / itemsPerPage));
+  const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+  const safePage = Math.min(currentPage, totalPages);
 
-  const currentItems = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredItems.slice(start, start + itemsPerPage);
-  }, [filteredItems, currentPage, itemsPerPage]);
+  const paginatedItems = useMemo(() => {
+    const start = (safePage - 1) * rowsPerPage;
+    return filteredItems.slice(start, start + rowsPerPage);
+  }, [filteredItems, safePage, rowsPerPage]);
 
-  const startRange = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
-  const endRange = Math.min(currentPage * itemsPerPage, totalItems);
+  const rangeStart = totalItems === 0 ? 0 : (safePage - 1) * rowsPerPage + 1;
+  const rangeEnd = Math.min(safePage * rowsPerPage, totalItems);
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-gray-200/80 shadow-[0_2px_15px_rgba(0,0,0,0.03)] overflow-hidden transition-all font-['Inter']">
-      {/* Top Filter & Actions Bar */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
-        {/* Search Input Box */}
-        <AdminSearchBar
-          value={searchTerm}
-          onChange={(e) => {
-            setSearchTerm(e.target.value);
-            setCurrentPage(1);
-          }}
-          onClear={() => {
-            setSearchTerm("");
-            setCurrentPage(1);
-          }}
-          placeholder={searchPlaceholder}
-          className="flex-1"
-        />
-
-        {/* Status Dropdown & Export Button */}
-        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-3 w-full md:w-auto">
-          {/* Status Filter Dropdown */}
-          <StatusFilterDropdown
-            value={statusFilter}
-            onChange={(val) => {
-              setStatusFilter(val);
+    <div className="flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      {/* Search, Filter & Export Toolbar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Search Input */}
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
               setCurrentPage(1);
             }}
-            options={statusOptions}
-            buttonClassName="flex h-[42px] w-full sm:w-auto items-center justify-between gap-1.5 rounded-[10px] border border-[#D8E1EF] bg-white px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#34445C] outline-hidden focus:border-[#2166E8] transition cursor-pointer"
+            placeholder={searchPlaceholder}
+            className="w-full h-10 pl-10 pr-4 text-xs sm:text-[13px] rounded-xl border border-gray-200 bg-white placeholder-gray-400 text-gray-800 outline-none hover:border-gray-300 focus:border-blue-600 transition-all shadow-2xs"
           />
+        </div>
 
-          {/* Export CSV Button */}
-          <button
-            type="button"
-            onClick={onExportCSV}
-            className="flex h-[42px] w-full sm:w-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border border-[#D8E1EF] bg-white px-3.5 text-[12.5px] sm:text-[14px] font-medium text-[#145BE7] transition hover:bg-[#F4F8FF] cursor-pointer"
-          >
-            <Download size={16} className="shrink-0 text-[#145BE7]" />
-            <span>Export</span>
-          </button>
+        {/* Right side: Status Filter & Export Button */}
+        <div className="flex items-center gap-3">
+          {statusOptions.length > 0 && (
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="appearance-none h-10 pl-3.5 pr-8 text-xs sm:text-[13px] rounded-xl border border-gray-200 bg-white text-gray-800 font-medium cursor-pointer outline-none hover:border-gray-300 focus:border-blue-600 transition-all shadow-2xs"
+              >
+                {statusOptions.map((opt) => (
+                  <option key={opt.value || opt.label} value={opt.value || opt.label}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
+          )}
+
+          {onExportCSV && (
+            <button
+              type="button"
+              onClick={onExportCSV}
+              className="h-10 inline-flex items-center gap-2 px-4 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white rounded-xl text-xs sm:text-[13px] font-semibold shadow-xs transition-all cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-white" />
+              <span>Export</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Table Container - Mobile Responsive Scroll */}
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[700px]">
+      {/* Table */}
+      <div className="w-full overflow-x-auto border border-gray-100 rounded-xl">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-gray-200/80 bg-gray-50/40 text-gray-500 font-semibold text-[11px] tracking-wider uppercase">
+            <tr className="bg-[#f8f9fc] border-b border-gray-200">
               {columns.map((col, idx) => (
-                <th key={idx} scope="col" className={`py-3.5 px-4 sm:px-6 ${col.headerClass || ""}`}>
+                <th
+                  key={col.header || idx}
+                  className={`py-3.5 px-4 text-xs font-bold text-gray-500 uppercase tracking-wider ${col.headerClass || ''}`}
+                >
                   {col.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 text-xs sm:text-sm text-gray-800 font-medium">
-            {currentItems.length > 0 ? (
-              currentItems.map((item, index) => {
-                const serialNum = (currentPage - 1) * itemsPerPage + index + 1;
+          <tbody className="divide-y divide-gray-100 bg-white">
+            {paginatedItems.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={columns.length || 7}
+                  className="py-12 px-6 text-center text-sm text-gray-400"
+                >
+                  No {itemTypeLabel} match your criteria.
+                </td>
+              </tr>
+            ) : (
+              paginatedItems.map((item, rowIdx) => {
+                const serialNum = (safePage - 1) * rowsPerPage + rowIdx + 1;
                 return (
-                  <tr key={item.id || index} className="hover:bg-blue-50/30 transition-colors group">
-                    {columns.map((col, cIdx) => (
-                      <td key={cIdx} className={`py-4 px-4 sm:px-6 ${col.cellClass || ""}`}>
-                        {col.render ? col.render(item, serialNum, onOpenViewProfile) : item[col.key]}
+                  <tr
+                    key={item.id || rowIdx}
+                    className="hover:bg-blue-50/20 transition-colors"
+                  >
+                    {columns.map((col, colIdx) => (
+                      <td
+                        key={col.header || colIdx}
+                        className={`py-4 px-4 text-xs ${col.cellClass || 'text-gray-700'}`}
+                      >
+                        {col.render
+                          ? col.render(item, serialNum, handleView)
+                          : item[col.key]}
                       </td>
                     ))}
                   </tr>
                 );
               })
-            ) : (
-              <tr>
-                <td colSpan={columns.length} className="py-12 text-center text-gray-400">
-                  No records found matching your filters.
-                </td>
-              </tr>
             )}
           </tbody>
         </table>
       </div>
 
-      {/* Pagination Footer Bar */}
+      {/* Pagination */}
       <CommonPagination
-        currentPage={currentPage}
+        currentPage={safePage}
         totalPages={totalPages}
         totalItems={totalItems}
-        rowsPerPage={itemsPerPage}
-        onPageChange={(page) => setCurrentPage(page)}
-        onRowsPerPageChange={(newSize) => {
-          setItemsPerPage(newSize);
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setCurrentPage}
+        onRowsPerPageChange={(size) => {
+          setRowsPerPage(size);
           setCurrentPage(1);
         }}
       />

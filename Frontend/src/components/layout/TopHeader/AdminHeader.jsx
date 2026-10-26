@@ -22,9 +22,10 @@ const PAGE_TITLES = {
   "/admin/recruiter-account-status": "Recruiter Account Status",
   "/admin/internship-posted-list": "Internship Posted List",
   "/admin/job-posted-list": "Job Posted List",
-  "/admin/premium-internship-program": "Premium Internship Program",
+  "/admin/premium-internship-program": "Internship Program Enquiries",
+  "/admin/contact-us-enquiries": "Contact Us Enquiries",
   "/admin/enroll-internship-program": "Enroll Internship Program",
-  "/admin/corporate-launchpad-program": "Enquiry-Corporate Launchpad Program",
+  "/admin/corporate-launchpad-program": "Corporate Launchpad Enquiries",
   "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
   "/admin/account-status-student": "User Management",
   "/admin/user-management": "User Management",
@@ -67,7 +68,7 @@ export default function AdminHeader({ toggleSidebar }) {
   return (
     <>
       <header className="sticky top-0 z-40 flex h-[70px] w-full border-b border-[#D1D5DB] bg-[#012C95] shadow-sm md:h-[70px] md:bg-[#F8F9FC]">
-        
+
         {/* Desktop Logo */}
         <div className="hidden h-full shrink-0 items-center justify-center border-r border-[#D1D5DB] bg-[#012C95] md:flex lg:w-[310px]">
           <img
