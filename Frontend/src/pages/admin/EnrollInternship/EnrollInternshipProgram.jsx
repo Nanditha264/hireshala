@@ -19,7 +19,7 @@ export default function EnrollInternshipProgram() {
   const [search, setSearch] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
-  const [timeCycle, setTimeCycle] = useState("Newest");
+  const [timeCycle, setTimeCycle] = useState("Oldest");
 
   // Table state
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
@@ -101,8 +101,14 @@ export default function EnrollInternshipProgram() {
           aVal = parseDateToTime(aVal) || 0;
           bVal = parseDateToTime(bVal) || 0;
         } else if (sortConfig.key === "timeCycle") {
-          aVal = parseInt(aVal, 10) || 0;
-          bVal = parseInt(bVal, 10) || 0;
+          const isClosedA = a.status === "Selected" || a.status === "Refund";
+          const isClosedB = b.status === "Selected" || b.status === "Refund";
+          const numA = parseInt(a.timeCycle, 10);
+          const numB = parseInt(b.timeCycle, 10);
+          const valA = isClosedA ? 9999 : (Number.isNaN(numA) ? 999 : numA);
+          const valB = isClosedB ? 9999 : (Number.isNaN(numB) ? 999 : numB);
+          aVal = valA;
+          bVal = valB;
         } else if (sortConfig.key === "sNo" || sortConfig.key === "id") {
           aVal = Number(aVal) || 0;
           bVal = Number(bVal) || 0;
@@ -118,14 +124,27 @@ export default function EnrollInternshipProgram() {
     }
 
     // 2. Default sorting controlled by Time Cycle dropdown
-    // "Oldest": Candidate with the LEAST days remaining (e.g. 4, 5, 6, 7 days left) appears at the top
+    // "Oldest": Overdue/negative days (-6, -4, -2) and smallest days remaining (4, 5, 7 days left) come first; Selected and Refund candidates are "Close"
     if (timeCycle === "Oldest") {
       return result.sort((a, b) => {
-        const daysA = parseInt(a.timeCycle, 10) || 999;
-        const daysB = parseInt(b.timeCycle, 10) || 999;
-        if (daysA !== daysB) {
-          return daysA - daysB; // Smallest days remaining at the top (4, 5, 6, 7...)
+        const isClosedA = a.status === "Selected" || a.status === "Refund";
+        const isClosedB = b.status === "Selected" || b.status === "Refund";
+
+        if (isClosedA !== isClosedB) {
+          return isClosedA ? 1 : -1; // Active candidates with remaining days first
         }
+
+        if (!isClosedA && !isClosedB) {
+          const numA = parseInt(a.timeCycle, 10);
+          const numB = parseInt(b.timeCycle, 10);
+          const daysA = Number.isNaN(numA) ? 999 : numA;
+          const daysB = Number.isNaN(numB) ? 999 : numB;
+          if (daysA !== daysB) {
+            return daysA - daysB; // Smallest / most overdue first (-6, -4, -2, 4, 7...)
+          }
+        }
+
+        // If both are Closed (e.g., in Selected tab or Refund tab) or equal days, sort by enrollment date oldest first
         const timeA = parseDateToTime(a.enrollmentDate) || 0;
         const timeB = parseDateToTime(b.enrollmentDate) || 0;
         return timeA - timeB;
@@ -148,14 +167,14 @@ export default function EnrollInternshipProgram() {
 
   // Display Total Count (matching 1,248 or filtered count)
   const displayTotalCount = useMemo(() => {
-    if (activeTab === "All" && !search.trim() && !startDate && !endDate && timeCycle === "Newest") {
+    if (activeTab === "All" && !search.trim() && !startDate && !endDate) {
       return 1248;
     }
     if (activeTab === "Selected" && !search.trim()) return 642;
     if (activeTab === "Pending" && !search.trim()) return 428;
     if (activeTab === "Refund" && !search.trim()) return 178;
     return filteredCandidates.length;
-  }, [activeTab, search, startDate, endDate, timeCycle, filteredCandidates.length]);
+  }, [activeTab, search, startDate, endDate, filteredCandidates.length]);
 
   // Handlers
   const handleSort = useCallback((key) => {
@@ -191,7 +210,7 @@ export default function EnrollInternshipProgram() {
     setSearch("");
     setStartDate("");
     setEndDate("");
-    setTimeCycle("Newest");
+    setTimeCycle("Oldest");
     setCurrentPage(1);
     setSortConfig({ key: null, direction: "asc" });
   }, []);
@@ -218,7 +237,11 @@ export default function EnrollInternshipProgram() {
       `"${c.email}"`,
       `"${c.mobile}"`,
       `"${c.enrollmentDate}"`,
-      `"${c.timeCycle}"`,
+      `"${
+        c.status === "Selected" || c.status === "Refund"
+          ? "Close"
+          : c.timeCycle
+      }"`,
       `"${c.internshipProfile}"`,
       `"${c.status}"`,
     ]);

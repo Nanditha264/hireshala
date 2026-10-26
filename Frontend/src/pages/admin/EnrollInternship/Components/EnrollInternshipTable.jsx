@@ -306,17 +306,24 @@ export default function EnrollInternshipTable({
 
                     {/* TIME CYCLE */}
                     <td className="py-3.5 px-4 text-xs whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center gap-1 ${
-                          parseInt(row.timeCycle, 10) <= 7
-                            ? "px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold border border-rose-200/80"
-                            : parseInt(row.timeCycle, 10) <= 12
-                            ? "px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold border border-amber-200/70"
-                            : "text-[#475569] font-medium"
-                        }`}
-                      >
-                        {row.timeCycle}
-                      </span>
+                      {row.status === "Selected" || row.status === "Refund" ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-semibold border border-slate-200/80">
+                          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                          Close
+                        </span>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center gap-1 ${
+                            parseInt(row.timeCycle, 10) <= 7
+                              ? "px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold border border-rose-200/80"
+                              : parseInt(row.timeCycle, 10) <= 12
+                              ? "px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 font-semibold border border-amber-200/70"
+                              : "text-[#475569] font-medium"
+                          }`}
+                        >
+                          {row.timeCycle}
+                        </span>
+                      )}
                     </td>
 
                     {/* INTERNSHIP PROFILE */}

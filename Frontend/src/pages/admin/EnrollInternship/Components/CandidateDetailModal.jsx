@@ -90,8 +90,19 @@ export default function CandidateDetailModal({
               <span className="text-[11px] text-slate-500 font-medium block">
                 Time Cycle
               </span>
-              <span className="text-sm font-semibold text-[#165DF5] mt-0.5 block">
-                {candidate.timeCycle}
+              <span
+                className={`text-sm font-semibold mt-0.5 block ${
+                  currentStatus === "Selected" || currentStatus === "Refund"
+                    ? "text-slate-600"
+                    : String(candidate.timeCycle).includes("-") ||
+                      parseInt(candidate.timeCycle, 10) <= 7
+                    ? "text-rose-600 font-bold"
+                    : "text-[#165DF5]"
+                }`}
+              >
+                {currentStatus === "Selected" || currentStatus === "Refund"
+                  ? "Close"
+                  : candidate.timeCycle}
               </span>
             </div>
             <div>
