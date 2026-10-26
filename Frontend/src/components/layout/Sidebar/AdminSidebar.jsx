@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   Compass,
   Mail,
+  School,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -73,6 +74,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       name: "Contact Us Enquiries",
       path: "/admin/contact-us-enquiries",
       icon: Mail,
+    },
+    {
+      name: "College Enquiries",
+      path: "/admin/college-enquiries",
+      icon: School,
     },
     {
       name: "Enroll Internship Program",
