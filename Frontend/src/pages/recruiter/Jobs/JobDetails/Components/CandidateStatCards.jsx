@@ -77,11 +77,11 @@ const CandidateStatCards = ({
               key={card.id}
               onClick={() => setActiveCardId(card.id)}
               className={`
-                bg-white rounded-lg sm:rounded-xl p-3 sm:px-4 sm:py-3 shadow-2xs flex flex-col justify-between transition-all
+                bg-white rounded-lg sm:rounded-xl p-3 sm:px-4 sm:py-3 flex flex-col justify-between min-h-[92px] sm:min-h-[96px] cursor-pointer transition-colors duration-150 select-none
                 ${
                   isActive
-                    ? "border-2 border-blue-500 shadow-xs"
-                    : "border border-slate-200/90 hover:border-slate-300 hover:shadow-xs"
+                    ? "border border-blue-600 shadow-xs"
+                    : "border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs"
                 }
               `}
             >

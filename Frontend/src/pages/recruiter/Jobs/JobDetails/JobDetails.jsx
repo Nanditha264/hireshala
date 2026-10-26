@@ -242,7 +242,7 @@ const JobDetails = ({ jobDetails }) => {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       isMounted = false;
@@ -255,8 +255,8 @@ const JobDetails = ({ jobDetails }) => {
       Array.isArray(job.applications) && job.applications.length > 0
         ? job.applications
         : Array.isArray(jobApplications) && jobApplications.length > 0
-        ? jobApplications
-        : [];
+          ? jobApplications
+          : [];
 
     if (apps.length > 0) {
       let pending = 0;
@@ -349,8 +349,7 @@ const JobDetails = ({ jobDetails }) => {
         rawStatus: nextStatus,
       }));
       toast.success(
-        `${isIntern ? "Internship" : "Job"} ${
-          nextStatus === "CLOSED" ? "closed" : "reopened"
+        `${isIntern ? "Internship" : "Job"} ${nextStatus === "CLOSED" ? "closed" : "reopened"
         } successfully!`
       );
       return;
@@ -374,8 +373,7 @@ const JobDetails = ({ jobDetails }) => {
     setIsUpdatingStatus(false);
     if (res?.success) {
       toast.success(
-        `${isIntern ? "Internship" : "Job"} ${
-          newStatus === "CLOSED" ? "closed" : "reopened"
+        `${isIntern ? "Internship" : "Job"} ${newStatus === "CLOSED" ? "closed" : "reopened"
         } successfully!`
       );
       setLiveJob((prev) => ({
@@ -420,7 +418,7 @@ const JobDetails = ({ jobDetails }) => {
   };
 
   return (
-    <main className="box-border min-h-screen w-full overflow-x-hidden bg-[#F2F5FC] px-3 sm:px-6 py-4 sm:py-6 font-inter">
+    <div className="flex flex-col gap-6 w-full font-inter">
       {/* Delete Confirmation Modal */}
       <ConfirmationModal
         isOpen={showDeleteModal}
@@ -430,7 +428,7 @@ const JobDetails = ({ jobDetails }) => {
         onConfirm={handleDeleteConfirm}
       />
 
-      <div className="w-full max-w-[1400px] mx-auto space-y-6">
+      <div className="w-full space-y-6">
         {/* SECTION 1: HEADER & ACTIONS (Matching Image 3) */}
         <JobHeader
           title={data.title}
@@ -480,7 +478,7 @@ const JobDetails = ({ jobDetails }) => {
           isUpdatingStatus={isUpdatingStatus}
         />
       </div>
-    </main>
+    </div>
   );
 };
 

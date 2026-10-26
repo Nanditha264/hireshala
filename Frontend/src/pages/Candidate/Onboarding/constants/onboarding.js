@@ -375,3 +375,67 @@ export const INDIAN_CITIES = [
   "Yamunanagar",
   "Other"
 ];
+
+// ================= WORKING EXPERIENCE =================
+export const WORKING_EXPERIENCE_OPTIONS = [
+  "College student",
+  "Fresher",
+  "6 months",
+  "1 year",
+  "2 years",
+  "3 years",
+  "4 years",
+  "5 years",
+  "6 years",
+  "7 years",
+  "8 years",
+  "9 years",
+  "10 years",
+  "11 years",
+  "12 years",
+  "13 years",
+  "14 years",
+  "15 years",
+  "16 years",
+  "17 years",
+  "18 years",
+  "19 years",
+  "20 years",
+  "20+ years",
+];
+
+export const normalizeWorkingExperience = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (WORKING_EXPERIENCE_OPTIONS.includes(str)) return str;
+
+  const lower = str.toLowerCase();
+  if (lower === "college student" || lower.includes("college") || lower.includes("student")) {
+    return "College student";
+  }
+  if (
+    lower === "fresher" ||
+    lower.includes("fresher") ||
+    lower === "0" ||
+    lower === "0 years" ||
+    lower === "0-1 years"
+  ) {
+    return "Fresher";
+  }
+  if (lower.includes("6 month") || lower === "6m" || lower === "6 months") {
+    return "6 months";
+  }
+
+  const numMatch = lower.match(/^(\d+)/);
+  if (numMatch) {
+    const num = parseInt(numMatch[1], 10);
+    if (num === 1) return "1 year";
+    if (num >= 2 && num <= 20) {
+      if (lower.includes("+") && num === 20) return "20+ years";
+      return `${num} years`;
+    }
+    if (num > 20) return "20+ years";
+  }
+
+  return str;
+};

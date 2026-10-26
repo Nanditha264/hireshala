@@ -29,13 +29,13 @@ const JobHeader = ({
 
   return (
     <div className="w-full">
-      {/* Top Back Link */}
+      {/* Top Back Button */}
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-medium transition-colors cursor-pointer mb-3.5 hover:underline"
+        className="group inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 text-slate-700 hover:text-blue-600 shadow-2xs hover:shadow-xs text-xs sm:text-sm font-semibold transition-all cursor-pointer mb-3.5 active:scale-[0.98]"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-blue-600 transition-colors" />
         <span>Back to Jobs &amp; Internships</span>
       </button>
 
