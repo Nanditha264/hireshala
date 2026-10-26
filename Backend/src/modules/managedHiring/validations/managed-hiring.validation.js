@@ -69,6 +69,12 @@ const managedHiringBaseSchema = z
       .min(2, "Contact person name must be at least 2 characters")
       .max(100, "Contact person name cannot exceed 100 characters"),
 
+    designation: z
+      .string()
+      .trim()
+      .min(2, "Designation must be at least 2 characters")
+      .max(100, "Designation cannot exceed 100 characters"),
+      
     workEmail: z
       .string()
       .trim()
@@ -207,7 +213,7 @@ const parseRequestPart = (schema, key) => (req, res, next) => {
   const result = schema.safeParse(req[key]);
 
   if (!result.success) {
-    const errors = result.error.issues.map((issue) => issue.message);
+    const errors = result.error.issues.map((issue) => { return { [issue.path.join(".")]: issue.message }; });
 
     return next(new ApiError(400, "Validation failed", errors));
   }

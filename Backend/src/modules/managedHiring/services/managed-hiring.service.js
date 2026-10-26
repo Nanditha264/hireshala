@@ -8,6 +8,7 @@ export const submitManagedHiringRequestService = async (data) => {
     company: {
       name: data.companyName,
       contactPersonName: data.contactPersonName,
+      designation: data.designation,
       workEmail: data.workEmail,
       phone: data.phoneNumber,
       website: data.companyWebsite,

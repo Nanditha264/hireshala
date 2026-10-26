@@ -21,6 +21,11 @@ const managedHiringRequestSchema = new mongoose.Schema(
         required: true,
         trim: true,
       },
+      designation: {
+        type: String,
+        required: true,
+        trim: true,
+      },
       workEmail: {
         type: String,
         required: true,
