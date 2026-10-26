@@ -1,7 +1,7 @@
 import React, { memo, useState, useRef, useEffect } from "react";
 import { Search, ChevronDown, RotateCcw, X, Check } from "lucide-react";
 import { JOB_ROLES } from "../data/launchpadEnrollmentsData";
-import EnquiryDatePicker from "../../../../components/admin/enquiry/EnquiryDatePicker";
+import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 
 /**
  * Status Pill Tabs (rendered outside the white card on page background)
@@ -53,7 +53,7 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
 });
 
 /**
- * Filter Toolbar (Search + Job Role + Date Range (From & To) + Clear Filters) inside the white card
+ * Filter Toolbar (Search + Job Role + Date Range Popover + Clear Filters) inside the white card
  */
 export default memo(function LaunchpadToolbar({
   searchQuery = "",
@@ -105,7 +105,7 @@ export default memo(function LaunchpadToolbar({
         </div>
       </div>
 
-      {/* Right Actions: Job Role + Registration Date (From & To) + Clear Filters */}
+      {/* Right Actions: Job Role + Registration Date Range Popover + Clear Filters */}
       <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap xl:flex-nowrap shrink-0">
         {/* Job Role Dropdown */}
         <div className="relative" ref={roleMenuRef}>
@@ -159,22 +159,20 @@ export default memo(function LaunchpadToolbar({
           )}
         </div>
 
-        {/* Date Range: From [DD/MM/YYYY] & To [DD/MM/YYYY] */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <EnquiryDatePicker
-            label="From"
-            value={fromDate}
-            onChange={onFromDateChange}
-            placeholder="DD/MM/YYYY"
-          />
-          <span className="text-xs text-slate-400 font-medium select-none">-</span>
-          <EnquiryDatePicker
-            label="To"
-            value={toDate}
-            onChange={onToDateChange}
-            placeholder="DD/MM/YYYY"
-          />
-        </div>
+        {/* Date Range Popover (Image 2 - Select Date Range Popover) */}
+        <DateRangePickerPopover
+          label="Registration Date"
+          startDate={fromDate}
+          endDate={toDate}
+          onChange={({ startDate, endDate }) => {
+            onFromDateChange(startDate);
+            onToDateChange(endDate);
+          }}
+          onClear={() => {
+            onFromDateChange("");
+            onToDateChange("");
+          }}
+        />
 
         {/* Clear Filters Button */}
         <button

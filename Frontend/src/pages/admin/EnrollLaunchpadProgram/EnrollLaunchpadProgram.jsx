@@ -129,28 +129,31 @@ export default function EnrollLaunchpadProgram() {
       );
     }
 
-    // Helper to parse registration date strings (e.g. "10 Apr 2025")
-    const parseDate = (dStr) => {
-      if (!dStr) return null;
+    // Bulletproof ISO YYYY-MM-DD converter
+    const toIsoString = (dStr) => {
+      if (!dStr) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr;
       const d = new Date(dStr);
-      return isNaN(d.getTime()) ? null : d;
+      if (isNaN(d.getTime())) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
     };
 
     // Date filter: From Date
     if (fromDate) {
-      const fromTime = new Date(fromDate).setHours(0, 0, 0, 0);
       list = list.filter((s) => {
-        const studentDate = parseDate(s.registrationDate);
-        return studentDate && studentDate.setHours(0, 0, 0, 0) >= fromTime;
+        const studentIso = toIsoString(s.registrationDate);
+        return studentIso ? studentIso >= fromDate : false;
       });
     }
 
     // Date filter: To Date
     if (toDate) {
-      const toTime = new Date(toDate).setHours(23, 59, 59, 999);
       list = list.filter((s) => {
-        const studentDate = parseDate(s.registrationDate);
-        return studentDate && studentDate.setHours(0, 0, 0, 0) <= toTime;
+        const studentIso = toIsoString(s.registrationDate);
+        return studentIso ? studentIso <= toDate : false;
       });
     }
 

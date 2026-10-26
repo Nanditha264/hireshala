@@ -1,15 +1,11 @@
 import React, { memo, useState, useMemo } from "react";
 import {
-  MoreHorizontal,
   ChevronLeft,
   ChevronRight,
   Info,
   ArrowUpDown,
   Check,
   Eye,
-  FileCheck,
-  CreditCard,
-  Mail,
 } from "lucide-react";
 
 /**

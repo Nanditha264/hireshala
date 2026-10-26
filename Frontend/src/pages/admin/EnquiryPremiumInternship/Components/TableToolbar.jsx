@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, RotateCcw, Download, X } from 'lucide-react';
 import CustomStatusSelect from './CustomStatusSelect.jsx';
-import CustomDateInput from './CustomDateInput.jsx';
+import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover.jsx';
 
 export default function TableToolbar({
   search = "",
@@ -75,37 +75,20 @@ export default function TableToolbar({
           </div>
         </div>
 
-        {/* Enquiry Date Range: From & To */}
-        <div className="flex flex-col">
-          <span className="text-xs font-semibold text-slate-700 leading-tight">
-            Enquiry Date
-          </span>
-          <div className="flex items-center gap-2 mt-1.5">
-            {/* From Box */}
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-400 leading-none">
-                From
-              </span>
-              <CustomDateInput
-                value={fromDate}
-                onChange={onFromDateChange}
-                placeholder="DD/MM/YYYY"
-              />
-            </div>
-
-            {/* To Box */}
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-medium text-slate-400 leading-none">
-                To
-              </span>
-              <CustomDateInput
-                value={toDate}
-                onChange={onToDateChange}
-                placeholder="DD/MM/YYYY"
-              />
-            </div>
-          </div>
-        </div>
+        {/* Enquiry Date Range Popover */}
+        <DateRangePickerPopover
+          label="Enquiry Date"
+          startDate={fromDate}
+          endDate={toDate}
+          onChange={({ startDate, endDate }) => {
+            onFromDateChange(startDate);
+            onToDateChange(endDate);
+          }}
+          onClear={() => {
+            onFromDateChange("");
+            onToDateChange("");
+          }}
+        />
 
         {/* Action Buttons: Reset & Export */}
         <div className="flex items-center gap-2.5">

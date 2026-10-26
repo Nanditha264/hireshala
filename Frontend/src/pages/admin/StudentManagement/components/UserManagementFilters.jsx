@@ -11,7 +11,7 @@ import {
   FileText,
 } from "lucide-react";
 import { MOCK_USERS_DATA } from "../data/userManagementMockData";
-import EnquiryDatePicker from "../../../../components/admin/enquiry/EnquiryDatePicker";
+import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 
 /**
  * Clean, modern FilterSelect Dropdown matching screenshot
@@ -388,26 +388,20 @@ const UserManagementFilters = memo(function UserManagementFilters({
 
         {/* Action Controls Group: Date + Filters Toggle + Reset + Export */}
         <div className="flex items-end gap-2 sm:gap-2.5 flex-wrap sm:flex-nowrap shrink-0">
-          {/* Created Date From & To */}
-          <div className="flex flex-col gap-1.5 shrink-0">
-            <label className="text-xs font-semibold text-slate-700 select-none">
-              Created Date
-            </label>
-            <div className="flex items-center gap-1.5">
-              <EnquiryDatePicker
-                value={fromDate}
-                onChange={onFromDateChange}
-                label="From"
-                placeholder="DD/MM/YYYY"
-              />
-              <EnquiryDatePicker
-                value={toDate}
-                onChange={onToDateChange}
-                label="To"
-                placeholder="DD/MM/YYYY"
-              />
-            </div>
-          </div>
+          {/* Created Date Range Popover */}
+          <DateRangePickerPopover
+            label="Created Date"
+            startDate={fromDate}
+            endDate={toDate}
+            onChange={({ startDate, endDate }) => {
+              onFromDateChange(startDate);
+              onToDateChange(endDate);
+            }}
+            onClear={() => {
+              onFromDateChange("");
+              onToDateChange("");
+            }}
+          />
 
           {/* Filters Toggle Accordion Button */}
           <button

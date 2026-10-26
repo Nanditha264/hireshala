@@ -1,7 +1,7 @@
 import React from 'react';
 import { Search, RotateCcw, Download, X } from 'lucide-react';
 import EnquiryStatusDropdown from './EnquiryStatusDropdown.jsx';
-import EnquiryDatePicker from './EnquiryDatePicker.jsx';
+import DateRangePickerPopover from '../common/DateRangePickerPopover.jsx';
 
 export default function EnquiryToolbar({
   searchTerm,
@@ -17,9 +17,9 @@ export default function EnquiryToolbar({
   placeholder = 'Search by name, ID, email or mobile...',
 }) {
   return (
-    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3  pb-1">
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-1">
       {/* Search Bar */}
-      <div className="flex-1 min-w-[200px] max-w-full lg:max-w-[500px]  shrink-0 self-end">
+      <div className="flex-1 min-w-[200px] max-w-full lg:max-w-[450px] shrink-0 self-end">
         <div className="relative flex items-center">
           <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 pointer-events-none" />
           <input
@@ -56,26 +56,20 @@ export default function EnquiryToolbar({
           />
         </div>
 
-        {/* Enquiry Date: From & To */}
-        <div className="flex flex-col gap-1.5 shrink-0">
-          <label className="text-xs font-semibold text-slate-700 select-none">
-            Enquiry Date
-          </label>
-          <div className="flex items-center gap-1.5">
-            <EnquiryDatePicker
-              value={fromDate}
-              onChange={onFromDateChange}
-              label="From"
-              placeholder="DD/MM/YYYY"
-            />
-            <EnquiryDatePicker
-              value={toDate}
-              onChange={onToDateChange}
-              label="To"
-              placeholder="DD/MM/YYYY"
-            />
-          </div>
-        </div>
+        {/* Date Range Popover */}
+        <DateRangePickerPopover
+          label="Enquiry Date"
+          startDate={fromDate}
+          endDate={toDate}
+          onChange={({ startDate, endDate }) => {
+            onFromDateChange(startDate);
+            onToDateChange(endDate);
+          }}
+          onClear={() => {
+            onFromDateChange('');
+            onToDateChange('');
+          }}
+        />
 
         {/* Action Buttons: Reset & Export */}
         <div className="flex items-center gap-2 self-end shrink-0">
