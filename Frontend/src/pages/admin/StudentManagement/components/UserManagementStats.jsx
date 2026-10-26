@@ -1,6 +1,6 @@
 import React, { memo } from "react";
 
-// Reusable MetricCard component without icons (Clean & spacious)
+// Reusable MetricCard component without icons (Clean, compact & perfectly aligned)
 export const MetricCard = memo(function MetricCard({
   label,
   value,
@@ -9,18 +9,25 @@ export const MetricCard = memo(function MetricCard({
 }) {
   const finalColor = valueColor || textColor;
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-4.5 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between gap-1.5 min-w-0">
-      <span
-        className="text-xs sm:text-[13px] font-medium text-slate-500 leading-snug"
-        title={label}
-      >
-        {label}
-      </span>
-      <span
-        className={`text-2xl sm:text-[26px] font-extrabold tracking-tight ${finalColor}`}
-      >
-        {value}
-      </span>
+    <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between h-[96px] min-w-0 select-none">
+      {/* Label Area (Uniform height for consistent baseline) */}
+      <div className="min-h-[36px] flex flex-col justify-start">
+        <span
+          className="text-xs sm:text-[12.5px] font-medium text-slate-500 leading-snug line-clamp-2"
+          title={label}
+        >
+          {label}
+        </span>
+      </div>
+
+      {/* Value Area (Smaller, bold & aligned to bottom) */}
+      <div className="flex items-baseline justify-between mt-auto pt-1">
+        <span
+          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none ${finalColor}`}
+        >
+          {value}
+        </span>
+      </div>
     </div>
   );
 });
