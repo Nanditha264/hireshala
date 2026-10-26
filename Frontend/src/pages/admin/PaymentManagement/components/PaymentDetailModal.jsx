@@ -1,96 +1,87 @@
 import React from "react";
-import { X, Download } from "lucide-react";
+import { X, Download, CheckCircle2, Clock, XCircle } from "lucide-react";
 
 const PaymentDetailModal = ({ isOpen, onClose, transaction }) => {
   if (!isOpen || !transaction) return null;
 
   const handleDownload = () => {
     const content = `
-TRANSACTION DETAILS RECEIPT
+HIRESHALA TRANSACTION RECEIPT
 ====================================
-S.No             : ${transaction.sNo || 1}
-Unique ID        : ${transaction.uniqueId}
-Transaction ID   : ${transaction.transactionId}
-Transaction Mode : ${transaction.mode}
-Name             : ${transaction.name}
-Email ID         : ${transaction.email}
-Mobile           : ${transaction.mobile}
-Time / Date      : ${transaction.date} ${transaction.time}
-Enrollment       : ${transaction.enrollment}
-Status           : ${transaction.status}
-Amount           : ${transaction.amount || "₹15,000"}
+S.No                : ${transaction.sNo || 1}
+HS Unique ID        : ${transaction.uniqueId}
+Transaction ID      : ${transaction.transactionId}
+Transaction Mode    : ${transaction.mode}
+UTR Number          : ${transaction.utrNo || "N/A"}
+Candidate Name      : ${transaction.name}
+Email Address       : ${transaction.email}
+Mobile Number       : ${transaction.mobile}
+Payment Date/Time   : ${transaction.date} ${transaction.time || ""}
+Service Enrolled    : ${transaction.enrollment}
+Service Expiry Date : ${transaction.expiryDate || "N/A"}
+Payment Status      : ${transaction.status}
+Amount Collected    : ${transaction.amount || "₹0"}
 ====================================
+HireShala Payment Management Demo Receipt
 `;
 
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Transaction_${transaction.uniqueId}.txt`;
+    link.download = `Receipt_${transaction.uniqueId}_${transaction.transactionId}.txt`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
-  // Map transaction mode color
-  const getModeColor = (mode) => {
-    switch (mode?.toLowerCase()) {
-      case "upi":
-        return "text-[#805AD5] font-bold";
-      case "credit card":
-        return "text-[#2F855A] font-bold";
-      case "net banking":
-        return "text-[#2B6CB0] font-bold";
-      case "debit card":
-        return "text-[#DD6B20] font-bold";
-      default:
-        return "text-[#805AD5] font-bold";
+  const getStatusBadge = (status) => {
+    if (status === "Success" || status === "Payment Done") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <CheckCircle2 className="w-3.5 h-3.5" /> Success
+        </span>
+      );
     }
-  };
-
-  // Map enrollment color
-  const getEnrollmentColor = (enrollment) => {
-    if (enrollment?.toLowerCase().includes("premium")) return "text-[#1E40AF] font-bold";
-    if (enrollment?.toLowerCase().includes("launchpad")) return "text-[#1E40AF] font-bold";
-    if (enrollment?.toLowerCase().includes("program")) return "text-[#2F855A] font-bold";
-    return "text-[#805AD5] font-bold";
-  };
-
-  // Map status color
-  const getStatusColor = (status) => {
-    if (status === "Payment Done") return "text-[#15803D] font-bold";
-    if (status === "Failed") return "text-[#DC2626] font-bold";
-    return "text-[#D97706] font-bold";
+    if (status === "Pending") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <Clock className="w-3.5 h-3.5" /> Pending
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
+        <XCircle className="w-3.5 h-3.5" /> Failed
+      </span>
+    );
   };
 
   const detailsList = [
     { label: "S.No", value: transaction.sNo || 1 },
-    { label: "Unique ID", value: transaction.uniqueId },
-    { label: "Transaction ID", value: transaction.transactionId },
+    { label: "HS Unique ID", value: transaction.uniqueId, isBold: true },
+    { label: "Transaction ID", value: transaction.transactionId, isMono: true },
+    { label: "Candidate Name", value: transaction.name, isBold: true },
+    { label: "Email Address", value: transaction.email },
+    { label: "Mobile Number", value: transaction.mobile },
+    { label: "Service Name", value: transaction.enrollment, isBold: true },
+    { label: "Amount", value: transaction.amount, isBold: true, highlight: true },
+    { label: "Payment Method", value: transaction.mode },
+    { label: "UTR Number", value: transaction.utrNo || "N/A", isMono: true },
     {
-      label: "Transaction Mode",
-      value: transaction.mode?.toUpperCase() === "UPI" ? "UPI" : transaction.mode,
-      className: getModeColor(transaction.mode),
+      label: "Payment Date",
+      value: `${transaction.date} ${transaction.time || ""}`.trim(),
     },
-    { label: "Name", value: transaction.name },
-    { label: "Email ID", value: transaction.email },
-    { label: "Mobile", value: transaction.mobile },
-    { label: "Time / Date", value: `${transaction.date} ${transaction.time}` },
+    { label: "Service Expiry", value: transaction.expiryDate || "N/A" },
     {
-      label: "Enrollment",
-      value: transaction.enrollment,
-      className: getEnrollmentColor(transaction.enrollment),
-    },
-    {
-      label: "Status",
-      value: transaction.status,
-      className: getStatusColor(transaction.status),
+      label: "Payment Status",
+      customRender: getStatusBadge(transaction.status),
     },
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
       {/* Backdrop */}
       <button
         type="button"
@@ -99,76 +90,79 @@ Amount           : ${transaction.amount || "₹15,000"}
         onClick={onClose}
       />
 
-      {/* Modal Card - Exact Figma Specs: Frame 2147226704 Width 512px, Height 528px */}
-      <div className="relative w-full max-w-[512px] min-h-[528px] bg-white rounded-2xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 flex flex-col justify-between">
-        {/* Header Bar - Exact Figma Specs: Width 512px, Height 69px, Padding 20px 24px, BG #1649BB, Border Bottom 1px #CFD2D7 */}
-        <div className="w-full h-[69px] bg-[#1649BB] px-[24px] py-[20px] flex items-center justify-between border-b border-[#CFD2D7] shrink-0">
-          <h3 className="font-['Inter'] font-bold text-[18px] text-white tracking-wide">
-            Transaction Details
-          </h3>
+      {/* Modal Card */}
+      <div className="relative w-full max-w-[540px] bg-white rounded-2xl shadow-2xl overflow-hidden z-10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+        {/* Header Bar */}
+        <div className="w-full h-14 bg-[#1649BB] px-5 py-3 flex items-center justify-between border-b border-blue-800 shrink-0">
+          <div>
+            <h3 className="font-['Inter'] font-medium text-sm sm:text-base text-white">
+              Transaction Details
+            </h3>
+            <p className="text-[10px] text-blue-200 font-normal">
+              Reference #{transaction.transactionId}
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-white/80 hover:text-white transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
-          <div className="space-y-3.5">
-            {detailsList.map((item, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-[125px_12px_1fr] sm:grid-cols-[140px_16px_1fr] items-center text-xs sm:text-[15px] font-['Inter']"
-              >
-                {/* Left Label */}
-                <span className="font-bold text-[#334155]">
-                  {item.label}
-                </span>
-
-                {/* Colon Separator */}
-                <span className="text-[#64748B] font-medium">:</span>
-
-                {/* Right Value */}
-                <span
-                  className={
-                    item.className || "font-medium text-[#1E293B] break-all"
-                  }
-                >
-                  {item.value}
-                </span>
+        <div className="p-5 overflow-y-auto space-y-2.5 divide-y divide-slate-100 flex-1">
+          {detailsList.map((item, index) => (
+            <div
+              key={index}
+              className="grid grid-cols-[130px_16px_1fr] items-center pt-2 first:pt-0 text-[11px] font-['Inter']"
+            >
+              <span className="font-normal text-slate-400">
+                {item.label}
+              </span>
+              <span className="text-slate-300 font-normal">:</span>
+              <div className="break-all">
+                {item.customRender ? (
+                  item.customRender
+                ) : (
+                  <span
+                    className={`${item.highlight
+                        ? "text-blue-600 font-medium text-xs"
+                        : item.isBold
+                          ? "font-medium text-slate-700"
+                          : item.isMono
+                            ? "font-mono text-slate-600 text-[10px]"
+                            : "text-slate-600 font-normal"
+                      }`}
+                  >
+                    {item.value}
+                  </span>
+                )}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
 
-          {/* Modal Footer Buttons */}
-          <div className="flex items-center justify-between gap-3 sm:gap-4 mt-6 pt-2">
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 h-[44px] sm:h-[48px] rounded-[8px] border-2 border-[#E5E7EB] bg-white hover:bg-slate-50 px-3 sm:px-4 gap-2 flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-            >
-              <X className="w-4 h-4 text-[#475569] stroke-[2.5] shrink-0" />
-              <span className="font-['Hanken_Grotesk',sans-serif] font-bold text-sm sm:text-[16px] text-[#475569] tracking-[0px] leading-none whitespace-nowrap">
-                Close
-              </span>
-            </button>
+        {/* Modal Footer */}
+        <div className="p-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 h-9 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 px-3 text-xs font-normal text-slate-600 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5 text-slate-400" />
+            Close
+          </button>
 
-            {/* Download Button */}
-            <button
-              type="button"
-              onClick={handleDownload}
-              className="flex-1 h-[44px] sm:h-[48px] rounded-[8px] bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)] hover:opacity-95 px-3 sm:px-4 gap-2 flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-            >
-              <Download className="w-4 h-4 text-white stroke-[2.5] shrink-0" />
-              <span className="font-['Hanken_Grotesk',sans-serif] font-bold text-sm sm:text-[16px] text-white tracking-[0px] leading-none whitespace-nowrap">
-                Download
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="flex-1 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 text-xs font-normal text-white flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Receipt
+          </button>
         </div>
       </div>
     </div>
