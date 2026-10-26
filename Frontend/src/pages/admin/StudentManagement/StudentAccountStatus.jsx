@@ -29,11 +29,11 @@ const INITIAL_FILTERS = {
 
 const StudentAccountStatus = () => {
   const [dateRangeText, setDateRangeText] = useState(
-    "01 Jan 2025  →  31 Dec 2025"
+    "12 Oct 2022"
   );
   const [dateFilter, setDateFilter] = useState({
-    startDate: "2025-01-01",
-    endDate: "2025-12-31",
+    startDate: "2022-10-12",
+    endDate: "2022-10-12",
   });
   const [stats, setStats] = useState(DEFAULT_USER_STATS);
   const [searchQuery, setSearchQuery] = useState("");
@@ -208,15 +208,39 @@ const StudentAccountStatus = () => {
       result = result.filter((u) => u && u.totalExp === filters.totalExp);
     }
 
-    if (dateFilter.startDate) {
-      result = result.filter(
-        (u) => u && (!u.createdAt || String(u.createdAt) >= dateFilter.startDate)
-      );
-    }
-    if (dateFilter.endDate) {
-      result = result.filter(
-        (u) => u && (!u.createdAt || String(u.createdAt) <= dateFilter.endDate)
-      );
+    const dateRange = dateFilter.startDate;
+    if (dateRange) {
+      if (!dateFilter.endDate || dateFilter.startDate === dateFilter.endDate) {
+        result = result.filter((item) => {
+          const itemDate = item.createdDate || item.createdAt;
+          const itemRaw = itemDate ? String(itemDate).slice(0, 10) : "";
+
+          const createdDate = itemRaw
+            ? new Date(`${itemRaw}T00:00:00`)
+            : null;
+
+          const selectedDate = new Date(
+            `${dateRange}T00:00:00`
+          );
+
+          const matchesDate =
+            createdDate &&
+            !Number.isNaN(createdDate.getTime()) &&
+            !Number.isNaN(selectedDate.getTime()) &&
+            createdDate.getTime() === selectedDate.getTime();
+
+          return matchesDate;
+        });
+      } else {
+        const start = dateFilter.startDate;
+        const end = dateFilter.endDate;
+        result = result.filter((u) => {
+          const d = u.createdDate || u.createdAt;
+          if (!d) return true;
+          const dStr = String(d).slice(0, 10);
+          return dStr >= start && dStr <= end;
+        });
+      }
     }
 
     return result;
@@ -250,8 +274,8 @@ const StudentAccountStatus = () => {
 
   const handleResetAll = useCallback(() => {
     handleResetFilters();
-    setDateRangeText("01 Jan 2025  →  31 Dec 2025");
-    setDateFilter({ startDate: "2025-01-01", endDate: "2025-12-31" });
+    setDateRangeText("12 Oct 2022");
+    setDateFilter({ startDate: "2022-10-12", endDate: "2022-10-12" });
     fetchStats();
   }, [handleResetFilters, fetchStats]);
 
@@ -340,6 +364,8 @@ const StudentAccountStatus = () => {
       {/* 1. Header with Date Range, Reset, Export */}
       <UserManagementHeader
         dateRange={dateRangeText}
+        startDate={dateFilter.startDate}
+        endDate={dateFilter.endDate}
         onDateRangeChange={handleDateRangeChange}
         onResetAll={handleResetAll}
         onExport={handleExport}
