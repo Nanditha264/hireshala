@@ -46,10 +46,19 @@ export default function CareerSupport() {
   }, []);
 
   // Helper date parser for filtering (e.g. "01 Jan 2025" or "2025-01-01")
-  const parseDateToTime = (dateStr) => {
+  const parseDateToTime = (dateStr, isEndOfDay = false) => {
     if (!dateStr) return null;
+    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return isEndOfDay
+        ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
+        : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+    }
     const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? null : d.getTime();
+    if (isNaN(d.getTime())) return null;
+    return isEndOfDay
+      ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
+      : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
   };
 
   // Filtered dataset
@@ -83,14 +92,14 @@ export default function CareerSupport() {
 
       // 4. Enrollment Date Range
       if (enrollmentStartDate || enrollmentEndDate) {
-        const itemTime = parseDateToTime(item.enrollmentDate);
+        const itemTime = parseDateToTime(item.enrollmentDate, false);
         if (itemTime !== null) {
           if (enrollmentStartDate) {
-            const start = parseDateToTime(enrollmentStartDate);
+            const start = parseDateToTime(enrollmentStartDate, false);
             if (start && itemTime < start) return false;
           }
           if (enrollmentEndDate) {
-            const end = parseDateToTime(enrollmentEndDate);
+            const end = parseDateToTime(enrollmentEndDate, true);
             if (end && itemTime > end) return false;
           }
         }
@@ -98,14 +107,14 @@ export default function CareerSupport() {
 
       // 5. Expiry Date Range
       if (expiryStartDate || expiryEndDate) {
-        const itemTime = parseDateToTime(item.expiryDate);
+        const itemTime = parseDateToTime(item.expiryDate, false);
         if (itemTime !== null) {
           if (expiryStartDate) {
-            const start = parseDateToTime(expiryStartDate);
+            const start = parseDateToTime(expiryStartDate, false);
             if (start && itemTime < start) return false;
           }
           if (expiryEndDate) {
-            const end = parseDateToTime(expiryEndDate);
+            const end = parseDateToTime(expiryEndDate, true);
             if (end && itemTime > end) return false;
           }
         }

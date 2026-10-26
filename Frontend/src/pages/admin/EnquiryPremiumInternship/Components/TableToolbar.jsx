@@ -4,7 +4,7 @@ import CustomStatusSelect from './CustomStatusSelect.jsx';
 import CustomDateInput from './CustomDateInput.jsx';
 
 export default function TableToolbar({
-  searchTerm,
+  search = "",
   onSearchChange,
   statusValue,
   onStatusChange,
@@ -14,7 +14,23 @@ export default function TableToolbar({
   onToDateChange,
   onReset,
   onExport,
+  onReset,
 }) {
+  const [isTimeCycleOpen, setIsTimeCycleOpen] = useState(false);
+  const timeCycleRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (timeCycleRef.current && !timeCycleRef.current.contains(e.target)) {
+        setIsTimeCycleOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const timeCycleOptions = ["Newest", "Oldest"];
+
   return (
     <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-1">
       {/* Search Input */}
