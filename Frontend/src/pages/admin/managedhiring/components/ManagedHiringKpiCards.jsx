@@ -20,7 +20,7 @@ const ManagedHiringKpiCards = memo(function ManagedHiringKpiCards({
       id: "active_hr",
       label: "Active HR Accounts",
       value: activeHr,
-      subtext: "Currently able to access portal",
+      subtext: "Able to access portal",
     },
     {
       id: "paid_today",
@@ -44,24 +44,35 @@ const ManagedHiringKpiCards = memo(function ManagedHiringKpiCards({
 
   return (
     <div className="font-['Inter',sans-serif]">
-      {/* KPI Cards Grid - Light Color, Medium Font, No Icons */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
+      {/* KPI Cards Grid - Perfectly Arranged & Aligned */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 items-stretch">
         {cards.map((card) => (
           <div
             key={card.id}
-            className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col justify-between"
+            className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col justify-between h-full min-h-[122px]"
           >
+            {/* Top Area: Label + Number */}
             <div>
-              <span className="text-xs font-normal text-slate-500 block leading-tight">
-                {card.label}
-              </span>
-              <span className="text-2xl sm:text-3xl font-medium text-slate-800 mt-2 leading-none block tracking-tight">
+              {/* Fixed label container so all numbers align horizontally */}
+              <div className="h-8 flex items-start">
+                <span className="text-xs font-normal text-slate-500 leading-tight">
+                  {card.label}
+                </span>
+              </div>
+              <span className="text-2xl sm:text-3xl font-medium text-slate-800 mt-1 block tracking-tight leading-none">
                 {card.value}
               </span>
             </div>
-            <span className="text-xs text-slate-400 font-normal mt-3 block leading-tight">
-              {card.subtext}
-            </span>
+
+            {/* Bottom Subtext: Aligned at bottom */}
+            <div className="mt-3 pt-2 border-t border-slate-100/80 flex items-center">
+              <span
+                className="text-xs text-slate-400 font-normal leading-tight truncate"
+                title={card.subtext}
+              >
+                {card.subtext}
+              </span>
+            </div>
           </div>
         ))}
       </div>
