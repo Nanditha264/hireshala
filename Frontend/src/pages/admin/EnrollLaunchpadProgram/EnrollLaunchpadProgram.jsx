@@ -178,11 +178,11 @@ export default function EnrollLaunchpadProgram() {
   }, [allStudents, activeStatus, selectedRole, searchQuery, fromDate, toDate, sortConfig]);
 
   // Paginated chunk
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
   const paginatedStudents = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredStudents.slice(start, start + pageSize);
-  }, [filteredStudents, currentPage]);
+  }, [filteredStudents, currentPage, pageSize]);
 
   // Open Details Modal
   const handleViewStudent = (student) => {
@@ -224,10 +224,10 @@ export default function EnrollLaunchpadProgram() {
             <Calendar className="w-4 h-4" />
           </div>
           <div className="flex flex-col text-left">
-            <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">
+            <span className="text-[10px] text-slate-400 font-normal uppercase tracking-wider">
               Last updated
             </span>
-            <span className="text-xs font-semibold text-slate-700">
+            <span className="text-xs font-normal text-slate-500">
               15 Apr 2025, 10:30 AM
             </span>
           </div>
@@ -272,6 +272,10 @@ export default function EnrollLaunchpadProgram() {
           currentPage={currentPage}
           pageSize={pageSize}
           onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
           onViewStudent={handleViewStudent}
           sortConfig={sortConfig}
           onSort={handleSort}
@@ -293,16 +297,16 @@ export default function EnrollLaunchpadProgram() {
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div className="flex items-center gap-3">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${selectedStudent.avatarColor?.bg || "bg-blue-100"
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-medium text-sm ${selectedStudent.avatarColor?.bg || "bg-blue-100"
                     } ${selectedStudent.avatarColor?.text || "text-blue-700"}`}
                 >
                   {selectedStudent.avatar}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-medium text-slate-800">
                     {selectedStudent.name}
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-400 font-normal">
                     {selectedStudent.uniqueId}
                   </p>
                 </div>
@@ -320,38 +324,38 @@ export default function EnrollLaunchpadProgram() {
             <div className="py-4 space-y-4 overflow-y-auto flex-1">
               <div className="bg-slate-50 rounded-xl p-4 space-y-3 border border-slate-100">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Current Status:</span>
+                  <span className="text-slate-500 font-normal">Current Status:</span>
                   <StatusBadge status={selectedStudent.currentStatus} />
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Email:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.email}</span>
+                  <span className="text-slate-500 font-normal">Email:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.email}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Phone:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.phone}</span>
+                  <span className="text-slate-500 font-normal">Phone:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.phone}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Job Role:</span>
-                  <span className="font-semibold text-slate-800">{selectedStudent.jobRole}</span>
+                  <span className="text-slate-500 font-normal">Job Role:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.jobRole}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">College / University:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.college || "IIT Delhi"}</span>
+                  <span className="text-slate-500 font-normal">College / University:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.college || "IIT Delhi"}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Degree:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.degree || "B.Tech"}</span>
+                  <span className="text-slate-500 font-normal">Degree:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.degree || "B.Tech"}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-500">Registration Date:</span>
-                  <span className="font-medium text-slate-800">{selectedStudent.registrationDate}</span>
+                  <span className="text-slate-500 font-normal">Registration Date:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.registrationDate}</span>
                 </div>
               </div>
 
               {/* Payment Details Box */}
               <div className="bg-blue-50/60 rounded-xl p-4 border border-blue-100/80 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-700">
                   <span>Payment Breakdown</span>
                   <span className="text-[#0A58D0]">{selectedStudent.paidAmount} / {selectedStudent.totalAmount}</span>
                 </div>
@@ -367,7 +371,7 @@ export default function EnrollLaunchpadProgram() {
 
               {/* Update Status Actions */}
               <div className="pt-2">
-                <label className="text-xs font-semibold text-slate-700 block mb-2">
+                <label className="text-xs font-normal text-slate-500 block mb-2">
                   Change Student Status:
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -382,9 +386,9 @@ export default function EnrollLaunchpadProgram() {
                       key={st}
                       type="button"
                       onClick={() => handleUpdateStatus(selectedStudent.id, st)}
-                      className={`px-2.5 py-2 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${selectedStudent.currentStatus === st
+                      className={`px-2.5 py-2 rounded-xl text-xs font-normal transition-all border cursor-pointer ${selectedStudent.currentStatus === st
                           ? "bg-[#0A58D0] text-white border-[#0A58D0] shadow-2xs"
-                          : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                          : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                         }`}
                     >
                       {st}
@@ -399,7 +403,7 @@ export default function EnrollLaunchpadProgram() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-normal text-xs transition-colors cursor-pointer"
               >
                 Close
               </button>

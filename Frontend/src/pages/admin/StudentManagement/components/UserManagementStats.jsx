@@ -4,27 +4,22 @@ import React, { memo } from "react";
 export const MetricCard = memo(function MetricCard({
   label,
   value,
-  valueColor = "text-[#0A58D0]",
-  textColor = "text-[#0A58D0]",
 }) {
-  const finalColor = valueColor || textColor;
   return (
-    <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between h-[96px] min-w-0 select-none">
-      {/* Label Area (Uniform height for consistent baseline) */}
-      <div className="min-h-[36px] flex flex-col justify-start">
+    <div className="bg-white rounded-xl border border-slate-200/70 p-3 sm:p-3.5 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between h-[88px] min-w-0 select-none">
+      {/* Label Area */}
+      <div className="min-h-[30px] flex flex-col justify-start">
         <span
-          className="text-xs sm:text-[12.5px] font-medium text-slate-500 leading-snug line-clamp-2"
+          className="text-[10px] sm:text-[11px] font-normal text-slate-400 uppercase tracking-wider leading-tight line-clamp-2"
           title={label}
         >
           {label}
         </span>
       </div>
 
-      {/* Value Area (Smaller, bold & aligned to bottom) */}
+      {/* Value Area (Light, soft non-bold font) */}
       <div className="flex items-baseline justify-between mt-auto pt-1">
-        <span
-          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none ${finalColor}`}
-        >
+        <span className="text-base sm:text-lg font-medium text-slate-700 tracking-tight leading-none">
           {value}
         </span>
       </div>

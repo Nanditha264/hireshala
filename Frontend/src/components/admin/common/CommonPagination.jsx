@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 
-const PAGE_SIZES = [10, 20, 50, 100];
+const PAGE_SIZES = [10, 25, 50, 100, 500, 1000];
 
 const CommonPagination = ({
   currentPage = 1,

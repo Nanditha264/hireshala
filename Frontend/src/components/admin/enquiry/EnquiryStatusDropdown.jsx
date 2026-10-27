@@ -28,7 +28,7 @@ export default function EnquiryStatusDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`h-10 w-[105px] sm:w-[115px] px-3 rounded-xl border bg-white text-xs sm:text-[13px] font-medium text-slate-800 flex items-center justify-between transition-all cursor-pointer select-none shadow-2xs ${
+        className={`h-10 w-[105px] sm:w-[115px] px-3 rounded-xl border bg-white text-xs sm:text-[13px] font-normal text-slate-600 flex items-center justify-between transition-all cursor-pointer select-none shadow-2xs ${
           isOpen
             ? 'border-[#0A58D0] ring-2 ring-[#0A58D0]/10'
             : 'border-slate-200 hover:border-slate-300'
@@ -56,8 +56,8 @@ export default function EnquiryStatusDropdown({
                 }}
                 className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-blue-50/70 text-[#0A58D0] font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50'
+                    ? 'bg-blue-50/70 text-[#0A58D0] font-medium'
+                    : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
                 <span>{opt}</span>

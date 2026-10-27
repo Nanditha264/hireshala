@@ -33,7 +33,7 @@ const StudentAccountStatus = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState(10);
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(4892);
   const [serverUsers, setServerUsers] = useState(null);
@@ -106,14 +106,35 @@ const StudentAccountStatus = () => {
           currentCity: s.currentCity || s.city || "N/A",
           birthplaceState: s.birthplaceState || s.birthplace || "N/A",
           collegeState: s.collegeState || s.collegeLocation || "N/A",
-          tenthPercentage: s.tenthPercentage || "N/A",
-          twelfthPercentage: s.twelfthPercentage || "N/A",
+          tenthPercentage: (() => {
+            const v = s.tenthPercentage;
+            if (!v || v === "N/A") return "N/A";
+            if (v === "Above 60%" || v === "Below 60%") return v;
+            const n = parseFloat(String(v).replace("%", ""));
+            return !isNaN(n) ? (n >= 60 ? "Above 60%" : "Below 60%") : v;
+          })(),
+          twelfthPercentage: (() => {
+            const v = s.twelfthPercentage;
+            if (!v || v === "N/A") return "N/A";
+            if (v === "Above 60%" || v === "Below 60%") return v;
+            const n = parseFloat(String(v).replace("%", ""));
+            return !isNaN(n) ? (n >= 60 ? "Above 60%" : "Below 60%") : v;
+          })(),
           collegeName: s.collegeName || s.college || "N/A",
           degree: s.degree || s.course || "N/A",
           internshipExp: s.internshipExp || "No",
           fullTimeExp: s.fullTimeExp || "No",
           totalExp: s.totalExp || "0-1 yrs",
           preferredProfile: s.preferredProfile || s.lookingFor || "N/A",
+          whichRoleLookingFor:
+            (Array.isArray(s.preferredRoles) && s.preferredRoles.length
+              ? s.preferredRoles.join(", ")
+              : s.preferredRoles) ||
+            s.whichRoleLookingFor ||
+            s.role ||
+            s.preferredProfile ||
+            s.lookingFor ||
+            "N/A",
           createdAt: s.createdAt ? String(s.createdAt).slice(0, 10) : "",
         }));
 
@@ -180,16 +201,36 @@ const StudentAccountStatus = () => {
     }
     if (filters.tenthPercentage) {
       if (filters.tenthPercentage === "Above 60%") {
-        result = result.filter((u) => u && parseFloat(u.tenthPercentage) >= 60);
+        result = result.filter(
+          (u) =>
+            u &&
+            (u.tenthPercentage === "Above 60%" ||
+              (!isNaN(parseFloat(u.tenthPercentage)) && parseFloat(u.tenthPercentage) >= 60))
+        );
       } else if (filters.tenthPercentage === "Below 60%") {
-        result = result.filter((u) => u && parseFloat(u.tenthPercentage) < 60);
+        result = result.filter(
+          (u) =>
+            u &&
+            (u.tenthPercentage === "Below 60%" ||
+              (!isNaN(parseFloat(u.tenthPercentage)) && parseFloat(u.tenthPercentage) < 60))
+        );
       }
     }
     if (filters.twelfthPercentage) {
       if (filters.twelfthPercentage === "Above 60%") {
-        result = result.filter((u) => u && parseFloat(u.twelfthPercentage) >= 60);
+        result = result.filter(
+          (u) =>
+            u &&
+            (u.twelfthPercentage === "Above 60%" ||
+              (!isNaN(parseFloat(u.twelfthPercentage)) && parseFloat(u.twelfthPercentage) >= 60))
+        );
       } else if (filters.twelfthPercentage === "Below 60%") {
-        result = result.filter((u) => u && parseFloat(u.twelfthPercentage) < 60);
+        result = result.filter(
+          (u) =>
+            u &&
+            (u.twelfthPercentage === "Below 60%" ||
+              (!isNaN(parseFloat(u.twelfthPercentage)) && parseFloat(u.twelfthPercentage) < 60))
+        );
       }
     }
     if (filters.internshipExp && filters.internshipExp !== "All Options") {
@@ -223,8 +264,16 @@ const StudentAccountStatus = () => {
     return result;
   }, [searchQuery, filters, fromDate, toDate]);
 
-  const displayedUsers = serverUsers || filteredMockUsers;
-  const currentTotal = serverUsers ? totalCount : 4892;
+  const paginatedMockUsers = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredMockUsers.slice(start, start + pageSize).map((u, i) => ({
+      ...u,
+      sNo: start + i + 1,
+    }));
+  }, [filteredMockUsers, currentPage, pageSize]);
+
+  const displayedUsers = serverUsers || paginatedMockUsers;
+  const currentTotal = serverUsers ? totalCount : filteredMockUsers.length;
 
   // Filter handlers
   const handleSearchChange = useCallback((value) => {
@@ -264,6 +313,11 @@ const StudentAccountStatus = () => {
     setCurrentPage(newPage);
   }, []);
 
+  const handlePageSizeChange = useCallback((newSize) => {
+    setPageSize(newSize);
+    setCurrentPage(1);
+  }, []);
+
   const handleExport = useCallback(
     async (format = "csv") => {
       try {
@@ -295,7 +349,7 @@ const StudentAccountStatus = () => {
             "Internship Exp",
             "Full Time Exp",
             "Total Exp",
-            "Preferred Profile",
+            "Which role are you looking for?",
           ];
           const rows = displayedUsers.map((u) => [
             u.sNo,
@@ -316,7 +370,7 @@ const StudentAccountStatus = () => {
             `"${u.internshipExp}"`,
             `"${u.fullTimeExp}"`,
             `"${u.totalExp}"`,
-            `"${u.preferredProfile}"`,
+            `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
           ]);
 
           const csvContent =
@@ -346,7 +400,7 @@ const StudentAccountStatus = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
 
-          <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-0.5">
+          <p className="text-xs text-slate-500 font-normal mt-0.5">
             Monitor registered candidate accounts, credentials, educational profiles, and account statuses.
           </p>
         </div>
@@ -378,6 +432,7 @@ const StudentAccountStatus = () => {
           currentPage={currentPage}
           pageSize={pageSize}
           onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
           isLoading={isLoading}
         />
       </div>

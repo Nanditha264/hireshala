@@ -39,7 +39,7 @@ export default function EnquiryTable({
               <th
                 key={col.key}
                 onClick={() => onSort && onSort(col.key)}
-                className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight select-none cursor-pointer hover:bg-slate-100/60 transition-colors whitespace-nowrap"
+                className="py-3 px-4 text-xs font-medium text-slate-500 tracking-tight select-none cursor-pointer hover:bg-slate-100/60 transition-colors whitespace-nowrap"
               >
                 <div className="flex items-center gap-1.5">
                   <span>{col.label}</span>
@@ -47,7 +47,7 @@ export default function EnquiryTable({
                 </div>
               </th>
             ))}
-            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap sticky right-0 bg-[#f8fafd] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
+            <th className="py-3 px-4 text-xs font-medium text-slate-500 tracking-tight text-center whitespace-nowrap sticky right-0 bg-[#f8fafd] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>
@@ -75,9 +75,9 @@ export default function EnquiryTable({
                       dot: 'bg-slate-400',
                     };
                     return (
-                      <td key={col.key} className="py-4 px-4 text-xs whitespace-nowrap">
+                      <td key={col.key} className="py-3 px-4 text-xs whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-normal whitespace-nowrap shadow-2xs ${statusConfig.bg}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-normal tracking-normal whitespace-nowrap shadow-2xs ${statusConfig.bg}`}
                         >
                           <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
                           <span>{enquiry.status}</span>
@@ -86,7 +86,6 @@ export default function EnquiryTable({
                     );
                   }
 
-                  const isBold = col.key === 'name' || col.key === 'uniqueId';
                   let cellVal = enquiry[col.key];
                   if (col.key === 'mobile' && !cellVal) {
                     cellVal = enquiry.whatsapp;
@@ -95,12 +94,14 @@ export default function EnquiryTable({
                   return (
                     <td
                       key={col.key}
-                      className={`py-4 px-4 text-xs whitespace-nowrap ${
-                        isBold
-                          ? 'font-medium text-slate-800'
-                          : col.key === 'sNo'
+                      className={`py-3 px-4 text-xs whitespace-nowrap font-normal ${
+                        col.key === 'uniqueId'
+                          ? 'text-blue-600'
+                          : col.key === 'name'
                           ? 'text-slate-700'
-                          : 'text-slate-600'
+                          : col.key === 'sNo'
+                          ? 'text-slate-400'
+                          : 'text-slate-500'
                       }`}
                     >
                       {cellVal !== undefined && cellVal !== null && cellVal !== ''

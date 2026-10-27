@@ -36,20 +36,14 @@ const PaymentManagement = () => {
         </div>
       </div>
 
-      {/* Top 4 KPI Summary Stat Cards (changes ONLY on service pill click) */}
-      <PaymentStatsCards stats={stats} />
+      {/* Top 4 KPI Summary Stat Cards */}
+      <PaymentStatsCards />
 
-      {/* Main Payment Tracker Table */}
-      <PaymentTable
-        selectedService={selectedService}
-        onServiceChange={setSelectedService}
-      />
+      {/* Main Payment Tracker Table (Self-contained filters) */}
+      <PaymentTable />
 
-      {/* Collection Analytics Section */}
-      <CollectionAnalytics
-        selectedService={selectedService}
-        onServiceChange={setSelectedService}
-      />
+      {/* Collection Analytics Section (Self-contained filters) */}
+      <CollectionAnalytics />
     </div>
   );
 };

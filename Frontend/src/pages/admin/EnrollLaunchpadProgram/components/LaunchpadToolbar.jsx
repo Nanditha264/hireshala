@@ -37,7 +37,7 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
             key={tab.id}
             type="button"
             onClick={() => onSelectStatus(tab.id)}
-            className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-[12px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+            className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-[12px] font-medium whitespace-nowrap transition-all cursor-pointer ${
               isActive
                 ? "bg-[#0A58D0] text-white shadow-2xs"
                 : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/90 shadow-2xs"
@@ -90,7 +90,7 @@ export default memo(function LaunchpadToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, email, phone or Unique ID..."
-            className="w-full h-10 pl-10 pr-9 text-xs sm:text-[13px] rounded-xl border border-slate-200 bg-white placeholder-[#94A3B8] text-slate-800 outline-none hover:border-slate-300 focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 transition-all shadow-2xs"
+            className="w-full h-10 pl-10 pr-9 text-xs sm:text-[13px] rounded-xl border border-slate-200 bg-white placeholder-[#94A3B8] text-slate-700 outline-none hover:border-slate-300 focus:border-[#0A58D0] focus:ring-2 focus:ring-[#0A58D0]/10 transition-all shadow-2xs font-normal"
           />
           {searchQuery && (
             <button
@@ -116,13 +116,13 @@ export default memo(function LaunchpadToolbar({
               showRoleMenu
                 ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
                 : selectedRole !== "All Roles"
-                ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-semibold"
-                : "border-slate-200 hover:border-slate-300 text-slate-700"
+                ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-medium"
+                : "border-slate-200 hover:border-slate-300 text-slate-600"
             }`}
           >
             <div className="flex flex-col leading-tight min-w-0">
-              <span className="text-[10px] text-slate-400 font-medium">Job Role</span>
-              <span className="truncate font-semibold text-slate-800">
+              <span className="text-[10px] text-slate-400 font-normal">Job Role</span>
+              <span className="truncate font-medium text-slate-700">
                 {selectedRole}
               </span>
             </div>
@@ -145,8 +145,8 @@ export default memo(function LaunchpadToolbar({
                   }}
                   className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
                     selectedRole === role
-                      ? "bg-blue-50/70 text-[#0A58D0] font-bold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-blue-50/70 text-[#0A58D0] font-medium"
+                      : "text-slate-600 hover:bg-slate-50 font-normal"
                   }`}
                 >
                   <span>{role}</span>
@@ -178,9 +178,9 @@ export default memo(function LaunchpadToolbar({
         <button
           type="button"
           onClick={onClearFilters}
-          className="h-10 inline-flex items-center gap-1.5 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+          className="h-10 inline-flex items-center gap-1.5 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-normal text-slate-600 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-slate-600" />
+          <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
           <span>Clear Filters</span>
         </button>
       </div>

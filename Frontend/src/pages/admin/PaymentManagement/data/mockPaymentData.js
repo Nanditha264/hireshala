@@ -23,40 +23,6 @@ export const serviceFilters = [
 
 export const mockTransactions = [
   {
-    sn: 0,
-    hsUniqueId: "HSU-10335",
-    name: "Aakash Verma",
-    email: "aakash.verma@example.com",
-    mobile: "9876545100",
-    transactionId: "pay_W5K9LL12",
-    serviceName: "Internship Program",
-    amount: 1999,
-    formattedAmount: "₹1,999",
-    paymentMethod: "UPI",
-    utrNo: "UTR829104710",
-    paymentDate: "29 Oct 2026 14:15",
-    dateRaw: "2026-10-29",
-    serviceExpiryDate: "29 Jan 2027",
-    paymentStatus: "Success",
-  },
-  {
-    sn: 0,
-    hsUniqueId: "HSU-10336",
-    name: "Shreya Saxena",
-    email: "shreya.saxena@example.com",
-    mobile: "9876545200",
-    transactionId: "pay_W5K9LL13",
-    serviceName: "Corporate Launchpad",
-    amount: 45000,
-    formattedAmount: "₹45,000",
-    paymentMethod: "Net Banking",
-    utrNo: "UTR829104711",
-    paymentDate: "30 Oct 2026 11:30",
-    dateRaw: "2026-10-30",
-    serviceExpiryDate: "30 Oct 2027",
-    paymentStatus: "Success",
-  },
-  {
     sn: 1,
     hsUniqueId: "HSU-10285",
     name: "Aditya Gupta",
@@ -1155,35 +1121,78 @@ export const formatCurrency = (val) => {
   return "₹" + num.toLocaleString("en-IN");
 };
 
+export const serviceKpiStatsMap = {
+  All: {
+    totalCollected: "₹10,20,981",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "32",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹70,998",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹4,17,491",
+    thisMonthSubtext: "Current calendar month",
+  },
+  "Corporate Launchpad": {
+    totalCollected: "₹6,45,000",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "12",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹65,000",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹2,60,000",
+    thisMonthSubtext: "Current calendar month",
+  },
+  "Internship Program": {
+    totalCollected: "₹21,490",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "8",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹999",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹4,997",
+    thisMonthSubtext: "Current calendar month",
+  },
+  "Premium Opportunities": {
+    totalCollected: "₹2,24,998",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "5",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹4,999",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹1,14,998",
+    thisMonthSubtext: "Current calendar month",
+  },
+  "Recruiter Job Post": {
+    totalCollected: "₹89,994",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "4",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹0",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹32,997",
+    thisMonthSubtext: "Current calendar month",
+  },
+  "Career Support": {
+    totalCollected: "₹39,499",
+    totalCollectedSubtext: "Successful payments only",
+    successfulPayments: "3",
+    successfulPaymentsSubtext: "Confirmed transactions",
+    todaysCollection: "₹0",
+    todaysCollectionSubtext: "Collected since midnight",
+    thisMonth: "₹4,499",
+    thisMonthSubtext: "Current calendar month",
+  },
+};
+
 // Compute Dynamic KPI Stats from transactions list filtered strictly by selectedService
 export const computeDynamicKpiStats = (
   transactions = mockTransactions,
   selectedService = "All"
 ) => {
-  let successTxns = transactions.filter((t) => t.paymentStatus === "Success");
-  if (selectedService && selectedService !== "All") {
-    successTxns = successTxns.filter((t) => t.serviceName === selectedService);
+  if (serviceKpiStatsMap[selectedService]) {
+    return serviceKpiStatsMap[selectedService];
   }
-  const totalCollectedNum = successTxns.reduce((acc, t) => acc + (t.amount || 0), 0);
-  const successfulCount = successTxns.length;
-
-  const latestDate = "2026-10-26";
-  const todaysTxns = successTxns.filter((t) => t.dateRaw === latestDate);
-  const todaysCollectedNum = todaysTxns.reduce((acc, t) => acc + (t.amount || 0), 0);
-
-  const thisMonthTxns = successTxns.filter((t) => t.dateRaw && t.dateRaw.startsWith("2026-10"));
-  const thisMonthCollectedNum = thisMonthTxns.reduce((acc, t) => acc + (t.amount || 0), 0);
-
-  return {
-    totalCollected: formatCurrency(totalCollectedNum),
-    totalCollectedSubtext: "Successful payments only",
-    successfulPayments: String(successfulCount),
-    successfulPaymentsSubtext: "Confirmed transactions",
-    todaysCollection: formatCurrency(todaysCollectedNum),
-    todaysCollectionSubtext: "Collected since midnight",
-    thisMonth: formatCurrency(thisMonthCollectedNum),
-    thisMonthSubtext: "Current calendar month",
-  };
+  return serviceKpiStatsMap.All;
 };
 
 // Compute Dynamic Trend Data based on time filter & selected service

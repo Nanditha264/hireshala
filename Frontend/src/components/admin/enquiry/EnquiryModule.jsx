@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import EnquiryStats from './EnquiryStats.jsx';
 import EnquiryToolbar from './EnquiryToolbar.jsx';
 import EnquiryTable from './EnquiryTable.jsx';
-import EnquiryPagination from './EnquiryPagination.jsx';
+import CommonPagination from '../common/CommonPagination.jsx';
 import EnquiryModal from './EnquiryModal.jsx';
 
 export default function EnquiryModule({
@@ -19,7 +19,7 @@ export default function EnquiryModule({
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: 'sNo', direction: 'asc' });
 
@@ -177,12 +177,12 @@ export default function EnquiryModule({
       {(title || subtitle) && (
         <div className="flex flex-col gap-0.5">
           {title && (
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight md:hidden">
+            <h1 className="text-xl sm:text-2xl font-medium text-slate-800 tracking-tight md:hidden">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-500 font-medium">
+            <p className="text-xs sm:text-sm text-slate-400 font-normal">
               {subtitle}
             </p>
           )}
@@ -228,12 +228,16 @@ export default function EnquiryModule({
           onSort={handleSort}
         />
 
-        <EnquiryPagination
+        <CommonPagination
           currentPage={safePage}
           totalPages={totalPages}
           totalItems={totalItems}
-          pageSize={rowsPerPage}
+          rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
+          onRowsPerPageChange={(size) => {
+            setRowsPerPage(size);
+            setCurrentPage(1);
+          }}
         />
       </div>
 

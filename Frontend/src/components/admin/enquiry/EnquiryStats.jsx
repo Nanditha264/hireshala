@@ -26,10 +26,10 @@ function StatCard({ icon, label, value, tone = 'primary' }) {
         {icon}
       </div>
       <div className="flex flex-col">
-        <span className="text-xs sm:text-sm font-semibold text-slate-800">
+        <span className="text-xs font-normal text-slate-500">
           {label}
         </span>
-        <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none ${currentTone.valColor}`}>
+        <span className={`text-lg sm:text-xl font-medium tracking-tight mt-1 leading-none ${currentTone.valColor}`}>
           {formattedVal}
         </span>
       </div>

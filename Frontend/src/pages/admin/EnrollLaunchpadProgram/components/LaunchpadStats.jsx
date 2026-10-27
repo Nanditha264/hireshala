@@ -18,13 +18,13 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
       {/* Label and Sublabel Header (Pinned to Top) */}
       <div className="flex flex-col justify-start min-h-[40px]">
         <span
-          className="text-xs sm:text-[13px] font-semibold text-slate-700 leading-snug line-clamp-2"
+          className="text-xs sm:text-[13px] font-normal text-slate-500 leading-snug line-clamp-2"
           title={label}
         >
           {label}
         </span>
         {sublabel ? (
-          <span className="text-[11px] text-slate-400 font-medium leading-tight mt-0.5">
+          <span className="text-[11px] text-slate-400 font-normal leading-tight mt-0.5">
             {sublabel}
           </span>
         ) : null}
@@ -32,7 +32,7 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
 
       {/* Value Row (Pinned to Bottom with mt-auto for perfect horizontal alignment across all cards) */}
       <div className="flex items-baseline justify-between mt-auto pt-1">
-        <span className="text-lg sm:text-[21px] font-bold text-slate-900 tracking-tight leading-none">
+        <span className="text-lg sm:text-[21px] font-medium text-slate-700 tracking-tight leading-none">
           {value}
         </span>
       </div>

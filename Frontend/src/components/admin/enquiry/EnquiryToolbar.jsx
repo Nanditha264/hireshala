@@ -46,7 +46,7 @@ export default function EnquiryToolbar({
       <div className="flex items-end gap-2 sm:gap-2.5 flex-wrap lg:flex-nowrap shrink-0">
         {/* Status Dropdown */}
         <div className="flex flex-col gap-1.5 shrink-0">
-          <label className="text-xs font-semibold text-slate-700 select-none">
+          <label className="text-xs font-normal text-slate-500 select-none">
             Status
           </label>
           <EnquiryStatusDropdown
@@ -76,16 +76,16 @@ export default function EnquiryToolbar({
           <button
             type="button"
             onClick={onReset}
-            className="h-10 inline-flex items-center gap-1.5 px-3 sm:px-3.5 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+            className="h-10 inline-flex items-center gap-1.5 px-3 sm:px-3.5 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] rounded-xl text-xs sm:text-[13px] font-normal text-slate-600 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+            <RotateCcw className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span>Reset</span>
           </button>
 
           <button
             type="button"
             onClick={onExport}
-            className="h-10 inline-flex items-center gap-1.5 px-3.5 sm:px-4 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-[0.98] text-white rounded-xl text-xs sm:text-[13px] font-semibold shadow-xs hover:shadow transition-all cursor-pointer whitespace-nowrap"
+            className="h-10 inline-flex items-center gap-1.5 px-3.5 sm:px-4 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-[0.98] text-white rounded-xl text-xs sm:text-[13px] font-normal shadow-xs hover:shadow transition-all cursor-pointer whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5 text-white shrink-0" />
             <span>Export</span>

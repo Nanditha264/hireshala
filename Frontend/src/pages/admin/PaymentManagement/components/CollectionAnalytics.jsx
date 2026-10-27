@@ -243,50 +243,110 @@ const CollectionAnalytics = ({
           </p>
         </div>
 
-        {/* Revenue by Service Donut Card (Right Card, 5 Cols) */}
+        {/* Dynamic Transaction Summary Table (5 Cols - paired with Collection Trend) */}
         <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
-              <div>
-                <h3 className="text-sm sm:text-base font-medium text-slate-700">
-                  Revenue by Service
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5 font-normal">
-                  Share of successful collections ({revenueTimeFilter})
-                </p>
-              </div>
-
-              {/* Filter buttons: Today, this week, this month, this yearly */}
-              <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] self-start sm:self-auto">
-                {[
-                  { id: "Today", label: "Today" },
-                  { id: "This week", label: "This week" },
-                  { id: "This month", label: "This month" },
-                  { id: "Yearly", label: "This yearly" },
-                ].map((tab) => {
-                  const isActive =
-                    revenueTimeFilter.toLowerCase() === tab.id.toLowerCase() ||
-                    (tab.id === "Yearly" && revenueTimeFilter.toLowerCase().includes("year"));
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setRevenueTimeFilter(tab.id)}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-white text-blue-600 shadow-2xs font-medium"
-                          : "text-slate-500 hover:text-slate-700 font-normal"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="border-b border-slate-100 pb-2.5 mb-3.5">
+              <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
+                {selectedService} •{" "}
+                {timeFilter.toLowerCase().includes("month")
+                  ? "This month"
+                  : timeFilter.toLowerCase().includes("year")
+                    ? "Year 2026"
+                    : "Last 7 days"}{" "}
+                • successful collections
+              </span>
+              <h3 className="text-sm sm:text-base font-medium text-slate-700 mt-0.5">
+                {timeFilter.toLowerCase().includes("month")
+                  ? "This month Transaction Summary"
+                  : timeFilter.toLowerCase().includes("year")
+                    ? "Yearly Transaction Summary"
+                    : "7 Last Days Transaction Summary"}
+              </h3>
             </div>
 
-            {/* Donut and Legend Display */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-5 py-4">
+            <div className="overflow-x-auto rounded-lg border border-slate-100 max-h-[300px] overflow-y-auto">
+              <table className="w-full text-left text-[11px] border-collapse">
+                <thead>
+                  <tr className="bg-slate-50/70 border-b border-slate-200/70 text-slate-500 font-medium sticky top-0 bg-slate-50 z-10">
+                    <th className="py-2 px-2.5">Date / Period</th>
+                    <th className="py-2 px-2.5 text-center">Successful Txns</th>
+                    <th className="py-2 px-2.5 text-right">Collection</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-normal text-slate-600">
+                  {[...trendData].reverse().map((row) => (
+                    <tr
+                      key={row.date || row.dayLabel}
+                      className="hover:bg-slate-50/50"
+                    >
+                      <td className="py-2 px-2.5 text-slate-700 font-normal whitespace-nowrap">
+                        {row.date || row.dayLabel}
+                      </td>
+                      <td className="py-2 px-2.5 text-center text-slate-500 font-normal">{row.count}</td>
+                      <td className="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap">
+                        {row.formatted}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <p className="text-[10px] text-slate-400 mt-4 pt-2.5 border-t border-slate-100 font-normal">
+            Summary breakdown for the selected trend period.
+          </p>
+        </div>
+      </div>
+
+      {/* ROW 2: Unified Revenue by Service Card (Donut Chart + Progress Bars Breakdown in one single card) */}
+      <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
+        <div>
+          {/* Card Header with unified Time Range Filter */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3 mb-4">
+            <div>
+              <h3 className="text-sm sm:text-base font-medium text-slate-700">
+                Revenue by Service
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5 font-normal">
+                Share and breakdown of successful collections across services ({revenueTimeFilter})
+              </p>
+            </div>
+
+            {/* Time Range Filter: Today, this week, this month, this yearly */}
+            <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] self-start sm:self-auto">
+              {[
+                { id: "Today", label: "Today" },
+                { id: "This week", label: "This week" },
+                { id: "This month", label: "This month" },
+                { id: "Yearly", label: "This yearly" },
+              ].map((tab) => {
+                const isActive =
+                  revenueTimeFilter.toLowerCase() === tab.id.toLowerCase() ||
+                  (tab.id === "Yearly" && revenueTimeFilter.toLowerCase().includes("year"));
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setRevenueTimeFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-white text-blue-600 shadow-2xs font-medium"
+                        : "text-slate-500 hover:text-slate-700 font-normal"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Unified Body: Donut on Left (5 Cols) + Progress Bars on Right (7 Cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center py-2">
+            {/* Left: Donut Chart + Total in Center + Legend */}
+            <div className="lg:col-span-5 flex flex-col sm:flex-row items-center justify-center gap-5 lg:border-r lg:border-slate-100 lg:pr-6">
               {/* SVG Donut */}
               <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
                 <svg
@@ -350,113 +410,9 @@ const CollectionAnalytics = ({
                 ))}
               </div>
             </div>
-          </div>
 
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-normal">
-            <span>{revenueTimeFilter} distribution</span>
-            <span>Successful payments only</span>
-          </div>
-        </div>
-      </div>
-
-      {/* ROW 2: Detailed Summaries (Transaction Summary Table & Revenue by Service Breakdown) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Dynamic Transaction Summary Table (5 Cols) */}
-        <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div className="border-b border-slate-100 pb-2.5 mb-3.5">
-              <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
-                {selectedService} •{" "}
-                {timeFilter.toLowerCase().includes("month")
-                  ? "This month"
-                  : timeFilter.toLowerCase().includes("year")
-                    ? "Year 2026"
-                    : "Last 7 days"}{" "}
-                • successful collections
-              </span>
-              <h3 className="text-sm sm:text-base font-medium text-slate-700 mt-0.5">
-                {timeFilter.toLowerCase().includes("month")
-                  ? "This month Transaction Summary"
-                  : timeFilter.toLowerCase().includes("year")
-                    ? "Yearly Transaction Summary"
-                    : "7 Last Days Transaction Summary"}
-              </h3>
-            </div>
-
-            <div className="overflow-x-auto rounded-lg border border-slate-100 max-h-[380px] overflow-y-auto">
-              <table className="w-full text-left text-[11px] border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/70 border-b border-slate-200/70 text-slate-500 font-medium sticky top-0 bg-slate-50 z-10">
-                    <th className="py-2 px-2.5">Date / Period</th>
-                    <th className="py-2 px-2.5 text-center">Successful Txns</th>
-                    <th className="py-2 px-2.5 text-right">Collection</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 font-normal text-slate-600">
-                  {[...trendData].reverse().map((row) => (
-                    <tr
-                      key={row.date || row.dayLabel}
-                      className="hover:bg-slate-50/50"
-                    >
-                      <td className="py-2 px-2.5 text-slate-700 font-normal whitespace-nowrap">
-                        {row.date || row.dayLabel}
-                      </td>
-                      <td className="py-2 px-2.5 text-center text-slate-500 font-normal">{row.count}</td>
-                      <td className="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap">
-                        {row.formatted}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* Revenue by Service Breakdown & Table (7 Cols) */}
-        <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-2.5 mb-3.5">
-              <div>
-                <h3 className="text-sm sm:text-base font-medium text-slate-700">
-                  Revenue by Service
-                </h3>
-                <p className="text-[11px] text-slate-400 mt-0.5 font-normal">
-                  Track each service by day, month or year.
-                </p>
-              </div>
-
-              {/* Time Range Filter: Today, this week, this month, this yearly */}
-              <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] self-start sm:self-auto">
-                {[
-                  { id: "Today", label: "Today" },
-                  { id: "This week", label: "This week" },
-                  { id: "This month", label: "This month" },
-                  { id: "Yearly", label: "This yearly" },
-                ].map((rtf) => {
-                  const isActive =
-                    revenueTimeFilter.toLowerCase() === rtf.id.toLowerCase() ||
-                    (rtf.id === "Yearly" && revenueTimeFilter.toLowerCase().includes("year"));
-                  return (
-                    <button
-                      key={rtf.id}
-                      type="button"
-                      onClick={() => setRevenueTimeFilter(rtf.id)}
-                      className={`px-2 py-0.5 rounded-md transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-white text-blue-600 font-medium shadow-2xs"
-                          : "text-slate-500 hover:text-slate-700 font-normal"
-                      }`}
-                    >
-                      {rtf.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Visual Progress Bars Breakdown List */}
-            <div className="space-y-3 mb-4">
+            {/* Right: Detailed Progress Bars Breakdown List */}
+            <div className="lg:col-span-7 space-y-3.5">
               {dynamicRevenueList.map((item) => (
                 <div
                   key={item.service}
@@ -495,11 +451,12 @@ const CollectionAnalytics = ({
               ))}
             </div>
           </div>
+        </div>
 
-          <div className="pt-2.5 mt-2 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 font-normal">
-            <span>{revenueTimeFilter} totals</span>
-            <span>Successful payments only</span>
-          </div>
+        {/* Footer */}
+        <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-normal">
+          <span>{revenueTimeFilter} distribution & totals</span>
+          <span>Successful payments only</span>
         </div>
       </div>
 

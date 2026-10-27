@@ -5,6 +5,7 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  X,
 } from "lucide-react";
 import {
   mockTransactions,
@@ -12,6 +13,7 @@ import {
 } from "../data/mockPaymentData";
 import PaymentDetailModal from "./PaymentDetailModal";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
 const PaymentTable = ({
   selectedService: propService = "All",
@@ -21,11 +23,12 @@ const PaymentTable = ({
   const selectedService = onServiceChange ? propService : localService;
   const setSelectedService = onServiceChange || setLocalService;
   const [dateRangePreset, setDateRangePreset] = useState("All Time");
+  const [paymentStatus, setPaymentStatus] = useState("All Payments");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 8;
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,10 +52,21 @@ const PaymentTable = ({
     }
   };
 
-  // Reset all filters
+  // Check if any filter is active
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() !== "" ||
+    selectedService !== "All" ||
+    dateRangePreset !== "All Time" ||
+    paymentStatus !== "All Payments" ||
+    fromDate !== "" ||
+    toDate !== ""
+  );
+
+  // Reset / Clear all filters cleanly
   const handleReset = () => {
     setSelectedService("All");
     setDateRangePreset("All Time");
+    setPaymentStatus("All Payments");
     setFromDate("");
     setToDate("");
     setSearchQuery("");
@@ -62,8 +76,8 @@ const PaymentTable = ({
   // Dynamic Filtering: Service, Date Range, & Universal Search across ALL fields
   const filteredTransactions = useMemo(() => {
     return mockTransactions.filter((item) => {
-      // 0. Only Successful payments
-      if (item.paymentStatus !== "Success") {
+      // 0. Payment status filter
+      if (paymentStatus !== "All Payments" && item.paymentStatus !== paymentStatus) {
         return false;
       }
 
@@ -112,7 +126,7 @@ const PaymentTable = ({
 
       return true;
     });
-  }, [selectedService, fromDate, toDate, searchQuery]);
+  }, [selectedService, fromDate, toDate, searchQuery, paymentStatus]);
 
   // Pagination calculation
   const totalEntries = filteredTransactions.length;
@@ -120,7 +134,7 @@ const PaymentTable = ({
 
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [selectedService, fromDate, toDate, searchQuery]);
+  }, [selectedService, fromDate, toDate, searchQuery, paymentStatus]);
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = Math.min(startIndex + rowsPerPage, totalEntries);
@@ -200,9 +214,19 @@ const PaymentTable = ({
                   placeholder="Search by ID, name, email, mobile, UTR, amount..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-9 bg-white border border-slate-200 rounded-lg pl-8 pr-3 text-[11px] text-slate-600 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs font-normal"
+                  className="w-full h-9 bg-white border border-slate-200 rounded-lg pl-8 pr-8 text-[11px] text-slate-600 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs font-normal"
                 />
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    title="Clear search"
+                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
@@ -311,15 +335,41 @@ const PaymentTable = ({
               </div>
             </div>
 
-            {/* Reset Button */}
+            {/* Payment Status Dropdown matching exact mockup */}
+            <div className="w-[130px] shrink-0">
+              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
+                Payment status
+              </label>
+              <select
+                value={paymentStatus}
+                onChange={(e) => {
+                  setPaymentStatus(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full h-9 bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs font-normal cursor-pointer"
+              >
+                <option value="All Payments">All Payments</option>
+                <option value="Success">Success</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+
+            {/* Clear / Reset Button */}
             <div className="shrink-0">
               <button
                 type="button"
                 onClick={handleReset}
-                className="h-9 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-normal text-slate-500 flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs hover:text-red-600 hover:border-red-200"
+                title="Clear all filters"
+                disabled={!hasActiveFilters}
+                className={`h-9 px-3 rounded-lg text-[11px] font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
+                  hasActiveFilters
+                    ? "bg-red-50/80 hover:bg-red-100 text-red-600 border border-red-200 cursor-pointer"
+                    : "bg-white text-slate-400 border border-slate-200 opacity-60 cursor-not-allowed"
+                }`}
               >
-                <RotateCcw className="w-3 h-3 text-slate-400" />
-                Reset
+                <RotateCcw className={`w-3 h-3 ${hasActiveFilters ? "text-red-500" : "text-slate-400"}`} />
+                <span>Clear</span>
               </button>
             </div>
           </div>
@@ -415,75 +465,18 @@ const PaymentTable = ({
           </table>
         </div>
 
-        {/* Pagination Section */}
-        <div className="p-3 sm:px-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11px] text-slate-400 font-normal">
-          <div>
-            {totalEntries > 0 ? (
-              <span>
-                Showing <span className="font-medium text-slate-600">{startIndex + 1}</span>-
-                <span className="font-medium text-slate-600">{endIndex}</span> of{" "}
-                <span className="font-medium text-slate-600">{totalEntries}</span> records
-              </span>
-            ) : (
-              <span>0 records</span>
-            )}
-          </div>
-
-          {/* Page numbers */}
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="w-7 h-7 rounded-md flex items-center justify-center border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5 text-slate-500" />
-            </button>
-
-            {Array.from({ length: totalPages }).map((_, idx) => {
-              const page = idx + 1;
-              if (
-                totalPages > 5 &&
-                page > 2 &&
-                page < totalPages &&
-                Math.abs(page - currentPage) > 1
-              ) {
-                if (page === 3) {
-                  return (
-                    <span key={page} className="px-1 text-slate-300">
-                      ...
-                    </span>
-                  );
-                }
-                return null;
-              }
-
-              const isPageActive = currentPage === page;
-              return (
-                <button
-                  key={page}
-                  type="button"
-                  onClick={() => setCurrentPage(page)}
-                  className={`w-7 h-7 rounded-md text-[11px] font-normal transition-colors cursor-pointer ${isPageActive
-                    ? "bg-blue-600 text-white font-medium shadow-2xs"
-                    : "bg-white text-slate-500 border border-slate-200 hover:bg-slate-50"
-                    }`}
-                >
-                  {page}
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="w-7 h-7 rounded-md flex items-center justify-center border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5 text-slate-500" />
-            </button>
-          </div>
-        </div>
+        {/* Proper Common Pagination Component */}
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalEntries}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={(size) => {
+            setRowsPerPage(size);
+            setCurrentPage(1);
+          }}
+        />
       </div>
 
       {/* Transaction Detail Modal */}

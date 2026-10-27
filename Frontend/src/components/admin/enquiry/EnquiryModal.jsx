@@ -49,7 +49,7 @@ export default function EnquiryModal({
       <div className="relative flex flex-col gap-4 max-h-[85vh] w-full overflow-hidden bg-white p-6 rounded-2xl">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <h2 className="text-base font-bold text-slate-900">Enquiry Details</h2>
+          <h2 className="text-base font-medium text-slate-800">Enquiry Details</h2>
           <button
             type="button"
             onClick={onClose}
@@ -63,14 +63,14 @@ export default function EnquiryModal({
         <div className="flex flex-col gap-4 overflow-y-auto flex-1 pr-1">
           {/* User profile summary */}
           <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0A58D0] text-white shadow-sm font-bold text-lg">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#0A58D0] text-white shadow-sm font-medium text-lg">
               {enquiry.name ? enquiry.name.charAt(0) : 'U'}
             </div>
             <div className="flex min-w-0 flex-col gap-0.5">
               <div className="flex items-center gap-2.5">
-                <span className="text-base font-bold text-slate-900">{enquiry.name}</span>
+                <span className="text-base font-medium text-slate-800">{enquiry.name}</span>
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-normal ${
                     enquiry.status === 'Resolved'
                       ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
                       : 'bg-amber-50 text-amber-600 border-amber-200'
@@ -79,33 +79,33 @@ export default function EnquiryModal({
                   {enquiry.status}
                 </span>
               </div>
-              <span className="text-xs text-slate-500">{enquiry.email}</span>
+              <span className="text-xs text-slate-500 font-normal">{enquiry.email}</span>
             </div>
           </div>
 
           {/* Details list */}
           <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 flex flex-col gap-3 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-medium">Unique ID</span>
-              <span className="text-slate-800 font-semibold">{enquiry.uniqueId}</span>
+              <span className="text-slate-500 font-normal">Unique ID</span>
+              <span className="text-slate-700 font-medium">{enquiry.uniqueId}</span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-medium">Mobile No.</span>
-              <span className="text-slate-800 font-semibold">{enquiry.mobile || enquiry.whatsapp}</span>
+              <span className="text-slate-500 font-normal">Mobile No.</span>
+              <span className="text-slate-700 font-medium">{enquiry.mobile || enquiry.whatsapp}</span>
             </div>
             {categoryValue && (
               <div className="flex justify-between py-1 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">{categoryLabel}</span>
-                <span className="text-slate-800 font-semibold">{categoryValue}</span>
+                <span className="text-slate-500 font-normal">{categoryLabel}</span>
+                <span className="text-slate-700 font-medium">{categoryValue}</span>
               </div>
             )}
             <div className="flex justify-between py-1 border-b border-slate-100">
-              <span className="text-slate-500 font-medium">Enquiry Date</span>
-              <span className="text-slate-800 font-semibold">{enquiry.enquiryDate}</span>
+              <span className="text-slate-500 font-normal">Enquiry Date</span>
+              <span className="text-slate-700 font-medium">{enquiry.enquiryDate}</span>
             </div>
             <div className="flex flex-col gap-1 pt-1">
-              <span className="text-slate-500 font-medium">Description</span>
-              <p className="text-slate-700 bg-white p-3 rounded-xl border border-slate-200/80 leading-relaxed">
+              <span className="text-slate-500 font-normal">Description</span>
+              <p className="text-slate-600 bg-white p-3 rounded-xl border border-slate-200/80 leading-relaxed font-normal">
                 {enquiry.description || 'No description provided.'}
               </p>
             </div>
@@ -114,15 +114,15 @@ export default function EnquiryModal({
 
         {/* Status updater footer */}
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-xs text-slate-500 font-medium">Change Status:</span>
+          <span className="text-xs text-slate-500 font-normal">Change Status:</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => onStatusChange(enquiry.id, 'Pending')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-normal border transition-all cursor-pointer ${
                 enquiry.status === 'Pending'
                   ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                  : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
@@ -131,10 +131,10 @@ export default function EnquiryModal({
             <button
               type="button"
               onClick={() => onStatusChange(enquiry.id, 'Resolved')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-normal border transition-all cursor-pointer ${
                 enquiry.status === 'Resolved'
                   ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                  : 'border-slate-200 text-slate-600 hover:bg-slate-50'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
