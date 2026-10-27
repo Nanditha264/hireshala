@@ -38,40 +38,16 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: LuUsers,
     },
     {
-      name: "Industry Partners",
-      path: "/admin/industry-partners",
-      icon: PiBuildings,
-    },
-    {
-      name: "Content Management",
-      path: "/admin/content-management",
-      icon: Briefcase,
-    },
-    {
       name: "Career Support",
       path: "/admin/career-support",
       icon: Compass,
-    },
-    {
-      name: "Recruiter Account Status",
-      path: "/admin/recruiter-account-status",
-      icon: LuUsers,
-    },
-    {
-      name: "Internship Posted List",
-      path: "/admin/internship-posted-list",
-      icon: File,
-    },
-    {
-      name: "Job Posted List",
-      path: "/admin/job-posted-list",
-      icon: LuFileText,
     },
     {
       name: "Internship Program Enquiries",
       path: "/admin/premium-internship-program",
       icon: Sparkles,
     },
+
     {
       name: "Contact Us Enquiries",
       path: "/admin/contact-us-enquiries",
@@ -118,6 +94,35 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/managed-hiring",
       icon: UserCheck,
     },
+    {
+      name: "Content Management",
+      path: "/admin/content-management",
+      icon: Briefcase,
+    },
+
+    {
+      name: "Recruiter Account Status",
+      path: "/admin/recruiter-account-status",
+      icon: LuUsers,
+    },
+    {
+      name: "Industry Partners",
+      path: "/admin/industry-partners",
+      icon: PiBuildings,
+    },
+    {
+      name: "Internship Posted List",
+      path: "/admin/internship-posted-list",
+      icon: File,
+    },
+    {
+      name: "Job Posted List",
+      path: "/admin/job-posted-list",
+      icon: LuFileText,
+    },
+
+
+
     {
       name: "Recruiter Account Management",
       path: "/admin/recruiter-account-management",
