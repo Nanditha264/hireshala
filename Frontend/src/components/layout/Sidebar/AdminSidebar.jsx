@@ -108,6 +108,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: CreditCard,
     },
     {
+      name: "Managed Hiring",
+      path: "/admin/managed-hiring",
+      icon: UserCheck,
+    },
+    {
       name: "Recruiter Account Management",
       path: "/admin/recruiter-account-management",
       icon: UserCog,
