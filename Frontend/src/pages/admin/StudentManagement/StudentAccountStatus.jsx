@@ -162,6 +162,11 @@ const StudentAccountStatus = () => {
             s.status === "Completed" ||
             s.status === "Active"
           ),
+          profilePercentage:
+            s.profileCompletionPercentage ??
+            s.profilePercentage ??
+            s.percentage ??
+            (s.status === "Complete Profile" || s.profileCompleted === true ? 100 : 45),
           createdAt: s.createdAt ? String(s.createdAt).slice(0, 10) : "",
         }));
 
@@ -637,7 +642,7 @@ const StudentAccountStatus = () => {
       />
 
       {/* 3. Unified Filter Toolbar & Data Table Container */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col">
+      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs flex flex-col">
         <UserManagementFilters
           searchQuery={searchQuery}
           onSearchChange={handleSearchChange}

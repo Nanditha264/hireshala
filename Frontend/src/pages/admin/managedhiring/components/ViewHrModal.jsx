@@ -1,10 +1,45 @@
-import React, { memo, useState } from "react";
-import { X } from "lucide-react";
+import React, { memo, useState, useMemo } from "react";
+import { X, ChevronDown, RotateCcw } from "lucide-react";
 import JobDetailsModal from "./JobDetailsModal";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
+
+const CATEGORY_OPTIONS = [
+  "Internships",
+  "Fresher jobs",
+  "Experienced jobs",
+];
 
 const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
   const [selectedJob, setSelectedJob] = useState(null);
   const [isJobModalOpen, setIsJobModalOpen] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState("All categories");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const postedJobs = hr?.postedJobs || [];
+  const jobsCount = postedJobs.length > 0 ? postedJobs.length : (hr?.categories?.length || 2);
+  const totalApps = hr?.allTime || 1430;
+
+  // Filter posted jobs by selected category (must be called unconditionally before early return)
+  const filteredJobs = useMemo(() => {
+    if (!postedJobs || postedJobs.length === 0) return [];
+    if (categoryFilter === "All categories") return postedJobs;
+    return postedJobs.filter((job) => {
+      if (!job.category) return false;
+      const cat = job.category.toLowerCase().trim();
+      const filter = categoryFilter.toLowerCase().trim();
+      if (filter.includes("intern")) return cat.includes("intern");
+      if (filter.includes("fresh")) return cat.includes("fresh");
+      if (filter.includes("experi")) return cat.includes("experi");
+      return cat === filter;
+    });
+  }, [postedJobs, categoryFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / rowsPerPage));
+  const paginatedJobs = useMemo(() => {
+    const start = (currentPage - 1) * rowsPerPage;
+    return filteredJobs.slice(start, start + rowsPerPage);
+  }, [filteredJobs, currentPage, rowsPerPage]);
 
   if (!isOpen || !hr) return null;
 
@@ -18,15 +53,11 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
     setIsJobModalOpen(false);
   };
 
-  const postedJobs = hr.postedJobs || [];
-  const jobsCount = postedJobs.length > 0 ? postedJobs.length : (hr.categories?.length || 2);
-  const totalApps = hr.allTime || 1430;
-
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-in fade-in duration-200">
         <div
-          className="w-full max-w-4xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh] font-['Inter',sans-serif]"
+          className="w-full max-w-6xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[92vh] font-['Inter',sans-serif]"
           role="dialog"
           aria-modal="true"
         >
@@ -115,11 +146,10 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                 <span className="text-slate-300">·</span>
                 <span className="font-normal text-slate-600">Status:</span>
                 <span
-                  className={`font-normal ${
-                    hr.status === "Active"
-                      ? "text-emerald-600"
-                      : "text-slate-500"
-                  }`}
+                  className={`font-normal ${hr.status === "Active"
+                    ? "text-emerald-600"
+                    : "text-slate-500"
+                    }`}
                 >
                   {hr.status}
                 </span>
@@ -136,9 +166,51 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
 
             {/* Jobs posted by HR Section */}
             <div>
-              <h4 className="text-sm font-semibold text-slate-800 tracking-tight mb-3">
-                Jobs posted by {hr.name}
-              </h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-slate-800 tracking-tight">
+                    Jobs posted by {hr.name}
+                  </h4>
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-normal">
+                    {filteredJobs.length} {filteredJobs.length === 1 ? "job" : "jobs"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-normal text-slate-500">Category:</span>
+                  <div className="relative">
+                    <select
+                      value={categoryFilter}
+                      onChange={(e) => {
+                        setCategoryFilter(e.target.value);
+                        setCurrentPage(1);
+                      }}
+                      className="appearance-none pl-3 pr-8 py-1.5 bg-white border border-slate-200/90 rounded-lg text-xs font-normal text-slate-600 focus:outline-none focus:border-[#005DF6] cursor-pointer hover:border-slate-300 transition-colors"
+                    >
+                      <option value="All categories">All categories</option>
+                      {CATEGORY_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                  {categoryFilter !== "All categories" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategoryFilter("All categories");
+                        setCurrentPage(1);
+                      }}
+                      className="p-1.5 rounded-lg border border-slate-200/90 text-slate-400 hover:text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+                      title="Reset category filter"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
 
               <div className="rounded-xl border border-slate-200/80 overflow-hidden">
                 <div className="overflow-x-auto">
@@ -157,17 +229,17 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
-                      {postedJobs.length === 0 ? (
+                      {filteredJobs.length === 0 ? (
                         <tr>
                           <td
                             colSpan={9}
-                            className="py-6 text-center text-slate-400 font-normal"
+                            className="py-8 text-center text-slate-400 font-normal"
                           >
-                            No jobs currently posted by this HR.
+                            No jobs found matching "{categoryFilter}".
                           </td>
                         </tr>
                       ) : (
-                        postedJobs.map((job) => (
+                        paginatedJobs.map((job) => (
                           <tr
                             key={job.jobId}
                             className="hover:bg-slate-50/60 transition-colors"
@@ -195,11 +267,10 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                             </td>
                             <td className="py-3.5 px-3.5 whitespace-nowrap">
                               <span
-                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-normal ${
-                                  job.jobStatus === "Active"
-                                    ? "bg-emerald-50 text-emerald-600 border border-emerald-200/80"
-                                    : "bg-slate-100 text-slate-500 border border-slate-200"
-                                }`}
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-normal ${job.jobStatus === "Active"
+                                  ? "bg-emerald-50 text-emerald-600 border border-emerald-200/80"
+                                  : "bg-slate-100 text-slate-500 border border-slate-200"
+                                  }`}
                               >
                                 {job.jobStatus}
                               </span>
@@ -219,6 +290,21 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                     </tbody>
                   </table>
                 </div>
+
+                {/* Common Pagination */}
+                {filteredJobs.length > 0 && (
+                  <CommonPagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={filteredJobs.length}
+                    rowsPerPage={rowsPerPage}
+                    onPageChange={(page) => setCurrentPage(page)}
+                    onRowsPerPageChange={(rows) => {
+                      setRowsPerPage(rows);
+                      setCurrentPage(1);
+                    }}
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -35,21 +35,35 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                     user.status === "Completed" ||
                     user.status === "Active" ||
                     user.profileCompleted === true;
+                  const pct =
+                    typeof user.profilePercentage === "number"
+                      ? user.profilePercentage
+                      : parseInt(user.profilePercentage, 10) || (isComplete ? 100 : 45);
                   return (
-                    <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${
-                        isComplete
-                          ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
-                          : "bg-amber-50 text-amber-600 border-amber-200/70"
-                      }`}
-                    >
+                    <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          isComplete ? "bg-emerald-500" : "bg-amber-500"
-                        }`}
-                      />
-                      {isComplete ? "Complete Profile" : "Incomplete Profile"}
-                    </span>
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${isComplete
+                            ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
+                            : "bg-amber-50 text-amber-600 border-amber-200/70"
+                          }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${isComplete ? "bg-emerald-500" : "bg-amber-500"
+                            }`}
+                        />
+                        {isComplete ? "Complete Profile" : "Incomplete Profile"}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${pct >= 100
+                            ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
+                            : pct >= 50
+                              ? "bg-blue-50 text-blue-600 border-blue-200/70"
+                              : "bg-amber-50 text-amber-600 border-amber-200/70"
+                          }`}
+                      >
+                        Profile: {pct}%
+                      </span>
+                    </div>
                   );
                 })()}
               </div>
@@ -388,18 +402,57 @@ export const UserTableRow = memo(function UserTableRow({ user, onView }) {
             user.status === "Completed" ||
             user.status === "Active" ||
             user.profileCompleted === true;
+          const pct =
+            typeof user.profilePercentage === "number"
+              ? user.profilePercentage
+              : parseInt(user.profilePercentage, 10) || (isComplete ? 100 : 45);
+          const isFull = pct >= 100;
+          return (
+            <div className="inline-flex items-center gap-1.5 justify-center">
+              <span
+                className={`text-[11px] font-normal min-w-[28px] text-right ${
+                  isFull
+                    ? "text-emerald-600"
+                    : pct >= 50
+                    ? "text-blue-600"
+                    : "text-amber-600"
+                }`}
+              >
+                {pct}%
+              </span>
+              <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden inline-block">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    isFull
+                      ? "bg-emerald-500"
+                      : pct >= 50
+                      ? "bg-[#0A58D0]"
+                      : "bg-amber-500"
+                  }`}
+                  style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                />
+              </div>
+            </div>
+          );
+        })()}
+      </td>
+      <td className="px-3 py-2.5 text-center whitespace-nowrap">
+        {(() => {
+          const isComplete =
+            user.status === "Complete Profile" ||
+            user.status === "Completed" ||
+            user.status === "Active" ||
+            user.profileCompleted === true;
           return (
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${
-                isComplete
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${isComplete
                   ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
                   : "bg-amber-50 text-amber-600 border-amber-200/70"
-              }`}
+                }`}
             >
               <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isComplete ? "bg-emerald-500" : "bg-amber-500"
-                }`}
+                className={`w-1.5 h-1.5 rounded-full ${isComplete ? "bg-emerald-500" : "bg-amber-500"
+                  }`}
               />
               {isComplete ? "Complete Profile" : "Incomplete Profile"}
             </span>
@@ -571,6 +624,8 @@ const UserManagementTable = memo(function UserManagementTable({
                 <th className="px-3 py-2.5 whitespace-nowrap">
                   Which role are you looking for? <span className="text-red-500">*</span>
                 </th>
+                <th className="px-3 py-2.5 text-center whitespace-nowrap">Profile %</th>
+
                 <th className="px-3 py-2.5 text-center whitespace-nowrap">Status</th>
                 <th className="px-3 py-2.5 text-center sticky right-0 bg-[#F8FAFC] border-l border-slate-200/70 text-slate-500 font-medium z-20">Action</th>
               </tr>
@@ -578,7 +633,7 @@ const UserManagementTable = memo(function UserManagementTable({
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={21} className="py-12 text-center text-slate-400">
+                  <td colSpan={22} className="py-12 text-center text-slate-400">
                     <div className="inline-flex items-center gap-2 text-sm">
                       <div className="w-4 h-4 border-2 border-[#0A58D0] border-t-transparent rounded-full animate-spin" />
                       <span>Loading registered users...</span>
@@ -587,7 +642,7 @@ const UserManagementTable = memo(function UserManagementTable({
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={21} className="py-12 text-center text-slate-400 text-sm">
+                  <td colSpan={22} className="py-12 text-center text-slate-400 text-sm">
                     No users found matching your selected filters.
                   </td>
                 </tr>

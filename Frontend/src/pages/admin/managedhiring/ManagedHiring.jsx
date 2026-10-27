@@ -4,6 +4,7 @@ import ManagedHiringKpiCards from "./components/ManagedHiringKpiCards";
 import PerformanceAndLeaderboard from "./components/PerformanceAndLeaderboard";
 import HrAccountListTable from "./components/HrAccountListTable";
 import PaidActivityTable from "./components/PaidActivityTable";
+import IndividualHrTracker from "./components/IndividualHrTracker";
 import CreateHrAccountView from "./components/CreateHrAccountView";
 import EditHrModal from "./components/EditHrModal";
 import ViewHrModal from "./components/ViewHrModal";
@@ -212,6 +213,7 @@ export default function ManagedHiring() {
           "Date & Time",
           "UPI ID",
           "Payment Method",
+          "Interview Status",
         ];
 
         const rows = dataToExport.map((a) => [
@@ -225,6 +227,7 @@ export default function ManagedHiring() {
           `"${a.dateTime}"`,
           `"${a.upiId}"`,
           `"${a.paymentMethod}"`,
+          `"${a.interviewStatus || "Pending"}"`,
         ]);
 
         const csvContent =
@@ -298,6 +301,9 @@ export default function ManagedHiring() {
         hrAccounts={hrAccounts}
         onExport={handleExportPaidActivity}
       />
+
+      {/* 7. Individual HR Tracker (Bottom Section) */}
+      <IndividualHrTracker hrAccounts={hrAccounts} />
 
       {/* Modals */}
       <EditHrModal

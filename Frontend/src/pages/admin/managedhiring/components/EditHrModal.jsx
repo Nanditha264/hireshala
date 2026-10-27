@@ -222,13 +222,18 @@ const EditHrModal = memo(function EditHrModal({
                 Portal Expiry Date
               </label>
               <input
-                type="text"
-                value={formData.portalExpiry}
+                type="date"
+                value={
+                  formData.portalExpiry
+                    ? formData.portalExpiry.includes("/")
+                      ? formData.portalExpiry.split("/").map((s) => s.trim()).reverse().join("-")
+                      : formData.portalExpiry
+                    : ""
+                }
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, portalExpiry: e.target.value }))
                 }
-                placeholder="30 / 11 / 2026"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer"
               />
             </div>
           </div>

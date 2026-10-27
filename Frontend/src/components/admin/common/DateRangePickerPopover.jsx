@@ -132,18 +132,16 @@ const DateFieldBox = memo(function DateFieldBox({
       )}
       <div
         onClick={onClick}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer select-none bg-white ${
-          isActive
+        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer select-none bg-white ${isActive
             ? "border-2 border-[#0A58D0] ring-4 ring-[#0A58D0]/10 shadow-xs"
             : "border border-slate-200 hover:border-slate-300 text-slate-800"
-        }`}
+          }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <Calendar className="w-4 h-4 text-[#0A58D0] shrink-0" strokeWidth={2} />
           <span
-            className={`text-xs sm:text-[13px] font-bold truncate ${
-              value ? "text-slate-800" : "text-slate-400 font-normal"
-            }`}
+            className={`text-xs sm:text-[13px] font-bold truncate ${value ? "text-slate-800" : "text-slate-400 font-normal"
+              }`}
           >
             {value ? formatDateDisplay(value) : placeholder}
           </span>
@@ -303,7 +301,7 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
   }
 
   return (
-    <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/90 my-2 select-none animate-in fade-in duration-150 relative">
+    <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/90 my-2 select-none z-10 animate-in fade-in duration-150 relative">
       {/* Month & Year Bar */}
       <div className="flex items-center justify-between mb-2.5 px-1">
         <button
@@ -349,11 +347,10 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
                         setView((prev) => ({ ...prev, month: idx }));
                         setShowMonthSelect(false);
                       }}
-                      className={`text-[11px] font-medium py-1 px-1 rounded-md transition-colors ${
-                        view.month === idx
+                      className={`text-[11px] font-medium py-1 px-1 rounded-md transition-colors ${view.month === idx
                           ? "bg-[#0A58D0] text-white font-bold"
                           : "hover:bg-slate-100 text-slate-700"
-                      }`}
+                        }`}
                     >
                       {m.slice(0, 3)}
                     </button>
@@ -396,11 +393,10 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
                         setView((prev) => ({ ...prev, year: y }));
                         setShowYearSelect(false);
                       }}
-                      className={`w-full text-[11px] font-medium py-1 px-2 text-left rounded-md transition-colors ${
-                        view.year === y
+                      className={`w-full text-[11px] font-medium py-1 px-2 text-left rounded-md transition-colors ${view.year === y
                           ? "bg-[#0A58D0] text-white font-bold"
                           : "hover:bg-slate-100 text-slate-700"
-                      }`}
+                        }`}
                     >
                       {y}
                     </button>
@@ -454,8 +450,22 @@ export default memo(function DateRangePickerPopover({
   const [tempStart, setTempStart] = useState(startDate);
   const [tempEnd, setTempEnd] = useState(endDate);
   const [activeField, setActiveField] = useState(null); // null | "start" | "end"
+  const [openUpward, setOpenUpward] = useState(false);
 
   const containerRef = useRef(null);
+
+  // Auto-detect available space below vs above to prevent popover from getting cut off
+  useEffect(() => {
+    if (isOpen && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow < 500 && rect.top > spaceBelow) {
+        setOpenUpward(true);
+      } else {
+        setOpenUpward(false);
+      }
+    }
+  }, [isOpen, activeField]);
 
   // Sync internal state when external props change
   useEffect(() => {
@@ -562,13 +572,12 @@ export default memo(function DateRangePickerPopover({
             setActiveField(null);
           }
         }}
-        className={`h-10 inline-flex items-center justify-between gap-2.5 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[200px] shadow-2xs ${
-          isOpen
+        className={`h-10 inline-flex items-center justify-between gap-2.5 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[200px] shadow-2xs ${isOpen
             ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
             : isRangeSet
-            ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-semibold"
-            : "border-slate-200 hover:border-slate-300 text-slate-700"
-        }`}
+              ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-semibold"
+              : "border-slate-200 hover:border-slate-300 text-slate-700"
+          }`}
       >
         <div className="flex items-center gap-2 min-w-0 overflow-hidden">
           <Calendar className="w-4 h-4 text-[#0A58D0] shrink-0" />
@@ -597,16 +606,19 @@ export default memo(function DateRangePickerPopover({
             </span>
           )}
           <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
-              isOpen ? "rotate-180 text-[#0A58D0]" : ""
-            }`}
+            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#0A58D0]" : ""
+              }`}
           />
         </div>
       </button>
 
       {/* 2. Popover Card (Matches Image 2 exactly) */}
       {isOpen && (
-        <div className="absolute top-full right-0 mt-2 p-4 sm:p-5 w-[330px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-slate-100 select-none z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div
+          className={`absolute ${
+            openUpward ? "bottom-full mb-2" : "top-full mt-2"
+          } right-0 p-4 sm:p-5 w-[330px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-slate-100 select-none z-[100] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
+        >
           {/* Header */}
           <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
@@ -641,11 +653,10 @@ export default memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${
-                    isActive
+                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${isActive
                       ? "bg-blue-50 text-[#0A58D0] border-2 border-[#0A58D0] font-bold shadow-2xs"
                       : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
-                  }`}
+                    }`}
                 >
                   {p.label}
                 </button>
@@ -663,11 +674,10 @@ export default memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${
-                    isActive
+                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${isActive
                       ? "bg-blue-50 text-[#0A58D0] border-2 border-[#0A58D0] font-bold shadow-2xs"
                       : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
-                  }`}
+                    }`}
                 >
                   {p.label}
                 </button>

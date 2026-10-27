@@ -164,6 +164,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
               <th className="px-3 py-3 text-center">THIS MONTH</th>
               <th className="px-3 py-3 text-center">THIS YEAR</th>
               <th className="px-3 py-3 text-center">ALL TIME</th>
+              <th className="px-3 py-3 text-center">PORTAL EXPIRY</th>
               <th className="px-4 py-3 text-center">STATUS</th>
               <th className="px-4 py-3 text-center">ACTION</th>
             </tr>
@@ -171,7 +172,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
           <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
             {paginatedAccounts.length === 0 ? (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-slate-400 font-normal">
+                <td colSpan={10} className="py-12 text-center text-slate-400 font-normal">
                   No HR accounts found matching your search.
                 </td>
               </tr>
@@ -223,6 +224,11 @@ const HrAccountListTable = memo(function HrAccountListTable({
                   {/* All Time */}
                   <td className="px-3 py-3 text-center font-normal text-slate-600 whitespace-nowrap">
                     {hr.allTime.toLocaleString()}
+                  </td>
+
+                  {/* Portal Expiry */}
+                  <td className="px-3 py-3 text-center font-normal text-slate-600 whitespace-nowrap">
+                    {hr.portalExpiry || "2026-12-31"}
                   </td>
 
                   {/* Status Badge */}

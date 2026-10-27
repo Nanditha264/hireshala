@@ -691,11 +691,15 @@ export const MOCK_USERS_DATA = RAW_MOCK_USERS_DATA.map((u, idx) => {
       ? 12
       : (idx * 7) % 180;
 
+  const isComplete = idx % 4 !== 1;
+  const profilePercentage = isComplete ? 100 : [35, 45, 60, 50, 40][idx % 5];
+
   return {
     ...u,
     createdAt: getRelativeDateStr(daysAgo),
     createdDate: getRelativeDateStr(daysAgo),
-    status: idx % 4 === 1 ? "Incomplete Profile" : "Complete Profile",
-    profileCompleted: idx % 4 !== 1,
+    status: isComplete ? "Complete Profile" : "Incomplete Profile",
+    profileCompleted: isComplete,
+    profilePercentage: profilePercentage,
   };
 });

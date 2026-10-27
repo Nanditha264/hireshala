@@ -11,7 +11,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
     email: "",
     mobile: "",
     jobPostingLimit: "",
-    portalExpiry: "27/10/2026",
+    portalExpiry: "2026-12-31",
     status: "Active",
     password: "",
     confirmPassword: "",
@@ -260,14 +260,19 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                 Portal Expiry Date <span className="text-rose-500">*</span>
               </label>
               <input
-                type="text"
+                type="date"
                 required
-                value={formData.portalExpiry}
+                value={
+                  formData.portalExpiry
+                    ? formData.portalExpiry.includes("/")
+                      ? formData.portalExpiry.split("/").map((s) => s.trim()).reverse().join("-")
+                      : formData.portalExpiry
+                    : ""
+                }
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, portalExpiry: e.target.value }))
                 }
-                placeholder="27/10/2026"
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer"
               />
               <span className="text-[11px] text-slate-400 font-normal block mt-1.5">
                 Portal access should expire on this date.

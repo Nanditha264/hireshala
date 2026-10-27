@@ -45,7 +45,7 @@ const ManagedHiringKpiCards = memo(function ManagedHiringKpiCards({
           <span className="text-[11px] font-normal tracking-wide text-slate-500 uppercase block">
             {card.label}
           </span>
-          <span className="text-2xl sm:text-2xl font-semibold text-slate-800 mt-2 leading-none block tracking-tight">
+          <span className="text-2xl sm:text-2xl font-medium text-slate-800 mt-2 leading-none block tracking-tight">
             {card.value}
           </span>
           <span className="text-xs text-slate-400 font-normal mt-2 block">
