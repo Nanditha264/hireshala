@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useCallback } from "react";
 import ManagedHiringHeader from "./components/ManagedHiringHeader";
-import ManagedHiringTopFilters from "./components/ManagedHiringTopFilters";
 import ManagedHiringKpiCards from "./components/ManagedHiringKpiCards";
 import PerformanceAndLeaderboard from "./components/PerformanceAndLeaderboard";
 import HrAccountListTable from "./components/HrAccountListTable";
@@ -39,7 +38,11 @@ export default function ManagedHiring() {
   // Computed KPIs dynamically based on top filters
   const computedStats = useMemo(() => {
     let filteredHrList = hrAccounts;
-    if (selectedHr !== "All") {
+    if (selectedHr === "Active") {
+      filteredHrList = hrAccounts.filter((h) => h.status === "Active");
+    } else if (selectedHr === "Inactive") {
+      filteredHrList = hrAccounts.filter((h) => h.status === "Inactive");
+    } else if (selectedHr !== "All") {
       filteredHrList = hrAccounts.filter((h) => h.name === selectedHr);
     }
     if (selectedCategory !== "All job categories") {
@@ -261,17 +264,8 @@ export default function ManagedHiring() {
         onExport={() => handleExportHrData()}
       />
 
-      {/* 2. Top Quick Filters */}
-      <ManagedHiringTopFilters
-        timeFilter={timeFilter}
-        setTimeFilter={setTimeFilter}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        selectedHr={selectedHr}
-        setSelectedHr={setSelectedHr}
-        hrAccounts={hrAccounts}
-        onResetFilters={handleResetTopFilters}
-      />
+
+
 
       {/* 3. Top 4 KPI Stat Cards */}
       <ManagedHiringKpiCards

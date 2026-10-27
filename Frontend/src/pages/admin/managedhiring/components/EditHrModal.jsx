@@ -61,7 +61,7 @@ const EditHrModal = memo(function EditHrModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-2xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 font-['Inter',sans-serif]"
         role="dialog"
@@ -70,7 +70,7 @@ const EditHrModal = memo(function EditHrModal({
         {/* Modal Header */}
         <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between">
           <div>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h3 className="text-xl font-semibold text-slate-800 tracking-tight">
               Edit HR Account
             </h3>
             <p className="text-xs text-slate-400 font-normal mt-0.5">
@@ -90,7 +90,7 @@ const EditHrModal = memo(function EditHrModal({
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium">
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-600 font-normal">
               {error}
             </div>
           )}
@@ -98,7 +98,7 @@ const EditHrModal = memo(function EditHrModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* HR Full Name */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 HR Full Name
               </label>
               <input
@@ -109,13 +109,13 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, name: e.target.value }))
                 }
                 placeholder="Rahul Verma"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
 
             {/* Work Email */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Work Email
               </label>
               <input
@@ -126,13 +126,13 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, email: e.target.value }))
                 }
                 placeholder="rahul.verma@hireshala.in"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
 
             {/* Mobile No. */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Mobile No.
               </label>
               <input
@@ -143,13 +143,13 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, mobile: e.target.value }))
                 }
                 placeholder="98123 45670"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
 
             {/* Account Status */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Account Status
               </label>
               <select
@@ -157,7 +157,7 @@ const EditHrModal = memo(function EditHrModal({
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, status: e.target.value }))
                 }
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] transition-all bg-white cursor-pointer"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] transition-all bg-white cursor-pointer"
               >
                 <option value="Active">Active</option>
                 <option value="Inactive">Inactive</option>
@@ -166,7 +166,7 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Role / Designation */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Role / Designation
               </label>
               <input
@@ -176,13 +176,13 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, role: e.target.value }))
                 }
                 placeholder="Talent Acquisition HR"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
 
             {/* HR ID */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 HR ID
               </label>
               <input
@@ -192,13 +192,13 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, hrId: e.target.value }))
                 }
                 placeholder="HR-1025"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all font-mono"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all font-mono"
               />
             </div>
 
             {/* Job Posting Limit */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Job Posting Limit
               </label>
               <input
@@ -212,13 +212,13 @@ const EditHrModal = memo(function EditHrModal({
                   }))
                 }
                 placeholder="20"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
 
             {/* Portal Expiry Date */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+              <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Portal Expiry Date
               </label>
               <input
@@ -228,7 +228,7 @@ const EditHrModal = memo(function EditHrModal({
                   setFormData((p) => ({ ...p, portalExpiry: e.target.value }))
                 }
                 placeholder="30 / 11 / 2026"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
           </div>
@@ -238,13 +238,13 @@ const EditHrModal = memo(function EditHrModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-lg border border-slate-200 text-xs font-normal text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-lg bg-[#005DF6] hover:bg-[#004ECC] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="px-6 py-2.5 rounded-lg bg-[#005DF6] hover:bg-[#004ECC] text-white text-xs font-normal shadow-xs transition-all cursor-pointer"
             >
               Save Changes
             </button>

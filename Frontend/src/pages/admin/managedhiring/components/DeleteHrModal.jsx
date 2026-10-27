@@ -21,7 +21,7 @@ const DeleteHrModal = memo(function DeleteHrModal({
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-base font-semibold text-slate-800">
               Delete HR Account
             </h3>
             <p className="text-xs text-slate-500 font-normal mt-0.5">
@@ -30,15 +30,15 @@ const DeleteHrModal = memo(function DeleteHrModal({
           </div>
         </div>
 
-        <p className="text-xs text-slate-600 leading-relaxed">
-          Are you sure you want to delete <span className="font-bold text-slate-800">{hr.name}</span> ({hr.hrId})? All assigned applications and records will be retained in history.
+        <p className="text-xs text-slate-600 leading-relaxed font-normal">
+          Are you sure you want to delete <span className="font-medium text-slate-700">{hr.name}</span> ({hr.hrId})? All assigned applications and records will be retained in history.
         </p>
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-normal text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -48,7 +48,7 @@ const DeleteHrModal = memo(function DeleteHrModal({
               onConfirm(hr.id);
               onClose();
             }}
-            className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium shadow-xs transition-all cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-normal shadow-xs transition-all cursor-pointer"
           >
             Delete Account
           </button>

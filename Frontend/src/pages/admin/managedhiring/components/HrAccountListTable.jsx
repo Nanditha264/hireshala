@@ -1,10 +1,7 @@
 import React, { memo, useState, useMemo, useEffect } from "react";
-import { Search, Download, ChevronDown } from "lucide-react";
+import { Search, Download, ChevronDown, RotateCcw, X } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
-import {
-  JOB_CATEGORY_OPTIONS,
-  HR_STATUS_OPTIONS,
-} from "../data/mockManagedHiringData";
+import { HR_STATUS_OPTIONS } from "../data/mockManagedHiringData";
 
 const HrAccountListTable = memo(function HrAccountListTable({
   hrAccounts = [],
@@ -16,11 +13,14 @@ const HrAccountListTable = memo(function HrAccountListTable({
   // Local isolated table filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
-  const [categoryFilter, setCategoryFilter] = useState("All job categories");
 
   // Local pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || statusFilter !== "All statuses"
+  );
 
   // Filtering isolated strictly to this table
   const filteredAccounts = useMemo(() => {
@@ -39,27 +39,19 @@ const HrAccountListTable = memo(function HrAccountListTable({
         return false;
       }
 
-      if (
-        categoryFilter !== "All job categories" &&
-        !hr.categories?.includes(categoryFilter)
-      ) {
-        return false;
-      }
-
       return true;
     });
-  }, [hrAccounts, searchQuery, statusFilter, categoryFilter]);
+  }, [hrAccounts, searchQuery, statusFilter]);
 
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, categoryFilter]);
+  }, [searchQuery, statusFilter]);
 
   // Clean, proper filter reset
   const handleReset = () => {
     setSearchQuery("");
     setStatusFilter("All statuses");
-    setCategoryFilter("All job categories");
     setCurrentPage(1);
   };
 
@@ -95,7 +87,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
       </div>
 
       {/* Local Search & Filter Toolbar */}
-      <div className="p-4 border-b border-slate-100 bg-[#FAFBFD] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-[#FAFBFD] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Search bar */}
         <div className="relative flex-1 max-w-md">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -104,51 +96,58 @@ const HrAccountListTable = memo(function HrAccountListTable({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search name, HR ID, email or mobile..."
-            className="w-full h-9 pl-9 pr-4 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
+            className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+              title="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Filter controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Status filter */}
+          {/* Status selector */}
           <div className="relative">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="appearance-none h-9 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] outline-none transition-all shadow-2xs cursor-pointer"
+              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${statusFilter !== "All statuses"
+                ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+                }`}
             >
               {HR_STATUS_OPTIONS.map((st) => (
-                <option key={st} value={st}>
-                  {st}
+                <option key={st} value={st} className="text-slate-700 bg-white">
+                  {st === "All statuses" ? "Status: All" : `Status: ${st}`}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          </div>
-
-          {/* Job category filter */}
-          <div className="relative">
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="appearance-none h-9 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] outline-none transition-all shadow-2xs cursor-pointer"
-            >
-              {JOB_CATEGORY_OPTIONS.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown
+              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${statusFilter !== "All statuses"
+                ? "text-[#005DF6]"
+                : "text-slate-400"
+                }`}
+            />
           </div>
 
           {/* Reset filter button */}
           <button
             type="button"
             onClick={handleReset}
-            className="h-9 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-normal text-slate-600 shadow-2xs transition-all cursor-pointer"
+            disabled={!hasActiveFilters}
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-normal transition-all shadow-2xs ${hasActiveFilters
+              ? "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
+              : "bg-slate-50/80 border border-slate-200/60 text-slate-400 cursor-not-allowed opacity-60"
+              }`}
           >
-            Reset
+            <RotateCcw className="w-3 h-3 text-slate-400" />
+            <span>Reset</span>
           </button>
         </div>
       </div>
@@ -230,8 +229,8 @@ const HrAccountListTable = memo(function HrAccountListTable({
                   <td className="px-4 py-3 text-center whitespace-nowrap">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${hr.status === "Active"
-                          ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                          : "bg-slate-100 text-slate-500 border-slate-200"
+                        ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                        : "bg-slate-100 text-slate-500 border-slate-200"
                         }`}
                     >
                       {hr.status}

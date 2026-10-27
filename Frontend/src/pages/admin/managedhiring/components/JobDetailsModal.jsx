@@ -9,7 +9,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
   if (!isOpen || !job) return null;
 
   return (
-    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/30 backdrop-blur-xs animate-in fade-in duration-150">
       <div
         className="w-full max-w-xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 font-['Inter',sans-serif]"
         role="dialog"
@@ -18,7 +18,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
         {/* Header */}
         <div className="p-6 pb-4 border-b border-slate-100 flex items-start justify-between">
           <div>
-            <h3 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h3 className="text-xl font-semibold text-slate-800 tracking-tight">
               {job.jobTitle}
             </h3>
             <p className="text-xs text-slate-400 font-normal mt-0.5">
@@ -43,7 +43,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
               <span className="text-[11px] text-slate-400 block font-normal mb-1">
                 Category
               </span>
-              <span className="text-xs font-semibold text-[#005DF6] block truncate">
+              <span className="text-xs font-normal text-[#005DF6] block truncate">
                 {job.category}
               </span>
             </div>
@@ -52,7 +52,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
               <span className="text-[11px] text-slate-400 block font-normal mb-1">
                 Applications
               </span>
-              <span className="text-base font-bold text-slate-900 block">
+              <span className="text-base font-medium text-slate-700 block">
                 {job.applicationsReceived}
               </span>
             </div>
@@ -61,7 +61,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
               <span className="text-[11px] text-slate-400 block font-normal mb-1">
                 Interview completed
               </span>
-              <span className="text-base font-bold text-slate-900 block">
+              <span className="text-base font-medium text-slate-700 block">
                 {job.interviewCompleted}
               </span>
             </div>
@@ -70,7 +70,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
               <span className="text-[11px] text-slate-400 block font-normal mb-1">
                 Pending interview
               </span>
-              <span className="text-base font-bold text-slate-900 block">
+              <span className="text-base font-medium text-slate-700 block">
                 {job.pendingInterview}
               </span>
             </div>
@@ -80,7 +80,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
                 Job status
               </span>
               <span
-                className={`text-xs font-semibold block ${
+                className={`text-xs font-normal block ${
                   job.jobStatus === "Active"
                     ? "text-[#005DF6]"
                     : "text-slate-500"
@@ -93,10 +93,10 @@ const JobDetailsModal = memo(function JobDetailsModal({
 
           {/* Job Description */}
           <div>
-            <h4 className="text-xs font-bold text-slate-800 mb-2">
+            <h4 className="text-xs font-semibold text-slate-800 mb-2">
               Job Description
             </h4>
-            <div className="p-3.5 bg-blue-50/40 rounded-xl border border-blue-100/70 text-xs text-slate-700 leading-relaxed font-normal">
+            <div className="p-3.5 bg-blue-50/40 rounded-xl border border-blue-100/70 text-xs text-slate-600 leading-relaxed font-normal">
               {job.description ||
                 "Assist with campaign research, content planning, social media coordination and marketing reports."}
             </div>
@@ -104,10 +104,10 @@ const JobDetailsModal = memo(function JobDetailsModal({
 
           {/* Posting Information */}
           <div>
-            <h4 className="text-xs font-bold text-slate-800 mb-2">
+            <h4 className="text-xs font-semibold text-slate-800 mb-2">
               Posting Information
             </h4>
-            <div className="p-3.5 bg-blue-50/40 rounded-xl border border-blue-100/70 text-xs text-slate-700 leading-relaxed font-normal whitespace-pre-line font-mono">
+            <div className="p-3.5 bg-blue-50/40 rounded-xl border border-blue-100/70 text-xs text-slate-600 leading-relaxed font-normal whitespace-pre-line font-mono">
               {`Job ID: ${job.jobId}\nCompany: ${job.companyName}\nAssigned HR: ${job.assignedHr}\nCategory: ${job.category}`}
             </div>
           </div>

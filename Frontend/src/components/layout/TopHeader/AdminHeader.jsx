@@ -37,6 +37,7 @@ const PAGE_TITLES = {
   "/admin/role-and-permission": "Role and Permission",
   "/admin/settings": "Settings",
   "/admin/profile": "My Profile",
+  "/admin/managed-hiring": "Managed Hiring",
   "/admin/dashboard/support-tickets": "Support Tickets",
   "/admin/dashboard/refunds": "Refund Status",
   "/admin/dashboard/add-employer": "Add Employer",

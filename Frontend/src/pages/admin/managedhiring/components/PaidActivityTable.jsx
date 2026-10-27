@@ -1,10 +1,13 @@
 import React, { memo, useState, useMemo, useEffect } from "react";
-import { Search, Download, ChevronDown } from "lucide-react";
+import { Search, Download, ChevronDown, RotateCcw, X } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 import {
   JOB_CATEGORY_OPTIONS,
+  TIME_FILTER_OPTIONS,
   INTERVIEW_STATUS_OPTIONS,
 } from "../data/mockManagedHiringData";
+
 
 const getTodayIso = () => {
   const d = new Date();
@@ -28,13 +31,23 @@ const PaidActivityTable = memo(function PaidActivityTable({
   const [selectedInterviewStatus, setSelectedInterviewStatus] = useState(
     "All interview statuses"
   );
-  const [dateFrom, setDateFrom] = useState(todayStr);
-  const [dateTo, setDateTo] = useState(todayStr);
-  const [dateRangeFilterActive, setDateRangeFilterActive] = useState(false);
+  const [timeFilter, setTimeFilter] = useState("All time");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   // Local pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() ||
+      selectedHr !== "All" ||
+      selectedCategory !== "All job categories" ||
+      selectedInterviewStatus !== "All interview statuses" ||
+      timeFilter !== "All time" ||
+      dateFrom ||
+      dateTo
+  );
 
   // Filtering isolated to this table
   const filteredActivity = useMemo(() => {
@@ -68,9 +81,30 @@ const PaidActivityTable = memo(function PaidActivityTable({
         return false;
       }
 
-      if (dateRangeFilterActive && dateFrom && dateTo) {
+      if (dateFrom && item.dateTime) {
         const itemD = item.dateTime.slice(0, 10);
-        if (itemD < dateFrom || itemD > dateTo) return false;
+        if (itemD < dateFrom) return false;
+      }
+
+      if (dateTo && item.dateTime) {
+        const itemD = item.dateTime.slice(0, 10);
+        if (itemD > dateTo) return false;
+      }
+
+      if (timeFilter && timeFilter !== "All time") {
+        const itemD = item.dateTime ? item.dateTime.slice(0, 10) : "";
+        if (timeFilter === "Today") {
+          if (itemD !== todayStr) return false;
+        } else if (timeFilter === "This month") {
+          if (!itemD.startsWith(todayStr.slice(0, 7))) return false;
+        } else if (timeFilter === "This year") {
+          if (!itemD.startsWith(todayStr.slice(0, 4))) return false;
+        } else if (timeFilter === "This week") {
+          const itemDate = new Date(itemD);
+          const weekAgo = new Date();
+          weekAgo.setDate(weekAgo.getDate() - 7);
+          if (itemDate < weekAgo) return false;
+        }
       }
 
       return true;
@@ -81,9 +115,10 @@ const PaidActivityTable = memo(function PaidActivityTable({
     selectedHr,
     selectedCategory,
     selectedInterviewStatus,
-    dateRangeFilterActive,
+    timeFilter,
     dateFrom,
     dateTo,
+    todayStr,
   ]);
 
   // Reset page when local filters change
@@ -94,7 +129,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
     selectedHr,
     selectedCategory,
     selectedInterviewStatus,
-    dateRangeFilterActive,
+    timeFilter,
     dateFrom,
     dateTo,
   ]);
@@ -105,9 +140,9 @@ const PaidActivityTable = memo(function PaidActivityTable({
     setSelectedHr("All");
     setSelectedCategory("All job categories");
     setSelectedInterviewStatus("All interview statuses");
-    setDateFrom(todayStr);
-    setDateTo(todayStr);
-    setDateRangeFilterActive(false);
+    setTimeFilter("All time");
+    setDateFrom("");
+    setDateTo("");
     setCurrentPage(1);
   };
 
@@ -156,8 +191,8 @@ const PaidActivityTable = memo(function PaidActivityTable({
       </div>
 
       {/* Local Filter Toolbar */}
-      <div className="p-4 border-b border-slate-100 bg-[#FAFBFD] space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 flex-wrap">
+      <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-[#FAFBFD] space-y-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 flex-wrap">
           {/* Search bar */}
           <div className="relative flex-1 min-w-[240px]">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -166,8 +201,18 @@ const PaidActivityTable = memo(function PaidActivityTable({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search transaction, student, job or UPI ID..."
-              className="w-full h-9 pl-9 pr-4 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
+              className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           {/* Assigned HR filter */}
@@ -175,16 +220,24 @@ const PaidActivityTable = memo(function PaidActivityTable({
             <select
               value={selectedHr}
               onChange={(e) => setSelectedHr(e.target.value)}
-              className="appearance-none h-9 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] outline-none transition-all shadow-2xs cursor-pointer"
+              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
+                selectedHr !== "All"
+                  ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              }`}
             >
-              <option value="All">All HRs · View all applications</option>
+              <option value="All">HR: All</option>
               {hrAccounts.map((hr) => (
                 <option key={hr.id} value={hr.name}>
                   {hr.name}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown
+              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                selectedHr !== "All" ? "text-[#005DF6]" : "text-slate-400"
+              }`}
+            />
           </div>
 
           {/* Job category filter */}
@@ -192,15 +245,25 @@ const PaidActivityTable = memo(function PaidActivityTable({
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="appearance-none h-9 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] outline-none transition-all shadow-2xs cursor-pointer"
+              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
+                selectedCategory !== "All job categories"
+                  ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              }`}
             >
               {JOB_CATEGORY_OPTIONS.map((cat) => (
                 <option key={cat} value={cat}>
-                  {cat}
+                  {cat === "All job categories" ? "Category: All" : cat}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown
+              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                selectedCategory !== "All job categories"
+                  ? "text-[#005DF6]"
+                  : "text-slate-400"
+              }`}
+            />
           </div>
 
           {/* Interview status filter */}
@@ -208,47 +271,81 @@ const PaidActivityTable = memo(function PaidActivityTable({
             <select
               value={selectedInterviewStatus}
               onChange={(e) => setSelectedInterviewStatus(e.target.value)}
-              className="appearance-none h-9 pl-3 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] outline-none transition-all shadow-2xs cursor-pointer"
+              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
+                selectedInterviewStatus !== "All interview statuses"
+                  ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              }`}
             >
               {INTERVIEW_STATUS_OPTIONS.map((st) => (
                 <option key={st} value={st}>
-                  {st}
+                  {st === "All interview statuses" ? "Status: All" : st}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown
+              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                selectedInterviewStatus !== "All interview statuses"
+                  ? "text-[#005DF6]"
+                  : "text-slate-400"
+              }`}
+            />
           </div>
 
-          {/* Date range pickers */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setDateRangeFilterActive(true);
-              }}
-              className="h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-600 outline-none hover:border-slate-300 focus:border-[#005DF6] transition-all shadow-2xs cursor-pointer"
-            />
-            <span className="text-slate-400 text-xs font-normal">to</span>
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => {
-                setDateTo(e.target.value);
-                setDateRangeFilterActive(true);
-              }}
-              className="h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-600 outline-none hover:border-slate-300 focus:border-[#005DF6] transition-all shadow-2xs cursor-pointer"
+          {/* Time filter selector */}
+          <div className="relative">
+            <select
+              value={timeFilter}
+              onChange={(e) => setTimeFilter(e.target.value)}
+              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
+                timeFilter !== "All time"
+                  ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+              }`}
+            >
+              {TIME_FILTER_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt === "All time" ? "Period: All" : opt}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                timeFilter !== "All time" ? "text-[#005DF6]" : "text-slate-400"
+              }`}
             />
           </div>
+
+          {/* Date range picker popover */}
+          <DateRangePickerPopover
+            label="Payment Date"
+            startDate={dateFrom}
+            endDate={dateTo}
+            placeholder="Select Date Range"
+            referenceDate="2026-10-27"
+            onChange={({ startDate, endDate }) => {
+              setDateFrom(startDate || "");
+              setDateTo(endDate || "");
+            }}
+            onClear={() => {
+              setDateFrom("");
+              setDateTo("");
+            }}
+          />
 
           {/* Reset filter button */}
           <button
             type="button"
             onClick={handleReset}
-            className="h-9 px-3.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg text-xs font-normal text-slate-600 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
+            disabled={!hasActiveFilters}
+            className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-lg text-xs font-normal transition-all shadow-2xs whitespace-nowrap ${
+              hasActiveFilters
+                ? "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 cursor-pointer"
+                : "bg-slate-50/80 border border-slate-200/60 text-slate-400 cursor-not-allowed opacity-60"
+            }`}
           >
-            Reset
+            <RotateCcw className="w-3 h-3 text-slate-400" />
+            <span>Reset</span>
           </button>
         </div>
       </div>

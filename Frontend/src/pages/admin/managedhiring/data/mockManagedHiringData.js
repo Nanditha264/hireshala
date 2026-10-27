@@ -534,7 +534,7 @@ export const INTERVIEW_STATUS_OPTIONS = [
   "All interview statuses",
   "Completed",
   "Pending",
-  "Scheduled",
+
 ];
 
 export const HR_STATUS_OPTIONS = ["All statuses", "Active", "Inactive"];
