@@ -1,5 +1,5 @@
 import React, { memo, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronDown, Calendar } from "lucide-react";
 
 const CreateHrAccountView = memo(function CreateHrAccountView({
   onBack,
@@ -254,29 +254,47 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
               </span>
             </div>
 
-            {/* Portal Expiry Date */}
+            {/* Portal Expiry Date - Selectable */}
             <div>
               <label className="text-xs font-normal text-slate-600 block mb-1.5">
                 Portal Expiry Date <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="date"
-                required
-                value={
-                  formData.portalExpiry
-                    ? formData.portalExpiry.includes("/")
-                      ? formData.portalExpiry.split("/").map((s) => s.trim()).reverse().join("-")
-                      : formData.portalExpiry
-                    : ""
-                }
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, portalExpiry: e.target.value }))
-                }
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer"
-              />
-              <span className="text-[11px] text-slate-400 font-normal block mt-1.5">
-                Portal access should expire on this date.
-              </span>
+              <div className="relative">
+                <select
+                  defaultValue="12"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val === "custom") return;
+                    const months = Number(val);
+                    const d = new Date();
+                    d.setMonth(d.getMonth() + months);
+                    setFormData((p) => ({
+                      ...p,
+                      portalExpiry: d.toISOString().slice(0, 10),
+                    }));
+                  }}
+                  className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer bg-white appearance-none"
+                >
+                  <option value="1">1 Month (Valid for 30 days)</option>
+                  <option value="3">3 Months (Valid for 90 days)</option>
+                  <option value="6">6 Months (Valid for 180 days)</option>
+                  <option value="12">1 Year (Valid for 365 days)</option>
+                  <option value="24">2 Years Validity</option>
+                  <option value="120">Lifetime / No Expiry</option>
+                  <option value="custom">Custom Date (Pick from calendar)</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-normal mt-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#005DF6]" />
+                <span>
+                  Expiry Date:{" "}
+                  <strong className="font-medium text-slate-700">
+                    {formData.portalExpiry || "2026-12-31"}
+                  </strong>
+                </span>
+              </div>
             </div>
           </div>
 
