@@ -20,30 +20,27 @@ const PaymentManagement = () => {
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
       {/* Top Header / Subtitle Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-4 py-3 rounded-xl border border-slate-200/70 shadow-2xs">
-        <div>
-          <p className="text-xs text-slate-500 font-normal">
-            Track confirmed collections by service, date and transaction ID in one simple view.
-          </p>
-        </div>
 
-        {/* Demo Status Tag */}
-        <div className="self-start sm:self-auto shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal tracking-wide text-blue-600 bg-blue-50/70 border border-blue-100 uppercase">
-            <AlertCircle className="w-3 h-3 shrink-0 text-blue-500" />
-            Data - Live Transactions
-          </span>
-        </div>
-      </div>
 
-      {/* Top 4 KPI Summary Stat Cards */}
-      <PaymentStatsCards />
+      {/* Top 4 KPI Summary Stat Cards with Service Filter Pills on top */}
+      <PaymentStatsCards
+        stats={stats}
+        selectedService={selectedService}
+        onSelectService={setSelectedService}
+      />
 
-      {/* Main Payment Tracker Table (Self-contained filters) */}
-      <PaymentTable />
+      {/* Main Payment Tracker Table (stays synced with selectedService) */}
+      <PaymentTable
+        selectedService={selectedService}
+        onServiceChange={setSelectedService}
+        hidePills={true}
+      />
 
-      {/* Collection Analytics Section (Self-contained filters) */}
-      <CollectionAnalytics />
+      {/* Collection Analytics Section */}
+      <CollectionAnalytics
+        selectedService={selectedService}
+        onServiceChange={setSelectedService}
+      />
     </div>
   );
 };

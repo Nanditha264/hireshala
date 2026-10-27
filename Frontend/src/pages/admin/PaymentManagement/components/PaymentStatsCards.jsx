@@ -1,7 +1,14 @@
 import React from "react";
-import { paymentKpiStats } from "../data/mockPaymentData";
+import {
+  paymentKpiStats,
+  serviceFilters,
+} from "../data/mockPaymentData";
 
-const PaymentStatsCards = ({ stats = paymentKpiStats }) => {
+const PaymentStatsCards = ({
+  stats = paymentKpiStats,
+  selectedService = "All",
+  onSelectService,
+}) => {
   const cards = [
     {
       id: "total_collected",
@@ -30,23 +37,47 @@ const PaymentStatsCards = ({ stats = paymentKpiStats }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-      {cards.map((card) => (
-        <div
-          key={card.id}
-          className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/70 shadow-2xs hover:shadow-xs transition-all duration-200"
-        >
-          <span className="text-[10px] font-normal tracking-wider text-slate-400 uppercase block">
-            {card.label}
-          </span>
-          <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 leading-snug block">
-            {card.value}
-          </span>
-          <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
-            {card.subtext}
-          </span>
-        </div>
-      ))}
+    <div className="space-y-3.5">
+      {/* Service Filter Pills directly above the cards */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide">
+        {serviceFilters.map((service) => {
+          const isActive = selectedService === service;
+          return (
+            <button
+              key={service}
+              type="button"
+              onClick={() => onSelectService && onSelectService(service)}
+              className={`px-3 py-1 rounded-lg text-xs font-normal whitespace-nowrap transition-all duration-150 cursor-pointer ${
+                isActive
+                  ? "bg-[#005DF6] text-white shadow-2xs font-medium"
+                  : "bg-white text-slate-500 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-700 shadow-2xs"
+              }`}
+            >
+              {service}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Top 4 KPI Summary Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+        {cards.map((card) => (
+          <div
+            key={card.id}
+            className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/70 shadow-2xs hover:shadow-xs transition-all duration-200"
+          >
+            <span className="text-[10px] font-normal tracking-wider text-slate-400 uppercase block">
+              {card.label}
+            </span>
+            <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 leading-snug block">
+              {card.value}
+            </span>
+            <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
+              {card.subtext}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

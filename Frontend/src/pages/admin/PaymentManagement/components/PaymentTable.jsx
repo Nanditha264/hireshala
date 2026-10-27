@@ -17,6 +17,7 @@ import CommonPagination from "../../../../components/admin/common/CommonPaginati
 const PaymentTable = ({
   selectedService: propService = "All",
   onServiceChange,
+  hidePills = false,
 }) => {
   const [localService, setLocalService] = useState("All");
   const selectedService = onServiceChange ? propService : localService;
@@ -208,24 +209,26 @@ const PaymentTable = ({
   return (
     <div className="space-y-4">
       {/* Service Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-        {serviceFilters.map((service) => {
-          const isActive = selectedService === service;
-          return (
-            <button
-              key={service}
-              type="button"
-              onClick={() => setSelectedService(service)}
-              className={`px-3 py-1 rounded-lg text-xs font-normal whitespace-nowrap transition-all duration-150 cursor-pointer ${isActive
-                ? "bg-[#005DF6] text-white shadow-2xs font-medium"
-                : "bg-white text-slate-500 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-700 shadow-2xs"
-                }`}
-            >
-              {service}
-            </button>
-          );
-        })}
-      </div>
+      {!hidePills && (
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
+          {serviceFilters.map((service) => {
+            const isActive = selectedService === service;
+            return (
+              <button
+                key={service}
+                type="button"
+                onClick={() => setSelectedService(service)}
+                className={`px-3 py-1 rounded-lg text-xs font-normal whitespace-nowrap transition-all duration-150 cursor-pointer ${isActive
+                  ? "bg-[#005DF6] text-white shadow-2xs font-medium"
+                  : "bg-white text-slate-500 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-700 shadow-2xs"
+                  }`}
+              >
+                {service}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Main Payment Tracker Card */}
       <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs overflow-hidden">

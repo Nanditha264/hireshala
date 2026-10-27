@@ -24,12 +24,14 @@ const INITIAL_FILTERS = {
   internshipExp: "",
   fullTimeExp: "",
   totalExp: "",
+  status: "",
 };
 
 const StudentAccountStatus = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [stats, setStats] = useState(DEFAULT_USER_STATS);
+  const [activeMetricFilter, setActiveMetricFilter] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
@@ -81,6 +83,18 @@ const StudentAccountStatus = () => {
         limit: pageSize,
         search: searchQuery,
         ...filters,
+        period:
+          activeMetricFilter === "today"
+            ? "today"
+            : activeMetricFilter === "month"
+            ? "last_month"
+            : undefined,
+        profileStatus:
+          activeMetricFilter === "completed" || filters.status === "Complete Profile"
+            ? "complete"
+            : activeMetricFilter === "incomplete" || filters.status === "Incomplete Profile"
+            ? "incomplete"
+            : undefined,
       };
       const res = await getCandidatesList(params);
       const rawStudents =
@@ -135,6 +149,19 @@ const StudentAccountStatus = () => {
             s.preferredProfile ||
             s.lookingFor ||
             "N/A",
+          status:
+            s.status === "Complete Profile" ||
+              s.status === "Completed" ||
+              s.status === "Active" ||
+              s.profileCompleted === true
+              ? "Complete Profile"
+              : "Incomplete Profile",
+          profileCompleted: Boolean(
+            s.profileCompleted ||
+            s.status === "Complete Profile" ||
+            s.status === "Completed" ||
+            s.status === "Active"
+          ),
           createdAt: s.createdAt ? String(s.createdAt).slice(0, 10) : "",
         }));
 
@@ -154,7 +181,7 @@ const StudentAccountStatus = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, searchQuery, filters]);
+  }, [currentPage, pageSize, searchQuery, filters, activeMetricFilter]);
 
   useEffect(() => {
     fetchStats();
@@ -242,6 +269,17 @@ const StudentAccountStatus = () => {
     if (filters.totalExp && filters.totalExp !== "All Ranges") {
       result = result.filter((u) => u && u.totalExp === filters.totalExp);
     }
+    if (filters.status && filters.status !== "All Statuses") {
+      result = result.filter((u) => {
+        if (!u) return false;
+        const isComplete =
+          u.status === "Complete Profile" ||
+          u.status === "Completed" ||
+          u.status === "Active" ||
+          u.profileCompleted === true;
+        return filters.status === "Complete Profile" ? isComplete : !isComplete;
+      });
+    }
 
     if (fromDate || toDate) {
       result = result.filter((u) => {
@@ -261,8 +299,50 @@ const StudentAccountStatus = () => {
       });
     }
 
+    // Filter by Top Metric Card selection
+    if (activeMetricFilter && activeMetricFilter !== "total") {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const currentYearMonth = todayStr.slice(0, 7);
+      const currentYear = todayStr.slice(0, 4);
+
+      if (activeMetricFilter === "today") {
+        result = result.filter((u) => {
+          const d = String(u.createdAt || u.createdDate || "").slice(0, 10);
+          return d === todayStr;
+        });
+      } else if (activeMetricFilter === "month") {
+        result = result.filter((u) => {
+          const d = String(u.createdAt || u.createdDate || "").slice(0, 7);
+          return d === currentYearMonth;
+        });
+      } else if (activeMetricFilter === "year") {
+        result = result.filter((u) => {
+          const d = String(u.createdAt || u.createdDate || "").slice(0, 4);
+          return d === currentYear;
+        });
+      } else if (activeMetricFilter === "incomplete") {
+        result = result.filter((u) => {
+          const isComplete =
+            u.status === "Complete Profile" ||
+            u.status === "Completed" ||
+            u.status === "Active" ||
+            u.profileCompleted === true;
+          return !isComplete;
+        });
+      } else if (activeMetricFilter === "completed") {
+        result = result.filter((u) => {
+          const isComplete =
+            u.status === "Complete Profile" ||
+            u.status === "Completed" ||
+            u.status === "Active" ||
+            u.profileCompleted === true;
+          return isComplete;
+        });
+      }
+    }
+
     return result;
-  }, [searchQuery, filters, fromDate, toDate]);
+  }, [searchQuery, filters, fromDate, toDate, activeMetricFilter]);
 
   const paginatedMockUsers = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -296,14 +376,21 @@ const StudentAccountStatus = () => {
     setCurrentPage(1);
   }, []);
 
+  const handleSelectMetric = useCallback((metricId) => {
+    setActiveMetricFilter((prev) => (prev === metricId ? null : metricId));
+    setCurrentPage(1);
+  }, []);
+
   const handleResetFilters = useCallback(() => {
     setSearchQuery("");
     setFilters(INITIAL_FILTERS);
+    setActiveMetricFilter(null);
     setCurrentPage(1);
   }, []);
 
   const handleResetAll = useCallback(() => {
     handleResetFilters();
+    setActiveMetricFilter(null);
     setFromDate("");
     setToDate("");
     fetchStats();
@@ -325,6 +412,12 @@ const StudentAccountStatus = () => {
           format,
           search: searchQuery,
           ...filters,
+          profileStatus:
+            filters.status === "Complete Profile"
+              ? "complete"
+              : filters.status === "Incomplete Profile"
+                ? "incomplete"
+                : undefined,
         });
         if (res && res.data && res.data.downloadUrl) {
           window.open(res.data.downloadUrl, "_blank");
@@ -350,6 +443,7 @@ const StudentAccountStatus = () => {
             "Full Time Exp",
             "Total Exp",
             "Which role are you looking for?",
+            "Status",
           ];
           const rows = displayedUsers.map((u) => [
             u.sNo,
@@ -370,7 +464,13 @@ const StudentAccountStatus = () => {
             `"${u.internshipExp}"`,
             `"${u.fullTimeExp}"`,
             `"${u.totalExp}"`,
-            `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
+            `"${u.status === "Complete Profile" ||
+              u.status === "Completed" ||
+              u.status === "Active" ||
+              u.profileCompleted === true
+              ? "Complete Profile"
+              : "Incomplete Profile"
+            }"`,
           ]);
 
           const csvContent =
@@ -394,20 +494,147 @@ const StudentAccountStatus = () => {
     [searchQuery, filters, displayedUsers]
   );
 
+  // Dedicated export handler for individual metric categories
+  const handleExportByMetric = useCallback(
+    async (metricId, label) => {
+      try {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const currentYearMonth = todayStr.slice(0, 7);
+        const currentYear = todayStr.slice(0, 4);
+
+        // Filter the pool of users according to the chosen metric
+        const basePool = serverUsers || MOCK_USERS_DATA;
+        let exportData = [...basePool];
+
+        if (metricId === "today") {
+          exportData = exportData.filter((u) => {
+            const d = String(u.createdAt || u.createdDate || "").slice(0, 10);
+            return d === todayStr;
+          });
+        } else if (metricId === "month") {
+          exportData = exportData.filter((u) => {
+            const d = String(u.createdAt || u.createdDate || "").slice(0, 7);
+            return d === currentYearMonth;
+          });
+        } else if (metricId === "year") {
+          exportData = exportData.filter((u) => {
+            const d = String(u.createdAt || u.createdDate || "").slice(0, 4);
+            return d === currentYear;
+          });
+        } else if (metricId === "incomplete") {
+          exportData = exportData.filter((u) => {
+            const isComplete =
+              u.status === "Complete Profile" ||
+              u.status === "Completed" ||
+              u.status === "Active" ||
+              u.profileCompleted === true;
+            return !isComplete;
+          });
+        } else if (metricId === "completed") {
+          exportData = exportData.filter((u) => {
+            const isComplete =
+              u.status === "Complete Profile" ||
+              u.status === "Completed" ||
+              u.status === "Active" ||
+              u.profileCompleted === true;
+            return isComplete;
+          });
+        }
+
+        // Generate CSV file
+        const headers = [
+          "S.No",
+          "Name",
+          "Unique ID",
+          "Email",
+          "Mobile No",
+          "Gender",
+          "Passing Year",
+          "Current State",
+          "Current City",
+          "Birthplace State",
+          "College State",
+          "10th %",
+          "12th %",
+          "College Name",
+          "Degree",
+          "Internship Exp",
+          "Full Time Exp",
+          "Total Exp",
+          "Which role are you looking for?",
+          "Status",
+          "Created Date",
+        ];
+
+        const rows = exportData.map((u, i) => [
+          i + 1,
+          `"${u.name || ""}"`,
+          `"${u.uniqueId || ""}"`,
+          `"${u.email || ""}"`,
+          `"${u.mobileNo || ""}"`,
+          `"${u.gender || ""}"`,
+          `"${u.passingYear || ""}"`,
+          `"${u.currentState || ""}"`,
+          `"${u.currentCity || ""}"`,
+          `"${u.birthplaceState || ""}"`,
+          `"${u.collegeState || ""}"`,
+          `"${u.tenthPercentage || ""}"`,
+          `"${u.twelfthPercentage || ""}"`,
+          `"${u.collegeName || ""}"`,
+          `"${u.degree || ""}"`,
+          `"${u.internshipExp || ""}"`,
+          `"${u.fullTimeExp || ""}"`,
+          `"${u.totalExp || ""}"`,
+          `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
+          `"${
+            u.status === "Complete Profile" ||
+            u.status === "Completed" ||
+            u.status === "Active" ||
+            u.profileCompleted === true
+              ? "Complete Profile"
+              : "Incomplete Profile"
+          }"`,
+          `"${u.createdAt || u.createdDate || ""}"`,
+        ]);
+
+        const csvContent =
+          "data:text/csv;charset=utf-8," +
+          [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        const safeSlug = (label || metricId)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_");
+        link.setAttribute("download", `hireshala_${safeSlug}_${todayStr}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        console.error("Metric export error:", err);
+      }
+    },
+    [serverUsers]
+  );
+
   return (
     <div className="space-y-5">
       {/* 1. Page Title & Subtitle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-
           <p className="text-xs text-slate-500 font-normal mt-0.5">
             Monitor registered candidate accounts, credentials, educational profiles, and account statuses.
           </p>
         </div>
       </div>
 
-      {/* 2. Top 6 Metric Cards */}
-      <UserManagementStats stats={stats} />
+      {/* 2. Top 6 Metric Cards with click-to-filter & 1-click export */}
+      <UserManagementStats
+        stats={stats}
+        activeMetric={activeMetricFilter}
+        onSelectMetric={handleSelectMetric}
+        onExportMetric={handleExportByMetric}
+      />
 
       {/* 3. Unified Filter Toolbar & Data Table Container */}
       <div className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col">
@@ -424,6 +651,7 @@ const StudentAccountStatus = () => {
           onToDateChange={handleToDateChange}
           onResetAll={handleResetAll}
           onExport={handleExport}
+          onExportByMetric={handleExportByMetric}
         />
 
         <UserManagementTable

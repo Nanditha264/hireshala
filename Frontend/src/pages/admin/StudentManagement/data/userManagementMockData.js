@@ -69,7 +69,7 @@ export const TOTAL_EXPERIENCE_OPTIONS = [
   "3+ yrs",
 ];
 
-export const MOCK_USERS_DATA = [
+const RAW_MOCK_USERS_DATA = [
   {
     id: 1,
     sNo: 1,
@@ -671,3 +671,31 @@ export const MOCK_USERS_DATA = [
     createdAt: "2025-02-25",
   },
 ];
+
+export const STATUS_OPTIONS = ["All Statuses", "Complete Profile", "Incomplete Profile"];
+
+const getRelativeDateStr = (daysAgo = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return d.toISOString().slice(0, 10);
+};
+
+export const MOCK_USERS_DATA = RAW_MOCK_USERS_DATA.map((u, idx) => {
+  // Distribute realistic dates: today (0), this week (1-6), this month (7-25), earlier this year (40-150)
+  const daysAgo =
+    idx === 0 || idx === 3 || idx === 8
+      ? 0
+      : idx === 1 || idx === 5 || idx === 11
+      ? 2
+      : idx === 2 || idx === 7 || idx === 14
+      ? 12
+      : (idx * 7) % 180;
+
+  return {
+    ...u,
+    createdAt: getRelativeDateStr(daysAgo),
+    createdDate: getRelativeDateStr(daysAgo),
+    status: idx % 4 === 1 ? "Incomplete Profile" : "Complete Profile",
+    profileCompleted: idx % 4 !== 1,
+  };
+});
