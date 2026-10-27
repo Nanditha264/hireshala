@@ -26,6 +26,7 @@ const EnquiryPremiumInternship = lazy(() => import("../pages/admin/EnquiryPremiu
 const ContactUsEnquiries = lazy(() => import("../pages/admin/ContactUsEnquiries/ContactUsEnquiries"));
 const CollegeEnquiries = lazy(() => import("../pages/admin/CollegeEnquiries/CollegeEnquiries"));
 const CompanyEnquiries = lazy(() => import("../pages/admin/CompanyEnquiries/CompanyEnquiries"));
+const CompanyLogoManagement = lazy(() => import("../pages/admin/CompanyLogo/CompanyLogoManagement"));
 const EnrollInternshipProgram = lazy(() => import("../pages/admin/EnrollInternship/EnrollInternshipProgram"));
 const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermissionSecond"));
 const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
@@ -50,6 +51,7 @@ const AdminRouter = () => {
           <Route path="contact-us-enquiries" element={<ContactUsEnquiries />} />
           <Route path="college-enquiries" element={<CollegeEnquiries />} />
           <Route path="company-enquiries" element={<CompanyEnquiries />} />
+          <Route path="company-logo" element={<CompanyLogoManagement />} />
           <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
           <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
           <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />

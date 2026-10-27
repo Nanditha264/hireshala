@@ -26,6 +26,7 @@ const PAGE_TITLES = {
   "/admin/contact-us-enquiries": "Contact Us Enquiries",
   "/admin/college-enquiries": "College Enquiries",
   "/admin/company-enquiries": "Company Enquiries",
+  "/admin/company-logo": "Company & Logo",
   "/admin/enroll-internship-program": "Enroll Internship Program",
   "/admin/corporate-launchpad-program": "Corporate Launchpad Enquiries",
   "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
