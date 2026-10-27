@@ -6,6 +6,7 @@ import { submitManagedHiring } from "../../../../services/recuriter/managedHirin
 const INITIAL_FORM = {
   companyName: "",
   contactPerson: "",
+  personDesignation: "",
   workEmail: "",
   phone: "",
   website: "",
@@ -105,8 +106,8 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
   const handleChange = (e) => {
     let { name, value } = e.target;
 
-    // Contact Person Name: Only letters, spaces, dots, and hyphens (no numbers/symbols)
-    if (name === "contactPerson") {
+    // Contact Person Name & Person Designation: Only letters, spaces, dots, and hyphens (no numbers/symbols)
+    if (name === "contactPerson" || name === "personDesignation") {
       value = value.replace(/[^a-zA-Z\s.-]/g, "");
     }
 
@@ -146,6 +147,12 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
       errs.contactPerson = "Contact Person Name is required";
     } else if (!/^[a-zA-Z\s.-]+$/.test(f.contactPerson.trim())) {
       errs.contactPerson = "Contact Person Name should contain only letters";
+    }
+
+    if (!f.personDesignation.trim()) {
+      errs.personDesignation = "Person Designation is required";
+    } else if (!/^[a-zA-Z\s.-]+$/.test(f.personDesignation.trim())) {
+      errs.personDesignation = "Person Designation should contain only letters";
     }
 
     if (!f.workEmail.trim()) errs.workEmail = "Work Email is required";
@@ -216,6 +223,8 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
       const payload = {
         companyName: (formData.companyName || "").trim(),
         contactPersonName: (formData.contactPerson || "").trim(),
+        personDesignation: (formData.personDesignation || "").trim(),
+        designation: (formData.personDesignation || "").trim(),
         workEmail: (formData.workEmail || "").trim(),
         phoneNumber: (formData.phone || "").trim(),
         companyWebsite: (formData.website || "").trim(),
@@ -320,6 +329,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <InputField label="Company Name" name="companyName" placeholder="Enter company name" required value={formData.companyName} error={errors.companyName} onChange={handleChange} />
                 <InputField label="Contact Person Name" name="contactPerson" placeholder="Enter contact person name" required value={formData.contactPerson} error={errors.contactPerson} onChange={handleChange} />
+                <InputField label="Person Designation" name="personDesignation" placeholder="e.g. HR Manager / Recruiter" required value={formData.personDesignation} error={errors.personDesignation} onChange={handleChange} />
                 <InputField label="Work Email" name="workEmail" type="email" placeholder="name@company.com" required value={formData.workEmail} error={errors.workEmail} onChange={handleChange} />
                 <InputField label="Phone Number / WhatsApp" name="phone" type="tel" placeholder="10-digit mobile number" required value={formData.phone} error={errors.phone} onChange={handleChange} maxLength={10} />
                 <InputField label="Company Website" name="website" type="url" placeholder="https://company.com" required value={formData.website} error={errors.website} onChange={handleChange} />

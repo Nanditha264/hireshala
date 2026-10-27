@@ -200,6 +200,8 @@ const CareerPreferences = () => {
     const effectiveLocation =
       location === "Other" ? customCity.trim() : location.trim();
 
+    const normAvail = normalizeAvailability(availability);
+
     const newErrors = {
       opportunity: opportunity ? "" : "Please choose an opportunity.",
       workMode: workMode ? "" : "Please select your preferred work mode.",
