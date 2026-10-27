@@ -420,10 +420,10 @@ const UserManagementFilters = memo(function UserManagementFilters({
             type="button"
             onClick={() => setShowFilters((prev) => !prev)}
             className={`h-9 inline-flex items-center gap-1.5 px-3 rounded-lg text-[11px] font-normal transition-all cursor-pointer select-none shadow-2xs ${activeFilterCount > 0
-                ? "bg-blue-50/70 border border-[#0A58D0] text-[#0A58D0]"
-                : showFilters
-                  ? "bg-slate-100 border border-slate-300 text-slate-600"
-                  : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-500"
+              ? "bg-blue-50/70 border border-[#0A58D0] text-[#0A58D0]"
+              : showFilters
+                ? "bg-slate-100 border border-slate-300 text-slate-600"
+                : "bg-white border border-slate-200 hover:bg-slate-50 text-slate-500"
               }`}
           >
             <SlidersHorizontal className="w-3 h-3 shrink-0" />
@@ -494,34 +494,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
                   </button>
                 </div>
 
-                {onExportByMetric && (
-                  <div className="py-1">
-                    <div className="px-3.5 py-1 text-[10px] font-normal text-slate-400 uppercase tracking-wider">
-                      Export by Metric Category
-                    </div>
-                    {[
-                      { id: "total", label: "Total Accounts Created" },
-                      { id: "today", label: "Accounts Created Today" },
-                      { id: "month", label: "Accounts Created This Month" },
-                      { id: "year", label: "Accounts Created This Year" },
-                      { id: "incomplete", label: "Incomplete Profiles" },
-                      { id: "completed", label: "Completed Profiles" },
-                    ].map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => {
-                          setShowExportMenu(false);
-                          onExportByMetric(m.id, m.label);
-                        }}
-                        className="w-full flex items-center justify-between px-3.5 py-1.5 text-[11px] font-normal text-slate-600 hover:bg-blue-50/60 hover:text-[#0A58D0] transition-colors cursor-pointer text-left"
-                      >
-                        <span className="truncate">{m.label}</span>
-                        <Download className="w-3 h-3 text-slate-400 shrink-0 ml-1" />
-                      </button>
-                    ))}
-                  </div>
-                )}
+
               </div>
             )}
           </div>
