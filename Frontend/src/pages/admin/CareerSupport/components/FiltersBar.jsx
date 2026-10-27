@@ -237,7 +237,7 @@ export default function FiltersBar({
         <button
           type="button"
           onClick={onResetFilters}
-          className="h-10 px-3.5 sm:px-4 rounded-xl border border-[#BFDBFE] text-[#165DF5] bg-white hover:bg-blue-50/70 text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          className="h-10 px-3.5 sm:px-4 rounded-xl border border-[#BFDBFE] text-[#165DF5] bg-white hover:bg-blue-50/70 text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
         >
           <RotateCcw size={14} className="text-[#165DF5]" />
           <span>Reset Filters</span>
@@ -247,7 +247,7 @@ export default function FiltersBar({
         <button
           type="button"
           onClick={onExport}
-          className="h-10 px-4 sm:px-5 rounded-xl bg-[#165DF5] hover:bg-[#1249C7] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          className="h-10 px-4 sm:px-5 rounded-xl bg-[#165DF5] hover:bg-[#1249C7] text-white text-xs sm:text-sm font-medium flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
         >
           <Download size={15} />
           <span>Export</span>

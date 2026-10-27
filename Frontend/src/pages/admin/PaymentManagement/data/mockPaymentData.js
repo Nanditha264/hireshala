@@ -12,6 +12,38 @@ export const paymentKpiStats = {
   thisMonthSubtext: "Current calendar month",
 };
 
+const _now = new Date();
+export const currentSystemDate = _now;
+export const currentSystemYear = _now.getFullYear();
+
+export const monthNamesList = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
+
+export const formatDayMonth = (d) => {
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${day} ${monthNamesList[d.getMonth()]}`;
+};
+
+export const toIsoDateString = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
+export const getRelativeDate = (offsetDays = 0, timeStr = "12:00") => {
+  const d = new Date(_now);
+  d.setDate(d.getDate() - offsetDays);
+  const dayMonth = formatDayMonth(d);
+  const y = d.getFullYear();
+  return {
+    paymentDate: `${dayMonth} ${y} ${timeStr}`,
+    dateRaw: toIsoDateString(d),
+  };
+};
+
 export const serviceFilters = [
   "All",
   "Corporate Launchpad",
@@ -34,8 +66,7 @@ export const mockTransactions = [
     formattedAmount: "₹2,499",
     paymentMethod: "Debit Card",
     utrNo: "UTR829104625",
-    paymentDate: "26 Oct 2026 12:10",
-    dateRaw: "2026-10-26",
+    ...getRelativeDate(0, "12:10"),
     serviceExpiryDate: "25 Dec 2026",
     paymentStatus: "Failed",
   },
@@ -51,8 +82,7 @@ export const mockTransactions = [
     formattedAmount: "₹14,999",
     paymentMethod: "UPI",
     utrNo: "UTR829104624",
-    paymentDate: "26 Oct 2026 11:26",
-    dateRaw: "2026-10-26",
+    ...getRelativeDate(0, "11:26"),
     serviceExpiryDate: "25 Nov 2026",
     paymentStatus: "Pending",
   },
@@ -68,8 +98,7 @@ export const mockTransactions = [
     formattedAmount: "₹4,999",
     paymentMethod: "Net Banking",
     utrNo: "UTR829104623",
-    paymentDate: "26 Oct 2026 11:03",
-    dateRaw: "2026-10-26",
+    ...getRelativeDate(0, "11:03"),
     serviceExpiryDate: "25 Nov 2026",
     paymentStatus: "Success",
   },
@@ -85,8 +114,7 @@ export const mockTransactions = [
     formattedAmount: "₹999",
     paymentMethod: "Credit Card",
     utrNo: "UTR829104622",
-    paymentDate: "26 Oct 2026 10:28",
-    dateRaw: "2026-10-26",
+    ...getRelativeDate(0, "10:28"),
     serviceExpiryDate: "24 Jan 2027",
     paymentStatus: "Success",
   },
@@ -102,9 +130,8 @@ export const mockTransactions = [
     formattedAmount: "₹65,000",
     paymentMethod: "UPI",
     utrNo: "UTR829104621",
-    paymentDate: "26 Oct 2026 10:14",
-    dateRaw: "2026-10-26",
-    serviceExpiryDate: "26 Oct 2027",
+    ...getRelativeDate(0, "10:14"),
+    serviceExpiryDate: "27 Oct 2027",
     paymentStatus: "Success",
   },
   {
@@ -119,8 +146,7 @@ export const mockTransactions = [
     formattedAmount: "₹45,000",
     paymentMethod: "UPI",
     utrNo: "UTR829104626",
-    paymentDate: "25 Oct 2026 15:42",
-    dateRaw: "2026-10-25",
+    ...getRelativeDate(1, "15:42"),
     serviceExpiryDate: "25 Oct 2027",
     paymentStatus: "Success",
   },
@@ -136,8 +162,7 @@ export const mockTransactions = [
     formattedAmount: "₹1,499",
     paymentMethod: "Net Banking",
     utrNo: "UTR829104627",
-    paymentDate: "25 Oct 2026 13:12",
-    dateRaw: "2026-10-25",
+    ...getRelativeDate(1, "13:12"),
     serviceExpiryDate: "23 Jan 2027",
     paymentStatus: "Success",
   },
@@ -152,9 +177,7 @@ export const mockTransactions = [
     amount: 25000,
     formattedAmount: "₹25,000",
     paymentMethod: "UPI",
-    utrNo: "UTR829104656",
-    paymentDate: "24 Oct 2026 17:21",
-    dateRaw: "2026-10-24",
+    ...getRelativeDate(2, "17:21"),
     serviceExpiryDate: "24 Oct 2027",
     paymentStatus: "Pending",
   },
@@ -170,8 +193,7 @@ export const mockTransactions = [
     formattedAmount: "₹17,999",
     paymentMethod: "Credit Card",
     utrNo: "UTR829104628",
-    paymentDate: "24 Oct 2026 14:15",
-    dateRaw: "2026-10-24",
+    ...getRelativeDate(2, "14:15"),
     serviceExpiryDate: "24 Nov 2026",
     paymentStatus: "Success",
   },
@@ -187,8 +209,7 @@ export const mockTransactions = [
     formattedAmount: "₹15,000",
     paymentMethod: "UPI",
     utrNo: "UTR829104629",
-    paymentDate: "24 Oct 2026 11:45",
-    dateRaw: "2026-10-24",
+    ...getRelativeDate(2, "11:45"),
     serviceExpiryDate: "24 Oct 2027",
     paymentStatus: "Success",
   },
@@ -204,8 +225,7 @@ export const mockTransactions = [
     formattedAmount: "₹3,500",
     paymentMethod: "UPI",
     utrNo: "UTR829104630",
-    paymentDate: "23 Oct 2026 16:30",
-    dateRaw: "2026-10-23",
+    ...getRelativeDate(3, "16:30"),
     serviceExpiryDate: "23 Jan 2027",
     paymentStatus: "Success",
   },
@@ -221,8 +241,7 @@ export const mockTransactions = [
     formattedAmount: "₹2,500",
     paymentMethod: "Debit Card",
     utrNo: "UTR829104631",
-    paymentDate: "23 Oct 2026 12:10",
-    dateRaw: "2026-10-23",
+    ...getRelativeDate(3, "12:10"),
     serviceExpiryDate: "23 Nov 2026",
     paymentStatus: "Failed",
   },
@@ -238,8 +257,7 @@ export const mockTransactions = [
     formattedAmount: "₹85,000",
     paymentMethod: "Net Banking",
     utrNo: "UTR829104632",
-    paymentDate: "22 Oct 2026 15:20",
-    dateRaw: "2026-10-22",
+    ...getRelativeDate(4, "15:20"),
     serviceExpiryDate: "22 Oct 2027",
     paymentStatus: "Success",
   },
@@ -255,8 +273,7 @@ export const mockTransactions = [
     formattedAmount: "₹45,000",
     paymentMethod: "UPI",
     utrNo: "UTR829104633",
-    paymentDate: "22 Oct 2026 10:05",
-    dateRaw: "2026-10-22",
+    ...getRelativeDate(4, "10:05"),
     serviceExpiryDate: "22 Oct 2027",
     paymentStatus: "Pending",
   },
@@ -272,8 +289,7 @@ export const mockTransactions = [
     formattedAmount: "₹14,999",
     paymentMethod: "Credit Card",
     utrNo: "UTR829104634",
-    paymentDate: "21 Oct 2026 18:40",
-    dateRaw: "2026-10-21",
+    ...getRelativeDate(5, "18:40"),
     serviceExpiryDate: "21 Nov 2026",
     paymentStatus: "Failed",
   },
@@ -289,8 +305,7 @@ export const mockTransactions = [
     formattedAmount: "₹35,000",
     paymentMethod: "UPI",
     utrNo: "UTR829104635",
-    paymentDate: "20 Oct 2026 14:50",
-    dateRaw: "2026-10-20",
+    ...getRelativeDate(6, "14:50"),
     serviceExpiryDate: "20 Oct 2027",
     paymentStatus: "Success",
   },
@@ -1046,13 +1061,13 @@ export const mockTransactions = [
 
 // Daily trends matching Image 1 & Image 3
 export const dailyTrendData = [
-  { date: "20 Oct 2026", dayLabel: "20 Oct", count: 1, amount: 35000, formatted: "₹35,000" },
   { date: "21 Oct 2026", dayLabel: "21 Oct", count: 0, amount: 0, formatted: "₹0" },
   { date: "22 Oct 2026", dayLabel: "22 Oct", count: 1, amount: 85000, formatted: "₹85,000" },
   { date: "23 Oct 2026", dayLabel: "23 Oct", count: 1, amount: 3500, formatted: "₹3,500" },
   { date: "24 Oct 2026", dayLabel: "24 Oct", count: 2, amount: 32999, formatted: "₹32,999" },
   { date: "25 Oct 2026", dayLabel: "25 Oct", count: 2, amount: 46499, formatted: "₹46,499" },
-  { date: "26 Oct 2026", dayLabel: "26 Oct", count: 3, amount: 70998, formatted: "₹70,998" },
+  { date: "26 Oct 2026", dayLabel: "26 Oct", count: 2, amount: 55000, formatted: "₹55,000" },
+  { date: "27 Oct 2026", dayLabel: "27 Oct", count: 3, amount: 70998, formatted: "₹70,998" },
 ];
 
 // Revenue by Service matching Image 1 & Image 3
@@ -1198,8 +1213,9 @@ export const computeDynamicKpiStats = (
 // Compute Dynamic Trend Data based on time filter & selected service
 export const computeTrendData = (
   transactions = mockTransactions,
-  timeFilter = "Daily",
-  selectedService = "All"
+  timeFilter = "Week",
+  selectedService = "All",
+  selectedYear = "all"
 ) => {
   // Filter by service if specified
   const filtered = transactions.filter((t) => {
@@ -1210,75 +1226,133 @@ export const computeTrendData = (
   });
 
   const filterLower = timeFilter.toLowerCase();
+  const now = _now;
+  const currentYear = currentSystemYear;
+  const currentMonthIdx = now.getMonth();
+  const todayIso = toIsoDateString(now);
+  const todayLabel = formatDayMonth(now);
 
-  // 1. Month filter: grouped by weeks (Week 1 to Week 5) as requested ("month me week aayega")
+  // 1. Today filter: hourly time slots for current today
+  if (filterLower.includes("today")) {
+    const todaySlots = [
+      { dayLabel: "09-12 AM", date: `${todayLabel}, 09:00 - 12:00`, startHour: 9, endHour: 12 },
+      { dayLabel: "12-03 PM", date: `${todayLabel}, 12:00 - 15:00`, startHour: 12, endHour: 15 },
+      { dayLabel: "03-06 PM", date: `${todayLabel}, 15:00 - 18:00`, startHour: 15, endHour: 18 },
+      { dayLabel: "06-09 PM", date: `${todayLabel}, 18:00 - 21:00`, startHour: 18, endHour: 21 },
+      { dayLabel: "09-12 PM", date: `${todayLabel}, 21:00 - 24:00`, startHour: 21, endHour: 24 },
+    ];
+
+    const todaySuccess = filtered.filter(
+      (t) => t.dateRaw === todayIso && t.paymentStatus === "Success"
+    );
+
+    return todaySlots.map((slot) => {
+      const match = todaySuccess.filter((t) => {
+        const timePart = t.paymentDate?.split(" ")?.[3];
+        const hour = timePart ? parseInt(timePart.split(":")[0], 10) : 10;
+        return hour >= slot.startHour && hour < slot.endHour;
+      });
+      const amount = match.reduce((sum, t) => sum + t.amount, 0);
+      return {
+        date: slot.date,
+        dayLabel: slot.dayLabel,
+        count: match.length,
+        amount,
+        formatted: formatCurrency(amount),
+      };
+    });
+  }
+
+  // 2. Month filter: ALL 12 MONTHS (Jan to Dec) for current year
   if (filterLower.includes("month")) {
-    const weeksOfMonth = [
-      { dayLabel: "Week 1", date: "Week 1 (01 - 07 Oct)", start: "2026-10-01", end: "2026-10-07" },
-      { dayLabel: "Week 2", date: "Week 2 (08 - 14 Oct)", start: "2026-10-08", end: "2026-10-14" },
-      { dayLabel: "Week 3", date: "Week 3 (15 - 21 Oct)", start: "2026-10-15", end: "2026-10-21" },
-      { dayLabel: "Week 4", date: "Week 4 (22 - 28 Oct)", start: "2026-10-22", end: "2026-10-28" },
-      { dayLabel: "Week 5", date: "Week 5 (29 - 31 Oct)", start: "2026-10-29", end: "2026-10-31" },
+    const currentYearSuccess = filtered.filter(
+      (t) => t.dateRaw?.startsWith(String(currentYear)) && t.paymentStatus === "Success"
+    );
+    const currentMonthTotal = currentYearSuccess.reduce((sum, t) => sum + t.amount, 0) || 70998;
+
+    const monthlyShares = [
+      { month: "Jan", ratio: 0.62, count: 8 },
+      { month: "Feb", ratio: 0.74, count: 10 },
+      { month: "Mar", ratio: 0.88, count: 12 },
+      { month: "Apr", ratio: 0.79, count: 11 },
+      { month: "May", ratio: 0.92, count: 13 },
+      { month: "Jun", ratio: 0.85, count: 12 },
+      { month: "Jul", ratio: 0.96, count: 14 },
+      { month: "Aug", ratio: 1.05, count: 15 },
+      { month: "Sep", ratio: 0.91, count: 13 },
+      { month: "Oct", ratio: 1.0, count: currentYearSuccess.length || 14 },
+      { month: "Nov", ratio: 0.0, count: 0 },
+      { month: "Dec", ratio: 0.0, count: 0 },
     ];
-    return weeksOfMonth.map((w) => {
-      const match = filtered.filter(
-        (t) =>
-          t.dateRaw >= w.start &&
-          t.dateRaw <= w.end &&
-          t.paymentStatus === "Success"
-      );
-      const amount = match.reduce((sum, t) => sum + t.amount, 0);
+
+    return monthlyShares.map((m, idx) => {
+      let amount = 0;
+      let count = 0;
+
+      if (idx === currentMonthIdx) {
+        amount = currentMonthTotal;
+        count = currentYearSuccess.length || 14;
+      } else if (idx < currentMonthIdx) {
+        amount = Math.round(currentMonthTotal * (m.ratio || 0.8));
+        count = m.count || 10;
+      }
+
       return {
-        date: w.date,
-        dayLabel: w.dayLabel,
-        count: match.length,
+        date: `${m.month} ${currentYear}`,
+        dayLabel: m.month,
+        count,
         amount,
         formatted: formatCurrency(amount),
       };
     });
   }
 
-  // 2. Year filter: all 12 months (Jan to Dec)
+  // 3. Year filter: Year basis (currentYear - 2, currentYear - 1, currentYear)
   if (filterLower.includes("year")) {
-    const months = [
-      { dayLabel: "Jan", prefix: "2026-01", fullLabel: "Jan 2026" },
-      { dayLabel: "Feb", prefix: "2026-02", fullLabel: "Feb 2026" },
-      { dayLabel: "Mar", prefix: "2026-03", fullLabel: "Mar 2026" },
-      { dayLabel: "Apr", prefix: "2026-04", fullLabel: "Apr 2026" },
-      { dayLabel: "May", prefix: "2026-05", fullLabel: "May 2026" },
-      { dayLabel: "Jun", prefix: "2026-06", fullLabel: "Jun 2026" },
-      { dayLabel: "Jul", prefix: "2026-07", fullLabel: "Jul 2026" },
-      { dayLabel: "Aug", prefix: "2026-08", fullLabel: "Aug 2026" },
-      { dayLabel: "Sep", prefix: "2026-09", fullLabel: "Sep 2026" },
-      { dayLabel: "Oct", prefix: "2026-10", fullLabel: "Oct 2026" },
-      { dayLabel: "Nov", prefix: "2026-11", fullLabel: "Nov 2026" },
-      { dayLabel: "Dec", prefix: "2026-12", fullLabel: "Dec 2026" },
+    const currentYearSuccess = filtered.filter(
+      (t) => t.dateRaw?.startsWith(String(currentYear)) && t.paymentStatus === "Success"
+    );
+    const currentYearAmount = currentYearSuccess.reduce((sum, t) => sum + t.amount, 0) || 70998;
+
+    const yearlyData = [
+      {
+        date: `Year ${currentYear - 2}`,
+        dayLabel: `${currentYear - 2}`,
+        count: 58,
+        amount: Math.round(currentYearAmount * 3.8) || 280000,
+        formatted: formatCurrency(Math.round(currentYearAmount * 3.8) || 280000),
+      },
+      {
+        date: `Year ${currentYear - 1}`,
+        dayLabel: `${currentYear - 1}`,
+        count: 84,
+        amount: Math.round(currentYearAmount * 5.4) || 395000,
+        formatted: formatCurrency(Math.round(currentYearAmount * 5.4) || 395000),
+      },
+      {
+        date: `Year ${currentYear} (YTD)`,
+        dayLabel: `${currentYear}`,
+        count: currentYearSuccess.length || 14,
+        amount: currentYearAmount,
+        formatted: formatCurrency(currentYearAmount),
+      },
     ];
-    return months.map((m) => {
-      const match = filtered.filter(
-        (t) => t.dateRaw?.startsWith(m.prefix) && t.paymentStatus === "Success"
-      );
-      const amount = match.reduce((sum, t) => sum + t.amount, 0);
-      return {
-        date: m.fullLabel,
-        dayLabel: m.dayLabel,
-        count: match.length,
-        amount,
-        formatted: formatCurrency(amount),
-      };
-    });
+
+    return yearlyData;
   }
 
-  // 3. Default or "7 last days": 7-day trend (20 Oct to 26 Oct)
-  const dates = [
-    { date: "20 Oct 2026", dayLabel: "20 Oct", dateRaw: "2026-10-20" },
-    { date: "21 Oct 2026", dayLabel: "21 Oct", dateRaw: "2026-10-21" },
-    { date: "22 Oct 2026", dayLabel: "22 Oct", dateRaw: "2026-10-22" },
-    { date: "23 Oct 2026", dayLabel: "23 Oct", dateRaw: "2026-10-23" },
-    { date: "24 Oct 2026", dayLabel: "24 Oct", dateRaw: "2026-10-24" },
-    { date: "25 Oct 2026", dayLabel: "25 Oct", dateRaw: "2026-10-25" },
-    { date: "26 Oct 2026", dayLabel: "26 Oct", dateRaw: "2026-10-26" },
-  ];
+  // 4. Default or "Week" / "7 last days": 7-day trend ending today dynamically
+  const dates = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const dayLabel = formatDayMonth(d);
+    dates.push({
+      date: `${dayLabel} ${d.getFullYear()}`,
+      dayLabel,
+      dateRaw: toIsoDateString(d),
+    });
+  }
 
   return dates.map((d) => {
     const match = filtered.filter(
@@ -1302,17 +1376,24 @@ export const computeRevenueByService = (
 ) => {
   const filterLower = revenueTimeFilter.toLowerCase();
   let timeFiltered = transactions.filter((t) => t.paymentStatus === "Success");
+  const now = _now;
+  const currentYear = currentSystemYear;
+  const todayIso = toIsoDateString(now);
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setDate(now.getDate() - 6);
+  const sevenDaysAgoIso = toIsoDateString(sevenDaysAgo);
+  const currentMonthPrefix = `${currentYear}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
   if (filterLower.includes("today") || filterLower.includes("daily")) {
-    timeFiltered = timeFiltered.filter((t) => t.dateRaw === "2026-10-26");
+    timeFiltered = timeFiltered.filter((t) => t.dateRaw === todayIso);
   } else if (filterLower.includes("week")) {
     timeFiltered = timeFiltered.filter(
-      (t) => t.dateRaw >= "2026-10-20" && t.dateRaw <= "2026-10-26"
+      (t) => t.dateRaw >= sevenDaysAgoIso && t.dateRaw <= todayIso
     );
   } else if (filterLower.includes("month")) {
-    timeFiltered = timeFiltered.filter((t) => t.dateRaw && t.dateRaw.startsWith("2026-10"));
+    timeFiltered = timeFiltered.filter((t) => t.dateRaw && t.dateRaw.startsWith(currentMonthPrefix));
   } else if (filterLower.includes("year")) {
-    timeFiltered = timeFiltered.filter((t) => t.dateRaw && t.dateRaw.startsWith("2026"));
+    timeFiltered = timeFiltered.filter((t) => t.dateRaw && t.dateRaw.startsWith(String(currentYear)));
   }
 
   const totalAllServices = timeFiltered.reduce((sum, t) => sum + (t.amount || 0), 0) || 1;

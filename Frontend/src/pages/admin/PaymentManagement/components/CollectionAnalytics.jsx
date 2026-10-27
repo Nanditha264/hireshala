@@ -6,6 +6,8 @@ import {
   computeRevenueByService,
   computeSummaryCards,
   formatCurrency,
+  formatDayMonth,
+  currentSystemYear,
 } from "../data/mockPaymentData";
 
 const CollectionAnalytics = ({
@@ -15,8 +17,28 @@ const CollectionAnalytics = ({
   const [localService, setLocalService] = useState("All");
   const selectedService = onServiceChange ? propService : localService;
   const setSelectedService = onServiceChange || setLocalService;
-  const [timeFilter, setTimeFilter] = useState("This month");
+  const [timeFilter, setTimeFilter] = useState("Week");
   const [revenueTimeFilter, setRevenueTimeFilter] = useState("Yearly");
+
+  // Dynamic Date Labels
+  const dynamicDateLabels = useMemo(() => {
+    const now = new Date();
+    const todayLabel = formatDayMonth(now);
+    const y = currentSystemYear || now.getFullYear();
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - 6);
+    const weekStartLabel = formatDayMonth(weekStart);
+
+    return {
+      today: `Today (${todayLabel}, Hourly Breakdown)`,
+      week: `Last 7 days (${weekStartLabel} - ${todayLabel})`,
+      month: `All 12 Months (Jan - Dec ${y})`,
+      year: `Year-wise Basis (${y - 2}, ${y - 1}, ${y})`,
+      summaryYear: `Year-wise Transaction Summary (${y - 2}, ${y - 1}, ${y})`,
+      summaryYearPeriod: `Year-wise (${y - 2} - ${y})`,
+      summaryMonth: `All 12 Months Transaction Summary (${y})`,
+    };
+  }, []);
 
   // 1. Dynamic Trend Data for Collection Trend Graph
   const trendData = useMemo(() => {
@@ -78,6 +100,7 @@ const CollectionAnalytics = ({
 
   const isYearly = timeFilter.toLowerCase().includes("year");
   const isMonth = timeFilter.toLowerCase().includes("month");
+  const isToday = timeFilter.toLowerCase().includes("today");
 
   return (
     <div className="space-y-6 pt-2 font-['Inter',sans-serif]">
@@ -103,42 +126,43 @@ const CollectionAnalytics = ({
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-0.5 font-normal">
                   {selectedService} •{" "}
-                  {timeFilter.toLowerCase().includes("month")
-                    ? "This month"
-                    : timeFilter.toLowerCase().includes("year")
-                      ? "Year 2026"
-                      : "Last 7 days"}{" "}
+                  {isToday
+                    ? dynamicDateLabels.today
+                    : isMonth
+                      ? dynamicDateLabels.month
+                      : isYearly
+                        ? dynamicDateLabels.year
+                        : dynamicDateLabels.week}{" "}
                   • successful collections
                 </p>
               </div>
 
-              {/* Time filter buttons */}
-              <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] self-start sm:self-auto">
-                {[
-                  { id: "7 last days", label: "7 last days" },
-                  { id: "This month", label: "Month" },
-                  { id: "Yearly", label: "Year" },
-                ].map((t) => {
-                  const isActive =
-                    (t.id === "7 last days" && (timeFilter === "7 last days" || timeFilter === "Daily")) ||
-                    (t.id === "This month" && timeFilter.toLowerCase().includes("month")) ||
-                    (t.id === "Yearly" && timeFilter.toLowerCase().includes("year"));
+              {/* Time filter buttons: Today, Week, Month, Year */}
+              <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
+                <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px]">
+                  {[
+                    { id: "Today", label: "Today" },
+                    { id: "Week", label: "Week" },
+                    { id: "Month", label: "Month" },
+                    { id: "Year", label: "Year" },
+                  ].map((t) => {
+                    const isActive = timeFilter.toLowerCase() === t.id.toLowerCase();
 
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTimeFilter(t.id)}
-                      className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                        isActive
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setTimeFilter(t.id)}
+                        className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${isActive
                           ? "bg-white text-blue-600 shadow-2xs font-medium"
                           : "text-slate-500 hover:text-slate-700 font-normal"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  );
-                })}
+                          }`}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -149,11 +173,10 @@ const CollectionAnalytics = ({
                   key={s}
                   type="button"
                   onClick={() => setSelectedService(s)}
-                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-normal transition-all whitespace-nowrap cursor-pointer ${
-                    selectedService === s
-                      ? "bg-blue-600 text-white shadow-2xs font-medium"
-                      : "bg-slate-100 text-slate-500 hover:bg-slate-200/70"
-                  }`}
+                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-normal transition-all whitespace-nowrap cursor-pointer ${selectedService === s
+                    ? "bg-blue-600 text-white shadow-2xs font-medium"
+                    : "bg-slate-100 text-slate-500 hover:bg-slate-200/70"
+                    }`}
                 >
                   {s}
                 </button>
@@ -175,9 +198,8 @@ const CollectionAnalytics = ({
                 {yAxisTicks.map((tick, i) => (
                   <div
                     key={i}
-                    className={`flex items-center w-full border-b ${
-                      i === 4 ? "border-slate-300" : "border-slate-100"
-                    } pb-0.5`}
+                    className={`flex items-center w-full border-b ${i === 4 ? "border-slate-300" : "border-slate-100"
+                      } pb-0.5`}
                   >
                     <span className="w-12 text-left shrink-0">{tick}</span>
                   </div>
@@ -218,7 +240,7 @@ const CollectionAnalytics = ({
                       <div
                         style={{
                           height: `${item.amount > 0 ? Math.max(12, barHeightPx) : 4}px`,
-                          width: isYearly ? "18px" : isMonth ? "44px" : "36px",
+                          width: isYearly ? "54px" : isMonth ? "18px" : isToday ? "44px" : "36px",
                           background:
                             item.amount > 0
                               ? "linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)"
@@ -249,19 +271,23 @@ const CollectionAnalytics = ({
             <div className="border-b border-slate-100 pb-2.5 mb-3.5">
               <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
                 {selectedService} •{" "}
-                {timeFilter.toLowerCase().includes("month")
-                  ? "This month"
-                  : timeFilter.toLowerCase().includes("year")
-                    ? "Year 2026"
-                    : "Last 7 days"}{" "}
+                {isToday
+                  ? "Today"
+                  : isMonth
+                    ? "All 12 Months"
+                    : isYearly
+                      ? dynamicDateLabels.summaryYearPeriod
+                      : "Last 7 days"}{" "}
                 • successful collections
               </span>
               <h3 className="text-sm sm:text-base font-medium text-slate-700 mt-0.5">
-                {timeFilter.toLowerCase().includes("month")
-                  ? "This month Transaction Summary"
-                  : timeFilter.toLowerCase().includes("year")
-                    ? "Yearly Transaction Summary"
-                    : "7 Last Days Transaction Summary"}
+                {isToday
+                  ? "Today Hourly Transaction Summary"
+                  : isMonth
+                    ? dynamicDateLabels.summaryMonth
+                    : isYearly
+                      ? dynamicDateLabels.summaryYear
+                      : "7 Last Days Transaction Summary"}
               </h3>
             </div>
 
@@ -330,11 +356,10 @@ const CollectionAnalytics = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setRevenueTimeFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-white text-blue-600 shadow-2xs font-medium"
-                        : "text-slate-500 hover:text-slate-700 font-normal"
-                    }`}
+                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${isActive
+                      ? "bg-white text-blue-600 shadow-2xs font-medium"
+                      : "text-slate-500 hover:text-slate-700 font-normal"
+                      }`}
                   >
                     {tab.label}
                   </button>
@@ -460,44 +485,7 @@ const CollectionAnalytics = ({
         </div>
       </div>
 
-      {/* ROW 3: Bottom 3 Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs p-3.5 sm:p-4">
-          <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
-            AVERAGE SUCCESSFUL PAYMENT
-          </span>
-          <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 block">
-            {summaryCards.averageSuccessfulPayment}
-          </span>
-          <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
-            {summaryCards.averageSubtext}
-          </span>
-        </div>
 
-        <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs p-3.5 sm:p-4">
-          <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
-            HIGHEST-COLLECTING SERVICE
-          </span>
-          <span className="text-sm sm:text-base font-medium text-slate-700 mt-1 block truncate">
-            {summaryCards.highestCollectingService}
-          </span>
-          <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
-            {summaryCards.highestCollectingSubtext}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs p-3.5 sm:p-4">
-          <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
-            LARGEST SINGLE PAYMENT
-          </span>
-          <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 block">
-            {summaryCards.largestSinglePayment}
-          </span>
-          <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
-            {summaryCards.largestPaymentSubtext}
-          </span>
-        </div>
-      </div>
     </div>
   );
 };

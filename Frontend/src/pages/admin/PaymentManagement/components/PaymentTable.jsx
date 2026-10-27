@@ -3,8 +3,7 @@ import {
   Search,
   RotateCcw,
   Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
+  Download,
   X,
 } from "lucide-react";
 import {
@@ -111,22 +110,68 @@ const PaymentTable = ({
           item.utrNo,
           item.paymentDate,
           item.serviceExpiryDate,
+          item.paymentStatus,
         ];
-
-        const matches = searchableValues.some((val) =>
-          String(val || "")
-            .toLowerCase()
-            .includes(query)
+        return searchableValues.some((val) =>
+          String(val || "").toLowerCase().includes(query)
         );
-
-        if (!matches) {
-          return false;
-        }
       }
 
       return true;
     });
-  }, [selectedService, fromDate, toDate, searchQuery, paymentStatus]);
+  }, [mockTransactions, paymentStatus, selectedService, fromDate, toDate, searchQuery]);
+
+  // Handle CSV Export
+  const handleExport = () => {
+    if (!filteredTransactions.length) return;
+
+    const headers = [
+      "SN",
+      "HS Unique ID",
+      "Name",
+      "Email ID",
+      "Mobile No",
+      "Transaction ID",
+      "Service Name",
+      "Amount",
+      "Payment Method",
+      "UTR No",
+      "Payment Date",
+      "Service Expiry Date",
+      "Status",
+    ];
+
+    const csvRows = [
+      headers.join(","),
+      ...filteredTransactions.map((t, idx) =>
+        [
+          idx + 1,
+          `"${t.hsUniqueId || ""}"`,
+          `"${t.name || ""}"`,
+          `"${t.email || ""}"`,
+          `"${t.mobile || ""}"`,
+          `"${t.transactionId || ""}"`,
+          `"${t.serviceName || ""}"`,
+          `"${t.formattedAmount || ""}"`,
+          `"${t.paymentMethod || ""}"`,
+          `"${t.utrNo || ""}"`,
+          `"${t.paymentDate || ""}"`,
+          `"${t.serviceExpiryDate || ""}"`,
+          `"${t.paymentStatus || ""}"`,
+        ].join(",")
+      ),
+    ];
+
+    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", `payment_transactions_${new Date().toISOString().split("T")[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   // Pagination calculation
   const totalEntries = filteredTransactions.length;
@@ -335,41 +380,33 @@ const PaymentTable = ({
               </div>
             </div>
 
-            {/* Payment Status Dropdown matching exact mockup */}
-            <div className="w-[130px] shrink-0">
-              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-                Payment status
-              </label>
-              <select
-                value={paymentStatus}
-                onChange={(e) => {
-                  setPaymentStatus(e.target.value);
-                  setCurrentPage(1);
-                }}
-                className="w-full h-9 bg-white border border-slate-200 rounded-lg px-2.5 text-[11px] text-slate-600 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs font-normal cursor-pointer"
-              >
-                <option value="All Payments">All Payments</option>
-                <option value="Success">Success</option>
-                <option value="Pending">Pending</option>
-                <option value="Failed">Failed</option>
-              </select>
-            </div>
-
-            {/* Clear / Reset Button */}
+            {/* Reset Filters Button */}
             <div className="shrink-0">
               <button
                 type="button"
                 onClick={handleReset}
-                title="Clear all filters"
+                title="Reset all filters"
                 disabled={!hasActiveFilters}
-                className={`h-9 px-3 rounded-lg text-[11px] font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
+                className={`h-9 px-3 rounded-lg text-xs font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
                   hasActiveFilters
-                    ? "bg-red-50/80 hover:bg-red-100 text-red-600 border border-red-200 cursor-pointer"
-                    : "bg-white text-slate-400 border border-slate-200 opacity-60 cursor-not-allowed"
+                    ? "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-300 cursor-pointer"
+                    : "bg-white text-slate-400 border border-slate-200 opacity-50 cursor-not-allowed"
                 }`}
               >
-                <RotateCcw className={`w-3 h-3 ${hasActiveFilters ? "text-red-500" : "text-slate-400"}`} />
-                <span>Clear</span>
+                <RotateCcw className={`w-3.5 h-3.5 ${hasActiveFilters ? "text-slate-500" : "text-slate-400"}`} />
+                <span>Reset Filters</span>
+              </button>
+            </div>
+
+            {/* Export Button */}
+            <div className="shrink-0">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="h-9 px-3.5 rounded-lg bg-[#0A58D0] hover:bg-[#0848AA] text-white text-xs font-normal flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-white" />
+                <span>Export</span>
               </button>
             </div>
           </div>
