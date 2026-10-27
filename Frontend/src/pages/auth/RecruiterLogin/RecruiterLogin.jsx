@@ -93,7 +93,11 @@ export default function RecruiterLogin() {
       if (result.success) {
         console.log("✅ [RECRUITER LOGIN] Login successful!");
         toast.success("Login successful! Welcome back.");
-        navigate("/recruiter/dashboard");
+        const destination =
+          location.state?.from?.pathname ||
+          (typeof location.state?.from === "string" ? location.state.from : null) ||
+          "/recruiter/dashboard";
+        navigate(destination);
       } else {
         console.error("❌ [RECRUITER LOGIN] Login failed:", result.message);
         toast.error(result.message || "Login failed. Please check your credentials.");
