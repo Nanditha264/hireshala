@@ -21,6 +21,7 @@ import {
   Compass,
   Mail,
   School,
+  Building2,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -79,6 +80,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       name: "College Enquiries",
       path: "/admin/college-enquiries",
       icon: School,
+    },
+    {
+      name: "Company Enquiries",
+      path: "/admin/company-enquiries",
+      icon: Building2,
     },
     {
       name: "Enroll Internship Program",
