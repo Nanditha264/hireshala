@@ -1,7 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { UserPlus } from "lucide-react";
 import UserManagementStats from "./components/UserManagementStats";
 import UserManagementFilters from "./components/UserManagementFilters";
 import UserManagementTable from "./components/UserManagementTable";
+import AddUserModal from "./components/AddUserModal";
+import DeleteUserModal from "./components/DeleteUserModal";
+import BlockUserModal from "./components/BlockUserModal";
 import {
   DEFAULT_USER_STATS,
   MOCK_USERS_DATA,
@@ -39,6 +43,13 @@ const StudentAccountStatus = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [totalCount, setTotalCount] = useState(4892);
   const [serverUsers, setServerUsers] = useState(null);
+  const [localUsers, setLocalUsers] = useState(MOCK_USERS_DATA);
+
+  // Modal states
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isBlockModalOpen, setIsBlockModalOpen] = useState(false);
+  const [userToActOn, setUserToActOn] = useState(null);
 
   // Load account stats from backend or fallback to default
   const fetchStats = useCallback(async () => {
@@ -198,7 +209,7 @@ const StudentAccountStatus = () => {
 
   // Client-side filtering fallback for mock data
   const filteredMockUsers = useMemo(() => {
-    let result = [...MOCK_USERS_DATA];
+    let result = [...localUsers];
 
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
@@ -347,7 +358,7 @@ const StudentAccountStatus = () => {
     }
 
     return result;
-  }, [searchQuery, filters, fromDate, toDate, activeMetricFilter]);
+  }, [localUsers, searchQuery, filters, fromDate, toDate, activeMetricFilter]);
 
   const paginatedMockUsers = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -619,18 +630,111 @@ const StudentAccountStatus = () => {
         console.error("Metric export error:", err);
       }
     },
-    [serverUsers]
+    [serverUsers, localUsers]
   );
+
+  // Add new candidate account
+  const handleAddUser = useCallback((newUser) => {
+    setLocalUsers((prev) => [newUser, ...prev]);
+    setTotalCount((prev) => prev + 1);
+    setStats((prev) => ({
+      ...prev,
+      totalAccountsCreated: (
+        (parseInt(String(prev.totalAccountsCreated).replace(/,/g, ""), 10) || 0) + 1
+      ).toLocaleString(),
+      accountsCreatedToday: (
+        (parseInt(String(prev.accountsCreatedToday).replace(/,/g, ""), 10) || 0) + 1
+      ).toLocaleString(),
+    }));
+  }, []);
+
+  // Open Block / Unblock Modal
+  const handleOpenBlock = useCallback((user) => {
+    setUserToActOn(user);
+    setIsBlockModalOpen(true);
+  }, []);
+
+  // Confirm Block / Unblock
+  const handleConfirmBlock = useCallback((userId, shouldBlock) => {
+    setLocalUsers((prev) =>
+      prev.map((u) => {
+        if (u.id === userId) {
+          return {
+            ...u,
+            isBlocked: shouldBlock,
+            status: shouldBlock
+              ? "Blocked"
+              : u.profileCompleted
+              ? "Complete Profile"
+              : "Incomplete Profile",
+          };
+        }
+        return u;
+      })
+    );
+
+    if (serverUsers) {
+      setServerUsers((prev) =>
+        prev.map((u) => {
+          if (u.id === userId) {
+            return {
+              ...u,
+              isBlocked: shouldBlock,
+              status: shouldBlock
+                ? "Blocked"
+                : u.profileCompleted
+                ? "Complete Profile"
+                : "Incomplete Profile",
+            };
+          }
+          return u;
+        })
+      );
+    }
+  }, [serverUsers]);
+
+  // Open Delete Modal
+  const handleOpenDelete = useCallback((user) => {
+    setUserToActOn(user);
+    setIsDeleteModalOpen(true);
+  }, []);
+
+  // Confirm Delete
+  const handleConfirmDelete = useCallback((userId) => {
+    setLocalUsers((prev) => prev.filter((u) => u.id !== userId));
+    if (serverUsers) {
+      setServerUsers((prev) => prev.filter((u) => u.id !== userId));
+    }
+    setTotalCount((prev) => Math.max(0, prev - 1));
+    setStats((prev) => ({
+      ...prev,
+      totalAccountsCreated: (
+        Math.max(
+          0,
+          (parseInt(String(prev.totalAccountsCreated).replace(/,/g, ""), 10) || 0) - 1
+        )
+      ).toLocaleString(),
+    }));
+  }, [serverUsers]);
 
   return (
     <div className="space-y-5">
-      {/* 1. Page Title & Subtitle */}
+      {/* 1. Page Title & Subtitle + Add Account Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p className="text-xs text-slate-500 font-normal mt-0.5">
             Monitor registered candidate accounts, credentials, educational profiles, and account statuses.
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsAddModalOpen(true)}
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0A58D0] hover:bg-[#0848AA] text-white rounded-lg text-xs font-normal shadow-xs hover:shadow transition-all cursor-pointer self-start sm:self-auto shrink-0"
+        >
+          <UserPlus className="w-3.5 h-3.5 text-white" />
+          <span>Add Account</span>
+        </button>
       </div>
 
       {/* 2. Top 6 Metric Cards with click-to-filter & 1-click export */}
@@ -649,7 +753,7 @@ const StudentAccountStatus = () => {
           filters={filters}
           onFilterChange={handleFilterChange}
           onResetFilters={handleResetFilters}
-          tableData={serverUsers || MOCK_USERS_DATA}
+          tableData={serverUsers || localUsers}
           fromDate={fromDate}
           onFromDateChange={handleFromDateChange}
           toDate={toDate}
@@ -667,8 +771,37 @@ const StudentAccountStatus = () => {
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}
           isLoading={isLoading}
+          onBlock={handleOpenBlock}
+          onDelete={handleOpenDelete}
         />
       </div>
+
+      {/* Modals: Add User, Block User, Delete User */}
+      <AddUserModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAddUser={handleAddUser}
+      />
+
+      <BlockUserModal
+        isOpen={isBlockModalOpen}
+        user={userToActOn}
+        onClose={() => {
+          setIsBlockModalOpen(false);
+          setUserToActOn(null);
+        }}
+        onConfirm={handleConfirmBlock}
+      />
+
+      <DeleteUserModal
+        isOpen={isDeleteModalOpen}
+        user={userToActOn}
+        onClose={() => {
+          setIsDeleteModalOpen(false);
+          setUserToActOn(null);
+        }}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 };

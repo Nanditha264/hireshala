@@ -1,11 +1,32 @@
-import React, { memo, useState, useMemo } from "react";
-import { ChevronsUpDown } from "lucide-react";
+import React, { memo, useState, useMemo, useRef, useEffect } from "react";
+import { ChevronsUpDown, User, Calendar, Check } from "lucide-react";
 
 const IndividualHrTracker = memo(function IndividualHrTracker({
   hrAccounts = [],
 }) {
   const [trackerHr, setTrackerHr] = useState("Ananya Mehta");
-  const [trackerPeriod, setTrackerPeriod] = useState("This month");
+  const [trackerPeriod, setTrackerPeriod] = useState("Today");
+
+  // Dropdown open states
+  const [isHrOpen, setIsHrOpen] = useState(false);
+  const [isPeriodOpen, setIsPeriodOpen] = useState(false);
+
+  const hrDropdownRef = useRef(null);
+  const periodDropdownRef = useRef(null);
+
+  // Close dropdowns on outside click
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (hrDropdownRef.current && !hrDropdownRef.current.contains(event.target)) {
+        setIsHrOpen(false);
+      }
+      if (periodDropdownRef.current && !periodDropdownRef.current.contains(event.target)) {
+        setIsPeriodOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const trackerMetrics = useMemo(() => {
     const hr = hrAccounts.find((h) => h.name === trackerHr) || hrAccounts[0];
@@ -77,47 +98,128 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
 
   return (
     <div className="w-full">
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs font-['Inter',sans-serif]">
         <div>
-          <h3 className="text-sm sm:text-base font-semibold text-slate-800 tracking-tight">
+          <h3 className="text-sm sm:text-base font-medium text-slate-800 tracking-tight">
             Individual HR Tracker
           </h3>
           <p className="text-xs text-slate-400 font-normal mt-0.5">
             Track an HR's applications and payment amount by period.
           </p>
 
-          {/* Dropdown Filters: HR Selector + Period Selector */}
-          <div className="flex items-center gap-2 mt-3.5">
+          {/* Premium Selector UI: HR Selector + Period Selector */}
+          <div className="flex items-center gap-2.5 mt-3.5 flex-wrap">
             {/* HR Selector */}
-            <div className="relative">
-              <select
-                value={trackerHr}
-                onChange={(e) => setTrackerHr(e.target.value)}
-                className="appearance-none h-8 pl-3 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] cursor-pointer outline-none shadow-2xs"
+            <div className="relative" ref={hrDropdownRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsHrOpen((prev) => !prev);
+                  setIsPeriodOpen(false);
+                }}
+                className={`inline-flex items-center gap-2 h-8.5 px-3 rounded-lg text-xs font-normal transition-all cursor-pointer shadow-2xs ${
+                  isHrOpen
+                    ? "bg-white border border-[#005DF6] ring-1 ring-[#005DF6]/20 text-slate-800"
+                    : "bg-white border border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/70"
+                }`}
               >
-                {hrAccounts.map((h) => (
-                  <option key={h.id || h.name} value={h.name}>
-                    {h.name}
-                  </option>
-                ))}
-              </select>
-              <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <div className="w-4.5 h-4.5 rounded-full bg-blue-50 text-[#005DF6] flex items-center justify-center shrink-0">
+                  <User className="w-3 h-3" />
+                </div>
+                <span className="font-normal text-slate-700">{trackerHr}</span>
+                <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-0.5" />
+              </button>
+
+              {/* HR Options Menu */}
+              {isHrOpen && (
+                <div className="absolute left-0 top-full mt-1.5 w-56 bg-white border border-slate-200/90 rounded-xl shadow-lg py-1.5 z-40 max-h-60 overflow-y-auto">
+                  <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                    Select HR Account
+                  </div>
+                  {hrAccounts.map((h) => {
+                    const isSelected = h.name === trackerHr;
+                    return (
+                      <button
+                        key={h.id || h.name}
+                        type="button"
+                        onClick={() => {
+                          setTrackerHr(h.name);
+                          setIsHrOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 text-left text-xs font-normal flex items-center justify-between transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-blue-50/70 text-[#005DF6] font-medium"
+                            : "text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              h.status === "Active" ? "bg-emerald-500" : "bg-slate-300"
+                            }`}
+                          />
+                          <span className="truncate">{h.name}</span>
+                        </div>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-[#005DF6] shrink-0 ml-2" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Period Selector */}
-            <div className="relative">
-              <select
-                value={trackerPeriod}
-                onChange={(e) => setTrackerPeriod(e.target.value)}
-                className="appearance-none h-8 pl-3 pr-7 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 hover:border-slate-300 focus:border-[#005DF6] cursor-pointer outline-none shadow-2xs"
+            <div className="relative" ref={periodDropdownRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPeriodOpen((prev) => !prev);
+                  setIsHrOpen(false);
+                }}
+                className={`inline-flex items-center gap-2 h-8.5 px-3 rounded-lg text-xs font-normal transition-all cursor-pointer shadow-2xs ${
+                  isPeriodOpen
+                    ? "bg-white border border-[#005DF6] ring-1 ring-[#005DF6]/20 text-slate-800"
+                    : "bg-white border border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50/70"
+                }`}
               >
-                {["Today", "This month", "This year", "All time"].map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
-              </select>
-              <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="font-normal text-slate-700">{trackerPeriod}</span>
+                <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-0.5" />
+              </button>
+
+              {/* Period Options Menu */}
+              {isPeriodOpen && (
+                <div className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 bg-white border border-slate-200/90 rounded-xl shadow-lg py-1.5 z-40">
+                  <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 border-b border-slate-100">
+                    Select Period
+                  </div>
+                  {["Today", "This month", "This year", "All time"].map((p) => {
+                    const isSelected = p === trackerPeriod;
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => {
+                          setTrackerPeriod(p);
+                          setIsPeriodOpen(false);
+                        }}
+                        className={`w-full px-3 py-2 text-left text-xs font-normal flex items-center justify-between transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-blue-50/70 text-[#005DF6] font-medium"
+                            : "text-slate-700 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span>{p}</span>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-[#005DF6] shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
@@ -125,19 +227,19 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
           <div className="mt-5 divide-y divide-slate-100 text-xs">
             <div className="py-2.5 flex items-center justify-between">
               <span className="text-slate-600 font-normal">Paid applications</span>
-              <span className="font-semibold text-slate-800 text-sm">
+              <span className="font-medium text-slate-800 text-sm">
                 {trackerMetrics.paidApplications}
               </span>
             </div>
             <div className="py-2.5 flex items-center justify-between">
               <span className="text-slate-600 font-normal">Payment amount</span>
-              <span className="font-semibold text-slate-800 text-sm">
+              <span className="font-medium text-slate-800 text-sm">
                 ₹{trackerMetrics.paymentAmount.toLocaleString("en-IN")}
               </span>
             </div>
             <div className="py-2.5 flex items-center justify-between">
               <span className="text-slate-600 font-normal">Interview completed</span>
-              <span className="font-semibold text-slate-800 text-sm">
+              <span className="font-medium text-slate-800 text-sm">
                 {trackerMetrics.interviewCompleted}
               </span>
             </div>

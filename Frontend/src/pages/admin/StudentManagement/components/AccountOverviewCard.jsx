@@ -107,9 +107,8 @@ const AccountOverviewCard = () => {
                                                 setTimeframe(option);
                                                 setIsOpen(false);
                                             }}
-                                            className={`w-full text-left px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors ${
-                                                isSelected ? "bg-blue-50 text-[#2563EB]" : "text-slate-700 hover:bg-slate-50"
-                                            }`}
+                                            className={`w-full text-left px-3.5 py-2 text-xs sm:text-sm font-semibold flex items-center justify-between transition-colors ${isSelected ? "bg-blue-50 text-[#2563EB]" : "text-slate-700 hover:bg-slate-50"
+                                                }`}
                                         >
                                             <span>{option}</span>
                                             {isSelected && <Check className="w-3.5 h-3.5 text-[#2563EB]" />}
