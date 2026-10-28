@@ -9,7 +9,7 @@ export default function StatCard({ title, value, subtext }) {
             {title}
           </span>
         </div>
-        <span className="text-2xl sm:text-3xl font-medium text-slate-800 mt-1 block tracking-tight leading-none">
+        <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 leading-snug block">
           {value}
         </span>
       </div>

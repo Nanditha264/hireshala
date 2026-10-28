@@ -42,3 +42,5 @@ export const mockJobDetailsData = {
     "Compensation and other benefits are subject to the details confirmed by the employer.",
   employeeBenefits: []
 };
+
+export default mockJobDetailsData;

@@ -273,14 +273,7 @@ export default function RecruiterAccountStatus() {
         </div>
 
         {/* Export Data Button */}
-        <button
-          type="button"
-          onClick={() => handleExportCSV(data)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 shadow-sm transition-all self-start sm:self-auto cursor-pointer"
-        >
-          <Download size={14} className="text-slate-500" />
-          Export Data
-        </button>
+
       </div>
 
       {/* 4 KPI Cards */}

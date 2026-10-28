@@ -8,10 +8,12 @@ export default function ViewRecruiterModal({
   onClose,
   onUpdateStatus,
   onDelete,
+  onRequestConfirmation,
 }) {
-  const [confirmation, setConfirmation] = useState({
+  const [localConfirmation, setLocalConfirmation] = useState({
     isOpen: false,
     actionType: 'approve',
+    targetStatus: '',
     onConfirm: () => {},
   });
 
@@ -48,12 +50,22 @@ export default function ViewRecruiterModal({
       : []),
   ];
 
-  const requestConfirmation = (actionType, onConfirm) => {
-    setConfirmation({
-      isOpen: true,
-      actionType,
-      onConfirm,
-    });
+  const triggerConfirmation = (actionType, onConfirm, targetStatus = '') => {
+    if (onRequestConfirmation) {
+      onRequestConfirmation({
+        actionType,
+        recruiter,
+        targetStatus,
+        onConfirm,
+      });
+    } else {
+      setLocalConfirmation({
+        isOpen: true,
+        actionType,
+        targetStatus,
+        onConfirm,
+      });
+    }
   };
 
   const isBlocked = recruiter.accessStatus === 'Blocked' || recruiter.status === 'Blacklist';
@@ -118,16 +130,16 @@ export default function ViewRecruiterModal({
             </div>
           </div>
 
-          {/* Footer Actions with Confirmation */}
+          {/* Footer Actions with Confirmation Required */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-white border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2">
               {/* Approve & Verify Button */}
               <button
                 type="button"
                 onClick={() =>
-                  requestConfirmation('approve', () => {
+                  triggerConfirmation('approve', () => {
                     onUpdateStatus?.(recruiter.id, 'Verified', 'Not blocked');
-                  })
+                  }, 'Verified')
                 }
                 className="inline-flex items-center gap-1.5 bg-[#005DF6] hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm transition-colors cursor-pointer"
               >
@@ -139,9 +151,9 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  requestConfirmation('reject', () => {
+                  triggerConfirmation('reject', () => {
                     onUpdateStatus?.(recruiter.id, 'Rejected');
-                  })
+                  }, 'Rejected')
                 }
                 className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
               >
@@ -161,13 +173,13 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  requestConfirmation(isBlocked ? 'unblock' : 'block', () => {
+                  triggerConfirmation(isBlocked ? 'unblock' : 'block', () => {
                     onUpdateStatus?.(
                       recruiter.id,
                       recruiter.status === 'Blacklist' && isBlocked ? 'Verified' : recruiter.status,
                       isBlocked ? 'Not blocked' : 'Blocked'
                     );
-                  })
+                  }, isBlocked ? 'Not blocked' : 'Blocked')
                 }
                 className="border border-amber-300 text-amber-700 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
               >
@@ -178,9 +190,9 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  requestConfirmation('blacklist', () => {
+                  triggerConfirmation('blacklist', () => {
                     onUpdateStatus?.(recruiter.id, 'Blacklist', 'Blocked');
-                  })
+                  }, 'Blacklist')
                 }
                 className="border border-purple-300 text-purple-700 hover:bg-purple-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
               >
@@ -191,7 +203,7 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  requestConfirmation('delete', () => {
+                  triggerConfirmation('delete', () => {
                     onDelete?.(recruiter.id);
                     onClose();
                   })
@@ -213,14 +225,17 @@ export default function ViewRecruiterModal({
         </div>
       </div>
 
-      {/* Confirmation Modal */}
-      <StatusConfirmationModal
-        isOpen={confirmation.isOpen}
-        onClose={() => setConfirmation((prev) => ({ ...prev, isOpen: false }))}
-        onConfirm={confirmation.onConfirm}
-        actionType={confirmation.actionType}
-        recruiter={recruiter}
-      />
+      {/* Local Confirmation Modal Fallback */}
+      {!onRequestConfirmation && (
+        <StatusConfirmationModal
+          isOpen={localConfirmation.isOpen}
+          onClose={() => setLocalConfirmation((prev) => ({ ...prev, isOpen: false }))}
+          onConfirm={localConfirmation.onConfirm}
+          actionType={localConfirmation.actionType}
+          recruiter={recruiter}
+          targetStatus={localConfirmation.targetStatus}
+        />
+      )}
     </>
   );
 }
