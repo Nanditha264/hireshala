@@ -60,19 +60,19 @@ const PaymentStatsCards = ({
       </div>
 
       {/* Top 4 KPI Summary Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-['Inter']">
         {cards.map((card) => (
           <div
             key={card.id}
-            className="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/70 shadow-2xs hover:shadow-xs transition-all duration-200"
+            className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all duration-200"
           >
-            <span className="text-[10px] font-normal tracking-wider text-slate-400 uppercase block">
+            <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-1 truncate">
               {card.label}
             </span>
-            <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 leading-snug block">
+            <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
               {card.value}
             </span>
-            <span className="text-[11px] text-slate-400 font-normal mt-0.5 block">
+            <span className="text-[11px] text-slate-400 font-normal mt-1 block truncate">
               {card.subtext}
             </span>
           </div>

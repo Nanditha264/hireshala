@@ -191,42 +191,42 @@ export default function EnrollInternshipTable({
                 return (
                   <tr
                     key={row.uniqueId || row.id || idx}
-                    className="group hover:bg-blue-50/25 transition-colors"
+                    className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* S.NO */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center text-slate-400 font-normal whitespace-nowrap">
                       {displayIndex}
                     </td>
 
                     {/* NAME */}
-                    <td className="py-3.5 px-4 text-xs font-medium text-slate-800 whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                       {row.name}
                     </td>
 
                     {/* UNIQUE ID */}
-                    <td className="py-3.5 px-4 text-xs font-medium text-[#005DF6] whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-blue-600 font-normal whitespace-nowrap">
                       {row.uniqueId}
                     </td>
 
                     {/* EMAIL */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.email}
                     </td>
 
                     {/* MOBILE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.mobile}
                     </td>
 
                     {/* ENROLLMENT DATE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.enrollmentDate}
                     </td>
 
                     {/* TIME CYCLE */}
-                    <td className="py-3.5 px-4 text-xs whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       {row.status === "Selected" || row.status === "Refund" ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium border border-slate-200/80 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-normal text-[10px]">
                           <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                           Close
                         </span>
@@ -234,9 +234,9 @@ export default function EnrollInternshipTable({
                         <span
                           className={`inline-flex items-center gap-1 text-[11px] ${
                             parseInt(row.timeCycle, 10) <= 7
-                              ? "px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-medium border border-rose-200/80"
+                              ? "px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-normal border border-rose-200/80"
                               : parseInt(row.timeCycle, 10) <= 12
-                              ? "px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium border border-amber-200/70"
+                              ? "px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-normal border border-amber-200/70"
                               : "text-slate-600 font-normal"
                           }`}
                         >
@@ -246,21 +246,20 @@ export default function EnrollInternshipTable({
                     </td>
 
                     {/* INTERNSHIP PROFILE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-700 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-600 font-normal whitespace-nowrap">
                       {row.internshipProfile}
                     </td>
 
                     {/* STATUS BADGE */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       {getStatusBadge(row.status)}
                     </td>
 
                     {/* FIXED / STICKY ACTION BUTTON */}
-                    <td className="py-3 px-4 text-center whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-blue-50/25 shadow-[-6px_0_12px_rgba(0,0,0,0.03)] transition-colors">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton
                         onClick={() => onView(row)}
                         label="View"
-                        className="mx-auto"
                       />
                     </td>
                   </tr>

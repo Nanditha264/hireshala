@@ -28,6 +28,8 @@ const INITIAL_FILTERS = {
   internshipExp: "",
   fullTimeExp: "",
   totalExp: "",
+  opportunities: "",
+  openToWork: "",
   status: "",
 };
 
@@ -98,14 +100,14 @@ const StudentAccountStatus = () => {
           activeMetricFilter === "today"
             ? "today"
             : activeMetricFilter === "month"
-            ? "last_month"
-            : undefined,
+              ? "last_month"
+              : undefined,
         profileStatus:
           activeMetricFilter === "completed" || filters.status === "Complete Profile"
             ? "complete"
             : activeMetricFilter === "incomplete" || filters.status === "Incomplete Profile"
-            ? "incomplete"
-            : undefined,
+              ? "incomplete"
+              : undefined,
       };
       const res = await getCandidatesList(params);
       const rawStudents =
@@ -285,6 +287,22 @@ const StudentAccountStatus = () => {
     if (filters.totalExp && filters.totalExp !== "All Ranges") {
       result = result.filter((u) => u && u.totalExp === filters.totalExp);
     }
+    if (filters.opportunities && filters.opportunities !== "All Opportunities") {
+      result = result.filter(
+        (u) =>
+          u &&
+          String(u.opportunities || u.opportunity || "")
+            .toLowerCase() === filters.opportunities.toLowerCase()
+      );
+    }
+    if (filters.openToWork && filters.openToWork !== "All Options") {
+      result = result.filter(
+        (u) =>
+          u &&
+          String(u.openToWork || "")
+            .toLowerCase() === filters.openToWork.toLowerCase()
+      );
+    }
     if (filters.status && filters.status !== "All Statuses") {
       result = result.filter((u) => {
         if (!u) return false;
@@ -458,7 +476,9 @@ const StudentAccountStatus = () => {
             "Internship Exp",
             "Full Time Exp",
             "Total Exp",
-            "Which role are you looking for?",
+            "Looking For Role",
+            "Opportunities",
+            "Open to Work",
             "Status",
           ];
           const rows = displayedUsers.map((u) => [
@@ -480,6 +500,9 @@ const StudentAccountStatus = () => {
             `"${u.internshipExp}"`,
             `"${u.fullTimeExp}"`,
             `"${u.totalExp}"`,
+            `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
+            `"${u.opportunities || u.opportunity || "internship"}"`,
+            `"${u.openToWork || "yes i am open"}"`,
             `"${u.status === "Complete Profile" ||
               u.status === "Completed" ||
               u.status === "Active" ||
@@ -577,7 +600,9 @@ const StudentAccountStatus = () => {
           "Internship Exp",
           "Full Time Exp",
           "Total Exp",
-          "Which role are you looking for?",
+          "Looking For Role",
+          "Opportunities",
+          "Open to Work",
           "Status",
           "Created Date",
         ];
@@ -602,13 +627,14 @@ const StudentAccountStatus = () => {
           `"${u.fullTimeExp || ""}"`,
           `"${u.totalExp || ""}"`,
           `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
-          `"${
-            u.status === "Complete Profile" ||
+          `"${u.opportunities || u.opportunity || "internship"}"`,
+          `"${u.openToWork || "yes i am open"}"`,
+          `"${u.status === "Complete Profile" ||
             u.status === "Completed" ||
             u.status === "Active" ||
             u.profileCompleted === true
-              ? "Complete Profile"
-              : "Incomplete Profile"
+            ? "Complete Profile"
+            : "Incomplete Profile"
           }"`,
           `"${u.createdAt || u.createdDate || ""}"`,
         ]);
@@ -665,8 +691,8 @@ const StudentAccountStatus = () => {
             status: shouldBlock
               ? "Blocked"
               : u.profileCompleted
-              ? "Complete Profile"
-              : "Incomplete Profile",
+                ? "Complete Profile"
+                : "Incomplete Profile",
           };
         }
         return u;
@@ -683,8 +709,8 @@ const StudentAccountStatus = () => {
               status: shouldBlock
                 ? "Blocked"
                 : u.profileCompleted
-                ? "Complete Profile"
-                : "Incomplete Profile",
+                  ? "Complete Profile"
+                  : "Incomplete Profile",
             };
           }
           return u;
@@ -727,14 +753,7 @@ const StudentAccountStatus = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0A58D0] hover:bg-[#0848AA] text-white rounded-lg text-xs font-normal shadow-xs hover:shadow transition-all cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          <UserPlus className="w-3.5 h-3.5 text-white" />
-          <span>Add Account</span>
-        </button>
+
       </div>
 
       {/* 2. Top 6 Metric Cards with click-to-filter & 1-click export */}

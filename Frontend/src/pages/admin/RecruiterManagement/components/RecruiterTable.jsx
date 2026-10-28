@@ -502,38 +502,37 @@ const RecruiterTable = ({
           {/* HEADER */}
 
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-
-              <th className="w-[65px] px-4 py-3.5 text-left font-inter font-medium">
-                S NO
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="w-[60px] px-3 py-3 text-center">
+                S.No
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                RECRUITER
+              <th className="px-3 py-3 text-left">
+                Recruiter
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                COMPANY
+              <th className="px-3 py-3 text-left">
+                Company
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                EMAIL
+              <th className="px-3 py-3 text-left">
+                Email
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                STATUS
+              <th className="px-3 py-3 text-left">
+                Status
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                ACCOUNT TYPE
+              <th className="px-3 py-3 text-left">
+                Account Type
               </th>
 
-              <th className="px-4 py-3.5 text-left font-inter font-medium">
-                CREATED DATE
+              <th className="px-3 py-3 text-left">
+                Created Date
               </th>
 
-              <th className="px-4 py-3.5 text-center font-inter font-medium">
-                ACTIONS
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">
+                Actions
               </th>
             </tr>
           </thead>
@@ -546,49 +545,54 @@ const RecruiterTable = ({
                 (item, index) => (
                   <tr
                     key={item.id}
-                    className="border-t border-slate-100 transition-colors hover:bg-blue-50/25"
+                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                   >
-                    <td className="px-4 py-3.5 font-inter text-xs text-slate-400">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-400">
                       {startIndex + index + 1}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-inter text-xs font-medium text-slate-800">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-700">
                       {item.recruiter}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-inter text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.company}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-inter text-xs text-slate-600">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.email}
                     </td>
 
-                    <td className="px-4 py-3.5">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <span
-                        className={`font-inter text-xs font-medium ${getStatusClass(
-                          item.status
-                        )}`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal ${
+                          item.status?.toLowerCase() === "active"
+                            ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+                            : item.status?.toLowerCase() === "pending"
+                            ? "bg-amber-50 text-amber-600 border border-amber-200/60"
+                            : "bg-rose-50 text-rose-600 border border-rose-200/60"
+                        }`}
                       >
                         {item.status}
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-inter text-xs font-medium text-[#005DF6]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-blue-600">
                       {item.accountType}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 py-3.5 font-inter text-xs text-slate-500">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.createdDate}
                     </td>
 
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton
                         onClick={() =>
                           setSelectedRecruiter(
                             item
                           )
                         }
+                        label="View"
                       />
                     </td>
                   </tr>

@@ -452,8 +452,8 @@ const PaymentTable = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[11px] font-['Inter',sans-serif]">
             <thead>
-              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                <th className="py-3 px-3 whitespace-nowrap">SN</th>
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+                <th className="py-3 px-3 whitespace-nowrap text-center w-12">S.No</th>
                 <th className="py-3 px-3 whitespace-nowrap">HS Unique ID</th>
                 <th className="py-3 px-3 whitespace-nowrap">Name</th>
                 <th className="py-3 px-3 whitespace-nowrap">Email ID</th>

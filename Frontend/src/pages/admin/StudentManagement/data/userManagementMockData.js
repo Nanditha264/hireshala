@@ -674,6 +674,18 @@ const RAW_MOCK_USERS_DATA = [
 
 export const STATUS_OPTIONS = ["All Statuses", "Complete Profile", "Incomplete Profile"];
 
+export const OPPORTUNITY_OPTIONS = [
+  "internship",
+  "internship+fresher job",
+  "fresher job",
+  "exp job",
+];
+
+export const OPEN_TO_WORK_OPTIONS = [
+  "yes i am open",
+  "not now",
+];
+
 const getRelativeDateStr = (daysAgo = 0) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
@@ -694,8 +706,15 @@ export const MOCK_USERS_DATA = RAW_MOCK_USERS_DATA.map((u, idx) => {
   const isComplete = idx % 4 !== 1;
   const profilePercentage = isComplete ? 100 : [35, 45, 60, 50, 40][idx % 5];
 
+  const oppList = ["internship", "internship+fresher job", "fresher job", "exp job"];
+  const openWorkList = ["yes i am open", "not now"];
+  const lastLoginList = ["Today, 10:30 AM", "Yesterday, 04:15 PM", "2 days ago", "5 days ago", "12 hours ago"];
+
   return {
     ...u,
+    opportunities: u.opportunities || oppList[idx % oppList.length],
+    openToWork: u.openToWork || openWorkList[idx % openWorkList.length],
+    lastLogin: u.lastLogin || lastLoginList[idx % lastLoginList.length],
     createdAt: getRelativeDateStr(daysAgo),
     createdDate: getRelativeDateStr(daysAgo),
     status: isComplete ? "Complete Profile" : "Incomplete Profile",

@@ -1,6 +1,7 @@
 import React, { memo, useState, useMemo, useEffect } from "react";
 import { Search, Download, ChevronDown, RotateCcw, X, Trash2 } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 import { HR_STATUS_OPTIONS } from "../data/mockManagedHiringData";
 
 const HrAccountListTable = memo(function HrAccountListTable({
@@ -205,8 +206,8 @@ const HrAccountListTable = memo(function HrAccountListTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[960px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
-              <th className="w-10 px-3.5 py-3 text-center">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="w-10 px-3 py-3 text-center">
                 <input
                   type="checkbox"
                   aria-label="Select all HRs on this page"
@@ -218,21 +219,21 @@ const HrAccountListTable = memo(function HrAccountListTable({
                   className="w-4 h-4 rounded border-slate-300 text-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 cursor-pointer accent-[#005DF6]"
                 />
               </th>
-              <th className="px-4 py-3">HR NAME / ID</th>
-              <th className="px-4 py-3">EMAIL ID</th>
-              <th className="px-4 py-3">MOBILE NO.</th>
+              <th className="px-3 py-3">HR NAME / ID</th>
+              <th className="px-3 py-3">EMAIL ID</th>
+              <th className="px-3 py-3">MOBILE NO.</th>
               <th className="px-3 py-3 text-center">TODAY</th>
               <th className="px-3 py-3 text-center">THIS MONTH</th>
               <th className="px-3 py-3 text-center">THIS YEAR</th>
               <th className="px-3 py-3 text-center">ALL TIME</th>
-              <th className="px-4 py-3 text-center">STATUS</th>
-              <th className="px-4 py-3 text-center">ACTION</th>
+              <th className="px-3 py-3 text-center">STATUS</th>
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">ACTION</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
+          <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {paginatedAccounts.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-slate-400 font-normal">
+                <td colSpan={10} className="py-12 text-center text-slate-400 font-normal text-xs">
                   No HR accounts found matching your search.
                 </td>
               </tr>
@@ -242,11 +243,12 @@ const HrAccountListTable = memo(function HrAccountListTable({
                 return (
                   <tr
                     key={hr.id}
-                    className={`hover:bg-slate-50/70 transition-colors group ${isSelected ? "bg-blue-50/25" : ""
-                      }`}
+                    className={`group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600 ${
+                      isSelected ? "bg-blue-50/25" : ""
+                    }`}
                   >
                     {/* Checkbox */}
-                    <td className="w-10 px-3.5 py-3 text-center">
+                    <td className="w-10 px-3 py-2.5 text-center">
                       <input
                         type="checkbox"
                         aria-label={`Select ${hr.name}`}
@@ -257,55 +259,52 @@ const HrAccountListTable = memo(function HrAccountListTable({
                     </td>
 
                     {/* Name + ID */}
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-2.5">
-
-                        <div>
-                          <span className="font-medium text-slate-700 block leading-snug">
-                            {hr.name}
-                          </span>
-                          <span className="text-[11px] text-slate-400 font-normal block leading-tight">
-                            {hr.hrId}
-                          </span>
-                        </div>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <div>
+                        <span className="font-normal text-slate-700 block leading-snug">
+                          {hr.name}
+                        </span>
+                        <span className="text-[10px] text-blue-600 font-normal block leading-tight">
+                          {hr.hrId}
+                        </span>
                       </div>
                     </td>
 
                     {/* Email */}
-                    <td className="px-4 py-3 text-slate-600 font-normal whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {hr.email}
                     </td>
 
                     {/* Mobile */}
-                    <td className="px-4 py-3 text-slate-600 font-normal whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {hr.mobile}
                     </td>
 
                     {/* Today */}
-                    <td className="px-3 py-3 text-center font-medium text-slate-700 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-700 whitespace-nowrap">
                       {hr.today}
                     </td>
 
                     {/* This Month */}
-                    <td className="px-3 py-3 text-center font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {hr.thisMonth}
                     </td>
 
                     {/* This Year */}
-                    <td className="px-3 py-3 text-center font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {hr.thisYear}
                     </td>
 
                     {/* All Time */}
-                    <td className="px-3 py-3 text-center font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {hr.allTime.toLocaleString()}
                     </td>
 
                     {/* Status Badge */}
-                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${hr.status === "Active"
-                            ? "bg-emerald-50 text-emerald-600 border-emerald-200"
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal border ${hr.status === "Active"
+                            ? "bg-emerald-50 text-emerald-600 border-emerald-200/60"
                             : "bg-slate-100 text-slate-500 border-slate-200"
                           }`}
                       >
@@ -314,26 +313,23 @@ const HrAccountListTable = memo(function HrAccountListTable({
                     </td>
 
                     {/* Action buttons */}
-                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
+                        <ViewButton
                           onClick={() => onView && onView(hr)}
-                          className="px-2.5 py-1 text-[11px] font-normal text-[#005DF6] hover:text-[#004ECC] hover:bg-blue-50 border border-blue-200/80 rounded-md transition-all cursor-pointer shadow-2xs"
-                        >
-                          View
-                        </button>
+                          label="View"
+                        />
                         <button
                           type="button"
                           onClick={() => onEdit && onEdit(hr)}
-                          className="px-2.5 py-1 text-[11px] font-normal text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-all cursor-pointer shadow-2xs"
+                          className="px-2 py-1 text-[10px] font-normal text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-all cursor-pointer shadow-2xs"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => onDelete && onDelete(hr)}
-                          className="px-2.5 py-1 text-[11px] font-normal text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-rose-200/80 rounded-md transition-all cursor-pointer shadow-2xs"
+                          className="px-2 py-1 text-[10px] font-normal text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-rose-200/80 rounded-md transition-all cursor-pointer shadow-2xs"
                         >
                           Delete
                         </button>

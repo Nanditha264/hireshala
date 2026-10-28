@@ -48,46 +48,28 @@ const SubAdminSessionsCard = ({ sessions, onRevokeSession }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[700px] sm:min-w-[750px]">
           <thead>
-            <tr className="bg-[#EBF3FF] border-b-2 border-[#C6C6CD] min-h-[48px] sm:h-[72px]">
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="px-4 sm:px-6 py-3 font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 SUB-ADMIN
               </th>
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+              <th className="px-4 sm:px-6 py-3 font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 DEVICE &amp; BROWSER
               </th>
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+              <th className="px-4 sm:px-6 py-3 font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 IP ADDRESS
               </th>
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+              <th className="px-4 sm:px-6 py-3 font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 LOCATION
               </th>
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+              <th className="px-4 sm:px-6 py-3 font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 LAST ACTIVITY
               </th>
-              <th
-                className="px-3 sm:px-6 py-2.5 sm:py-0 align-middle text-right font-inter font-bold text-[10px] sm:text-[12px] leading-[14px] sm:leading-[16px] tracking-[0.4px] text-[#45464D] uppercase whitespace-nowrap"
-                style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#45464D" }}
-              >
+              <th className="px-4 sm:px-6 py-3 text-right font-medium text-[11px] tracking-wider text-slate-400 uppercase whitespace-nowrap">
                 ACTION
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y-2 divide-[#C6C6CD] bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {sessions.map((sess) => {
               // Custom avatar backgrounds matching Figma design
               let avatarStyle = "bg-[#0058BE] text-white";

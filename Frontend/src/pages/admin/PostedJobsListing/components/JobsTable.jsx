@@ -485,7 +485,7 @@ export default function JobsTable({
                 setCurrentPage(1);
               }}
               placeholder="Search job, company, recruiter, email..."
-              className="w-full h-10 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
+              className="w-full h-9 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
             />
             {searchTerm && (
               <button
@@ -509,7 +509,7 @@ export default function JobsTable({
                 setWorkModeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All work modes">All work modes</option>
               <option value="Remote">Remote</option>
@@ -517,7 +517,7 @@ export default function JobsTable({
               <option value="On-site">On-site</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -530,14 +530,14 @@ export default function JobsTable({
                 setPostTypeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All post types">All post types</option>
               <option value="Paid">Paid</option>
               <option value="Free">Free</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -550,7 +550,7 @@ export default function JobsTable({
                 setLocationFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All locations">All locations</option>
               {locations.map((loc) => (
@@ -560,7 +560,7 @@ export default function JobsTable({
               ))}
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -573,14 +573,14 @@ export default function JobsTable({
                 setPackageFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All packages">All packages</option>
               <option value="> 15 LPA">&gt; 15 LPA</option>
               <option value="<= 15 LPA">&lt;= 15 LPA</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -609,26 +609,26 @@ export default function JobsTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1550px] text-left border-collapse text-xs">
+        <table className="w-full min-w-[1550px] text-left border-collapse text-[11px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-              <th className="px-3 py-3.5 text-center w-[50px]">S.NO.</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[200px]">JOB PROFILE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER NAME</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER ID</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[150px]">COMPANY NAME</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[110px]">MOBILE NO.</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[180px]">EMAIL ID</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[120px]">PACKAGE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[100px]">WORK MODE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[100px]">LOCATION</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[105px]">DATE POSTED</th>
-              <th className="px-3.5 py-3.5 text-center min-w-[110px]">STATUS</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[220px]">APPLICATIONS / ACTIVITY</th>
-              <th className="px-3.5 py-3.5 text-center min-w-[80px]">ACTION</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="px-3 py-3 text-center w-[50px]">S.NO.</th>
+              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">JOB PROFILE</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER NAME</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER ID</th>
+              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">COMPANY NAME</th>
+              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">MOBILE NO.</th>
+              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">EMAIL ID</th>
+              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">PACKAGE</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">WORK MODE</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">LOCATION</th>
+              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">DATE POSTED</th>
+              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">STATUS</th>
+              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">APPLICATIONS / ACTIVITY</th>
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">ACTION</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
             {paginatedJobs.length === 0 ? (
               <tr>
                 <td
@@ -673,94 +673,86 @@ export default function JobsTable({
                 return (
                   <tr
                     key={item.job_id || item.id || idx}
-                    className="hover:bg-slate-50/60 transition-colors"
+                    className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* 1. S.NO. */}
-                    <td className="px-3 py-3.5 text-center text-slate-400 font-normal">
+                    <td className="px-3 py-2.5 text-center text-slate-400 font-normal">
                       {(currentPage - 1) * rowsPerPage + idx + 1}
                     </td>
 
                     {/* 2. JOB PROFILE */}
-                    <td className="px-3.5 py-3.5 text-left">
-                      <div className="font-medium text-slate-800 leading-tight">
-                        {title}
-                      </div>
+                    <td className="px-3 py-2.5 text-left font-normal text-slate-700 whitespace-nowrap">
+                      {title}
                     </td>
 
                     {/* 3. RECRUITER NAME */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {recruiterName}
                     </td>
 
                     {/* 4. RECRUITER ID */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                    <td className="px-3 py-2.5 text-left text-blue-600 font-normal whitespace-nowrap">
                       {recruiterID}
                     </td>
 
                     {/* 5. COMPANY NAME */}
-                    <td className="px-3.5 py-3.5 text-left font-normal text-slate-600">
+                    <td className="px-3 py-2.5 text-left font-normal text-slate-600 whitespace-nowrap">
                       {company}
                     </td>
 
                     {/* 6. MOBILE NO. */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
                       {mobile}
                     </td>
 
                     {/* 7. EMAIL ID */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
                       {email}
                     </td>
 
                     {/* 8. PACKAGE */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-700 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-700 font-normal whitespace-nowrap">
                       {packageVal}
                     </td>
 
                     {/* 9. WORK MODE */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {mode}
                     </td>
 
                     {/* 10. LOCATION */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {location}
                     </td>
 
-
-
-
                     {/* 12. DATE POSTED */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
                       {postedDate}
                     </td>
 
                     {/* 13. STATUS */}
-                    <td className="px-3.5 py-3.5 text-center">
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
                       {getStatusBadge(rawStatus)}
                     </td>
 
                     {/* 14. APPLICATIONS / ACTIVITY */}
-                    <td className="px-3.5 py-3.5 text-left">
-                      <div>
-                        <p className="text-[11px] text-slate-500 font-normal mb-1.5 leading-tight">
-                          {activity.totalApplications ?? 0} apps ·{' '}
-                          {activity.selected ?? 0} selected ·{' '}
-                          {activity.rejected ?? 0} rejected ·{' '}
-                          {activity.pendingInterview ?? 0} pending interview
-                        </p>
+                    <td className="px-3 py-2.5 text-left whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-500 font-normal leading-tight">
+                          {activity.totalApplications ?? 0} apps
+                        </span>
                         <button
                           type="button"
                           onClick={() => handleOpenApplicationsModal(item)}
-                          className="px-3 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[11px] font-medium shadow-2xs transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[10px] font-normal shadow-2xs transition-colors cursor-pointer"
                         >
-                          View applications
+                          Applications
                         </button>
                       </div>
                     </td>
 
                     {/* 15. ACTION */}
-                    <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton
                         onClick={() => handleOpenViewModal(item)}
                         label="View"

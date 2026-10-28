@@ -275,6 +275,31 @@ const UserManagementFilters = memo(function UserManagementFilters({
       internshipExp: getUnique("internshipExp"),
       fullTimeExp: getUnique("fullTimeExp"),
       totalExp: getUnique("totalExp"),
+      opportunities: (() => {
+        const set = new Set();
+        data.forEach((row) => {
+          const val = row.opportunities || row.opportunity;
+          if (val) set.add(String(val).trim());
+        });
+        const defaultList = [
+          "internship",
+          "internship+fresher job",
+          "fresher job",
+          "exp job",
+        ];
+        defaultList.forEach((item) => set.add(item));
+        return Array.from(set);
+      })(),
+      openToWork: (() => {
+        const set = new Set();
+        data.forEach((row) => {
+          const val = row.openToWork;
+          if (val) set.add(String(val).trim());
+        });
+        const defaultList = ["yes i am open", "not now"];
+        defaultList.forEach((item) => set.add(item));
+        return Array.from(set);
+      })(),
       status: ["Complete Profile", "Incomplete Profile"],
     };
   }, [tableData]);
@@ -286,10 +311,10 @@ const UserManagementFilters = memo(function UserManagementFilters({
     ).length;
   }, [filters]);
 
-  // All 12 filters structured in exact 4-column balanced layout
+  // All 14 filters structured in balanced layout
   const filterList = useMemo(
     () => [
-      // Row 1: Demographics & Geography (4 items)
+      // Row 1: Demographics & Geography
       {
         key: "gender",
         label: "Gender",
@@ -315,7 +340,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
         options: dynamicOptions.collegeState,
       },
 
-      // Row 2: Academics (4 items)
+      // Academics
       {
         key: "degree",
         label: "Degree",
@@ -341,7 +366,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
         options: dynamicOptions.twelfthPercentage,
       },
 
-      // Row 3: Experience & Account Status (4 items)
+      // Experience & Career Preferences
       {
         key: "totalExp",
         label: "Total Experience",
@@ -359,6 +384,18 @@ const UserManagementFilters = memo(function UserManagementFilters({
         label: "Full Time Experience",
         placeholder: "Select Option",
         options: dynamicOptions.fullTimeExp,
+      },
+      {
+        key: "opportunities",
+        label: "Opportunities",
+        placeholder: "Select Opportunity",
+        options: dynamicOptions.opportunities,
+      },
+      {
+        key: "openToWork",
+        label: "Open to Work",
+        placeholder: "Select Status",
+        options: dynamicOptions.openToWork,
       },
       {
         key: "status",
@@ -525,8 +562,8 @@ const UserManagementFilters = memo(function UserManagementFilters({
             )}
           </div>
 
-          {/* Balanced Grid: 6 cols on xl, 4 cols on lg, 3 cols on md (12 cells total) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 sm:gap-3.5">
+          {/* Balanced Grid: 7 cols on xl, 4 cols on lg, 3 cols on md (14 filters total) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-3.5">
             {filterList.map((item) => (
               <FilterSelect
                 key={item.key}

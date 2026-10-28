@@ -552,18 +552,18 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
           <div className="overflow-x-auto border border-slate-200/70 rounded-xl bg-white shadow-2xs">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                  <th className="py-3 px-3 text-center w-14">S.NO.</th>
+                <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+                  <th className="py-3 px-3 text-center w-14">S.No</th>
                   <th className="py-3 px-3 text-center w-28">UNIQUE ID</th>
                   <th className="py-3 px-3 text-left">CANDIDATE</th>
                   <th className="py-3 px-3 text-left">EMAIL</th>
                   <th className="py-3 px-3 text-left">EDUCATION</th>
                   <th className="py-3 px-3 text-center w-36">APPLICATION STATUS</th>
                   <th className="py-3 px-3 text-center w-36">INTERVIEW STATUS</th>
-                  <th className="py-3 px-3 text-center w-28">ACTION</th>
+                  <th className="py-3 px-3 text-center w-28 sticky right-0 bg-[#FAFBFD] z-10">ACTION</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-slate-100 bg-white text-[11px] text-slate-600">
                 {paginatedApplicants.length === 0 ? (
                   <tr>
                     <td
@@ -579,54 +579,49 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
                     return (
                       <tr
                         key={app.id || idx}
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                       >
                         {/* 1. S.NO. -> text-center */}
-                        <td className="py-3 px-3 text-center text-slate-500 text-xs font-normal">
+                        <td className="px-3 py-2.5 text-center text-slate-400 font-normal whitespace-nowrap">
                           {serialNumber}
                         </td>
 
                         {/* 2. UNIQUE ID -> text-center */}
-                        <td className="py-3 px-3 text-center">
-                          <span className="inline-block px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 font-mono text-[11px] font-normal border border-slate-200/60">
-                            {app.uniqueId}
-                          </span>
+                        <td className="px-3 py-2.5 text-center font-normal text-blue-600 whitespace-nowrap">
+                          {app.uniqueId}
                         </td>
 
                         {/* 3. CANDIDATE -> text-left */}
-                        <td className="py-3 px-3 text-left font-medium text-slate-700 text-xs">
+                        <td className="px-3 py-2.5 text-left font-normal text-slate-700 whitespace-nowrap">
                           {app.name}
                         </td>
 
                         {/* 4. EMAIL -> text-left */}
-                        <td className="py-3 px-3 text-left text-slate-500 text-xs font-normal">
+                        <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
                           {app.email}
                         </td>
 
                         {/* 5. EDUCATION -> text-left */}
-                        <td className="py-3 px-3 text-left text-slate-500 text-xs font-normal">
+                        <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
                           {app.education}
                         </td>
 
                         {/* 6. APPLICATION STATUS -> text-center */}
-                        <td className="py-3 px-3 text-center">
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {getAppStatusBadge(app.appStatus)}
                         </td>
 
                         {/* 7. INTERVIEW STATUS -> text-center */}
-                        <td className="py-3 px-3 text-center">
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {getInterviewStatusCell(app.interviewStatus)}
                         </td>
 
                         {/* 8. ACTION -> text-center */}
-                        <td className="py-3 px-3 text-center">
-                          <button
-                            type="button"
+                        <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                          <ViewButton
                             onClick={() => setSelectedCandidate(app)}
-                            className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-normal border border-slate-200/60 transition-colors cursor-pointer"
-                          >
-                            View profile
-                          </button>
+                            label="View"
+                          />
                         </td>
                       </tr>
                     );

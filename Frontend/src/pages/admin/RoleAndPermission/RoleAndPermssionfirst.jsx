@@ -1232,20 +1232,20 @@ function PasswordCell({ admin, visible, onToggle }) {
   const passwordVisible = visible[admin.id];
 
   return (
-    <td className="px-4 py-4">
-      <div className="flex items-center gap-2 text-[13px] text-[#667085]">
-        <span className="min-w-[75px]">
+    <td className="px-3 py-2.5">
+      <div className="flex items-center gap-2 text-[11px] text-slate-500 font-normal">
+        <span className="min-w-[65px]">
           {passwordVisible ? admin.password : "••••••••"}
         </span>
 
         <button
           type="button"
           onClick={() => onToggle(admin.id)}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-[#667085] transition hover:bg-[#eef4fb] hover:text-[#174487]"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           aria-label={passwordVisible ? "Hide password" : "Show password"}
           title={passwordVisible ? "Hide password" : "Show password"}
         >
-          {passwordVisible ? <Eye size={16} /> : <EyeOff size={16} />}
+          {passwordVisible ? <Eye size={13} /> : <EyeOff size={13} />}
         </button>
       </div>
     </td>
@@ -1262,18 +1262,18 @@ const ROLE_STYLES = {
 }; function StatusBadge({ value, type }) {
   const styles = {
     access: {
-      "Full Access": "bg-[#e7f6eb] text-[#39804c]",
-      "Limited Access": "bg-[#ffe8e8] text-[#d34c4c]",
+      "Full Access": "bg-[#e7f6eb] text-[#39804c] border border-emerald-200/60",
+      "Limited Access": "bg-[#ffe8e8] text-[#d34c4c] border border-rose-200/60",
     },
     status: {
-      Active: "bg-[#e8f6eb] text-[#38804c]",
-      Inactive: "bg-[#ffe8e8] text-[#d34c4c]",
+      Active: "bg-[#e8f6eb] text-[#38804c] border border-emerald-200/60",
+      Inactive: "bg-[#ffe8e8] text-[#d34c4c] border border-rose-200/60",
     },
   };
 
   return (
     <span
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${styles[type][value]
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-normal ${styles[type][value]
         }`}
     >
       {value}
@@ -1321,12 +1321,13 @@ function AdminTable({
           </colgroup>
 
           <thead>
-            <tr className="border-b border-[#e4e9ef] bg-[#f8fafc]">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
               {headers.map((header) => (
                 <th
                   key={header}
-                  className={`px-4 py-4 text-left text-[12px] font-bold text-[#667085] ${header === "ACTION" ? "text-center" : ""
-                    }`}
+                  className={`px-3 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 ${
+                    header === "ACTION" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.NO" ? "text-center w-12" : "text-left"
+                  }`}
                 >
                   {header}
                 </th>
@@ -1334,27 +1335,27 @@ function AdminTable({
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {admins.map((admin, index) => (
               <tr
                 key={admin.id}
-                className="border-b border-[#edf0f3] last:border-0 hover:bg-[#fafcff]"
+                className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
               >
                 {/* S.NO */}
-                <td className="px-4 py-4 text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                   {(currentPage - 1) * rowsPerPage + index + 1}
                 </td>
 
                 {/* NAME */}
-                <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] font-medium text-[#263238]">
+                <td className="px-3 py-2.5">
+                  <p className="truncate whitespace-nowrap font-normal text-slate-700">
                     {admin.name}
                   </p>
                 </td>
 
                 {/* EMAIL */}
-                <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5">
+                  <p className="truncate whitespace-nowrap font-normal text-slate-500">
                     {admin.email}
                   </p>
                 </td>
@@ -1367,9 +1368,9 @@ function AdminTable({
                 />
 
                 {/* ROLE */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5">
                   <span
-                    className={`whitespace-nowrap text-[13px] font-medium ${ROLE_STYLES[admin.role] || "text-[#667085]"
+                    className={`whitespace-nowrap text-[11px] font-normal ${ROLE_STYLES[admin.role] || "text-slate-600"
                       }`}
                   >
                     {admin.role}
@@ -1377,7 +1378,7 @@ function AdminTable({
                 </td>
 
                 {/* ACCESS */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5 whitespace-nowrap">
                   <StatusBadge
                     value={admin.access}
                     type="access"
@@ -1385,12 +1386,12 @@ function AdminTable({
                 </td>
 
                 {/* EXPIRY DATE */}
-                <td className="px-4 py-4 text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
                   {admin.date}
                 </td>
 
                 {/* STATUS */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5 whitespace-nowrap">
                   <StatusBadge
                     value={admin.status}
                     type="status"
@@ -1398,16 +1399,9 @@ function AdminTable({
                 </td>
 
                 {/* ACTION */}
-                <td className="px-4 py-4 text-center">
-                  <Link
-                    to="../total-sub-admin"
-                    className="inline-flex h-[32px] w-[76px] cursor-pointer items-center justify-center rounded-md px-3 text-xs font-medium text-white shadow-xs transition-colors hover:opacity-90"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, rgb(26, 86, 219) 0%, rgb(14, 46, 117) 100%)",
-                    }}
-                  >
-                    View
+                <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                  <Link to="../total-sub-admin">
+                    <ViewButton label="View" />
                   </Link>
                 </td>
               </tr>

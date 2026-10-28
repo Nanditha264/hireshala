@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Search, ChevronDown, Download, RotateCcw } from "lucide-react";
-import DateRangePicker from "../../../../components/Common_ui/DateRangePicker/DateRangePicker";
+import { Search, ChevronDown, Download, RotateCcw, X } from "lucide-react";
+import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 
 export default function EnrollTableToolbar({
   search = "",
@@ -29,52 +29,62 @@ export default function EnrollTableToolbar({
   const timeCycleOptions = ["Newest", "Oldest"];
 
   return (
-    <div className="flex flex-col lg:flex-row items-stretch lg:items-end justify-between gap-3 sm:gap-4 mb-6">
+    <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 mb-5 font-['Inter',sans-serif]">
       {/* SEARCH INPUT */}
-      <div className="flex-1 min-w-[260px] max-w-xl">
-        <div className="relative flex items-center">
-          <Search size={16} className="absolute left-3.5 text-[#94A3B8] pointer-events-none" />
+      <div className="flex-1 min-w-[240px] max-w-full lg:max-w-md">
+        <div className="relative flex items-center h-9 w-full bg-white border border-slate-200/90 rounded-xl shadow-2xs focus-within:ring-2 focus-within:ring-[#005DF6]/15 focus-within:border-[#005DF6] transition-all">
+          <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-3 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by name, unique ID, email ID or mobile no..."
-            className="w-full h-10 pl-10 pr-3 rounded-xl border border-[#DCE3EC] bg-white text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#165DF5] focus:ring-2 focus:ring-[#165DF5]/15 outline-none transition-all shadow-2xs"
+            className="w-full h-full bg-transparent border-none outline-none pl-2.5 pr-8 text-xs text-slate-700 placeholder-slate-400 font-normal"
           />
+          {search ? (
+            <button
+              type="button"
+              onClick={() => onSearchChange("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          ) : null}
         </div>
       </div>
 
-      {/* RIGHT CONTROLS: ENROLLMENT DATE, TIME CYCLE, EXPORT */}
-      <div className="flex flex-wrap items-end gap-2.5 sm:gap-3">
+      {/* RIGHT CONTROLS: ENROLLMENT DATE, TIME CYCLE, RESET, EXPORT */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
         {/* ENROLLMENT DATE CALENDAR PICKER */}
-        <DateRangePicker
-          startDate={startDate}
-          endDate={endDate}
-          onDateChange={onDateChange}
-          label="Enrollment Date"
-          popoverTitle="Filter by Enrollment Date"
-          align="right"
-        />
+        <div className="w-[170px] sm:w-[195px]">
+          <DateRangePickerPopover
+            label="Enrollment Date"
+            placeholder="Enrollment Date"
+            startDate={startDate}
+            endDate={endDate}
+            onChange={({ startDate: s, endDate: e }) => onDateChange(s, e)}
+            onClear={() => onDateChange("", "")}
+            className="w-full"
+          />
+        </div>
 
         {/* TIME CYCLE DROPDOWN */}
         <div className="relative" ref={timeCycleRef}>
-          <label className="block text-[11px] font-medium text-[#475569] mb-1">
-            Time Cycle
-          </label>
           <button
             type="button"
             onClick={() => setIsTimeCycleOpen((prev) => !prev)}
-            className="h-10 px-3 min-w-[130px] rounded-xl border border-[#DCE3EC] bg-white text-xs text-[#334155] font-medium flex items-center justify-between gap-2 shadow-2xs hover:border-[#94A3B8] transition-all cursor-pointer"
+            className="h-9 px-3 min-w-[110px] rounded-xl border border-slate-200/90 bg-white text-xs text-slate-600 font-normal flex items-center justify-between gap-2 shadow-2xs hover:border-slate-300 transition-all cursor-pointer"
           >
             <span>{timeCycle}</span>
             <ChevronDown
-              size={14}
-              className={`text-[#64748B] transition-transform ${isTimeCycleOpen ? "rotate-180 text-[#165DF5]" : ""}`}
+              size={13}
+              className={`text-slate-400 transition-transform ${isTimeCycleOpen ? "rotate-180 text-[#005DF6]" : ""}`}
             />
           </button>
 
           {isTimeCycleOpen && (
-            <div className="absolute right-0 top-full mt-1.5 z-40 bg-white border border-[#E2E8F0] rounded-xl shadow-xl py-1 w-44 overflow-hidden">
+            <div className="absolute right-0 top-full mt-1.5 z-40 bg-white border border-slate-200/90 rounded-xl shadow-lg py-1 w-32 overflow-hidden">
               {timeCycleOptions.map((opt) => (
                 <button
                   key={opt}
@@ -83,10 +93,10 @@ export default function EnrollTableToolbar({
                     onTimeCycleChange(opt);
                     setIsTimeCycleOpen(false);
                   }}
-                  className={`w-full text-left px-3.5 py-2 text-xs font-medium transition-colors ${
+                  className={`w-full text-left px-3.5 py-1.5 text-xs transition-colors ${
                     timeCycle === opt
-                      ? "bg-blue-50 text-[#165DF5] font-semibold"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-blue-50 text-[#005DF6] font-medium"
+                      : "text-slate-600 hover:bg-slate-50 font-normal"
                   }`}
                 >
                   {opt}
@@ -101,10 +111,11 @@ export default function EnrollTableToolbar({
           <button
             type="button"
             onClick={onReset}
-            className="h-10 px-3 rounded-xl border border-[#DCE3EC] text-[#64748B] hover:text-[#0F172A] hover:bg-slate-50 text-xs font-medium flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+            className="h-9 px-3 rounded-xl border border-slate-200/90 hover:bg-slate-50 text-slate-600 text-xs font-normal flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
             title="Reset Filters"
           >
-            <RotateCcw size={13} />
+            <RotateCcw size={13} className="text-slate-400" />
+            <span>Reset</span>
           </button>
         )}
 
@@ -112,9 +123,10 @@ export default function EnrollTableToolbar({
         <button
           type="button"
           onClick={onExport}
-          className="h-10 px-4 sm:px-5 rounded-xl bg-[#165DF5] hover:bg-[#1249C7] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer"
+          className="h-9 px-3.5 rounded-xl bg-[#005DF6] hover:bg-[#0048C0] text-white text-xs font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+          title="Export CSV"
         >
-          <Download size={15} />
+          <Download size={13} />
           <span>Export</span>
         </button>
       </div>

@@ -597,7 +597,7 @@ export default memo(function DateRangePickerPopover({
             setActiveField(null);
           }
         }}
-        className={`h-10 w-full inline-flex items-center justify-between gap-2 px-3 rounded-xl border text-left text-xs transition-all cursor-pointer select-none bg-white shadow-2xs ${
+        className={`h-9 w-full inline-flex items-center justify-between gap-2 px-3 rounded-xl border text-left text-xs transition-all cursor-pointer select-none bg-white shadow-2xs ${
           isOpen
             ? "border-[#005DF6] ring-2 ring-[#005DF6]/15"
             : isRangeSet

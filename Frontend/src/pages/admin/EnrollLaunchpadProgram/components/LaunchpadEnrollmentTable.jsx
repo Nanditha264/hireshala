@@ -1,11 +1,7 @@
 import React, { memo, useState } from "react";
-import {
-  Info,
-  ArrowUpDown,
-  Check,
-  Eye,
-} from "lucide-react";
+import { Info, ArrowUpDown } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 
 /**
  * Status Badge Component with soft colored pills matching screenshot exactly
@@ -14,21 +10,21 @@ export const StatusBadge = memo(function StatusBadge({ status }) {
   switch (status) {
     case "Registration Completed":
       return (
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/60 whitespace-nowrap">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/60 whitespace-nowrap">
           Registration Completed
         </span>
       );
     case "Not Approved":
     case "Approved":
       return (
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-normal bg-[#F5F3FF] text-[#7C3AED] border border-[#DDD6FE]/60 whitespace-nowrap">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#F5F3FF] text-[#7C3AED] border border-[#DDD6FE]/60 whitespace-nowrap">
           Not Approved
         </span>
       );
     case "Approved/Payment Due":
     case "Payment Due":
       return (
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-normal bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA]/60 whitespace-nowrap">
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#FFF7ED] text-[#EA580C] border border-[#FED7AA]/60 whitespace-nowrap">
           Approved/Payment Due
         </span>
       );
@@ -65,9 +61,9 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
 
   return (
-    <tr className="group hover:bg-[#F8FAFD] transition-colors border-b border-slate-100/90 text-xs sm:text-[13px] text-slate-700">
+    <tr className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600">
       {/* Checkbox */}
-      <td className="px-3.5 py-3.5 text-center">
+      <td className="px-3 py-2.5 text-center">
         <input
           type="checkbox"
           checked={isSelected}
@@ -77,17 +73,17 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       </td>
 
       {/* S.No */}
-      <td className="px-3 py-3.5 text-center font-normal text-slate-400">
+      <td className="px-3 py-2.5 text-center font-normal text-slate-400">
         {student.sNo}
       </td>
 
       {/* Unique ID */}
-      <td className="px-3 py-3.5 font-normal text-blue-600 whitespace-nowrap">
+      <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
         {student.uniqueId}
       </td>
 
       {/* Name with Avatar Initials */}
-      <td className="px-3 py-3.5 whitespace-nowrap">
+      <td className="px-3 py-2.5 whitespace-nowrap">
         <div className="flex items-center gap-2.5">
           <span className="font-normal text-slate-700 group-hover:text-[#0A58D0] transition-colors">
             {student.name}
@@ -96,32 +92,32 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       </td>
 
       {/* Email */}
-      <td className="px-3 py-3.5 text-slate-500 whitespace-nowrap font-normal">
+      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
         {student.email}
       </td>
 
       {/* Phone */}
-      <td className="px-3 py-3.5 text-slate-600 whitespace-nowrap font-normal">
+      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
         {student.phone}
       </td>
 
       {/* Job Role */}
-      <td className="px-3 py-3.5 text-slate-600 whitespace-nowrap font-normal">
+      <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap font-normal">
         {student.jobRole}
       </td>
 
       {/* Registration Date */}
-      <td className="px-3 py-3.5 text-slate-500 whitespace-nowrap font-normal">
+      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
         {student.registrationDate}
       </td>
 
       {/* Current Status */}
-      <td className="px-3 py-3.5 whitespace-nowrap">
+      <td className="px-3 py-2.5 whitespace-nowrap">
         <StatusBadge status={student.currentStatus} />
       </td>
 
       {/* Payment Details with Info Tooltip */}
-      <td className="px-3 py-3.5 whitespace-nowrap relative">
+      <td className="px-3 py-2.5 whitespace-nowrap relative">
         <div className="inline-flex items-center gap-1.5 font-normal text-slate-600">
           <span>
             {student.paidAmount} / {student.totalAmount}
@@ -156,15 +152,11 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       </td>
 
       {/* Sticky View Action */}
-      <td className="px-3 py-3.5 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F8FAFD] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
-        <button
-          type="button"
+      <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+        <ViewButton
           onClick={() => onViewStudent(student)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50/70 hover:bg-[#0A58D0] text-[#0A58D0] hover:text-white border border-blue-200/90 hover:border-[#0A58D0] rounded-lg text-xs font-medium transition-all cursor-pointer active:scale-95 shadow-2xs"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>View</span>
-        </button>
+          label="View"
+        />
       </td>
     </tr>
   );
@@ -211,8 +203,8 @@ export default memo(function LaunchpadEnrollmentTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/80 text-xs font-medium text-slate-500 normal-case tracking-tight select-none">
-              <th className="px-3.5 py-3.5 text-center w-10">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="px-3.5 py-3 text-center w-10">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
@@ -220,10 +212,10 @@ export default memo(function LaunchpadEnrollmentTable({
                   className="w-4 h-4 rounded text-[#0A58D0] border-slate-300 focus:ring-[#0A58D0] cursor-pointer"
                 />
               </th>
-              <th className="px-3 py-3.5 text-center w-12 font-medium text-slate-500">S.No</th>
+              <th className="px-3 py-3 text-center w-12 font-medium text-slate-400">S.No</th>
               <th
                 onClick={() => onSort && onSort("uniqueId")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Unique ID</span>
@@ -232,7 +224,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("name")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Name</span>
@@ -241,7 +233,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("email")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Email</span>
@@ -250,7 +242,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("phone")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Phone</span>
@@ -259,7 +251,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("jobRole")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Job Role</span>
@@ -268,7 +260,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("registrationDate")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Registration Date</span>
@@ -277,7 +269,7 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("currentStatus")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Current Status</span>
@@ -286,14 +278,14 @@ export default memo(function LaunchpadEnrollmentTable({
               </th>
               <th
                 onClick={() => onSort && onSort("paidAmount")}
-                className="px-3 py-3.5 cursor-pointer hover:text-slate-700 font-medium text-slate-500"
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
                   <span>Payment Details</span>
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
-              <th className="px-3.5 py-3.5 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 w-24 font-medium text-slate-500">
+              <th className="px-3.5 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 w-24 font-medium text-slate-400">
                 Actions
               </th>
             </tr>

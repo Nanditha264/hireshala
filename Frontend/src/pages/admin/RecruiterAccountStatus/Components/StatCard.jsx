@@ -2,22 +2,22 @@ import React from 'react';
 
 export default function StatCard({ title, value, subtext }) {
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col justify-between h-full min-h-[122px]">
+    <div className="bg-white border border-slate-200/80 rounded-xl p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col justify-between h-full">
       <div>
-        <div className="h-8 flex items-start">
-          <span className="text-xs font-normal text-slate-500 leading-tight">
-            {title}
-          </span>
-        </div>
-        <span className="text-base sm:text-lg font-medium text-slate-700 mt-1 leading-snug block">
+        <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-1 truncate" title={title}>
+          {title}
+        </span>
+        <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
           {value}
         </span>
       </div>
-      <div className="mt-3 pt-2 border-t border-slate-100/80 flex items-center">
-        <span className="text-xs text-slate-400 font-normal leading-tight truncate" title={subtext}>
-          {subtext}
-        </span>
-      </div>
+      {subtext && (
+        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center">
+          <span className="text-[11px] text-slate-400 font-normal leading-tight truncate" title={subtext}>
+            {subtext}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

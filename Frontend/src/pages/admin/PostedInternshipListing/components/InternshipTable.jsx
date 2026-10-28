@@ -454,7 +454,7 @@ export default function InternshipTable({
                 setCurrentPage(1);
               }}
               placeholder="Search internship, company, recruiter, email..."
-              className="w-full h-10 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
+              className="w-full h-9 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
             />
             {searchTerm && (
               <button
@@ -478,7 +478,7 @@ export default function InternshipTable({
                 setWorkModeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All work modes">All work modes</option>
               <option value="Remote">Remote</option>
@@ -486,7 +486,7 @@ export default function InternshipTable({
               <option value="On-site">On-site</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -499,14 +499,14 @@ export default function InternshipTable({
                 setPostTypeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All post types">All post types</option>
               <option value="Paid">Paid</option>
               <option value="Free">Free</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -519,7 +519,7 @@ export default function InternshipTable({
                 setLocationFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All locations">All locations</option>
               {locations.map((loc) => (
@@ -529,7 +529,7 @@ export default function InternshipTable({
               ))}
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -542,14 +542,14 @@ export default function InternshipTable({
                 setStipendFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
             >
               <option value="All stipends">All stipends</option>
               <option value="Paid">Paid</option>
               <option value="Unpaid">Unpaid</option>
             </select>
             <ChevronDown
-              size={14}
+              size={13}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
@@ -581,32 +581,31 @@ export default function InternshipTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1550px] text-left border-collapse text-xs">
+        <table className="w-full min-w-[1550px] text-left border-collapse text-[11px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-              <th className="px-3 py-3.5 text-center w-[50px]">S.NO.</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[200px]">INTERNSHIP PROFILE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER NAME</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER ID</th>
-
-              <th className="px-3.5 py-3.5 text-left min-w-[150px]">COMPANY NAME</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[110px]">MOBILE NO.</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[180px]">EMAIL ID</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[120px]">STIPEND</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[100px]">WORK MODE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[100px]">LOCATION</th>
-              <th className="px-3.5 py-3.5 text-center min-w-[90px]">POST TYPE</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[105px]">DATE POSTED</th>
-              <th className="px-3.5 py-3.5 text-center min-w-[110px]">STATUS</th>
-              <th className="px-3.5 py-3.5 text-left min-w-[220px]">APPLICATIONS / ACTIVITY</th>
-              <th className="px-3.5 py-3.5 text-center min-w-[80px]">ACTION</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="px-3 py-3 text-center w-[50px]">S.NO.</th>
+              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">INTERNSHIP PROFILE</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER NAME</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER ID</th>
+              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">COMPANY NAME</th>
+              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">MOBILE NO.</th>
+              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">EMAIL ID</th>
+              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">STIPEND</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">WORK MODE</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">LOCATION</th>
+              <th className="px-3 py-3 text-center min-w-[90px] whitespace-nowrap">POST TYPE</th>
+              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">DATE POSTED</th>
+              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">STATUS</th>
+              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">APPLICATIONS / ACTIVITY</th>
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">ACTION</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 bg-white">
+          <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
             {paginatedInternships.length === 0 ? (
               <tr>
                 <td
-                  colSpan={14}
+                  colSpan={15}
                   className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
                 >
                   No internship posts found matching your search and filter criteria.
@@ -627,103 +626,99 @@ export default function InternshipTable({
                 return (
                   <tr
                     key={item.id || item.uniqueId}
-                    className="hover:bg-slate-50/60 transition-colors"
+                    className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* 1. S.NO. */}
-                    <td className="px-3 py-3.5 text-center text-slate-400 font-normal">
+                    <td className="px-3 py-2.5 text-center text-slate-400 font-normal">
                       {serialNum}
                     </td>
 
                     {/* 2. INTERNSHIP PROFILE */}
-                    <td className="px-3.5 py-3.5 text-left">
-                      <div className="font-medium text-slate-800 leading-tight">
-                        {item.title}
-                      </div>
-
+                    <td className="px-3 py-2.5 text-left font-normal text-slate-700 whitespace-nowrap">
+                      {item.title}
                     </td>
 
                     {/* 3. RECRUITER NAME */}
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {item.recruiterName}
                     </td>
-                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+
+                    {/* 4. RECRUITER ID */}
+                    <td className="px-3 py-2.5 text-left text-blue-600 font-normal whitespace-nowrap">
                       {recruiterID}
                     </td>
 
-                  {/* 4. COMPANY NAME */}
-                  <td className="px-3.5 py-3.5 text-left font-normal text-slate-600">
-                    {item.company}
-                  </td>
+                    {/* 5. COMPANY NAME */}
+                    <td className="px-3 py-2.5 text-left font-normal text-slate-600 whitespace-nowrap">
+                      {item.company}
+                    </td>
 
-                  {/* 5. MOBILE NO. */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
-                    {item.mobile}
-                  </td>
+                    {/* 6. MOBILE NO. */}
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
+                      {item.mobile}
+                    </td>
 
-                  {/* 6. EMAIL ID */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
-                    {item.email}
-                  </td>
+                    {/* 7. EMAIL ID */}
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
+                      {item.email}
+                    </td>
 
-                  {/* 7. STIPEND */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-700 font-normal">
-                    {item.stipend}
-                  </td>
+                    {/* 8. STIPEND */}
+                    <td className="px-3 py-2.5 text-left text-slate-700 font-normal whitespace-nowrap">
+                      {item.stipend}
+                    </td>
 
-                  {/* 8. WORK MODE */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
-                    {item.mode}
-                  </td>
+                    {/* 9. WORK MODE */}
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
+                      {item.mode}
+                    </td>
 
-                  {/* 9. LOCATION */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
-                    {item.location}
-                  </td>
+                    {/* 10. LOCATION */}
+                    <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
+                      {item.location}
+                    </td>
 
-                  {/* 10. POST TYPE */}
-                  <td className="px-3.5 py-3.5 text-center">
-                    {getPostTypeBadge(item.postType)}
-                  </td>
+                    {/* 11. POST TYPE */}
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                      {getPostTypeBadge(item.postType)}
+                    </td>
 
-                  {/* 11. DATE POSTED */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
-                    {item.postedDate}
-                  </td>
+                    {/* 12. DATE POSTED */}
+                    <td className="px-3 py-2.5 text-left text-slate-500 font-normal whitespace-nowrap">
+                      {item.postedDate}
+                    </td>
 
-                  {/* 12. STATUS */}
-                  <td className="px-3.5 py-3.5 text-center">
-                    {getStatusBadge(item.status)}
-                  </td>
+                    {/* 13. STATUS */}
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                      {getStatusBadge(item.status)}
+                    </td>
 
-                  {/* 13. APPLICATIONS / ACTIVITY */}
-                  <td className="px-3.5 py-3.5 text-left">
-                    <div>
-                      <p className="text-[11px] text-slate-500 font-normal mb-1.5 leading-tight">
-                        {item.activity?.totalApplications ?? 0} apps ·{' '}
-                        {item.activity?.selected ?? 0} selected ·{' '}
-                        {item.activity?.rejected ?? 0} rejected ·{' '}
-                        {item.activity?.pendingInterview ?? 0} pending interview
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenApplicationsModal(item)}
-                        className="px-3 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[11px] font-medium shadow-2xs transition-colors cursor-pointer"
-                      >
-                        View applications
-                      </button>
-                    </div>
-                  </td>
+                    {/* 14. APPLICATIONS / ACTIVITY */}
+                    <td className="px-3 py-2.5 text-left whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-slate-500 font-normal leading-tight">
+                          {item.activity?.totalApplications ?? 0} apps
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenApplicationsModal(item)}
+                          className="px-2.5 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[10px] font-normal shadow-2xs transition-colors cursor-pointer"
+                        >
+                          Applications
+                        </button>
+                      </div>
+                    </td>
 
-                  {/* 14. ACTION */}
-                  <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
-                    <ViewButton
-                      onClick={() => handleOpenViewModal(item)}
-                      label="View"
-                    />
-                  </td>
-                </tr>
-              );
-            })
+                    {/* 15. ACTION */}
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                      <ViewButton
+                        onClick={() => handleOpenViewModal(item)}
+                        label="View"
+                      />
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

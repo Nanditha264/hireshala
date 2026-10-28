@@ -28,16 +28,16 @@ export default function EnquiryStatusDropdown({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`h-10 w-[105px] sm:w-[115px] px-3 rounded-xl border bg-white text-xs sm:text-[13px] font-normal text-slate-600 flex items-center justify-between transition-all cursor-pointer select-none shadow-2xs ${
+        className={`h-9 w-[105px] sm:w-[115px] px-3 rounded-xl border bg-white text-xs font-normal text-slate-700 flex items-center justify-between transition-all cursor-pointer select-none shadow-2xs ${
           isOpen
-            ? 'border-[#0A58D0] ring-2 ring-[#0A58D0]/10'
-            : 'border-slate-200 hover:border-slate-300'
+            ? 'border-[#005DF6] ring-2 ring-[#005DF6]/15'
+            : 'border-slate-200/90 hover:border-slate-300'
         }`}
       >
         <span className="truncate">{value || 'All'}</span>
         <ChevronDown
           className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
-            isOpen ? 'rotate-180 text-[#0A58D0]' : ''
+            isOpen ? 'rotate-180 text-[#005DF6]' : ''
           }`}
         />
       </button>

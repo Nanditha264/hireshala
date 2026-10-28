@@ -24,11 +24,10 @@ export const UserTableRow = memo(function UserTableRow({
 
   return (
     <tr
-      className={`transition-colors border-b border-slate-100 text-[11px] font-normal ${
-        isBlocked
+      className={`transition-colors border-b border-slate-100 text-[11px] font-normal ${isBlocked
           ? "bg-rose-50/25 hover:bg-rose-50/40 text-slate-500"
           : "hover:bg-blue-50/30 text-slate-600"
-      }`}
+        }`}
     >
       <td className="px-3 py-2.5 text-center font-normal text-slate-400">
         {user.sNo}
@@ -98,6 +97,42 @@ export const UserTableRow = memo(function UserTableRow({
       <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-700">
         {user.whichRoleLookingFor || user.role || user.preferredProfile || "N/A"}
       </td>
+      <td className="px-3 py-2.5 whitespace-nowrap">
+        <span
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal ${
+            (user.opportunities || user.opportunity || "").toLowerCase().includes("internship+fresher")
+              ? "bg-purple-50 text-purple-600 border border-purple-200/60"
+              : (user.opportunities || user.opportunity || "").toLowerCase().includes("fresher")
+              ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+              : (user.opportunities || user.opportunity || "").toLowerCase().includes("exp")
+              ? "bg-amber-50 text-amber-600 border border-amber-200/60"
+              : "bg-blue-50 text-blue-600 border border-blue-200/60"
+          }`}
+        >
+          {user.opportunities || user.opportunity || "internship"}
+        </span>
+      </td>
+      <td className="px-3 py-2.5 whitespace-nowrap">
+        <span
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-normal border ${
+            (user.openToWork || "").toLowerCase().includes("yes") || (user.openToWork || "").toLowerCase().includes("open")
+              ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+              : "bg-slate-100 text-slate-500 border border-slate-200/60"
+          }`}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              (user.openToWork || "").toLowerCase().includes("yes") || (user.openToWork || "").toLowerCase().includes("open")
+                ? "bg-emerald-500"
+                : "bg-slate-400"
+            }`}
+          />
+          {user.openToWork || "yes i am open"}
+        </span>
+      </td>
+      <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
+        {user.lastLogin || user.lastActive || "Recently"}
+      </td>
       <td className="px-3 py-2.5 text-center whitespace-nowrap">
         {(() => {
           const isComplete =
@@ -113,25 +148,23 @@ export const UserTableRow = memo(function UserTableRow({
           return (
             <div className="inline-flex items-center gap-1.5 justify-center">
               <span
-                className={`text-[11px] font-normal min-w-[28px] text-right ${
-                  isFull
+                className={`text-[11px] font-normal min-w-[28px] text-right ${isFull
                     ? "text-emerald-600"
                     : pct >= 50
-                    ? "text-blue-600"
-                    : "text-amber-600"
-                }`}
+                      ? "text-blue-600"
+                      : "text-amber-600"
+                  }`}
               >
                 {pct}%
               </span>
               <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden inline-block">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    isFull
+                  className={`h-full rounded-full transition-all duration-300 ${isFull
                       ? "bg-emerald-500"
                       : pct >= 50
-                      ? "bg-[#0A58D0]"
-                      : "bg-amber-500"
-                  }`}
+                        ? "bg-[#0A58D0]"
+                        : "bg-amber-500"
+                    }`}
                   style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                 />
               </div>
@@ -157,8 +190,8 @@ export const UserTableRow = memo(function UserTableRow({
           return (
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${isComplete
-                  ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
-                  : "bg-amber-50 text-amber-600 border-amber-200/70"
+                ? "bg-emerald-50 text-emerald-600 border-emerald-200/70"
+                : "bg-amber-50 text-amber-600 border-amber-200/70"
                 }`}
             >
               <span
@@ -226,7 +259,10 @@ const UserManagementTable = memo(function UserManagementTable({
                 <th className="px-3 py-3 text-center whitespace-nowrap">Internship Exp.</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Full Time Exp.</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Total Exp.</th>
-                <th className="px-3 py-3 whitespace-nowrap">Target Role</th>
+                <th className="px-3 py-3 whitespace-nowrap">Looking For Role</th>
+                <th className="px-3 py-3 whitespace-nowrap">Opportunities</th>
+                <th className="px-3 py-3 whitespace-nowrap">Open to Work</th>
+                <th className="px-3 py-3 whitespace-nowrap">Last Login</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Profile %</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Status</th>
                 <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap">Action</th>
@@ -235,7 +271,7 @@ const UserManagementTable = memo(function UserManagementTable({
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td colSpan={22} className="py-12 text-center text-slate-400">
+                  <td colSpan={25} className="py-12 text-center text-slate-400">
                     <div className="inline-flex items-center gap-2 text-sm">
                       <div className="w-4 h-4 border-2 border-[#0A58D0] border-t-transparent rounded-full animate-spin" />
                       <span>Loading registered users...</span>
@@ -244,7 +280,7 @@ const UserManagementTable = memo(function UserManagementTable({
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={22} className="py-12 text-center text-slate-400 text-sm">
+                  <td colSpan={25} className="py-12 text-center text-slate-400 text-sm">
                     No users found matching your selected filters.
                   </td>
                 </tr>

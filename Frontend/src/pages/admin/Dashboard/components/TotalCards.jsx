@@ -43,32 +43,33 @@ const TotalCards = () => {
   ];
 
   return (
-    <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-8">
+    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-6 font-['Inter']">
       {stats.map((item) => {
         const Icon = item.icon;
 
         return (
           <div
             key={item.title}
-            className="flex h-[98px] w-full items-center gap-4 rounded-2xl border-2 border-[#C1C3CA40] bg-[#FFFFFF] px-4 shadow-[0_4px_4px_0px_#00000040] transition-all duration-300 hover:-translate-y-1 hover:border-[#8DB4FF] hover:shadow-[0_8px_20px_rgba(26,86,219,0.15)] sm:px-4 md:rounded-[16px]"          >
+            className="flex w-full items-center gap-4 rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-all"
+          >
             {/* Icon */}
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#5D9BE257] md:h-13 md:w-13">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1A56DB]">
               <Icon
-                size={25}
+                size={22}
                 strokeWidth={1.8}
-                className="text-[#1A56DB] sm:h-6 sm:w-6"
+                className="text-[#1A56DB]"
               />
             </div>
 
             {/* Content */}
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-black md:text-[15px]">
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-0.5 truncate">
                 {item.title}
-              </p>
+              </span>
 
-              <p className="mt-1 text-base font-medium text-black md:text-[20px]">
+              <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
                 {item.value.toLocaleString()}
-              </p>
+              </span>
             </div>
           </div>
         );

@@ -34,20 +34,22 @@ export default function ContactTable({
     <div className="w-full overflow-x-auto border border-slate-100 rounded-xl">
       <table className="w-full border-collapse text-left min-w-[1080px]">
         <thead>
-          <tr className="bg-[#f8fafd] border-b border-slate-200/80">
+          <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
             {columns.map((col) => (
               <th
                 key={col.key}
                 onClick={() => onSort && onSort(col.key)}
-                className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight select-none cursor-pointer hover:bg-slate-100/60 transition-colors whitespace-nowrap"
+                className={`py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 select-none cursor-pointer hover:text-slate-600 transition-colors whitespace-nowrap ${
+                  col.key === 'sNo' ? 'text-center w-12' : ''
+                }`}
               >
-                <div className="flex items-center gap-1.5">
+                <div className={`flex items-center gap-1.5 ${col.key === 'sNo' ? 'justify-center' : ''}`}>
                   <span>{col.label}</span>
                   {renderSortIcon(col.key)}
                 </div>
               </th>
             ))}
-            <th className="py-3.5 px-4 text-xs font-semibold text-slate-700 tracking-tight text-center whitespace-nowrap sticky right-0 bg-[#f8fafd] border-l border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
+            <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>

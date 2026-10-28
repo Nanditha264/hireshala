@@ -16,31 +16,31 @@ export default function CompanyEnquiriesTable({
     switch (type) {
       case "Full-time":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
             Full-time
           </span>
         );
       case "Internship":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F3E8FF] text-[#9333EA] border border-[#E9D5FF]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#F3E8FF] text-[#9333EA] border border-[#E9D5FF]">
             Internship
           </span>
         );
       case "Part-time":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
             Part-time
           </span>
         );
       case "Contract":
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FFF7ED] text-[#EA580C] border border-[#FFEDD5]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#FFF7ED] text-[#EA580C] border border-[#FFEDD5]">
             Contract
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-slate-100 text-slate-600">
             {type}
           </span>
         );
@@ -64,9 +64,9 @@ export default function CompanyEnquiriesTable({
         <button
           type="button"
           onClick={onExportCSV}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs md:text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-2xs cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 transition-all shadow-2xs cursor-pointer self-start sm:self-auto"
         >
-          <ArrowDownToLine size={14} className="text-slate-500" />
+          <ArrowDownToLine size={13} className="text-slate-500" />
           Export CSV
         </button>
       </div>
@@ -75,53 +75,53 @@ export default function CompanyEnquiriesTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] border-b border-slate-200/80">
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
-                S. No.
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap text-center w-12">
+                S.No
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Company Name
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Contact Person
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Work Email
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Mobile No.
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Company Website
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Country
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Enquiry Date
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Hiring Type
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Job Role
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap text-center">
                 No. of Openings
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Job Location
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Experience Required
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Salary / Stipend Range
               </th>
-              <th className="py-3.5 px-4 text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
                 Expected Hiring Timeline
               </th>
-              <th className="py-3.5 px-4 text-center text-[11px] font-bold uppercase tracking-wider text-[#64748B] whitespace-nowrap sticky right-0 bg-[#F8FAFC] shadow-[-6px_0_12px_rgba(0,0,0,0.05)] z-10">
+              <th className="py-3 px-3 text-center text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
             </tr>
@@ -132,7 +132,7 @@ export default function CompanyEnquiriesTable({
               <tr>
                 <td
                   colSpan={16}
-                  className="py-12 text-center text-slate-400 text-sm"
+                  className="py-12 text-center text-slate-400 text-xs"
                 >
                   No company enquiries found matching your criteria.
                 </td>
@@ -141,42 +141,40 @@ export default function CompanyEnquiriesTable({
               enquiries.map((row, idx) => (
                 <tr
                   key={row.id}
-                  className="group hover:bg-[#F8FAFC]/90 transition-colors"
+                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                 >
                   {/* S. NO. */}
-                  <td className="py-3.5 px-4 text-xs text-[#64748B] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                     {row.sNo || idx + 1}
                   </td>
 
                   {/* COMPANY NAME */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
-                    <span className="font-bold text-[#0F172A] text-xs">
-                      {row.companyName}
-                    </span>
+                  <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-700">
+                    {row.companyName}
                   </td>
 
                   {/* CONTACT PERSON */}
-                  <td className="py-3.5 px-4 text-xs text-[#334155] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                     {row.contactPerson}
                   </td>
 
                   {/* WORK EMAIL */}
-                  <td className="py-3.5 px-4 text-xs whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     <a
                       href={`mailto:${row.workEmail}`}
-                      className="text-[#2563EB] hover:underline"
+                      className="text-slate-500 hover:text-blue-600 hover:underline"
                     >
                       {row.workEmail}
                     </a>
                   </td>
 
                   {/* MOBILE NO. */}
-                  <td className="py-3.5 px-4 text-xs text-[#334155] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.mobileNo}
                   </td>
 
                   {/* COMPANY WEBSITE */}
-                  <td className="py-3.5 px-4 text-xs whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     <a
                       href={
                         row.companyWebsite?.startsWith("http")
@@ -185,63 +183,62 @@ export default function CompanyEnquiriesTable({
                       }
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#2563EB] hover:underline"
+                      className="text-blue-600 hover:underline"
                     >
                       {row.companyWebsite}
                     </a>
                   </td>
 
                   {/* COUNTRY */}
-                  <td className="py-3.5 px-4 text-xs text-[#334155] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.country}
                   </td>
 
                   {/* ENQUIRY DATE */}
-                  <td className="py-3.5 px-4 text-xs text-[#475569] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.enquiryDate}
                   </td>
 
                   {/* HIRING TYPE */}
-                  <td className="py-3.5 px-4 whitespace-nowrap">
+                  <td className="px-3 py-2.5 whitespace-nowrap">
                     {getHiringTypeBadge(row.hiringType)}
                   </td>
 
                   {/* JOB ROLE */}
-                  <td className="py-3.5 px-4 text-xs text-[#0F172A] whitespace-nowrap font-semibold">
+                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                     {row.jobRole}
                   </td>
 
                   {/* NO. OF OPENINGS */}
-                  <td className="py-3.5 px-4 text-xs text-[#334155] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                     {row.openings}
                   </td>
 
                   {/* JOB LOCATION */}
-                  <td className="py-3.5 px-4 text-xs text-[#334155] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.jobLocation}
                   </td>
 
                   {/* EXPERIENCE REQUIRED */}
-                  <td className="py-3.5 px-4 text-xs text-[#475569] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.experienceRequired}
                   </td>
 
                   {/* SALARY / STIPEND RANGE */}
-                  <td className="py-3.5 px-4 text-xs text-[#0F172A] whitespace-nowrap font-semibold">
+                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                     {row.salaryRange}
                   </td>
 
                   {/* EXPECTED HIRING TIMELINE */}
-                  <td className="py-3.5 px-4 text-xs text-[#475569] whitespace-nowrap font-medium">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {row.timeline}
                   </td>
 
                   {/* ACTION - VIEW BUTTON */}
-                  <td className="py-3 px-4 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F8FAFC] shadow-[-6px_0_12px_rgba(0,0,0,0.05)] z-10 transition-colors">
+                  <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                     <ViewButton
                       onClick={() => onViewDetails(row)}
                       label="View"
-                      className="mx-auto"
                     />
                   </td>
                 </tr>

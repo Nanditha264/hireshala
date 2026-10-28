@@ -133,57 +133,57 @@ export default function EnrollmentsTable({
                 return (
                   <tr
                     key={row.uniqueId || row.id || idx}
-                    className="group hover:bg-blue-50/25 transition-colors"
+                    className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* S.NO */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center text-slate-400 font-normal whitespace-nowrap">
                       {displayIndex}
                     </td>
 
                     {/* UNIQUE ID */}
-                    <td className="py-3.5 px-4 text-xs font-medium text-[#005DF6] whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-blue-600 font-normal whitespace-nowrap">
                       {row.uniqueId}
                     </td>
 
                     {/* NAME */}
-                    <td className="py-3.5 px-4 text-xs font-medium text-slate-800 whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                       {row.name}
                     </td>
 
                     {/* EMAIL */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.email}
                     </td>
 
                     {/* MOBILE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.mobile}
                     </td>
 
                     {/* SUBSCRIPTION PLAN */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-700 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-600 font-normal whitespace-nowrap">
                       {row.subscriptionPlan}
                     </td>
 
                     {/* ENROLLMENT DATE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.enrollmentDate}
                     </td>
 
                     {/* EXPIRY DATE */}
-                    <td className="py-3.5 px-4 text-xs font-normal text-slate-500 whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                       {row.expiryDate}
                     </td>
 
                     {/* STATUS BADGE */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       {isExpired ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-200/60">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-normal bg-rose-50 text-rose-600 border border-rose-200/60">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                           Expired
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-600 border border-emerald-200/60">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Active
                         </span>
@@ -191,11 +191,10 @@ export default function EnrollmentsTable({
                     </td>
 
                     {/* FIXED / STICKY ACTION BUTTON */}
-                    <td className="py-3 px-4 text-center whitespace-nowrap sticky right-0 z-10 bg-white group-hover:bg-blue-50/25 shadow-[-6px_0_12px_rgba(0,0,0,0.03)] transition-colors">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton
                         onClick={() => onView(row)}
                         label="View"
-                        className="mx-auto"
                       />
                     </td>
                   </tr>

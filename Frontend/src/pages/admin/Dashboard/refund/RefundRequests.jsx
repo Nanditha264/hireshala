@@ -364,11 +364,11 @@ const RefundRequests = () => {
           {/* TABLE HEAD */}
 
           <thead>
-            <tr className="bg-[#FAFBFC]">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
               {tableHeadings.map((heading) => (
                 <th
                   key={heading}
-                  className="border-y border-[#E9EDF2] px-3 py-3 text-left text-[12px] font-semibold text-[#687386]"
+                  className="px-3 py-3 text-left text-[11px] font-medium uppercase tracking-wider text-slate-400"
                 >
                   {heading}
                 </th>
@@ -387,86 +387,66 @@ const RefundRequests = () => {
                 return (
                   <tr
                     key={refund.id}
-                    className="border-b border-[#EDF0F3] transition hover:bg-[#FAFBFD]"
+                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                   >
-
                     {/* Request ID */}
-
-                    <td className="px-3 py-4 text-[14px] text-[#182230]">
+                    <td className="px-3 py-2.5 text-blue-600 font-normal whitespace-nowrap">
                       {refund.id}
                     </td>
 
                     {/* User Details */}
-
-                    <td className="px-3 py-4">
-                      <p className="text-[14px] font-medium text-[#182230]">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <p className="font-normal text-slate-700">
                         {refund.user}
                       </p>
-
-                      <p className="text-[12px] text-[#7A8494]">
+                      <p className="text-[10px] text-slate-400 font-normal">
                         {refund.email}
                       </p>
                     </td>
 
                     {/* Order Details */}
-
-                    <td className="px-3 py-4">
-                      <p className="text-[14px] text-[#182230]">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <p className="font-normal text-slate-700">
                         {refund.orderId}
                       </p>
-
-                      <p className="text-[12px] text-[#7A8494]">
+                      <p className="text-[10px] text-slate-400 font-normal">
                         {refund.order}
                       </p>
                     </td>
 
                     {/* Amount */}
-
-                    <td className="px-3 py-4 text-[14px] font-medium text-[#182230]">
-                      ₹
-                      {Number(
-                        refund.amount || 0
-                      ).toLocaleString("en-IN")}
+                    <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
+                      ₹{Number(refund.amount || 0).toLocaleString("en-IN")}
                     </td>
 
                     {/* Reason */}
-
-                    <td className="px-3 py-4 text-[14px] text-[#596477]">
+                    <td className="px-3 py-2.5 font-normal text-slate-600">
                       {refund.reason}
                     </td>
 
                     {/* Requested On */}
-
-                    <td className="px-3 py-4">
-                      <p className="text-[14px] text-[#182230]">
-                        {refund.date}
-                      </p>
-
-                      <p className="text-[12px] text-[#7A8494]">
-                        {refund.time}
-                      </p>
+                    <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
+                      <p>{refund.date}</p>
+                      <p className="text-[10px] text-slate-400">{refund.time}</p>
                     </td>
 
                     {/* Status */}
-
-                    <td className="px-3 py-4">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       {style && (
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium ${style.wrapper}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-normal ${style.wrapper}`}
                         >
                           <span
-                            className={`h-[6px] w-[6px] rounded-full ${style.dot}`}
+                            className={`h-1.5 w-1.5 rounded-full ${style.dot}`}
                           />
-
                           {refund.status}
                         </span>
                       )}
                     </td>
 
                     {/* Action */}
-
-                    <td className="px-3 py-4">
-                      <ViewButton />
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                      <ViewButton label="View" />
                     </td>
                   </tr>
                 );

@@ -78,20 +78,20 @@ export default function CompanyLogoTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse table-fixed min-w-[720px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-[#F8FAFC]">
-              <th className="py-4 px-6 text-xs font-semibold text-[#64748B] w-[12%] text-center">
-                S.NO
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[12%] text-center">
+                S.No
               </th>
-              <th className="py-4 px-6 text-xs font-semibold text-[#64748B] w-[18%]">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[18%]">
                 LOGO
               </th>
-              <th className="py-4 px-6 text-xs font-semibold text-[#64748B] w-[30%]">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[30%]">
                 COMPANY
               </th>
-              <th className="py-4 px-6 text-xs font-semibold text-[#64748B] w-[22%]">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[22%]">
                 WEBSITE DISPLAY
               </th>
-              <th className="py-4 px-6 text-xs font-semibold text-[#64748B] w-[18%] text-center">
+              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[18%] text-center sticky right-0 bg-[#FAFBFD] z-10">
                 ACTIONS
               </th>
             </tr>
@@ -102,7 +102,7 @@ export default function CompanyLogoTable({
               <tr>
                 <td
                   colSpan={5}
-                  className="py-12 text-center text-slate-400 text-sm"
+                  className="py-12 text-center text-slate-400 text-xs"
                 >
                   No companies found matching your criteria.
                 </td>
@@ -111,54 +111,54 @@ export default function CompanyLogoTable({
               companies.map((company, index) => (
                 <tr
                   key={company.id || index}
-                  className="hover:bg-slate-50/70 transition-colors"
+                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                 >
                     {/* S.NO */}
-                    <td className="py-4 px-6 text-xs font-medium text-slate-500 text-center">
+                    <td className="px-3 py-2.5 font-normal text-slate-400 text-center whitespace-nowrap">
                       {index + 1}
                     </td>
 
                     {/* Logo */}
-                    <td className="py-4 px-6">
+                    <td className="px-3 py-2.5">
                       <CompanyLogoBadge company={company} />
                     </td>
 
                     {/* Company */}
-                    <td className="py-4 px-6">
+                    <td className="px-3 py-2.5">
                       <div>
-                        <div className="font-bold text-sm text-[#0F172A]">
+                        <div className="font-normal text-slate-700">
                           {company.name}
                         </div>
-                        <div className="text-xs text-[#94A3B8]">
+                        <div className="text-[10px] text-slate-400">
                           Company profile
                         </div>
                       </div>
                     </td>
 
                     {/* Website Display Toggle */}
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-2.5">
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => onToggleVisibility(company.id)}
                           aria-label={`Toggle visibility for ${company.name}`}
-                          className={`w-11 h-6 flex items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
-                            company.visible ? "bg-[#10B981]" : "bg-slate-300"
+                          className={`w-9 h-5 flex items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
+                            company.visible ? "bg-emerald-500" : "bg-slate-300"
                           }`}
                         >
                           <div
-                            className={`bg-white w-5 h-5 rounded-full shadow-md transform transition-transform duration-200 ${
+                            className={`bg-white w-4 h-4 rounded-full shadow-md transform transition-transform duration-200 ${
                               company.visible
-                                ? "translate-x-5"
+                                ? "translate-x-4"
                                 : "translate-x-0"
                             }`}
                           />
                         </button>
                         <span
-                          className={`text-xs md:text-sm font-medium ${
+                          className={`text-[10px] font-normal ${
                             company.visible
-                              ? "text-[#059669]"
-                              : "text-[#64748B]"
+                              ? "text-emerald-600"
+                              : "text-slate-500"
                           }`}
                         >
                           {company.visible ? "Visible" : "Hidden"}
@@ -167,15 +167,15 @@ export default function CompanyLogoTable({
                     </td>
 
                     {/* Actions */}
-                    <td className="py-4 px-6 text-center">
-                      <div className="flex items-center justify-center gap-2">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                      <div className="flex items-center justify-center gap-1.5">
                         {/* Edit Button */}
                         <button
                           type="button"
                           onClick={() => onEdit(company)}
-                          className="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                          className="border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-normal px-2 py-1 rounded-md flex items-center gap-1 shadow-2xs transition cursor-pointer"
                         >
-                          <Pencil size={12} className="text-slate-500" />
+                          <Pencil size={11} className="text-slate-500" />
                           <span>Edit</span>
                         </button>
 
@@ -183,7 +183,7 @@ export default function CompanyLogoTable({
                         <button
                           type="button"
                           onClick={() => onDelete(company)}
-                          className="border border-rose-200 bg-white hover:bg-rose-50 text-[#EF4444] text-xs font-semibold px-3 py-1.5 rounded-lg shadow-2xs transition cursor-pointer"
+                          className="border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-[10px] font-normal px-2 py-1 rounded-md shadow-2xs transition cursor-pointer"
                         >
                           <span>Delete</span>
                         </button>

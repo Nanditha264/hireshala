@@ -361,24 +361,24 @@ const PaidActivityTable = memo(function PaidActivityTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-              <th className="px-4 py-3 text-center w-12">S.NO.</th>
-              <th className="px-4 py-3">TRANSACTION ID</th>
-              <th className="px-4 py-3">STUDENT NAME</th>
-              <th className="px-4 py-3">JOB / ROLE</th>
-              <th className="px-4 py-3 text-center">CATEGORY</th>
-              <th className="px-4 py-3">ASSIGNED HR</th>
-              <th className="px-4 py-3 text-center">PAYMENT</th>
-              <th className="px-4 py-3">DATE & TIME</th>
-              <th className="px-4 py-3">UPI ID</th>
-              <th className="px-4 py-3 text-center">PAYMENT METHOD</th>
-              <th className="px-4 py-3 text-center">INTERVIEW STATUS</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="px-3 py-3 text-center w-12">S.No</th>
+              <th className="px-3 py-3">TRANSACTION ID</th>
+              <th className="px-3 py-3">STUDENT NAME</th>
+              <th className="px-3 py-3">JOB / ROLE</th>
+              <th className="px-3 py-3 text-center">CATEGORY</th>
+              <th className="px-3 py-3">ASSIGNED HR</th>
+              <th className="px-3 py-3 text-center">PAYMENT</th>
+              <th className="px-3 py-3">DATE & TIME</th>
+              <th className="px-3 py-3">UPI ID</th>
+              <th className="px-3 py-3 text-center">PAYMENT METHOD</th>
+              <th className="px-3 py-3 text-center">INTERVIEW STATUS</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-xs text-slate-600">
+          <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {paginatedActivity.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-12 text-center text-slate-400 font-normal">
+                <td colSpan={11} className="py-12 text-center text-slate-400 font-normal text-xs">
                   No paid application records found.
                 </td>
               </tr>
@@ -386,47 +386,47 @@ const PaidActivityTable = memo(function PaidActivityTable({
               paginatedActivity.map((item) => (
                 <tr
                   key={item.txnId}
-                  className="hover:bg-slate-50/70 transition-colors group"
+                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                 >
-                  <td className="px-4 py-3 text-center font-normal text-slate-400">
+                  <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                     {item.sNo}
                   </td>
-                  <td className="px-4 py-3 font-medium text-[#005DF6] whitespace-nowrap">
+                  <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
                     {item.txnId}
                   </td>
-                  <td className="px-4 py-3 font-medium text-slate-700 whitespace-nowrap">
+                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                     {item.studentName}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 font-normal whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-slate-700 font-normal whitespace-nowrap">
                     {item.jobRole}
                   </td>
-                  <td className="px-4 py-3 text-center whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-center whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${getCategoryBadgeClass(
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal border ${getCategoryBadgeClass(
                         item.category
                       )}`}
                     >
                       {item.category}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 font-normal whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-slate-700 font-normal whitespace-nowrap">
                     {item.assignedHr}
                   </td>
-                  <td className="px-4 py-3 text-center font-medium text-slate-700 whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-center font-normal text-slate-700 whitespace-nowrap">
                     {item.formattedPayment}
                   </td>
-                  <td className="px-4 py-3 text-slate-400 whitespace-nowrap font-mono text-[11px]">
+                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
                     {item.dateTime}
                   </td>
-                  <td className="px-4 py-3 text-slate-500 font-normal whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-slate-500 font-normal whitespace-nowrap">
                     {item.upiId}
                   </td>
-                  <td className="px-4 py-3 text-center whitespace-nowrap font-normal text-slate-600">
+                  <td className="px-3 py-2.5 text-center whitespace-nowrap font-normal text-slate-600">
                     {item.paymentMethod}
                   </td>
-                  <td className="px-4 py-3 text-center whitespace-nowrap">
+                  <td className="px-3 py-2.5 text-center whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${getInterviewStatusBadgeClass(
+                      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-normal border ${getInterviewStatusBadgeClass(
                         item.interviewStatus
                       )}`}
                     >
