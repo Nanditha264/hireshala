@@ -44,18 +44,8 @@ HireShala Payment Management Demo Receipt
         </span>
       );
     }
-    if (status === "Pending") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-          <Clock className="w-3.5 h-3.5" /> Pending
-        </span>
-      );
-    }
-    return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-        <XCircle className="w-3.5 h-3.5" /> Failed
-      </span>
-    );
+
+
   };
 
   const detailsList = [
@@ -128,12 +118,12 @@ HireShala Payment Management Demo Receipt
                 ) : (
                   <span
                     className={`${item.highlight
-                        ? "text-blue-600 font-medium text-xs"
-                        : item.isBold
-                          ? "font-medium text-slate-700"
-                          : item.isMono
-                            ? "font-mono text-slate-600 text-[10px]"
-                            : "text-slate-600 font-normal"
+                      ? "text-blue-600 font-medium text-xs"
+                      : item.isBold
+                        ? "font-medium text-slate-700"
+                        : item.isMono
+                          ? "font-mono text-slate-600 text-[10px]"
+                          : "text-slate-600 font-normal"
                       }`}
                   >
                     {item.value}

@@ -5,6 +5,7 @@ import {
   Calendar as CalendarIcon,
   Download,
   X,
+  ChevronDown,
 } from "lucide-react";
 import {
   mockTransactions,
@@ -278,6 +279,38 @@ const PaymentTable = ({
               </div>
             </div>
 
+            {/* Payment / Interview Status Filter */}
+            <div className="w-full sm:w-auto shrink-0">
+              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
+                Status
+              </label>
+              <div className="relative">
+                <select
+                  value={paymentStatus}
+                  onChange={(e) => {
+                    setPaymentStatus(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
+                    paymentStatus !== "All Payments"
+                      ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
+                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  <option value="All Payments">Status: All</option>
+                  <option value="Success">Success</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Failed">Failed</option>
+                  <option value="INTERVIEW STATUS">INTERVIEW STATUS</option>
+                </select>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
+                    paymentStatus !== "All Payments" ? "text-[#005DF6]" : "text-slate-400"
+                  }`}
+                />
+              </div>
+            </div>
+
             {/* Date Range Presets */}
             <div className="w-full sm:w-auto shrink-0">
               <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
@@ -488,9 +521,23 @@ const PaymentTable = ({
                       {item.serviceExpiryDate}
                     </td>
                     <td className="py-2.5 px-3 text-center whitespace-nowrap">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-600 border border-emerald-200/60">
-                        Success
-                      </span>
+                      {item.paymentStatus === "INTERVIEW STATUS" ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-blue-50 text-[#005DF6] border border-blue-200/60">
+                          INTERVIEW STATUS
+                        </span>
+                      ) : item.paymentStatus === "Pending" ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-700 border border-amber-200/60">
+                          Pending
+                        </span>
+                      ) : item.paymentStatus === "Failed" ? (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-rose-50 text-rose-700 border border-rose-200/60">
+                          Failed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+                          {item.paymentStatus || "Success"}
+                        </span>
+                      )}
                     </td>
                     <td className="py-2 px-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.05)] z-10 transition-colors">
                       <ViewButton

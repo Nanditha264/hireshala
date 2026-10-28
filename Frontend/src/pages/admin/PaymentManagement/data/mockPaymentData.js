@@ -68,7 +68,7 @@ export const mockTransactions = [
     utrNo: "UTR829104625",
     ...getRelativeDate(0, "12:10"),
     serviceExpiryDate: "25 Dec 2026",
-    paymentStatus: "Failed",
+    paymentStatus: "Success",
   },
   {
     sn: 2,
@@ -84,7 +84,7 @@ export const mockTransactions = [
     utrNo: "UTR829104624",
     ...getRelativeDate(0, "11:26"),
     serviceExpiryDate: "25 Nov 2026",
-    paymentStatus: "Pending",
+    paymentStatus: "Success",
   },
   {
     sn: 3,
@@ -179,7 +179,7 @@ export const mockTransactions = [
     paymentMethod: "UPI",
     ...getRelativeDate(2, "17:21"),
     serviceExpiryDate: "24 Oct 2027",
-    paymentStatus: "Pending",
+    paymentStatus: "Success",
   },
   {
     sn: 9,
@@ -243,7 +243,7 @@ export const mockTransactions = [
     utrNo: "UTR829104631",
     ...getRelativeDate(3, "12:10"),
     serviceExpiryDate: "23 Nov 2026",
-    paymentStatus: "Failed",
+    paymentStatus: "Success",
   },
   {
     sn: 13,
@@ -275,7 +275,7 @@ export const mockTransactions = [
     utrNo: "UTR829104633",
     ...getRelativeDate(4, "10:05"),
     serviceExpiryDate: "22 Oct 2027",
-    paymentStatus: "Pending",
+    paymentStatus: "Success",
   },
   {
     sn: 15,
@@ -291,7 +291,7 @@ export const mockTransactions = [
     utrNo: "UTR829104634",
     ...getRelativeDate(5, "18:40"),
     serviceExpiryDate: "21 Nov 2026",
-    paymentStatus: "Failed",
+    paymentStatus: "Success",
   },
   {
     sn: 16,

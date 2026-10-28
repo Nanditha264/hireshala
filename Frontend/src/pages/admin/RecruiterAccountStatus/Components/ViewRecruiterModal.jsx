@@ -14,7 +14,7 @@ export default function ViewRecruiterModal({
     isOpen: false,
     actionType: 'approve',
     targetStatus: '',
-    onConfirm: () => {},
+    onConfirm: () => { },
   });
 
   if (!isOpen || !recruiter) return null;
@@ -38,9 +38,9 @@ export default function ViewRecruiterModal({
     { label: 'Access Status', value: recruiter.accessStatus || 'Not blocked' },
     ...(recruiter.idProofType
       ? [
-          { label: 'ID Proof Type', value: recruiter.idProofType },
-          { label: 'ID Number', value: recruiter.idNumber || 'Review required' },
-        ]
+        { label: 'ID Proof Type', value: recruiter.idProofType },
+        { label: 'ID Number', value: recruiter.idNumber || 'Review required' },
+      ]
       : []),
     ...(recruiter.cinNumber
       ? [{ label: 'CIN Number', value: recruiter.cinNumber }]
@@ -161,13 +161,7 @@ export default function ViewRecruiterModal({
               </button>
 
               {/* Edit Profile Button */}
-              <button
-                type="button"
-                onClick={() => alert(`Edit profile for ${recruiter.name} (${recruiter.company})`)}
-                className="border border-slate-300 text-slate-700 hover:bg-slate-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
-              >
-                Edit Profile
-              </button>
+
 
               {/* Block / Unblock Access Button */}
               <button

@@ -59,40 +59,40 @@ const RecuriterRoute = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
-        <Route element={<ProtectedRoute redirectTo="/recruiter-login" allowedRoles={["recruiter", "employer"]} />}>
-          {/* Recruiter Details Routes */}
-          <Route path="info" element={<RecruiterInfo />} />
-          <Route path="company-info" element={<CompanyInfo />} />
+        {/* <Route element={<ProtectedRoute redirectTo="/recruiter-login" allowedRoles={["recruiter", "employer"]} />}> */}
+        {/* Recruiter Details Routes */}
+        <Route path="info" element={<RecruiterInfo />} />
+        <Route path="company-info" element={<CompanyInfo />} />
 
-          {/* Post-opportunity pages - Outside RecruiterLayout */}
-          <Route path="post-internship" element={<PostInternship />} />
-          <Route path="post-job" element={<PostJob />} />
+        {/* Post-opportunity pages - Outside RecruiterLayout */}
+        <Route path="post-internship" element={<PostInternship />} />
+        <Route path="post-job" element={<PostJob />} />
 
-          {/* Protected Recruiter Layout Routes */}
-          <Route element={<RecruiterLayout />}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="profile" element={<RecruiterProfile />} />
-            <Route path="dashboard" element={<RecuriterDashboard />} />
-            <Route path="notifications" element={<NotificationPage />} />
-            <Route path="jobs" element={<PostOpportunity listType="all" />} />
-            <Route path="jobs/details" element={<JobDetails />} />
+        {/* Protected Recruiter Layout Routes */}
+        <Route element={<RecruiterLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="profile" element={<RecruiterProfile />} />
+          <Route path="dashboard" element={<RecuriterDashboard />} />
+          <Route path="notifications" element={<NotificationPage />} />
+          <Route path="jobs" element={<PostOpportunity listType="all" />} />
+          <Route path="jobs/details" element={<JobDetails />} />
 
-            <Route path="internships" element={<PostInternshipOpportunity />} />
-            <Route path="internships/details" element={<InternshipDetails />} />
+          <Route path="internships" element={<PostInternshipOpportunity />} />
+          <Route path="internships/details" element={<InternshipDetails />} />
 
 
-            {/* UnderReview Jobs PAGE ROUTE */}
-            <Route path="jobs/under-review" element={<UnderReviewListings />} />
-            <Route path="selected" element={<Selected />} />
-            <Route path="shortlisted" element={<Shortlisted />} />
-            <Route path="candidates" element={<Shortlisted />} />
-            <Route path="applications" element={<Applications />} />
-            <Route path="help-support" element={<HelpSupport />} />
-            <Route path="pricing" element={<Pricing />} />
+          {/* UnderReview Jobs PAGE ROUTE */}
+          <Route path="jobs/under-review" element={<UnderReviewListings />} />
+          <Route path="selected" element={<Selected />} />
+          <Route path="shortlisted" element={<Shortlisted />} />
+          <Route path="candidates" element={<Shortlisted />} />
+          <Route path="applications" element={<Applications />} />
+          <Route path="help-support" element={<HelpSupport />} />
+          <Route path="pricing" element={<Pricing />} />
 
-            <Route path="*" element={<NotFound />} />
-          </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
+        {/* </Route> */}
       </Routes>
     </Suspense>
   );

@@ -173,6 +173,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
         return "bg-emerald-50 text-emerald-600 border-emerald-200/70";
       case "Pending":
         return "bg-amber-50 text-amber-600 border-amber-200/70";
+      case "INTERVIEW STATUS":
       case "Scheduled":
         return "bg-blue-50 text-[#005DF6] border-blue-200/70";
       case "Cancelled":
@@ -289,7 +290,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
             >
               {INTERVIEW_STATUS_OPTIONS.map((st) => (
                 <option key={st} value={st}>
-                  {st === "All interview statuses" ? "Status: All" : st}
+                  {st === "All interview statuses" ? "Interview Status: All" : st}
                 </option>
               ))}
             </select>

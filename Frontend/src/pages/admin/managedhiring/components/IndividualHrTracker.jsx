@@ -1,5 +1,5 @@
 import React, { memo, useState, useMemo, useRef, useEffect } from "react";
-import { ChevronsUpDown, User, Calendar, Check } from "lucide-react";
+import { ChevronsUpDown, User, Calendar, Check, Search, X } from "lucide-react";
 
 const IndividualHrTracker = memo(function IndividualHrTracker({
   hrAccounts = [],
@@ -10,6 +10,7 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
   // Dropdown open states
   const [isHrOpen, setIsHrOpen] = useState(false);
   const [isPeriodOpen, setIsPeriodOpen] = useState(false);
+  const [hrSearchQuery, setHrSearchQuery] = useState("");
 
   const hrDropdownRef = useRef(null);
   const periodDropdownRef = useRef(null);
@@ -19,6 +20,7 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
     const handleClickOutside = (event) => {
       if (hrDropdownRef.current && !hrDropdownRef.current.contains(event.target)) {
         setIsHrOpen(false);
+        setHrSearchQuery("");
       }
       if (periodDropdownRef.current && !periodDropdownRef.current.contains(event.target)) {
         setIsPeriodOpen(false);
@@ -27,6 +29,18 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  // Filtered HR Accounts for dropdown search
+  const filteredHrAccounts = useMemo(() => {
+    if (!hrSearchQuery.trim()) return hrAccounts;
+    const q = hrSearchQuery.toLowerCase().trim();
+    return hrAccounts.filter(
+      (h) =>
+        h.name?.toLowerCase().includes(q) ||
+        h.hrId?.toLowerCase().includes(q) ||
+        h.email?.toLowerCase().includes(q)
+    );
+  }, [hrAccounts, hrSearchQuery]);
 
   const trackerMetrics = useMemo(() => {
     const hr = hrAccounts.find((h) => h.name === trackerHr) || hrAccounts[0];
@@ -130,42 +144,87 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
                 <ChevronsUpDown className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-0.5" />
               </button>
 
-              {/* HR Options Menu */}
+              {/* HR Options Menu with Search */}
               {isHrOpen && (
-                <div className="absolute left-0 top-full mt-1.5 w-56 bg-white border border-slate-200/90 rounded-xl shadow-lg py-1.5 z-40 max-h-60 overflow-y-auto">
-                  <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 border-b border-slate-100">
-                    Select HR Account
+                <div className="absolute left-0 top-full mt-1.5 w-60 bg-white border border-slate-200/90 rounded-xl shadow-lg py-1.5 z-40 flex flex-col font-['Inter',sans-serif]">
+                  {/* Dropdown Header */}
+                  <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 border-b border-slate-100 flex items-center justify-between">
+                    <span>Select HR Account</span>
+                    {filteredHrAccounts.length > 0 && (
+                      <span className="text-[10px] text-slate-400 font-normal">
+                        {filteredHrAccounts.length}
+                      </span>
+                    )}
                   </div>
-                  {hrAccounts.map((h) => {
-                    const isSelected = h.name === trackerHr;
-                    return (
-                      <button
-                        key={h.id || h.name}
-                        type="button"
-                        onClick={() => {
-                          setTrackerHr(h.name);
-                          setIsHrOpen(false);
-                        }}
-                        className={`w-full px-3 py-2 text-left text-xs font-normal flex items-center justify-between transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-blue-50/70 text-[#005DF6] font-medium"
-                            : "text-slate-700 hover:bg-slate-50"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                              h.status === "Active" ? "bg-emerald-500" : "bg-slate-300"
+
+                  {/* Search Input Box */}
+                  <div className="p-2 border-b border-slate-100">
+                    <div className="relative">
+                      <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={hrSearchQuery}
+                        onChange={(e) => setHrSearchQuery(e.target.value)}
+                        placeholder="Search HR account..."
+                        className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200/80 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 transition-all font-normal"
+                        autoFocus
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                      {hrSearchQuery && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setHrSearchQuery("");
+                          }}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Scrollable HR List */}
+                  <div className="max-h-56 overflow-y-auto">
+                    {filteredHrAccounts.length === 0 ? (
+                      <div className="px-3 py-4 text-center text-xs text-slate-400">
+                        No matching HR accounts
+                      </div>
+                    ) : (
+                      filteredHrAccounts.map((h) => {
+                        const isSelected = h.name === trackerHr;
+                        return (
+                          <button
+                            key={h.id || h.name}
+                            type="button"
+                            onClick={() => {
+                              setTrackerHr(h.name);
+                              setIsHrOpen(false);
+                              setHrSearchQuery("");
+                            }}
+                            className={`w-full px-3 py-2 text-left text-xs font-normal flex items-center justify-between transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-blue-50/70 text-[#005DF6] font-medium"
+                                : "text-slate-700 hover:bg-slate-50"
                             }`}
-                          />
-                          <span className="truncate">{h.name}</span>
-                        </div>
-                        {isSelected && (
-                          <Check className="w-3.5 h-3.5 text-[#005DF6] shrink-0 ml-2" />
-                        )}
-                      </button>
-                    );
-                  })}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                                  h.status === "Active" ? "bg-emerald-500" : "bg-slate-300"
+                                }`}
+                              />
+                              <span className="truncate">{h.name}</span>
+                            </div>
+                            {isSelected && (
+                              <Check className="w-3.5 h-3.5 text-[#005DF6] shrink-0 ml-2" />
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               )}
             </div>
