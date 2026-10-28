@@ -61,7 +61,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Building2,
     },
     {
-      name: "Company & Logo",
+      name: "Company List",
       path: "/admin/company-logo",
       icon: Images,
     },
