@@ -1313,7 +1313,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                 </svg>
 
                 <h3 className="font-inter font-bold text-lg text-[#0F172A]">
-                  Eligibility
+                  Who Can Apply
                 </h3>
 
               </div>
@@ -1402,39 +1402,15 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                   </div>
 
-                  <div className="flex flex-wrap gap-2.5 sm:gap-3">
-
+                  <div className="flex flex-wrap gap-2.5">
                     {defaultJobBenefits.map((benefit) => (
-                      <div
+                      <span
                         key={benefit.title}
-                        className="
-                          bg-white
-                          border
-                          border-[#DBEAFE]
-                          rounded-xl
-                          px-3
-                          sm:px-4
-                          py-2.5
-                          sm:py-3
-                          flex
-                          items-center
-                          gap-2
-                          sm:gap-3
-                          shadow-2xs
-                        "
+                        className="px-4 py-1.5 bg-[#E8F1FF] text-[#0D6EFD] border border-[#BBD9FF] text-xs font-semibold rounded-full select-none"
                       >
-
-                        <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                          {benefit.icon}
-                        </div>
-
-                        <span className="font-inter font-bold text-xs sm:text-sm text-[#0F172A]">
-                          {benefit.title}
-                        </span>
-
-                      </div>
+                        {benefit.title}
+                      </span>
                     ))}
-
                   </div>
 
                 </div>
@@ -1528,71 +1504,15 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-
+                <div className="flex flex-wrap gap-2.5">
                   {defaultPerks.map((perk) => (
-                    <div
+                    <span
                       key={perk.title}
-                      className="
-                        bg-[#F8FAFC]
-                        border
-                        border-slate-200/80
-                        rounded-xl
-                        sm:rounded-2xl
-                        p-2
-                        sm:p-3
-                        md:p-4
-                        flex
-                        flex-col
-                        items-center
-                        text-center
-                        justify-center
-                        gap-1.5
-                        sm:gap-2
-                      "
+                      className="px-4 py-1.5 bg-[#E8F1FF] text-[#0D6EFD] border border-[#BBD9FF] text-xs font-semibold rounded-full select-none"
                     >
-
-                      <div
-                        className="
-                          w-7
-                          h-7
-                          sm:w-9
-                          sm:h-9
-                          md:w-10
-                          md:h-10
-                          rounded-lg
-                          sm:rounded-xl
-                          bg-blue-50
-                          flex
-                          items-center
-                          justify-center
-                        "
-                      >
-
-                        <img
-                          src={perk.icon}
-                          alt={perk.title}
-                          className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
-                        />
-
-                      </div>
-
-                      <span
-                        className="
-                          font-inter
-                          font-bold
-                          text-[9.5px]
-                          sm:text-xs
-                          text-[#0F172A]
-                          leading-tight
-                        "
-                      >
-                        {perk.title}
-                      </span>
-
-                    </div>
+                      {perk.title}
+                    </span>
                   ))}
-
                 </div>
 
               </div>

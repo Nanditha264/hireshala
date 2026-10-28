@@ -13,6 +13,7 @@ const CustomSelect = ({
   size = "sm",
   labelClassName = "",
   buttonClassName = "",
+  ...props
 }) => {
   return (
     <Select
@@ -27,6 +28,7 @@ const CustomSelect = ({
       size={size}
       labelClassName={labelClassName}
       buttonClassName={buttonClassName}
+      {...props}
     />
   );
 };

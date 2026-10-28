@@ -177,7 +177,7 @@ const JobSummary = ({
         {/* 4. Requirements & Eligibility */}
         <div className="space-y-2">
           <h3 className="text-sm font-bold text-slate-900">
-            Requirements &amp; Eligibility
+            Requirements &amp; Who Can Apply
           </h3>
           {combinedReqEligibility.length > 0 ? (
             <ul className="space-y-1.5 text-sm text-slate-600 leading-relaxed font-normal">

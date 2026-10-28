@@ -715,7 +715,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0046BD]">
                   <CheckCircle2 className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="font-bold text-base sm:text-lg text-slate-900">Eligibility Criteria</h3>
+                <h3 className="font-bold text-base sm:text-lg text-slate-900">Who Can Apply</h3>
               </div>
               <div className="space-y-2.5">
                 {eligibility.map((el, idx) => (

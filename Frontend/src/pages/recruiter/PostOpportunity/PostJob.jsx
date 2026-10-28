@@ -44,6 +44,7 @@ import {
   cleanSingleText,
   cleanArrayText,
   formatDeadlineDate,
+  INDIAN_CITIES,
 } from "./postingHelpers";
 
 const WORK_MODE_OPTIONS = [
@@ -361,9 +362,9 @@ export default function PostJob() {
       status,
     };
 
-    if (formData.deadline) {
-      payload.applicationEndDate = new Date(formData.deadline).toISOString();
-    }
+    payload.applicationEndDate = formData.deadline
+      ? new Date(formData.deadline).toISOString()
+      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     return payload;
   };
@@ -396,10 +397,6 @@ export default function PostJob() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.department && !formData.jobCategory) {
-      toast.error("Please select a Department.");
-      return;
-    }
     if (!formData.jobTitle.trim()) {
       toast.error("Please enter a Job Title / Profile.");
       return;
@@ -416,16 +413,8 @@ export default function PostJob() {
       toast.error("Number of Openings must be at least 1.");
       return;
     }
-    if (!formData.employmentType) {
-      toast.error("Please select an Employment Type.");
-      return;
-    }
-    if (!formData.experienceLevel) {
-      toast.error("Please select an Experience Level.");
-      return;
-    }
-    if (!formData.deadline) {
-      toast.error("Please select an Application Deadline.");
+    if (ctcToggle === "offered" && (!formData.ctcMin || Number(formData.ctcMin) <= 0)) {
+      toast.error("Please enter a valid Minimum CTC.");
       return;
     }
     if (isCtcInvalid) {
@@ -532,36 +521,20 @@ export default function PostJob() {
 
                 {/* 2-Column Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 items-start">
-                  {/* Department * */}
-                  <div>
-                    <CustomSelect
-                      label="Department"
-                      value={formData.department || formData.jobCategory}
-                      onChange={(val) => {
-                        handleInputChange("department", val);
-                        handleInputChange("jobCategory", val);
-                      }}
-                      placeholder="Select department"
-                      options={DEPARTMENT_OPTIONS}
-                      required={true}
-                      size="sm"
-                    />
-                  </div>
-
                   {/* Location * */}
-                  <div>
-                    <label htmlFor="location" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Location <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="location"
-                      type="text"
-                      placeholder="e.g. Bengaluru, India"
+                  <div className="col-span-1 md:col-span-2">
+                    <CustomSelect
+                      label="Location"
                       value={formData.location}
-                      maxLength={100}
-                      onChange={(e) => handleInputChange("location", e.target.value)}
-                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
-                      required
+                      onChange={(val) => handleInputChange("location", val)}
+                      placeholder="Select or type your city"
+                      searchPlaceholder="Search or type your city name..."
+                      options={INDIAN_CITIES}
+                      required={true}
+                      searchable={true}
+                      creatable={true}
+                      creatableText="Use"
+                      size="sm"
                     />
                   </div>
 
@@ -617,34 +590,42 @@ export default function PostJob() {
                     />
                   </div>
 
-                  {/* Employment Type * */}
+                  {/* Experience Level */}
                   <div>
-                    <CustomSelect
-                      label="Employment Type"
-                      value={formData.employmentType}
-                      onChange={(val) => handleInputChange("employmentType", val)}
-                      placeholder="Select employment type"
-                      options={EMPLOYMENT_TYPE_OPTIONS}
-                      required={true}
-                      size="sm"
+                    <label htmlFor="experienceLevel" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      Experience Level
+                    </label>
+                    <input
+                      id="experienceLevel"
+                      type="text"
+                      placeholder="e.g. 1-2 Years, Fresher, 3+ Years"
+                      value={formData.experienceLevel}
+                      maxLength={50}
+                      onChange={(e) => handleInputChange("experienceLevel", e.target.value)}
+                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
                     />
                   </div>
 
-                  {/* Experience Level */}
+                  {/* Application Deadline */}
                   <div>
-                    <CustomSelect
-                      label="Experience Level"
-                      value={formData.experienceLevel}
-                      onChange={(val) => handleInputChange("experienceLevel", val)}
-                      placeholder="Select experience"
-                      options={EXPERIENCE_LEVEL_OPTIONS}
-                      required={false}
-                      size="sm"
-                    />
+                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      Application Deadline
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="deadline"
+                        type="date"
+                        min={new Date().toISOString().split("T")[0]}
+                        value={formData.deadline}
+                        onChange={(e) => handleInputChange("deadline", e.target.value)}
+                        onClick={(e) => e.currentTarget.showPicker?.()}
+                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
+                      />
+                    </div>
                   </div>
 
                   {/* CTC Offered * */}
-                  <fieldset className="border-none p-0 m-0">
+                  <fieldset className="col-span-1 md:col-span-2 border-none p-0 m-0">
                     <legend className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       CTC Offered <span className="text-red-500">*</span>
                     </legend>
@@ -681,31 +662,12 @@ export default function PostJob() {
                     </div>
                   </fieldset>
 
-                  {/* Application Deadline * */}
-                  <div>
-                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Application Deadline <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="deadline"
-                        type="date"
-                        min={new Date().toISOString().split("T")[0]}
-                        value={formData.deadline}
-                        onChange={(e) => handleInputChange("deadline", e.target.value)}
-                        onClick={(e) => e.currentTarget.showPicker?.()}
-                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
-                        required
-                      />
-                    </div>
-                  </div>
-
                   {/* Minimum & Maximum CTC */}
                   {ctcToggle === "offered" ? (
                     <>
                       <div>
                         <label htmlFor="ctcMin" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                          Minimum CTC (₹ per year)
+                          Minimum CTC (₹ per year) <span className="text-red-500">*</span>
                         </label>
                         <div className="relative">
                           <input
@@ -716,6 +678,7 @@ export default function PostJob() {
                             value={formData.ctcMin}
                             onChange={(e) => handleNumericInputChange("ctcMin", e.target.value, 8)}
                             className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl pl-3.5 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                            required
                           />
                           <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
                             ₹ / yr
@@ -765,24 +728,6 @@ export default function PostJob() {
                       <span>Compensation will not be disclosed to candidates.</span>
                     </div>
                   )}
-
-                  {/* Additional Compensation */}
-                  <div className="col-span-1 md:col-span-2">
-                    <label htmlFor="additionalComp" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Additional Compensation
-                    </label>
-                    <input
-                      id="additionalComp"
-                      type="text"
-                      placeholder="e.g. Performance bonus, incentives"
-                      value={formData.additionalComp}
-                      onChange={(e) => handleInputChange("additionalComp", e.target.value)}
-                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
-                    />
-                    <span className="text-[11px] text-slate-400 mt-1 block">
-                      Optional: bonus, incentives, joining bonus or other compensation.
-                    </span>
-                  </div>
                 </div>
               </div>
             </section>
@@ -833,7 +778,7 @@ export default function PostJob() {
                   03
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Skills & Eligibility</h3>
+                  <h3 className="text-base font-bold text-slate-900">Skills & Who Can Apply</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Specify the skills and requirements for applicants.
                   </p>
@@ -890,7 +835,7 @@ export default function PostJob() {
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Perks & Benefits</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Highlight benefits, perks, and hiring highlights offered with this job.
+                    Highlight benefits and perks offered with this job.
                   </p>
                 </div>
               </div>
@@ -943,34 +888,6 @@ export default function PostJob() {
                   />
                   <div className="text-[11px] text-slate-400 mt-1">
                     <span>{formData.additionalBenefits.length}/1500 characters</span>
-                  </div>
-                </div>
-
-                {/* Hiring Highlights */}
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-0.5 select-none">Hiring Highlights</label>
-                  <p className="text-[11px] text-slate-500 mb-2.5">
-                    Select tags that describe this opportunity — shown prominently on the job listing
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {availableHighlights.map((item, index) => {
-                      const isSelected = hiringHighlights.includes(item);
-                      return (
-                        <button
-                          key={index}
-                          type="button"
-                          onClick={() => (isSelected ? removeHighlight(item) : addHighlight(item))}
-                          className={`inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all duration-200 border cursor-pointer ${
-                            isSelected
-                              ? "bg-blue-50 text-[#155EEF] border-[#155EEF] shadow-2xs font-semibold"
-                              : "bg-white text-slate-600 border-[#D1D5DB] hover:border-blue-400 hover:text-blue-600"
-                          }`}
-                        >
-                          {isSelected && <Check size={11} strokeWidth={3} className="text-[#155EEF]" />}
-                          <span>{item}</span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </div>
               </div>

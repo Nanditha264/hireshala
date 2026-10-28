@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 // --- STATIC DROPDOWN & SELECTION CONSTANTS ---
+export { INDIAN_CITIES } from "../../Candidate/Onboarding/constants/onboarding";
 
 export const EXPERIENCE_LEVEL_OPTIONS = [
   "Fresher",
@@ -130,7 +131,7 @@ export const DURATION_OPTIONS = [
   "2 Months",
   "3 Months",
   "6 Months",
-  "Flexible",
+  "Other",
 ];
 
 export const INTERNSHIP_TYPE_OPTIONS = ["Paid", "Unpaid"];

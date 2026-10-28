@@ -74,10 +74,10 @@ export default function DescriptionSection({
         </div>
       )}
 
-      {/* Eligibility */}
+      {/* Who Can Apply */}
       {eligibility && (Array.isArray(eligibility) ? eligibility.length > 0 : Boolean(eligibility)) && (
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-[#0D1B3E]">Eligibility</h2>
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Who Can Apply</h2>
           {renderHtmlOrList(eligibility)}
         </div>
       )}

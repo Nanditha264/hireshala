@@ -41,6 +41,7 @@ import {
   cleanItemStr,
   joinArr,
   formatDeadlineDate,
+  INDIAN_CITIES,
 } from './postingHelpers';
 
 // Perks list specified for internships
@@ -242,6 +243,8 @@ export default function PostInternship() {
   });
   const [perks, setPerks] = useState(initialPerksState);
   const [confirmAccuracy, setConfirmAccuracy] = useState(false);
+  const [isOtherDuration, setIsOtherDuration] = useState(false);
+  const [customDuration, setCustomDuration] = useState('');
 
   // Populate form if editing
   useEffect(() => {
@@ -264,6 +267,15 @@ export default function PostInternship() {
       setDepartment(initialData.department);
       setSkills(initialData.skills);
       setPerks(initialData.perks);
+
+      const dur = initialData.formData.duration;
+      if (dur && !['1 Month', '2 Months', '3 Months', '6 Months'].includes(dur)) {
+        setIsOtherDuration(true);
+        setCustomDuration(dur);
+      } else {
+        setIsOtherDuration(false);
+        setCustomDuration('');
+      }
     }
     if (location.state?.plan) {
       const p = String(location.state.plan).toLowerCase();
@@ -373,16 +385,12 @@ export default function PostInternship() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!department) {
-      toast.error('Please select a department.');
-      return;
-    }
     if (!formData.title.trim()) {
       toast.error('Please enter the Profile / Role.');
       return;
     }
-    if (!formData.duration) {
-      toast.error('Please select the Internship Duration.');
+    if (!formData.duration?.trim() || (isOtherDuration && !customDuration.trim())) {
+      toast.error('Please specify the Internship Duration.');
       return;
     }
     if (!formData.location.trim()) {
@@ -391,10 +399,6 @@ export default function PostInternship() {
     }
     if (!formData.openings || Number(formData.openings) <= 0) {
       toast.error('Number of Openings must be at least 1.');
-      return;
-    }
-    if (!formData.deadline) {
-      toast.error('Please select an Application Closing Date.');
       return;
     }
     if (!formData.aboutRole.trim()) {
@@ -503,46 +507,65 @@ export default function PostInternship() {
 
                 {/* 2-Column Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 items-start">
-                  {/* Department * */}
-                  <div>
-                    <CustomSelect
-                      label="Department"
-                      value={department}
-                      onChange={setDepartment}
-                      placeholder="Select department"
-                      options={DEPARTMENT_OPTIONS}
-                      required={true}
-                      size="sm"
-                    />
-                  </div>
-
                   {/* Internship Duration * */}
                   <div>
                     <CustomSelect
                       label="Internship Duration"
-                      value={formData.duration}
-                      onChange={(val) => handleInputChange('duration', val)}
+                      value={isOtherDuration ? 'Other' : formData.duration}
+                      onChange={(val) => {
+                        if (val === 'Other') {
+                          setIsOtherDuration(true);
+                          handleInputChange('duration', customDuration.trim() || 'Other');
+                        } else {
+                          setIsOtherDuration(false);
+                          setCustomDuration('');
+                          handleInputChange('duration', val);
+                        }
+                      }}
                       placeholder="Select duration"
                       options={DURATION_OPTIONS}
                       required={true}
                       size="sm"
                     />
+
+                    {isOtherDuration && (
+                      <div className="mt-2">
+                        <label htmlFor="customDuration" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Specify Duration <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="customDuration"
+                          type="text"
+                          placeholder="e.g. 45 Days, 4 Months, 6 Weeks"
+                          value={customDuration}
+                          maxLength={50}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setCustomDuration(val);
+                            handleInputChange('duration', val);
+                          }}
+                          className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                          required
+                          autoFocus
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Location * */}
                   <div>
-                    <label htmlFor="location" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Location <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="location"
-                      type="text"
-                      placeholder="e.g. Bengaluru, India"
+                    <CustomSelect
+                      label="Location"
                       value={formData.location}
-                      maxLength={100}
-                      onChange={(e) => handleInputChange('location', e.target.value)}
-                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
-                      required
+                      onChange={(val) => handleInputChange('location', val)}
+                      placeholder="Select or type your city"
+                      searchPlaceholder="Search or type your city name..."
+                      options={INDIAN_CITIES}
+                      required={true}
+                      searchable={true}
+                      creatable={true}
+                      creatableText="Use"
+                      size="sm"
                     />
                   </div>
 
@@ -672,10 +695,10 @@ export default function PostInternship() {
                     </div>
                   )}
 
-                  {/* Application Closing Date * */}
+                  {/* Application Closing Date */}
                   <div>
                     <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Application Closing Date <span className="text-red-500">*</span>
+                      Application Closing Date
                     </label>
                     <div className="relative">
                       <input
@@ -686,27 +709,8 @@ export default function PostInternship() {
                         onChange={(e) => handleInputChange('deadline', e.target.value)}
                         onClick={(e) => e.currentTarget.showPicker?.()}
                         className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
-                        required
                       />
                     </div>
-                  </div>
-
-                  {/* Application Instructions */}
-                  <div>
-                    <label htmlFor="applicationInstructions" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
-                      Application Instructions
-                    </label>
-                    <input
-                      id="applicationInstructions"
-                      type="text"
-                      placeholder="e.g. Portfolio link, GitHub profile, or cover note"
-                      value={formData.applicationInstructions}
-                      onChange={(e) => handleInputChange('applicationInstructions', e.target.value)}
-                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
-                    />
-                    <span className="text-[11px] text-slate-400 mt-1 block">
-                      Optional: specific instructions or requirements for applicants.
-                    </span>
                   </div>
                 </div>
               </div>
@@ -758,7 +762,7 @@ export default function PostInternship() {
                   03
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Skills & Eligibility</h3>
+                  <h3 className="text-base font-bold text-slate-900">Skills & Who Can Apply</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Specify the skills and requirements for applicants.
                   </p>

@@ -301,6 +301,27 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
             <HiringHighlights
               highlights={hiringHighlights}
             />
+
+            {/* Bottom Apply Button */}
+            <div className="mt-12 pt-8 border-t border-slate-200/80 flex items-center justify-center">
+              <Button
+                variant="custom"
+                onClick={() => navigate('/student-signup')}
+                className="w-full sm:w-64 h-14 text-white rounded-xl hover:scale-[1.02] shadow-md transition-all flex items-center justify-center cursor-pointer"
+                style={{
+                  background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
+                  fontFamily: '"Hanken Grotesk", sans-serif',
+                  fontWeight: 700,
+                  fontSize: '20px',
+                  lineHeight: '28px',
+                  letterSpacing: '0px',
+                  textAlign: 'center',
+                  verticalAlign: 'middle',
+                }}
+              >
+                Apply
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -320,6 +341,24 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
           <HiringHighlights
             highlights={hiringHighlights}
           />
+
+          {/* Bottom Mobile Apply Button */}
+          <div className="mt-8 pt-4 pb-6 flex flex-col gap-3">
+            <Button
+              variant="custom"
+              onClick={() => navigate('/student-signup')}
+              className="w-full h-[46px] text-white rounded-[8px] hover:scale-[1.02] flex items-center justify-center cursor-pointer shadow-md"
+              style={{
+                background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
+                fontFamily: '"Hanken Grotesk", sans-serif',
+                fontWeight: 600,
+                fontSize: '16px',
+                textAlign: 'center',
+              }}
+            >
+              Apply
+            </Button>
+          </div>
         </div>
       </main>
 
