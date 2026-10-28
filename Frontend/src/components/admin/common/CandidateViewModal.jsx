@@ -1,42 +1,577 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useEffect, useMemo } from "react";
 import {
   X,
   Mail,
+  Phone,
+  Calendar,
   MapPin,
   GraduationCap,
   Briefcase,
-  Trash2,
-  Ban,
-  ShieldCheck,
   FileText,
   ExternalLink,
-  Globe,
-  Compass,
+  ShieldCheck,
+  Ban,
+  Trash2,
+  ChevronDown,
   CheckCircle2,
-  Link2,
-  Copy,
+  Clock,
+  Download,
+  AlertCircle,
+  Building,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
+// Helper to generate initials from full name
+function getInitials(name) {
+  if (!name) return "AS";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 /**
- * Reusable Candidate Profile Modal displaying all 5 Onboarding Steps:
- * 1. Personal Information (Basic credentials, contact, address & location)
- * 2. Academic Credentials (College, degree, branch, passing year, 10th/12th/CGPA)
- * 3. Work Experience (Internships, full-time experience & total duration)
- * 4. Career Preferences (Target role, opportunity type, work mode, preferred cities)
- * 5. Resume / CV & Links (Resume document, portfolio & professional links)
- *
- * Professional, clear, light typography & clean layout.
+ * Single card tile for personal & education details
+ */
+function InfoTile({ label, value, isLink = false, linkHref = "#" }) {
+  return (
+    <div className="p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 transition-colors shadow-2xs min-h-[66px] flex flex-col justify-center">
+      <span className="text-[11px] font-normal text-slate-400 block mb-1">
+        {label}
+      </span>
+      {isLink ? (
+        <a
+          href={linkHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs font-semibold text-[#0A58D0] hover:underline truncate block"
+        >
+          {value || "N/A"}
+        </a>
+      ) : (
+        <span className="text-xs font-semibold text-slate-800 truncate block">
+          {value || "N/A"}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Metric summary card tile for Platform Activity Summary
+ */
+function MetricTile({ label, value }) {
+  return (
+    <div className="p-4 bg-white rounded-xl border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all min-h-[92px] flex flex-col justify-between">
+      <span className="text-[11px] font-normal text-slate-400 block mb-1">
+        {label}
+      </span>
+      <span className="text-2xl font-bold text-slate-900 tracking-tight block">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Modal to Edit Candidate Profile (matches Screenshot 2)
+ */
+function EditCandidateModal({ isOpen, onClose, candidate, onSave }) {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    mobileNo: "",
+    gender: "Female",
+    dob: "12 May 2002",
+    passingYear: "2024",
+    currentState: "Maharashtra",
+    currentCity: "Mumbai",
+    birthplaceState: "Maharashtra",
+    collegeState: "Maharashtra",
+    collegeName: "IIT Bombay",
+    degree: "B.Tech",
+    tenthPercentage: "Above 60%",
+    twelfthPercentage: "Above 60%",
+    internshipExp: "Yes",
+    fullTimeExp: "No",
+    totalExp: "0-1 yrs",
+    whichRoleLookingFor: "Software Developer",
+    openToWork: "Yes",
+    opportunities: "Internship + Fresher",
+    address: "Mumbai, Maharashtra",
+    status: "Active",
+    profilePercentage: 100,
+  });
+
+  useEffect(() => {
+    if (candidate) {
+      setFormData({
+        name: candidate.name || candidate.fullName || "Aditi Sharma",
+        email: candidate.email || "aditi@example.com",
+        mobileNo: candidate.mobileNo || candidate.phone || "9876543210",
+        gender: candidate.gender || "Female",
+        dob: candidate.dob || candidate.dateOfBirth || "12 May 2002",
+        passingYear: String(candidate.passingYear || "2024"),
+        currentState: candidate.currentState || "Maharashtra",
+        currentCity: candidate.currentCity || "Mumbai",
+        birthplaceState: candidate.birthplaceState || "Maharashtra",
+        collegeState: candidate.collegeState || "Maharashtra",
+        collegeName: candidate.collegeName || "IIT Bombay",
+        degree: candidate.degree || "B.Tech",
+        tenthPercentage: candidate.tenthPercentage || "Above 60%",
+        twelfthPercentage: candidate.twelfthPercentage || "Above 60%",
+        internshipExp: candidate.internshipExp || "Yes",
+        fullTimeExp: candidate.fullTimeExp || "No",
+        totalExp: candidate.totalExp || "0-1 yrs",
+        whichRoleLookingFor:
+          candidate.whichRoleLookingFor ||
+          candidate.role ||
+          candidate.preferredProfile ||
+          "Software Developer",
+        openToWork:
+          String(candidate.openToWork || "").toLowerCase().includes("no")
+            ? "No"
+            : "Yes",
+        opportunities:
+          candidate.opportunities ||
+          candidate.opportunity ||
+          "Internship + Fresher",
+        address:
+          candidate.address ||
+          `${candidate.currentCity || "Mumbai"}, ${candidate.currentState || "Maharashtra"}`,
+        status: candidate.status || "Active",
+        profilePercentage:
+          typeof candidate.profilePercentage === "number"
+            ? candidate.profilePercentage
+            : parseInt(candidate.profilePercentage, 10) || 100,
+      });
+    }
+  }, [candidate, isOpen]);
+
+  if (!isOpen) return null;
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSave(formData);
+    toast.success("Candidate profile updated successfully");
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs font-['Inter',sans-serif] animate-in fade-in duration-200">
+      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
+          <h3 className="text-base font-bold text-slate-900">
+            Edit Candidate Profile
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer"
+          >
+            <X size={14} />
+            <span>Close</span>
+          </button>
+        </div>
+
+        {/* Scrollable Form Body - 2 Columns */}
+        <form onSubmit={handleSubmit} className="p-6 overflow-y-auto flex-1 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Full Name */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Full Name
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] focus:ring-1 focus:ring-[#0A58D0]/10 transition-colors"
+                required
+              />
+            </div>
+
+
+
+
+            {/* Email ID */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Email ID
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] focus:ring-1 focus:ring-[#0A58D0]/10 transition-colors"
+                required
+              />
+            </div>
+
+            {/* Mobile Number */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Mobile Number
+              </label>
+              <input
+                type="tel"
+                name="mobileNo"
+                value={formData.mobileNo}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] focus:ring-1 focus:ring-[#0A58D0]/10 transition-colors"
+                required
+              />
+            </div>
+
+            {/* Gender */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Gender
+              </label>
+              <input
+                type="text"
+                name="gender"
+                value={formData.gender}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Date of Birth */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Date of Birth
+              </label>
+              <input
+                type="text"
+                name="dob"
+                value={formData.dob}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Passing Year */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Passing Year
+              </label>
+              <input
+                type="text"
+                name="passingYear"
+                value={formData.passingYear}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Current State */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Current State
+              </label>
+              <input
+                type="text"
+                name="currentState"
+                value={formData.currentState}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Current City */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Current City
+              </label>
+              <input
+                type="text"
+                name="currentCity"
+                value={formData.currentCity}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Birthplace State */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Birthplace State
+              </label>
+              <input
+                type="text"
+                name="birthplaceState"
+                value={formData.birthplaceState}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* College State */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                College State
+              </label>
+              <input
+                type="text"
+                name="collegeState"
+                value={formData.collegeState}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* College Name */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                College Name
+              </label>
+              <input
+                type="text"
+                name="collegeName"
+                value={formData.collegeName}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Degree */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Degree
+              </label>
+              <input
+                type="text"
+                name="degree"
+                value={formData.degree}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* 10th Percentage */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                10th Percentage
+              </label>
+              <input
+                type="text"
+                name="tenthPercentage"
+                value={formData.tenthPercentage}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* 12th Percentage */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                12th Percentage
+              </label>
+              <input
+                type="text"
+                name="twelfthPercentage"
+                value={formData.twelfthPercentage}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Internship Experience */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Internship Experience
+              </label>
+              <input
+                type="text"
+                name="internshipExp"
+                value={formData.internshipExp}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Full-time Experience */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Full-time Experience
+              </label>
+              <input
+                type="text"
+                name="fullTimeExp"
+                value={formData.fullTimeExp}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Total Experience */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Total Experience
+              </label>
+              <input
+                type="text"
+                name="totalExp"
+                value={formData.totalExp}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Preferred Role */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Preferred Role
+              </label>
+              <input
+                type="text"
+                name="whichRoleLookingFor"
+                value={formData.whichRoleLookingFor}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Open to Work (Dropdown) */}
+            <div className="relative">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Open to Work
+              </label>
+              <select
+                name="openToWork"
+                value={formData.openToWork}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] bg-white transition-colors cursor-pointer appearance-none pr-8"
+              >
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 bottom-3 pointer-events-none" />
+            </div>
+
+            {/* Looking For (Dropdown) */}
+            <div className="relative">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Looking For
+              </label>
+              <select
+                name="opportunities"
+                value={formData.opportunities}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] bg-white transition-colors cursor-pointer appearance-none pr-8"
+              >
+                <option value="Internship + Fresher">Internship + Fresher</option>
+                <option value="internship">internship</option>
+                <option value="internship+fresher job">internship+fresher job</option>
+                <option value="fresher job">fresher job</option>
+                <option value="exp job">exp job</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 bottom-3 pointer-events-none" />
+            </div>
+
+            {/* Address */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Address
+              </label>
+              <input
+                type="text"
+                name="address"
+                value={formData.address}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+
+            {/* Account Status (Dropdown) */}
+            <div className="relative">
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Account Status
+              </label>
+              <select
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] bg-white transition-colors cursor-pointer appearance-none pr-8"
+              >
+                <option value="Active">Active</option>
+                <option value="Complete Profile">Complete Profile</option>
+                <option value="Incomplete Profile">Incomplete Profile</option>
+                <option value="Blocked">Blocked</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 bottom-3 pointer-events-none" />
+            </div>
+
+            {/* Profile Completion (%) */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                Profile Completion (%)
+              </label>
+              <input
+                type="number"
+                name="profilePercentage"
+                min="0"
+                max="100"
+                value={formData.profilePercentage}
+                onChange={handleChange}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-[#0A58D0] transition-colors"
+              />
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="submit"
+              className="px-6 py-2.5 bg-[#0A58D0] hover:bg-blue-700 text-white text-xs font-medium rounded-xl shadow-xs transition-colors cursor-pointer"
+            >
+              Save Changes
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-6 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Main CandidateViewModal Component (matches Screenshot 1)
  */
 export const CandidateViewModal = memo(function CandidateViewModal({
   user,
   onClose,
   onBlock,
   onDelete,
+  onUpdateUser,
 }) {
+  const [activeTab, setActiveTab] = useState("Overview");
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [candidateData, setCandidateData] = useState(() => user || {});
   const [localBlocked, setLocalBlocked] = useState(
     Boolean(user?.isBlocked || user?.status === "Blocked")
   );
+
+  useEffect(() => {
+    if (user) {
+      setCandidateData(user);
+      setLocalBlocked(Boolean(user.isBlocked || user.status === "Blocked"));
+    }
+  }, [user]);
 
   if (!user) return null;
 
@@ -44,7 +579,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
 
   const handleBlockClick = () => {
     if (onBlock) {
-      onBlock(user);
+      onBlock(candidateData);
     } else {
       setLocalBlocked((prev) => !prev);
       toast.success(
@@ -57,588 +592,606 @@ export const CandidateViewModal = memo(function CandidateViewModal({
 
   const handleDeleteClick = () => {
     if (onDelete) {
-      onDelete(user);
+      onDelete(candidateData);
     } else {
       toast.success("Account deleted successfully");
       if (onClose) onClose();
     }
   };
 
-  const pct =
-    typeof user.profilePercentage === "number"
-      ? user.profilePercentage
-      : parseInt(user.profilePercentage, 10) || 100;
+  const handleSaveEdit = (updated) => {
+    const merged = { ...candidateData, ...updated };
+    setCandidateData(merged);
+    if (onUpdateUser) {
+      onUpdateUser(merged);
+    }
+  };
 
-  // Identity
+  const candidateName =
+    candidateData.name || candidateData.fullName || "Aditi Sharma";
   const uniqueId =
-    user.uniqueId ||
-    user.applicantId ||
-    (user.id ? `HS${String(user.id).padStart(2, "0")}` : "HS01");
-  const candidateName = user.name || user.fullName || "Aditi Sharma";
-  const roleName =
-    user.whichRoleLookingFor ||
-    user.role ||
-    user.targetRole ||
-    user.preferredProfile ||
-    "Software Developer";
+    candidateData.uniqueId ||
+    candidateData.applicantId ||
+    (candidateData.id ? `HRS${String(candidateData.id).padStart(5, "0")}` : "HRS00123");
 
-  // Step 1: Personal Info
-  const email = user.email || "aditi@example.com";
-  const mobile = user.mobileNo || user.phone || user.contactNumber || "9876543210";
-  const whatsapp = user.whatsappNumber || mobile || "9876543210";
-  const gender = user.gender || "Female";
-  const dob = user.dob || user.dateOfBirth || "15 Aug 2002";
-  const currentCity = user.currentCity || user.city || "Mumbai";
-  const currentState = user.currentState || user.state || "Maharashtra";
-  const currentPin = user.currentPin || "400076";
-  const birthplaceState = user.birthplaceState || user.permanentState || "Maharashtra";
-
-  // Step 2: Academic Credentials
-  const collegeName = user.collegeName || user.college || "IIT Bombay";
-  const collegeState = user.collegeState || user.collegeLocation || "Maharashtra";
-  const degree = user.degree || user.education || "B.Tech";
-  const branch = user.branch || user.specialization || "Computer Science & Engineering";
-  const passingYear = user.passingYear || user.passoutYear || "2024";
-  const cgpa = user.cgpa || user.collegePercentage || "8.8 CGPA";
-  const tenthPercentage = user.tenthPercentage || "Above 60%";
-  const twelfthPercentage = user.twelfthPercentage || "Above 60%";
-
-  // Step 3: Work Experience
-  const totalExp = user.totalExp || user.experience || user.totalExperience || "Fresher";
-  const internshipExp = user.internshipExp || (user.internships?.length > 0 ? "Yes" : "Yes");
-  const internshipDetails =
-    user.internshipDetails ||
-    (user.internships?.[0]
-      ? `${user.internships[0].role || "Intern"} at ${user.internships[0].company || "Company"}`
-      : "Frontend Developer Intern at TechCorp (6 mos)");
-  const fullTimeExp = user.fullTimeExp || (user.experiences?.length > 0 ? "Yes" : "No");
-  const fullTimeDetails =
-    user.fullTimeDetails ||
-    (user.experiences?.[0]
-      ? `${user.experiences[0].role || "Role"} at ${user.experiences[0].company || "Company"}`
-      : "None");
-
-  // Step 4: Career Preferences
-  const opportunity = user.opportunity || user.opportunityType || "Internship + Fresher Job";
-  const workMode = user.workMode || user.preferredWorkMode || "Hybrid";
-  const preferredLocation = user.preferredLocation || user.preferredCity || `${currentCity}, Bengaluru, Remote`;
-
-  // Step 5: Resume / CV
-  const resumeUrl =
-    user.resumeUrl ||
-    (typeof user.resume === "string" ? user.resume : user.resume?.url) ||
-    "https://drive.google.com/file/d/sample-resume/view";
-  const portfolioUrl = user.portfolioUrl || user.portfolio || "https://aditisharma.dev";
+  const email = candidateData.email || "aditi@example.com";
+  const mobile =
+    candidateData.mobileNo || candidateData.phone || "9876543210";
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs font-['Inter',sans-serif] animate-in fade-in duration-200">
-      <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-5xl max-h-[92vh] overflow-hidden flex flex-col font-['Inter',sans-serif] animate-in zoom-in-95 duration-200">
-
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-white rounded-t-2xl sticky top-0 z-10 shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-50/80 text-[#005DF6] flex items-center justify-center font-medium text-base border border-blue-100/70 shrink-0 shadow-2xs">
-              {candidateName ? candidateName.charAt(0).toUpperCase() : "A"}
-            </div>
+    <>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-xs font-['Inter',sans-serif] animate-in fade-in duration-200">
+        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 w-full max-w-6xl max-h-[92vh] overflow-hidden flex flex-col font-['Inter',sans-serif] animate-in zoom-in-95 duration-200">
+          {/* ================= MODAL HEADER (Matches Screenshot 1) ================= */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white shrink-0">
             <div>
-              <div className="flex items-center gap-2 flex-wrap mb-1">
-                <h3 className="text-sm sm:text-base font-semibold text-slate-800 tracking-tight">
-                  {candidateName}
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-slate-100/80 text-slate-600 border border-slate-200/60">
-                  {gender}
-                </span>
-                {isBlocked ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-normal border bg-rose-50 text-rose-600 border-rose-200/70">
-                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                    Blocked Account
-                  </span>
-                ) : (
-                  <>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-normal border bg-emerald-50 text-emerald-700 border-emerald-200/70">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      Complete Profile
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal border bg-emerald-50 text-emerald-700 border-emerald-200/70">
-                      Profile: {pct}%
-                    </span>
-                  </>
-                )}
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono font-medium text-[#005DF6] bg-blue-50/70 px-2 py-0.5 rounded-md border border-blue-100/70">
-                  ID: {uniqueId}
-                </span>
-                <span className="text-xs text-slate-400 font-normal">
-                  • {roleName}
-                </span>
-              </div>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                {candidateName} — Candidate Details
+              </h2>
+              <p className="text-xs text-slate-400 font-normal mt-0.5">
+                Organized profile, preferences, and platform history
+              </p>
             </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg border border-slate-200/80 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-            title="Close"
-          >
-            <X size={16} strokeWidth={1.8} />
-          </button>
-        </div>
-
-        {/* Modal Scrollable Body - 5 Candidate Onboarding Steps */}
-        <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1 text-xs font-normal text-slate-600">
-
-          {/* ================= STEP 1: PERSONAL INFORMATION ================= */}
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#005DF6]">
-                <Mail className="w-3 h-3" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium text-[#005DF6] bg-blue-50/80 px-2 py-0.5 rounded-full border border-blue-100/70">
-                  STEP 1
-                </span>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Personal Information
-                </h4>
-              </div>
-            </div>
-
-            {/* Contact Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-2.5">
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Email
-                </span>
-                <span className="font-medium text-slate-700 text-xs break-all">
-                  {email}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Mobile Number
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {mobile}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  WhatsApp Number
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {whatsapp}
-                </span>
-              </div>
-            </div>
-
-            {/* Address & Birthplace Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Date of Birth
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {dob}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Current City
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {currentCity}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Current State
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {currentState}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Birthplace State
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {birthplaceState}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* ================= STEP 2: ACADEMIC CREDENTIALS ================= */}
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#005DF6]">
-                <GraduationCap className="w-3 h-3" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium text-[#005DF6] bg-blue-50/80 px-2 py-0.5 rounded-full border border-blue-100/70">
-                  STEP 2
-                </span>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Academic Information
-                </h4>
-              </div>
-            </div>
-
-            {/* College Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 mb-2.5">
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] sm:col-span-2">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  College Name
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {collegeName}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  College State
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {collegeState}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Degree & Branch
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {degree} · {branch}
-                </span>
-              </div>
-            </div>
-
-            {/* Scores & Passing Year Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Passing Year
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {passingYear}
-                </span>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  10th Percentage
-                </span>
-                <div>
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-normal bg-slate-50 text-slate-600 border border-slate-200/70">
-                    {tenthPercentage}
-                  </span>
-                </div>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  12th Percentage
-                </span>
-                <div>
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-normal bg-slate-50 text-slate-600 border border-slate-200/70">
-                    {twelfthPercentage}
-                  </span>
-                </div>
-              </div>
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  College CGPA / %
-                </span>
-                <div>
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                    {cgpa}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ================= STEP 3: WORK EXPERIENCE ================= */}
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#005DF6]">
-                <Briefcase className="w-3 h-3" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium text-[#005DF6] bg-blue-50/80 px-2 py-0.5 rounded-full border border-blue-100/70">
-                  STEP 3
-                </span>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Experience
-                </h4>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {/* Internship Exp Card */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <div>
-                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                    Internship Exp.
-                  </span>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-normal mb-1 ${
-                      internshipExp === "Yes"
-                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
-                        : "bg-slate-100 text-slate-600 border border-slate-200/70"
-                    }`}
-                  >
-                    {internshipExp}
-                  </span>
-                </div>
-                {internshipExp === "Yes" && (
-                  <p className="text-[11px] text-slate-500 font-normal mt-1 border-t border-slate-100 pt-1">
-                    {internshipDetails}
-                  </p>
-                )}
-              </div>
-
-              {/* Full Time Exp Card */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <div>
-                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                    Full Time Exp.
-                  </span>
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-normal mb-1 ${
-                      fullTimeExp === "Yes"
-                        ? "bg-blue-50 text-[#005DF6] border border-blue-200/70"
-                        : "bg-slate-100 text-slate-600 border border-slate-200/70"
-                    }`}
-                  >
-                    {fullTimeExp}
-                  </span>
-                </div>
-                {fullTimeExp === "Yes" && (
-                  <p className="text-[11px] text-slate-500 font-normal mt-1 border-t border-slate-100 pt-1">
-                    {fullTimeDetails}
-                  </p>
-                )}
-              </div>
-
-              {/* Total Experience Card */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex flex-col justify-between">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Total Experience
-                </span>
-                <span className="font-medium text-slate-700 text-xs">
-                  {totalExp}
-                </span>
-                <span className="text-[10px] text-slate-400 font-normal mt-1">
-                  Candidate platform experience track
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* ================= STEP 4: CAREER PREFERENCES ================= */}
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#005DF6]">
-                <Compass className="w-3 h-3" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium text-[#005DF6] bg-blue-50/80 px-2 py-0.5 rounded-full border border-blue-100/70">
-                  STEP 4
-                </span>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Career Preferences
-                </h4>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {/* Target Role */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Which role are you looking for? <span className="text-red-500">*</span>
-                </span>
-                <span className="font-medium text-[#005DF6] text-xs block">
-                  {roleName}
-                </span>
-              </div>
-
-              {/* Opportunity Type */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Opportunity Type
-                </span>
-                <span className="font-medium text-slate-700 text-xs block">
-                  {opportunity}
-                </span>
-              </div>
-
-              {/* Work Mode & Preferred City */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block mb-1">
-                  Work Mode & Locations
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                  <span className="px-2 py-0.5 rounded-md bg-blue-50 text-[#005DF6] border border-blue-100/70 text-[11px] font-normal">
-                    {workMode}
-                  </span>
-                  <span className="text-xs font-medium text-slate-700">
-                    {preferredLocation}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ================= STEP 5: RESUME / CV & LINKS ================= */}
-          <div>
-            <div className="flex items-center gap-2 mb-2.5">
-              <div className="w-5 h-5 rounded-md bg-blue-50 flex items-center justify-center text-[#005DF6]">
-                <Link2 className="w-3 h-3" />
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-medium text-[#005DF6] bg-blue-50/80 px-2 py-0.5 rounded-full border border-blue-100/70">
-                  STEP 5
-                </span>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                  Resume / CV Link & Profiles
-                </h4>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {/* Resume Link Card */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#005DF6] flex items-center justify-center shrink-0 border border-blue-100/80">
-                    <Link2 className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
-                      Resume URL (Google Drive / Doc Link)
-                    </span>
-                    <a
-                      href={resumeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-[#005DF6] hover:underline text-xs truncate block mt-0.5 max-w-[260px]"
-                      title={resumeUrl}
-                    >
-                      {resumeUrl}
-                    </a>
-                    <span className="text-[10px] text-slate-400 font-normal inline-flex items-center gap-1 mt-0.5">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Viewable Candidate Link
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(resumeUrl);
-                      toast.success("Resume URL copied to clipboard");
-                    }}
-                    className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-500 hover:text-slate-700 transition-colors cursor-pointer"
-                    title="Copy Link"
-                  >
-                    <Copy size={13} />
-                  </button>
-                  <a
-                    href={resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-xs font-normal shadow-2xs transition-colors cursor-pointer"
-                  >
-                    <ExternalLink size={12} />
-                    <span>Open Link</span>
-                  </a>
-                </div>
-              </div>
-
-              {/* Portfolio & Links Card */}
-              <div className="p-3 bg-white rounded-xl border border-slate-200/75 hover:border-slate-300/80 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100/80">
-                    <Globe className="w-4 h-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider block">
-                      Portfolio / Website URL
-                    </span>
-                    <a
-                      href={portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-medium text-[#005DF6] hover:underline text-xs truncate block mt-0.5 max-w-[260px]"
-                      title={portfolioUrl}
-                    >
-                      {portfolioUrl}
-                    </a>
-                    <span className="text-[10px] text-slate-400 font-normal">
-                      GitHub & LinkedIn Profiles linked
-                    </span>
-                  </div>
-                </div>
-
-                <a
-                  href={portfolioUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-normal transition-colors shrink-0 cursor-pointer"
-                >
-                  <ExternalLink size={12} />
-                  <span>Visit</span>
-                </a>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Modal Footer with Delete, Block & Close Buttons */}
-        <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-3 bg-white rounded-b-2xl shrink-0">
-          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleDeleteClick}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-rose-200/80 bg-rose-50/60 hover:bg-rose-100/80 text-rose-600 text-xs font-normal transition-colors cursor-pointer shadow-2xs"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition-colors cursor-pointer"
             >
-              <Trash2 size={13} />
-              <span>Delete Account</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleBlockClick}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border text-xs font-normal transition-colors cursor-pointer shadow-2xs ${
-                isBlocked
-                  ? "border-emerald-200/80 bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100"
-                  : "border-amber-200/80 bg-amber-50/60 text-amber-700 hover:bg-amber-100"
-              }`}
-            >
-              {isBlocked ? (
-                <>
-                  <ShieldCheck size={13} />
-                  <span>Unblock Account</span>
-                </>
-              ) : (
-                <>
-                  <Ban size={13} />
-                  <span>Block Account</span>
-                </>
-              )}
+              <X size={14} />
+              <span>Close</span>
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 text-xs font-normal rounded-lg shadow-2xs transition-colors cursor-pointer"
-          >
-            Close
-          </button>
+          {/* ================= TABS NAV BAR ================= */}
+          <div className="px-6 border-b border-slate-200/80 bg-white shrink-0 flex items-center gap-6 overflow-x-auto select-none">
+            {[
+              "Overview",
+              "Job Applications",
+              "Payments",
+              "Programs & Services",
+            ].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`py-3 text-xs font-medium whitespace-nowrap transition-colors relative cursor-pointer ${activeTab === tab
+                  ? "text-[#0A58D0] font-semibold border-b-2 border-[#0A58D0] -mb-px"
+                  : "text-slate-500 hover:text-slate-800"
+                  }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {/* ================= MODAL BODY ================= */}
+          <div className="p-6 overflow-y-auto flex-1 space-y-6 text-xs text-slate-600">
+            {activeTab === "Overview" && (
+              <>
+                {/* CANDIDATE HEADER CARD */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+                  {/* Top Row: User Avatar & Basic Info | Action Buttons */}
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-14 h-14 rounded-full bg-blue-50 text-[#0A58D0] font-bold text-lg flex items-center justify-center shrink-0 border border-blue-100 shadow-2xs">
+                        {getInitials(candidateName)}
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                          {candidateName}
+                        </h3>
+                        <p className="text-xs text-slate-500 font-normal mt-0.5">
+                          {email} · {mobile}
+                        </p>
+                        <p className="text-xs text-slate-400 font-normal mt-0.5">
+                          Unique ID: {uniqueId}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={() => setIsEditModalOpen(true)}
+                        className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-xl shadow-2xs transition-colors cursor-pointer"
+                      >
+                        Edit Profile
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleBlockClick}
+                        className="px-4 py-2 bg-rose-50/50 hover:bg-rose-100/70 border border-rose-200/80 text-rose-600 text-xs font-medium rounded-xl shadow-2xs transition-colors cursor-pointer"
+                      >
+                        {isBlocked ? "Unblock Account" : "Block Account"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleDeleteClick}
+                        className="px-4 py-2 bg-rose-50/50 hover:bg-rose-100/70 border border-rose-200/80 text-rose-600 text-xs font-medium rounded-xl shadow-2xs transition-colors cursor-pointer"
+                      >
+                        Delete Account
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Highlights Grid: Open to Work | Looking For | Last Login */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100">
+                    <InfoTile
+                      label="Open to Work"
+                      value={
+                        String(candidateData.openToWork || "").toLowerCase().includes("no")
+                          ? "No"
+                          : "Yes"
+                      }
+                    />
+                    <InfoTile
+                      label="Looking For"
+                      value={
+                        candidateData.opportunities ||
+                        candidateData.opportunity ||
+                        "Internship + Fresher"
+                      }
+                    />
+                    <InfoTile
+                      label="Last Login"
+                      value={
+                        candidateData.lastLogin ||
+                        candidateData.lastActive ||
+                        "28 Oct 2026, 8:42 PM"
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* 01 · PERSONAL & CONTACT DETAILS */}
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 mb-3">
+                    01 · Personal & Contact Details
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <InfoTile label="Full Name" value={candidateName} />
+                    <InfoTile
+                      label="Date of Birth"
+                      value={candidateData.dob || candidateData.dateOfBirth || "12 May 2002"}
+                    />
+                    <InfoTile
+                      label="Gender"
+                      value={candidateData.gender || "Female"}
+                    />
+                    <InfoTile label="Email ID" value={email} />
+                    <InfoTile label="Mobile Number" value={mobile} />
+                    <InfoTile
+                      label="Account Status"
+                      value={
+                        isBlocked
+                          ? "Blocked"
+                          : candidateData.status || "Active"
+                      }
+                    />
+                    <InfoTile
+                      label="Current State"
+                      value={candidateData.currentState || "Maharashtra"}
+                    />
+                    <InfoTile
+                      label="Current City"
+                      value={candidateData.currentCity || "Mumbai"}
+                    />
+                    <InfoTile
+                      label="Birthplace State"
+                      value={candidateData.birthplaceState || "Maharashtra"}
+                    />
+                    <InfoTile
+                      label="Full Address"
+                      value={
+                        candidateData.address ||
+                        `${candidateData.currentCity || "Mumbai"}, ${candidateData.currentState || "Maharashtra"}`
+                      }
+                    />
+                    <InfoTile
+                      label="Account Created"
+                      value={
+                        candidateData.createdAt ||
+                        candidateData.createdDate ||
+                        "12 Jan 2025"
+                      }
+                    />
+                    <InfoTile
+                      label="Profile Completion"
+                      value={`${candidateData.profilePercentage || 100}%`}
+                    />
+                  </div>
+                </div>
+
+                {/* 02 · EDUCATION & WORK EXPERIENCE */}
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 mb-3">
+                    02 · Education & Work Experience
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <InfoTile
+                      label="College / University"
+                      value={candidateData.collegeName || "IIT Bombay"}
+                    />
+                    <InfoTile
+                      label="College State"
+                      value={candidateData.collegeState || "Maharashtra"}
+                    />
+                    <InfoTile
+                      label="Degree"
+                      value={candidateData.degree || "B.Tech"}
+                    />
+                    <InfoTile
+                      label="Passing Year"
+                      value={String(candidateData.passingYear || "2024")}
+                    />
+                    <InfoTile
+                      label="10th Percentage"
+                      value={candidateData.tenthPercentage || "Above 60%"}
+                    />
+                    <InfoTile
+                      label="12th Percentage"
+                      value={candidateData.twelfthPercentage || "Above 60%"}
+                    />
+                    <InfoTile
+                      label="Internship Experience"
+                      value={candidateData.internshipExp || "Yes"}
+                    />
+                    <InfoTile
+                      label="Full-time Experience"
+                      value={candidateData.fullTimeExp || "No"}
+                    />
+                    <InfoTile
+                      label="Total Experience"
+                      value={candidateData.totalExp || "0-1 yrs"}
+                    />
+                    <InfoTile
+                      label="Preferred Role"
+                      value={
+                        candidateData.whichRoleLookingFor ||
+                        candidateData.role ||
+                        "Software Developer"
+                      }
+                    />
+
+                    {/* Resume Card with Link (spans 2 cols to balance row) */}
+                    <div className="p-3.5 bg-white rounded-xl border border-slate-200/80 shadow-2xs min-h-[66px] flex flex-col justify-center sm:col-span-2">
+                      <span className="text-[11px] font-normal text-slate-400 block mb-1">
+                        Resume
+                      </span>
+                      <a
+                        href={
+                          candidateData.resumeUrl ||
+                          "https://drive.google.com/file/d/sample-resume/view"
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs font-semibold text-slate-800 hover:text-[#0A58D0] underline truncate block"
+                        title="Open Candidate Resume"
+                      >
+                        {candidateData.resumeName ||
+                          `${candidateName.replace(/\s+/g, "_")}_Resume.pdf`}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 03 · PLATFORM ACTIVITY SUMMARY */}
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900 mb-3">
+                    03 · Platform Activity Summary
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <MetricTile
+                      label="Free Jobs Applied"
+                      value={candidateData.freeJobsCount ?? 12}
+                    />
+                    <MetricTile
+                      label="Premium Jobs Applied"
+                      value={candidateData.premiumJobsCount ?? 10}
+                    />
+                    <MetricTile
+                      label="Corporate Launchpad"
+                      value={candidateData.corporateLaunchpadCount ?? 0}
+                    />
+                    <MetricTile
+                      label="Internship Program"
+                      value={candidateData.internshipProgramCount ?? 0}
+                    />
+                    <MetricTile
+                      label="Career Support"
+                      value={candidateData.careerSupportCount ?? 1}
+                    />
+                  </div>
+                </div>
+
+                {/* Bottom Subtext */}
+                <p className="text-xs text-slate-400 font-normal pt-2">
+                  Use the tabs below to review applications, premium opportunities, payments, and service enrollments.
+                </p>
+              </>
+            )}
+
+            {/* TAB: Job Applications (Matches Screenshot 2) */}
+            {activeTab === "Job Applications" && (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    All Job & Internship Applications
+                  </h4>
+                  <p className="text-xs text-slate-400 font-normal mt-0.5">
+                    Includes direct jobs, internships, premium opportunities, and Managed Hiring applications.
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
+                  <table className="w-full text-left text-xs min-w-[760px]">
+                    <thead className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                      <tr>
+                        <th className="px-4 py-3">APPLICATION ID</th>
+                        <th className="px-4 py-3">ROLE</th>
+                        <th className="px-4 py-3">COMPANY</th>
+                        <th className="px-4 py-3">OPPORTUNITY TYPE</th>
+                        <th className="px-4 py-3">APPLICATION CHANNEL</th>
+                        <th className="px-4 py-3">FEE</th>
+                        <th className="px-4 py-3">APPLIED ON</th>
+                        <th className="px-4 py-3">CURRENT STATUS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {[
+                        {
+                          id: "APP-2026-00412",
+                          role: "Software Developer Intern",
+                          company: "Amazon",
+                          oppType: "Internship",
+                          channel: "Managed Hiring",
+                          fee: "₹299",
+                          appliedOn: "28 Oct 2026",
+                          status: "Interview Scheduled",
+                        },
+                        {
+                          id: "APP-2026-00376",
+                          role: "Frontend Developer",
+                          company: "Microsoft",
+                          oppType: "Full-time Job",
+                          channel: "Direct Application",
+                          fee: "Free",
+                          appliedOn: "18 Oct 2026",
+                          status: "Under Review",
+                        },
+                        {
+                          id: "APP-2026-00295",
+                          role: "Junior Software Engineer",
+                          company: "Google",
+                          oppType: "Premium Job",
+                          channel: "Premium Opportunity",
+                          fee: "₹0*",
+                          appliedOn: "02 Oct 2026",
+                          status: "Rejected",
+                        },
+                        {
+                          id: "APP-2026-00181",
+                          role: "Backend Developer Intern",
+                          company: "Accenture",
+                          oppType: "Internship",
+                          channel: "Direct Application",
+                          fee: "Free",
+                          appliedOn: "14 Sep 2026",
+                          status: "Applied",
+                        },
+                      ].map((row) => (
+                        <tr key={row.id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {row.id}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {row.role}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {row.company}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {row.oppType}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {row.channel}
+                          </td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">
+                            {row.fee}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {row.appliedOn}
+                          </td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">
+                            {row.status}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Payments (Matches Screenshot 1) */}
+            {activeTab === "Payments" && (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Payment History
+                  </h4>
+                  <p className="text-xs text-slate-400 font-normal mt-0.5">
+                    Successful transactions and purchased services for this candidate.
+                  </p>
+                </div>
+
+                <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
+                  <table className="w-full text-left text-xs min-w-[620px]">
+                    <thead className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                      <tr>
+                        <th className="px-4 py-3">TRANSACTION ID</th>
+                        <th className="px-4 py-3">PAYMENT TYPE</th>
+                        <th className="px-4 py-3">AMOUNT</th>
+                        <th className="px-4 py-3">PAYMENT STATUS</th>
+                        <th className="px-4 py-3">PAYMENT DATE</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {[
+                        {
+                          id: "TXN-HS-90218",
+                          type: "Managed Hiring Application",
+                          amount: "₹299",
+                          status: "Success",
+                          date: "28 Oct 2026",
+                        },
+                        {
+                          id: "TXN-HS-88731",
+                          type: "Career Support — Annual",
+                          amount: "₹999",
+                          status: "Success",
+                          date: "10 Sep 2026",
+                        },
+                        {
+                          id: "TXN-HS-86109",
+                          type: "Internship Program",
+                          amount: "₹10,000",
+                          status: "Success",
+                          date: "15 Aug 2026",
+                        },
+                      ].map((row) => (
+                        <tr key={row.id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="px-4 py-3 font-medium text-slate-800">
+                            {row.id}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {row.type}
+                          </td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">
+                            {row.amount}
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            {row.status}
+                          </td>
+                          <td className="px-4 py-3 text-slate-600">
+                            {row.date}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {/* TAB: Programs & Services (Matches Screenshot 3) */}
+            {activeTab === "Programs & Services" && (
+              <div className="space-y-6">
+                {/* Section 1: Career Support, Internship Program & Corporate Launchpad */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Career Support, Internship Program & Corporate Launchpad
+                  </h4>
+
+                  <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
+                    <table className="w-full text-left text-xs min-w-[700px]">
+                      <thead className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                        <tr>
+                          <th className="px-4 py-3">PROGRAM / SERVICE</th>
+                          <th className="px-4 py-3">PLAN / TYPE</th>
+                          <th className="px-4 py-3">AMOUNT</th>
+                          <th className="px-4 py-3">STATUS</th>
+                          <th className="px-4 py-3">ENROLLMENT DATE</th>
+                          <th className="px-4 py-3">EXPIRY / PROGRESS</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="px-4 py-3 font-medium text-slate-800">Career Support</td>
+                          <td className="px-4 py-3 text-slate-600">Annual plan</td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">₹999</td>
+                          <td className="px-4 py-3 text-slate-800">Active</td>
+                          <td className="px-4 py-3 text-slate-600">10 Sep 2026</td>
+                          <td className="px-4 py-3 text-slate-600">09 Sep 2027</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3 font-medium text-slate-800">Internship Program</td>
+                          <td className="px-4 py-3 text-slate-600">Program enrollment</td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">₹10,000</td>
+                          <td className="px-4 py-3 text-slate-800">Enrolled</td>
+                          <td className="px-4 py-3 text-slate-600">15 Aug 2026</td>
+                          <td className="px-4 py-3 text-slate-600">In progress</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3 font-medium text-slate-800">Corporate Launchpad</td>
+                          <td className="px-4 py-3 text-slate-600">No enrollment found</td>
+                          <td className="px-4 py-3 text-slate-400">—</td>
+                          <td className="px-4 py-3 text-slate-500">Not enrolled</td>
+                          <td className="px-4 py-3 text-slate-400">—</td>
+                          <td className="px-4 py-3 text-slate-400">—</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Section 2: Premium Job History */}
+                <div className="space-y-3">
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Premium Job History
+                  </h4>
+
+                  <div className="overflow-x-auto border border-slate-200/80 rounded-xl">
+                    <table className="w-full text-left text-xs min-w-[700px]">
+                      <thead className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                        <tr>
+                          <th className="px-4 py-3">OPPORTUNITY</th>
+                          <th className="px-4 py-3">COMPANY</th>
+                          <th className="px-4 py-3">ACCESS TYPE</th>
+                          <th className="px-4 py-3">FEE</th>
+                          <th className="px-4 py-3">DATE</th>
+                          <th className="px-4 py-3">STATUS</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="px-4 py-3 font-medium text-slate-800">Junior Software Engineer</td>
+                          <td className="px-4 py-3 text-slate-700">Google</td>
+                          <td className="px-4 py-3 text-slate-600">Premium Job</td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">Included / ₹0*</td>
+                          <td className="px-4 py-3 text-slate-600">02 Oct 2026</td>
+                          <td className="px-4 py-3 text-slate-800">Applied</td>
+                        </tr>
+                        <tr>
+                          <td className="px-4 py-3 font-medium text-slate-800">Managed Hiring — Software Developer Intern</td>
+                          <td className="px-4 py-3 text-slate-700">Amazon</td>
+                          <td className="px-4 py-3 text-slate-600">Paid application</td>
+                          <td className="px-4 py-3 text-slate-800 font-medium">₹299</td>
+                          <td className="px-4 py-3 text-slate-600">28 Oct 2026</td>
+                          <td className="px-4 py-3 text-slate-800">Interview Scheduled</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <p className="text-[11px] text-slate-400 font-normal">
+                    *Premium pricing and fee treatment should reflect actual transaction records from your backend.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+
+      {/* ================= EDIT CANDIDATE PROFILE MODAL (Screenshot 2) ================= */}
+      <EditCandidateModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        candidate={candidateData}
+        onSave={handleSaveEdit}
+      />
+    </>
   );
 });
 

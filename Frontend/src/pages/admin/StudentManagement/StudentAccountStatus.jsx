@@ -296,12 +296,14 @@ const StudentAccountStatus = () => {
       );
     }
     if (filters.openToWork && filters.openToWork !== "All Options") {
-      result = result.filter(
-        (u) =>
-          u &&
-          String(u.openToWork || "")
-            .toLowerCase() === filters.openToWork.toLowerCase()
-      );
+      result = result.filter((u) => {
+        if (!u) return false;
+        const isOpen =
+          String(u.openToWork || "").trim().toLowerCase() === "yes" ||
+          String(u.openToWork || "").trim().toLowerCase().includes("open");
+        const filterIsOpen = filters.openToWork.toLowerCase() === "yes";
+        return filterIsOpen ? isOpen : !isOpen;
+      });
     }
     if (filters.status && filters.status !== "All Statuses") {
       result = result.filter((u) => {
@@ -502,7 +504,7 @@ const StudentAccountStatus = () => {
             `"${u.totalExp}"`,
             `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
             `"${u.opportunities || u.opportunity || "internship"}"`,
-            `"${u.openToWork || "yes i am open"}"`,
+            `"${String(u.openToWork || "").toLowerCase().includes("no") ? "No" : "Yes"}"`,
             `"${u.status === "Complete Profile" ||
               u.status === "Completed" ||
               u.status === "Active" ||
@@ -628,7 +630,7 @@ const StudentAccountStatus = () => {
           `"${u.totalExp || ""}"`,
           `"${u.whichRoleLookingFor || u.role || u.preferredProfile || "N/A"}"`,
           `"${u.opportunities || u.opportunity || "internship"}"`,
-          `"${u.openToWork || "yes i am open"}"`,
+          `"${String(u.openToWork || "").toLowerCase().includes("no") ? "No" : "Yes"}"`,
           `"${u.status === "Complete Profile" ||
             u.status === "Completed" ||
             u.status === "Active" ||
@@ -743,6 +745,27 @@ const StudentAccountStatus = () => {
     }));
   }, [serverUsers]);
 
+  // Update candidate profile changes
+  const handleUpdateUser = useCallback((updatedUser) => {
+    if (!updatedUser) return;
+    setLocalUsers((prev) =>
+      prev.map((u) =>
+        u.id === updatedUser.id || u.uniqueId === updatedUser.uniqueId
+          ? { ...u, ...updatedUser }
+          : u
+      )
+    );
+    if (serverUsers) {
+      setServerUsers((prev) =>
+        prev.map((u) =>
+          u.id === updatedUser.id || u.uniqueId === updatedUser.uniqueId
+            ? { ...u, ...updatedUser }
+            : u
+        )
+      );
+    }
+  }, [serverUsers]);
+
   return (
     <div className="space-y-5">
       {/* 1. Page Title & Subtitle + Add Account Button */}
@@ -792,6 +815,7 @@ const StudentAccountStatus = () => {
           isLoading={isLoading}
           onBlock={handleOpenBlock}
           onDelete={handleOpenDelete}
+          onUpdateUser={handleUpdateUser}
         />
       </div>
 

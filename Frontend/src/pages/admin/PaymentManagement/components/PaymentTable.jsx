@@ -279,37 +279,7 @@ const PaymentTable = ({
               </div>
             </div>
 
-            {/* Payment / Interview Status Filter */}
-            <div className="w-full sm:w-auto shrink-0">
-              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-                Status
-              </label>
-              <div className="relative">
-                <select
-                  value={paymentStatus}
-                  onChange={(e) => {
-                    setPaymentStatus(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${
-                    paymentStatus !== "All Payments"
-                      ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                      : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                  }`}
-                >
-                  <option value="All Payments">Status: All</option>
-                  <option value="Success">Success</option>
-                  <option value="Pending">Pending</option>
-                  <option value="Failed">Failed</option>
-                  <option value="INTERVIEW STATUS">INTERVIEW STATUS</option>
-                </select>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                    paymentStatus !== "All Payments" ? "text-[#005DF6]" : "text-slate-400"
-                  }`}
-                />
-              </div>
-            </div>
+
 
             {/* Date Range Presets */}
             <div className="w-full sm:w-auto shrink-0">
@@ -423,11 +393,10 @@ const PaymentTable = ({
                 onClick={handleReset}
                 title="Reset all filters"
                 disabled={!hasActiveFilters}
-                className={`h-9 px-3 rounded-lg text-xs font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
-                  hasActiveFilters
-                    ? "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-300 cursor-pointer"
-                    : "bg-white text-slate-400 border border-slate-200 opacity-50 cursor-not-allowed"
-                }`}
+                className={`h-9 px-3 rounded-lg text-xs font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${hasActiveFilters
+                  ? "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-300 cursor-pointer"
+                  : "bg-white text-slate-400 border border-slate-200 opacity-50 cursor-not-allowed"
+                  }`}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${hasActiveFilters ? "text-slate-500" : "text-slate-400"}`} />
                 <span>Reset Filters</span>

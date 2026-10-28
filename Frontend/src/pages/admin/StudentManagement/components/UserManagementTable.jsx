@@ -113,22 +113,27 @@ export const UserTableRow = memo(function UserTableRow({
         </span>
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-normal border ${
-            (user.openToWork || "").toLowerCase().includes("yes") || (user.openToWork || "").toLowerCase().includes("open")
-              ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-              : "bg-slate-100 text-slate-500 border border-slate-200/60"
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              (user.openToWork || "").toLowerCase().includes("yes") || (user.openToWork || "").toLowerCase().includes("open")
-                ? "bg-emerald-500"
-                : "bg-slate-400"
-            }`}
-          />
-          {user.openToWork || "yes i am open"}
-        </span>
+        {(() => {
+          const isOpen =
+            String(user.openToWork || "").trim().toLowerCase() === "yes" ||
+            String(user.openToWork || "").trim().toLowerCase().includes("open");
+          return (
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${
+                isOpen
+                  ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+                  : "bg-slate-100 text-slate-500 border border-slate-200/60"
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isOpen ? "bg-emerald-500" : "bg-slate-400"
+                }`}
+              />
+              {isOpen ? "Yes" : "No"}
+            </span>
+          );
+        })()}
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
         {user.lastLogin || user.lastActive || "Recently"}
@@ -228,6 +233,7 @@ const UserManagementTable = memo(function UserManagementTable({
   isLoading = false,
   onBlock,
   onDelete,
+  onUpdateUser,
 }) {
   const [selectedUser, setSelectedUser] = useState(null);
 
@@ -318,6 +324,10 @@ const UserManagementTable = memo(function UserManagementTable({
           onClose={() => setSelectedUser(null)}
           onBlock={onBlock}
           onDelete={onDelete}
+          onUpdateUser={(updated) => {
+            setSelectedUser(updated);
+            if (onUpdateUser) onUpdateUser(updated);
+          }}
         />
       )}
     </>

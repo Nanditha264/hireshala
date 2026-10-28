@@ -290,16 +290,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
         defaultList.forEach((item) => set.add(item));
         return Array.from(set);
       })(),
-      openToWork: (() => {
-        const set = new Set();
-        data.forEach((row) => {
-          const val = row.openToWork;
-          if (val) set.add(String(val).trim());
-        });
-        const defaultList = ["yes i am open", "not now"];
-        defaultList.forEach((item) => set.add(item));
-        return Array.from(set);
-      })(),
+      openToWork: ["Yes", "No"],
       status: ["Complete Profile", "Incomplete Profile"],
     };
   }, [tableData]);
