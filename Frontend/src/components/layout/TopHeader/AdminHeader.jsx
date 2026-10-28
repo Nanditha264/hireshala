@@ -10,6 +10,7 @@ import {
   UserCircle,
   UserRound,
   Settings,
+  SlidersHorizontal,
 } from "lucide-react";
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
@@ -45,6 +46,8 @@ const PAGE_TITLES = {
   "/admin/dashboard/announcements": "Announcements",
   "/admin/dashboard/add-job-post": "Add Job Post",
   "/admin/dashboard/add-internship-post": "Add Internship Post",
+  "/admin/pricing-controls": "Pricing Controls",
+  "/admin/portal-settings/pricing-controls": "Pricing Controls",
   "/admin/total-sub-admin": "Total Sub Admin",
 };
 
@@ -129,6 +132,16 @@ export default function AdminHeader({ toggleSidebar }) {
           {/* Right Section */}
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6">
 
+            {/* Pricing Controls Quick Link */}
+            <Link
+              to="/admin/pricing-controls"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C9D1DF] bg-[#F1F4F9] hover:bg-[#E2E8F0] text-[#012C95] text-xs font-semibold shadow-2xs transition cursor-pointer"
+              title="Pricing Controls"
+            >
+              <SlidersHorizontal size={14} className="text-[#012C95]" />
+              <span>Pricing Controls</span>
+            </Link>
+
             {/* Notification */}
             <button
               type="button"
@@ -211,6 +224,15 @@ export default function AdminHeader({ toggleSidebar }) {
                       >
                         <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
                         <span>Total Sub Admin</span>
+                      </Link>
+
+                      <Link
+                        to="/admin/pricing-controls"
+                        onClick={closeProfileDropdown}
+                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                      >
+                        <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
+                        <span>Pricing Controls</span>
                       </Link>
 
                       <Link

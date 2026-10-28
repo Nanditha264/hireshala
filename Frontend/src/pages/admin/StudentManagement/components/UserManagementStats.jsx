@@ -28,8 +28,8 @@ export const MetricCard = memo(function MetricCard({
       {/* Label Area */}
       <div>
         <span
-          className={`text-xs sm:text-sm font-semibold block truncate ${
-            isActive ? "text-[#0A58D0]" : "text-slate-800"
+          className={`text-xs font-medium block truncate ${
+            isActive ? "text-[#0A58D0]" : "text-slate-600"
           }`}
           title={label}
         >
@@ -40,7 +40,7 @@ export const MetricCard = memo(function MetricCard({
       {/* Value Area */}
       <div>
         <span
-          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 block ${
+          className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 block ${
             isActive ? "text-[#0A58D0]" : "text-blue-600"
           }`}
         >

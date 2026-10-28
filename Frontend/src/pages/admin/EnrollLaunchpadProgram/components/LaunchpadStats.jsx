@@ -18,15 +18,15 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
     >
       <div>
         <span
-          className={`text-xs sm:text-sm font-semibold block mb-1 truncate ${
-            isActive ? "text-[#0A58D0]" : "text-slate-800"
+          className={`text-xs font-medium block mb-1 truncate ${
+            isActive ? "text-[#0A58D0]" : "text-slate-600"
           }`}
           title={label}
         >
           {label}
         </span>
         <span
-          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-1.5 block ${
+          className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 block ${
             isActive ? "text-[#0A58D0]" : "text-blue-600"
           }`}
         >

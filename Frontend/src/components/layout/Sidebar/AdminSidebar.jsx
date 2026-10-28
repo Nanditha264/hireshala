@@ -24,6 +24,7 @@ import {
   Building2,
   Images,
   ClipboardCheck,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -90,6 +91,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       name: "Payment Management",
       path: "/admin/payment-management",
       icon: CreditCard,
+    },
+    {
+      name: "Pricing Controls",
+      path: "/admin/pricing-controls",
+      icon: SlidersHorizontal,
     },
     {
       name: "Managed Hiring",

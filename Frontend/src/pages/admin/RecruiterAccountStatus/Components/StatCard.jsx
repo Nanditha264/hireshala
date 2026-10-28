@@ -24,7 +24,7 @@ export default function StatCard({ title, label, value, tone = 'primary' }) {
       <span className="text-xs font-medium text-slate-600 truncate" title={displayTitle}>
         {displayTitle}
       </span>
-      <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${currentTone.valColor}`}>
+      <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${currentTone.valColor}`}>
         {typeof value === 'number' ? value.toLocaleString() : value}
       </span>
     </div>

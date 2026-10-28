@@ -39,7 +39,7 @@ const ContentStatsCards = () => {
             <span className="text-xs font-medium text-slate-600 truncate" title={stat.title}>
               {stat.title}
             </span>
-            <span className={`ttext-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${stat.valColor}`}>
+            <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${stat.valColor}`}>
               {typeof stat.value === "number" ? stat.value.toLocaleString() : stat.value}
             </span>
           </div>

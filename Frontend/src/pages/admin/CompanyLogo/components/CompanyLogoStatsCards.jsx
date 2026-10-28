@@ -33,10 +33,10 @@ export default function CompanyLogoStatsCards({
           key={card.id}
           className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
         >
-          <span className="text-xs font-medium text-slate-600 text-slate-800 truncate" title={card.label}>
+          <span className="text-xs font-medium text-slate-600  truncate" title={card.label}>
             {card.label}
           </span>
-          <span className={`ttext-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${card.valColor}`}>
+          <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${card.valColor}`}>
             {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
           </span>
         </div>

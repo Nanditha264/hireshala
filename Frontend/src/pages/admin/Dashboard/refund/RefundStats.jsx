@@ -36,12 +36,12 @@ const RefundStats = () => {
           className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
         >
           <span
-            className="text-xs sm:text-sm font-semibold text-slate-800 truncate"
+            className="text-xs font-medium text-slate-600 truncate"
             title={item.title}
           >
             {item.title}
           </span>
-          <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 ${item.valColor}`}>
+          <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${item.valColor}`}>
             {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
           </span>
         </div>

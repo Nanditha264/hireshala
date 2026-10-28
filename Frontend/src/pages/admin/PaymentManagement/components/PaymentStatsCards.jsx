@@ -84,7 +84,7 @@ const PaymentStatsCards = ({
               <span className="text-xs font-medium text-slate-600 truncate" title={card.label}>
                 {card.label}
               </span>
-              <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${style.valColor}`}>
+              <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${style.valColor}`}>
                 {card.value}
               </span>
             </div>

@@ -35,7 +35,7 @@ const RecruiterStats = ({ stats = recruiterStats }) => {
           >
             {item.title}
           </span>
-          <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${item.valColor || "text-blue-600"}`}>
+          <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${item.valColor || "text-blue-600"}`}>
             {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
           </span>
         </div>

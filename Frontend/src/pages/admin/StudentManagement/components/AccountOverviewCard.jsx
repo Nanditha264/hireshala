@@ -28,10 +28,10 @@ const AccountOverviewCard = () => {
       <div className="flex flex-row flex-wrap md:flex-nowrap items-center justify-between gap-y-4 gap-x-4 sm:gap-6">
         {/* Incomplete Profile */}
         <div className="flex flex-col">
-          <span className="text-xs sm:text-sm font-semibold text-slate-800">
+          <span className="text-xs font-medium text-slate-600 truncate">
             Incomplete Profile
           </span>
-          <span className="text-lg sm:text-[21px] font-bold tracking-tight leading-none text-amber-500 mt-2">
+          <span className="text-lg sm:text-[19px] font-semibold tracking-tight leading-none text-amber-500 mt-1">
             {ACCOUNT_OVERVIEW_METRICS.incompleteProfileCount}
           </span>
         </div>
@@ -41,10 +41,10 @@ const AccountOverviewCard = () => {
 
         {/* Complete Profile */}
         <div className="flex flex-col">
-          <span className="text-xs sm:text-sm font-semibold text-slate-800">
+          <span className="text-xs font-medium text-slate-600 truncate">
             Complete Profile
           </span>
-          <span className="text-lg sm:text-[21px] font-bold tracking-tight leading-none text-emerald-600 mt-2">
+          <span className="text-lg sm:text-[19px] font-semibold tracking-tight leading-none text-emerald-600 mt-1">
             {ACCOUNT_OVERVIEW_METRICS.completeProfileCount}
           </span>
         </div>
@@ -54,10 +54,10 @@ const AccountOverviewCard = () => {
 
         {/* New Candidates Today */}
         <div className="flex flex-col">
-          <span className="text-xs sm:text-sm font-semibold text-slate-800">
+          <span className="text-xs font-medium text-slate-600 truncate">
             New Candidates Today
           </span>
-          <span className="text-lg sm:text-[21px] font-bold tracking-tight leading-none text-rose-500 mt-2">
+          <span className="text-lg sm:text-[19px] font-semibold tracking-tight leading-none text-rose-500 mt-1">
             {ACCOUNT_OVERVIEW_METRICS.newCandidatesTodayCount}
           </span>
         </div>

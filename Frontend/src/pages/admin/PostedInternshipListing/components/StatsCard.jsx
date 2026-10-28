@@ -25,7 +25,7 @@ const StatsCard = ({ title, label, count, value, tone = 'primary' }) => {
       <span className="text-xs  font-medium text-slate-600 truncate" title={displayTitle}>
         {displayTitle}
       </span>
-      <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${currentTone.valColor}`}>
+      <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${currentTone.valColor}`}>
         {typeof displayVal === 'number' ? displayVal.toLocaleString() : displayVal}
       </span>
     </div>

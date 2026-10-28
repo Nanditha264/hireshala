@@ -33,6 +33,7 @@ const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleA
 const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHiring"));
 const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
 const AdminLogin = lazy(() => import("../pages/auth/AdminLogin/AdminLogin"));
+const PricingControls = lazy(() => import("../pages/admin/PricingControls/PricingControls"));
 
 const AdminRouter = () => {
   return (
@@ -65,6 +66,8 @@ const AdminRouter = () => {
           <Route path="role-and-permission" element={<RolePermission />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="pricing-controls" element={<PricingControls />} />
+          <Route path="portal-settings/pricing-controls" element={<PricingControls />} />
           <Route path="total-sub-admin" element={<RoleandPermission />} />
           <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
           <Route path="dashboard/add-employer" element={<AddEmployer />} />
