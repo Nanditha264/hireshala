@@ -3,6 +3,7 @@ import { X, ChevronsUpDown, Mail, Phone, GraduationCap, Calendar, Hash } from 'l
 import toast from 'react-hot-toast';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
 import CandidateViewModal from '../../../../components/admin/common/CandidateViewModal';
+import ViewButton from '../../../../components/admin/common/ViewButton';
 
 export default function ApplicationsModal({ isOpen, onClose, internship }) {
   const [searchTerm, setSearchTerm] = useState('');

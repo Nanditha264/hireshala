@@ -1,5 +1,5 @@
 import React from 'react';
-import ViewButton from '../../../components/admin/common/ViewButton';
+import ViewButton from '../../../../components/admin/common/ViewButton';
 
 const toneByStatus = {
   Resolved: {
