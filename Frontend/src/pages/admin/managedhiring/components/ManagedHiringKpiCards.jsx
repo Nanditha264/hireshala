@@ -14,64 +14,51 @@ const ManagedHiringKpiCards = memo(function ManagedHiringKpiCards({
       id: "total_hr",
       label: "Total HR Accounts",
       value: totalHr,
-      subtext: "All registered HRs",
+      valColor: "text-blue-600",
     },
     {
       id: "active_hr",
       label: "Active HR Accounts",
       value: activeHr,
-      subtext: "Able to access portal",
+      valColor: "text-emerald-600",
     },
     {
       id: "paid_today",
-      label: "Paid Applications · Today",
+      label: "Paid Apps · Today",
       value: paidApplicationsToday,
-      subtext: "₹299 per application",
+      valColor: "text-amber-500",
     },
     {
       id: "paid_month",
-      label: "Paid Applications · This Month",
+      label: "Paid Apps · This Month",
       value: paidApplicationsMonth,
-      subtext: `${monthCollected} collected`,
+      valColor: "text-indigo-600",
     },
     {
       id: "paid_year",
-      label: "Paid Applications · This Year",
+      label: "Paid Apps · This Year",
       value: paidApplicationsYear,
-      subtext: `${yearCollected} collected`,
+      valColor: "text-purple-600",
     },
   ];
 
   return (
-    <div className="font-['Inter',sans-serif]">
-      {/* KPI Cards Grid - Perfectly Arranged & Aligned */}
+    <div className="font-['Inter',sans-serif] mb-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 items-stretch">
         {cards.map((card) => (
           <div
             key={card.id}
-            className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all duration-200 flex flex-col justify-between h-full min-h-[122px]"
+            className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
           >
-            {/* Top Area: Label + Number */}
-            <div>
-              {/* Fixed label container so all numbers align horizontally */}
-              <div className="h-6 flex items-start">
-                <span className="text-xs font-normal text-slate-500 leading-tight">
-                  {card.label}
-                </span>
-              </div>
-              <span className="text-base sm:text-lg font-medium text-slate-700  leading-snug block">
-                {card.value}
-              </span>
-            </div>
-
-            {/* Bottom Subtext: Aligned at bottom */}
             <span
-              className="text-xs text-slate-400 font-normal leading-tight truncate"
-              title={card.subtext}
+              className="text-xs sm:text-sm font-semibold text-slate-800 truncate"
+              title={card.label}
             >
-              {card.subtext}
+              {card.label}
             </span>
-
+            <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 ${card.valColor}`}>
+              {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
+            </span>
           </div>
         ))}
       </div>

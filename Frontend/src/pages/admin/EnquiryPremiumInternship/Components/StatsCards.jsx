@@ -1,37 +1,48 @@
-import React from "react";
-import { Users, Calendar } from "lucide-react";
+import React from 'react';
+
+const toneStyles = {
+  primary: {
+    valColor: 'text-blue-600',
+  },
+  warning: {
+    valColor: 'text-amber-500',
+  },
+  success: {
+    valColor: 'text-emerald-600',
+  },
+  indigo: {
+    valColor: 'text-indigo-600',
+  },
+  purple: {
+    valColor: 'text-purple-600',
+  },
+  rose: {
+    valColor: 'text-rose-600',
+  },
+  danger: {
+    valColor: 'text-red-600',
+  },
+};
 
 export default function StatsCards({ stats = [] }) {
-  const getIcon = (type, iconColor) => {
-    if (type === "user") {
-      return <Users size={22} className={iconColor} strokeWidth={2} />;
-    }
-    return <Calendar size={22} className={iconColor} strokeWidth={2} />;
-  };
-
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-      {stats.map((stat) => (
-        <div
-          key={stat.id || stat.label}
-          className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-2xs hover:shadow-xs transition-all flex items-center gap-4 min-h-[100px]"
-        >
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
+      {stats.map((stat) => {
+        const tone = toneStyles[stat.tone] || toneStyles.primary;
+        return (
           <div
-            className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}
+            key={stat.id || stat.label}
+            className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
           >
-            {getIcon(stat.type, stat.iconColor)}
-          </div>
-
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs sm:text-sm font-medium text-[#475569] leading-tight">
+            <span className="text-xs sm:text-sm font-semibold text-slate-800 truncate" title={stat.label}>
               {stat.label}
             </span>
-            <span className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tracking-tight mt-1 leading-none">
-              {stat.value}
+            <span className={`ttext-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${tone.valColor}`}>
+              {typeof stat.value === 'number' ? stat.value.toLocaleString() : stat.value}
             </span>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

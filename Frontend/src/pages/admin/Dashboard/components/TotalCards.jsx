@@ -1,79 +1,54 @@
-
-import {
-  GraduationCap,
-  UserRoundCheck,
-  Building2,
-  FileText,
-  BriefcaseBusiness,
-  UsersRound,
-} from "lucide-react";
+import React from "react";
 
 const TotalCards = () => {
   const stats = [
     {
       title: "Total Students",
       value: 18246,
-      icon: GraduationCap,
+      valColor: "text-blue-600",
     },
     {
       title: "Total Recruiters",
       value: 21246,
-      icon: UserRoundCheck,
+      valColor: "text-blue-600",
     },
     {
       title: "Total Companies",
       value: 15820,
-      icon: Building2,
+      valColor: "text-blue-600",
     },
     {
       title: "Active Internships",
       value: 17246,
-      icon: FileText,
+      valColor: "text-blue-600",
     },
     {
       title: "Active Jobs",
       value: 12246,
-      icon: BriefcaseBusiness,
+      valColor: "text-blue-600",
     },
     {
       title: "Number of Subadmins",
       value: 56,
-      icon: UsersRound,
+      valColor: "text-blue-600",
     },
   ];
 
   return (
-    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-6 font-['Inter']">
-      {stats.map((item) => {
-        const Icon = item.icon;
-
-        return (
-          <div
-            key={item.title}
-            className="flex w-full items-center gap-4 rounded-xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs hover:shadow-xs transition-all"
-          >
-            {/* Icon */}
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#1A56DB]">
-              <Icon
-                size={22}
-                strokeWidth={1.8}
-                className="text-[#1A56DB]"
-              />
-            </div>
-
-            {/* Content */}
-            <div className="min-w-0 flex-1">
-              <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-0.5 truncate">
-                {item.title}
-              </span>
-
-              <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
-                {item.value.toLocaleString()}
-              </span>
-            </div>
-          </div>
-        );
-      })}
+    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-6 font-['Inter',sans-serif]">
+      {stats.map((item) => (
+        <div
+          key={item.title}
+          className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
+        >
+          <span className="text-xs sm:text-sm font-semibold text-slate-800 truncate" title={item.title}>
+            {item.title}
+          </span>
+          <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 ${item.valColor}`}>
+            {item.value.toLocaleString()}
+          </span>
+        </div>
+      ))}
     </div>
   );
 };

@@ -262,7 +262,7 @@ const UserManagementTable = memo(function UserManagementTable({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1800px]">
             <thead>
-              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-500 select-none">
                 <th className="px-3 py-3 text-center w-12">S.No</th>
                 <th className="px-3 py-3 whitespace-nowrap">Name</th>
                 <th className="px-3 py-3 whitespace-nowrap">Unique ID</th>
@@ -287,7 +287,7 @@ const UserManagementTable = memo(function UserManagementTable({
                 <th className="px-3 py-3 whitespace-nowrap">Last Login</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Profile %</th>
                 <th className="px-3 py-3 text-center whitespace-nowrap">Status</th>
-                <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap">Action</th>
+                <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-500 font-medium z-20 whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody>

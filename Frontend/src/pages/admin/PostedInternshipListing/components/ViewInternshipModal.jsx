@@ -190,24 +190,24 @@ export default function ViewInternshipModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Row 1 */}
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                INTERNSHIP NAME
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Internship Title
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {title}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                COMPANY NAME
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Company Name
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {company}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                RECRUITER NAME
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Recruiter Name
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {recruiterName}
@@ -216,24 +216,24 @@ export default function ViewInternshipModal({
 
             {/* Row 2 */}
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                DURATION
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Duration
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {duration}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                LOCATION
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Location
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {location}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                WORK MODE
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Work Mode
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {mode}
@@ -242,24 +242,24 @@ export default function ViewInternshipModal({
 
             {/* Row 3 */}
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                STIPEND
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Stipend
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {stipend}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                NUMBER OF OPENINGS
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Number of Openings
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {openings}
               </span>
             </div>
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                DATE POSTED
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Date Posted
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {postedDate}
@@ -268,8 +268,8 @@ export default function ViewInternshipModal({
 
             {/* Row 4 */}
             <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                APPLICATION END DATE
+              <span className="text-[10px] font-medium text-slate-400 block mb-1">
+                Application End Date
               </span>
               <span className="text-sm font-bold text-slate-800 block">
                 {applicationEndDate}
@@ -349,24 +349,24 @@ export default function ViewInternshipModal({
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
-                  RECRUITER ID
+                <span className="text-[10px] font-medium text-slate-400 block mb-0.5">
+                  Recruiter ID
                 </span>
                 <span className="text-xs font-bold text-slate-800 block font-mono">
                   {recruiterID}
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
-                  MOBILE NO.
+                <span className="text-[10px] font-medium text-slate-400 block mb-0.5">
+                  Mobile No.
                 </span>
                 <span className="text-xs font-bold text-slate-800 block">
                   {mobile}
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
-                  EMAIL ID
+                <span className="text-[10px] font-medium text-slate-400 block mb-0.5">
+                  Email ID
                 </span>
                 <span className="text-xs font-bold text-slate-800 block">
                   {email}

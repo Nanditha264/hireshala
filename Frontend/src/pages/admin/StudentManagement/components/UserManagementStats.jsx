@@ -1,5 +1,4 @@
 import React, { memo } from "react";
-import { Download } from "lucide-react";
 
 // Reusable MetricCard component with direct export icon and click-to-filter
 export const MetricCard = memo(function MetricCard({
@@ -21,32 +20,32 @@ export const MetricCard = memo(function MetricCard({
           onClick && onClick(id);
         }
       }}
-      className={`group rounded-xl border p-3 sm:p-3.5 transition-all flex flex-col justify-between h-[88px] min-w-0 select-none cursor-pointer ${isActive
+      className={`group rounded-xl border p-4 sm:p-5 transition-all flex flex-col justify-between min-h-[96px] min-w-0 select-none cursor-pointer ${isActive
         ? "bg-blue-50/40 border-[#0A58D0] ring-2 ring-[#0A58D0]/20 shadow-xs"
-        : "bg-white border-slate-200/70 hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs hover:shadow-xs"
+        : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs hover:shadow-xs"
         }`}
     >
-      {/* Label Area + Direct Download Button */}
-      <div className="min-h-[30px] flex items-start justify-between gap-1">
+      {/* Label Area */}
+      <div>
         <span
-          className={`text-[10px] sm:text-[11px] font-normal uppercase tracking-wider leading-tight line-clamp-2 ${isActive ? "text-[#0A58D0]" : "text-slate-400"
-            }`}
+          className={`text-xs sm:text-sm font-semibold block truncate ${
+            isActive ? "text-[#0A58D0]" : "text-slate-800"
+          }`}
           title={label}
         >
           {label}
         </span>
-
       </div>
 
-      {/* Value Area + Active indicator */}
-      <div className="flex items-baseline justify-between mt-auto pt-1">
+      {/* Value Area */}
+      <div>
         <span
-          className={`text-base sm:text-lg font-medium tracking-tight leading-none ${isActive ? "text-[#0A58D0]" : "text-slate-700"
-            }`}
+          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 block ${
+            isActive ? "text-[#0A58D0]" : "text-blue-600"
+          }`}
         >
           {value}
         </span>
-
       </div>
     </div>
   );

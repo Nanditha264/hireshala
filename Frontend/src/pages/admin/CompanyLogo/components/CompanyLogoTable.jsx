@@ -78,21 +78,21 @@ export default function CompanyLogoTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse table-fixed min-w-[720px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[12%] text-center">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 w-[12%] text-center">
                 S.No
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[18%]">
-                LOGO
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 w-[18%]">
+                Logo
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[30%]">
-                COMPANY
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 w-[30%]">
+                Company
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[22%]">
-                WEBSITE DISPLAY
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 w-[22%]">
+                Website Display
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 w-[18%] text-center sticky right-0 bg-[#FAFBFD] z-10">
-                ACTIONS
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 w-[18%] text-center sticky right-0 bg-[#FAFBFD] z-10">
+                Actions
               </th>
             </tr>
           </thead>

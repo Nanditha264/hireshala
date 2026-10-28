@@ -35,12 +35,12 @@ export default function EnquiryTable({
     <div className="w-full overflow-x-auto border border-slate-100 rounded-xl font-['Inter']">
       <table className="w-full border-collapse text-left min-w-[1080px]">
         <thead>
-          <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+          <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-500 select-none">
             {columns.map((col) => (
               <th
                 key={col.key}
                 onClick={() => onSort && onSort(col.key)}
-                className="px-3 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 select-none cursor-pointer hover:text-slate-600 transition-colors whitespace-nowrap"
+                className="px-3 py-3 text-[11px] font-medium text-slate-500 select-none cursor-pointer hover:text-slate-700 transition-colors whitespace-nowrap"
               >
                 <div className="flex items-center gap-1.5">
                   <span>{col.label}</span>
@@ -48,7 +48,7 @@ export default function EnquiryTable({
                 </div>
               </th>
             ))}
-            <th className="px-3 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
+            <th className="px-3 py-3 text-[11px] font-medium text-slate-500 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>

@@ -1192,40 +1192,28 @@ function ConfigureSubAdminModal({ onClose }) {
 function StatisticsCard({
   label,
   value,
-  icon: Icon,
-  iconBg,
-  iconColor,
-  valueColor,
+  subtext,
 }) {
   return (
     <div
-      className="flex h-[132px] cursor-pointer items-center rounded-[20px] border border-transparent bg-white px-8
-        transition-all duration-200 ease-in-out
-        hover:-translate-y-1
-        hover:border-[#d9e5f5]
-        hover:shadow-lg"
+      className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px] font-['Inter',sans-serif]"
     >
-      <div
-        className={`flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[20px] ${iconBg}`}
-      >
-        <Icon
-          size={36}
-          strokeWidth={2.2}
-          className={iconColor}
-        />
-      </div>
-
-      <div className="ml-5">
-        <p className="text-[14px] font-medium text-[#8a9ab5]">
-          {label}
-        </p>
-
-        <h2
-          className={`mt-0.5 text-[38px] font-bold leading-none ${valueColor}`}
+      <div>
+        <span
+          className="text-[11px] sm:text-xs font-normal text-slate-400 block mb-1 truncate"
+          title={label}
         >
-          {value}
-        </h2>
+          {label}
+        </span>
+        <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </span>
       </div>
+      {subtext && (
+        <p className="text-[11px] text-slate-400 font-normal mt-1">
+          {subtext}
+        </p>
+      )}
     </div>
   );
 }
@@ -1294,15 +1282,15 @@ function AdminTable({
   onRowsPerPageChange,
 }) {
   const headers = [
-    "S.NO",
-    "NAME",
-    "EMAIL",
-    "PASSWORD",
-    "ROLE",
-    "ACCESS",
-    "EXPIRY DATE",
-    "STATUS",
-    "ACTION",
+    "S.No",
+    "Name",
+    "Email",
+    "Password",
+    "Role",
+    "Access",
+    "Expiry Date",
+    "Status",
+    "Action",
   ];
 
   return (
@@ -1322,12 +1310,12 @@ function AdminTable({
           </colgroup>
 
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               {headers.map((header) => (
                 <th
                   key={header}
-                  className={`px-3 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 ${
-                    header === "ACTION" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.NO" ? "text-center w-12" : "text-left"
+                  className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${
+                    header === "Action" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.No" ? "text-center w-12" : "text-left"
                   }`}
                 >
                   {header}

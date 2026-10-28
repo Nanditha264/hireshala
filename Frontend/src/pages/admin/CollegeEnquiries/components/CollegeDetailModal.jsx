@@ -137,7 +137,7 @@ export default function CollegeDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* College Contact Info */}
             <div className="p-4 rounded-xl border border-slate-100 space-y-2.5 bg-white">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1.5">
                 <Building2 size={13} className="text-[#2563EB]" />
                 Institution Details
               </h4>
@@ -169,7 +169,7 @@ export default function CollegeDetailModal({
 
             {/* TPO Contact Info */}
             <div className="p-4 rounded-xl border border-slate-100 space-y-2.5 bg-white">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold text-slate-500 mb-2 flex items-center gap-1.5">
                 <User size={13} className="text-[#2563EB]" />
                 TPO / Placement Head
               </h4>
@@ -199,7 +199,7 @@ export default function CollegeDetailModal({
 
           {/* REQUIREMENTS TAGS */}
           <div className="p-4 rounded-xl border border-slate-100 bg-white">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold text-slate-500 mb-2.5 flex items-center gap-1.5">
               <Tag size={13} className="text-[#2563EB]" />
               Partnership Requirements
             </h4>
@@ -217,7 +217,7 @@ export default function CollegeDetailModal({
 
           {/* STATUS ACTION BUTTONS */}
           <div className="p-4 rounded-xl border border-slate-100 bg-slate-50/60">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <h4 className="text-xs font-semibold text-slate-600 mb-2">
               Update Enquiry Status
             </h4>
             <div className="flex items-center gap-2 pt-1 flex-wrap">

@@ -1,5 +1,4 @@
-import { useMemo } from "react";
-import { Ticket, CheckCircle2, Clock3 } from "lucide-react";
+import React, { useMemo } from "react";
 import ticketData from "../data/ticketData";
 
 const SupportStats = () => {
@@ -9,30 +8,30 @@ const SupportStats = () => {
     const pending = ticketData.filter((ticket) => ticket.status === "Pending").length;
 
     return [
-      { title: "Total Tickets", value: total, icon: Ticket, iconClass: "bg-[#EAF2FF] text-[#2563EB]" },
-      { title: "Resolved", value: resolved, icon: CheckCircle2, iconClass: "bg-[#EAFBF1] text-[#16A34A]" },
-      { title: "Pending", value: pending, icon: Clock3, iconClass: "bg-[#FFF4E8] text-[#F97316]" },
+      { title: "Total Tickets", value: total, valColor: "text-blue-600" },
+      { title: "Resolved", value: resolved, valColor: "text-emerald-600" },
+      { title: "Pending", value: pending, valColor: "text-amber-500" },
     ];
   }, []);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      {stats.map((stat) => {
-        const Icon = stat.icon;
-
-        return (
-          <div key={stat.title} className="flex items-center gap-5 rounded-[16px] border border-[#E5EAF2] bg-white px-6 py-5 shadow-[0_1px_4px_0px_#10245112]">
-            <div className={`flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[10px] ${stat.iconClass}`}>
-              <Icon size={32} strokeWidth={2} />
-            </div>
-
-            <div>
-              <p className="text-[12px] font-medium text-[#64748B]">{stat.title}</p>
-              <p className="mt-1 text-[26px] font-bold leading-none text-[#102451]">{stat.value}</p>
-            </div>
-          </div>
-        );
-      })}
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
+      {stats.map((stat) => (
+        <div
+          key={stat.title}
+          className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
+        >
+          <span
+            className="text-xs sm:text-sm font-semibold text-slate-800 truncate"
+            title={stat.title}
+          >
+            {stat.title}
+          </span>
+          <span className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-2 ${stat.valColor}`}>
+            {typeof stat.value === "number" ? stat.value.toLocaleString() : stat.value}
+          </span>
+        </div>
+      ))}
     </div>
   );
 };

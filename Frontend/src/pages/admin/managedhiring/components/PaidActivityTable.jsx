@@ -361,18 +361,18 @@ const PaidActivityTable = memo(function PaidActivityTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="px-3 py-3 text-center w-12">S.No</th>
-              <th className="px-3 py-3">TRANSACTION ID</th>
-              <th className="px-3 py-3">STUDENT NAME</th>
-              <th className="px-3 py-3">JOB / ROLE</th>
-              <th className="px-3 py-3 text-center">CATEGORY</th>
-              <th className="px-3 py-3">ASSIGNED HR</th>
-              <th className="px-3 py-3 text-center">PAYMENT</th>
-              <th className="px-3 py-3">DATE & TIME</th>
+              <th className="px-3 py-3">Transaction ID</th>
+              <th className="px-3 py-3">Student Name</th>
+              <th className="px-3 py-3">Job / Role</th>
+              <th className="px-3 py-3 text-center">Category</th>
+              <th className="px-3 py-3">Assigned HR</th>
+              <th className="px-3 py-3 text-center">Payment</th>
+              <th className="px-3 py-3">Date & Time</th>
               <th className="px-3 py-3">UPI ID</th>
-              <th className="px-3 py-3 text-center">PAYMENT METHOD</th>
-              <th className="px-3 py-3 text-center">INTERVIEW STATUS</th>
+              <th className="px-3 py-3 text-center">Payment Method</th>
+              <th className="px-3 py-3 text-center">Interview Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">

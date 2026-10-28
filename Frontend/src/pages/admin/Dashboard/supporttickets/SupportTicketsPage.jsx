@@ -76,7 +76,7 @@ const statusOptions = [
 
 const categoryOptions = [
   {
-    label: "ALL",
+    label: "All",
     value: "All",
     color: "font-semibold text-[#18253A]",
   },
@@ -133,13 +133,13 @@ const categoryStyles = {
 // =========================
 
 const tableHeadings = [
-  "TICKET ID",
-  "SUBJECT",
-  "USER",
-  "CATEGORY",
-  "CREATED ON",
-  "STATUS",
-  "ACTIONS",
+  "Ticket ID",
+  "Subject",
+  "User",
+  "Category",
+  "Created On",
+  "Status",
+  "Actions",
 ];
 
 // =========================
@@ -403,12 +403,12 @@ const [openDropdown, setOpenDropdown] = useState(null);
             {/* Table Head */}
 
             <thead>
-              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
                 {tableHeadings.map((heading) => (
                   <th
                     key={heading}
-                    className={`px-3 py-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 ${
-                      heading === "ACTIONS" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : "text-left"
+                    className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${
+                      heading === "Actions" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : "text-left"
                     }`}
                   >
                     {heading}

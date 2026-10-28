@@ -1,44 +1,39 @@
 import React from 'react';
+import StatsCard from './StatsCard';
 
 export default function StatsSection({ jobs = [] }) {
   const cards = [
     {
-      title: 'Total jobs',
+      title: 'Total Jobs',
       value: jobs.length || 15,
-      subtext: 'Across all statuses',
+      tone: 'primary',
     },
     {
-      title: 'Posted today',
+      title: 'Posted Today',
       value: 3,
-      subtext: 'New submissions',
+      tone: 'warning',
     },
     {
-      title: 'Posted this month',
+      title: 'Posted This Month',
       value: 11,
-      subtext: 'Current calendar month',
+      tone: 'success',
     },
     {
-      title: 'Posted this year',
+      title: 'Posted This Year',
       value: jobs.length || 15,
-      subtext: 'Current calendar year',
+      tone: 'indigo',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
       {cards.map((c) => (
-        <div
+        <StatsCard
           key={c.title}
-          className="bg-white border border-slate-200/70 rounded-xl p-4 sm:p-5 shadow-2xs font-['Inter',sans-serif]"
-        >
-          <span className="text-xs font-normal text-slate-400 block mb-1">
-            {c.title}
-          </span>
-          <div className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-none mb-1">
-            {c.value}
-          </div>
-          <p className="text-[11px] text-slate-400 font-normal">{c.subtext}</p>
-        </div>
+          title={c.title}
+          value={c.value}
+          tone={c.tone}
+        />
       ))}
     </div>
   );

@@ -79,7 +79,7 @@ export default function EnrollInternshipTable({
       <div className="w-full overflow-x-auto rounded-xl border border-slate-200/80 shadow-2xs">
         <table className="w-full text-left border-collapse min-w-[1150px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th
                 onClick={() => onSort("sNo")}
                 className="py-3.5 px-4 cursor-pointer hover:bg-slate-100/70 transition-colors select-none whitespace-nowrap"

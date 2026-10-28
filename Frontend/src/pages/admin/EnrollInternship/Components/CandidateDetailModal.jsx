@@ -122,7 +122,7 @@ export default function CandidateDetailModal({
           {/* CONTACT & PROGRAM DETAILS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-xl border border-slate-100 space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <h4 className="text-xs font-semibold text-slate-500 mb-2">
                 Contact Information
               </h4>
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
@@ -140,7 +140,7 @@ export default function CandidateDetailModal({
             </div>
 
             <div className="p-4 rounded-xl border border-slate-100 space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <h4 className="text-xs font-semibold text-slate-500 mb-2">
                 Candidate Profile
               </h4>
               <p className="text-xs text-slate-700">
@@ -157,7 +157,7 @@ export default function CandidateDetailModal({
 
           {/* MENTOR DETAILS */}
           <div className="p-4 rounded-xl border border-slate-100 bg-[#FAFBFD] space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <h4 className="text-xs font-semibold text-slate-500">
               Assigned Industry Mentor
             </h4>
             <p className="text-xs font-semibold text-slate-800">

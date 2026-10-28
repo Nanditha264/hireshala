@@ -156,47 +156,47 @@ export default function CollegeEnquiriesTable({
       <div className="overflow-x-auto border-t border-slate-100">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap text-center w-12">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center w-12">
                 S.No
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 College / Institution Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 State
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 College Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 College Contact Number
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 TPO / Placement Head Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 TPO Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 TPO Contact Number
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 City
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Student Strength
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Requirements
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Submitted
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Status
               </th>
-              <th className="py-3 px-3 text-center text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
+              <th className="py-3 px-3 text-center text-[11px] font-medium text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
             </tr>

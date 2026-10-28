@@ -206,7 +206,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[960px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="w-10 px-3 py-3 text-center">
                 <input
                   type="checkbox"
@@ -219,15 +219,15 @@ const HrAccountListTable = memo(function HrAccountListTable({
                   className="w-4 h-4 rounded border-slate-300 text-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 cursor-pointer accent-[#005DF6]"
                 />
               </th>
-              <th className="px-3 py-3">HR NAME / ID</th>
-              <th className="px-3 py-3">EMAIL ID</th>
-              <th className="px-3 py-3">MOBILE NO.</th>
-              <th className="px-3 py-3 text-center">TODAY</th>
-              <th className="px-3 py-3 text-center">THIS MONTH</th>
-              <th className="px-3 py-3 text-center">THIS YEAR</th>
-              <th className="px-3 py-3 text-center">ALL TIME</th>
-              <th className="px-3 py-3 text-center">STATUS</th>
-              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">ACTION</th>
+              <th className="px-3 py-3">HR Name / ID</th>
+              <th className="px-3 py-3">Email ID</th>
+              <th className="px-3 py-3">Mobile No.</th>
+              <th className="px-3 py-3 text-center">Today</th>
+              <th className="px-3 py-3 text-center">This Month</th>
+              <th className="px-3 py-3 text-center">This Year</th>
+              <th className="px-3 py-3 text-center">All Time</th>
+              <th className="px-3 py-3 text-center">Status</th>
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">

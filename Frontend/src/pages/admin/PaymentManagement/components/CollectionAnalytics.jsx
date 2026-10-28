@@ -269,7 +269,7 @@ const CollectionAnalytics = ({
         <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="border-b border-slate-100 pb-2.5 mb-3.5">
-              <span className="text-[10px] font-normal text-slate-400 uppercase tracking-wider block">
+              <span className="text-[10px] font-normal text-slate-400 block">
                 {selectedService} •{" "}
                 {isToday
                   ? "Today"

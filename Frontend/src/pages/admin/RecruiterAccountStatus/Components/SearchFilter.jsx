@@ -108,7 +108,7 @@ export default function SearchFilterBar({
         <div className="flex items-end gap-2.5 sm:gap-3">
           {/* Search Bar */}
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
+            <label className="block text-[10px] font-normal text-slate-400 mb-1">
               Search Recruiter Directory
             </label>
             <div className="relative">
@@ -158,7 +158,7 @@ export default function SearchFilterBar({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* 1. Location Filter */}
           <div>
-            <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
+            <label className="block text-[10px] font-normal text-slate-400 mb-1">
               Location
             </label>
             <div className="relative">

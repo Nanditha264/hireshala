@@ -10,32 +10,35 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border p-4 sm:p-4.5 transition-all duration-200 cursor-pointer flex flex-col justify-between h-[112px] min-w-0 select-none ${isActive
-        ? "border-[#0A58D0] bg-[#F8FAFD] ring-2 ring-[#0A58D0]/15 shadow-xs"
-        : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-xs shadow-2xs"
-        }`}
+      className={`rounded-xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[96px] min-w-0 select-none ${
+        isActive
+          ? "border-[#0A58D0] bg-[#F8FAFD] ring-2 ring-[#0A58D0]/15 shadow-xs"
+          : "bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs shadow-2xs"
+      }`}
     >
-      {/* Label and Sublabel Header (Pinned to Top) */}
-      <div className="flex flex-col justify-start min-h-[40px]">
+      <div>
         <span
-          className="text-xs sm:text-[13px] font-normal text-slate-500 leading-snug line-clamp-2"
+          className={`text-xs sm:text-sm font-semibold block mb-1 truncate ${
+            isActive ? "text-[#0A58D0]" : "text-slate-800"
+          }`}
           title={label}
         >
           {label}
         </span>
-        {sublabel ? (
-          <span className="text-[11px] text-slate-400 font-normal leading-tight mt-0.5">
-            {sublabel}
-          </span>
-        ) : null}
-      </div>
-
-      {/* Value Row (Pinned to Bottom with mt-auto for perfect horizontal alignment across all cards) */}
-      <div className="flex items-baseline justify-between mt-auto pt-1">
-        <span className="text-lg sm:text-[21px] font-medium text-slate-700 tracking-tight leading-none">
-          {value}
+        <span
+          className={`text-lg sm:text-[21px] font-bold tracking-tight leading-none mt-1.5 block ${
+            isActive ? "text-[#0A58D0]" : "text-blue-600"
+          }`}
+        >
+          {typeof value === "number" ? value.toLocaleString() : value}
         </span>
       </div>
+
+      {sublabel && (
+        <p className="text-[11px] text-slate-400 font-normal mt-1">
+          {sublabel}
+        </p>
+      )}
     </div>
   );
 });
@@ -80,7 +83,7 @@ export default memo(function LaunchpadStats({
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-6 font-['Inter',sans-serif]">
       {cards.map((c) => (
         <LaunchpadStatCard
           key={c.id}

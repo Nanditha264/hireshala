@@ -611,21 +611,21 @@ export default function JobsTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1550px] text-left border-collapse text-[11px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
-              <th className="px-3 py-3 text-center w-[50px]">S.NO.</th>
-              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">JOB PROFILE</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER NAME</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">RECRUITER ID</th>
-              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">COMPANY NAME</th>
-              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">MOBILE NO.</th>
-              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">EMAIL ID</th>
-              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">PACKAGE</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">WORK MODE</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">LOCATION</th>
-              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">DATE POSTED</th>
-              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">STATUS</th>
-              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">APPLICATIONS / ACTIVITY</th>
-              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">ACTION</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+              <th className="px-3 py-3 text-center w-[50px]">S.No</th>
+              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">Job Profile</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter Name</th>
+              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter ID</th>
+              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">Company Name</th>
+              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">Mobile No.</th>
+              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">Email ID</th>
+              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">Package</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Work Mode</th>
+              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Location</th>
+              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">Date Posted</th>
+              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Status</th>
+              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">Applications / Activity</th>
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">

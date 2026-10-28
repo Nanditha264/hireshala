@@ -4,6 +4,21 @@ import {
   serviceFilters,
 } from "../data/mockPaymentData";
 
+const cardStyles = {
+  total_collected: {
+    valColor: "text-blue-600",
+  },
+  successful_payments: {
+    valColor: "text-emerald-600",
+  },
+  todays_collection: {
+    valColor: "text-amber-500",
+  },
+  this_month: {
+    valColor: "text-indigo-600",
+  },
+};
+
 const PaymentStatsCards = ({
   stats = paymentKpiStats,
   selectedService = "All",
@@ -12,32 +27,28 @@ const PaymentStatsCards = ({
   const cards = [
     {
       id: "total_collected",
-      label: "TOTAL COLLECTED",
+      label: "Total Collected",
       value: stats.totalCollected,
-      subtext: stats.totalCollectedSubtext,
     },
     {
       id: "successful_payments",
-      label: "SUCCESSFUL PAYMENTS",
+      label: "Successful Payments",
       value: stats.successfulPayments,
-      subtext: stats.successfulPaymentsSubtext,
     },
     {
       id: "todays_collection",
-      label: "TODAY'S COLLECTION",
+      label: "Today's Collection",
       value: stats.todaysCollection,
-      subtext: stats.todaysCollectionSubtext,
     },
     {
       id: "this_month",
-      label: "THIS MONTH",
+      label: "This Month",
       value: stats.thisMonth,
-      subtext: stats.thisMonthSubtext,
     },
   ];
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-4 font-['Inter',sans-serif]">
       {/* Service Filter Pills directly above the cards */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-hide">
         {serviceFilters.map((service) => {
@@ -47,11 +58,10 @@ const PaymentStatsCards = ({
               key={service}
               type="button"
               onClick={() => onSelectService && onSelectService(service)}
-              className={`px-3 py-1 rounded-lg text-xs font-normal whitespace-nowrap transition-all duration-150 cursor-pointer ${
-                isActive
+              className={`px-3 py-1 rounded-lg text-xs font-normal whitespace-nowrap transition-all duration-150 cursor-pointer ${isActive
                   ? "bg-[#005DF6] text-white shadow-2xs font-medium"
                   : "bg-white text-slate-500 border border-slate-200/80 hover:bg-slate-50 hover:text-slate-700 shadow-2xs"
-              }`}
+                }`}
             >
               {service}
             </button>
@@ -60,23 +70,26 @@ const PaymentStatsCards = ({
       </div>
 
       {/* Top 4 KPI Summary Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 font-['Inter']">
-        {cards.map((card) => (
-          <div
-            key={card.id}
-            className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all duration-200"
-          >
-            <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-1 truncate">
-              {card.label}
-            </span>
-            <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
-              {card.value}
-            </span>
-            <span className="text-[11px] text-slate-400 font-normal mt-1 block truncate">
-              {card.subtext}
-            </span>
-          </div>
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
+        {cards.map((card) => {
+          const style = cardStyles[card.id] || {
+            valColor: "text-blue-600",
+          };
+
+          return (
+            <div
+              key={card.id}
+              className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
+            >
+              <span className="text-xs font-medium text-slate-600 truncate" title={card.label}>
+                {card.label}
+              </span>
+              <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${style.valColor}`}>
+                {card.value}
+              </span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

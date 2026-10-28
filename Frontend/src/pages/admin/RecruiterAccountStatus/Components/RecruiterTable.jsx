@@ -43,51 +43,51 @@ export default function RecruiterTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1500px] text-left border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="px-3 py-3 text-center w-12">
                 S.No
               </th>
               <th className="px-3 py-3">
-                COMPANY NAME
+                Company Name
               </th>
               <th className="px-3 py-3">
-                RECRUITER NAME
+                Recruiter Name
               </th>
               <th className="px-3 py-3">
-                UNIQUE ID
+                Unique ID
               </th>
               <th className="px-3 py-3">
-                DESIGNATION
+                Designation
               </th>
               <th className="px-3 py-3">
-                EMAIL ID
+                Email ID
               </th>
               <th className="px-3 py-3">
-                MOBILE NO.
+                Mobile No.
               </th>
               <th className="px-3 py-3">
-                LOCATION
+                Location
               </th>
               <th className="px-3 py-3">
-                COMPANY WEBSITE
+                Company Website
               </th>
               <th className="px-3 py-3">
-                COMPANY SIZE
+                Company Size
               </th>
               <th className="px-3 py-3">
-                HEADQUARTERS
+                Headquarters
               </th>
               <th className="px-3 py-3">
-                ACCOUNT CREATION DATE
+                Account Creation Date
               </th>
               <th className="px-3 py-3">
-                ACCOUNT STATUS
+                Account Status
               </th>
               <th className="px-3 py-3">
-                LAST LOGIN
+                Last Login
               </th>
               <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">
-                ACTION
+                Action
               </th>
             </tr>
           </thead>

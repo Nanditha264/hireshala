@@ -184,15 +184,15 @@ export default function CompanyTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="py-3 px-3 text-center w-12">S.No</th>
-              <th className="py-3 px-3 text-center w-16">LOGO</th>
+              <th className="py-3 px-3 text-center w-16">Logo</th>
               <th
                 onClick={() => handleSort("name")}
                 className="py-3 px-3 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
-                  COMPANY
+                  Company
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
@@ -201,7 +201,7 @@ export default function CompanyTable({
                 className="py-3 px-3 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
-                  INDUSTRY
+                  Industry
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
@@ -210,15 +210,15 @@ export default function CompanyTable({
                 className="py-3 px-3 cursor-pointer hover:text-slate-700 transition text-center"
               >
                 <div className="flex items-center justify-center gap-1">
-                  RECRUITERS
+                  Recruiters
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
-              <th className="py-3 px-3 text-center">ACTIVE JOBS</th>
-              <th className="py-3 px-3 text-center">APPLICATIONS</th>
-              <th className="py-3 px-3 text-center">VERIFICATION STATUS</th>
-              <th className="py-3 px-3 text-center">LAST ACTIVITY</th>
-              <th className="py-3 px-3 text-center sticky right-0 bg-[#FAFBFD] z-10">ACTIONS</th>
+              <th className="py-3 px-3 text-center">Active Jobs</th>
+              <th className="py-3 px-3 text-center">Applications</th>
+              <th className="py-3 px-3 text-center">Verification Status</th>
+              <th className="py-3 px-3 text-center">Last Activity</th>
+              <th className="py-3 px-3 text-center sticky right-0 bg-[#FAFBFD] z-10">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">

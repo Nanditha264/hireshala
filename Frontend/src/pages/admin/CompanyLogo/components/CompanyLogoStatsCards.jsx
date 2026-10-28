@@ -10,47 +10,35 @@ export default function CompanyLogoStatsCards({
       id: "total",
       label: "Total Companies",
       value: totalCompanies,
-      subtext: "All company records",
+      valColor: "text-blue-600",
     },
     {
       id: "visible",
       label: "Visible on Website",
       value: visibleCompanies,
-      subtext: "Currently enabled",
+      valColor: "text-emerald-600",
     },
     {
       id: "hidden",
       label: "Hidden Companies",
       value: hiddenCompanies,
-      subtext: "Not shown publicly",
+      valColor: "text-amber-500",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 mb-6 font-['Inter',sans-serif]">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
       {cards.map((card) => (
         <div
           key={card.id}
-          className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px]"
+          className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
         >
-          {/* Label */}
-          <div>
-            <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-1">
-              {card.label}
-            </span>
-          </div>
-
-          {/* Value */}
-          <div>
-            <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
-              {card.value}
-            </span>
-          </div>
-
-          {/* Subtext */}
-          <p className="text-[11px] text-slate-400 font-normal mt-0.5">
-            {card.subtext}
-          </p>
+          <span className="text-xs font-medium text-slate-600 text-slate-800 truncate" title={card.label}>
+            {card.label}
+          </span>
+          <span className={`ttext-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${card.valColor}`}>
+            {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
+          </span>
         </div>
       ))}
     </div>

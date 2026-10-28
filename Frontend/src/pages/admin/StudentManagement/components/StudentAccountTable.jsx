@@ -71,21 +71,21 @@ const StudentAccountTable = () => {
             <div className="overflow-x-auto scrollbar-none">
                 <table className="w-full text-left border-collapse min-w-[940px] lg:min-w-full table-auto">
                     <thead>
-                        <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+                        <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
                             <th className="py-3 px-3 w-10 text-center font-medium">S.No</th>
-                            <th className="py-3 px-3 font-medium">STUDENT NAME & EMAIL</th>
-                            <th className="py-3 px-3 font-medium">UNIQUE ID</th>
-                            <th className="py-3 px-3 font-medium">GENDER</th>
-                            <th className="py-3 px-3 font-medium">CONTACT</th>
-                            <th className="py-3 px-3 font-medium">10TH</th>
-                            <th className="py-3 px-3 font-medium">12TH/DIPLOMA</th>
-                            <th className="py-3 px-3 font-medium">BIRTHPLACE</th>
+                            <th className="py-3 px-3 font-medium">Student Name & Email</th>
+                            <th className="py-3 px-3 font-medium">Unique ID</th>
+                            <th className="py-3 px-3 font-medium">Gender</th>
+                            <th className="py-3 px-3 font-medium">Contact</th>
+                            <th className="py-3 px-3 font-medium">10th</th>
+                            <th className="py-3 px-3 font-medium">12th/Diploma</th>
+                            <th className="py-3 px-3 font-medium">Birthplace</th>
                             <th className="py-3 px-3 font-medium">
-                                COURSE &<br />COLLEGE
+                                Course &<br />College
                             </th>
                             <th className="py-3 px-3 text-center font-medium">CGPA</th>
                             <th className="py-3 px-3 font-medium">
-                                COLLEGE<br />STATE
+                                College<br />State
                             </th>
                         </tr>
                     </thead>
@@ -107,7 +107,7 @@ const StudentAccountTable = () => {
                                             {item.email}
                                         </p>
                                     </td>
-                                    <td className="px-3 py-2.5 font-normal text-blue-600 uppercase whitespace-nowrap">
+                                    <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
                                         {item.uniqueId}
                                     </td>
                                     <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">

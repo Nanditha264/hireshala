@@ -76,7 +76,7 @@ export const FilterSelect = memo(function FilterSelect({
     >
       {/* Label */}
       {label && (
-        <label className="text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1 truncate select-none">
+        <label className="text-[10px] font-normal text-slate-400 mb-1 truncate select-none">
           {label}
         </label>
       )}
@@ -282,10 +282,10 @@ const UserManagementFilters = memo(function UserManagementFilters({
           if (val) set.add(String(val).trim());
         });
         const defaultList = [
-          "internship",
-          "internship+fresher job",
-          "fresher job",
-          "exp job",
+          "Internship",
+          "Internship+Fresher Job",
+          "Fresher Job",
+          "Exp Job",
         ];
         defaultList.forEach((item) => set.add(item));
         return Array.from(set);
@@ -495,7 +495,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
             {showExportMenu && (
               <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-40 animate-in fade-in slide-in-from-top-1 duration-150 divide-y divide-slate-100">
                 <div className="py-1">
-                  <div className="px-3.5 py-1 text-[10px] font-normal text-slate-400 uppercase tracking-wider">
+                  <div className="px-3.5 py-1 text-[10px] font-normal text-slate-400">
                     Current Table View
                   </div>
                   <button
@@ -533,7 +533,7 @@ const UserManagementFilters = memo(function UserManagementFilters({
       {showFilters && (
         <div className="bg-[#f8fafd] border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between pb-1 border-b border-slate-200/60">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#0A58D0]" /> Filter Candidates
             </span>
             {activeFilterCount > 0 && (

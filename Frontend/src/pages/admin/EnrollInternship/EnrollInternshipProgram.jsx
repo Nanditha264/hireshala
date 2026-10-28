@@ -237,10 +237,9 @@ export default function EnrollInternshipProgram() {
       `"${c.email}"`,
       `"${c.mobile}"`,
       `"${c.enrollmentDate}"`,
-      `"${
-        c.status === "Selected" || c.status === "Refund"
-          ? "Close"
-          : c.timeCycle
+      `"${c.status === "Selected" || c.status === "Refund"
+        ? "Close"
+        : c.timeCycle
       }"`,
       `"${c.internshipProfile}"`,
       `"${c.status}"`,
@@ -260,7 +259,7 @@ export default function EnrollInternshipProgram() {
   }, [sortedCandidates]);
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="w-full min-h-screen bg-[#F3F6FA] ">
       {/* ================= 4 STAT CARDS ================= */}
       <EnrollStatsCards stats={stats} />
 

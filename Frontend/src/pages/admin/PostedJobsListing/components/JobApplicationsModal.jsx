@@ -553,15 +553,15 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
           <div className="overflow-x-auto border border-slate-200/70 rounded-xl bg-white shadow-2xs">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+                <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
                   <th className="py-3 px-3 text-center w-14">S.No</th>
-                  <th className="py-3 px-3 text-center w-28">UNIQUE ID</th>
-                  <th className="py-3 px-3 text-left">CANDIDATE</th>
-                  <th className="py-3 px-3 text-left">EMAIL</th>
-                  <th className="py-3 px-3 text-left">EDUCATION</th>
-                  <th className="py-3 px-3 text-center w-36">APPLICATION STATUS</th>
-                  <th className="py-3 px-3 text-center w-36">INTERVIEW STATUS</th>
-                  <th className="py-3 px-3 text-center w-28 sticky right-0 bg-[#FAFBFD] z-10">ACTION</th>
+                  <th className="py-3 px-3 text-center w-28">Unique ID</th>
+                  <th className="py-3 px-3 text-left">Candidate</th>
+                  <th className="py-3 px-3 text-left">Email</th>
+                  <th className="py-3 px-3 text-left">Education</th>
+                  <th className="py-3 px-3 text-center w-36">Application Status</th>
+                  <th className="py-3 px-3 text-center w-36">Interview Status</th>
+                  <th className="py-3 px-3 text-center w-28 sticky right-0 bg-[#FAFBFD] z-10">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 bg-white text-[11px] text-slate-600">

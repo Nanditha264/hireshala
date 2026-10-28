@@ -266,7 +266,7 @@ export default function CareerSupport() {
   }, [sortedEnrollments]);
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="w-full min-h-screen bg-[#F3F6FA] ">
       {/* ================= 4 STAT CARDS ================= */}
       <StatsCards stats={stats} />
 

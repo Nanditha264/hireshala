@@ -1,5 +1,4 @@
 import React from 'react';
-import { MessageSquare, Clock, CheckCircle2 } from 'lucide-react';
 import StatCard from './StatCard.jsx';
 
 export default function StatsOverview({ stats }) {
@@ -7,32 +6,28 @@ export default function StatsOverview({ stats }) {
     {
       key: 'total',
       label: 'Total Enquiries',
-      value: stats.total,
+      value: stats?.total ?? 0,
       tone: 'primary',
-      icon: <MessageSquare className="w-5 h-5" strokeWidth={2} />,
     },
     {
       key: 'pending',
       label: 'Pending Enquiries',
-      value: stats.pending,
+      value: stats?.pending ?? 0,
       tone: 'warning',
-      icon: <Clock className="w-5 h-5" strokeWidth={2} />,
     },
     {
       key: 'resolved',
       label: 'Resolved Enquiries',
-      value: stats.resolved,
+      value: stats?.resolved ?? 0,
       tone: 'success',
-      icon: <CheckCircle2 className="w-5 h-5" strokeWidth={2} />,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
       {cards.map((card) => (
         <StatCard
           key={card.key}
-          icon={card.icon}
           label={card.label}
           value={card.value}
           tone={card.tone}

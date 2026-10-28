@@ -75,53 +75,53 @@ export default function CompanyEnquiriesTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap text-center w-12">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center w-12">
                 S.No
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Company Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Contact Person
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Work Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Mobile No.
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Company Website
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Country
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Enquiry Date
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Hiring Type
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Job Role
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap text-center">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center">
                 No. of Openings
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Job Location
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Experience Required
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Salary / Stipend Range
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
                 Expected Hiring Timeline
               </th>
-              <th className="py-3 px-3 text-center text-[11px] font-medium uppercase tracking-wider text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
+              <th className="py-3 px-3 text-center text-[11px] font-medium text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
             </tr>

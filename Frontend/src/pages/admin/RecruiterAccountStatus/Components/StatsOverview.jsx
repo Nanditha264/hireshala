@@ -6,27 +6,27 @@ export default function StatsOverview({ stats }) {
     {
       title: 'Total Recruiter Accounts',
       value: stats?.total ?? 10,
-      subtext: 'All recruiter registrations',
+      tone: 'primary',
     },
     {
       title: 'Accounts Created Today',
       value: stats?.createdToday ?? 2,
-      subtext: 'New registrations today',
+      tone: 'warning',
     },
     {
       title: 'Accounts Created This Month',
       value: stats?.createdThisMonth ?? 6,
-      subtext: 'Registrations this month',
+      tone: 'success',
     },
     {
       title: 'Accounts Created This Year',
       value: stats?.createdThisYear ?? 10,
-      subtext: 'Registrations this year',
+      tone: 'indigo',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
       {cards.map((c) => (
         <StatCard key={c.title} {...c} />
       ))}

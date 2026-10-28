@@ -254,8 +254,8 @@ const PaymentTable = ({
           <div className="flex flex-wrap lg:flex-nowrap items-end gap-2.5">
             {/* Search Input: At the starting */}
             <div className="flex-1 min-w-[220px]">
-              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-                Search transactions
+              <label className="block text-[10px] font-normal text-slate-400 mb-1">
+                Search Transactions
               </label>
               <div className="relative">
                 <input
@@ -283,8 +283,8 @@ const PaymentTable = ({
 
             {/* Date Range Presets */}
             <div className="w-full sm:w-auto shrink-0">
-              <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-                Date range
+              <label className="block text-[10px] font-normal text-slate-400 mb-1">
+                Date Range
               </label>
               <div className="inline-flex bg-white rounded-lg border border-slate-200 p-0.5 shadow-2xs h-9 items-center">
                 {["All Time", "Today", "This Month", "This Year"].map((preset) => {
@@ -309,7 +309,7 @@ const PaymentTable = ({
             {/* From Date */}
             <div className="w-[145px] shrink-0">
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider">
+                <label className="block text-[10px] font-normal text-slate-400">
                   From Date
                 </label>
                 {fromDate && (
@@ -349,7 +349,7 @@ const PaymentTable = ({
             {/* To Date */}
             <div className="w-[145px] shrink-0">
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider">
+                <label className="block text-[10px] font-normal text-slate-400">
                   To Date
                 </label>
                 {toDate && (
@@ -421,7 +421,7 @@ const PaymentTable = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-[11px] font-['Inter',sans-serif]">
             <thead>
-              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
                 <th className="py-3 px-3 whitespace-nowrap text-center w-12">S.No</th>
                 <th className="py-3 px-3 whitespace-nowrap">HS Unique ID</th>
                 <th className="py-3 px-3 whitespace-nowrap">Name</th>

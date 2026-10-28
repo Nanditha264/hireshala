@@ -526,7 +526,7 @@ const RoleSelect = ({ value, onChange, hasError }) => {
 const AccountStatus = ({ active, onToggle }) => {
   return (
     <div className="mt-6 flex items-center gap-4">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-[#303030]">
+      <span className="text-[11px] font-semibold text-[#303030]">
         Account Status
       </span>
 

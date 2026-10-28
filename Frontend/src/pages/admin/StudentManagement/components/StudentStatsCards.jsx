@@ -3,27 +3,23 @@ import { STAT_CARDS_DATA } from "../data/studentMockData";
 
 const StudentStatsCards = () => {
     return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6 font-['Inter',sans-serif]">
             {STAT_CARDS_DATA.map((card) => {
-                const IconComponent = card.icon;
+                const valColor = card.iconColor || "text-blue-600";
                 return (
                     <div
                         key={card.id}
-                        className="bg-white rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center gap-2.5 sm:gap-4 transition-all duration-200 hover:border-blue-500 hover:shadow-xs cursor-pointer"
+                        className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
                     >
-                        <div
-                            className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full ${card.iconBg} ${card.iconColor} flex items-center justify-center shrink-0`}
+                        <span
+                            className="text-xs font-medium text-slate-600 truncate"
+                            title={card.title}
                         >
-                            <IconComponent className="w-4.5 h-4.5 sm:w-6 sm:h-6 stroke-[2]" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                            <p className="text-[10px] sm:text-xs font-semibold text-slate-500 tracking-tight leading-tight truncate sm:whitespace-normal">
-                                {card.title}
-                            </p>
-                            <h3 className="text-sm sm:text-lg font-semibold text-slate-900 mt-0.5 tracking-tight">
-                                {card.value}
-                            </h3>
-                        </div>
+                            {card.title}
+                        </span>
+                        <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 ${valColor}`}>
+                            {typeof card.value === "number" ? card.value.toLocaleString() : card.value}
+                        </span>
                     </div>
                 );
             })}
