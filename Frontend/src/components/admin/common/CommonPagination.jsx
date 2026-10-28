@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 
-const PAGE_SIZES = [10, 25, 50, 100, 500, 1000];
+const PAGE_SIZES = [5, 10, 25, 50, 100, 500];
 
 const CommonPagination = ({
   currentPage = 1,
@@ -10,6 +10,8 @@ const CommonPagination = ({
   rowsPerPage = 10,
   onPageChange,
   onRowsPerPageChange,
+  pageSizeOptions = PAGE_SIZES,
+  className = "",
 }) => {
     const startItem = totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
     const endItem = Math.min(currentPage * rowsPerPage, totalItems);
@@ -43,7 +45,7 @@ const CommonPagination = ({
   };
 
   return (
-    <div className="flex w-full flex-col gap-4 border-t border-[#E5E7EB] px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between">
+    <div className={`flex w-full flex-col gap-4 border-t border-[#E5E7EB] bg-white px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between ${className}`}>
       <p className="whitespace-nowrap text-sm text-gray-500 md:text-left">
         Showing <span className="font-medium  text-gray-700">{startItem}-{endItem}</span> of <span className="font-medium text-gray-700">{totalItems.toLocaleString()}</span> results
       </p>
@@ -103,9 +105,9 @@ const CommonPagination = ({
               value={rowsPerPage}
               onChange={handleRowsChange}
               aria-label="Rows per page"
-             className="h-9 cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white px-2 pr-7 text-sm text-gray-600 outline-none transition-all duration-200 hover:border-[#8DB4FF] hover:bg-[#F8FAFF] hover:text-[#2563EB] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] sm:px-3"
+              className="h-9 cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white px-2 pr-7 text-sm text-gray-600 outline-none transition-all duration-200 hover:border-[#8DB4FF] hover:bg-[#F8FAFF] hover:text-[#2563EB] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] sm:px-3"
             >
-              {PAGE_SIZES.map((size) => (
+              {pageSizeOptions.map((size) => (
                 <option key={size} value={size} className="cursor-pointer">
                   {size}
                 </option>

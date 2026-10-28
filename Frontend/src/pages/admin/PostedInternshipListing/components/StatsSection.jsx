@@ -1,124 +1,45 @@
-import React, { useMemo } from 'react';
-import { Users, CheckCircle, Hourglass, Ban } from 'lucide-react';
-import StatsCard from './StatsCard';
+import React from 'react';
 
-const StatsSection = ({ internships = [], stats }) => {
-    const statsData = useMemo(() => {
-        // If the API returns pre-aggregated stats, use them directly
-        if (stats && typeof stats === 'object') {
-            return [
-                {
-                    title: "Total Internships",
-                    count: stats.total ?? stats.totalInternships ?? 0,
-                    icon: <Users className="w-5 h-5 sm:w-6 sm:h-6" />,
-                    bgColor: "#eff6ff",
-                    textColor: "#2E1CB8",
-                    iconColor: "#2563eb"
-                },
-                {
-                    title: "Approved",
-                    count: stats.approved ?? stats.active ?? stats.live ?? 0,
-                    icon: <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />,
-                    bgColor: "#f0fdf4",
-                    textColor: "#16a34a",
-                    iconColor: "#16a34a"
-                },
-                {
-                    title: "Pending Review",
-                    count: stats.pendingReview ?? stats.pending ?? stats.expiring ?? 0,
-                    icon: <Hourglass className="w-5 h-5 sm:w-6 sm:h-6" />,
-                    bgColor: "#fffbeb",
-                    textColor: "#ea580c",
-                    iconColor: "#f59e0b"
-                },
-                {
-                    title: "Rejected",
-                    count: stats.rejected ?? stats.closed ?? stats.deleted ?? 0,
-                    icon: <Ban className="w-5 h-5 sm:w-6 sm:h-6" />,
-                    bgColor: "#fef2f2",
-                    textColor: "#800000",
-                    iconColor: "#ef4444"
-                }
-            ];
-        }
+export default function StatsSection({ internships = [] }) {
+  const cards = [
+    {
+      title: 'Total internships',
+      value: internships.length || 8,
+      subtext: 'Across all statuses',
+    },
+    {
+      title: 'Posted today',
+      value: 2,
+      subtext: 'New submissions',
+    },
+    {
+      title: 'Posted this month',
+      value: 6,
+      subtext: 'Current calendar month',
+    },
+    {
+      title: 'Posted this year',
+      value: internships.length || 8,
+      subtext: 'Current calendar year',
+    },
+  ];
 
-        // Base numbers matching the reference design (548, 502, 36, 10)
-        const initialTotal = 24;
-        const initialApproved = 13;
-        const initialPending = 8;
-        const initialRejected = 3;
-
-        const currentLive = internships.filter(i => {
-            const s = (i.status || '').toLowerCase();
-            return s === 'live' || s === 'approved' || s === 'active';
-        }).length;
-
-        const currentPending = internships.filter(i => {
-            const s = (i.status || '').toLowerCase();
-            return s === 'pending' || s === 'pending review' || s === 'on hold' || s === 'expiring';
-        }).length;
-
-        const currentRejected = internships.filter(i => {
-            const s = (i.status || '').toLowerCase();
-            return s === 'deleted' || s === 'rejected' || s === 'closed';
-        }).length;
-
-        const totalCount = internships.length > 0 ? (548 + (internships.length - initialTotal)) : 548;
-        const approvedCount = internships.length > 0 ? (502 + (currentLive - initialApproved)) : 502;
-        const pendingCount = internships.length > 0 ? (36 + (currentPending - initialPending)) : 36;
-        const rejectedCount = internships.length > 0 ? (10 + (currentRejected - initialRejected)) : 10;
-
-        return [
-            {
-                title: "Total Internships",
-                count: Math.max(0, totalCount),
-                icon: <Users className="w-5 h-5 sm:w-6 sm:h-6" />,
-                bgColor: "#eff6ff",
-                textColor: "#2E1CB8",
-                iconColor: "#2563eb"
-            },
-            {
-                title: "Approved",
-                count: Math.max(0, approvedCount),
-                icon: <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />,
-                bgColor: "#f0fdf4",
-                textColor: "#16a34a",
-                iconColor: "#16a34a"
-            },
-            {
-                title: "Pending Review",
-                count: Math.max(0, pendingCount),
-                icon: <Hourglass className="w-5 h-5 sm:w-6 sm:h-6" />,
-                bgColor: "#fffbeb",
-                textColor: "#ea580c",
-                iconColor: "#f59e0b"
-            },
-            {
-                title: "Rejected",
-                count: Math.max(0, rejectedCount),
-                icon: <Ban className="w-5 h-5 sm:w-6 sm:h-6" />,
-                bgColor: "#fef2f2",
-                textColor: "#800000",
-                iconColor: "#ef4444"
-            }
-        ];
-    }, [internships, stats]);
-
-    return (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 w-full">
-            {statsData.map((stat) => (
-                <StatsCard 
-                    key={stat.title}
-                    title={stat.title}
-                    count={stat.count}
-                    icon={stat.icon}
-                    bgColor={stat.bgColor}
-                    textColor={stat.textColor}
-                    iconColor={stat.iconColor}
-                />
-            ))}
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-4">
+      {cards.map((c) => (
+        <div
+          key={c.title}
+          className="bg-white border border-slate-200/70 rounded-xl p-4 sm:p-5 shadow-2xs font-['Inter',sans-serif]"
+        >
+          <span className="text-xs font-normal text-slate-400 block mb-1">
+            {c.title}
+          </span>
+          <div className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-none mb-1">
+            {c.value}
+          </div>
+          <p className="text-[11px] text-slate-400 font-normal">{c.subtext}</p>
         </div>
-    );
-};
-
-export default StatsSection;
+      ))}
+    </div>
+  );
+}

@@ -1,219 +1,795 @@
-import React, { useState } from 'react';
-import { jobsData } from './mock.js';
-import { Search, Plus, Download, ChevronDown } from 'lucide-react';
-import JobDetailsModal from './JobDetailsModal';
-import StatusFilterDropdown from '../../../../components/admin/common/StatusFilterDropdown';
-import ViewButton from '../../../../components/admin/common/ViewButton';
+import React, { useState, useMemo } from 'react';
+import { Search, ChevronDown, X, RotateCcw, Download } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { jobsData as initialJobsData } from './mock.js';
+import ViewJobModal from './ViewJobModal';
+import JobApplicationsModal from './JobApplicationsModal';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
-import AdminSearchBar from '../../../../components/admin/common/AdminSearchBar';
+import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
 
-const STATUS_OPTIONS = [
-    { label: "ALL", value: "All", color: "text-[#18253A]" },
-    { label: "Pending", value: "Pending", color: "text-[#EA580C]" },
-    { label: "Live", value: "Live", color: "text-[#16A34A]" },
-    { label: "Closed", value: "Closed", color: "text-[#DC2626]" },
+const STATUS_TABS = [
+  { key: 'All', label: 'All' },
+  { key: 'Under Review', label: 'Under Review' },
+  { key: 'Rejected', label: 'Rejected' },
+  { key: 'Approved / Live', label: 'Approved / Live' },
+  { key: 'Recheck', label: 'Recheck' },
+  { key: 'Expired', label: 'Expired' },
+  { key: 'Closed', label: 'Closed' },
+  { key: 'On Hold', label: 'On Hold' },
 ];
 
-const JobsTable = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [statusFilter, setStatusFilter] = useState('All');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage] = useState(10);
-    const [selectedJob, setSelectedJob] = useState(null);
-    const [isExporting, setIsExporting] = useState(false);
-
-    const filteredJobs = (jobsData || []).filter(job => {
-        if (!job) return false;
-        const query = (searchTerm || '').toLowerCase();
-        const title = (job.jobTitle || '').toLowerCase();
-        const company = (job.company || '').toLowerCase();
-        const status = (job.status || '').toLowerCase();
-
-        const matchesSearch = title.includes(query) ||
-            company.includes(query) ||
-            status.includes(query);
-
-        const matchesStatus = statusFilter === 'All' || status === statusFilter.toLowerCase();
-
-        return matchesSearch && matchesStatus;
-    });
-
-    const indexOfLastJob = currentPage * rowsPerPage;
-    const indexOfFirstJob = indexOfLastJob - rowsPerPage;
-    const currentJobs = filteredJobs.slice(indexOfFirstJob, indexOfLastJob);
-    const totalPages = Math.max(1, Math.ceil(filteredJobs.length / rowsPerPage) || 1);
-
-    const handleExport = () => {
-        setIsExporting(true);
-
-        // Small delay to show the loading state
-        setTimeout(() => {
-            const headers = ['JOB ID', 'JOB TITLE', 'COMPANY', 'MODE', 'EXPERIENCE', 'PACKAGE', 'POSTED DATE', 'APPLICATIONS', 'STATUS'];
-
-            const csvRows = filteredJobs.map(job => [
-                job.job_id,
-                `"${job.jobTitle}"`,
-                `"${job.company}"`,
-                job.mode,
-                `"${job.experience}"`,
-                `"${job.package}"`,
-                job.postedDate,
-                job.application,
-                job.status
-            ].join(','));
-
-            const csvContent = [headers.join(','), ...csvRows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', 'filtered_jobs.csv');
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            setIsExporting(false);
-        }, 800);
-    };
-
-    const getStatusStyle = (status) => {
-        if (status === 'Live') return 'text-green-600';
-        if (status === 'Pending') return 'text-orange-500';
-        if (status === 'Delete' || status === 'Closed') return 'text-red-600';
-        return '';
-    };
-
-    const getModeStyle = (mode) => {
-        const modeLower = mode.toLowerCase();
-        if (modeLower === 'remote') return 'bg-blue-50 text-blue-600 border border-blue-200';
-        if (modeLower === 'hybrid') return 'bg-green-50 text-green-600 border border-green-200';
-        if (modeLower === 'onsite') return 'bg-yellow-50 text-yellow-600 border border-yellow-200';
-        return '';
-    };
-
-    return (
-        <div className="bg-white rounded-xl shadow-sm border border-slate-100">
-            {/* Header Actions */}
-            <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 p-3 sm:p-4 border-b border-slate-50">
-                <AdminSearchBar
-                    value={searchTerm}
-                    onChange={(e) => {
-                        setSearchTerm(e.target.value);
-                        setCurrentPage(1);
-                    }}
-                    onClear={() => {
-                        setSearchTerm('');
-                        setCurrentPage(1);
-                    }}
-                    placeholder="Search by company name, job title, status...."
-                />
-                <div className="flex flex-row items-center gap-2 sm:gap-3 w-full xl:w-auto">
-                    {/* Custom Status Dropdown matching Image 2 */}
-                    <StatusFilterDropdown
-                        value={statusFilter}
-                        onChange={(val) => {
-                            setStatusFilter(val);
-                            setCurrentPage(1);
-                        }}
-                        options={STATUS_OPTIONS}
-                        allLabel="All Status"
-                    />
-                    <button className="flex-1 xl:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-blue-600 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors">
-                        <Plus className="w-4 h-4" /> Add
-                    </button>
-                    <button
-                        className={`flex-1 xl:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-blue-600 rounded-lg text-sm font-semibold transition-colors ${isExporting ? 'opacity-70 cursor-not-allowed' : 'hover:bg-slate-50'}`}
-                        onClick={handleExport}
-                        disabled={isExporting}
-                    >
-                        {isExporting ? (
-                            <>
-                                <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Exporting...
-                            </>
-                        ) : (
-                            <>
-                                <Download className="w-4 h-4" /> Export
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-
-            {/* Table */}
-            <div className="w-full overflow-x-auto">
-                <div className="inline-block min-w-full align-middle">
-                    <table className="min-w-full border-collapse">
-                        <thead>
-                            <tr>
-                                {['S.NO.', 'JOB TITLE', 'COMPANY', 'MODE', 'EXPERIENCE', 'PACKAGE', 'POSTED DATE', 'APPLICATION', 'STATUS', 'ACTIONS'].map((heading, index) => {
-                                    let paddingClass = 'px-3 sm:px-4';
-                                    if (index === 0) {
-                                        paddingClass = 'pl-4 sm:pl-5 pr-3';
-                                    } else if (index === 9) {
-                                        paddingClass = 'pr-4 sm:pr-5 pl-3';
-                                    }
-
-                                    return (
-                                        <th key={heading} className={`py-2 text-xs font-bold text-slate-500 tracking-wider whitespace-nowrap border-b border-slate-200 ${heading === 'APPLICATION' ? 'text-center' : 'text-left'} ${paddingClass}`}>
-                                            {heading}
-                                        </th>
-                                    );
-                                })}
-                            </tr>
-                        </thead>
-                        <tbody className="bg-white">
-                            {currentJobs.map((job) => (
-                                <tr key={job.job_id} className="hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-b-0">
-                                    <td className="py-2.5 whitespace-nowrap text-sm text-slate-600 pl-4 sm:pl-5 pr-3">{job.job_id}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm font-bold text-slate-800">{job.jobTitle}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.company}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm">
-                                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${getModeStyle(job.mode || '')}`}>
-                                            {job.mode ? job.mode.charAt(0).toUpperCase() + job.mode.slice(1) : 'Remote'}
-                                        </span>
-                                    </td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.experience}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.package}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600">{job.postedDate}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm text-slate-600 text-center">{job.application}</td>
-                                    <td className="px-3 sm:px-4 py-2.5 whitespace-nowrap text-sm">
-                                        <span className={`font-bold text-xs ${getStatusStyle(job.status)}`}>{job.status}</span>
-                                    </td>
-                                    <td className="py-2.5 whitespace-nowrap text-sm pr-4 sm:pr-5 pl-3">
-                                        <ViewButton onClick={() => setSelectedJob(job)} label="View" />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Pagination */}
-            <CommonPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={filteredJobs.length}
-                rowsPerPage={rowsPerPage}
-                onPageChange={(page) => setCurrentPage(page)}
-                onRowsPerPageChange={(size) => {
-                    setRowsPerPage(size);
-                    setCurrentPage(1);
-                }}
-            />
-
-            {/* Modal */}
-            <JobDetailsModal
-                job={selectedJob}
-                onClose={() => setSelectedJob(null)}
-            />
-        </div>
-    );
+const parseDate = (dStr) => {
+  if (!dStr) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) {
+    return new Date(dStr);
+  }
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dStr)) {
+    const [d, m, y] = dStr.split('/');
+    return new Date(`${y}-${m}-${d}`);
+  }
+  const d = new Date(dStr);
+  return isNaN(d.getTime()) ? null : d;
 };
 
-export default JobsTable;
+export default function JobsTable({
+  jobs = initialJobsData,
+  onStatusChange,
+}) {
+  const dataSource = jobs && jobs.length > 0 ? jobs : initialJobsData;
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusTab, setStatusTab] = useState('All');
+  const [workModeFilter, setWorkModeFilter] = useState('All work modes');
+  const [postTypeFilter, setPostTypeFilter] = useState('All post types');
+  const [locationFilter, setLocationFilter] = useState('All locations');
+  const [packageFilter, setPackageFilter] = useState('All packages');
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  // Modals state
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [applicationsJob, setApplicationsJob] = useState(null);
+  const [isApplicationsModalOpen, setIsApplicationsModalOpen] = useState(false);
+
+  // Status Counts
+  const statusCounts = useMemo(() => {
+    const counts = {
+      All: dataSource.length,
+      'Under Review': 0,
+      Rejected: 0,
+      'Approved / Live': 0,
+      Recheck: 0,
+      Expired: 0,
+      Closed: 0,
+      'On Hold': 0,
+    };
+
+    dataSource.forEach((item) => {
+      const s = (item.status || '').toLowerCase();
+      if (s === 'under review' || s === 'pending') counts['Under Review'] += 1;
+      else if (s === 'rejected' || s === 'delete') counts.Rejected += 1;
+      else if (s === 'live' || s === 'approved') counts['Approved / Live'] += 1;
+      else if (s === 'recheck') counts.Recheck += 1;
+      else if (s === 'expired') counts.Expired += 1;
+      else if (s === 'closed') counts.Closed += 1;
+      else if (s === 'on hold') counts['On Hold'] += 1;
+    });
+
+    return counts;
+  }, [dataSource]);
+
+  // Unique locations for dropdown
+  const locations = useMemo(() => {
+    const set = new Set();
+    dataSource.forEach((i) => {
+      if (i.location) set.add(i.location);
+    });
+    return Array.from(set);
+  }, [dataSource]);
+
+  // Filtered List
+  const filteredJobs = useMemo(() => {
+    return dataSource.filter((item) => {
+      const title = item.jobTitle || item.title || '';
+      const company = item.company || '';
+      const recruiterName = item.recruiter?.name || item.recruiterName || '';
+      const email = item.recruiter?.email || item.email || '';
+      const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
+      const mode = (item.mode || '').toLowerCase();
+      const location = item.location || '';
+      const postType = (item.postType || 'Paid').toLowerCase();
+
+      // 1. Search filter
+      if (searchTerm.trim()) {
+        const q = searchTerm.trim().toLowerCase();
+        const matches =
+          title.toLowerCase().includes(q) ||
+          company.toLowerCase().includes(q) ||
+          recruiterName.toLowerCase().includes(q) ||
+          email.toLowerCase().includes(q) ||
+          uniqueId.toLowerCase().includes(q);
+        if (!matches) return false;
+      }
+
+      // 2. Status Tab Filter
+      if (statusTab !== 'All') {
+        const s = (item.status || '').toLowerCase();
+        if (statusTab === 'Under Review' && s !== 'under review' && s !== 'pending') return false;
+        if (statusTab === 'Rejected' && s !== 'rejected' && s !== 'delete') return false;
+        if (
+          statusTab === 'Approved / Live' &&
+          s !== 'live' &&
+          s !== 'approved'
+        )
+          return false;
+        if (statusTab === 'Recheck' && s !== 'recheck') return false;
+        if (statusTab === 'Expired' && s !== 'expired') return false;
+        if (statusTab === 'Closed' && s !== 'closed') return false;
+        if (statusTab === 'On Hold' && s !== 'on hold') return false;
+      }
+
+      // 3. Work Mode Filter
+      if (
+        workModeFilter !== 'All work modes' &&
+        mode !== workModeFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // 4. Post Type Filter
+      if (
+        postTypeFilter !== 'All post types' &&
+        postType !== postTypeFilter.toLowerCase()
+      ) {
+        return false;
+      }
+
+      // 5. Location Filter
+      if (
+        locationFilter !== 'All locations' &&
+        location !== locationFilter
+      ) {
+        return false;
+      }
+
+      // 6. Package Filter (Paid / Free or high/low package)
+      if (packageFilter !== 'All packages') {
+        const pkg = (item.package || item.salary || '').toLowerCase();
+        if (packageFilter === '> 15 LPA' && !pkg.includes('18') && !pkg.includes('20') && !pkg.includes('22') && !pkg.includes('24') && !pkg.includes('25') && !pkg.includes('28')) return false;
+        if (packageFilter === '<= 15 LPA' && (pkg.includes('18') || pkg.includes('20') || pkg.includes('22') || pkg.includes('24') || pkg.includes('25') || pkg.includes('28'))) return false;
+      }
+
+      // 7. Date Filter (Start Date / End Date Range)
+      if (startDate) {
+        const itemDate = parseDate(item.postedDate);
+        const start = parseDate(startDate);
+        if (itemDate && start) {
+          start.setHours(0, 0, 0, 0);
+          if (itemDate < start) return false;
+        }
+      }
+      if (endDate) {
+        const itemDate = parseDate(item.postedDate);
+        const end = parseDate(endDate);
+        if (itemDate && end) {
+          end.setHours(23, 59, 59, 999);
+          if (itemDate > end) return false;
+        }
+      }
+
+      return true;
+    });
+  }, [
+    dataSource,
+    searchTerm,
+    statusTab,
+    workModeFilter,
+    postTypeFilter,
+    locationFilter,
+    packageFilter,
+    startDate,
+    endDate,
+  ]);
+
+  // Pagination calculation
+  const totalItems = filteredJobs.length;
+  const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / rowsPerPage);
+  const paginatedJobs = useMemo(() => {
+    const start = (currentPage - 1) * rowsPerPage;
+    return filteredJobs.slice(start, start + rowsPerPage);
+  }, [filteredJobs, currentPage, rowsPerPage]);
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setStatusTab('All');
+    setWorkModeFilter('All work modes');
+    setPostTypeFilter('All post types');
+    setLocationFilter('All locations');
+    setPackageFilter('All packages');
+    setStartDate('');
+    setEndDate('');
+    setCurrentPage(1);
+    toast.success('Filters reset to default');
+  };
+
+  const handleExportCSV = (isDateRangeOnly = false) => {
+    if (filteredJobs.length === 0) {
+      toast.error('No job records found to export');
+      return;
+    }
+
+    if (isDateRangeOnly && !startDate && !endDate) {
+      toast('Exporting all records. Select a date range to filter exports.', {
+        icon: 'ℹ️',
+      });
+    }
+
+    const headers = [
+      'S.NO',
+      'JOB PROFILE',
+      'UNIQUE ID',
+      'COMPANY',
+      'RECRUITER NAME',
+      'RECRUITER ID',
+      'EMAIL ID',
+      'MOBILE NO',
+      'PACKAGE',
+      'WORK MODE',
+      'LOCATION',
+
+      'DATE POSTED',
+      'STATUS',
+      'TOTAL APPLICATIONS',
+      'SELECTED',
+      'REJECTED',
+      'PENDING INTERVIEW',
+    ];
+
+    const rows = filteredJobs.map((item, idx) => {
+      const title = item.jobTitle || item.title || '';
+      const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
+      const company = item.company || '';
+      const recruiterName = item.recruiter?.name || item.recruiterName || '';
+      const recruiterID = item.recruiter?.id || item.recruiterID || (item.job_id ? `HSR-${String(item.job_id).padStart(3, '0')}` : 'HSR-001');
+      const email = item.recruiter?.email || item.email || '';
+      const mobile = item.recruiter?.phone || item.mobile || '';
+      const packageVal = item.package || item.salary || '';
+      const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
+      const location = item.location || '';
+      const postType = item.postType || 'Paid';
+      const postedDate = item.postedDate || '';
+      const status = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
+      const activity = item.activity || {
+        totalApplications: item.application || 45,
+        selected: 4,
+        rejected: 14,
+        pendingInterview: 8,
+      };
+
+      return [
+        idx + 1,
+        `"${title.replace(/"/g, '""')}"`,
+        uniqueId,
+        `"${company.replace(/"/g, '""')}"`,
+        `"${recruiterName.replace(/"/g, '""')}"`,
+        recruiterID,
+        email,
+        mobile,
+        `"${packageVal.replace(/"/g, '""')}"`,
+        mode,
+        `"${location.replace(/"/g, '""')}"`,
+        postType,
+        postedDate,
+        status,
+        activity.totalApplications ?? 0,
+        activity.selected ?? 0,
+        activity.rejected ?? 0,
+        activity.pendingInterview ?? 0,
+      ];
+    });
+
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const dateRangeSuffix = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
+    link.setAttribute('download', `job_posts${dateRangeSuffix}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${filteredJobs.length} job post(s) successfully`);
+  };
+
+  const handleOpenViewModal = (item) => {
+    setSelectedJob(item);
+    setIsViewModalOpen(true);
+  };
+
+  const handleOpenApplicationsModal = (item) => {
+    setApplicationsJob(item);
+    setIsApplicationsModalOpen(true);
+  };
+
+  const getStatusBadge = (status) => {
+    const s = (status || '').toLowerCase();
+    switch (s) {
+      case 'live':
+      case 'approved':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+            Live
+          </span>
+        );
+      case 'under review':
+      case 'pending':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-amber-50 text-amber-700 border border-amber-200/60">
+            Under Review
+          </span>
+        );
+      case 'recheck':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-purple-50 text-purple-700 border border-purple-200/60">
+            Recheck
+          </span>
+        );
+      case 'rejected':
+      case 'delete':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-rose-50 text-rose-700 border border-rose-200/60">
+            Rejected
+          </span>
+        );
+      case 'on hold':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-sky-50 text-sky-700 border border-sky-200/60">
+            On Hold
+          </span>
+        );
+      case 'closed':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-slate-100 text-slate-600 border border-slate-200">
+            Closed
+          </span>
+        );
+      case 'expired':
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-slate-100 text-slate-600 border border-slate-200">
+            Expired
+          </span>
+        );
+      default:
+        return (
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-slate-100 text-slate-600 border border-slate-200">
+            {status}
+          </span>
+        );
+    }
+  };
+
+  const getPostTypeBadge = (postType) => {
+    if (postType === 'Free') {
+      return (
+        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-blue-50 text-blue-700 border border-blue-200/60">
+          Free
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-purple-50 text-purple-700 border border-purple-200/60">
+        Paid
+      </span>
+    );
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs font-['Inter',sans-serif] overflow-hidden">
+      {/* 1. Header: Title, Subtitle, Reset & Export Data */}
+      <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+        <div>
+          <h2 className="text-base font-semibold text-slate-800 tracking-tight">
+            Job posts
+          </h2>
+          <p className="text-xs text-slate-400 font-normal mt-0.5">
+            Choose a status or filter to find a listing.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="h-9 px-3.5 text-xs rounded-xl bg-white border border-slate-200/90 text-slate-600 hover:bg-slate-50 font-normal inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            title="Reset all filters"
+          >
+            <RotateCcw size={13} />
+            <span>Reset filters</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleExportCSV(false)}
+            className="h-9 px-4 text-xs rounded-xl bg-[#005DF6] hover:bg-[#0048C0] text-white font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            title="Export filtered jobs to CSV"
+          >
+            <Download size={14} />
+            <span>Export Data</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Status Tabs Bar (Horizontal scrolling pills) */}
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-100 bg-[#FAFBFD] overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-2 min-w-max">
+          {STATUS_TABS.map((tab) => {
+            const count = statusCounts[tab.key] ?? 0;
+            const isActive = statusTab === tab.key;
+
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => {
+                  setStatusTab(tab.key);
+                  setCurrentPage(1);
+                }}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs transition-all cursor-pointer select-none shrink-0 ${isActive
+                  ? 'bg-[#005DF6] text-white shadow-xs font-medium'
+                  : 'bg-white border border-slate-200/90 text-slate-600 hover:bg-slate-50 hover:border-slate-300 font-normal'
+                  }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[10px] ${isActive
+                    ? 'bg-white/20 text-white font-medium'
+                    : 'bg-slate-100 text-slate-500 font-normal'
+                    }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 3. Filter Controls Bar */}
+      <div className="p-4 sm:p-5 border-b border-slate-100 bg-white">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Search Input */}
+          <div className="relative flex-1 min-w-[220px]">
+            <Search
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search job, company, recruiter, email..."
+              className="w-full h-10 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setCurrentPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+
+          {/* Work Mode Dropdown */}
+          <div className="relative min-w-[130px]">
+            <select
+              value={workModeFilter}
+              onChange={(e) => {
+                setWorkModeFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+            >
+              <option value="All work modes">All work modes</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="On-site">On-site</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+          </div>
+
+          {/* Post Type Dropdown */}
+          <div className="relative min-w-[120px]">
+            <select
+              value={postTypeFilter}
+              onChange={(e) => {
+                setPostTypeFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+            >
+              <option value="All post types">All post types</option>
+              <option value="Paid">Paid</option>
+              <option value="Free">Free</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+          </div>
+
+          {/* Location Dropdown */}
+          <div className="relative min-w-[125px]">
+            <select
+              value={locationFilter}
+              onChange={(e) => {
+                setLocationFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+            >
+              <option value="All locations">All locations</option>
+              {locations.map((loc) => (
+                <option key={loc} value={loc}>
+                  {loc}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+          </div>
+
+          {/* Package Dropdown */}
+          <div className="relative min-w-[125px]">
+            <select
+              value={packageFilter}
+              onChange={(e) => {
+                setPackageFilter(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="w-full appearance-none h-10 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-600 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
+            >
+              <option value="All packages">All packages</option>
+              <option value="> 15 LPA">&gt; 15 LPA</option>
+              <option value="<= 15 LPA">&lt;= 15 LPA</option>
+            </select>
+            <ChevronDown
+              size={14}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            />
+          </div>
+
+          {/* Creation Date Range Picker with Presets & Clear */}
+          <div className="w-[190px] sm:w-[210px]">
+            <DateRangePickerPopover
+              startDate={startDate}
+              endDate={endDate}
+              onChange={({ startDate: s, endDate: e }) => {
+                setStartDate(s);
+                setEndDate(e);
+                setCurrentPage(1);
+              }}
+              onClear={() => {
+                setStartDate('');
+                setEndDate('');
+                setCurrentPage(1);
+              }}
+              placeholder="Any date range"
+              className="w-full"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[1550px] text-left border-collapse text-xs">
+          <thead>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+              <th className="px-3 py-3.5 text-center w-[50px]">S.NO.</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[200px]">JOB PROFILE</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER NAME</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[140px]">RECRUITER ID</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[150px]">COMPANY NAME</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[110px]">MOBILE NO.</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[180px]">EMAIL ID</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[120px]">PACKAGE</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[100px]">WORK MODE</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[100px]">LOCATION</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[105px]">DATE POSTED</th>
+              <th className="px-3.5 py-3.5 text-center min-w-[110px]">STATUS</th>
+              <th className="px-3.5 py-3.5 text-left min-w-[220px]">APPLICATIONS / ACTIVITY</th>
+              <th className="px-3.5 py-3.5 text-center min-w-[80px]">ACTION</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 bg-white">
+            {paginatedJobs.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={15}
+                  className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
+                >
+                  No job posts found matching your search and filter criteria.
+                </td>
+              </tr>
+            ) : (
+              paginatedJobs.map((item, idx) => {
+                const title = item.jobTitle || item.title || 'Software Engineer';
+                const recruiterName = item.recruiter?.name || item.recruiterName || 'HR Lead';
+                const recruiterID = item.recruiter?.id || item.recruiterID || (item.job_id ? `HSR-${String(item.job_id).padStart(3, '0')}` : 'HSR-001');
+                const company = item.company || 'Company';
+                const mobile = item.recruiter?.phone || item.mobile || '+91 98765 43210';
+                const email = item.recruiter?.email || item.email || 'careers@example.com';
+                const packageVal = item.package || item.salary || '12 LPA';
+                const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
+                const location = item.location || 'Remote';
+                const postType = item.postType || 'Paid';
+                const postedDate = item.postedDate || '28 Oct 2026';
+                const rawStatus = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
+                const activity = item.activity || {
+                  totalApplications: item.application || 45,
+                  selected: 4,
+                  rejected: 14,
+                  pendingInterview: 8,
+                };
+
+                return (
+                  <tr
+                    key={item.job_id || item.id || idx}
+                    className="hover:bg-slate-50/60 transition-colors"
+                  >
+                    {/* 1. S.NO. */}
+                    <td className="px-3 py-3.5 text-center text-slate-400 font-normal">
+                      {(currentPage - 1) * rowsPerPage + idx + 1}
+                    </td>
+
+                    {/* 2. JOB PROFILE */}
+                    <td className="px-3.5 py-3.5 text-left">
+                      <div className="font-medium text-slate-800 leading-tight">
+                        {title}
+                      </div>
+                    </td>
+
+                    {/* 3. RECRUITER NAME */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {recruiterName}
+                    </td>
+
+                    {/* 4. RECRUITER ID */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {recruiterID}
+                    </td>
+
+                    {/* 5. COMPANY NAME */}
+                    <td className="px-3.5 py-3.5 text-left font-normal text-slate-600">
+                      {company}
+                    </td>
+
+                    {/* 6. MOBILE NO. */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                      {mobile}
+                    </td>
+
+                    {/* 7. EMAIL ID */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                      {email}
+                    </td>
+
+                    {/* 8. PACKAGE */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-700 font-normal">
+                      {packageVal}
+                    </td>
+
+                    {/* 9. WORK MODE */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {mode}
+                    </td>
+
+                    {/* 10. LOCATION */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {location}
+                    </td>
+
+
+
+
+                    {/* 12. DATE POSTED */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-500 font-normal">
+                      {postedDate}
+                    </td>
+
+                    {/* 13. STATUS */}
+                    <td className="px-3.5 py-3.5 text-center">
+                      {getStatusBadge(rawStatus)}
+                    </td>
+
+                    {/* 14. APPLICATIONS / ACTIVITY */}
+                    <td className="px-3.5 py-3.5 text-left">
+                      <div>
+                        <p className="text-[11px] text-slate-500 font-normal mb-1.5 leading-tight">
+                          {activity.totalApplications ?? 0} apps ·{' '}
+                          {activity.selected ?? 0} selected ·{' '}
+                          {activity.rejected ?? 0} rejected ·{' '}
+                          {activity.pendingInterview ?? 0} pending interview
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenApplicationsModal(item)}
+                          className="px-3 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[11px] font-medium shadow-2xs transition-colors cursor-pointer"
+                        >
+                          View applications
+                        </button>
+                      </div>
+                    </td>
+
+                    {/* 15. ACTION */}
+                    <td className="px-3.5 py-3.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenViewModal(item)}
+                        className="px-3.5 py-1 text-xs font-normal rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* 5. Pagination Bar (CommonPagination component with custom page sizes) */}
+      <CommonPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalItems}
+        rowsPerPage={rowsPerPage}
+        pageSizeOptions={[5, 10, 25, 50, 100]}
+        onPageChange={(page) => setCurrentPage(page)}
+        onRowsPerPageChange={(size) => {
+          setRowsPerPage(size);
+          setCurrentPage(1);
+        }}
+      />
+
+      {/* View Job Details Modal */}
+      <ViewJobModal
+        isOpen={isViewModalOpen}
+        onClose={() => setIsViewModalOpen(false)}
+        job={selectedJob}
+        onStatusChange={onStatusChange}
+        onOpenApplications={(item) => {
+          setIsViewModalOpen(false);
+          handleOpenApplicationsModal(item);
+        }}
+      />
+
+      {/* Applications Modal */}
+      <JobApplicationsModal
+        isOpen={isApplicationsModalOpen}
+        onClose={() => setIsApplicationsModalOpen(false)}
+        job={applicationsJob}
+      />
+    </div>
+  );
+}
