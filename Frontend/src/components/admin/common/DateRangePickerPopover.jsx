@@ -580,9 +580,13 @@ export default memo(function DateRangePickerPopover({
   };
 
   const isRangeSet = Boolean(startDate || endDate);
+  const emptyLabel =
+    placeholder && placeholder !== "Select Date Range"
+      ? placeholder
+      : label || placeholder || "Select Date Range";
   const displayLabel = isRangeSet
     ? formatDateRangeLabel(startDate, endDate)
-    : placeholder;
+    : emptyLabel;
 
   return (
     <div className={`relative ${className || "w-full"} text-left`} ref={containerRef}>
@@ -607,8 +611,8 @@ export default memo(function DateRangePickerPopover({
       >
         <div className="flex items-center gap-2 min-w-0 overflow-hidden">
           <Calendar className="w-3.5 h-3.5 text-[#005DF6] shrink-0" />
-          <div className="flex flex-col leading-tight min-w-0">
-            {label ? (
+          <div className="flex flex-col justify-center leading-tight min-w-0">
+            {label && isRangeSet ? (
               <span className="text-[10px] text-slate-400 font-normal truncate">
                 {label}
               </span>
