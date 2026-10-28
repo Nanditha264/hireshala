@@ -42,19 +42,15 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/career-support",
       icon: Compass,
     },
-    {
-      name: "Internship Program Enquiries",
-      path: "/admin/premium-internship-program",
-      icon: Sparkles,
-    },
+
 
     {
-      name: "Contact Us Enquiries",
+      name: "student Contact Us Enquiries",
       path: "/admin/contact-us-enquiries",
       icon: Mail,
     },
     {
-      name: "College Enquiries",
+      name: "College Partternship",
       path: "/admin/college-enquiries",
       icon: School,
     },
@@ -69,9 +65,9 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Images,
     },
     {
-      name: "Enroll Internship Program",
-      path: "/admin/enroll-internship-program",
-      icon: GraduationCap,
+      name: "Internship Program Enquiries",
+      path: "/admin/premium-internship-program",
+      icon: Sparkles,
     },
     {
       name: "Corporate Launchpad Enquiries",
@@ -79,7 +75,12 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Award,
     },
     {
-      name: "Enroll Launchpad Program",
+      name: "Enroll Internship Program",
+      path: "/admin/enroll-internship-program",
+      icon: GraduationCap,
+    },
+    {
+      name: "Enroll Corporate Launchpad",
       path: "/admin/enroll-launchpad-program",
       icon: Rocket,
     },
@@ -105,11 +106,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/recruiter-account-status",
       icon: LuUsers,
     },
-    {
-      name: "Industry Partners",
-      path: "/admin/industry-partners",
-      icon: PiBuildings,
-    },
+
     {
       name: "Internship Posted List",
       path: "/admin/internship-posted-list",
@@ -123,15 +120,16 @@ const AdminSidebar = ({ closeSidebar }) => {
 
 
 
-    {
-      name: "Recruiter Account Management",
-      path: "/admin/recruiter-account-management",
-      icon: UserCog,
-    },
+
     {
       name: "Role and Permission",
       path: "/admin/role-and-permission",
       icon: ShieldCheck,
+    },
+    {
+      name: "Industry Partners",
+      path: "/admin/industry-partners",
+      icon: PiBuildings,
     },
   ];
 
