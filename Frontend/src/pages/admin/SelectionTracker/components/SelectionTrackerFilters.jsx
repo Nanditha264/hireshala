@@ -5,7 +5,6 @@ import {
   LOCATION_OPTIONS,
   WORK_MODE_OPTIONS,
   JOINING_STATUS_OPTIONS,
-  COMPENSATION_TYPE_OPTIONS,
   RECRUITER_OPTIONS,
 } from "../data/mockSelectionData";
 
@@ -15,7 +14,6 @@ export default function SelectionTrackerFilters({
   uniqueCount,
   filters,
   onFilterChange,
-  onApplyFilters,
   onExportFiltered,
 }) {
   const dateFromRef = useRef(null);
@@ -239,33 +237,6 @@ export default function SelectionTrackerFilters({
             </div>
           </div>
 
-          {/* Compensation type */}
-          <div>
-            <label
-              htmlFor="filter-compensation-type"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Compensation type
-            </label>
-            <div className="relative">
-              <select
-                id="filter-compensation-type"
-                value={filters.compensationType}
-                onChange={(e) =>
-                  onFilterChange("compensationType", e.target.value)
-                }
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {COMPENSATION_TYPE_OPTIONS.map((ct) => (
-                  <option key={ct} value={ct}>
-                    {ct}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
-
           {/* Recruiter */}
           <div>
             <label
@@ -289,18 +260,6 @@ export default function SelectionTrackerFilters({
               </select>
               <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
             </div>
-          </div>
-
-          {/* Apply filters Button */}
-          <div>
-            <button
-              type="button"
-              id="btn-apply-filters"
-              onClick={onApplyFilters}
-              className="w-full h-10 bg-[#0D6EFD] hover:bg-blue-600 text-white text-xs font-semibold rounded-xl flex items-center justify-center transition-all shadow-sm hover:shadow cursor-pointer"
-            >
-              Apply filters
-            </button>
           </div>
         </div>
       </div>

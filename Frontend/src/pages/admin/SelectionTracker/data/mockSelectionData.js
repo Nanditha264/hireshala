@@ -201,8 +201,8 @@ export const INITIAL_SELECTIONS = [
 
 export const SELECTION_TABS = [
   { id: "all", label: "All Selections" },
-  { id: "Internship", label: "Internships" },
-  { id: "Company Job Posting", label: "Job Postings (Companies)" },
+  { id: "Internship", label: "Internships (Companies)" },
+  { id: "Company Job Posting", label: "Jobs (Companies)" },
   { id: "Premium Opportunities", label: "Premium Opportunities" },
 ];
 

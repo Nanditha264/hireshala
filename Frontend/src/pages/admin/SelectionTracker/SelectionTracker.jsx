@@ -15,7 +15,6 @@ const INITIAL_FILTER_STATE = {
   joiningStatus: "All statuses",
   dateFrom: "",
   dateTo: "",
-  compensationType: "All types",
   recruiter: "All recruiters",
 };
 
@@ -23,7 +22,6 @@ export default function SelectionTracker() {
   const [selections] = useState(INITIAL_SELECTIONS);
   const [activeTab, setActiveTab] = useState("all");
   const [filters, setFilters] = useState(INITIAL_FILTER_STATE);
-  const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTER_STATE);
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -33,20 +31,14 @@ export default function SelectionTracker() {
     [activeTab]
   );
 
-  // Filter change handler
+  // Filter change handler - instant real-time update
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
-  };
-
-  // Apply filters button
-  const handleApplyFilters = () => {
-    setAppliedFilters({ ...filters });
   };
 
   // Reset filters (resets search, dropdowns, and tab)
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTER_STATE);
-    setAppliedFilters(INITIAL_FILTER_STATE);
     setActiveTab("all");
   };
 
@@ -55,7 +47,7 @@ export default function SelectionTracker() {
     setActiveTab(tabId);
   };
 
-  // Filtered records for Table
+  // Filtered records for Table (instant real-time filter)
   const filteredSelections = useMemo(() => {
     return selections.filter((item) => {
       // 1. Tab filter: matches tab id ("Internship", "Company Job Posting", "Premium Opportunities")
@@ -64,8 +56,8 @@ export default function SelectionTracker() {
       }
 
       // 2. Search query (search across name, id, mobile, email, company, role, recruiter)
-      if (appliedFilters.search.trim()) {
-        const query = appliedFilters.search.toLowerCase().trim();
+      if (filters.search.trim()) {
+        const query = filters.search.toLowerCase().trim();
         const matches =
           item.studentName.toLowerCase().includes(query) ||
           item.studentId.toLowerCase().includes(query) ||
@@ -79,59 +71,52 @@ export default function SelectionTracker() {
 
       // 3. Dropdowns
       if (
-        appliedFilters.company !== "All companies" &&
-        item.companyName !== appliedFilters.company
+        filters.company !== "All companies" &&
+        item.companyName !== filters.company
       ) {
         return false;
       }
 
       if (
-        appliedFilters.location !== "All locations" &&
-        item.location !== appliedFilters.location
+        filters.location !== "All locations" &&
+        item.location !== filters.location
       ) {
         return false;
       }
 
       if (
-        appliedFilters.workMode !== "All work modes" &&
-        item.workMode !== appliedFilters.workMode
+        filters.workMode !== "All work modes" &&
+        item.workMode !== filters.workMode
       ) {
         return false;
       }
 
       if (
-        appliedFilters.joiningStatus !== "All statuses" &&
-        item.joiningStatus !== appliedFilters.joiningStatus
+        filters.joiningStatus !== "All statuses" &&
+        item.joiningStatus !== filters.joiningStatus
       ) {
         return false;
       }
 
       if (
-        appliedFilters.compensationType !== "All types" &&
-        item.compensationType !== appliedFilters.compensationType
-      ) {
-        return false;
-      }
-
-      if (
-        appliedFilters.recruiter !== "All recruiters" &&
-        item.recruiterName !== appliedFilters.recruiter
+        filters.recruiter !== "All recruiters" &&
+        item.recruiterName !== filters.recruiter
       ) {
         return false;
       }
 
       // 4. Dates
-      if (appliedFilters.dateFrom && item.selectionDate < appliedFilters.dateFrom) {
+      if (filters.dateFrom && item.selectionDate < filters.dateFrom) {
         return false;
       }
 
-      if (appliedFilters.dateTo && item.selectionDate > appliedFilters.dateTo) {
+      if (filters.dateTo && item.selectionDate > filters.dateTo) {
         return false;
       }
 
       return true;
     });
-  }, [selections, activeTab, appliedFilters]);
+  }, [selections, activeTab, filters]);
 
   // Compute KPI Stats dynamically based on current selected tab (All, Internships, Jobs, Premium)
   const stats = useMemo(() => {
@@ -329,7 +314,6 @@ export default function SelectionTracker() {
           uniqueCount={uniqueFilteredStudentsCount}
           filters={filters}
           onFilterChange={handleFilterChange}
-          onApplyFilters={handleApplyFilters}
           onExportFiltered={handleExportFiltered}
         />
 
