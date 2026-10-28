@@ -126,22 +126,24 @@ const DateFieldBox = memo(function DateFieldBox({
   return (
     <div className="space-y-1">
       {label && (
-        <label className="text-xs font-semibold text-slate-600 block">
+        <label className="text-[10px] font-medium text-slate-500 block">
           {label}
         </label>
       )}
       <div
         onClick={onClick}
-        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-left transition-all cursor-pointer select-none bg-white ${isActive
-            ? "border-2 border-[#0A58D0] ring-4 ring-[#0A58D0]/10 shadow-xs"
+        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all cursor-pointer select-none bg-white ${
+          isActive
+            ? "border-2 border-[#005DF6] ring-2 ring-[#005DF6]/15 shadow-2xs"
             : "border border-slate-200 hover:border-slate-300 text-slate-800"
-          }`}
+        }`}
       >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <Calendar className="w-4 h-4 text-[#0A58D0] shrink-0" strokeWidth={2} />
+        <div className="flex items-center gap-2 min-w-0">
+          <Calendar className="w-3.5 h-3.5 text-[#005DF6] shrink-0" strokeWidth={2} />
           <span
-            className={`text-xs sm:text-[13px] font-bold truncate ${value ? "text-slate-800" : "text-slate-400 font-normal"
-              }`}
+            className={`text-xs truncate ${
+              value ? "text-slate-800 font-medium" : "text-slate-400 font-normal"
+            }`}
           >
             {value ? formatDateDisplay(value) : placeholder}
           </span>
@@ -155,16 +157,16 @@ const DateFieldBox = memo(function DateFieldBox({
                 e.stopPropagation();
                 if (onClearDate) onClearDate();
               }}
-              className="w-5 h-5 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              className="w-4 h-4 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
               title="Clear this date"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3 h-3" />
             </button>
           )}
           {isActive ? (
-            <ChevronUp className="w-4 h-4 text-[#0A58D0]" />
+            <ChevronUp className="w-3.5 h-3.5 text-[#005DF6]" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-slate-400" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
           )}
         </div>
       </div>
@@ -348,8 +350,8 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
                         setShowMonthSelect(false);
                       }}
                       className={`text-[11px] font-medium py-1 px-1 rounded-md transition-colors ${view.month === idx
-                          ? "bg-[#0A58D0] text-white font-bold"
-                          : "hover:bg-slate-100 text-slate-700"
+                        ? "bg-[#0A58D0] text-white font-bold"
+                        : "hover:bg-slate-100 text-slate-700"
                         }`}
                     >
                       {m.slice(0, 3)}
@@ -394,8 +396,8 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
                         setShowYearSelect(false);
                       }}
                       className={`w-full text-[11px] font-medium py-1 px-2 text-left rounded-md transition-colors ${view.year === y
-                          ? "bg-[#0A58D0] text-white font-bold"
-                          : "hover:bg-slate-100 text-slate-700"
+                        ? "bg-[#0A58D0] text-white font-bold"
+                        : "hover:bg-slate-100 text-slate-700"
                         }`}
                     >
                       {y}
@@ -443,29 +445,52 @@ export default memo(function DateRangePickerPopover({
   onChange,
   onClear,
   referenceDate = null,
-  label = "Registration Date",
+  label = "",
   placeholder = "Select Date Range",
+  placement = "bottom",
+  align = "auto",
+  className = "",
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [tempStart, setTempStart] = useState(startDate);
   const [tempEnd, setTempEnd] = useState(endDate);
   const [activeField, setActiveField] = useState(null); // null | "start" | "end"
   const [openUpward, setOpenUpward] = useState(false);
+  const [alignRight, setAlignRight] = useState(false);
 
   const containerRef = useRef(null);
 
-  // Auto-detect available space below vs above to prevent popover from getting cut off
+  // Position detection: Open downwards by default, check horizontal space
   useEffect(() => {
     if (isOpen && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const spaceBelow = window.innerHeight - rect.bottom;
-      if (spaceBelow < 500 && rect.top > spaceBelow) {
+      if (placement === "bottom") {
+        setOpenUpward(false);
+      } else if (placement === "top") {
         setOpenUpward(true);
       } else {
-        setOpenUpward(false);
+        const rect = containerRef.current.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        if (spaceBelow < 200 && rect.top > 450) {
+          setOpenUpward(true);
+        } else {
+          setOpenUpward(false);
+        }
+      }
+
+      const rect = containerRef.current.getBoundingClientRect();
+      if (align === "right") {
+        setAlignRight(true);
+      } else if (align === "left") {
+        setAlignRight(false);
+      } else {
+        if (rect.left + 380 > window.innerWidth && rect.right >= 370) {
+          setAlignRight(true);
+        } else {
+          setAlignRight(false);
+        }
       }
     }
-  }, [isOpen, activeField]);
+  }, [isOpen, activeField, placement, align]);
 
   // Sync internal state when external props change
   useEffect(() => {
@@ -560,7 +585,7 @@ export default memo(function DateRangePickerPopover({
     : placeholder;
 
   return (
-    <div className="relative inline-block text-left" ref={containerRef}>
+    <div className={`relative ${className || "w-full"} text-left`} ref={containerRef}>
       {/* 1. Trigger Button */}
       <button
         type="button"
@@ -572,22 +597,27 @@ export default memo(function DateRangePickerPopover({
             setActiveField(null);
           }
         }}
-        className={`h-10 inline-flex items-center justify-between gap-2.5 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[200px] shadow-2xs ${isOpen
-            ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
+        className={`h-10 w-full inline-flex items-center justify-between gap-2 px-3 rounded-xl border text-left text-xs transition-all cursor-pointer select-none bg-white shadow-2xs ${
+          isOpen
+            ? "border-[#005DF6] ring-2 ring-[#005DF6]/15"
             : isRangeSet
-              ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-semibold"
-              : "border-slate-200 hover:border-slate-300 text-slate-700"
-          }`}
+            ? "border-[#005DF6]/50 bg-blue-50/70 text-[#005DF6] font-medium"
+            : "border-slate-200/90 hover:border-slate-300 text-slate-700 font-normal"
+        }`}
       >
         <div className="flex items-center gap-2 min-w-0 overflow-hidden">
-          <Calendar className="w-4 h-4 text-[#0A58D0] shrink-0" />
+          <Calendar className="w-3.5 h-3.5 text-[#005DF6] shrink-0" />
           <div className="flex flex-col leading-tight min-w-0">
-            {label && (
-              <span className="text-[10px] text-slate-400 font-medium truncate">
+            {label ? (
+              <span className="text-[10px] text-slate-400 font-normal truncate">
                 {label}
               </span>
-            )}
-            <span className="truncate font-semibold text-slate-800">
+            ) : null}
+            <span
+              className={`truncate text-xs ${
+                isRangeSet ? "font-medium text-[#005DF6]" : "font-normal text-slate-700"
+              }`}
+            >
               {displayLabel}
             </span>
           </div>
@@ -599,37 +629,40 @@ export default memo(function DateRangePickerPopover({
               role="button"
               tabIndex={0}
               onClick={handleClearClick}
-              className="w-5 h-5 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              className="w-4 h-4 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
               title="Clear date range"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3 h-3" />
             </span>
           )}
           <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180 text-[#0A58D0]" : ""
-              }`}
+            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 ${
+              isOpen ? "rotate-180 text-[#005DF6]" : ""
+            }`}
           />
         </div>
       </button>
 
-      {/* 2. Popover Card (Matches Image 2 exactly) */}
+      {/* 2. Popover Card */}
       {isOpen && (
         <div
           className={`absolute ${
             openUpward ? "bottom-full mb-2" : "top-full mt-2"
-          } right-0 p-4 sm:p-5 w-[330px] sm:w-[370px] bg-white rounded-3xl shadow-2xl border border-slate-100 select-none z-[100] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
+          } ${
+            alignRight ? "right-0" : "left-0"
+          } p-3.5 sm:p-4 w-[310px] sm:w-[330px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 select-none z-[999] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-2xl bg-blue-50/90 border border-blue-100 flex items-center justify-center shadow-2xs">
-                <CalendarDays className="w-4 h-4 text-[#0A58D0]" />
+          <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-blue-50/90 border border-blue-100 flex items-center justify-center shadow-2xs">
+                <CalendarDays className="w-4 h-4 text-[#005DF6]" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800 tracking-tight leading-tight">
+                <h4 className="text-xs font-semibold text-slate-800 tracking-tight leading-tight">
                   Select Date Range
                 </h4>
-                <p className="text-[11px] text-slate-400 font-medium">
+                <p className="text-[10px] text-slate-400 font-normal">
                   Choose Start and End date
                 </p>
               </div>
@@ -637,15 +670,15 @@ export default memo(function DateRangePickerPopover({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="w-7 h-7 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+              className="w-6 h-6 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
               title="Close"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {/* Quick Presets: 4 x 2 Grid */}
-          <div className="grid grid-cols-4 gap-1.5 mb-1.5">
+          <div className="grid grid-cols-4 gap-1 mb-1">
             {presets.slice(0, 4).map((p) => {
               const isActive = tempStart === p.start && tempEnd === p.end;
               return (
@@ -653,17 +686,18 @@ export default memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${isActive
-                      ? "bg-blue-50 text-[#0A58D0] border-2 border-[#0A58D0] font-bold shadow-2xs"
+                  className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium transition-all cursor-pointer text-center truncate ${
+                    isActive
+                      ? "bg-blue-50 text-[#005DF6] border border-[#005DF6] font-semibold shadow-2xs"
                       : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
-                    }`}
+                  }`}
                 >
                   {p.label}
                 </button>
               );
             })}
           </div>
-          <div className="grid grid-cols-4 gap-1.5 mb-3.5">
+          <div className="grid grid-cols-4 gap-1 mb-3">
             {presets.slice(4).map((p) => {
               const isActive =
                 p.id === "all"
@@ -674,10 +708,11 @@ export default memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${isActive
-                      ? "bg-blue-50 text-[#0A58D0] border-2 border-[#0A58D0] font-bold shadow-2xs"
+                  className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium transition-all cursor-pointer text-center truncate ${
+                    isActive
+                      ? "bg-blue-50 text-[#005DF6] border border-[#005DF6] font-semibold shadow-2xs"
                       : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
-                    }`}
+                  }`}
                 >
                   {p.label}
                 </button>
@@ -686,7 +721,7 @@ export default memo(function DateRangePickerPopover({
           </div>
 
           {/* Start Date & End Date Boxes */}
-          <div className="space-y-2.5 mb-3.5">
+          <div className="space-y-2 mb-3">
             {/* Start Date Field */}
             <div>
               <DateFieldBox
@@ -752,7 +787,7 @@ export default memo(function DateRangePickerPopover({
             <button
               type="button"
               onClick={handleClearClick}
-              className="inline-flex items-center gap-1 px-3 py-1.5 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 hover:bg-rose-50 text-slate-500 hover:text-rose-600 text-xs font-medium rounded-lg transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Clear</span>
@@ -765,14 +800,14 @@ export default memo(function DateRangePickerPopover({
                   setIsOpen(false);
                   setActiveField(null);
                 }}
-                className="px-3.5 py-1.5 text-slate-500 hover:text-slate-800 text-xs font-semibold rounded-xl transition-colors cursor-pointer hover:bg-slate-100"
+                className="px-3 py-1.5 text-slate-500 hover:text-slate-800 text-xs font-medium rounded-lg transition-colors cursor-pointer hover:bg-slate-100"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleApply}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0A58D0] hover:bg-[#0848AA] active:scale-95 text-white text-xs font-semibold rounded-xl shadow-xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#005DF6] hover:bg-[#0048C0] active:scale-95 text-white text-xs font-medium rounded-lg shadow-xs transition-all cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Apply</span>
