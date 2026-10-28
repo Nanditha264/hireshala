@@ -192,7 +192,7 @@ const AdminSidebar = ({ closeSidebar }) => {
           onClick={handleClose}
           className={({ isActive }) =>
             `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
-            text-[5px] font-medium transition-colors
+            text-[13px] font-medium transition-colors
             ${isActive
               ? "bg-[#E7EEF8] text-[#012C95]"
               : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
@@ -202,7 +202,7 @@ const AdminSidebar = ({ closeSidebar }) => {
           {({ isActive }) => (
             <>
               <Settings
-                size={20}
+                size={16}
                 strokeWidth={2}
                 className={
                   isActive

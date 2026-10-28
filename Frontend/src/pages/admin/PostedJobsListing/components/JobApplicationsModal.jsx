@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { X, ChevronsUpDown, Mail, Phone, GraduationCap, Calendar, Hash } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
+import CandidateViewModal from '../../../../components/admin/common/CandidateViewModal';
 
 export default function JobApplicationsModal({ isOpen, onClose, job }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -23,7 +24,24 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         appStatus: a.appStatus || 'Pending',
         interviewStatus: a.interviewStatus || 'Pending',
         phone: a.phone || '+91 98765 00000',
+        mobileNo: a.mobileNo || a.phone || '9876543210',
         appliedDate: a.appliedDate || '28 Oct 2026',
+        gender: a.gender || (i % 2 === 0 ? 'Male' : 'Female'),
+        currentCity: a.currentCity || 'Mumbai',
+        currentState: a.currentState || 'Maharashtra',
+        birthplaceState: a.birthplaceState || 'Maharashtra',
+        collegeName: a.collegeName || 'IIT Bombay',
+        collegeState: a.collegeState || 'Maharashtra',
+        degree: a.degree || a.education || 'B.Tech',
+        passingYear: a.passingYear || '2024',
+        tenthPercentage: a.tenthPercentage || 'Above 60%',
+        twelfthPercentage: a.twelfthPercentage || 'Above 60%',
+        whichRoleLookingFor: a.whichRoleLookingFor || a.role || job?.jobTitle || 'Software Developer',
+        internshipExp: a.internshipExp || 'Yes',
+        fullTimeExp: a.fullTimeExp || 'No',
+        totalExp: a.totalExp || 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: a.skills || 'React, Node.js, SQL',
       }));
     }
@@ -32,13 +50,30 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
       {
         id: 1,
         uniqueId: 'HS01',
-        name: 'Aarav Mehta',
-        email: 'aarav.mehta@example.com',
-        education: 'B.Tech CSE',
+        name: 'Aditi Sharma',
+        email: 'aditi@example.com',
+        education: 'B.Tech',
         appStatus: 'Pending',
         interviewStatus: 'Pending',
-        phone: '+91 98765 11223',
+        phone: '9876543210',
+        mobileNo: '9876543210',
         appliedDate: '28 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Mumbai',
+        currentState: 'Maharashtra',
+        birthplaceState: 'Maharashtra',
+        collegeName: 'IIT Bombay',
+        collegeState: 'Maharashtra',
+        degree: 'B.Tech',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Software Developer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Python, Machine Learning, TensorFlow',
       },
       {
@@ -49,8 +84,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'M.Tech AI',
         appStatus: 'Selected',
         interviewStatus: 'Completed',
-        phone: '+91 98111 22334',
+        phone: '9811122334',
+        mobileNo: '9811122334',
         appliedDate: '27 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Bengaluru',
+        currentState: 'Karnataka',
+        birthplaceState: 'Gujarat',
+        collegeName: 'IISc Bangalore',
+        collegeState: 'Karnataka',
+        degree: 'M.Tech',
+        passingYear: '2023',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'AI / ML Engineer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'Yes',
+        totalExp: '1.5 yrs',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Deep Learning, PyTorch, Computer Vision',
       },
       {
@@ -61,8 +113,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'B.Tech IT',
         appStatus: 'Pending',
         interviewStatus: 'Pending',
-        phone: '+91 98222 33445',
+        phone: '9822233445',
+        mobileNo: '9822233445',
         appliedDate: '26 Oct 2026',
+        gender: 'Male',
+        currentCity: 'Delhi',
+        currentState: 'Delhi',
+        birthplaceState: 'Punjab',
+        collegeName: 'DTU Delhi',
+        collegeState: 'Delhi',
+        degree: 'B.Tech IT',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Backend Developer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'System Design, Python, Data Pipelines',
       },
       {
@@ -73,8 +142,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'MCA',
         appStatus: 'Rejected',
         interviewStatus: 'Completed',
-        phone: '+91 98333 44556',
+        phone: '9833344556',
+        mobileNo: '9833344556',
         appliedDate: '25 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Pune',
+        currentState: 'Maharashtra',
+        birthplaceState: 'Maharashtra',
+        collegeName: 'Pune University',
+        collegeState: 'Maharashtra',
+        degree: 'MCA',
+        passingYear: '2023',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Data Analyst',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Data Analysis, SQL, Tableau',
       },
       {
@@ -85,8 +171,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'B.Sc CS',
         appStatus: 'Pending',
         interviewStatus: 'Pending',
-        phone: '+91 98444 55667',
+        phone: '9844455667',
+        mobileNo: '9844455667',
         appliedDate: '25 Oct 2026',
+        gender: 'Male',
+        currentCity: 'Hyderabad',
+        currentState: 'Telangana',
+        birthplaceState: 'Telangana',
+        collegeName: 'Osmania University',
+        collegeState: 'Telangana',
+        degree: 'B.Sc CS',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Full Stack Developer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'JavaScript, React, Node.js',
       },
       {
@@ -97,8 +200,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'B.Tech CSE',
         appStatus: 'Selected',
         interviewStatus: 'Completed',
-        phone: '+91 98555 66778',
+        phone: '9855566778',
+        mobileNo: '9855566778',
         appliedDate: '24 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Mumbai',
+        currentState: 'Maharashtra',
+        birthplaceState: 'Maharashtra',
+        collegeName: 'VJTI Mumbai',
+        collegeState: 'Maharashtra',
+        degree: 'B.Tech CSE',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Frontend Engineer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Full Stack Development, Next.js, Redux',
       },
       {
@@ -109,8 +229,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'BCA',
         appStatus: 'Rejected',
         interviewStatus: 'Completed',
-        phone: '+91 98666 77889',
+        phone: '9866677889',
+        mobileNo: '9866677889',
         appliedDate: '23 Oct 2026',
+        gender: 'Male',
+        currentCity: 'Jaipur',
+        currentState: 'Rajasthan',
+        birthplaceState: 'Rajasthan',
+        collegeName: 'Rajasthan University',
+        collegeState: 'Rajasthan',
+        degree: 'BCA',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'UI Developer',
+        internshipExp: 'No',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Frontend Development, CSS, Bootstrap',
       },
       {
@@ -121,8 +258,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'MCA',
         appStatus: 'Pending',
         interviewStatus: 'Pending',
-        phone: '+91 98777 88990',
+        phone: '9877788990',
+        mobileNo: '9877788990',
         appliedDate: '22 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Nagpur',
+        currentState: 'Maharashtra',
+        birthplaceState: 'Maharashtra',
+        collegeName: 'VNIT Nagpur',
+        collegeState: 'Maharashtra',
+        degree: 'MCA',
+        passingYear: '2023',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Backend Developer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'Express, MongoDB, API Development',
       },
       {
@@ -133,8 +287,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'B.Tech ECE',
         appStatus: 'Pending',
         interviewStatus: 'Pending',
-        phone: '+91 98888 99001',
+        phone: '9888899001',
+        mobileNo: '9888899001',
         appliedDate: '21 Oct 2026',
+        gender: 'Male',
+        currentCity: 'Noida',
+        currentState: 'Uttar Pradesh',
+        birthplaceState: 'Uttar Pradesh',
+        collegeName: 'Jaypee Institute',
+        collegeState: 'Uttar Pradesh',
+        degree: 'B.Tech ECE',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Software Engineer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'C++, DSA, Python',
       },
       {
@@ -145,8 +316,25 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         education: 'B.Sc IT',
         appStatus: 'Selected',
         interviewStatus: 'Completed',
-        phone: '+91 98999 00112',
+        phone: '9899900112',
+        mobileNo: '9899900112',
         appliedDate: '20 Oct 2026',
+        gender: 'Female',
+        currentCity: 'Ahmedabad',
+        currentState: 'Gujarat',
+        birthplaceState: 'Gujarat',
+        collegeName: 'Gujarat University',
+        collegeState: 'Gujarat',
+        degree: 'B.Sc IT',
+        passingYear: '2024',
+        tenthPercentage: 'Above 60%',
+        twelfthPercentage: 'Above 60%',
+        whichRoleLookingFor: 'Frontend Engineer',
+        internshipExp: 'Yes',
+        fullTimeExp: 'No',
+        totalExp: 'Fresher',
+        status: 'Complete Profile',
+        profilePercentage: 100,
         skills: 'React, TypeScript, Tailwind CSS',
       },
     ];
@@ -489,93 +677,12 @@ export default function JobApplicationsModal({ isOpen, onClose, job }) {
         </div>
       </div>
 
-      {/* Candidate Profile Preview Sub-Modal */}
+      {/* 5-Section Candidate Profile View Modal matching User Management screenshot */}
       {selectedCandidate && (
-        <div className="fixed inset-0 z-70 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs font-['Inter',sans-serif]">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4 animate-in zoom-in-95 duration-150">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-blue-50 text-[#005DF6] flex items-center justify-center font-medium text-sm">
-                  {selectedCandidate.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-sm font-medium text-slate-800">
-                      {selectedCandidate.name}
-                    </h4>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-normal bg-slate-100 text-slate-600 border border-slate-200/60">
-                      {selectedCandidate.uniqueId}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 font-normal">{selectedCandidate.education}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedCandidate(null)}
-                className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            <div className="space-y-2.5 text-xs border-y border-slate-100 py-3.5">
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal flex items-center gap-1.5">
-                  <Hash size={13} />
-                  Unique ID
-                </span>
-                <span className="font-mono font-normal text-slate-700">{selectedCandidate.uniqueId}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal flex items-center gap-1.5">
-                  <Mail size={13} />
-                  Email
-                </span>
-                <span className="font-normal text-slate-600">{selectedCandidate.email}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal flex items-center gap-1.5">
-                  <Phone size={13} />
-                  Phone
-                </span>
-                <span className="font-normal text-slate-600">{selectedCandidate.phone || '+91 98765 00000'}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal flex items-center gap-1.5">
-                  <GraduationCap size={13} />
-                  Education
-                </span>
-                <span className="font-normal text-slate-600">{selectedCandidate.education}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal flex items-center gap-1.5">
-                  <Calendar size={13} />
-                  Applied Date
-                </span>
-                <span className="font-normal text-slate-600">{selectedCandidate.appliedDate || '28 Oct 2026'}</span>
-              </div>
-              <div className="flex justify-between items-center pt-1 border-t border-slate-100">
-                <span className="text-slate-400 font-normal">Application Status</span>
-                <span>{getAppStatusBadge(selectedCandidate.appStatus)}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400 font-normal">Interview Status</span>
-                <span>{getInterviewStatusCell(selectedCandidate.interviewStatus)}</span>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setSelectedCandidate(null)}
-                className="px-3.5 py-1.5 text-xs font-normal rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer border border-slate-200/60"
-              >
-                Close Profile
-              </button>
-            </div>
-          </div>
-        </div>
+        <CandidateViewModal
+          user={selectedCandidate}
+          onClose={() => setSelectedCandidate(null)}
+        />
       )}
     </div>
   );

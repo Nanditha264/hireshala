@@ -38,6 +38,13 @@ export default function ViewInternshipModal({
   const company = internship.company || 'Company';
   const postedDate = internship.postedDate || '28 Oct 2026';
   const recruiterName = internship.recruiterName || 'Recruiter';
+  const isManaged = Boolean(
+    internship.isManaged ||
+    internship.isManagedRecruiter ||
+    internship.recruiter?.isManaged ||
+    (internship.recruiterID && String(internship.recruiterID).toUpperCase().includes('HSMR'))
+  );
+  const recruiterID = internship.recruiterID || internship.recruiter?.id || (isManaged ? 'HSMR01' : 'HSR01');
   const duration = internship.duration || '3 months';
   const location = internship.location || 'Remote';
   const mode = internship.mode || 'Remote';
@@ -340,7 +347,15 @@ export default function ViewInternshipModal({
             <h4 className="text-sm font-bold text-slate-900 tracking-tight">
               Recruiter contact
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
+                  RECRUITER ID
+                </span>
+                <span className="text-xs font-bold text-slate-800 block font-mono">
+                  {recruiterID}
+                </span>
+              </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
                   MOBILE NO.

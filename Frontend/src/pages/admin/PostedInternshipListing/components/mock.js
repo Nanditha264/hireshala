@@ -1,9 +1,10 @@
 export const internshipsData = [
   {
     id: 1,
-    uniqueId: "INT-101",
+    uniqueId: "HSR01",
     title: "Frontend Developer Intern",
     recruiterName: "Riya Sharma",
+    recruiterID: "HSR01",
     company: "PixelCraft Technologies",
     mobile: "9876543210",
     email: "riya@pixelcraft.example",
@@ -41,6 +42,7 @@ export const internshipsData = [
     applicants: [
       {
         id: 1,
+        uniqueId: "HS01",
         name: "Aarav Mehta",
         email: "aarav.mehta@example.com",
         education: "BCA",
@@ -49,6 +51,7 @@ export const internshipsData = [
       },
       {
         id: 2,
+        uniqueId: "HS02",
         name: "Ananya Patel",
         email: "ananya.patel@example.com",
         education: "B.Tech CSE",
@@ -57,6 +60,7 @@ export const internshipsData = [
       },
       {
         id: 3,
+        uniqueId: "HS03",
         name: "Kabir Singh",
         email: "kabir.singh@example.com",
         education: "MCA",
@@ -65,6 +69,7 @@ export const internshipsData = [
       },
       {
         id: 4,
+        uniqueId: "HS04",
         name: "Isha Verma",
         email: "isha.verma@example.com",
         education: "B.Tech IT",
@@ -73,6 +78,7 @@ export const internshipsData = [
       },
       {
         id: 5,
+        uniqueId: "HS05",
         name: "Rohan Gupta",
         email: "rohan.gupta@example.com",
         education: "B.Tech ECE",
@@ -81,6 +87,7 @@ export const internshipsData = [
       },
       {
         id: 6,
+        uniqueId: "HS06",
         name: "Pooja Sharma",
         email: "pooja.sharma@example.com",
         education: "MCA",
@@ -91,9 +98,11 @@ export const internshipsData = [
   },
   {
     id: 2,
-    uniqueId: "INT-102",
+    uniqueId: "HSR01",
     title: "Digital Marketing Intern",
     recruiterName: "Aman Gupta",
+    recruiterID: "HSMR01",
+    isManaged: true,
     company: "GrowthOrbit Media",
     mobile: "9812345670",
     email: "aman@growthorbit.example",
@@ -132,7 +141,7 @@ export const internshipsData = [
   },
   {
     id: 3,
-    uniqueId: "INT-103",
+    uniqueId: "HSR01",
     title: "Data Analyst Intern",
     recruiterName: "Neha Jain",
     company: "InsightLoop Analytics",
@@ -205,7 +214,7 @@ export const internshipsData = [
   },
   {
     id: 4,
-    uniqueId: "INT-104",
+    uniqueId: "HSR01",
     title: "Backend Developer Intern",
     recruiterName: "Kunal Bansal",
     company: "CodeHarbor Labs",
@@ -244,7 +253,7 @@ export const internshipsData = [
   },
   {
     id: 5,
-    uniqueId: "INT-105",
+    uniqueId: "HSR01",
     title: "HR & Talent Acquisition Intern",
     recruiterName: "Sana Khan",
     company: "PeopleSpring Consulting",
@@ -284,7 +293,7 @@ export const internshipsData = [
   },
   {
     id: 6,
-    uniqueId: "INT-106",
+    uniqueId: "HSR01",
     title: "UI/UX Design Intern",
     recruiterName: "Rahul Sethi",
     company: "Northstar Digital",
@@ -323,7 +332,7 @@ export const internshipsData = [
   },
   {
     id: 7,
-    uniqueId: "INT-107",
+    uniqueId: "HSR01",
     title: "Business Development Intern",
     recruiterName: "Vikram Rao",
     company: "ElevateWorks",
@@ -363,7 +372,7 @@ export const internshipsData = [
   },
   {
     id: 8,
-    uniqueId: "INT-108",
+    uniqueId: "HSR01",
     title: "QA Testing Intern",
     recruiterName: "Pooja Malhotra",
     company: "BrightStack Systems",

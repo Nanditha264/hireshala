@@ -241,7 +241,6 @@ export default function JobsTable({
       'PACKAGE',
       'WORK MODE',
       'LOCATION',
-
       'DATE POSTED',
       'STATUS',
       'TOTAL APPLICATIONS',
@@ -255,13 +254,22 @@ export default function JobsTable({
       const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
       const company = item.company || '';
       const recruiterName = item.recruiter?.name || item.recruiterName || '';
-      const recruiterID = item.recruiter?.id || item.recruiterID || (item.job_id ? `HSR-${String(item.job_id).padStart(3, '0')}` : 'HSR-001');
+      const isManaged = Boolean(
+        item.isManaged ||
+        item.isManagedRecruiter ||
+        item.recruiter?.isManaged ||
+        (item.recruiterRole && item.recruiterRole.toLowerCase().includes('managed')) ||
+        (item.recruiter?.role && item.recruiter?.role.toLowerCase().includes('managed')) ||
+        (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR')) ||
+        (item.recruiter?.id && String(item.recruiter?.id).toUpperCase().includes('HSMR'))
+      );
+      const padNum = String(idx + 1).padStart(2, '0');
+      const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
       const email = item.recruiter?.email || item.email || '';
       const mobile = item.recruiter?.phone || item.mobile || '';
       const packageVal = item.package || item.salary || '';
       const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
       const location = item.location || '';
-      const postType = item.postType || 'Paid';
       const postedDate = item.postedDate || '';
       const status = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
       const activity = item.activity || {
@@ -283,7 +291,6 @@ export default function JobsTable({
         `"${packageVal.replace(/"/g, '""')}"`,
         mode,
         `"${location.replace(/"/g, '""')}"`,
-        postType,
         postedDate,
         status,
         activity.totalApplications ?? 0,
@@ -624,7 +631,7 @@ export default function JobsTable({
             {paginatedJobs.length === 0 ? (
               <tr>
                 <td
-                  colSpan={15}
+                  colSpan={14}
                   className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
                 >
                   No job posts found matching your search and filter criteria.
@@ -634,7 +641,18 @@ export default function JobsTable({
               paginatedJobs.map((item, idx) => {
                 const title = item.jobTitle || item.title || 'Software Engineer';
                 const recruiterName = item.recruiter?.name || item.recruiterName || 'HR Lead';
-                const recruiterID = item.recruiter?.id || item.recruiterID || (item.job_id ? `HSR-${String(item.job_id).padStart(3, '0')}` : 'HSR-001');
+                const isManaged = Boolean(
+                  item.isManaged ||
+                  item.isManagedRecruiter ||
+                  item.recruiter?.isManaged ||
+                  (item.recruiterRole && item.recruiterRole.toLowerCase().includes('managed')) ||
+                  (item.recruiter?.role && item.recruiter?.role.toLowerCase().includes('managed')) ||
+                  (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR')) ||
+                  (item.recruiter?.id && String(item.recruiter?.id).toUpperCase().includes('HSMR'))
+                );
+                const serialNum = (currentPage - 1) * rowsPerPage + idx + 1;
+                const padNum = String(serialNum).padStart(2, '0');
+                const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
                 const company = item.company || 'Company';
                 const mobile = item.recruiter?.phone || item.mobile || '+91 98765 43210';
                 const email = item.recruiter?.email || item.email || 'careers@example.com';

@@ -45,6 +45,16 @@ export default function ViewJobModal({
   const company = job.company || 'Company';
   const postedDate = job.postedDate || '28 Oct 2026';
   const recruiterName = job.recruiter?.name || job.recruiterName || 'Recruiter';
+  const isManaged = Boolean(
+    job.isManaged ||
+    job.isManagedRecruiter ||
+    job.recruiter?.isManaged ||
+    (job.recruiterRole && job.recruiterRole.toLowerCase().includes('managed')) ||
+    (job.recruiter?.role && job.recruiter?.role.toLowerCase().includes('managed')) ||
+    (job.recruiterID && String(job.recruiterID).toUpperCase().includes('HSMR')) ||
+    (job.recruiter?.id && String(job.recruiter?.id).toUpperCase().includes('HSMR'))
+  );
+  const recruiterID = job.recruiterID || job.recruiter?.id || (isManaged ? 'HSMR01' : 'HSR01');
   const experience = job.experience || '1-3 Years';
   const location = job.location || 'Remote';
   const mode = job.mode ? (job.mode.charAt(0).toUpperCase() + job.mode.slice(1)) : 'Remote';
@@ -349,7 +359,15 @@ export default function ViewJobModal({
             <h4 className="text-sm font-bold text-slate-900 tracking-tight">
               Recruiter contact
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
+                  RECRUITER ID
+                </span>
+                <span className="text-xs font-bold text-slate-800 block font-mono">
+                  {recruiterID}
+                </span>
+              </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
                 <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">
                   MOBILE NO.

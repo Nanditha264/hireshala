@@ -224,6 +224,7 @@ export default function InternshipTable({
       'UNIQUE ID',
       'COMPANY',
       'RECRUITER NAME',
+      'RECRUITER ID',
       'EMAIL ID',
       'MOBILE NO',
       'STIPEND',
@@ -238,25 +239,37 @@ export default function InternshipTable({
       'PENDING INTERVIEW',
     ];
 
-    const rows = filteredInternships.map((item, idx) => [
-      idx + 1,
-      `"${(item.title || '').replace(/"/g, '""')}"`,
-      item.uniqueId || '',
-      `"${(item.company || '').replace(/"/g, '""')}"`,
-      `"${(item.recruiterName || '').replace(/"/g, '""')}"`,
-      item.email || '',
-      item.mobile || '',
-      `"${(item.stipend || '').replace(/"/g, '""')}"`,
-      item.mode || '',
-      `"${(item.location || '').replace(/"/g, '""')}"`,
-      item.postType || '',
-      item.postedDate || '',
-      item.status || '',
-      item.activity?.totalApplications ?? 0,
-      item.activity?.selected ?? 0,
-      item.activity?.rejected ?? 0,
-      item.activity?.pendingInterview ?? 0,
-    ]);
+    const rows = filteredInternships.map((item, idx) => {
+      const isManaged = Boolean(
+        item.isManaged ||
+        item.isManagedRecruiter ||
+        item.recruiter?.isManaged ||
+        (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR'))
+      );
+      const padNum = String(idx + 1).padStart(2, '0');
+      const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
+
+      return [
+        idx + 1,
+        `"${(item.title || '').replace(/"/g, '""')}"`,
+        item.uniqueId || '',
+        `"${(item.company || '').replace(/"/g, '""')}"`,
+        `"${(item.recruiterName || '').replace(/"/g, '""')}"`,
+        recruiterID,
+        item.email || '',
+        item.mobile || '',
+        `"${(item.stipend || '').replace(/"/g, '""')}"`,
+        item.mode || '',
+        `"${(item.location || '').replace(/"/g, '""')}"`,
+        item.postType || '',
+        item.postedDate || '',
+        item.status || '',
+        item.activity?.totalApplications ?? 0,
+        item.activity?.selected ?? 0,
+        item.activity?.rejected ?? 0,
+        item.activity?.pendingInterview ?? 0,
+      ];
+    });
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -599,31 +612,42 @@ export default function InternshipTable({
                 </td>
               </tr>
             ) : (
-              paginatedInternships.map((item, idx) => (
-                <tr
-                  key={item.id || item.uniqueId}
-                  className="hover:bg-slate-50/60 transition-colors"
-                >
-                  {/* 1. S.NO. */}
-                  <td className="px-3 py-3.5 text-center text-slate-400 font-normal">
-                    {(currentPage - 1) * rowsPerPage + idx + 1}
-                  </td>
+              paginatedInternships.map((item, idx) => {
+                const isManaged = Boolean(
+                  item.isManaged ||
+                  item.isManagedRecruiter ||
+                  item.recruiter?.isManaged ||
+                  (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR'))
+                );
+                const serialNum = (currentPage - 1) * rowsPerPage + idx + 1;
+                const padNum = String(serialNum).padStart(2, '0');
+                const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
 
-                  {/* 2. INTERNSHIP PROFILE */}
-                  <td className="px-3.5 py-3.5 text-left">
-                    <div className="font-medium text-slate-800 leading-tight">
-                      {item.title}
-                    </div>
+                return (
+                  <tr
+                    key={item.id || item.uniqueId}
+                    className="hover:bg-slate-50/60 transition-colors"
+                  >
+                    {/* 1. S.NO. */}
+                    <td className="px-3 py-3.5 text-center text-slate-400 font-normal">
+                      {serialNum}
+                    </td>
 
-                  </td>
+                    {/* 2. INTERNSHIP PROFILE */}
+                    <td className="px-3.5 py-3.5 text-left">
+                      <div className="font-medium text-slate-800 leading-tight">
+                        {item.title}
+                      </div>
 
-                  {/* 3. RECRUITER NAME */}
-                  <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
-                    {item.recruiterName}
-                  </td>
-                  <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
-                    {item.recruiterID || "HSR-001"}
-                  </td>
+                    </td>
+
+                    {/* 3. RECRUITER NAME */}
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {item.recruiterName}
+                    </td>
+                    <td className="px-3.5 py-3.5 text-left text-slate-600 font-normal">
+                      {recruiterID}
+                    </td>
 
                   {/* 4. COMPANY NAME */}
                   <td className="px-3.5 py-3.5 text-left font-normal text-slate-600">
@@ -700,7 +724,8 @@ export default function InternshipTable({
                     </button>
                   </td>
                 </tr>
-              ))
+              );
+            })
             )}
           </tbody>
         </table>
