@@ -642,7 +642,7 @@ export default function ApplicationsModal({ isOpen, onClose, internship }) {
                 totalPages={totalPages}
                 totalItems={filteredApplicants.length}
                 rowsPerPage={rowsPerPage}
-                pageSizeOptions={[5, 10, 25, 50]}
+                pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
                 onPageChange={setCurrentPage}
                 onRowsPerPageChange={(size) => {
                   setRowsPerPage(size);

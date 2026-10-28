@@ -361,7 +361,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/80 text-[11px] font-medium text-slate-500 uppercase tracking-wider">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
               <th className="px-4 py-3 text-center w-12">S.NO.</th>
               <th className="px-4 py-3">TRANSACTION ID</th>
               <th className="px-4 py-3">STUDENT NAME</th>

@@ -45,7 +45,7 @@ const PAGE_TITLES = {
   "/admin/dashboard/announcements": "Announcements",
   "/admin/dashboard/add-job-post": "Add Job Post",
   "/admin/dashboard/add-internship-post": "Add Internship Post",
-  "/admin/total-sub-admin": "",
+  "/admin/total-sub-admin": "Total Sub Admin",
 };
 
 export default function AdminHeader({ toggleSidebar }) {

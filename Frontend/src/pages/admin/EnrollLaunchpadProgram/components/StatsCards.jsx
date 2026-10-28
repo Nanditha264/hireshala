@@ -1,3 +1,4 @@
-import StatsCards from "../../CorporateLaunchpad/components/StatsCards";
-
-export default StatsCards;
+// Deprecated & unused - EnrollLaunchpadProgram uses LaunchpadStats directly
+export default function StatsCards() {
+  return null;
+}

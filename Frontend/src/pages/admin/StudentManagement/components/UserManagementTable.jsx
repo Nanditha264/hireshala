@@ -1,14 +1,14 @@
-import React, { memo, useState, useMemo } from "react";
+import React, { memo, useState } from "react";
 import {
   Eye,
-  ChevronLeft,
-  ChevronRight,
   Trash2,
   Ban,
   ShieldCheck,
 } from "lucide-react";
 
 import CandidateViewModal from "../../../../components/admin/common/CandidateViewModal";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../../components/admin/common/ViewButton";
 export { CandidateViewModal };
 
 /**
@@ -171,125 +171,16 @@ export const UserTableRow = memo(function UserTableRow({
         })()}
       </td>
       <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
-        <button
-          type="button"
+        <ViewButton
           onClick={() => onView(user)}
-          title="View Candidate Profile"
-          className="inline-flex items-center gap-1 px-3 py-1 bg-blue-50/70 hover:bg-[#0A58D0] text-[#0A58D0] hover:text-white border border-blue-200/80 hover:border-[#0A58D0] rounded-md text-[11px] font-normal transition-all cursor-pointer shadow-2xs"
-        >
-          <Eye className="w-3 h-3" />
-          <span>View</span>
-        </button>
+          label="View"
+        />
       </td>
     </tr>
   );
 });
 
-/**
- * Reusable Pagination controls with dynamic page windowing
- */
-export const TablePagination = memo(function TablePagination({
-  currentPage = 1,
-  totalPages = 490,
-  totalRecords = 4892,
-  recordsPerPage = 10,
-  onPageChange,
-  onRecordsPerPageChange,
-}) {
-  const startRecord = (currentPage - 1) * recordsPerPage + 1;
-  const endRecord = Math.min(currentPage * recordsPerPage, totalRecords);
 
-  const pageNumbers = useMemo(() => {
-    if (totalPages <= 7) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-    if (currentPage <= 4) {
-      return [1, 2, 3, 4, 5, "...", totalPages];
-    }
-    if (currentPage >= totalPages - 3) {
-      return [1, "...", totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
-    }
-    return [1, "...", currentPage - 1, currentPage, currentPage + 1, "...", totalPages];
-  }, [currentPage, totalPages]);
-
-  const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 500, 1000];
-
-  return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white border-t border-slate-100 rounded-b-2xl text-[11px] text-slate-400 font-normal">
-      <div>
-        Showing <span className="font-medium text-slate-600">{startRecord}</span> -{" "}
-        <span className="font-medium text-slate-600">{endRecord}</span> of{" "}
-        <span className="font-medium text-slate-600">{totalRecords.toLocaleString()}</span> users
-      </div>
-
-      <div className="flex items-center gap-3 flex-wrap">
-        {/* Rows Per Page Selector */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[11px] text-slate-400 font-normal">Rows per page:</span>
-          <select
-            value={recordsPerPage}
-            onChange={(e) => onRecordsPerPageChange?.(Number(e.target.value))}
-            className="h-7 px-2 rounded-md border border-slate-200 bg-white text-[11px] text-slate-600 outline-none hover:border-slate-300 focus:border-[#0A58D0] cursor-pointer font-normal shadow-2xs"
-          >
-            {PAGE_SIZE_OPTIONS.map((size) => (
-              <option key={size} value={size}>
-                {size}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Page Numbers */}
-        <div className="inline-flex items-center gap-1">
-          <button
-            type="button"
-            disabled={currentPage <= 1}
-            onClick={() => onPageChange(currentPage - 1)}
-            className="w-7 h-7 rounded-md border border-slate-200 text-slate-500 flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-
-          {pageNumbers.map((p, idx) => {
-            if (p === "...") {
-              return (
-                <span
-                  key={`dots-${idx}`}
-                  className="w-6 h-7 flex items-center justify-center text-[11px] text-slate-300 select-none"
-                >
-                  ...
-                </span>
-              );
-            }
-            const isActive = currentPage === p;
-            return (
-              <button
-                key={p}
-                type="button"
-                onClick={() => onPageChange(p)}
-                className={`h-7 min-w-[28px] px-2 rounded-md text-[11px] font-normal transition-all cursor-pointer ${isActive
-                  ? "bg-[#0A58D0] text-white shadow-2xs font-medium"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
-                  }`}
-              >
-                {p}
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            disabled={currentPage >= totalPages}
-            onClick={() => onPageChange(currentPage + 1)}
-            className="w-7 h-7 rounded-md border border-slate-200 text-slate-500 flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-});
 
 /**
  * Main UserManagementTable Component
@@ -316,32 +207,29 @@ const UserManagementTable = memo(function UserManagementTable({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[1800px]">
             <thead>
-              <tr className="bg-slate-50/70 border-b border-slate-200/70 text-[11px] font-medium text-slate-500">
-                <th className="px-3 py-2.5 text-center">S.No</th>
-                <th className="px-3 py-2.5">Name</th>
-                <th className="px-3 py-2.5">Unique ID</th>
-                <th className="px-3 py-2.5">Email ID</th>
-                <th className="px-3 py-2.5">Mobile No</th>
-                <th className="px-3 py-2.5">Gender</th>
-                <th className="px-3 py-2.5 text-center">Passing Year</th>
-                <th className="px-3 py-2.5">Current State</th>
-                <th className="px-3 py-2.5">Current City</th>
-                <th className="px-3 py-2.5">Birthplace State</th>
-                <th className="px-3 py-2.5">College State</th>
-                <th className="px-3 py-2.5 text-center">10th %</th>
-                <th className="px-3 py-2.5 text-center">12th %</th>
-                <th className="px-3 py-2.5">College Name</th>
-                <th className="px-3 py-2.5">Degree</th>
-                <th className="px-3 py-2.5 text-center">Internship Exp.</th>
-                <th className="px-3 py-2.5 text-center">Full Time Exp.</th>
-                <th className="px-3 py-2.5 text-center">Total Exp.</th>
-                <th className="px-3 py-2.5 whitespace-nowrap">
-                  Which role are you looking for? <span className="text-red-500">*</span>
-                </th>
-                <th className="px-3 py-2.5 text-center whitespace-nowrap">Profile %</th>
-
-                <th className="px-3 py-2.5 text-center whitespace-nowrap">Status</th>
-                <th className="px-3 py-2.5 text-center sticky right-0 bg-[#F8FAFC] border-l border-slate-200/70 text-slate-500 font-medium z-20">Action</th>
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+                <th className="px-3 py-3 text-center w-12">S.No</th>
+                <th className="px-3 py-3 whitespace-nowrap">Name</th>
+                <th className="px-3 py-3 whitespace-nowrap">Unique ID</th>
+                <th className="px-3 py-3 whitespace-nowrap">Email ID</th>
+                <th className="px-3 py-3 whitespace-nowrap">Mobile No</th>
+                <th className="px-3 py-3 whitespace-nowrap">Gender</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Passing Year</th>
+                <th className="px-3 py-3 whitespace-nowrap">Current State</th>
+                <th className="px-3 py-3 whitespace-nowrap">Current City</th>
+                <th className="px-3 py-3 whitespace-nowrap">Birthplace State</th>
+                <th className="px-3 py-3 whitespace-nowrap">College State</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">10th %</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">12th %</th>
+                <th className="px-3 py-3 whitespace-nowrap">College Name</th>
+                <th className="px-3 py-3 whitespace-nowrap">Degree</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Internship Exp.</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Full Time Exp.</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Total Exp.</th>
+                <th className="px-3 py-3 whitespace-nowrap">Target Role</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Profile %</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap">Status</th>
+                <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -375,14 +263,15 @@ const UserManagementTable = memo(function UserManagementTable({
           </table>
         </div>
 
-        {/* Reusable Pagination Footer */}
-        <TablePagination
+        {/* Unified Admin Pagination Footer */}
+        <CommonPagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalRecords={totalCount}
-          recordsPerPage={pageSize}
+          totalItems={totalCount}
+          rowsPerPage={pageSize}
+          pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
           onPageChange={onPageChange}
-          onRecordsPerPageChange={onPageSizeChange}
+          onRowsPerPageChange={onPageSizeChange}
         />
       </div>
 

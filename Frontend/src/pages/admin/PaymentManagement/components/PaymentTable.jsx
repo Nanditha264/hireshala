@@ -450,23 +450,23 @@ const PaymentTable = ({
 
         {/* Data Table with Action Column */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[11px]">
+          <table className="w-full text-left border-collapse text-[11px] font-['Inter',sans-serif]">
             <thead>
-              <tr className="border-b border-slate-200/70 bg-slate-50/70 text-slate-500 font-medium">
-                <th className="py-2.5 px-3 whitespace-nowrap">SN</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">HS Unique ID</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Name</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Email ID</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Mobile No</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Transaction ID</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Service Name</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Amount</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Payment Method</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">UTR No</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Payment Date</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Service Expiry Date</th>
-                <th className="py-2.5 px-3 whitespace-nowrap text-center">Payment Status</th>
-                <th className="py-2.5 px-3 text-center whitespace-nowrap sticky right-0 bg-[#F8FAFC] border-l border-slate-200/70 text-slate-500 font-medium z-20">
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                <th className="py-3 px-3 whitespace-nowrap">SN</th>
+                <th className="py-3 px-3 whitespace-nowrap">HS Unique ID</th>
+                <th className="py-3 px-3 whitespace-nowrap">Name</th>
+                <th className="py-3 px-3 whitespace-nowrap">Email ID</th>
+                <th className="py-3 px-3 whitespace-nowrap">Mobile No</th>
+                <th className="py-3 px-3 whitespace-nowrap">Transaction ID</th>
+                <th className="py-3 px-3 whitespace-nowrap">Service Name</th>
+                <th className="py-3 px-3 whitespace-nowrap">Amount</th>
+                <th className="py-3 px-3 whitespace-nowrap">Payment Method</th>
+                <th className="py-3 px-3 whitespace-nowrap">UTR No</th>
+                <th className="py-3 px-3 whitespace-nowrap">Payment Date</th>
+                <th className="py-3 px-3 whitespace-nowrap">Service Expiry Date</th>
+                <th className="py-3 px-3 whitespace-nowrap text-center">Payment Status</th>
+                <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20">
                   Action
                 </th>
               </tr>

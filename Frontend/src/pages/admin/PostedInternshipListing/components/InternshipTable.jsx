@@ -5,6 +5,7 @@ import ViewInternshipModal from './ViewInternshipModal';
 import ApplicationsModal from './ApplicationsModal';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
+import ViewButton from '../../../../components/admin/common/ViewButton';
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -714,14 +715,11 @@ export default function InternshipTable({
                   </td>
 
                   {/* 14. ACTION */}
-                  <td className="px-3.5 py-3.5 text-center">
-                    <button
-                      type="button"
+                  <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+                    <ViewButton
                       onClick={() => handleOpenViewModal(item)}
-                      className="px-3.5 py-1 text-xs font-normal rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
-                    >
-                      View
-                    </button>
+                      label="View"
+                    />
                   </td>
                 </tr>
               );
@@ -737,7 +735,7 @@ export default function InternshipTable({
         totalPages={totalPages}
         totalItems={totalItems}
         rowsPerPage={rowsPerPage}
-        pageSizeOptions={[5, 10, 25, 50, 100]}
+        pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
         onPageChange={(page) => setCurrentPage(page)}
         onRowsPerPageChange={(size) => {
           setRowsPerPage(size);

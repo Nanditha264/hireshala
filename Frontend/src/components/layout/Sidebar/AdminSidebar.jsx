@@ -51,7 +51,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Mail,
     },
     {
-      name: "College Partternship",
+      name: "College Partnership",
       path: "/admin/college-enquiries",
       icon: School,
     },

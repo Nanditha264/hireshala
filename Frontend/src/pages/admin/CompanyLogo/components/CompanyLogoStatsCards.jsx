@@ -27,28 +27,28 @@ export default function CompanyLogoStatsCards({
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 mb-6 font-['Inter',sans-serif]">
       {cards.map((card) => (
         <div
           key={card.id}
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between"
+          className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px]"
         >
           {/* Label */}
           <div>
-            <span className="text-xs font-semibold text-[#64748B]">
+            <span className="text-[11px] sm:text-xs font-normal text-slate-400 uppercase tracking-wider block mb-1">
               {card.label}
             </span>
           </div>
 
-          {/* Big Value */}
-          <div className="mt-3">
-            <span className="text-3xl font-extrabold text-[#0F172A] tracking-tight">
+          {/* Value */}
+          <div>
+            <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
               {card.value}
             </span>
           </div>
 
           {/* Subtext */}
-          <p className="text-xs text-[#94A3B8] font-normal mt-1">
+          <p className="text-[11px] text-slate-400 font-normal mt-0.5">
             {card.subtext}
           </p>
         </div>

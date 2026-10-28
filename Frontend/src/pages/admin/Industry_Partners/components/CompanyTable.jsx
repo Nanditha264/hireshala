@@ -184,41 +184,41 @@ export default function CompanyTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] text-[11px] font-bold text-[#64748B] uppercase tracking-wider border-b border-gray-200/70">
-              <th className="py-4 px-4 text-center w-16">S.NO</th>
-              <th className="py-4 px-4">LOGO</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+              <th className="py-3.5 px-4 text-center w-16">S.NO</th>
+              <th className="py-3.5 px-4">LOGO</th>
               <th
                 onClick={() => handleSort("name")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition"
+                className="py-3.5 px-4 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
                   COMPANY
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
               <th
                 onClick={() => handleSort("industry")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition"
+                className="py-3.5 px-4 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
                   INDUSTRY
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
               <th
                 onClick={() => handleSort("recruiters")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition text-center"
+                className="py-3.5 px-4 cursor-pointer hover:text-slate-700 transition text-center"
               >
                 <div className="flex items-center justify-center gap-1">
                   RECRUITERS
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
-              <th className="py-4 px-4 text-center">ACTIVE JOBS</th>
-              <th className="py-4 px-4 text-center">APPLICATIONS</th>
-              <th className="py-4 px-4 text-center">VERIFICATION STATUS</th>
-              <th className="py-4 px-4 text-center">LAST ACTIVITY</th>
-              <th className="py-4 px-4 text-center">ACTIONS</th>
+              <th className="py-3.5 px-4 text-center">ACTIVE JOBS</th>
+              <th className="py-3.5 px-4 text-center">APPLICATIONS</th>
+              <th className="py-3.5 px-4 text-center">VERIFICATION STATUS</th>
+              <th className="py-3.5 px-4 text-center">LAST ACTIVITY</th>
+              <th className="py-3.5 px-4 text-center">ACTIONS</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-sm">
