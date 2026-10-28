@@ -1,12 +1,27 @@
-import React from "react";
-import { ChevronDown, RotateCcw, Filter, Calendar } from "lucide-react";
+import React, { useRef } from "react";
+import { ChevronDown, RotateCcw, Calendar } from "lucide-react";
 
 export default function CompanyEnquiriesFilter({
   filters,
   onChangeFilter,
   onResetFilters,
-  onApplyFilters,
 }) {
+  const dateRef = useRef(null);
+
+  const openCalendar = (ref) => {
+    try {
+      if (ref?.current) {
+        if (typeof ref.current.showPicker === "function") {
+          ref.current.showPicker();
+        } else {
+          ref.current.focus();
+        }
+      }
+    } catch (err) {
+      ref?.current?.focus();
+    }
+  };
+
   return (
     <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-200/80 shadow-2xs mb-6">
       <div className="space-y-4">
@@ -14,7 +29,7 @@ export default function CompanyEnquiriesFilter({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
           {/* Search enquiries */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Search enquiries
             </label>
             <input
@@ -28,7 +43,7 @@ export default function CompanyEnquiriesFilter({
 
           {/* Hiring type */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Hiring type
             </label>
             <div className="relative">
@@ -52,7 +67,7 @@ export default function CompanyEnquiriesFilter({
 
           {/* Country */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Country
             </label>
             <div className="relative">
@@ -76,7 +91,7 @@ export default function CompanyEnquiriesFilter({
 
           {/* Job location */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Job location
             </label>
             <div className="relative">
@@ -101,7 +116,7 @@ export default function CompanyEnquiriesFilter({
 
           {/* Experience required */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Experience required
             </label>
             <div className="relative">
@@ -126,7 +141,7 @@ export default function CompanyEnquiriesFilter({
 
           {/* Hiring timeline */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Hiring timeline
             </label>
             <div className="relative">
@@ -149,51 +164,48 @@ export default function CompanyEnquiriesFilter({
           </div>
         </div>
 
-        {/* ROW 2: DATES, MIN OPENINGS, BUTTONS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-3.5 items-end">
-          {/* Enquiry date from */}
-          <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
-              Enquiry date from
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="dd-mm-yyyy"
-                value={filters.dateFrom}
-                onChange={(e) => onChangeFilter("dateFrom", e.target.value)}
-                className="w-full text-xs px-3 py-2.5 pr-9 rounded-xl border border-slate-200 bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all"
-              />
-              <Calendar
-                size={14}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-              />
+        {/* ROW 2: SINGLE ENQUIRY DATE, MIN OPENINGS, BUTTONS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+          {/* Enquiry date */}
+          <div className="lg:col-span-4">
+            <div className="flex items-center justify-between mb-1.5">
+              <label
+                onClick={() => openCalendar(dateRef)}
+                className="block text-xs font-semibold text-[#334155] cursor-pointer select-none"
+              >
+                Enquiry date
+              </label>
+              {filters.enquiryDate && (
+                <button
+                  type="button"
+                  onClick={() => onChangeFilter("enquiryDate", "")}
+                  className="text-[11px] text-blue-600 hover:text-blue-800 font-medium cursor-pointer"
+                >
+                  Clear date
+                </button>
+              )}
             </div>
-          </div>
-
-          {/* Enquiry date to */}
-          <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
-              Enquiry date to
-            </label>
-            <div className="relative">
+            <div
+              onClick={() => openCalendar(dateRef)}
+              className="relative cursor-pointer"
+            >
               <input
-                type="text"
-                placeholder="dd-mm-yyyy"
-                value={filters.dateTo}
-                onChange={(e) => onChangeFilter("dateTo", e.target.value)}
-                className="w-full text-xs px-3 py-2.5 pr-9 rounded-xl border border-slate-200 bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all"
-              />
-              <Calendar
-                size={14}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                ref={dateRef}
+                type="date"
+                value={filters.enquiryDate || ""}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openCalendar(dateRef);
+                }}
+                onChange={(e) => onChangeFilter("enquiryDate", e.target.value)}
+                className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all cursor-pointer"
               />
             </div>
           </div>
 
           {/* Minimum openings */}
-          <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5">
+          <div className="lg:col-span-4">
+            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
               Minimum openings
             </label>
             <div className="relative">
@@ -215,23 +227,15 @@ export default function CompanyEnquiriesFilter({
             </div>
           </div>
 
-          {/* Action Buttons: Reset & Apply Filters */}
-          <div className="lg:col-span-3 flex items-center justify-end gap-2.5">
+          {/* Action Button: Reset Filters */}
+          <div className="lg:col-span-4 flex items-center justify-end">
             <button
               type="button"
               onClick={onResetFilters}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-all shadow-2xs cursor-pointer"
             >
               <RotateCcw size={13} className="text-slate-500" />
-              Reset
-            </button>
-            <button
-              type="button"
-              onClick={onApplyFilters}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#165DF5] text-white hover:bg-[#124bca] text-xs font-semibold transition-all shadow-xs cursor-pointer"
-            >
-              <Filter size={13} />
-              Apply Filters
+              Reset Filters
             </button>
           </div>
         </div>

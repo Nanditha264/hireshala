@@ -56,7 +56,7 @@ export default function CompanyEnquiriesTable({
             All Company Enquiries
           </h2>
           <span className="text-sm font-semibold text-slate-400">
-            ({enquiries.length})
+            ({totalCount})
           </span>
         </div>
 

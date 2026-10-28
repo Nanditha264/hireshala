@@ -16,8 +16,7 @@ const INITIAL_FILTERS = {
   jobLocation: "All locations",
   experience: "All experience",
   timeline: "Any timeline",
-  dateFrom: "",
-  dateTo: "",
+  enquiryDate: "",
   minOpenings: "Any number",
 };
 
@@ -25,9 +24,8 @@ export default function CompanyEnquiries() {
   const [stats, setStats] = useState(INITIAL_COMPANY_STATS);
   const [enquiries, setEnquiries] = useState(INITIAL_COMPANY_ENQUIRIES);
 
-  // Active filter state
+  // Active filter state - single source of truth for instant multi-filtering
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-  const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -38,34 +36,30 @@ export default function CompanyEnquiries() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // Filter change handlers
+  // Filter change handlers (instant real-time multi-filter)
   const handleFilterChange = (field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
+    setCurrentPage(1);
   };
 
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
-    setAppliedFilters(INITIAL_FILTERS);
     setCurrentPage(1);
   };
 
-  const handleApplyFilters = () => {
-    setAppliedFilters(filters);
-    setCurrentPage(1);
-  };
-
-  // Filtered enquiries computation
+  // Filtered enquiries computation - applies all selected filters simultaneously
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
-      // 1. Search text across Company, Contact, Email, Mobile, Role
-      if (appliedFilters.search.trim()) {
-        const q = appliedFilters.search.toLowerCase();
+      // 1. Search text across Company, Contact, Email, Mobile, Role, Location, Date
+      if (filters.search && filters.search.trim()) {
+        const q = filters.search.toLowerCase().trim();
         const matchCompany = item.companyName?.toLowerCase().includes(q);
         const matchContact = item.contactPerson?.toLowerCase().includes(q);
         const matchEmail = item.workEmail?.toLowerCase().includes(q);
         const matchMobile = item.mobileNo?.toLowerCase().includes(q);
         const matchRole = item.jobRole?.toLowerCase().includes(q);
         const matchLocation = item.jobLocation?.toLowerCase().includes(q);
+        const matchDate = item.enquiryDate?.toLowerCase().includes(q) || item.isoDate?.includes(q);
 
         if (
           !matchCompany &&
@@ -73,7 +67,8 @@ export default function CompanyEnquiries() {
           !matchEmail &&
           !matchMobile &&
           !matchRole &&
-          !matchLocation
+          !matchLocation &&
+          !matchDate
         ) {
           return false;
         }
@@ -81,47 +76,65 @@ export default function CompanyEnquiries() {
 
       // 2. Hiring type
       if (
-        appliedFilters.hiringType !== "All types" &&
-        item.hiringType !== appliedFilters.hiringType
+        filters.hiringType !== "All types" &&
+        item.hiringType !== filters.hiringType
       ) {
         return false;
       }
 
       // 3. Country
       if (
-        appliedFilters.country !== "All countries" &&
-        item.country !== appliedFilters.country
+        filters.country !== "All countries" &&
+        item.country !== filters.country
       ) {
         return false;
       }
 
       // 4. Job Location
       if (
-        appliedFilters.jobLocation !== "All locations" &&
-        item.jobLocation !== appliedFilters.jobLocation
+        filters.jobLocation !== "All locations" &&
+        item.jobLocation !== filters.jobLocation
       ) {
         return false;
       }
 
       // 5. Experience
-      if (
-        appliedFilters.experience !== "All experience" &&
-        item.experienceRequired !== appliedFilters.experience
-      ) {
-        return false;
+      if (filters.experience !== "All experience") {
+        const target = (filters.experience || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
+        const current = (item.experienceRequired || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
+        if (target !== current) {
+          return false;
+        }
       }
 
       // 6. Timeline
-      if (
-        appliedFilters.timeline !== "Any timeline" &&
-        item.timeline !== appliedFilters.timeline
-      ) {
-        return false;
+      if (filters.timeline !== "Any timeline") {
+        const target = (filters.timeline || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
+        const current = (item.timeline || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
+        if (target !== current) {
+          return false;
+        }
       }
 
-      // 7. Minimum openings
-      if (appliedFilters.minOpenings !== "Any number") {
-        const minVal = parseInt(appliedFilters.minOpenings, 10);
+      // 7. Single Enquiry Date filter (matches ISO 2026-10-22 or formatted 22-10-2026)
+      if (filters.enquiryDate) {
+        const filterDateNorm = filters.enquiryDate.trim();
+        const matchIso = item.isoDate === filterDateNorm;
+        const matchFormatted = item.enquiryDate === filterDateNorm;
+        const parts = filterDateNorm.split("-");
+        let matchConverted = false;
+        if (parts.length === 3 && parts[0].length === 4) {
+          const ddmmyyyy = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          matchConverted = item.enquiryDate === ddmmyyyy;
+        }
+        if (!matchIso && !matchFormatted && !matchConverted) {
+          return false;
+        }
+      }
+
+      // 8. Minimum openings
+      if (filters.minOpenings !== "Any number") {
+        const minVal = parseInt(filters.minOpenings, 10);
         if (Number(item.openings) < minVal) {
           return false;
         }
@@ -129,7 +142,7 @@ export default function CompanyEnquiries() {
 
       return true;
     });
-  }, [enquiries, appliedFilters]);
+  }, [enquiries, filters]);
 
   // Paginated list
   const totalPages = Math.ceil(filteredEnquiries.length / rowsPerPage) || 1;
@@ -225,7 +238,6 @@ export default function CompanyEnquiries() {
         filters={filters}
         onChangeFilter={handleFilterChange}
         onResetFilters={handleResetFilters}
-        onApplyFilters={handleApplyFilters}
       />
 
       {/* TABLE SECTION */}
