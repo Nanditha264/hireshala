@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useEffect } from "react";
 import {
   Eye,
   Trash2,
@@ -236,6 +236,22 @@ const UserManagementTable = memo(function UserManagementTable({
   onUpdateUser,
 }) {
   const [selectedUser, setSelectedUser] = useState(null);
+
+  // Sync selectedUser with updated users table (e.g. status changes, block/unblock)
+  useEffect(() => {
+    if (selectedUser) {
+      const match = users.find(
+        (u) =>
+          u.id === selectedUser.id ||
+          String(u.id) === String(selectedUser.id) ||
+          (u.uniqueId && u.uniqueId === selectedUser.uniqueId) ||
+          (u._id && selectedUser._id && u._id === selectedUser._id)
+      );
+      if (match) {
+        setSelectedUser(match);
+      }
+    }
+  }, [users]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 

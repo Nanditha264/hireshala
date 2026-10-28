@@ -15,6 +15,7 @@ import {
   getCandidatesList,
   exportCandidatesData,
 } from "../../../services/admin/candidate-management";
+import toast from "react-hot-toast";
 
 const INITIAL_FILTERS = {
   gender: "",
@@ -683,28 +684,24 @@ const StudentAccountStatus = () => {
   }, []);
 
   // Confirm Block / Unblock
-  const handleConfirmBlock = useCallback((userId, shouldBlock) => {
-    setLocalUsers((prev) =>
-      prev.map((u) => {
-        if (u.id === userId) {
-          return {
-            ...u,
-            isBlocked: shouldBlock,
-            status: shouldBlock
-              ? "Blocked"
-              : u.profileCompleted
-                ? "Complete Profile"
-                : "Incomplete Profile",
-          };
+  const handleConfirmBlock = useCallback(
+    (userId, shouldBlock, reason, fullUser) => {
+      const matcher = (u) => {
+        if (!u) return false;
+        if (userId && (u.id === userId || String(u.id) === String(userId))) return true;
+        if (userId && u._id && (u._id === userId || String(u._id) === String(userId))) return true;
+        if (userId && u.uniqueId && u.uniqueId === userId) return true;
+        if (fullUser) {
+          if (fullUser.id && (u.id === fullUser.id || String(u.id) === String(fullUser.id))) return true;
+          if (fullUser.uniqueId && u.uniqueId === fullUser.uniqueId) return true;
+          if (fullUser.email && u.email && u.email === fullUser.email) return true;
         }
-        return u;
-      })
-    );
+        return false;
+      };
 
-    if (serverUsers) {
-      setServerUsers((prev) =>
+      setLocalUsers((prev) =>
         prev.map((u) => {
-          if (u.id === userId) {
+          if (matcher(u)) {
             return {
               ...u,
               isBlocked: shouldBlock,
@@ -718,8 +715,34 @@ const StudentAccountStatus = () => {
           return u;
         })
       );
-    }
-  }, [serverUsers]);
+
+      if (serverUsers) {
+        setServerUsers((prev) =>
+          prev.map((u) => {
+            if (matcher(u)) {
+              return {
+                ...u,
+                isBlocked: shouldBlock,
+                status: shouldBlock
+                  ? "Blocked"
+                  : u.profileCompleted
+                    ? "Complete Profile"
+                    : "Incomplete Profile",
+              };
+            }
+            return u;
+          })
+        );
+      }
+
+      toast.success(
+        shouldBlock
+          ? "Candidate account blocked successfully"
+          : "Candidate account unblocked successfully"
+      );
+    },
+    [serverUsers]
+  );
 
   // Open Delete Modal
   const handleOpenDelete = useCallback((user) => {
@@ -728,22 +751,38 @@ const StudentAccountStatus = () => {
   }, []);
 
   // Confirm Delete
-  const handleConfirmDelete = useCallback((userId) => {
-    setLocalUsers((prev) => prev.filter((u) => u.id !== userId));
-    if (serverUsers) {
-      setServerUsers((prev) => prev.filter((u) => u.id !== userId));
-    }
-    setTotalCount((prev) => Math.max(0, prev - 1));
-    setStats((prev) => ({
-      ...prev,
-      totalAccountsCreated: (
-        Math.max(
-          0,
-          (parseInt(String(prev.totalAccountsCreated).replace(/,/g, ""), 10) || 0) - 1
-        )
-      ).toLocaleString(),
-    }));
-  }, [serverUsers]);
+  const handleConfirmDelete = useCallback(
+    (userId, fullUser) => {
+      const matcher = (u) => {
+        if (!u) return false;
+        if (userId && (u.id === userId || String(u.id) === String(userId))) return true;
+        if (userId && u._id && (u._id === userId || String(u._id) === String(userId))) return true;
+        if (userId && u.uniqueId && u.uniqueId === userId) return true;
+        if (fullUser) {
+          if (fullUser.id && (u.id === fullUser.id || String(u.id) === String(fullUser.id))) return true;
+          if (fullUser.uniqueId && u.uniqueId === fullUser.uniqueId) return true;
+        }
+        return false;
+      };
+
+      setLocalUsers((prev) => prev.filter((u) => !matcher(u)));
+      if (serverUsers) {
+        setServerUsers((prev) => prev.filter((u) => !matcher(u)));
+      }
+      setTotalCount((prev) => Math.max(0, prev - 1));
+      setStats((prev) => ({
+        ...prev,
+        totalAccountsCreated: (
+          Math.max(
+            0,
+            (parseInt(String(prev.totalAccountsCreated).replace(/,/g, ""), 10) || 0) - 1
+          )
+        ).toLocaleString(),
+      }));
+      toast.success("Candidate account deleted successfully");
+    },
+    [serverUsers]
+  );
 
   // Update candidate profile changes
   const handleUpdateUser = useCallback((updatedUser) => {

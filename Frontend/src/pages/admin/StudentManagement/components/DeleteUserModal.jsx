@@ -10,7 +10,7 @@ const DeleteUserModal = memo(function DeleteUserModal({
   if (!isOpen || !user) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-md bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 space-y-4 font-['Inter',sans-serif] animate-in zoom-in-95 duration-200"
         role="dialog"
@@ -47,7 +47,8 @@ const DeleteUserModal = memo(function DeleteUserModal({
           <button
             type="button"
             onClick={() => {
-              onConfirm(user.id);
+              const targetId = user.id ?? user._id ?? user.uniqueId;
+              onConfirm(targetId, user);
               onClose();
             }}
             className="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-normal shadow-xs hover:shadow transition-all cursor-pointer inline-flex items-center gap-1.5"
