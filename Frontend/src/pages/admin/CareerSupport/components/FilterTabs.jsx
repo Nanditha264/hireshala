@@ -16,7 +16,7 @@ export default function FilterTabs({
   ];
 
   return (
-    <div className="w-full mt-6 rounded-xl border border-[#DCE3EC] bg-white p-1 shadow-2xs overflow-x-auto scrollbar-none">
+    <div className="w-full rounded-xl border border-[#DCE3EC] bg-white p-1 shadow-2xs overflow-x-auto scrollbar-none">
       <div className="flex items-center min-w-max">
         {tabs.map((tab, idx) => {
           const isActive = activeTab === tab.id;

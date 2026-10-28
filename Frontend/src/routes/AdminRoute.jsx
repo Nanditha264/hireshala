@@ -31,6 +31,7 @@ const EnrollInternshipProgram = lazy(() => import("../pages/admin/EnrollInternsh
 const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermissionSecond"));
 const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
 const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHiring"));
+const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
 const AdminLogin = lazy(() => import("../pages/auth/AdminLogin/AdminLogin"));
 
 const AdminRouter = () => {
@@ -59,6 +60,7 @@ const AdminRouter = () => {
           <Route path="user-management" element={<StudentAccountStatus />} />
           <Route path="payment-management" element={<PaymentManagement />} />
           <Route path="managed-hiring" element={<ManagedHiring />} />
+          <Route path="selection-tracker" element={<SelectionTracker />} />
           <Route path="recruiter-account-management" element={<RecruiterManagement />} />
           <Route path="role-and-permission" element={<RolePermission />} />
           <Route path="profile" element={<MyProfile />} />

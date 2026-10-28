@@ -13,7 +13,7 @@ export default function EnrollFilterTabs({
   ];
 
   return (
-    <div className="w-full mt-6 rounded-xl border border-[#DCE3EC] bg-white p-1.5 shadow-2xs overflow-x-auto scrollbar-none">
+    <div className="w-full rounded-xl border border-[#DCE3EC] bg-white p-1.5 shadow-2xs overflow-x-auto scrollbar-none">
       <div className="flex items-center gap-2 min-w-max">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;

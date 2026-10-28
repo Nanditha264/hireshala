@@ -23,6 +23,7 @@ import {
   School,
   Building2,
   Images,
+  ClipboardCheck,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -94,6 +95,11 @@ const AdminSidebar = ({ closeSidebar }) => {
       name: "Managed Hiring",
       path: "/admin/managed-hiring",
       icon: UserCheck,
+    },
+    {
+      name: "Selection Tracker",
+      path: "/admin/selection-tracker",
+      icon: ClipboardCheck,
     },
     {
       name: "Content Management",

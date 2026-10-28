@@ -8,7 +8,6 @@ import MetaInformation from "./components/MetaInformation";
 import TimelinesBlock from "./components/TimelinesBlock";
 import DescriptionSection from "./components/DescriptionSection";
 import BenefitsSection from "./components/BenefitsSection";
-import HiringHighlights from "./components/HiringHighlights";
 import ApplyModal from "./components/ApplyModal";
 import Button from "../../Common_ui/Button/Button";
 import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
@@ -298,9 +297,6 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
               isJob={isJob}
               benefits={benefits}
             />
-            <HiringHighlights
-              highlights={hiringHighlights}
-            />
 
             {/* Bottom Apply Button */}
             <div className="mt-12 pt-8 border-t border-slate-200/80 flex items-center justify-center">
@@ -337,9 +333,6 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
           <BenefitsSection
             isJob={isJob}
             benefits={benefits}
-          />
-          <HiringHighlights
-            highlights={hiringHighlights}
           />
 
           {/* Bottom Mobile Apply Button */}

@@ -266,7 +266,7 @@ export default function CareerSupport() {
   }, [sortedEnrollments]);
 
   return (
-    <div className="w-full min-h-screen bg-[#F3F6FA] p-4 sm:p-6 lg:p-8">
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
       {/* ================= 4 STAT CARDS ================= */}
       <StatsCards stats={stats} />
 
@@ -278,7 +278,7 @@ export default function CareerSupport() {
       />
 
       {/* ================= MAIN TABLE CARD ================= */}
-      <div className="mt-6 rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-2xs">
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-2xs">
         {/* CONTROLS BAR: SEARCH, DATES, STATUS, RESET, EXPORT */}
         <FiltersBar
           search={search}
