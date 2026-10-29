@@ -18,6 +18,8 @@ export default function CompanyDetailsViewModal({
   company,
   isNotListed = false,
   onAddToList,
+  onOpenAddDirectoryModal,
+  onEdit,
   onDelete,
   onSave,
 }) {
@@ -295,7 +297,7 @@ export default function CompanyDetailsViewModal({
                   />
                 </div>
 
-                <div className="col-span-2 sm:col-span-1">
+                <div className="col-span-2">
                   <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
                     Website URL
                   </label>
@@ -310,60 +312,6 @@ export default function CompanyDetailsViewModal({
                     }
                     className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
                     placeholder="https://nexusai.io"
-                  />
-                </div>
-
-                <div className="col-span-2 sm:col-span-1">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
-                    Recruiter Contact
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.recruiterName}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        recruiterName: e.target.value,
-                      }))
-                    }
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
-                    placeholder="Pooja Malhotra"
-                  />
-                </div>
-
-                <div className="col-span-2 sm:col-span-1">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
-                    Work Email
-                  </label>
-                  <input
-                    type="email"
-                    value={formData.workEmail}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        workEmail: e.target.value,
-                      }))
-                    }
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
-                    placeholder="pooja.m@nexusai.io"
-                  />
-                </div>
-
-                <div className="col-span-2 sm:col-span-1">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
-                    Location
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        location: e.target.value,
-                      }))
-                    }
-                    className="w-full h-8 px-2.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
-                    placeholder="Noida, Sector 62"
                   />
                 </div>
               </div>
@@ -391,33 +339,6 @@ export default function CompanyDetailsViewModal({
                 </span>
                 <span className="text-xs font-bold text-slate-800">
                   {formData.companyType || "AI / Tech Startup"}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block uppercase">
-                  Recruiter Contact
-                </span>
-                <span className="text-xs font-bold text-slate-800">
-                  {formData.recruiterName || "N/A"}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 block uppercase">
-                  Work Email
-                </span>
-                <span className="text-xs font-bold text-slate-800 break-all">
-                  {formData.workEmail || formData.contactEmail || "N/A"}
-                </span>
-              </div>
-
-              <div className="col-span-2">
-                <span className="text-[11px] font-semibold text-slate-400 block uppercase">
-                  Location
-                </span>
-                <span className="text-xs font-bold text-slate-800">
-                  {formData.location || "N/A"}
                 </span>
               </div>
             </div>
@@ -516,30 +437,39 @@ export default function CompanyDetailsViewModal({
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer active:scale-95"
-                >
-                  <Pencil size={13} />
-                  <span>Edit</span>
-                </button>
+                {!isNotListed && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onEdit) {
+                        onEdit(formData);
+                      } else {
+                        setIsEditing(true);
+                      }
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer active:scale-95"
+                  >
+                    <Pencil size={13} />
+                    <span>Edit</span>
+                  </button>
+                )}
 
                 {isNotListed && onAddToList && (
                   <button
                     type="button"
-                    disabled={!hasIcon}
-                    onClick={handleAddToList}
+                    onClick={() => {
+                      if (!hasIcon && onOpenAddDirectoryModal) {
+                        onOpenAddDirectoryModal(formData);
+                      } else {
+                        handleAddToList();
+                      }
+                    }}
                     title={
                       hasIcon
                         ? "Add to List"
-                        : "Upload company icon first to enable Add to List"
+                        : "Upload icon to add company to list"
                     }
-                    className={`px-4 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition ${
-                      hasIcon
-                        ? "bg-[#00875A] hover:bg-[#00724c] text-white shadow-2xs cursor-pointer active:scale-95"
-                        : "bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-200 opacity-80"
-                    }`}
+                    className="px-4 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition bg-[#00875A] hover:bg-[#00724c] text-white shadow-2xs cursor-pointer active:scale-95"
                   >
                     <CheckCircle2 size={13} />
                     <span>Add to List</span>

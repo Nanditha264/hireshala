@@ -20,14 +20,46 @@ const FIELD_ERROR_MESSAGES = {
   whatsapp: "Whatsapp number must be exactly 10 digits",
 };
 
+const getInitialCompanyName = () => {
+  try {
+    const direct =
+      localStorage.getItem("recruiterSelectedCompany") ||
+      localStorage.getItem("recruiter-company");
+    if (direct) return direct;
+
+    const signupInfo = localStorage.getItem("recruiter-signup-info");
+    if (signupInfo) {
+      const parsed = JSON.parse(signupInfo);
+      if (parsed.companyName) return parsed.companyName;
+    }
+
+    const user = localStorage.getItem("user");
+    if (user) {
+      const parsedUser = JSON.parse(user);
+      if (parsedUser.companyName) return parsedUser.companyName;
+      if (parsedUser.organizationName) return parsedUser.organizationName;
+    }
+  } catch {
+    // ignore
+  }
+  return "";
+};
+
 const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
+  const initialComp = getInitialCompanyName();
+
   const {
     register,
     handleSubmit,
     setValue,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm({ mode: "onTouched" });
+  } = useForm({
+    mode: "onTouched",
+    defaultValues: {
+      organizationName: initialComp || "",
+    },
+  });
 
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
@@ -40,7 +72,22 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     register("organizationName", {
       required: FIELD_ERROR_MESSAGES.required("Company Name"),
     });
-  }, [register]);
+
+    const defaultComp = getInitialCompanyName();
+    if (defaultComp && !watch("organizationName")) {
+      setValue("organizationName", defaultComp, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+
+      const matched = INITIAL_COMPANY_DIRECTORY.find(
+        (c) => c.companyName.toLowerCase() === defaultComp.toLowerCase()
+      );
+      if (matched?.companyWebsite && !watch("websiteUrl")) {
+        setValue("websiteUrl", matched.companyWebsite, { shouldDirty: true });
+      }
+    }
+  }, [register, setValue, watch]);
 
   const filteredCompanies = useMemo(() => {
     const q = (companyInput || "").trim().toLowerCase();
@@ -55,6 +102,8 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       shouldValidate: true,
       shouldDirty: true,
     });
+    localStorage.setItem("recruiterSelectedCompany", comp.companyName);
+    localStorage.setItem("recruiter-company", comp.companyName);
     setIsCompanyDropdownOpen(false);
 
     if (comp.companyWebsite && !watch("websiteUrl")) {
@@ -83,10 +132,14 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
   // Load existing data from localStorage or API
   useEffect(() => {
     const loadCompanyData = async () => {
+      const defaultComp = getInitialCompanyName();
       const cachedData = localStorage.getItem("companyInfoData");
       if (cachedData) {
         try {
           const companyData = JSON.parse(cachedData);
+          if (!companyData.organizationName && defaultComp) {
+            companyData.organizationName = defaultComp;
+          }
           Object.keys(companyData).forEach((key) => {
             setValue(key, companyData[key], {
               shouldValidate: false,
@@ -108,7 +161,10 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
           if (rawData && !Array.isArray(rawData)) {
             const apiData = rawData.company || rawData;
             const compName =
-              apiData.organizationName || apiData.companyName || "";
+              apiData.organizationName ||
+              apiData.companyName ||
+              defaultComp ||
+              "";
             const formData = {
               organizationName: compName,
               officeEmail:
@@ -143,9 +199,20 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
             });
 
             localStorage.setItem("companyInfoData", JSON.stringify(formData));
+          } else if (defaultComp) {
+            setValue("organizationName", defaultComp, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
           }
         } catch {
-          // Ignore prefill errors
+          // If API fails (e.g. new recruiter), prefill defaultComp
+          if (defaultComp) {
+            setValue("organizationName", defaultComp, {
+              shouldValidate: true,
+              shouldDirty: true,
+            });
+          }
         }
       }
     };

@@ -270,6 +270,10 @@ const tokenStorage = {
         companyName: companyName || "",
       };
       localStorage.setItem("recruiter-signup-info", JSON.stringify(signupInfo));
+      if (companyName) {
+        localStorage.setItem("recruiterSelectedCompany", companyName);
+        localStorage.setItem("recruiter-company", companyName);
+      }
       console.log(
         "✅ [TOKEN STORAGE] Recruiter signup info stored:",
         signupInfo,
@@ -286,7 +290,11 @@ const tokenStorage = {
       if (signupInfo) {
         return JSON.parse(signupInfo);
       }
-      return { firstName: "", lastName: "", email: "", companyName: "" };
+      const selectedCompany =
+        localStorage.getItem("recruiterSelectedCompany") ||
+        localStorage.getItem("recruiter-company") ||
+        "";
+      return { firstName: "", lastName: "", email: "", companyName: selectedCompany };
     } catch (err) {
       console.error("Failed to get recruiter signup info:", err);
       return { firstName: "", lastName: "", email: "", companyName: "" };
@@ -339,6 +347,11 @@ const tokenStorage = {
   // Get recruiter company name
   getRecruiterCompanyName: () => {
     try {
+      const direct =
+        localStorage.getItem("recruiterSelectedCompany") ||
+        localStorage.getItem("recruiter-company");
+      if (direct) return direct;
+
       const signupInfo = localStorage.getItem("recruiter-signup-info");
       if (signupInfo) {
         const parsed = JSON.parse(signupInfo);
@@ -348,6 +361,7 @@ const tokenStorage = {
       if (user) {
         const parsedUser = JSON.parse(user);
         if (parsedUser.companyName) return parsedUser.companyName;
+        if (parsedUser.organizationName) return parsedUser.organizationName;
       }
       return "";
     } catch (err) {

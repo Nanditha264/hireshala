@@ -1,12 +1,34 @@
-import React, { useState } from "react";
-import { X, Building2, UploadCloud, Globe } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { X, Building2, UploadCloud, Globe, Trash2 } from "lucide-react";
 
-export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
+export default function AddDirectoryCompanyModal({
+  isOpen,
+  onClose,
+  onSave,
+  company = null,
+  isEdit = false,
+}) {
   const [companyName, setCompanyName] = useState("");
   const [companyWebsite, setCompanyWebsite] = useState("");
   const [companyType, setCompanyType] = useState("MNC");
   const [iconUrl, setIconUrl] = useState("");
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (company && isOpen) {
+      setCompanyName(company.companyName || company.name || "");
+      setCompanyWebsite(company.website || company.companyWebsite || "");
+      setCompanyType(company.companyType || "MNC");
+      setIconUrl(company.companyIcon || company.iconUrl || "");
+      setErrors({});
+    } else if (!company && isOpen) {
+      setCompanyName("");
+      setCompanyWebsite("");
+      setCompanyType("MNC");
+      setIconUrl("");
+      setErrors({});
+    }
+  }, [company, isOpen]);
 
   if (!isOpen) return null;
 
@@ -44,17 +66,18 @@ export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
     }
 
     onSave({
-      id: `dir-${Date.now()}`,
+      id: company?.id ? company.id : `dir-${Date.now()}`,
+      originalId: company?.id,
       companyName: companyName.trim(),
       companyIcon: iconUrl || null,
       companyWebsite: formattedWebsite,
       companyType,
-      totalRecruiters: 1,
-      totalPost: 1,
-      totalSelections: 0,
-      location: "",
-      industry: "",
-      contactEmail: "",
+      totalRecruiters: company?.totalRecruiters ?? 1,
+      totalPost: company?.totalPost ?? 1,
+      totalSelections: company?.totalSelections ?? 0,
+      location: company?.location || "",
+      industry: company?.industry || "",
+      contactEmail: company?.workEmail || company?.contactEmail || "",
     });
 
     // Reset form
@@ -79,10 +102,18 @@ export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
             </div>
             <div>
               <h2 className="text-base md:text-lg font-bold text-[#0F172A]">
-                Add New Company to Directory
+                {isEdit
+                  ? "Edit Directory Company"
+                  : company
+                  ? "Add Company to Directory"
+                  : "Add New Company to Directory"}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Fill in the details to add a company to the directory list.
+                {isEdit
+                  ? "Update the company details, icon, and website."
+                  : company
+                  ? "Upload company icon and review details to add to the directory list."
+                  : "Fill in the details to add a company to the directory list."}
               </p>
             </div>
           </div>
@@ -115,16 +146,28 @@ export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
                 )}
               </div>
               <div className="flex-1">
-                <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-2xs">
-                  <UploadCloud size={15} className="text-[#165DF5]" />
-                  <span>Upload Icon</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                </label>
+                <div className="flex items-center gap-2">
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition shadow-2xs">
+                    <UploadCloud size={15} className="text-[#165DF5]" />
+                    <span>{iconUrl ? "Change Icon" : "Upload Icon"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  {iconUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setIconUrl("")}
+                      className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition cursor-pointer"
+                      title="Remove Icon"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
+                </div>
                 <p className="text-[11px] text-slate-400 mt-1">
                   PNG, SVG, or JPG (recommended square ratio)
                 </p>
@@ -192,9 +235,21 @@ export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
             >
               <option value="MNC">MNC</option>
               <option value="Startup">Startup</option>
+              <option value="AI / Tech Startup">AI / Tech Startup</option>
               <option value="Enterprise">Enterprise</option>
               <option value="Mid-size">Mid-size</option>
               <option value="Government / PSU">Government / PSU</option>
+              {companyType &&
+                ![
+                  "MNC",
+                  "Startup",
+                  "AI / Tech Startup",
+                  "Enterprise",
+                  "Mid-size",
+                  "Government / PSU",
+                ].includes(companyType) && (
+                  <option value={companyType}>{companyType}</option>
+                )}
             </select>
           </div>
 
@@ -211,7 +266,7 @@ export default function AddDirectoryCompanyModal({ isOpen, onClose, onSave }) {
               type="submit"
               className="px-5 py-2 bg-[#165DF5] hover:bg-[#124bca] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer active:scale-95"
             >
-              Add Company
+              {isEdit ? "Save Changes" : company ? "Add to List" : "Add Company"}
             </button>
           </div>
         </form>

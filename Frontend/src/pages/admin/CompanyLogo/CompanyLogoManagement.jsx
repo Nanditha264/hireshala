@@ -133,16 +133,18 @@ export default function CompanyLogoManagement() {
 
   // Handlers for Not Listed Companies
   const [isModalFromNotListed, setIsModalFromNotListed] = useState(false);
+  const [selectedNotListedForAdd, setSelectedNotListedForAdd] = useState(null);
+  const [editingDirectoryCompany, setEditingDirectoryCompany] = useState(null);
 
   const handleDeleteNotListed = (company) => {
     setNotListedCompanies((prev) => prev.filter((item) => item.id !== company.id));
   };
 
-  // Open modal when "Add to List" is clicked in Not Listed table
+  // Open modal when "Add to List" is clicked in Not Listed table (opens Add Directory modal prefilled)
   const handleOpenAddToListModal = (company) => {
-    setViewingCompany(company);
-    setIsModalFromNotListed(true);
-    setIsViewModalOpen(true);
+    setEditingDirectoryCompany(null);
+    setSelectedNotListedForAdd(company);
+    setIsAddDirectoryModalOpen(true);
   };
 
   // Open modal when "View" is clicked in Not Listed table
@@ -157,6 +159,15 @@ export default function CompanyLogoManagement() {
     setViewingCompany(company);
     setIsModalFromNotListed(false);
     setIsViewModalOpen(true);
+  };
+
+  // Open Edit from View modal in Directory table (opens AddDirectoryCompanyModal prefilled to edit)
+  const handleOpenEditDirectoryModal = (company) => {
+    setIsViewModalOpen(false);
+    setViewingCompany(null);
+    setSelectedNotListedForAdd(null);
+    setEditingDirectoryCompany(company);
+    setIsAddDirectoryModalOpen(true);
   };
 
   // Confirm adding to directory list with uploaded icon and updated details
@@ -237,12 +248,53 @@ export default function CompanyLogoManagement() {
     });
   }, [directoryCompanies, dirSearchTerm, dirCompanyTypeFilter]);
 
-  // Handler to Add New Company to Directory
+  // Handler to Add New Company to Directory, Edit existing, or Add from Not Listed
   const handleSaveDirectoryCompany = (newCompany) => {
+    // 1. If editing existing directory company
+    if (editingDirectoryCompany) {
+      setDirectoryCompanies((prev) =>
+        prev.map((item) =>
+          item.id === editingDirectoryCompany.id
+            ? {
+                ...item,
+                ...newCompany,
+                id: item.id,
+                totalRecruiters:
+                  item.totalRecruiters ?? newCompany.totalRecruiters ?? 1,
+                totalPost: item.totalPost ?? newCompany.totalPost ?? 1,
+                totalSelections:
+                  item.totalSelections ?? newCompany.totalSelections ?? 0,
+              }
+            : item
+        )
+      );
+      setEditingDirectoryCompany(null);
+      setIsAddDirectoryModalOpen(false);
+      return;
+    }
+
+    // 2. If adding a company from Not Listed, remove it from Not Listed
+    const notListedId = selectedNotListedForAdd?.id || newCompany.originalId;
+    if (notListedId) {
+      setNotListedCompanies((prev) =>
+        prev.filter((item) => item.id !== notListedId)
+      );
+      setSelectedNotListedForAdd(null);
+    }
+
+    // 3. Add to Directory List
     setDirectoryCompanies((prev) => [
-      { ...newCompany, sNo: prev.length + 1 },
+      {
+        ...newCompany,
+        sNo: prev.length + 1,
+        totalRecruiters: newCompany.totalRecruiters ?? 1,
+        totalPost: newCompany.totalPost ?? 1,
+        totalSelections: newCompany.totalSelections ?? 0,
+      },
       ...prev,
     ]);
+
+    setIsAddDirectoryModalOpen(false);
   };
 
   return (
@@ -290,7 +342,11 @@ export default function CompanyLogoManagement() {
           onSearchChange={setDirSearchTerm}
           companyTypeFilter={dirCompanyTypeFilter}
           onCompanyTypeFilterChange={setDirCompanyTypeFilter}
-          onAddCompany={() => setIsAddDirectoryModalOpen(true)}
+          onAddCompany={() => {
+            setSelectedNotListedForAdd(null);
+            setEditingDirectoryCompany(null);
+            setIsAddDirectoryModalOpen(true);
+          }}
           onViewCompany={handleOpenViewDirectoryModal}
         />
       )}
@@ -327,11 +383,17 @@ export default function CompanyLogoManagement() {
         company={deletingCompany}
       />
 
-      {/* ADD NEW COMPANY TO DIRECTORY MODAL */}
+      {/* ADD / EDIT COMPANY IN DIRECTORY MODAL */}
       <AddDirectoryCompanyModal
         isOpen={isAddDirectoryModalOpen}
-        onClose={() => setIsAddDirectoryModalOpen(false)}
+        onClose={() => {
+          setIsAddDirectoryModalOpen(false);
+          setSelectedNotListedForAdd(null);
+          setEditingDirectoryCompany(null);
+        }}
         onSave={handleSaveDirectoryCompany}
+        company={editingDirectoryCompany || selectedNotListedForAdd}
+        isEdit={Boolean(editingDirectoryCompany)}
       />
 
       {/* VIEW / EDIT / ADD TO LIST MODAL FOR DIRECTORY & NOT LISTED */}
@@ -345,6 +407,14 @@ export default function CompanyLogoManagement() {
         company={viewingCompany}
         isNotListed={isModalFromNotListed}
         onAddToList={handleConfirmAddToList}
+        onOpenAddDirectoryModal={(companyData) => {
+          setIsViewModalOpen(false);
+          setViewingCompany(null);
+          setIsModalFromNotListed(false);
+          setSelectedNotListedForAdd(companyData);
+          setIsAddDirectoryModalOpen(true);
+        }}
+        onEdit={handleOpenEditDirectoryModal}
         onDelete={handleDeleteFromModal}
         onSave={handleSaveNotListedCompany}
       />
