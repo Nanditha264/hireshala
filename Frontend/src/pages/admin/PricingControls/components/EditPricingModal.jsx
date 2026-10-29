@@ -80,16 +80,16 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 pb-4 flex items-start justify-between border-b border-slate-100">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-50/70 flex items-center justify-center shrink-0">
+        <div className="p-5 pb-4 flex items-start justify-between border-b border-slate-100">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-lg bg-blue-50/80 flex items-center justify-center shrink-0">
               {getSectionIcon(formData.iconType)}
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+              <h2 className="text-base font-semibold text-slate-800 leading-snug">
                 Edit {formData.title}
               </h2>
-              <p className="text-xs text-slate-500 font-normal mt-0.5">
+              <p className="text-xs text-slate-400 font-light mt-0.5">
                 Update the pricing, limits, and availability for this section.
               </p>
             </div>
@@ -104,15 +104,15 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-5">
+        <div className="p-5 overflow-y-auto space-y-4">
           {/* Section Availability Toggle Card */}
-          <div className="rounded-xl border border-blue-100/80 bg-blue-50/20 p-4 flex items-center justify-between">
+          <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 flex items-center justify-between">
             <div>
-              <h4 className="text-xs sm:text-sm font-semibold text-slate-900">
+              <h4 className="text-xs font-medium text-slate-800">
                 Section availability
               </h4>
-              <p className="text-xs text-slate-500 font-normal mt-0.5">
-                Turn this option on or off in the demo.
+              <p className="text-xs text-slate-400 font-light mt-0.5">
+                Turn this option on or off.
               </p>
             </div>
             <button
@@ -120,12 +120,12 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
               role="switch"
               aria-checked={formData.isAvailable}
               onClick={handleToggleAvailability}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                formData.isAvailable ? "bg-blue-600" : "bg-slate-300"
+              className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                formData.isAvailable ? "bg-[#005DF6]" : "bg-slate-300"
               }`}
             >
               <span
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
                   formData.isAvailable ? "translate-x-5" : "translate-x-0"
                 }`}
               />
@@ -134,10 +134,10 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
 
           {/* Form Fields: Paid Job Post */}
           {formData.id === "paidJobPost" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={`space-y-3.5 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-normal text-slate-600 mb-1">
                     Price per job
                   </label>
                   <div className="relative">
@@ -519,26 +519,21 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 px-6 border-t border-slate-100 flex items-center justify-between bg-slate-50/40">
-          <span className="text-[11px] text-slate-400 font-normal">
-            Demo configuration
-          </span>
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
-            >
-              Save section
-            </button>
-          </div>
+        <div className="p-4 px-6 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-slate-50/40">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+          >
+            Save section
+          </button>
         </div>
       </div>
     </div>

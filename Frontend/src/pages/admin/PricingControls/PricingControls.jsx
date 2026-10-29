@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import toast from "react-hot-toast";
-import { RotateCcw, Save, Info } from "lucide-react";
+import { RotateCcw, Save } from "lucide-react";
 import { initialPricingData } from "./data/pricingControlsData";
 import PricingCard from "./components/PricingCard";
 import EditPricingModal from "./components/EditPricingModal";
@@ -51,7 +51,7 @@ export default function PricingControls() {
     } catch {
       // ignore
     }
-    toast.success("Settings reset to demo defaults");
+    toast.success("Settings reset to defaults");
   };
 
   const handleSaveChangesAll = () => {
@@ -66,31 +66,18 @@ export default function PricingControls() {
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif] max-w-7xl mx-auto">
 
-      {/* Demo Configuration Banner */}
-      <div className="rounded-xl border border-blue-200/60 bg-blue-50/40 p-4 text-slate-700 flex items-start gap-3">
-        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-        <div className="space-y-0.5 text-xs">
-          <span className="font-semibold text-slate-900 block sm:inline mr-1.5">
-            Demo configuration
-          </span>
-          <span className="text-slate-600 font-normal">
-            Settings are saved in this browser demo only. A backend connection is required to publish changes to live portals.
-          </span>
-        </div>
-      </div>
-
       {/* Section 1: Recruiter Pricing */}
       <div className="space-y-3 pt-1">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+          <h2 className="text-xs sm:text-sm font-semibold text-slate-800">
             Recruiter pricing
           </h2>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-xs font-light text-slate-400">
             2 sections
           </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <PricingCard
             data={pricingData.freeJobPost}
             onEdit={handleEdit}
@@ -103,12 +90,12 @@ export default function PricingControls() {
       </div>
 
       {/* Section 2: Candidate programs & services */}
-      <div className="space-y-4 pt-3">
+      <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+          <h2 className="text-xs sm:text-sm font-semibold text-slate-800">
             Candidate programs & services
           </h2>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-xs font-light text-slate-400">
             4 sections
           </span>
         </div>
