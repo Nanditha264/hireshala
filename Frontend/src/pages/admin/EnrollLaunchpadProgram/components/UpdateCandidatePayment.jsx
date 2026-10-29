@@ -220,7 +220,6 @@ const UpdateCandidatePayment = ({
                                     Verified — Receipt confirmed
                                 </option>
                                 <option value="Pending">Pending verification</option>
-                                <option value="Rejected">Rejected — Not confirmed</option>
                             </select>
                         </label>
 

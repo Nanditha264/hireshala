@@ -45,18 +45,19 @@ export default function ViewProfileModal({
   const program = student.program || "Corporate Launchpad";
   const fee = student.fee || 120000;
 
-  // Local state for candidate status and payments
-  const [currentStatus, setCurrentStatus] = useState(
-    student.currentStatus || "Registration Completed"
-  );
+  // Local state for candidate status and payments (Registration Completed is deprecated/removed)
+  const normalizedInitialStatus =
+    student.currentStatus === "Registration Completed"
+      ? "Not Approved"
+      : student.currentStatus || "Not Approved";
+
+  const [currentStatus, setCurrentStatus] = useState(normalizedInitialStatus);
   const [payments, setPayments] = useState(student.payments || []);
 
   const [showPayment, setShowPayment] = useState(false);
   const [editingPaymentId, setEditingPaymentId] = useState(null);
   const [showApproval, setShowApproval] = useState(false);
-  const [approval, setApproval] = useState(
-    student.currentStatus || "Registration Completed"
-  );
+  const [approval, setApproval] = useState(normalizedInitialStatus);
 
   const [paymentForm, setPaymentForm] = useState({
     amount: "",
@@ -71,8 +72,12 @@ export default function ViewProfileModal({
 
   // Sync state when selected student changes
   useEffect(() => {
-    setCurrentStatus(student.currentStatus || "Registration Completed");
-    setApproval(student.currentStatus || "Registration Completed");
+    const st =
+      student.currentStatus === "Registration Completed"
+        ? "Not Approved"
+        : student.currentStatus || "Not Approved";
+    setCurrentStatus(st);
+    setApproval(st);
     setPayments(student.payments || []);
     setEditingPaymentId(null);
     setError("");
@@ -107,6 +112,32 @@ export default function ViewProfileModal({
 
   const received = Math.min(fee, initialDeposit + verifiedPaymentsSum);
   const balance = Math.max(0, fee - received);
+
+  // When balance reaches 0, status automatically goes to "Payment Completed"
+  useEffect(() => {
+    if (
+      balance === 0 &&
+      currentStatus !== "Payment Completed" &&
+      currentStatus !== "Onboarded"
+    ) {
+      setCurrentStatus("Payment Completed");
+      setApproval("Payment Completed");
+      if (onUpdateStudent) {
+        onUpdateStudent({
+          ...student,
+          currentStatus: "Payment Completed",
+          paymentCompleteDate:
+            student.paymentCompleteDate && student.paymentCompleteDate !== "—"
+              ? student.paymentCompleteDate
+              : new Date().toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                }),
+        });
+      }
+    }
+  }, [balance, currentStatus, onUpdateStudent, student]);
 
   const updatePaymentField = (key, value) => {
     setPaymentForm((prev) => ({ ...prev, [key]: value }));
@@ -344,9 +375,8 @@ export default function ViewProfileModal({
         return "bg-purple-50/80 text-purple-600 border-purple-100";
       case "Onboarded":
         return "bg-teal-50/80 text-teal-600 border-teal-100";
-      case "Registration Completed":
       default:
-        return "bg-blue-50/80 text-blue-600 border-blue-100";
+        return "bg-purple-50/80 text-purple-700 border-purple-100";
     }
   };
 
@@ -867,9 +897,6 @@ export default function ViewProfileModal({
                 onChange={(e) => setApproval(e.target.value)}
                 className={inputClass}
               >
-                <option value="Registration Completed">
-                  Registration Completed
-                </option>
                 <option value="Approved">Approved</option>
                 <option value="Not Approved">Not Approved</option>
                 <option value="Approved/Payment Due">Approved/Payment Due</option>

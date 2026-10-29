@@ -60,14 +60,27 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
 }) {
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
 
-  // Compute Time Cycle: counted after Approved Date (60 - days since approval, can be negative)
+  // Compute Time Cycle: Only for Approved/Payment Due (counted from Approved Date, 60 days down to minus e.g. -6 days left)
   const timeCycleDisplay = useMemo(() => {
-    if (student.currentStatus === "Payment Completed" || student.currentStatus === "Onboarded") {
+    const st = student.currentStatus;
+
+    if (st === "Payment Completed") {
       return { label: "Completed", style: { color: "#0D9488", background: "#F0FDFA", borderColor: "#99F6E4" } };
+    }
+    if (st === "Onboarded") {
+      return { label: "Onboarded", style: { color: "#0D9488", background: "#F0FDFA", borderColor: "#99F6E4" } };
+    }
+    if (st === "Rejected") {
+      return { label: "Rejected", style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" } };
+    }
+
+    // Days count ONLY happens for Approved/Payment Due
+    if (st !== "Approved/Payment Due" && st !== "Payment Due") {
+      return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
     }
 
     if (!student.approvedDate || student.approvedDate === "—") {
-      return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
+      return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
     }
 
     try {
@@ -82,7 +95,7 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       }
 
       if (!appDate || isNaN(appDate.getTime())) {
-        return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
+        return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
       }
 
       const today = new Date();
@@ -92,9 +105,9 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       const remaining = 60 - daysPassed;
 
       if (remaining < 0) {
-        // Can go into minus as requested: e.g. "-5 days"
+        // Can go into minus as requested: e.g. "-6 days left"
         return {
-          label: `${remaining} days`,
+          label: `${remaining} days left`,
           style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" },
         };
       }
@@ -112,7 +125,7 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
         style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" },
       };
     } catch {
-      return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
+      return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
     }
   }, [student.approvedDate, student.currentStatus]);
 
