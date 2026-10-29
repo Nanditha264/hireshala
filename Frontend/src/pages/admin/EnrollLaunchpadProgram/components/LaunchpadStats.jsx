@@ -51,7 +51,6 @@ export default memo(function LaunchpadStats({
       label: "All",
       value: stats.all ?? 248,
     },
-
     {
       id: "Not Approved",
       label: "Not Approved",
@@ -75,7 +74,7 @@ export default memo(function LaunchpadStats({
     {
       id: "Rejected",
       label: "Rejected",
-      value: stats.registrationCompleted ?? 49,
+      value: stats.rejected ?? 49,
     },
   ];
 

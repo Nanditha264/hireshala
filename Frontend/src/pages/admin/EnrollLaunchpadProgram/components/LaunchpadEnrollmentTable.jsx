@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { memo, useState, useMemo } from "react";
 import { Info, ArrowUpDown } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../../components/admin/common/ViewButton";
@@ -12,6 +12,12 @@ export const StatusBadge = memo(function StatusBadge({ status }) {
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/60 whitespace-nowrap">
           Registration Completed
+        </span>
+      );
+    case "Rejected":
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]/60 whitespace-nowrap">
+          Rejected
         </span>
       );
     case "Not Approved":
@@ -59,6 +65,55 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
   onViewStudent,
 }) {
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
+
+  // Compute Time Cycle: 60 - days since registration
+  const timeCycleDisplay = useMemo(() => {
+    if (student.currentStatus === "Payment Completed" || student.currentStatus === "Onboarded") {
+      return { label: "Completed", style: { color: "#0D9488", background: "#F0FDFA", borderColor: "#99F6E4" } };
+    }
+    try {
+      // Reliably parse "15 Oct 2026" style dates
+      const MONTHS = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
+      const parts = String(student.registrationDate).trim().split(" ");
+      let regDate;
+      if (parts.length === 3 && MONTHS[parts[1]] !== undefined) {
+        regDate = new Date(Number(parts[2]), MONTHS[parts[1]], Number(parts[0]));
+      } else {
+        regDate = new Date(student.registrationDate);
+      }
+      if (!regDate || isNaN(regDate.getTime())) {
+        return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      regDate.setHours(0, 0, 0, 0);
+      const daysPassed = Math.floor((today - regDate) / (1000 * 60 * 60 * 24));
+      const remaining = 60 - daysPassed;
+
+      if (remaining < 0) {
+        // Past 60-day window — show "X days ago"
+        return {
+          label: `${Math.abs(remaining)} days ago`,
+          style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" },
+        };
+      }
+      if (remaining === 0) {
+        return { label: "Last day", style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" } };
+      }
+      if (remaining <= 10) {
+        return {
+          label: `${remaining} days left`,
+          style: { color: "#EA580C", background: "#FFF7ED", borderColor: "#FED7AA" },
+        };
+      }
+      return {
+        label: `${remaining} days left`,
+        style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" },
+      };
+    } catch {
+      return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
+    }
+  }, [student.registrationDate, student.currentStatus]);
 
   return (
     <tr className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600">
@@ -109,6 +164,30 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
       {/* Registration Date */}
       <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
         {student.registrationDate}
+      </td>
+
+      {/* Approved Date */}
+      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        {student.approvedDate || "—"}
+      </td>
+
+      {/* Time Cycle */}
+      <td className="px-3 py-2.5 whitespace-nowrap">
+        <span
+          style={{
+            ...timeCycleDisplay.style,
+            borderWidth: "1px",
+            borderStyle: "solid",
+          }}
+          className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap"
+        >
+          {timeCycleDisplay.label}
+        </span>
+      </td>
+
+      {/* Payment Complete Date */}
+      <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        {student.paymentCompleteDate || "—"}
       </td>
 
       {/* Current Status */}
@@ -268,20 +347,27 @@ export default memo(function LaunchpadEnrollmentTable({
                 </div>
               </th>
               <th
-                onClick={() => onSort && onSort("jobRole")}
+                onClick={() => onSort && onSort("approvedDate")}
                 className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
-                  <span>Approved Date </span>
+                  <span>Approved Date</span>
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
               <th
-                onClick={() => onSort && onSort("jobRole")}
+                className="px-3 py-3 font-medium text-slate-400"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Time Cycle</span>
+                </div>
+              </th>
+              <th
+                onClick={() => onSort && onSort("paymentCompleteDate")}
                 className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >
                 <div className="flex items-center gap-1">
-                  <span>Payment complete date</span>
+                  <span>Payment Complete Date</span>
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
@@ -311,7 +397,7 @@ export default memo(function LaunchpadEnrollmentTable({
           <tbody>
             {students.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-12 text-center text-slate-400 text-sm">
+                <td colSpan={14} className="py-12 text-center text-slate-400 text-sm">
                   No students found matching your selected filters.
                 </td>
               </tr>

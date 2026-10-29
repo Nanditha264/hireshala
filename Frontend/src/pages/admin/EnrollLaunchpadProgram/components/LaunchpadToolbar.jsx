@@ -13,18 +13,10 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
 }) {
   const tabs = [
     { id: "All", label: "All", count: stats.all ?? 248 },
-    {
-      id: "Reject",
-      label: "Reject",
-      count: stats.registrationCompleted ?? 49,
-    },
+    { id: "Rejected", label: "Rejected", count: stats.rejected ?? 49 },
     { id: "Not Approved", label: "Not Approved", count: stats.approved ?? 51 },
     { id: "Approved/Payment Due", label: "Approved/Payment Due", count: stats.paymentDue ?? 51 },
-    {
-      id: "Payment Completed",
-      label: "Payment Completed",
-      count: stats.paymentCompleted ?? 49,
-    },
+    { id: "Payment Completed", label: "Payment Completed", count: stats.paymentCompleted ?? 49 },
     { id: "Onboarded", label: "Onboarded", count: stats.onboarded ?? 48 },
   ];
 

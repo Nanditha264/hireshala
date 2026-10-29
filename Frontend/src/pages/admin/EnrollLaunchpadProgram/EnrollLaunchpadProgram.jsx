@@ -27,7 +27,7 @@ export default function EnrollLaunchpadProgram() {
   const stats = useMemo(() => {
     const counts = {
       all: allStudents.length,
-      registrationCompleted: 0,
+      rejected: 0,
       approved: 0,
       paymentDue: 0,
       paymentCompleted: 0,
@@ -35,7 +35,7 @@ export default function EnrollLaunchpadProgram() {
     };
 
     allStudents.forEach((s) => {
-      if (s.currentStatus === "Registration Completed") counts.registrationCompleted += 1;
+      if (s.currentStatus === "Rejected") counts.rejected += 1;
       else if (s.currentStatus === "Not Approved" || s.currentStatus === "Approved") counts.approved += 1;
       else if (s.currentStatus === "Approved/Payment Due" || s.currentStatus === "Payment Due") counts.paymentDue += 1;
       else if (s.currentStatus === "Payment Completed") counts.paymentCompleted += 1;
@@ -351,6 +351,14 @@ export default function EnrollLaunchpadProgram() {
                   <span className="text-slate-500 font-normal">Registration Date:</span>
                   <span className="font-normal text-slate-600">{selectedStudent.registrationDate}</span>
                 </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-normal">Approved Date:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.approvedDate || "—"}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-500 font-normal">Payment Complete Date:</span>
+                  <span className="font-normal text-slate-600">{selectedStudent.paymentCompleteDate || "—"}</span>
+                </div>
               </div>
 
               {/* Payment Details Box */}
@@ -376,7 +384,7 @@ export default function EnrollLaunchpadProgram() {
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {[
-                    "Registration Completed",
+                    "Rejected",
                     "Not Approved",
                     "Approved/Payment Due",
                     "Payment Completed",
