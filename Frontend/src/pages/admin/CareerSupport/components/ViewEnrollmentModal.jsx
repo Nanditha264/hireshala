@@ -68,7 +68,7 @@ function ViewEnrollmentModal({
               <span className="text-xs text-slate-400 font-normal block">
                 Subscription Plan
               </span>
-              <span className="text-base sm:text-base font-semibold text-slate-900 mt-1 block">
+              <span className="text-base font-semibold text-slate-900 mt-1 block">
                 {enrollment.subscriptionPlan}
               </span>
             </div>
@@ -78,7 +78,7 @@ function ViewEnrollmentModal({
               <span className="text-xs text-slate-400 font-normal block">
                 Enrollment Date
               </span>
-              <span className="text-base sm:text-base font-semibold text-slate-900 mt-1 block">
+              <span className="text-base font-semibold text-slate-900 mt-1 block">
                 {enrollment.enrollmentDate}
               </span>
             </div>
@@ -88,7 +88,7 @@ function ViewEnrollmentModal({
               <span className="text-xs text-slate-400 font-normal block">
                 Expiry Date
               </span>
-              <span className="text-base sm:text-base font-semibold text-slate-900 mt-1 block">
+              <span className="text-base font-semibold text-slate-900 mt-1 block">
                 {enrollment.expiryDate}
               </span>
             </div>

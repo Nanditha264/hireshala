@@ -268,6 +268,24 @@ export default memo(function LaunchpadEnrollmentTable({
                 </div>
               </th>
               <th
+                onClick={() => onSort && onSort("jobRole")}
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Approved Date </span>
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                </div>
+              </th>
+              <th
+                onClick={() => onSort && onSort("jobRole")}
+                className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
+              >
+                <div className="flex items-center gap-1">
+                  <span>Payment complete date</span>
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
+                </div>
+              </th>
+              <th
                 onClick={() => onSort && onSort("currentStatus")}
                 className="px-3 py-3 cursor-pointer hover:text-slate-600 font-medium text-slate-400"
               >

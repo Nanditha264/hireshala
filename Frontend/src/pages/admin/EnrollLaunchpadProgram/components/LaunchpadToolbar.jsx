@@ -14,8 +14,8 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
   const tabs = [
     { id: "All", label: "All", count: stats.all ?? 248 },
     {
-      id: "Registration Completed",
-      label: "Registration Completed",
+      id: "Reject",
+      label: "Reject",
       count: stats.registrationCompleted ?? 49,
     },
     { id: "Not Approved", label: "Not Approved", count: stats.approved ?? 51 },
@@ -37,11 +37,10 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
             key={tab.id}
             type="button"
             onClick={() => onSelectStatus(tab.id)}
-            className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-[12px] font-medium whitespace-nowrap transition-all cursor-pointer ${
-              isActive
-                ? "bg-[#0A58D0] text-white shadow-2xs"
-                : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/90 shadow-2xs"
-            }`}
+            className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-[12px] font-medium whitespace-nowrap transition-all cursor-pointer ${isActive
+              ? "bg-[#0A58D0] text-white shadow-2xs"
+              : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200/90 shadow-2xs"
+              }`}
           >
             <span>{tab.label}</span>
             <span className="ml-1.5 opacity-90 font-normal">({tab.count})</span>
@@ -112,13 +111,12 @@ export default memo(function LaunchpadToolbar({
           <button
             type="button"
             onClick={() => setShowRoleMenu((prev) => !prev)}
-            className={`h-10 inline-flex items-center justify-between gap-2 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[155px] shadow-2xs ${
-              showRoleMenu
-                ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
-                : selectedRole !== "All Roles"
+            className={`h-10 inline-flex items-center justify-between gap-2 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[155px] shadow-2xs ${showRoleMenu
+              ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
+              : selectedRole !== "All Roles"
                 ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-medium"
                 : "border-slate-200 hover:border-slate-300 text-slate-600"
-            }`}
+              }`}
           >
             <div className="flex flex-col leading-tight min-w-0">
               <span className="text-[10px] text-slate-400 font-normal">Job Role</span>
@@ -127,9 +125,8 @@ export default memo(function LaunchpadToolbar({
               </span>
             </div>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
-                showRoleMenu ? "rotate-180 text-[#0A58D0]" : ""
-              }`}
+              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showRoleMenu ? "rotate-180 text-[#0A58D0]" : ""
+                }`}
             />
           </button>
 
@@ -143,11 +140,10 @@ export default memo(function LaunchpadToolbar({
                     onRoleChange(role);
                     setShowRoleMenu(false);
                   }}
-                  className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
-                    selectedRole === role
-                      ? "bg-blue-50/70 text-[#0A58D0] font-medium"
-                      : "text-slate-600 hover:bg-slate-50 font-normal"
-                  }`}
+                  className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${selectedRole === role
+                    ? "bg-blue-50/70 text-[#0A58D0] font-medium"
+                    : "text-slate-600 hover:bg-slate-50 font-normal"
+                    }`}
                 >
                   <span>{role}</span>
                   {selectedRole === role && (
