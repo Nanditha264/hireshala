@@ -1,183 +1,209 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
-export default function SelectionTrackerTable({ selections, onViewDetails }) {
+export default function SelectionTrackerTable({
+  selections = [],
+  onViewDetails,
+}) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selections]);
+
+  const totalEntries = selections.length;
+  const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const endIndex = Math.min(startIndex + rowsPerPage, totalEntries);
+  const currentRecords = selections.slice(startIndex, endIndex);
+
   const getSelectionTypeBadge = (type) => {
     switch (type) {
       case "Internship":
-        return "bg-sky-50 text-[#0284c7] border-sky-200/80";
+        return "bg-sky-50 text-[#0284c7] border-sky-200/60";
       case "Company Job Posting":
-        return "bg-purple-50 text-[#9333ea] border-purple-200/80";
+        return "bg-purple-50 text-purple-600 border-purple-200/60";
       case "Premium Opportunities":
-        return "bg-amber-50 text-[#b45309] border-amber-200/80";
+        return "bg-amber-50 text-amber-700 border-amber-200/60";
       default:
-        return "bg-slate-50 text-slate-700 border-slate-200";
+        return "bg-slate-50 text-slate-600 border-slate-200/60";
     }
   };
 
   const getJoiningStatusBadge = (status) => {
     switch (status) {
       case "Joined":
-        return "bg-emerald-50 text-[#059669] border-emerald-200/80";
+        return "bg-emerald-50 text-emerald-600 border-emerald-200/60";
       case "Offer Received":
-        return "bg-amber-50 text-[#b45309] border-amber-200/80";
+        return "bg-amber-50 text-amber-700 border-amber-200/60";
       case "Selected":
-        return "bg-blue-50 text-[#0d6efd] border-blue-200/80";
+        return "bg-blue-50 text-[#005DF6] border-blue-200/60";
       case "Not Joined / Declined":
-        return "bg-rose-50 text-[#e11d48] border-rose-200/80";
+        return "bg-rose-50 text-rose-700 border-rose-200/60";
       default:
-        return "bg-slate-50 text-slate-700 border-slate-200";
+        return "bg-slate-50 text-slate-600 border-slate-200/60";
     }
   };
 
-  if (selections.length === 0) {
-    return (
-      <div className="py-16 text-center text-slate-400">
-        <p className="text-sm font-medium">No selection records found matching the filters.</p>
-        <p className="text-xs text-slate-400 mt-1">Try resetting filters or adjusting search criteria.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="overflow-x-auto scrollbar-thin relative">
-      <table className="w-full text-left text-xs border-separate border-spacing-0">
-        <thead>
-          <tr className="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap text-center w-12 bg-slate-50/80">S. No.</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Student Name</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Student ID</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Mobile No.</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Email ID</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap text-center bg-slate-50/80">Selection Type</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Company Name</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Recruiter Name</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Role / Profile</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Selection Date</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Offered Compensation</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Location</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap bg-slate-50/80">Work Mode</th>
-            <th className="border-b border-slate-200 px-4 py-3.5 whitespace-nowrap text-center bg-slate-50/80">Joining Status</th>
-            
-            {/* Fixed Sticky Actions Column Header without left line */}
-            <th className="sticky right-0 z-20 bg-[#F8FAFC] border-b border-slate-200 px-4 py-3.5 whitespace-nowrap text-center min-w-[110px]">
-              Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody className="text-slate-700">
-          {selections.map((item, index) => (
-            <tr
-              key={item.id}
-              className="hover:bg-slate-50/80 transition-colors group"
-            >
-              {/* S. No. */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-center font-semibold text-slate-500">
-                {index + 1}
-              </td>
-
-              {/* Student Name */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => onViewDetails && onViewDetails(item)}
-                  className="font-bold text-slate-900 hover:text-[#0D6EFD] transition-colors cursor-pointer text-left"
-                >
-                  {item.studentName}
-                </button>
-              </td>
-
-              {/* Student ID Column */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap font-medium text-slate-600">
-                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200/60 font-mono">
-                  {item.studentId}
-                </span>
-              </td>
-
-              {/* Mobile No. */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-600 font-medium">
-                {item.mobileNo}
-              </td>
-
-              {/* Email ID */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-600">
-                {item.email}
-              </td>
-
-              {/* Selection Type Badge */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-center">
-                <span
-                  className={`inline-block px-3 py-1 rounded-full text-[11px] font-semibold border ${getSelectionTypeBadge(
-                    item.selectionType
-                  )}`}
-                >
-                  {item.selectionType}
-                </span>
-              </td>
-
-              {/* Company Name */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap font-bold text-slate-900">
-                {item.companyName}
-              </td>
-
-              {/* Recruiter Name */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-700 font-medium">
-                {item.recruiterName}
-              </td>
-
-              {/* Role / Profile */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-800 font-medium">
-                {item.role}
-              </td>
-
-              {/* Selection Date */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-600">
-                {item.selectionDateDisplay}
-              </td>
-
-              {/* Offered Compensation */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap">
-                <div className="font-bold text-slate-900">
-                  {item.offeredCompensation}
-                </div>
-                <div className="text-[11px] text-slate-400 font-medium mt-0.5">
-                  {item.compensationType}
-                </div>
-              </td>
-
-              {/* Location */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-700">
-                {item.location}
-              </td>
-
-              {/* Work Mode */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-slate-700">
-                {item.workMode}
-              </td>
-
-              {/* Joining Status */}
-              <td className="border-b border-slate-100 px-4 py-4 whitespace-nowrap text-center">
-                <span
-                  className={`inline-block px-3 py-1 rounded-full text-[11px] font-semibold border ${getJoiningStatusBadge(
-                    item.joiningStatus
-                  )}`}
-                >
-                  {item.joiningStatus}
-                </span>
-              </td>
-
-              {/* Actions (Fixed / Sticky Column without left line, using CareerSupport ViewButton) */}
-              <td className="sticky right-0 z-10 bg-white group-hover:bg-[#F8FAFC] border-b border-slate-100 px-4 py-3.5 whitespace-nowrap text-center min-w-[110px] transition-colors">
-                <ViewButton
-                  onClick={() => onViewDetails && onViewDetails(item)}
-                  label="View"
-                  className="mx-auto"
-                />
-              </td>
+    <div className="w-full">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left border-collapse text-[11px] font-['Inter',sans-serif]">
+          <thead>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 whitespace-nowrap text-center w-12">S.No</th>
+              <th className="py-3 px-3 whitespace-nowrap">Student Name</th>
+              <th className="py-3 px-3 whitespace-nowrap">Student ID</th>
+              <th className="py-3 px-3 whitespace-nowrap">Mobile No.</th>
+              <th className="py-3 px-3 whitespace-nowrap">Email ID</th>
+              <th className="py-3 px-3 whitespace-nowrap text-center">Selection Type</th>
+              <th className="py-3 px-3 whitespace-nowrap">Company Name</th>
+              <th className="py-3 px-3 whitespace-nowrap">Recruiter Name</th>
+              <th className="py-3 px-3 whitespace-nowrap">Role / Profile</th>
+              <th className="py-3 px-3 whitespace-nowrap">Selection Date</th>
+              <th className="py-3 px-3 whitespace-nowrap">Offered Compensation</th>
+              <th className="py-3 px-3 whitespace-nowrap">Location</th>
+              <th className="py-3 px-3 whitespace-nowrap">Work Mode</th>
+              <th className="py-3 px-3 whitespace-nowrap text-center">Joining Status</th>
+              <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20">
+                Actions
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-slate-100 font-normal text-slate-600 bg-white">
+            {currentRecords.length === 0 ? (
+              <tr>
+                <td colSpan={15} className="py-10 text-center text-slate-400 font-normal">
+                  No selection records found matching your filters.
+                </td>
+              </tr>
+            ) : (
+              currentRecords.map((item, index) => (
+                <tr
+                  key={item.id}
+                  className="hover:bg-blue-50/30 transition-colors group"
+                >
+                  {/* S. No. */}
+                  <td className="py-2.5 px-3 text-slate-400 font-normal text-center whitespace-nowrap">
+                    {startIndex + index + 1}
+                  </td>
+
+                  {/* Student Name */}
+                  <td className="py-2.5 px-3 font-normal text-slate-700 whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => onViewDetails && onViewDetails(item)}
+                      className="font-normal text-slate-700 hover:text-blue-600 transition-colors cursor-pointer text-left"
+                    >
+                      {item.studentName}
+                    </button>
+                  </td>
+
+                  {/* Student ID */}
+                  <td className="py-2.5 px-3 font-normal text-blue-600 whitespace-nowrap">
+                    {item.studentId}
+                  </td>
+
+                  {/* Mobile No. */}
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-normal">
+                    {item.mobileNo}
+                  </td>
+
+                  {/* Email ID */}
+                  <td className="py-2.5 px-3 text-slate-400 whitespace-nowrap font-normal">
+                    {item.email}
+                  </td>
+
+                  {/* Selection Type Badge */}
+                  <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal border ${getSelectionTypeBadge(
+                        item.selectionType
+                      )}`}
+                    >
+                      {item.selectionType}
+                    </span>
+                  </td>
+
+                  {/* Company Name */}
+                  <td className="py-2.5 px-3 font-normal text-slate-700 whitespace-nowrap">
+                    {item.companyName}
+                  </td>
+
+                  {/* Recruiter Name */}
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-normal">
+                    {item.recruiterName}
+                  </td>
+
+                  {/* Role / Profile */}
+                  <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap font-normal">
+                    {item.role}
+                  </td>
+
+                  {/* Selection Date */}
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-normal">
+                    {item.selectionDateDisplay}
+                  </td>
+
+                  {/* Offered Compensation */}
+                  <td className="py-2.5 px-3 whitespace-nowrap">
+                    <div className="font-medium text-slate-700">
+                      {item.offeredCompensation}
+                    </div>
+                    <div className="text-[10px] text-slate-400 font-normal mt-0.5">
+                      {item.compensationType}
+                    </div>
+                  </td>
+
+                  {/* Location */}
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-normal">
+                    {item.location}
+                  </td>
+
+                  {/* Work Mode */}
+                  <td className="py-2.5 px-3 text-slate-500 whitespace-nowrap font-normal">
+                    {item.workMode}
+                  </td>
+
+                  {/* Joining Status */}
+                  <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal border ${getJoiningStatusBadge(
+                        item.joiningStatus
+                      )}`}
+                    >
+                      {item.joiningStatus}
+                    </span>
+                  </td>
+
+                  {/* Actions (Sticky Column matching PaymentTable) */}
+                  <td className="py-2 px-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.05)] z-10 transition-colors">
+                    <ViewButton
+                      onClick={() => onViewDetails && onViewDetails(item)}
+                      label="View"
+                    />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination Component matching PaymentTable */}
+      <CommonPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalEntries}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setCurrentPage}
+        onRowsPerPageChange={(size) => {
+          setRowsPerPage(size);
+          setCurrentPage(1);
+        }}
+      />
     </div>
   );
 }

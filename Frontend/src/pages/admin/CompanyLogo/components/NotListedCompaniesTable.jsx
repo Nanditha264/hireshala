@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
 export default function NotListedCompaniesTable({
   companies = [],
@@ -8,73 +9,98 @@ export default function NotListedCompaniesTable({
   onAddToList,
   onViewCompany,
 }) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [companies]);
+
+  const totalEntries = companies.length;
+  const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const endIndex = Math.min(startIndex + rowsPerPage, totalEntries);
+  const currentRecords = companies.slice(startIndex, endIndex);
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+    <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs overflow-hidden font-['Inter',sans-serif]">
       {/* CARD HEADER */}
-      <div className="p-5 md:px-6 border-b border-slate-100 flex items-center justify-between">
-        <h2 className="text-base font-bold text-[#0F172A]">
+      <div className="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between">
+        <h2 className="text-sm sm:text-base font-medium text-slate-700">
           Not Listed Companies (Pending Approvals)
         </h2>
-        <span className="text-xs font-semibold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+        <span className="px-2.5 py-0.5 bg-amber-50 text-amber-700 rounded-full text-[11px] font-normal border border-amber-200/60">
           Pending: {companies.length}
         </span>
       </div>
 
       {/* TABLE */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left border-collapse text-[11px] font-['Inter',sans-serif]">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-bold text-slate-700 uppercase tracking-wider select-none">
-              <th className="py-3.5 px-4 text-center w-16 text-slate-500">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 text-center w-12 font-medium text-slate-400 whitespace-nowrap">
                 S.NO
               </th>
-              <th className="py-3.5 px-4">COMPANY NAME</th>
-              <th className="py-3.5 px-4">RECRUITER NAME</th>
-              <th className="py-3.5 px-4">WEBSITE</th>
-              <th className="py-3.5 px-4 text-center">DELETE BUTTON</th>
-              <th className="py-3.5 px-4 text-center">ADD TO LIST BUTTON</th>
-              <th className="py-3.5 px-4 text-center">VIEW BUTTON</th>
+              <th className="py-3 px-3 font-medium text-slate-400 whitespace-nowrap">
+                COMPANY NAME
+              </th>
+              <th className="py-3 px-3 font-medium text-slate-400 whitespace-nowrap">
+                RECRUITER NAME
+              </th>
+              <th className="py-3 px-3 font-medium text-slate-400 whitespace-nowrap">
+                WEBSITE
+              </th>
+              <th className="py-3 px-3 text-center font-medium text-slate-400 whitespace-nowrap">
+                DELETE BUTTON
+              </th>
+              <th className="py-3 px-3 text-center font-medium text-slate-400 whitespace-nowrap">
+                ADD TO LIST BUTTON
+              </th>
+              <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20">
+                VIEW BUTTON
+              </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-100 bg-white">
-            {companies.length === 0 ? (
+          <tbody className="divide-y divide-slate-100 font-normal text-slate-600 bg-white">
+            {currentRecords.length === 0 ? (
               <tr>
                 <td
                   colSpan={7}
-                  className="py-12 text-center text-slate-400 text-xs"
+                  className="py-10 text-center text-slate-400 font-normal"
                 >
                   No pending companies waiting for approval.
                 </td>
               </tr>
             ) : (
-              companies.map((row, idx) => (
+              currentRecords.map((row, idx) => (
                 <tr
-                  key={row.id}
-                  className="hover:bg-slate-50/60 transition-colors border-b border-slate-100 text-xs text-slate-700"
+                  key={row.id || idx}
+                  className="hover:bg-blue-50/30 transition-colors group"
                 >
                   {/* S.NO */}
-                  <td className="px-4 py-3.5 text-center font-normal text-slate-500">
-                    {row.sNo || idx + 1}
+                  <td className="py-2.5 px-3 text-center font-normal text-slate-400 whitespace-nowrap">
+                    {startIndex + idx + 1}
                   </td>
 
                   {/* COMPANY NAME */}
-                  <td className="px-4 py-3.5 font-bold text-slate-800 whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-normal text-slate-700 whitespace-nowrap">
                     {row.companyName}
                   </td>
 
                   {/* RECRUITER NAME */}
-                  <td className="px-4 py-3.5 font-medium text-slate-600 whitespace-nowrap">
+                  <td className="py-2.5 px-3 font-normal text-slate-500 whitespace-nowrap">
                     {row.recruiterName}
                   </td>
 
                   {/* WEBSITE */}
-                  <td className="px-4 py-3.5 whitespace-nowrap font-medium">
+                  <td className="py-2.5 px-3 whitespace-nowrap font-normal">
                     <a
                       href={row.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-blue-600 hover:text-blue-800 hover:underline inline-flex items-center gap-1"
+                      className="text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 font-normal"
                     >
                       {row.website}
                       <ExternalLink size={11} className="opacity-70" />
@@ -82,29 +108,29 @@ export default function NotListedCompaniesTable({
                   </td>
 
                   {/* DELETE BUTTON */}
-                  <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-center whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => onDeleteCompany?.(row)}
-                      className="px-4 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition cursor-pointer active:scale-95"
+                      className="px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-normal border border-rose-200/60 transition cursor-pointer active:scale-95"
                     >
                       Delete
                     </button>
                   </td>
 
                   {/* ADD TO LIST BUTTON */}
-                  <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-center whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => onAddToList?.(row)}
-                      className="px-4 py-1.5 rounded-full bg-[#00875A] hover:bg-[#00724c] text-white text-xs font-semibold shadow-xs transition cursor-pointer active:scale-95"
+                      className="px-3.5 py-1 rounded-full bg-[#00875A] hover:bg-[#00724c] text-white text-[10px] font-normal shadow-2xs transition cursor-pointer active:scale-95"
                     >
                       Add to List
                     </button>
                   </td>
 
-                  {/* VIEW BUTTON */}
-                  <td className="px-4 py-3 text-center whitespace-nowrap">
+                  {/* VIEW BUTTON (Sticky column) */}
+                  <td className="py-2 px-3 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.05)] z-10 transition-colors">
                     <ViewButton
                       onClick={() => onViewCompany?.(row)}
                       label="View"
@@ -116,6 +142,19 @@ export default function NotListedCompaniesTable({
           </tbody>
         </table>
       </div>
+
+      {/* Pagination Footer */}
+      <CommonPagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        totalItems={totalEntries}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setCurrentPage}
+        onRowsPerPageChange={(size) => {
+          setRowsPerPage(size);
+          setCurrentPage(1);
+        }}
+      />
     </div>
   );
 }
