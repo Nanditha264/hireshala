@@ -1,22 +1,15 @@
-import React, { memo } from "react";
-import { X, Mail, Phone, Award } from "lucide-react";
+import React from "react";
+import { X, Phone, Mail, Award } from "lucide-react";
 
 function ViewEnrollmentModal({
   enrollment,
   isOpen,
   onClose,
-  onUpdateStatus,
 }) {
   if (!isOpen || !enrollment) return null;
 
-  const isExpired = enrollment.status === "Expired";
-
-  const handleToggleStatus = () => {
-    if (onUpdateStatus) {
-      const nextStatus = isExpired ? "Active" : "Expired";
-      onUpdateStatus(enrollment.uniqueId || enrollment.id, nextStatus);
-    }
-  };
+  const currentStatus = enrollment.status || "Active";
+  const isExpired = currentStatus === "Expired";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto font-['Inter',sans-serif]">
@@ -148,26 +141,15 @@ function ViewEnrollmentModal({
             </div>
           </div>
 
-          {/* Candidate Profile Card */}
-          <div className="rounded-2xl border border-slate-100 p-5 bg-white space-y-3 text-xs sm:text-sm text-slate-700 font-normal">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-[#8A9FB8]">
-              CANDIDATE PROFILE
+          {/* MENTORSHIP GOALS */}
+          <div className="p-4 rounded-xl border border-slate-100 bg-[#FAFBFD] space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Career Guidance Needs & Goals
             </h4>
 
             <p>
               <strong className="font-bold text-slate-900">College:</strong>{" "}
               {enrollment.college || "Delhi Technological University (DTU)"}
-            </p>
-
-            <p>
-              <strong className="font-bold text-slate-900">Branch:</strong>{" "}
-              {enrollment.branch || "Computer Science Engineering"}{" "}
-              {enrollment.degree ? `(${enrollment.degree})` : "(B.Tech)"}
-            </p>
-
-            <p>
-              <strong className="font-bold text-slate-900">Batch / Passing Year:</strong>{" "}
-              {enrollment.yearOfPassing || "2025"}
             </p>
           </div>
         </div>

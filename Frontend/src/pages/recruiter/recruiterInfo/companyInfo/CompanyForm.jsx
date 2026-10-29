@@ -1,6 +1,6 @@
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef, useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { Check, Info, Loader2 } from "lucide-react";
+import { Check, Info, Loader2, ChevronDown } from "lucide-react";
 
 import {
   EMAIL_REGEX,
@@ -8,6 +8,7 @@ import {
   ERROR_CLASS as ERROR_CLASSES,
 } from "../formConstants";
 import { companyInfo } from "../../../../services/recuriter/recruiter-profile";
+import { INITIAL_COMPANY_DIRECTORY } from "../../../admin/CompanyLogo/data/mockCompanyDirectoryData";
 
 const sanitizePhoneNumber = (value, maxLength = 10) =>
   value.replace(/\D/g, "").slice(0, maxLength);
@@ -24,10 +25,60 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({ mode: "onTouched" });
 
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
+  const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
+  const companyDropdownRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const companyInput = watch("organizationName") || "";
+
+  useEffect(() => {
+    register("organizationName", {
+      required: FIELD_ERROR_MESSAGES.required("Company Name"),
+    });
+  }, [register]);
+
+  const filteredCompanies = useMemo(() => {
+    const q = (companyInput || "").trim().toLowerCase();
+    if (!q) return INITIAL_COMPANY_DIRECTORY;
+    return INITIAL_COMPANY_DIRECTORY.filter((c) =>
+      c.companyName.toLowerCase().includes(q)
+    );
+  }, [companyInput]);
+
+  const handleSelectCompany = (comp) => {
+    setValue("organizationName", comp.companyName, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+    setIsCompanyDropdownOpen(false);
+
+    if (comp.companyWebsite && !watch("websiteUrl")) {
+      setValue("websiteUrl", comp.companyWebsite, { shouldDirty: true });
+    }
+  };
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (
+        companyDropdownRef.current &&
+        !companyDropdownRef.current.contains(e.target)
+      ) {
+        setIsCompanyDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, []);
 
   // Load existing data from localStorage or API
   useEffect(() => {
@@ -56,9 +107,10 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
           const rawData = response.data?.data;
           if (rawData && !Array.isArray(rawData)) {
             const apiData = rawData.company || rawData;
+            const compName =
+              apiData.organizationName || apiData.companyName || "";
             const formData = {
-              organizationName:
-                apiData.organizationName || apiData.companyName || "",
+              organizationName: compName,
               officeEmail:
                 apiData.officialEmail || apiData.officeEmail || apiData.email || "",
               contactNo:
@@ -77,6 +129,8 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               fullAddress:
                 apiData.fullAddress || apiData.companyDescription || "",
             };
+
+            // Set form values from API
 
             Object.keys(formData).forEach((key) => {
               if (formData[key]) {
@@ -217,23 +271,140 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
 
         {/* Fields Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
-          {/* Company Name */}
-          <div>
+          {/* Company Name (Unified Combobox: Enter manually or click dropdown arrow to select) */}
+          <div className="relative" ref={companyDropdownRef}>
             <label
               htmlFor="organizationName"
               className="text-[11px] font-bold text-[#344054] uppercase tracking-wider mb-1.5 block"
             >
               COMPANY NAME <span className="text-red-500 font-bold ml-0.5">*</span>
             </label>
-            <input
-              id="organizationName"
-              type="text"
-              placeholder="Registered company name"
-              className={getInputClass(errors.organizationName)}
-              {...register("organizationName", {
-                required: FIELD_ERROR_MESSAGES.required("Company Name"),
-              })}
-            />
+
+            <div className="relative">
+              <input
+                id="organizationName"
+                type="text"
+                autoComplete="off"
+                placeholder="Enter company name"
+                className={`${getInputClass(errors.organizationName)} pr-10`}
+                value={companyInput}
+                onChange={(e) => {
+                  setValue("organizationName", e.target.value, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  });
+                  setIsCompanyDropdownOpen(true);
+                }}
+                onFocus={() => setIsCompanyDropdownOpen(true)}
+                onClick={() => setIsCompanyDropdownOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    if (filteredCompanies.length > 0 && companyInput.trim()) {
+                      const exactMatch = filteredCompanies.find(
+                        (c) =>
+                          c.companyName.toLowerCase() ===
+                          companyInput.trim().toLowerCase()
+                      );
+                      if (exactMatch) {
+                        handleSelectCompany(exactMatch);
+                      }
+                    }
+                    setIsCompanyDropdownOpen(false);
+                  } else if (e.key === "Escape") {
+                    setIsCompanyDropdownOpen(false);
+                  }
+                }}
+                ref={inputRef}
+              />
+
+              {/* Dropdown Chevron inside the box */}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsCompanyDropdownOpen((prev) => !prev);
+                }}
+                className="absolute right-0 top-0 bottom-0 px-3 text-slate-400 hover:text-slate-600 flex items-center justify-center transition cursor-pointer"
+                title="View directory companies"
+                tabIndex={-1}
+              >
+                <ChevronDown
+                  size={18}
+                  className={`transition-transform duration-200 ${
+                    isCompanyDropdownOpen ? "rotate-180 text-[#155EEF]" : ""
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Dropdown Suggestions */}
+            {isCompanyDropdownOpen && (
+              <div className="absolute left-0 right-0 top-full mt-1.5 z-50 bg-white border border-[#E2E8F0] rounded-xl shadow-xl overflow-hidden py-1 max-h-56 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                  <span>Directory Companies</span>
+                  <span className="text-[10px] font-normal text-slate-400">
+                    Click to select
+                  </span>
+                </div>
+
+                {filteredCompanies.length > 0 ? (
+                  filteredCompanies.map((c) => {
+                    const isSelected =
+                      c.companyName.toLowerCase() ===
+                      companyInput.toLowerCase().trim();
+                    return (
+                      <button
+                        key={c.id || c.companyName}
+                        type="button"
+                        onClick={() => handleSelectCompany(c)}
+                        className={`w-full text-left px-3.5 py-2.5 text-xs flex items-center justify-between transition cursor-pointer ${
+                          isSelected
+                            ? "bg-blue-50 text-[#155EEF] font-bold"
+                            : "text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                        }`}
+                      >
+                        <span>{c.companyName}</span>
+                        {c.companyIcon ? (
+                          <img
+                            src={c.companyIcon}
+                            alt={c.companyName}
+                            className="w-5 h-5 object-contain shrink-0"
+                          />
+                        ) : (
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded font-normal ${
+                              isSelected
+                                ? "bg-blue-100 text-[#155EEF]"
+                                : "bg-slate-100 text-slate-500"
+                            }`}
+                          >
+                            {c.companyType || "Company"}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div
+                    onClick={() => setIsCompanyDropdownOpen(false)}
+                    className="px-3.5 py-2.5 text-xs text-slate-600 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer flex items-center justify-between transition"
+                  >
+                    <div className="flex flex-col">
+                      <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                        Custom Company
+                      </span>
+                      <span className="font-semibold text-slate-800 text-xs truncate max-w-[220px]">
+                        &ldquo;{companyInput}&rdquo;
+                      </span>
+                    </div>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-[#155EEF] font-medium shrink-0">
+                      Use this name
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {errors.organizationName && (
               <span className={ERROR_CLASSES}>
                 {errors.organizationName.message}

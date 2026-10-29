@@ -102,7 +102,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: UserCheck,
     },
     {
-      name: "Selection Tracker",
+      name: "Selected Student Tracker",
       path: "/admin/selection-tracker",
       icon: ClipboardCheck,
     },

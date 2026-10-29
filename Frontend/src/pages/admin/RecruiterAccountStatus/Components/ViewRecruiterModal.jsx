@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Check } from 'lucide-react';
+import { X, Check, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import StatusConfirmationModal from './StatusConfirmationModal';
 
 export default function ViewRecruiterModal({
@@ -10,6 +10,8 @@ export default function ViewRecruiterModal({
   onDelete,
   onRequestConfirmation,
 }) {
+  const [activeSectionTab, setActiveSectionTab] = useState('all');
+  const [showIdNumber, setShowIdNumber] = useState(false);
   const [localConfirmation, setLocalConfirmation] = useState({
     isOpen: false,
     actionType: 'approve',
@@ -19,36 +21,213 @@ export default function ViewRecruiterModal({
 
   if (!isOpen || !recruiter) return null;
 
-  const infoFields = [
-    { label: 'Company Name', value: recruiter.company },
-    { label: 'Recruiter Name', value: recruiter.name },
+  // 1. Personal Information (Matching Image 1)
+  const personalInfoFields = [
+    {
+      label: 'First Name',
+      value:
+        recruiter.firstName ||
+        recruiter.name?.split(' ')[0] ||
+        '—',
+    },
+    {
+      label: 'Last Name',
+      value:
+        recruiter.lastName ||
+        recruiter.name?.split(' ').slice(1).join(' ') ||
+        '—',
+    },
+    {
+      label: 'Personal / Work Email',
+      value: recruiter.personalEmail || recruiter.email || '—',
+    },
+    {
+      label: 'Phone Number',
+      value: recruiter.contactNo || recruiter.mobile || '—',
+    },
+    {
+      label: 'WhatsApp Number',
+      value: recruiter.whatsappNo || recruiter.mobile || '—',
+    },
+    {
+      label: 'Designation',
+      value: recruiter.designation || 'Recruiter',
+    },
+    {
+      label: 'Employee ID',
+      value:
+        recruiter.employeeId ||
+        `EMP-${recruiter.uniqueId?.replace('HSR-', '') || '743579'}`,
+    },
+    {
+      label: 'LinkedIn Profile',
+      value:
+        recruiter.linkedinProfile ||
+        recruiter.linkedInUrl ||
+        'https://www.linkedin.com/in/recruiter',
+      isLink: true,
+    },
+    {
+      label: 'Work Location',
+      value: recruiter.workLocation || recruiter.location || '—',
+    },
+  ];
+
+  // 2. Identity Verification (Matching Image 2)
+  const identityFields = [
+    {
+      label: 'Government ID Type',
+      value:
+        recruiter.governmentIdType ||
+        recruiter.idProofType ||
+        'Aadhaar Card',
+    },
+    {
+      label: 'ID Number',
+      value: recruiter.idNumber || '234565433456',
+      isMaskable: true,
+    },
+  ];
+
+  // 3. Company Information (Matching Image 3)
+  const companyInfoFields = [
+    {
+      label: 'Company Name',
+      value: recruiter.organizationName || recruiter.company || '—',
+    },
+    {
+      label: 'Official Company Email',
+      value:
+        recruiter.officialCompanyEmail ||
+        recruiter.officeEmail ||
+        `contact@${(recruiter.company || 'company').toLowerCase().replace(/\s+/g, '')}.com`,
+    },
+    {
+      label: 'Company Contact Number',
+      value:
+        recruiter.companyContactNumber ||
+        recruiter.companyContactNo ||
+        '+91 22 6789 0000',
+    },
+    {
+      label: 'Company WhatsApp',
+      value:
+        recruiter.companyWhatsapp ||
+        recruiter.whatsappNo ||
+        '+91 98765 43210',
+    },
+    {
+      label: 'LinkedIn Company Page',
+      value:
+        recruiter.linkedinCompanyPage ||
+        recruiter.companyLinkedin ||
+        `https://www.linkedin.com/company/${(recruiter.company || 'company').toLowerCase().replace(/\s+/g, '')}`,
+      isLink: true,
+    },
+    {
+      label: 'Instagram Profile',
+      value:
+        recruiter.instagramProfile ||
+        recruiter.instagram ||
+        `https://instagram.com/${(recruiter.company || 'company').toLowerCase().replace(/\s+/g, '')}`,
+      isLink: true,
+    },
+    {
+      label: 'Company Website',
+      value: recruiter.websiteUrl || recruiter.website || '—',
+      isLink: true,
+    },
+  ];
+
+  // 4. Business & Registration Details (Matching Image 4)
+  const businessDetailsFields = [
+    {
+      label: 'Registration Number',
+      value: recruiter.registrationNumber || '234565434567890',
+    },
+    {
+      label: 'CIN Number',
+      value: recruiter.cinNumber || '234567876543234567',
+    },
+    {
+      label: 'Year Founded',
+      value: recruiter.yearFounded || '2018',
+    },
+    {
+      label: 'Company Size',
+      value: recruiter.companySize || '1–10 employees',
+    },
+    {
+      label: 'Headquarters Location',
+      value:
+        recruiter.headquartersLocation ||
+        recruiter.headquarters ||
+        recruiter.location ||
+        '—',
+    },
+    {
+      label: 'Full Company Address',
+      value:
+        recruiter.fullCompanyAddress ||
+        recruiter.fullAddress ||
+        `${recruiter.headquarters || recruiter.location || 'Nesco IT Park'}, India`,
+      fullWidth: true,
+    },
+  ];
+
+  // 5. Account & Verification Status (Metadata from Image 5)
+  const accountStatusFields = [
     { label: 'Unique ID', value: recruiter.uniqueId },
-    { label: 'Recruiter Designation', value: recruiter.designation },
-    { label: 'Email ID', value: recruiter.email },
-    { label: 'Mobile No.', value: recruiter.mobile },
-    { label: 'Location', value: recruiter.location },
-    { label: 'Company Website', value: recruiter.website || '—' },
-    { label: 'Company Size', value: recruiter.companySize },
-    { label: 'Headquarters', value: recruiter.headquarters },
     { label: 'Account Creation Date', value: recruiter.accountCreationDate },
-    { label: 'Account Status', value: recruiter.status },
+    { label: 'Account Status', value: recruiter.status, isStatusBadge: true },
+    { label: 'Access Status', value: recruiter.accessStatus || 'Not blocked' },
     { label: 'Last Login', value: recruiter.lastLogin },
     { label: 'Profile Complete', value: recruiter.profileComplete || 'Yes' },
     { label: 'First Job Submitted', value: recruiter.firstJobSubmitted || 'Yes' },
-    { label: 'Access Status', value: recruiter.accessStatus || 'Not blocked' },
-    ...(recruiter.idProofType
-      ? [
-        { label: 'ID Proof Type', value: recruiter.idProofType },
-        { label: 'ID Number', value: recruiter.idNumber || 'Review required' },
-      ]
-      : []),
-    ...(recruiter.cinNumber
-      ? [{ label: 'CIN Number', value: recruiter.cinNumber }]
-      : []),
-    ...(recruiter.registrationNumber
-      ? [{ label: 'Registration No.', value: recruiter.registrationNumber }]
-      : []),
   ];
+
+  const allSections = [
+    {
+      id: 'personal',
+      num: '01',
+      title: 'Personal Information',
+      subtitle: 'Your contact details for hiring communication',
+      fields: personalInfoFields,
+    },
+    {
+      id: 'identity',
+      num: '02',
+      title: 'Identity Verification',
+      subtitle: 'Complete this section only if identity verification is required',
+      fields: identityFields,
+    },
+    {
+      id: 'company',
+      num: '01',
+      title: 'Company Information',
+      subtitle: 'Official contact details and online profiles',
+      fields: companyInfoFields,
+    },
+    {
+      id: 'business',
+      num: '02',
+      title: 'Business & Registration Details',
+      subtitle: 'Help us identify and verify your organization',
+      fields: businessDetailsFields,
+    },
+    {
+      id: 'account',
+      num: '05',
+      title: 'Account & Verification Status',
+      subtitle: 'Recruiter account credentials and verification overview',
+      fields: accountStatusFields,
+    },
+  ];
+
+  const visibleSections =
+    activeSectionTab === 'all'
+      ? allSections
+      : allSections.filter((sec) => sec.id === activeSectionTab);
 
   const triggerConfirmation = (actionType, onConfirm, targetStatus = '') => {
     if (onRequestConfirmation) {
@@ -68,20 +247,33 @@ export default function ViewRecruiterModal({
     }
   };
 
-  const isBlocked = recruiter.accessStatus === 'Blocked' || recruiter.status === 'Blacklist';
+  const isBlocked =
+    recruiter.accessStatus === 'Blocked' || recruiter.status === 'Blacklist';
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]">
-        <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-          {/* Header */}
-          <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-slate-100">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">{recruiter.company}</h2>
-              <p className="text-xs text-slate-500 mt-1">
-                {recruiter.name} · {recruiter.uniqueId} · {recruiter.status}
-              </p>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px] font-['Inter',sans-serif]">
+        <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-150">
+          {/* HEADER */}
+          <div className="flex items-start justify-between px-6 pt-5 pb-4 border-b border-slate-100 bg-[#FAFBFD]">
+            <div className="flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#005DF6]/10 text-[#005DF6] flex items-center justify-center font-bold text-base border border-[#005DF6]/20 shrink-0 shadow-2xs">
+                {recruiter.companyInitials ||
+                  (recruiter.company || 'CO').slice(0, 2).toUpperCase()}
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900 leading-tight">
+                  {recruiter.company}
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5 font-medium">
+                  {recruiter.name} · {recruiter.uniqueId} ·{' '}
+                  <span className="font-semibold text-slate-700">
+                    {recruiter.status}
+                  </span>
+                </p>
+              </div>
             </div>
+
             <button
               type="button"
               onClick={onClose}
@@ -91,36 +283,157 @@ export default function ViewRecruiterModal({
             </button>
           </div>
 
-          {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-            {/* 3-Column Info Tiles Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-              {infoFields.map((field) => (
-                <div
-                  key={field.label}
-                  className="bg-white border border-slate-200/80 rounded-xl px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
-                >
-                  <p className="text-[11px] font-medium text-slate-400">{field.label}</p>
-                  <p className="text-xs font-semibold text-slate-900 mt-0.5 truncate" title={field.value}>
-                    {field.value}
-                  </p>
-                </div>
-              ))}
-            </div>
+          {/* SECTION NAVIGATION PILLS */}
+          <div className="px-6 py-2.5 border-b border-slate-100 bg-white flex items-center gap-2 overflow-x-auto scrollbar-none">
+            {[
+              { id: 'all', label: 'All Sections' },
+              { id: 'personal', num: '01', label: 'Personal Info' },
+              { id: 'identity', num: '02', label: 'Identity Verification' },
+              { id: 'company', num: '01', label: 'Company Info' },
+              { id: 'business', num: '02', label: 'Business Details' },
+              { id: 'account', num: '05', label: 'Account Status' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSectionTab(tab.id)}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95 ${
+                  activeSectionTab === tab.id
+                    ? 'bg-[#005DF6] text-white shadow-2xs'
+                    : 'bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-slate-100 hover:text-slate-800'
+                }`}
+              >
+                {tab.num && (
+                  <span
+                    className={`text-[10px] px-1 py-0.2 rounded font-bold ${
+                      activeSectionTab === tab.id
+                        ? 'bg-white/20 text-white'
+                        : 'bg-white border border-slate-200 text-slate-500'
+                    }`}
+                  >
+                    {tab.num}
+                  </span>
+                )}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
 
-            {/* Company Overview */}
+          {/* SCROLLABLE BODY */}
+          <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+            {visibleSections.map((sec) => (
+              <div key={sec.id} className="space-y-3">
+                {/* SECTION TITLE & SUBTITLE (Matching Images 1-4) */}
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-md bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center border border-blue-200/70 shrink-0">
+                    {sec.num}
+                  </span>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-800 leading-tight">
+                      {sec.title}
+                    </h3>
+                    <p className="text-[11px] text-slate-400 font-normal">
+                      {sec.subtitle}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 3-COLUMN INFO TILES GRID (Matching Image 5) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                  {sec.fields.map((field) => (
+                    <div
+                      key={field.label}
+                      className={`${
+                        field.fullWidth
+                          ? 'col-span-1 sm:col-span-2 md:col-span-3'
+                          : ''
+                      } bg-white border border-slate-200/80 rounded-xl px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition hover:border-slate-300`}
+                    >
+                      <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                        {field.label}
+                      </p>
+
+                      {/* Maskable ID Field with Eye Toggle */}
+                      {field.isMaskable ? (
+                        <div className="flex items-center justify-between gap-2 mt-0.5">
+                          <p className="text-xs font-semibold text-slate-900 tracking-wider font-mono">
+                            {showIdNumber ? field.value : '••••••••••••'}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setShowIdNumber(!showIdNumber)}
+                            className="text-slate-400 hover:text-slate-700 p-0.5 rounded cursor-pointer transition"
+                            title={showIdNumber ? 'Hide ID' : 'Show ID'}
+                          >
+                            {showIdNumber ? (
+                              <EyeOff size={14} />
+                            ) : (
+                              <Eye size={14} />
+                            )}
+                          </button>
+                        </div>
+                      ) : field.isLink && field.value && field.value !== '—' ? (
+                        /* Clickable Link */
+                        <a
+                          href={
+                            field.value.startsWith('http')
+                              ? field.value
+                              : `https://${field.value}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline mt-0.5 inline-flex items-center gap-1 truncate max-w-full"
+                          title={field.value}
+                        >
+                          <span className="truncate">{field.value}</span>
+                          <ExternalLink
+                            size={11}
+                            className="shrink-0 opacity-70"
+                          />
+                        </a>
+                      ) : field.isStatusBadge ? (
+                        /* Status Badge */
+                        <div className="mt-1">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60 inline-block">
+                            {field.value}
+                          </span>
+                        </div>
+                      ) : (
+                        /* Standard Field Value */
+                        <p
+                          className={`text-xs font-semibold text-slate-900 mt-0.5 ${
+                            field.fullWidth
+                              ? 'leading-relaxed break-words'
+                              : 'truncate'
+                          }`}
+                          title={field.value}
+                        >
+                          {field.value}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {/* COMPANY OVERVIEW */}
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 mb-2">Company overview</h4>
-              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+              <h4 className="text-xs font-semibold text-slate-900 mb-2">
+                Company overview
+              </h4>
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
                 {recruiter.overview ||
-                  `${recruiter.company} provides business operations, staffing and technology services to growing companies.`}
+                  `${recruiter.company || 'The company'} provides business operations, staffing and technology services to growing companies.`}
               </div>
             </div>
 
-            {/* Admin Review Notes */}
+            {/* ADMIN REVIEW NOTES */}
             <div>
-              <h4 className="text-xs font-semibold text-slate-900 mb-2">Admin review notes</h4>
-              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+              <h4 className="text-xs font-semibold text-slate-900 mb-2">
+                Admin review notes
+              </h4>
+              <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">
                 {recruiter.adminNotes ||
                   'First job submitted and awaiting admin review before it can go live.'}
               </div>
@@ -130,18 +443,22 @@ export default function ViewRecruiterModal({
             </div>
           </div>
 
-          {/* Footer Actions with Confirmation Required */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-white border-t border-slate-100">
+          {/* FOOTER ACTIONS */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 bg-[#FAFBFD] border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2">
               {/* Approve & Verify Button */}
               <button
                 type="button"
                 onClick={() =>
-                  triggerConfirmation('approve', () => {
-                    onUpdateStatus?.(recruiter.id, 'Verified', 'Not blocked');
-                  }, 'Verified')
+                  triggerConfirmation(
+                    'approve',
+                    () => {
+                      onUpdateStatus?.(recruiter.id, 'Verified', 'Not blocked');
+                    },
+                    'Verified'
+                  )
                 }
-                className="inline-flex items-center gap-1.5 bg-[#005DF6] hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 bg-[#005DF6] hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-2xs transition-colors cursor-pointer active:scale-95"
               >
                 <Check size={14} strokeWidth={2.5} />
                 Approve & Verify
@@ -151,31 +468,38 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  triggerConfirmation('reject', () => {
-                    onUpdateStatus?.(recruiter.id, 'Rejected');
-                  }, 'Rejected')
+                  triggerConfirmation(
+                    'reject',
+                    () => {
+                      onUpdateStatus?.(recruiter.id, 'Rejected');
+                    },
+                    'Rejected'
+                  )
                 }
-                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
               >
                 Reject
               </button>
-
-              {/* Edit Profile Button */}
-
 
               {/* Block / Unblock Access Button */}
               <button
                 type="button"
                 onClick={() =>
-                  triggerConfirmation(isBlocked ? 'unblock' : 'block', () => {
-                    onUpdateStatus?.(
-                      recruiter.id,
-                      recruiter.status === 'Blacklist' && isBlocked ? 'Verified' : recruiter.status,
-                      isBlocked ? 'Not blocked' : 'Blocked'
-                    );
-                  }, isBlocked ? 'Not blocked' : 'Blocked')
+                  triggerConfirmation(
+                    isBlocked ? 'unblock' : 'block',
+                    () => {
+                      onUpdateStatus?.(
+                        recruiter.id,
+                        recruiter.status === 'Blacklist' && isBlocked
+                          ? 'Verified'
+                          : recruiter.status,
+                        isBlocked ? 'Not blocked' : 'Blocked'
+                      );
+                    },
+                    isBlocked ? 'Not blocked' : 'Blocked'
+                  )
                 }
-                className="border border-amber-300 text-amber-700 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                className="border border-amber-300 text-amber-700 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
               >
                 {isBlocked ? 'Unblock Access' : 'Block Access'}
               </button>
@@ -184,11 +508,15 @@ export default function ViewRecruiterModal({
               <button
                 type="button"
                 onClick={() =>
-                  triggerConfirmation('blacklist', () => {
-                    onUpdateStatus?.(recruiter.id, 'Blacklist', 'Blocked');
-                  }, 'Blacklist')
+                  triggerConfirmation(
+                    'blacklist',
+                    () => {
+                      onUpdateStatus?.(recruiter.id, 'Blacklist', 'Blocked');
+                    },
+                    'Blacklist'
+                  )
                 }
-                className="border border-purple-300 text-purple-700 hover:bg-purple-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                className="border border-purple-300 text-purple-700 hover:bg-purple-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
               >
                 Blacklist
               </button>
@@ -202,7 +530,7 @@ export default function ViewRecruiterModal({
                     onClose();
                   })
                 }
-                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
               >
                 Delete
               </button>
@@ -211,7 +539,7 @@ export default function ViewRecruiterModal({
             <button
               type="button"
               onClick={onClose}
-              className="border border-slate-300 text-slate-700 hover:bg-slate-50 px-5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+              className="border border-slate-300 text-slate-700 hover:bg-slate-100 px-5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -223,7 +551,9 @@ export default function ViewRecruiterModal({
       {!onRequestConfirmation && (
         <StatusConfirmationModal
           isOpen={localConfirmation.isOpen}
-          onClose={() => setLocalConfirmation((prev) => ({ ...prev, isOpen: false }))}
+          onClose={() =>
+            setLocalConfirmation((prev) => ({ ...prev, isOpen: false }))
+          }
           onConfirm={localConfirmation.onConfirm}
           actionType={localConfirmation.actionType}
           recruiter={recruiter}
@@ -233,3 +563,4 @@ export default function ViewRecruiterModal({
     </>
   );
 }
+

@@ -6,7 +6,7 @@ export default function SelectionTrackerHeader({ onResetFilters, onExportCsv }) 
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Student Selection Tracker
+          Selected Student Tracker
         </h1>
         <p className="text-xs text-slate-500 mt-1">
           Track student selections across internships, company job postings, and managed hiring.

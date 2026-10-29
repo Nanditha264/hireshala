@@ -39,7 +39,7 @@ const PAGE_TITLES = {
   "/admin/settings": "Settings",
   "/admin/profile": "My Profile",
   "/admin/managed-hiring": "Managed Hiring",
-  "/admin/selection-tracker": "Selection Tracker",
+  "/admin/selection-tracker": "Selected Student Tracker",
   "/admin/dashboard/support-tickets": "Support Tickets",
   "/admin/dashboard/refunds": "Refund Status",
   "/admin/dashboard/add-employer": "Add Employer",
