@@ -43,12 +43,23 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
   );
 });
 
+const STATUS_OPTIONS = [
+  "All",
+  "Not Approved",
+  "Approved/Payment Due",
+  "Payment Completed",
+  "Onboarded",
+  "Rejected",
+];
+
 /**
- * Filter Toolbar (Search + Job Role + Date Range Popover + Clear Filters) inside the white card
+ * Filter Toolbar (Search + Current Status + Job Role + Date Range Popover + Clear Filters) inside the white card
  */
 export default memo(function LaunchpadToolbar({
   searchQuery = "",
   onSearchChange,
+  activeStatus = "All",
+  onSelectStatus,
   selectedRole = "All Roles",
   onRoleChange,
   fromDate = "",
@@ -58,12 +69,17 @@ export default memo(function LaunchpadToolbar({
   onClearFilters,
 }) {
   const [showRoleMenu, setShowRoleMenu] = useState(false);
+  const [showStatusMenu, setShowStatusMenu] = useState(false);
   const roleMenuRef = useRef(null);
+  const statusMenuRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (roleMenuRef.current && !roleMenuRef.current.contains(e.target)) {
         setShowRoleMenu(false);
+      }
+      if (statusMenuRef.current && !statusMenuRef.current.contains(e.target)) {
+        setShowStatusMenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -96,8 +112,62 @@ export default memo(function LaunchpadToolbar({
         </div>
       </div>
 
-      {/* Right Actions: Job Role + Registration Date Range Popover + Clear Filters */}
+      {/* Right Actions: Current Status + Job Role + Date Range Popover + Clear Filters */}
       <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap xl:flex-nowrap shrink-0">
+        {/* Current Status Dropdown */}
+        <div className="relative" ref={statusMenuRef}>
+          <button
+            type="button"
+            onClick={() => setShowStatusMenu((prev) => !prev)}
+            className={`h-10 inline-flex items-center justify-between gap-2 px-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-all cursor-pointer select-none bg-white min-w-[155px] shadow-2xs ${
+              showStatusMenu
+                ? "border-[#0A58D0] ring-2 ring-[#0A58D0]/10"
+                : activeStatus !== "All"
+                ? "border-[#0A58D0] bg-blue-50/40 text-[#0A58D0] font-medium"
+                : "border-slate-200 hover:border-slate-300 text-slate-600"
+            }`}
+          >
+            <div className="flex flex-col leading-tight min-w-0">
+              <span className="text-[10px] text-slate-400 font-normal">
+                Current Status
+              </span>
+              <span className="truncate font-medium text-slate-700">
+                {activeStatus === "All" ? "All Statuses" : activeStatus}
+              </span>
+            </div>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${
+                showStatusMenu ? "rotate-180 text-[#0A58D0]" : ""
+              }`}
+            />
+          </button>
+
+          {showStatusMenu && (
+            <div className="absolute left-0 xl:left-auto xl:right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
+              {STATUS_OPTIONS.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => {
+                    onSelectStatus && onSelectStatus(st);
+                    setShowStatusMenu(false);
+                  }}
+                  className={`w-full px-3.5 py-2 text-left text-xs sm:text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
+                    activeStatus === st
+                      ? "bg-blue-50/70 text-[#0A58D0] font-medium"
+                      : "text-slate-600 hover:bg-slate-50 font-normal"
+                  }`}
+                >
+                  <span>{st === "All" ? "All Statuses" : st}</span>
+                  {activeStatus === st && (
+                    <Check className="w-3.5 h-3.5 text-[#0A58D0]" />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         {/* Job Role Dropdown */}
         <div className="relative" ref={roleMenuRef}>
           <button

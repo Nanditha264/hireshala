@@ -52,7 +52,7 @@ export const INITIAL_STUDENTS_DATA = [
     jobRole: "Software Developer",
     registrationDate: "10 Apr 2026",
     approvedDate: "—", paymentCompleteDate: "—",
-    currentStatus: "Registration Completed",
+    currentStatus: "Not Approved",
     paidAmount: "₹1,000", totalAmount: "₹1,19,000",
     fee: 120000, program: "Corporate Launchpad",
     college: "IIT Delhi", degree: "B.Tech Computer Science",

@@ -8,12 +8,6 @@ import ViewButton from "../../../../components/admin/common/ViewButton";
  */
 export const StatusBadge = memo(function StatusBadge({ status }) {
   switch (status) {
-    case "Registration Completed":
-      return (
-        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/60 whitespace-nowrap">
-          Registration Completed
-        </span>
-      );
     case "Rejected":
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]/60 whitespace-nowrap">
@@ -66,39 +60,46 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
 }) {
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
 
-  // Compute Time Cycle: 60 - days since registration
+  // Compute Time Cycle: counted after Approved Date (60 - days since approval, can be negative)
   const timeCycleDisplay = useMemo(() => {
     if (student.currentStatus === "Payment Completed" || student.currentStatus === "Onboarded") {
       return { label: "Completed", style: { color: "#0D9488", background: "#F0FDFA", borderColor: "#99F6E4" } };
     }
+
+    if (!student.approvedDate || student.approvedDate === "—") {
+      return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
+    }
+
     try {
-      // Reliably parse "15 Oct 2026" style dates
+      // Reliably parse "15 Apr 2026" or YYYY-MM-DD style dates
       const MONTHS = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
-      const parts = String(student.registrationDate).trim().split(" ");
-      let regDate;
+      const parts = String(student.approvedDate).trim().split(" ");
+      let appDate;
       if (parts.length === 3 && MONTHS[parts[1]] !== undefined) {
-        regDate = new Date(Number(parts[2]), MONTHS[parts[1]], Number(parts[0]));
+        appDate = new Date(Number(parts[2]), MONTHS[parts[1]], Number(parts[0]));
       } else {
-        regDate = new Date(student.registrationDate);
+        appDate = new Date(student.approvedDate);
       }
-      if (!regDate || isNaN(regDate.getTime())) {
-        return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
+
+      if (!appDate || isNaN(appDate.getTime())) {
+        return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
       }
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      regDate.setHours(0, 0, 0, 0);
-      const daysPassed = Math.floor((today - regDate) / (1000 * 60 * 60 * 24));
+      appDate.setHours(0, 0, 0, 0);
+      const daysPassed = Math.floor((today - appDate) / (1000 * 60 * 60 * 24));
       const remaining = 60 - daysPassed;
 
       if (remaining < 0) {
-        // Past 60-day window — show "X days ago"
+        // Can go into minus as requested: e.g. "-5 days"
         return {
-          label: `${Math.abs(remaining)} days ago`,
+          label: `${remaining} days`,
           style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" },
         };
       }
       if (remaining === 0) {
-        return { label: "Last day", style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" } };
+        return { label: "0 days left", style: { color: "#DC2626", background: "#FEF2F2", borderColor: "#FECACA" } };
       }
       if (remaining <= 10) {
         return {
@@ -111,9 +112,9 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
         style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" },
       };
     } catch {
-      return { label: "60 days left", style: { color: "#16A34A", background: "#F0FDF4", borderColor: "#86EFAC" } };
+      return { label: "—", style: { color: "#94A3B8", background: "#F8FAFC", borderColor: "#E2E8F0" } };
     }
-  }, [student.registrationDate, student.currentStatus]);
+  }, [student.approvedDate, student.currentStatus]);
 
   return (
     <tr className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600">

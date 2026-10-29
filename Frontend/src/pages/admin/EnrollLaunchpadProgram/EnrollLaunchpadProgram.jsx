@@ -10,8 +10,14 @@ import {
 } from "./data/launchpadEnrollmentsData";
 
 export default function EnrollLaunchpadProgram() {
-  // All 248 students generated with exact top 10 matching screenshot
-  const [allStudents, setAllStudents] = useState(() => generateFullLaunchpadData());
+  // All 248 students generated with exact top 10 matching screenshot (normalizing any legacy "Registration Completed" to "Not Approved")
+  const [allStudents, setAllStudents] = useState(() =>
+    generateFullLaunchpadData().map((s) =>
+      s.currentStatus === "Registration Completed"
+        ? { ...s, currentStatus: "Not Approved" }
+        : s
+    )
+  );
   const [activeStatus, setActiveStatus] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState("All Roles");
@@ -256,6 +262,8 @@ export default function EnrollLaunchpadProgram() {
           <LaunchpadToolbar
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
+            activeStatus={activeStatus}
+            onSelectStatus={handleSelectStatus}
             selectedRole={selectedRole}
             onRoleChange={handleRoleChange}
             fromDate={fromDate}
