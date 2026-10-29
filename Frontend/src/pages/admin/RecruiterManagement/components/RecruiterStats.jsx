@@ -1,6 +1,7 @@
-import React from "react";
+import React, { memo } from "react";
+import { AdminStatsGrid } from "../../../../components/admin/common";
 
-const recruiterStats = [
+const DEFAULT_RECRUITER_STATS = [
   {
     id: 1,
     title: "Total Recruiters",
@@ -21,27 +22,15 @@ const recruiterStats = [
   },
 ];
 
-const RecruiterStats = ({ stats = recruiterStats }) => {
+const RecruiterStats = ({ stats = DEFAULT_RECRUITER_STATS }) => {
   return (
-    <div className="mt-4 grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6 font-['Inter',sans-serif]">
-      {stats.map((item) => (
-        <div
-          key={item.id}
-          className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
-        >
-          <span
-            className="text-xs font-medium text-slate-600 truncate"
-            title={item.title}
-          >
-            {item.title}
-          </span>
-          <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${item.valColor || "text-blue-600"}`}>
-            {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
-          </span>
-        </div>
-      ))}
+    <div className="mt-4 mb-6 font-['Inter',sans-serif]">
+      <AdminStatsGrid
+        stats={stats}
+        columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+      />
     </div>
   );
 };
 
-export default RecruiterStats;
+export default memo(RecruiterStats);

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
-import { AlertCircle } from "lucide-react";
+import { CreditCard } from "lucide-react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import PaymentStatsCards from "./components/PaymentStatsCards";
 import PaymentTable from "./components/PaymentTable";
 import CollectionAnalytics from "./components/CollectionAnalytics";
@@ -12,15 +13,18 @@ const PaymentManagement = () => {
   const [selectedService, setSelectedService] = useState("All");
 
   // Top stats ONLY change when a service pill (selectedService) is clicked!
-  // Clicking Today, Week, Month, Date range, or search does NOT change stats.
   const stats = useMemo(() => {
     return computeDynamicKpiStats(mockTransactions, selectedService);
   }, [selectedService]);
 
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
-      {/* Top Header / Subtitle Bar */}
-
+      {/* Top Header */}
+      <AdminPageHeader
+        title="Payment Management"
+        subtitle="Track incoming platform transactions, revenue collections, and service analytics."
+        icon={CreditCard}
+      />
 
       {/* Top 4 KPI Summary Stat Cards with Service Filter Pills on top */}
       <PaymentStatsCards

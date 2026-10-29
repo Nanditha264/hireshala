@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
+import { HeadphonesIcon } from "lucide-react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import StatsCards from "./components/StatsCards";
 import FilterTabs from "./components/FilterTabs";
 import FiltersBar from "./components/FiltersBar";
@@ -266,7 +268,14 @@ export default function CareerSupport() {
   }, [sortedEnrollments]);
 
   return (
-    <div className="w-full min-h-screen bg-[#F3F6FA] ">
+    <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
+      {/* Top Header */}
+      <AdminPageHeader
+        title="Career Support Management"
+        subtitle="Manage student career support enrollments, subscriptions, and validity status."
+        icon={HeadphonesIcon}
+      />
+
       {/* ================= 4 STAT CARDS ================= */}
       <StatsCards stats={stats} />
 

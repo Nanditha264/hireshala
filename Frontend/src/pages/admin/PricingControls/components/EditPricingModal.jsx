@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, memo } from "react";
 import {
-  X,
   IndianRupee,
   SquareDot,
   GraduationCap,
@@ -8,29 +7,21 @@ import {
   Compass,
   Star,
   ChevronDown,
-  AlertCircle,
+  Save,
 } from "lucide-react";
+import { SECTION_FIELD_CONFIG } from "../data/pricingControlsData";
+import { AdminModal } from "../../../../components/admin/common";
 
-const getSectionIcon = (iconType) => {
-  switch (iconType) {
-    case "rupee":
-      return <IndianRupee className="w-5 h-5 text-blue-600" />;
-    case "freeJob":
-      return <SquareDot className="w-5 h-5 text-blue-600" />;
-    case "internship":
-      return <GraduationCap className="w-5 h-5 text-blue-600" />;
-    case "launchpad":
-      return <Rocket className="w-5 h-5 text-blue-600" />;
-    case "careerSupport":
-      return <Compass className="w-5 h-5 text-blue-600" />;
-    case "star":
-      return <Star className="w-5 h-5 text-blue-600" fill="currentColor" />;
-    default:
-      return <IndianRupee className="w-5 h-5 text-blue-600" />;
-  }
+const ICONS_MAP = {
+  rupee: IndianRupee,
+  freeJob: SquareDot,
+  internship: GraduationCap,
+  launchpad: Rocket,
+  careerSupport: Compass,
+  star: Star,
 };
 
-export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
+function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
   const [formData, setFormData] = useState(null);
 
   useEffect(() => {
@@ -40,6 +31,9 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
   }, [section]);
 
   if (!isOpen || !formData) return null;
+
+  const fields = SECTION_FIELD_CONFIG[formData.id] || [];
+  const IconComponent = ICONS_MAP[formData.iconType] || IndianRupee;
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({
@@ -54,7 +48,7 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
       plans: {
         ...prev.plans,
         [planKey]: {
-          ...prev.plans[planKey],
+          ...prev.plans?.[planKey],
           price: Number(value) || 0,
         },
       },
@@ -73,469 +67,194 @@ export default function EditPricingModal({ section, isOpen, onClose, onSave }) {
     onClose();
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150 font-['Inter',sans-serif]">
-      <div
-        className="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-lg w-full overflow-hidden max-h-[92vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
+  const footer = (
+    <>
+      <button
+        type="button"
+        onClick={onClose}
+        className="px-3.5 py-1.5 text-xs font-normal text-slate-600 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
       >
-        {/* Header */}
-        <div className="p-5 pb-4 flex items-start justify-between border-b border-slate-100">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-50/80 flex items-center justify-center shrink-0">
-              {getSectionIcon(formData.iconType)}
-            </div>
-            <div>
-              <h2 className="text-base font-semibold text-slate-800 leading-snug">
-                Edit {formData.title}
-              </h2>
-              <p className="text-xs text-slate-400 font-light mt-0.5">
-                Update the pricing, limits, and availability for this section.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close modal"
-          >
-            <X size={15} />
-          </button>
+        Cancel
+      </button>
+      <button
+        type="button"
+        onClick={handleSave}
+        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#005DF6] hover:bg-blue-700 rounded-lg shadow-2xs transition-colors cursor-pointer"
+      >
+        <Save size={13} />
+        <span>Save section</span>
+      </button>
+    </>
+  );
+
+  return (
+    <AdminModal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={`Edit ${formData.title}`}
+      subtitle="Update parameters, quotas, and service availability."
+      icon={
+        <IconComponent
+          className="w-4 h-4"
+          fill={formData.iconType === "star" ? "currentColor" : "none"}
+        />
+      }
+      footer={footer}
+    >
+      {/* Availability Toggle */}
+      <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 flex items-center justify-between">
+        <div className="space-y-0.5">
+          <span className="text-xs font-medium text-slate-700 block">
+            Service Availability
+          </span>
+          <p className="text-[11px] text-slate-400 font-light">
+            {formData.isAvailable
+              ? "Service is active and visible across portals."
+              : "Service is disabled and hidden from users."}
+          </p>
         </div>
-
-        {/* Modal Body */}
-        <div className="p-5 overflow-y-auto space-y-4">
-          {/* Section Availability Toggle Card */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 flex items-center justify-between">
-            <div>
-              <h4 className="text-xs font-medium text-slate-800">
-                Section availability
-              </h4>
-              <p className="text-xs text-slate-400 font-light mt-0.5">
-                Turn this option on or off.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={formData.isAvailable}
-              onClick={handleToggleAvailability}
-              className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                formData.isAvailable ? "bg-[#005DF6]" : "bg-slate-300"
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                  formData.isAvailable ? "translate-x-5" : "translate-x-0"
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Form Fields: Paid Job Post */}
-          {formData.id === "paidJobPost" && (
-            <div className={`space-y-3.5 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-normal text-slate-600 mb-1">
-                    Price per job
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.pricePerJob}
-                      onChange={(e) => handleChange("pricePerJob", Number(e.target.value))}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Application capacity
-                  </label>
-                  <div className="relative">
-                    <select
-                      disabled={!formData.isAvailable}
-                      value={formData.applicationCapacity}
-                      onChange={(e) => handleChange("applicationCapacity", e.target.value)}
-                      className="w-full appearance-none px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white pr-8"
-                    >
-                      <option value="Set a limit">Set a limit</option>
-                      <option value="Unlimited">Unlimited</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Applications per job
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.applicationsPerJob}
-                    onChange={(e) => handleChange("applicationsPerJob", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Visibility duration (days)
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.visibilityDuration}
-                    onChange={(e) => handleChange("visibilityDuration", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Free Job Post */}
-          {formData.id === "freeJobPost" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Job posts per month
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.jobPostsPerMonth}
-                    onChange={(e) => handleChange("jobPostsPerMonth", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Applications per job
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.applicationsPerJob}
-                    onChange={(e) => handleChange("applicationsPerJob", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Job post live duration (days)
-                </label>
-                <input
-                  type="number"
-                  disabled={!formData.isAvailable}
-                  value={formData.postLiveDuration}
-                  onChange={(e) => handleChange("postLiveDuration", Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                />
-                <span className="text-[11px] text-slate-400 font-normal mt-1 block">
-                  How long the job post remains visible.
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Career Support */}
-          {formData.id === "careerSupport" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    1 month plan
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.plans?.oneMonth?.price || 199}
-                      onChange={(e) => handlePlanPriceChange("oneMonth", e.target.value)}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    3 months plan
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.plans?.threeMonths?.price || 499}
-                      onChange={(e) => handlePlanPriceChange("threeMonths", e.target.value)}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    6 months plan
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.plans?.sixMonths?.price || 599}
-                      onChange={(e) => handlePlanPriceChange("sixMonths", e.target.value)}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    1 year plan
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.plans?.oneYear?.price || 999}
-                      onChange={(e) => handlePlanPriceChange("oneYear", e.target.value)}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Internship Program */}
-          {formData.id === "internshipProgram" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Program amount
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.programAmount}
-                      onChange={(e) => handleChange("programAmount", Number(e.target.value))}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Selection timeline (days)
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.selectionTimeline}
-                    onChange={(e) => handleChange("selectionTimeline", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Program name
-                </label>
-                <input
-                  type="text"
-                  disabled={!formData.isAvailable}
-                  value={formData.programName || ""}
-                  onChange={(e) => handleChange("programName", e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Corporate Launchpad */}
-          {formData.id === "corporateLaunchpad" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Total amount
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.totalAmount}
-                      onChange={(e) => handleChange("totalAmount", Number(e.target.value))}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Program duration (months)
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.programDuration}
-                    onChange={(e) => handleChange("programDuration", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Registration charge
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.registrationCharge}
-                      onChange={(e) => handleChange("registrationCharge", Number(e.target.value))}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Candidate waitlist
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={formData.candidateWaitlist}
-                    onChange={(e) => handleChange("candidateWaitlist", Number(e.target.value))}
-                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Deployment commitment (days)
-                </label>
-                <input
-                  type="number"
-                  disabled={!formData.isAvailable}
-                  value={formData.deploymentCommitment}
-                  onChange={(e) => handleChange("deploymentCommitment", Number(e.target.value))}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields: Premium Opportunities */}
-          {formData.id === "premiumOpportunities" && (
-            <div className={`space-y-4 transition-opacity ${!formData.isAvailable ? "opacity-50 pointer-events-none" : ""}`}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Fee per application
-                  </label>
-                  <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">
-                      ₹
-                    </span>
-                    <input
-                      type="number"
-                      disabled={!formData.isAvailable}
-                      value={formData.feePerApplication}
-                      onChange={(e) => handleChange("feePerApplication", Number(e.target.value))}
-                      className="w-full pl-7 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ONLY show disable message textarea when disabled ("only disable wala message show hoga") */}
-          {!formData.isAvailable && (
-            <div className="space-y-2 animate-in fade-in duration-200 pt-3 border-t border-slate-100">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-amber-900">
-                  Disable message (shown to users while unavailable)
-                </label>
-                <span className="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                  Only when disabled
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 font-normal">
-                This message will appear on the platform explaining that this service is temporarily disabled.
-              </p>
-              <textarea
-                rows={3}
-                value={formData.disabledDescription || ""}
-                onChange={(e) => handleChange("disabledDescription", e.target.value)}
-                placeholder="Enter message shown to candidates/recruiters when this section is disabled..."
-                className="w-full px-3.5 py-2.5 text-xs text-slate-800 border border-amber-300 bg-amber-50/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/30 resize-y"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 px-6 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-slate-50/40">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
-          >
-            Save section
-          </button>
-        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={formData.isAvailable}
+          onClick={handleToggleAvailability}
+          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+            formData.isAvailable ? "bg-[#005DF6]" : "bg-slate-300"
+          }`}
+        >
+          <span
+            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+              formData.isAvailable ? "translate-x-5" : "translate-x-0"
+            }`}
+          />
+        </button>
       </div>
-    </div>
+
+      {/* Dynamic Regular Form Fields */}
+      {fields.length > 0 && (
+        <div
+          className={`space-y-3.5 transition-opacity ${
+            !formData.isAvailable ? "opacity-50 pointer-events-none" : ""
+          }`}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {fields.map((f) => {
+              const isSelect = f.type === "select";
+              const isCurrency = f.type === "currency";
+              const isNumber = f.type === "number";
+
+              return (
+                <div key={f.key} className={f.fullWidth ? "sm:col-span-2" : ""}>
+                  <label className="block text-xs font-normal text-slate-600 mb-1">
+                    {f.label} {f.prefix ? `(${f.prefix})` : ""}
+                  </label>
+
+                  {isSelect ? (
+                    <div className="relative">
+                      <select
+                        disabled={!formData.isAvailable}
+                        value={formData[f.key] || ""}
+                        onChange={(e) => handleChange(f.key, e.target.value)}
+                        className="w-full appearance-none px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white pr-7"
+                      >
+                        {(f.options || []).map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
+                  ) : isCurrency ? (
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
+                        {f.prefix || "₹"}
+                      </span>
+                      <input
+                        type="number"
+                        disabled={!formData.isAvailable}
+                        value={formData[f.key] ?? ""}
+                        onChange={(e) => handleChange(f.key, Number(e.target.value))}
+                        className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                      />
+                    </div>
+                  ) : (
+                    <div>
+                      <input
+                        type={isNumber ? "number" : "text"}
+                        disabled={!formData.isAvailable}
+                        value={formData[f.key] ?? ""}
+                        onChange={(e) =>
+                          handleChange(
+                            f.key,
+                            isNumber ? Number(e.target.value) : e.target.value
+                          )
+                        }
+                        className="w-full px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                      />
+                      {f.helpText && (
+                        <span className="text-[11px] text-slate-400 font-light mt-1 block">
+                          {f.helpText}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Specialized: Career Support Multi-Plan Inputs */}
+      {formData.id === "careerSupport" && formData.plans && (
+        <div
+          className={`space-y-3.5 transition-opacity ${
+            !formData.isAvailable ? "opacity-50 pointer-events-none" : ""
+          }`}
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {Object.entries(formData.plans).map(([key, plan]) => (
+              <div key={key}>
+                <label className="block text-xs font-normal text-slate-600 mb-1">
+                  {plan.label} (₹)
+                </label>
+                <div className="relative">
+                  <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
+                    ₹
+                  </span>
+                  <input
+                    type="number"
+                    disabled={!formData.isAvailable}
+                    value={plan.price ?? ""}
+                    onChange={(e) => handlePlanPriceChange(key, e.target.value)}
+                    className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Disabled Notice Textarea */}
+      {!formData.isAvailable && (
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <label className="block text-xs font-medium text-amber-900">
+            Disabled message (shown to users)
+          </label>
+          <textarea
+            rows={3}
+            value={formData.disabledDescription || ""}
+            onChange={(e) => handleChange("disabledDescription", e.target.value)}
+            placeholder="Enter message shown to candidates/recruiters..."
+            className="w-full px-3 py-2 text-xs font-light text-slate-700 border border-amber-200 bg-amber-50/30 rounded-lg focus:outline-none focus:border-amber-400 resize-y"
+          />
+        </div>
+      )}
+    </AdminModal>
   );
 }
+
+const EditPricingModal = memo(EditPricingModalComponent);
+export default EditPricingModal;

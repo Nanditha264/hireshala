@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { UserPlus } from "lucide-react";
+import { Users } from "lucide-react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import UserManagementStats from "./components/UserManagementStats";
 import UserManagementFilters from "./components/UserManagementFilters";
 import UserManagementTable from "./components/UserManagementTable";
@@ -806,17 +807,13 @@ const StudentAccountStatus = () => {
   }, [serverUsers]);
 
   return (
-    <div className="space-y-5">
-      {/* 1. Page Title & Subtitle + Add Account Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <p className="text-xs text-slate-500 font-normal mt-0.5">
-            Monitor registered candidate accounts, credentials, educational profiles, and account statuses.
-          </p>
-        </div>
-
-
-      </div>
+    <div className="space-y-5 font-['Inter',sans-serif]">
+      {/* 1. Reusable Page Header */}
+      <AdminPageHeader
+        title="User Management"
+        subtitle="Monitor registered candidate accounts, credentials, educational profiles, and account statuses."
+        icon={Users}
+      />
 
       {/* 2. Top 6 Metric Cards with click-to-filter & 1-click export */}
       <UserManagementStats

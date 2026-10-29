@@ -16,7 +16,6 @@ import {
   Rocket,
   UserCheck,
   CreditCard,
-  UserCog,
   ShieldCheck,
   Compass,
   Mail,

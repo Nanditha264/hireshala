@@ -131,17 +131,6 @@ export default function AdminHeader({ toggleSidebar }) {
 
           {/* Right Section */}
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6">
-
-            {/* Pricing Controls Quick Link */}
-            <Link
-              to="/admin/pricing-controls"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C9D1DF] bg-[#F1F4F9] hover:bg-[#E2E8F0] text-[#012C95] text-xs font-semibold shadow-2xs transition cursor-pointer"
-              title="Pricing Controls"
-            >
-              <SlidersHorizontal size={14} className="text-[#012C95]" />
-              <span>Pricing Controls</span>
-            </Link>
-
             {/* Notification */}
             <button
               type="button"

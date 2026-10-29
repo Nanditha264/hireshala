@@ -1,4 +1,5 @@
-import React from "react";
+import React, { memo } from "react";
+import { AdminStatsGrid } from "../../../../components/admin/common";
 
 const STATS_DATA = [
   {
@@ -29,24 +30,13 @@ const STATS_DATA = [
 
 const ContentStatsCards = () => {
   return (
-    <div className="space-y-4 font-['Inter',sans-serif]">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
-        {STATS_DATA.map((stat) => (
-          <div
-            key={stat.id}
-            className="flex flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200"
-          >
-            <span className="text-xs font-medium text-slate-600 truncate" title={stat.title}>
-              {stat.title}
-            </span>
-            <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${stat.valColor}`}>
-              {typeof stat.value === "number" ? stat.value.toLocaleString() : stat.value}
-            </span>
-          </div>
-        ))}
-      </div>
+    <div className="mb-6 font-['Inter',sans-serif]">
+      <AdminStatsGrid
+        stats={STATS_DATA}
+        columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+      />
     </div>
   );
 };
 
-export default ContentStatsCards;
+export default memo(ContentStatsCards);

@@ -1,0 +1,70 @@
+import React, { memo } from "react";
+import { X } from "lucide-react";
+
+function AdminModalComponent({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  icon: Icon,
+  maxWidth = "max-w-lg",
+  children,
+  footer,
+  className = "",
+}) {
+  if (!isOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150 font-['Inter',sans-serif]"
+      onClick={onClose}
+    >
+      <div
+        className={`bg-white rounded-2xl shadow-xl border border-slate-100 w-full ${maxWidth} overflow-hidden max-h-[90vh] flex flex-col ${className}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Modal Header */}
+        <div className="p-5 pb-4 flex items-start justify-between border-b border-slate-100">
+          <div className="flex items-start gap-3">
+            {Icon && (
+              <div className="w-9 h-9 rounded-lg bg-blue-50/80 text-blue-600 flex items-center justify-center shrink-0 mt-0.5">
+                {React.isValidElement(Icon) ? Icon : <Icon className="w-4 h-4" />}
+              </div>
+            )}
+            <div>
+              <h2 className="text-base font-semibold text-slate-800 leading-snug">
+                {title}
+              </h2>
+              {subtitle && (
+                <p className="text-xs text-slate-400 font-light mt-0.5">
+                  {subtitle}
+                </p>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close modal"
+          >
+            <X size={15} />
+          </button>
+        </div>
+
+        {/* Modal Scrollable Body */}
+        <div className="p-5 overflow-y-auto space-y-4">{children}</div>
+
+        {/* Modal Footer */}
+        {footer && (
+          <div className="p-4 px-5 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-slate-50/40">
+            {footer}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const AdminModal = memo(AdminModalComponent);
+export default AdminModal;

@@ -1,7 +1,7 @@
 import  { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
 
-const EditPriceModal = ({ isOpen, onClose, model }) => {
+const EditPriceModal = ({ isOpen, onClose, model, onSave }) => {
     const [priceValue, setPriceValue] = useState("");
 
     useEffect(() => {
@@ -17,7 +17,9 @@ const EditPriceModal = ({ isOpen, onClose, model }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Save logic
+        if (onSave) {
+            onSave(model.id, priceValue);
+        }
         onClose();
     };
 

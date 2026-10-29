@@ -32,7 +32,6 @@ const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/Ro
 const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
 const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHiring"));
 const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
-const AdminLogin = lazy(() => import("../pages/auth/AdminLogin/AdminLogin"));
 const PricingControls = lazy(() => import("../pages/admin/PricingControls/PricingControls"));
 
 const AdminRouter = () => {

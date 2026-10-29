@@ -1,25 +1,24 @@
-import { Plus } from "lucide-react";
+import React, { memo } from "react";
+import { Briefcase, Plus } from "lucide-react";
+import { AdminPageHeader } from "../../../../components/admin/common";
 
 const RecruiterHeader = () => {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="font-inter text-sm text-[#6A7282] leading-5">
-        Manage recruiter accounts, monitor their hiring performance
-      </p>
-
-      <button
-  type="button"
-  className="flex w-fit shrink-0 items-center justify-center gap-2 rounded-md bg-gradient-to-b from-[#003996] to-[#005DF6] px-3 py-2 font-inter text-xs font-medium text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-[1px] cursor-pointer hover:shadow-[0_6px_14px_rgba(0,93,246,0.25)] hover:brightness-105 active:translate-y-0 sm:px-4 sm:text-sm"
->
-  <Plus
-    size={18}
-    strokeWidth={2.5}
-    className="shrink-0 transition-transform duration-300 group-hover:scale-105"
-  />
-  <span>Add Recruiter</span>
-</button>
-    </div>
+    <AdminPageHeader
+      title="Recruiter Account Management"
+      subtitle="Manage recruiter accounts, monitor job postings, and verify employer organizations."
+      icon={Briefcase}
+      actions={
+        <button
+          type="button"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#005DF6] hover:bg-[#004ECC] px-3.5 py-2 text-xs font-medium text-white shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Add Recruiter</span>
+        </button>
+      }
+    />
   );
 };
 
-export default RecruiterHeader;
+export default memo(RecruiterHeader);

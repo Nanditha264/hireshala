@@ -1,3 +1,34 @@
+export const SECTION_FIELD_CONFIG = {
+  freeJobPost: [
+    { key: "jobPostsPerMonth", label: "Job posts per month", type: "number", suffix: "posts" },
+    { key: "applicationsPerJob", label: "Applications per job", type: "number", suffix: "applications" },
+    { key: "postLiveDuration", label: "Post live duration", type: "number", suffix: "days", helpText: "How long the job post remains visible." },
+  ],
+  paidJobPost: [
+    { key: "pricePerJob", label: "Price per job", type: "currency", prefix: "₹" },
+    { key: "applicationCapacity", label: "Application capacity", type: "select", options: ["Set a limit", "Unlimited"] },
+    { key: "applicationsPerJob", label: "Applications per job", type: "number", suffix: "applications" },
+    { key: "visibilityDuration", label: "Visibility duration", type: "number", suffix: "days" },
+  ],
+  internshipProgram: [
+    { key: "programAmount", label: "Program amount", type: "currency", prefix: "₹" },
+    { key: "selectionTimeline", label: "Selection timeline", type: "number", suffix: "days" },
+    { key: "programName", label: "Program name", type: "text", fullWidth: true },
+  ],
+  corporateLaunchpad: [
+    { key: "totalAmount", label: "Total amount", type: "currency", prefix: "₹" },
+    { key: "programDuration", label: "Program duration", type: "number", suffix: "months" },
+    { key: "registrationCharge", label: "Registration charge", type: "currency", prefix: "₹" },
+    { key: "candidateWaitlist", label: "Candidate waitlist", type: "number", suffix: "candidates" },
+    { key: "deploymentCommitment", label: "Deployment commitment", type: "number", suffix: "days" },
+    { key: "programName", label: "Program name", type: "text", fullWidth: true },
+  ],
+  careerSupport: [],
+  premiumOpportunities: [
+    { key: "feePerApplication", label: "Fee per application", type: "currency", prefix: "₹" },
+  ],
+};
+
 export const initialPricingData = {
   // Recruiter pricing
   freeJobPost: {
@@ -10,7 +41,6 @@ export const initialPricingData = {
     jobPostsPerMonth: 5,
     applicationsPerJob: 50,
     postLiveDuration: 30,
-    message: "Explore job opportunities on Hireshala. Find roles that match your skills and career goals.",
     disabledDescription: "Free job posting is currently disabled. Please contact support or check back later.",
   },
   paidJobPost: {
@@ -24,7 +54,6 @@ export const initialPricingData = {
     applicationCapacity: "Set a limit",
     applicationsPerJob: 1000,
     visibilityDuration: 30,
-    message: "Publish your job on Hireshala to connect with relevant candidates.",
     disabledDescription: "Paid job posts are temporarily disabled while we upgrade our recruiter payment portal.",
   },
 
@@ -39,7 +68,6 @@ export const initialPricingData = {
     programAmount: 10000,
     selectionTimeline: 30,
     programName: "Hireshala Internship Success Program",
-    message: "Build practical experience with the Hireshala Internship Success Program. Review the program details before registering.",
     disabledDescription: "Internship program applications are currently closed. New batches will open soon.",
   },
   corporateLaunchpad: {
@@ -55,7 +83,6 @@ export const initialPricingData = {
     candidateWaitlist: 500,
     deploymentCommitment: 60,
     programName: "Corporate Launchpad",
-    message: "Explore Corporate Launchpad for structured career development and corporate opportunities. Review all fees and program commitments before registering.",
     disabledDescription: "Corporate Launchpad registrations are currently paused for this cohort.",
   },
   careerSupport: {
@@ -71,7 +98,6 @@ export const initialPricingData = {
       sixMonths: { price: 599, isAvailable: true, label: "6 months plan" },
       oneYear: { price: 999, isAvailable: true, label: "1 year plan" },
     },
-    message: "Choose a Hireshala Career Support plan that suits your goals. Compare the available durations and services before subscribing.",
     disabledDescription: "Career Support plans are currently unavailable for new subscriptions.",
   },
   premiumOpportunities: {
@@ -82,7 +108,6 @@ export const initialPricingData = {
     section: "candidate",
     isAvailable: true,
     feePerApplication: 299,
-    message: "Discover selected premium opportunities on Hireshala. Review the eligibility criteria and application fee before applying.",
     disabledDescription: "Premium Opportunity applications are temporarily disabled. Please check regular listings.",
   },
 };
