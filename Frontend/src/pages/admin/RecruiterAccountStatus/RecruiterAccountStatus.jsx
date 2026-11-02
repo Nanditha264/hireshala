@@ -4,6 +4,7 @@ import StatsOverview from './Components/StatsOverview';
 import SearchFilterBar from './Components/SearchFilter';
 import RecruiterTable from './Components/RecruiterTable';
 import ViewRecruiterModal from './Components/ViewRecruiterModal';
+import RecruiterAccountDetails from './Components/RecruiterAccountDetails';
 import CommonPagination from '../../../components/admin/common/CommonPagination';
 import { recruiters as initialRecruiters } from './Components/recruiterData';
 
@@ -20,9 +21,10 @@ export default function RecruiterAccountStatus() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  // Modal State
+  // Modal / View State
   const [selectedRecruiter, setSelectedRecruiter] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('list'); // 'list' | 'details'
 
   // Extract unique locations and company sizes
   const locations = useMemo(() => {
@@ -197,13 +199,25 @@ export default function RecruiterAccountStatus() {
     );
   };
 
+  const handleUpdateRecruiter = (updatedRecruiter) => {
+    setData((prev) =>
+      prev.map((r) => (r.id === updatedRecruiter.id ? updatedRecruiter : r))
+    );
+    setSelectedRecruiter(updatedRecruiter);
+  };
+
   const handleDeleteRecruiter = (id) => {
     setData((prev) => prev.filter((r) => r.id !== id));
+    if (selectedRecruiter && selectedRecruiter.id === id) {
+      setSelectedRecruiter(null);
+      setViewMode('list');
+      setIsModalOpen(false);
+    }
   };
 
   const handleView = (recruiter) => {
     setSelectedRecruiter(recruiter);
-    setIsModalOpen(true);
+    setViewMode('details');
   };
 
   // CSV Export handler
@@ -260,6 +274,21 @@ export default function RecruiterAccountStatus() {
     link.click();
     document.body.removeChild(link);
   };
+
+  if (viewMode === 'details' && selectedRecruiter) {
+    return (
+      <RecruiterAccountDetails
+        recruiter={selectedRecruiter}
+        onBack={() => {
+          setViewMode('list');
+          setSelectedRecruiter(null);
+        }}
+        onUpdateStatus={handleUpdateStatus}
+        onUpdateRecruiter={handleUpdateRecruiter}
+        onDelete={handleDeleteRecruiter}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -357,6 +386,7 @@ export default function RecruiterAccountStatus() {
         recruiter={selectedRecruiter}
         onClose={() => setIsModalOpen(false)}
         onUpdateStatus={handleUpdateStatus}
+        onUpdateRecruiter={handleUpdateRecruiter}
         onDelete={handleDeleteRecruiter}
       />
     </div>

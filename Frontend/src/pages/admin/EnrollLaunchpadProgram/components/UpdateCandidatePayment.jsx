@@ -5,7 +5,7 @@ import { X, CalendarDays } from "lucide-react";
 const UpdateCandidatePayment = ({
     candidate = {
         name: "Aarav Sharma",
-        portalId: "HLCP00123",
+        uniqueId: "HLCP00123",
         balance: 119000,
     },
     onClose = () => { },

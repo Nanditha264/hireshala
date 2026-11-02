@@ -247,8 +247,11 @@ export default function ViewRecruiterModal({
     }
   };
 
-  const isBlocked =
-    recruiter.accessStatus === 'Blocked' || recruiter.status === 'Blacklist';
+  const normStatus = (recruiter.status || '').toLowerCase();
+  const isVerified = normStatus.includes('verified') || normStatus.includes('approved');
+  const isRejected = normStatus.includes('rejected');
+  const isBlacklisted = normStatus.includes('blacklist');
+  const isBlocked = recruiter.accessStatus === 'Blocked' || recruiter.accessBlocked || isBlacklisted;
 
   return (
     <>
@@ -443,43 +446,47 @@ export default function ViewRecruiterModal({
             </div>
           </div>
 
-          {/* FOOTER ACTIONS */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 bg-[#FAFBFD] border-t border-slate-100">
+          {/* Footer Actions with Pill Buttons matching Reference Design */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 bg-white border-t border-slate-100">
             <div className="flex flex-wrap items-center gap-2">
-              {/* Approve & Verify Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  triggerConfirmation(
-                    'approve',
-                    () => {
-                      onUpdateStatus?.(recruiter.id, 'Verified', 'Not blocked');
-                    },
-                    'Verified'
-                  )
-                }
-                className="inline-flex items-center gap-1.5 bg-[#005DF6] hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-2xs transition-colors cursor-pointer active:scale-95"
-              >
-                <Check size={14} strokeWidth={2.5} />
-                Approve & Verify
-              </button>
+              {/* Approve & Verify / Re-Approve Button */}
+              {!isVerified && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerConfirmation(
+                      isRejected ? 'reapprove' : 'approve',
+                      () => {
+                        onUpdateStatus?.(recruiter.id, 'Verified', 'Not blocked');
+                      },
+                      'Verified'
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 bg-[#0066FF] hover:bg-blue-600 text-white font-semibold px-5 py-2 rounded-full text-xs shadow-sm transition-all cursor-pointer"
+                >
+                  <Check size={14} strokeWidth={2.5} />
+                  {isRejected ? 'Re-Approve' : 'Approve & Verify'}
+                </button>
+              )}
 
               {/* Reject Button */}
-              <button
-                type="button"
-                onClick={() =>
-                  triggerConfirmation(
-                    'reject',
-                    () => {
-                      onUpdateStatus?.(recruiter.id, 'Rejected');
-                    },
-                    'Rejected'
-                  )
-                }
-                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
-              >
-                Reject
-              </button>
+              {!isRejected && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerConfirmation(
+                      'reject',
+                      () => {
+                        onUpdateStatus?.(recruiter.id, 'Rejected');
+                      },
+                      'Rejected'
+                    )
+                  }
+                  className="border border-rose-300 text-rose-500 hover:bg-rose-50 hover:border-rose-400 px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
+                >
+                  Reject
+                </button>
+              )}
 
               {/* Block / Unblock Access Button */}
               <button
@@ -490,16 +497,14 @@ export default function ViewRecruiterModal({
                     () => {
                       onUpdateStatus?.(
                         recruiter.id,
-                        recruiter.status === 'Blacklist' && isBlocked
-                          ? 'Verified'
-                          : recruiter.status,
+                        isBlacklisted && isBlocked ? 'Verified' : recruiter.status,
                         isBlocked ? 'Not blocked' : 'Blocked'
                       );
                     },
                     isBlocked ? 'Not blocked' : 'Blocked'
                   )
                 }
-                className="border border-amber-300 text-amber-700 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
+                className="border border-amber-400 text-[#B45309] hover:bg-amber-50 hover:border-amber-500 px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 {isBlocked ? 'Unblock Access' : 'Block Access'}
               </button>
@@ -516,7 +521,7 @@ export default function ViewRecruiterModal({
                     'Blacklist'
                   )
                 }
-                className="border border-purple-300 text-purple-700 hover:bg-purple-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
+                className="border border-purple-300 text-purple-600 hover:bg-purple-50 hover:border-purple-400 px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 Blacklist
               </button>
@@ -530,7 +535,7 @@ export default function ViewRecruiterModal({
                     onClose();
                   })
                 }
-                className="border border-rose-300 text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer active:scale-95"
+                className="border border-rose-300 text-rose-500 hover:bg-rose-50 hover:border-rose-400 px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
               >
                 Delete
               </button>
@@ -539,7 +544,7 @@ export default function ViewRecruiterModal({
             <button
               type="button"
               onClick={onClose}
-              className="border border-slate-300 text-slate-700 hover:bg-slate-100 px-5 py-2 rounded-xl text-xs font-medium transition-colors cursor-pointer"
+              className="border border-slate-300 text-slate-700 hover:bg-slate-50 px-5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer"
             >
               Close
             </button>
