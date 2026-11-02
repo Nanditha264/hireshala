@@ -1,4 +1,4 @@
-import React, { memo, useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   RotateCcw,
   Download,
@@ -8,16 +8,553 @@ import {
 } from "lucide-react";
 import { DateRangePickerPopover } from "../../../../components/admin/common";
 
-export {
-  formatDateDisplay,
-  toIsoDateString,
-} from "../../../../components/admin/common/DateRangePickerPopover";
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const DAY_NAMES = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+/**
+ * Format "YYYY-MM-DD" -> "12 Oct 2022"
+ */
+export const formatDateDisplay = (dateStr) => {
+  if (!dateStr) return "";
+  const parts = String(dateStr).split("-").map(Number);
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return dateStr;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  const day = String(parts[2]).padStart(2, "0");
+  const month = date.toLocaleString("en-US", { month: "short" });
+  return `${day} ${month} ${parts[0]}`;
+};
+
+/**
+ * Safe local timezone YYYY-MM-DD formatter
+ */
+export const toIsoDateString = (yearOrDate, monthIndex, day) => {
+  if (yearOrDate instanceof Date) {
+    const d = yearOrDate;
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const dayNum = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${dayNum}`;
+  }
+  const m = String(Number(monthIndex) + 1).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  return `${yearOrDate}-${m}-${d}`;
+};
+
+/**
+ * Format a full range cleanly
+ */
+export const formatDateRangeLabel = (start, end) => {
+  if (start && end) {
+    if (start === end) return formatDateDisplay(start);
+    return `${formatDateDisplay(start)} → ${formatDateDisplay(end)}`;
+  }
+  if (start) {
+    return `From ${formatDateDisplay(start)}`;
+  }
+  if (end) {
+    return `Until ${formatDateDisplay(end)}`;
+  }
+  return "All Dates";
+};
+
+/**
+ * Dynamic Presets based on current system date
+ */
+export const getDynamicPresets = () => {
+  const now = new Date();
+  const todayStr = toIsoDateString(now);
+
+  const yesterday = new Date(now);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = toIsoDateString(yesterday);
+
+  const d7 = new Date(now);
+  d7.setDate(d7.getDate() - 6);
+  const d7Str = toIsoDateString(d7);
+
+  const d30 = new Date(now);
+  d30.setDate(d30.getDate() - 29);
+  const d30Str = toIsoDateString(d30);
+
+  const thisMonthStart = toIsoDateString(new Date(now.getFullYear(), now.getMonth(), 1));
+  const thisMonthEnd = toIsoDateString(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+
+  const lastMonthStart = toIsoDateString(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+  const lastMonthEnd = toIsoDateString(new Date(now.getFullYear(), now.getMonth(), 0));
+
+  const thisYearStart = toIsoDateString(new Date(now.getFullYear(), 0, 1));
+  const thisYearEnd = toIsoDateString(new Date(now.getFullYear(), 11, 31));
+
+  return [
+    { id: "today", label: "Today", start: todayStr, end: todayStr },
+    { id: "yesterday", label: "Yesterday", start: yesterdayStr, end: yesterdayStr },
+    { id: "last7", label: "Last 7 Days", start: d7Str, end: todayStr },
+    { id: "last30", label: "Last 30 Da...", start: d30Str, end: todayStr },
+    { id: "thisMonth", label: "This Month", start: thisMonthStart, end: thisMonthEnd },
+    { id: "lastMonth", label: "Last Month", start: lastMonthStart, end: lastMonthEnd },
+    { id: "thisYear", label: "This Year", start: thisYearStart, end: thisYearEnd },
+    { id: "all", label: "All Time", start: "", end: "" },
+  ];
+};
+
+/**
+ * Standalone Date Field Box matching the reference UI exactly:
+ * Start Date / End Date
+ * [ 📅  12 Oct 2022                 v / ^ ]
+ */
+export const DateFieldBox = React.memo(function DateFieldBox({
+  label,
+  value,
+  isActive = false,
+  onClick,
+  placeholder = "Select date",
+  className = "",
+}) {
+  return (
+    <div className={`space-y-1.5 ${className}`}>
+      {label && (
+        <label className="text-xs font-semibold text-[#64748B] block">
+          {label}
+        </label>
+      )}
+      <button
+        type="button"
+        onClick={onClick}
+        className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-left transition-all cursor-pointer select-none bg-white ${
+          isActive
+            ? "border-2 border-[#0A58D0] ring-3 ring-[#0A58D0]/10 shadow-xs"
+            : "border border-[#E2E8F0] hover:border-slate-300 text-slate-800"
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <CalendarDays className="w-4 h-4 text-[#0A58D0] shrink-0" strokeWidth={2} />
+          <span className="text-sm font-bold text-slate-800">
+            {value ? formatDateDisplay(value) : placeholder}
+          </span>
+        </div>
+        {isActive ? (
+          <ChevronUp className="w-4 h-4 text-[#64748B] shrink-0" />
+        ) : (
+          <ChevronDown className="w-4 h-4 text-[#64748B] shrink-0" />
+        )}
+      </button>
+    </div>
+  );
+});
+
+/**
+ * Visual Calendar Grid Component for Date Picking
+ */
+const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
+  selectedDate,
+  onSelectDate,
+}) {
+  const parseDate = selectedDate || toIsoDateString(new Date());
+  const initialYear = parseInt(parseDate.split("-")[0], 10) || new Date().getFullYear();
+  const initialMonth = (parseInt(parseDate.split("-")[1], 10) || 1) - 1;
+
+  const [view, setView] = useState({
+    year: initialYear,
+    month: initialMonth,
+  });
+
+  const [showYearSelect, setShowYearSelect] = useState(false);
+  const [showMonthSelect, setShowMonthSelect] = useState(false);
+
+  useEffect(() => {
+    if (selectedDate) {
+      const y = parseInt(selectedDate.split("-")[0], 10);
+      const m = (parseInt(selectedDate.split("-")[1], 10) || 1) - 1;
+      if (!isNaN(y) && !isNaN(m)) {
+        setView({ year: y, month: m });
+      }
+    }
+  }, [selectedDate]);
+
+  const daysInMonth = useMemo(() => {
+    return new Date(view.year, view.month + 1, 0).getDate();
+  }, [view.year, view.month]);
+
+  const firstDayOfWeek = useMemo(() => {
+    return new Date(view.year, view.month, 1).getDay();
+  }, [view.year, view.month]);
+
+  const handlePrev = (e) => {
+    e.stopPropagation();
+    setView((prev) => {
+      if (prev.month === 0) return { year: prev.year - 1, month: 11 };
+      return { year: prev.year, month: prev.month - 1 };
+    });
+  };
+
+  const handleNext = (e) => {
+    e.stopPropagation();
+    setView((prev) => {
+      if (prev.month === 11) return { year: prev.year + 1, month: 0 };
+      return { year: prev.year, month: prev.month + 1 };
+    });
+  };
+
+  const currentYear = new Date().getFullYear();
+  const yearList = useMemo(() => {
+    const list = [];
+    for (let y = currentYear - 6; y <= currentYear + 3; y++) {
+      list.push(y);
+    }
+    return list;
+  }, [currentYear]);
+
+  const dayCells = [];
+  for (let i = 0; i < firstDayOfWeek; i++) {
+    dayCells.push(<div key={`empty-${i}`} className="h-8 w-8" />);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = toIsoDateString(view.year, view.month, d);
+    const isSelected = selectedDate === dateStr;
+    dayCells.push(
+      <button
+        key={dateStr}
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectDate(dateStr);
+        }}
+        className={`h-8 w-8 text-xs font-semibold rounded-full flex items-center justify-center transition-all cursor-pointer ${
+          isSelected
+            ? "bg-[#0A58D0] text-white font-bold shadow-xs scale-105"
+            : "text-slate-700 hover:bg-blue-50 hover:text-[#0A58D0]"
+        }`}
+      >
+        {d}
+      </button>
+    );
+  }
+
+  return (
+    <div className="p-3 bg-slate-50/90 rounded-2xl border border-slate-200/90 my-2 shadow-inner select-none animate-in fade-in duration-150">
+      {/* Month & Year Bar */}
+      <div className="flex items-center justify-between mb-2 px-1">
+        <button
+          type="button"
+          onClick={handlePrev}
+          className="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors shadow-2xs cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-1">
+          {/* Month Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowMonthSelect((prev) => !prev);
+                setShowYearSelect(false);
+              }}
+              className="text-xs font-bold text-slate-800 hover:text-[#0A58D0] px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-0.5"
+            >
+              <span>{MONTH_NAMES[view.month]}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+            {showMonthSelect && (
+              <div className="absolute top-full left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30 grid grid-cols-3 gap-1 p-1.5 w-44">
+                {MONTH_NAMES.map((m, idx) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => {
+                      setView((prev) => ({ ...prev, month: idx }));
+                      setShowMonthSelect(false);
+                    }}
+                    className={`text-[11px] font-medium py-1 px-1 rounded-md transition-colors ${
+                      view.month === idx
+                        ? "bg-[#0A58D0] text-white font-bold"
+                        : "hover:bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    {m.slice(0, 3)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Year Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowYearSelect((prev) => !prev);
+                setShowMonthSelect(false);
+              }}
+              className="text-xs font-bold text-slate-800 hover:text-[#0A58D0] px-1.5 py-0.5 rounded cursor-pointer inline-flex items-center gap-0.5"
+            >
+              <span>{view.year}</span>
+              <ChevronDown className="w-3 h-3 text-slate-400" />
+            </button>
+            {showYearSelect && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-30 max-h-40 overflow-y-auto w-24 p-1">
+                {yearList.map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    onClick={() => {
+                      setView((prev) => ({ ...prev, year: y }));
+                      setShowYearSelect(false);
+                    }}
+                    className={`w-full text-[11px] font-medium py-1 px-2 text-left rounded-md transition-colors ${
+                      view.year === y
+                        ? "bg-[#0A58D0] text-white font-bold"
+                        : "hover:bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleNext}
+          className="w-7 h-7 rounded-lg hover:bg-white flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors shadow-2xs cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Weekdays */}
+      <div className="grid grid-cols-7 gap-1 text-center mb-1">
+        {DAY_NAMES.map((d) => (
+          <span key={d} className="text-[10px] font-bold text-slate-400 uppercase select-none">
+            {d}
+          </span>
+        ))}
+      </div>
+
+      {/* Days Matrix */}
+      <div className="grid grid-cols-7 gap-1 place-items-center">
+        {dayCells}
+      </div>
+    </div>
+  );
+});
+
+/**
+ * Visual Interactive DateRange Component matching screenshot UI 100%
+ */
+export const DateRangeCalendar = React.memo(function DateRangeCalendar({
+  initialStartDate = "2022-10-12",
+  initialEndDate = "2022-10-12",
+  onApply,
+  onClose,
+}) {
+  const [selectedStart, setSelectedStart] = useState(initialStartDate || "");
+  const [selectedEnd, setSelectedEnd] = useState(initialEndDate || "");
+  const [activeField, setActiveField] = useState(null); // null | "start" | "end"
+
+  useEffect(() => {
+    setSelectedStart(initialStartDate || "");
+    setSelectedEnd(initialEndDate || "");
+  }, [initialStartDate, initialEndDate]);
+
+  const presets = useMemo(() => getDynamicPresets(), []);
+
+  const applyPreset = (preset, e) => {
+    if (e) e.stopPropagation();
+    setSelectedStart(preset.start);
+    setSelectedEnd(preset.end);
+    setActiveField(null);
+  };
+
+  const handleApplyClick = (e) => {
+    if (e) e.stopPropagation();
+    const s = selectedStart;
+    const eDate = selectedEnd || selectedStart;
+    const label = formatDateRangeLabel(s, eDate);
+    onApply({ startDate: s, endDate: eDate, label });
+  };
+
+  const handleClear = (e) => {
+    if (e) e.stopPropagation();
+    setSelectedStart("");
+    setSelectedEnd("");
+    setActiveField(null);
+    onApply({ startDate: "", endDate: "", label: "All Dates" });
+  };
+
+  return (
+    <div className="p-4 sm:p-5 w-[330px] sm:w-[360px] bg-white rounded-3xl shadow-2xl border border-slate-100 select-none">
+      {/* 1. Header matching screenshot */}
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center">
+            <CalendarDays className="w-4 h-4 text-[#0A58D0]" />
+          </div>
+          <div>
+            <h4 className="text-sm font-bold text-slate-800 tracking-tight leading-tight">
+              Select Date Range
+            </h4>
+            <p className="text-[11px] text-slate-400 font-medium">
+              Choose Start and End date
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-7 h-7 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* 2. Quick Presets 4x2 Grid matching screenshot */}
+      <div className="grid grid-cols-4 gap-1.5 mb-2">
+        {presets.slice(0, 4).map((p) => {
+          const isActive = selectedStart === p.start && selectedEnd === p.end;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={(ev) => applyPreset(p, ev)}
+              className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${
+                isActive
+                  ? "bg-blue-50 text-[#0A58D0] border border-[#0A58D0] font-bold shadow-2xs"
+                  : "bg-white hover:bg-slate-50 text-[#334155] border border-slate-200/90"
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-4 gap-1.5 mb-4">
+        {presets.slice(4).map((p) => {
+          const isActive =
+            p.id === "all"
+              ? !selectedStart && !selectedEnd
+              : selectedStart === p.start && selectedEnd === p.end;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={(ev) => applyPreset(p, ev)}
+              className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition-all cursor-pointer text-center truncate ${
+                isActive
+                  ? "bg-blue-50 text-[#0A58D0] border border-[#0A58D0] font-bold shadow-2xs"
+                  : "bg-white hover:bg-slate-50 text-[#334155] border border-slate-200/90"
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 3. Start Date Field Box */}
+      <div className="space-y-3 mb-4">
+        <div>
+          <DateFieldBox
+            label="Start Date"
+            value={selectedStart}
+            isActive={activeField === "start"}
+            placeholder="Select start date"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveField((prev) => (prev === "start" ? null : "start"));
+            }}
+          />
+          {activeField === "start" && (
+            <MiniCalendarPicker
+              selectedDate={selectedStart}
+              onSelectDate={(newDate) => {
+                setSelectedStart(newDate);
+                setActiveField(null);
+              }}
+            />
+          )}
+        </div>
+
+        {/* 4. End Date Field Box */}
+        <div>
+          <DateFieldBox
+            label="End Date"
+            value={selectedEnd}
+            isActive={activeField === "end"}
+            placeholder="Select end date"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveField((prev) => (prev === "end" ? null : "end"));
+            }}
+          />
+          {activeField === "end" && (
+            <MiniCalendarPicker
+              selectedDate={selectedEnd}
+              onSelectDate={(newDate) => {
+                setSelectedEnd(newDate);
+                setActiveField(null);
+              }}
+            />
+          )}
+        </div>
+      </div>
+
+      {/* 5. Footer Actions */}
+      <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+        <button
+          type="button"
+          onClick={handleClear}
+          className="px-3 py-1.5 hover:bg-slate-100 text-slate-600 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+        >
+          Clear
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-slate-500 hover:text-slate-800 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={!selectedStart}
+            onClick={handleApplyClick}
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0A58D0] hover:bg-[#0848AA] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg shadow-xs transition-all cursor-pointer"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>Apply</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 /**
  * Main UserManagementHeader Component
  * Clean, lightweight, and uses reusable DateRangePickerPopover
  */
-const UserManagementHeader = memo(function UserManagementHeader({
+const UserManagementHeader = React.memo(function UserManagementHeader({
   subtitle = "View and manage all registered users on Hireshala.",
   dateRange = "12 Oct 2022",
   startDate = "",

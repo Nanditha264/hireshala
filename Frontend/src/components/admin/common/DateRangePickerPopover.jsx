@@ -1,4 +1,4 @@
-import React, { memo, useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   CalendarDays,
   Calendar,
@@ -115,7 +115,7 @@ export const getDynamicPresets = (referenceDate = null) => {
 /**
  * Input box for Start Date / End Date with inline clear icon and active ring
  */
-const DateFieldBox = memo(function DateFieldBox({
+const DateFieldBox = React.memo(function DateFieldBox({
   label,
   value,
   isActive = false,
@@ -177,7 +177,7 @@ const DateFieldBox = memo(function DateFieldBox({
 /**
  * Modern Interactive Mini Calendar with Range Highlighting
  */
-const MiniCalendarPicker = memo(function MiniCalendarPicker({
+const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
   selectedDate,
   rangeStart,
   rangeEnd,
@@ -439,7 +439,7 @@ const MiniCalendarPicker = memo(function MiniCalendarPicker({
 /**
  * Modern "Select Date Range" Component matching reference screenshot with full clear and professional UI
  */
-export default memo(function DateRangePickerPopover({
+export default React.memo(function DateRangePickerPopover({
   startDate = "",
   endDate = "",
   onChange,

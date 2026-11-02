@@ -1,4 +1,4 @@
-import React, { memo, useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Search,
   RotateCcw,
@@ -16,7 +16,7 @@ import DateRangePickerPopover from "../../../../components/admin/common/DateRang
 /**
  * Clean, modern FilterSelect Dropdown matching screenshot
  */
-export const FilterSelect = memo(function FilterSelect({
+export const FilterSelect = React.memo(function FilterSelect({
   label,
   value,
   onChange,
@@ -199,7 +199,7 @@ export const FilterSelect = memo(function FilterSelect({
   );
 });
 
-const UserManagementFilters = memo(function UserManagementFilters({
+const UserManagementFilters = React.memo(function UserManagementFilters({
   searchQuery,
   onSearchChange,
   filters,
