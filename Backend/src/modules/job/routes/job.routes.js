@@ -150,34 +150,6 @@ router.get(
   getRecruiterPostedJobsController,
 );
 
-
-/**
- * @swagger
- * /api/v1/jobs/{id}:
- *   get:
- *     summary: Get public job opportunity detail before login
- *     tags: [Jobs]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: MongoDB job id
- *     responses:
- *       200:
- *         description: Job opportunity detail fetched successfully
- *       400:
- *         description: Invalid job id
- *       404:
- *         description: Job opportunity not found
- */
-
-//=====================get public job by id=======================//
-router.get("/:id", validateJobParams, getPublicJobByIdController);
-
-
-
 /**
  * @swagger
  * /api/v1/jobs/recruiterPosted/{id}:
@@ -211,6 +183,31 @@ router.get(
   validateJobParams,
   getRecruiterPostedJobsByIdController,
 );
+
+/**
+ * @swagger
+ * /api/v1/jobs/{id}:
+ *   get:
+ *     summary: Get public job opportunity detail before login
+ *     tags: [Jobs]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB job id
+ *     responses:
+ *       200:
+ *         description: Job opportunity detail fetched successfully
+ *       400:
+ *         description: Invalid job id
+ *       404:
+ *         description: Job opportunity not found
+ */
+
+//=====================get public job by id=======================//
+router.get("/:id", validateJobParams, getPublicJobByIdController);
 
 /**
  * @swagger

@@ -367,40 +367,11 @@ router.get(
 );
 
 router.get(
-  "/shortlisted-candidates",
-  authMiddleware,
-  getShortlistedCandidatesController
-);
-
-router.get(
   "/selected",
   authMiddleware,
   getSelectedCandidatesController
 );
 
-router.get(
-  "/selected-candidates",
-  authMiddleware,
-  getSelectedCandidatesController
-);
-
-router.get(
-  "/info",
-  authMiddleware,
-  getProfile
-);
-
-router.patch(
-  "/info",
-  authMiddleware,
-  updateProfile
-);
-
-router.post(
-  "/info",
-  authMiddleware,
-  updateProfile
-);
 
 router.get(
   "/dashboard",

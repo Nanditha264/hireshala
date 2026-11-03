@@ -167,7 +167,7 @@ app.use("/api/v1/offers", offerRouter);
 
 // Upload
 app.use("/api/v1/uploads", uploadRouter);
-//app.use("/api/v1/recruiter", recruiterRouter);
+app.use("/api/v1/recruiter", recruiterRouter);
 
 // Internship
 app.use("/api/v1/internship", internshipRoutes);
@@ -181,18 +181,12 @@ app.use("/api/v1/payments", paymentRoutes);
 // Need-Help API
 app.use("/api/v1/premium", premiumRoutes);
 
-// Internship APIs
-app.use("/api/v1/internship", internshipRoutes);
-
 // Application APIs
 app.use("/api/v1/applications", applicationRouter);
 
 // Interview APIs
 app.use("/api/v1/interviews", interviewRouter);
 
-
-// Job APIs
-app.use("/api/v1/jobs", jobRouter);
 
 // Job Events (impressions, clicks, apply started, performance stats)
 app.use("/api/v1/job-events", jobEventRouter);

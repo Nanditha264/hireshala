@@ -376,13 +376,6 @@ router.patch(
   applicationController.updateApplicationStatusController,
 );
 
-router.patch(
-  "/recruiter/applications/:id/status",
-  authMiddleware,
-  requireRecruiter,
-  validateApplicationStatusBody,
-  applicationController.updateApplicationStatusController,
-);
 
 router.patch(
   "/recruiter/applications/:applicationId/shortlist",
@@ -391,12 +384,6 @@ router.patch(
   applicationController.shortlistCandidateController,
 );
 
-router.patch(
-  "/recruiter/applications/:id/shortlist",
-  authMiddleware,
-  requireRecruiter,
-  applicationController.shortlistCandidateController,
-);
 
 // --------------------------------------------------- //
 //         Get Candidate Profile                       //
@@ -449,11 +436,5 @@ router.get(
   applicationController.getCandidateProfileController,
 );
 
-router.get(
-  "/candidate/profile/:id",
-  authMiddleware,
-  requireRecruiter,
-  applicationController.getCandidateProfileController,
-);
 
 export default router;
