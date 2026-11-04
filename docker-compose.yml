@@ -1,12 +1,12 @@
-services:
 
+services:
   backend:
     build:
       context: ./Backend
     container_name: hs-backend
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - ./Backend/.env
     ports:
       - "8000:5000"
 
