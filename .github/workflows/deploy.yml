@@ -1,4 +1,5 @@
-name: Deploy HS Live
+
+name: Deploy HireShala to AWS EC2
 
 on:
   push:
@@ -11,18 +12,20 @@ permissions:
 
 env:
   AWS_REGION: us-east-1
-  ECR_REPOSITORY: hs-live
+  ECR_REPOSITORY: hs
+  EC2_INSTANCE_ID: i-02fff86b3fb725bbc
+  EC2_PROJECT_DIR: /home/ubuntu/hs-202
 
 jobs:
-  build-and-push:
-    name: Build and Push Docker Images
+  build-and-deploy:
+    name: Build, Push and Deploy
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
+      - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
@@ -32,15 +35,11 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Set ECR Registry
-        run: |
-          echo "ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}" >> $GITHUB_ENV
-
       - name: Build Backend Image
         run: |
           docker build \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:backend-latest \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:backend-${GITHUB_SHA} \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-latest \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-${GITHUB_SHA} \
             ./Backend
 
       - name: Build Frontend Image
@@ -48,31 +47,83 @@ jobs:
           docker build \
             --build-arg VITE_GOOGLE_CLIENT_ID="${{ secrets.VITE_GOOGLE_CLIENT_ID }}" \
             --build-arg VITE_RAZORPAY_KEY_ID="${{ secrets.VITE_RAZORPAY_KEY_ID }}" \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:frontend-latest \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:frontend-${GITHUB_SHA} \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-latest \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-${GITHUB_SHA} \
             ./Frontend
 
-      - name: Push Backend Image
+      - name: Push Docker Images to ECR
         run: |
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:backend-latest
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:backend-${GITHUB_SHA}
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-${GITHUB_SHA}
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-${GITHUB_SHA}
 
-      - name: Push Frontend Image
+      - name: Deploy to EC2 using SSM
+        shell: bash
         run: |
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:frontend-latest
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:frontend-${GITHUB_SHA}
+          set -euo pipefail
 
-      - name: Deploy to EC2 via SSM
-        run: |
-          aws ssm send-command \
-            --region $AWS_REGION \
-            --instance-ids i-0053f8fbce9136536 \
+          COMMANDS=$(cat <<'SCRIPT'
+          set -e
+          cd /home/ubuntu/hs-202
+
+          cat > docker-compose.yml <<'COMPOSE'
+          services:
+            backend:
+              image: 160900808102.dkr.ecr.us-east-1.amazonaws.com/hs:backend-latest
+              container_name: hs-backend
+              restart: unless-stopped
+              env_file:
+                - ./Backend/.env
+              expose:
+                - "5000"
+
+            frontend:
+              image: 160900808102.dkr.ecr.us-east-1.amazonaws.com/hs:frontend-latest
+              container_name: hs-frontend
+              restart: unless-stopped
+              ports:
+                - "80:80"
+              depends_on:
+                - backend
+          COMPOSE
+
+          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 160900808102.dkr.ecr.us-east-1.amazonaws.com
+
+          docker compose pull
+          docker compose up -d --remove-orphans
+          docker image prune -f
+          docker compose ps
+          SCRIPT
+          )
+
+          PARAMETERS=$(jq -n --arg command "$COMMANDS" '{commands: [$command]}')
+
+          COMMAND_ID=$(aws ssm send-command \
+            --region "$AWS_REGION" \
+            --instance-ids "$EC2_INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \
-            --comment "Deploy HS Live" \
-            --parameters 'commands=[
-              "cd /home/ubuntu/hs-live",
-              "aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 160900808102.dkr.ecr.us-east-1.amazonaws.com",
-              "docker compose pull",
-              "docker compose up -d",
-              "docker image prune -f"
-            ]'
+            --comment "Deploy HireShala ${GITHUB_SHA}" \
+            --parameters "$PARAMETERS" \
+            --query 'Command.CommandId' \
+            --output text)
+
+          echo "SSM Command ID: $COMMAND_ID"
+
+          if ! aws ssm wait command-executed \
+            --region "$AWS_REGION" \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$EC2_INSTANCE_ID"; then
+            aws ssm get-command-invocation \
+              --region "$AWS_REGION" \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$EC2_INSTANCE_ID"
+            exit 1
+          fi
+
+          aws ssm get-command-invocation \
+            --region "$AWS_REGION" \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$EC2_INSTANCE_ID" \
+            --query '{Status:Status,Output:StandardOutputContent}' \
+            --output json
