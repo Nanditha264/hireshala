@@ -16,6 +16,15 @@ const findPaymentByOrderId = async (razorpayOrderId) => {
   return await Payment.findOne({ razorpayOrderId: { $eq: String(razorpayOrderId) } });
 };
 
+const findSuccessfulPayment = async ({ userId, moduleType, referenceId }) => {
+  return await Payment.findOne({
+    userId: { $eq: userId },
+    moduleType: { $eq: moduleType },
+    referenceId: { $eq: referenceId },
+    paymentStatus: PAYMENT_STATUSES.SUCCESS,
+  });
+};
+
 const getDashboardStatistics = async () => {
   const totalPayments = await Payment.countDocuments();
 
@@ -60,5 +69,6 @@ export default {
   createPayment,
   updatePaymentStatus,
   findPaymentByOrderId,
+  findSuccessfulPayment,
   getDashboardStatistics,
 };

@@ -11,3 +11,4 @@ import "./access-management.test.js";
 import "./internship-management.test.js";
 
 
+import "./managed-payment.test.js";

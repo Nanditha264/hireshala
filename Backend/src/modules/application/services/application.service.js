@@ -10,6 +10,7 @@ import { createNotification } from "../../notification/services/notification.ser
 import { NOTIFICATION_TYPES } from "../../notification/models/notification.model.js";
 import candidateService from "../../candidate/services/candidate.service.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
+import managedPaymentService from "../../managed-payment/services/managed-payment.service.js";
 
 
 
@@ -57,6 +58,14 @@ const applyForOpportunity = async (
     );
 
   }
+
+  // Managed (premium) opportunities need a verified application fee payment first
+  await managedPaymentService.assertPaymentCompleted({
+    userId: candidateId,
+    applicationType: data.applicationType,
+    jobId: data.jobId,
+    internshipId: data.internshipId,
+  });
 
 
 

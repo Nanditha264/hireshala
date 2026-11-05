@@ -27,6 +27,11 @@ import {
 
 import { validate } from "../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import { requireRecruiter } from "../permissions/recruiter.permissions.js";
+import {
+  validateCreateCompany,
+  validateUpdateCompany,
+} from "../../company/validations/company.validation.js";
 import {
   getMyCompanyController,
   createCompanyController,
@@ -261,6 +266,7 @@ router.post(
 router.get(
   "/profile",
   authMiddleware,
+  requireRecruiter,
   getProfile
 );
 
@@ -300,6 +306,7 @@ router.get(
 router.patch(
   "/profile",
   authMiddleware,
+  requireRecruiter,
   validate(updateRecruiterProfileSchema),
   updateProfile
 );
@@ -327,57 +334,63 @@ router.patch(
 router.get(
   "/dashboard/stats",
   authMiddleware,
+  requireRecruiter,
   getDashboardStats
 );
 
 router.get(
   "/plans",
   authMiddleware,
+  requireRecruiter,
   getPlans
 );
 
 router.get(
   "/quota",
   authMiddleware,
+  requireRecruiter,
   getQuota
 );
 
 router.get(
   "/company-info",
   authMiddleware,
+  requireRecruiter,
   getMyCompanyController
 );
 
 router.post(
   "/company-info",
   authMiddleware,
+  requireRecruiter,
+  validateCreateCompany,
   createCompanyController
 );
 
 router.patch(
   "/company-info",
   authMiddleware,
+  requireRecruiter,
+  validateUpdateCompany,
   updateMyCompanyController
 );
 
 router.get(
   "/shortlisted",
   authMiddleware,
+  requireRecruiter,
   getShortlistedCandidatesController
 );
 
 router.get(
   "/selected",
   authMiddleware,
+  requireRecruiter,
   getSelectedCandidatesController
 );
 
 
-router.get(
-  "/dashboard",
-  authMiddleware,
-  getDashboardStats
-);
+
 
 
 
@@ -414,6 +427,7 @@ router.get(
 router.post(
   "/tickets",
   authMiddleware,
+  requireRecruiter,
   validate(createTicketSchema),
   createTicket
 );
@@ -471,6 +485,7 @@ router.post(
 router.get(
   "/tickets",
   authMiddleware,
+  requireRecruiter,
   getTickets
 );
 
@@ -497,6 +512,7 @@ router.get(
 router.get(
   "/tickets/stats",
   authMiddleware,
+  requireRecruiter,
   getTicketStats
 );
 
@@ -534,6 +550,7 @@ router.get(
 router.get(
   "/tickets/:ticketNumber",
   authMiddleware,
+  requireRecruiter,
   getTicket
 );
 

@@ -98,5 +98,4 @@ export const updateRecruiterProfileSchema = z
       emptyStringToUndefined,
       z.coerce.date().optional(),
     ),
-  })
-  .passthrough();
+  });
