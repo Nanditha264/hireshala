@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   X,
@@ -13,27 +13,121 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";
+import {
+  getManagedPaymentQuote,
+  createManagedPaymentOrder,
+  verifyManagedPayment,
+} from "../../../services/candidate/managedPaymentApi";
+import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import { tokenStorage } from "../../../utils/helper/tokenStorage";
+
+const formatRupees = (value) =>
+  `₹${Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+const looksLikeInternship = (opportunity) =>
+  String(opportunity?.opportunityType || opportunity?.type || opportunity?.category || opportunity?.applicationType || "")
+    .toLowerCase()
+    .includes("intern");
 
 /**
  * ConfirmManagedHiringModal
- * Dynamic Premium Opportunities application & payment confirmation popup modal.
- * Styled precisely to match Hireshala Premium Opportunities Figma/Design specification.
+ * Premium (Managed) opportunity application fee popup.
+ *
+ * Flow (everything about money is decided and verified by the backend):
+ *  1. On open: GET quote  -> shows the real fee from the backend (or "already paid").
+ *  2. Pay click: POST order -> opens Razorpay Checkout with the backend order.
+ *  3. Checkout success: POST verify -> only after the backend confirms do we call
+ *     onConfirmSuccess (which continues to the apply form).
+ *
+ * Props:
+ *  - opportunityType: "JOB" | "INTERNSHIP" (derived from the opportunity when omitted)
  */
 export default function ConfirmManagedHiringModal({
   isOpen,
   onClose,
   opportunity = null,
   userName = "",
+  opportunityType: opportunityTypeProp = null,
   onConfirmSuccess,
 }) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [dynamicUserName, setDynamicUserName] = useState(userName || "");
 
+  // Payment state
+  const [quote, setQuote] = useState(null);
+  const [quoteStatus, setQuoteStatus] = useState("idle"); // idle | loading | ready | error | login
+  const [quoteError, setQuoteError] = useState("");
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [pendingVerification, setPendingVerification] = useState(null); // checkout result still to be verified
+  const isMountedRef = useRef(true);
+  const isBusyRef = useRef(false);
+
+  const isBusy = isSubmitting || isVerifying;
+
+  const targetId = opportunity?._id || opportunity?.id || null;
+  const targetType = opportunityTypeProp || (looksLikeInternship(opportunity) ? "INTERNSHIP" : "JOB");
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    isBusyRef.current = isBusy;
+  }, [isBusy]);
+
+  const loadQuote = useCallback(async ({ reset = false } = {}) => {
+    if (reset) {
+      setPendingVerification(null);
+      setQuote(null);
+    }
+    if (!targetId) {
+      setQuoteStatus("error");
+      setQuoteError("This opportunity cannot be applied to right now.");
+      return;
+    }
+    if (!tokenStorage.hasToken()) {
+      setQuoteStatus("login");
+      return;
+    }
+
+    setQuoteStatus("loading");
+    setQuoteError("");
+    const result = await getManagedPaymentQuote({
+      opportunityType: targetType,
+      opportunityId: targetId,
+    });
+    if (!isMountedRef.current) return;
+
+    const data = result?.data?.data;
+    if (!result.success || !data) {
+      setQuoteStatus("error");
+      setQuoteError(result?.message || "Could not load the application fee.");
+      return;
+    }
+    setQuote(data);
+    setQuoteStatus("ready");
+  }, [targetId, targetType]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let cancelled = false;
+    // Start on the next tick so state is not set synchronously inside the effect body
+    Promise.resolve().then(() => {
+      if (!cancelled) loadQuote({ reset: true });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, loadQuote]);
+
   // Close modal on Escape key press
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen) {
+      if (e.key === "Escape" && isOpen && !isBusyRef.current) {
         onClose();
       }
     };
@@ -109,7 +203,7 @@ export default function ConfirmManagedHiringModal({
     opportunity?.role ||
     opportunity?.profile ||
     opportunity?.designation ||
-    "Full Stack Developer";
+    "Premium Opportunity";
 
   const isInternship =
     String(opportunity?.opportunityType || opportunity?.type || opportunity?.category || "")
@@ -129,47 +223,165 @@ export default function ConfirmManagedHiringModal({
     opportunity?.jobType ||
     opportunity?.employmentType ||
     opportunity?.timing ||
-    "Full-time";
+    "Not Provided";
 
   const experienceText =
     opportunity?.experience ||
     opportunity?.experienceRequired ||
     opportunity?.experienceLevel ||
-    "0 - 2 Years";
+    "Not Provided";
 
-  const amount =
-    opportunity?.price ??
-    opportunity?.amount ??
-    opportunity?.fee ??
-    199;
+  const handleClose = () => {
+    if (isBusyRef.current) return; // do not close while a payment is being processed
+    onClose?.();
+  };
+
+  const finishSuccess = () => {
+    if (onConfirmSuccess) {
+      onConfirmSuccess(opportunity);
+    }
+    onClose?.();
+  };
+
+  const verifyCheckoutResult = async (checkoutResult) => {
+    setIsVerifying(true);
+    const result = await verifyManagedPayment({
+      razorpay_order_id: checkoutResult.razorpay_order_id,
+      razorpay_payment_id: checkoutResult.razorpay_payment_id,
+      razorpay_signature: checkoutResult.razorpay_signature,
+    });
+    if (!isMountedRef.current) return;
+    setIsVerifying(false);
+
+    if (!result.success) {
+      // Money may already be taken: keep the details so the candidate can retry verification
+      setPendingVerification(checkoutResult);
+      toast.error(
+        result?.message ||
+          "We could not confirm your payment yet. Please retry. Your payment is safe.",
+        { duration: 6000 }
+      );
+      return;
+    }
+
+    setPendingVerification(null);
+    toast.success("Payment successful. Continue with your application.", {
+      duration: 4000,
+      style: {
+        background: "#0047BA",
+        color: "#fff",
+        borderRadius: "14px",
+        fontWeight: "bold",
+        fontSize: "14px",
+      },
+    });
+    finishSuccess();
+  };
 
   const handleContinueAndPay = async () => {
+    if (isBusyRef.current) return;
+
+    // Retry a verification that failed after the candidate already paid
+    if (pendingVerification) {
+      await verifyCheckoutResult(pendingVerification);
+      return;
+    }
+
+    // Nothing to pay: fee already paid earlier, or this opportunity is not a paid one
+    if (quote?.alreadyApplied) {
+      toast.success("You have already applied for this opportunity.");
+      onClose?.();
+      return;
+    }
+    if (quote?.alreadyPaid || quote?.paymentRequired === false) {
+      finishSuccess();
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      // Simulate payment processing / application submission
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const sdkLoaded = await loadRazorpay();
+      if (!sdkLoaded) {
+        toast.error("Could not load the payment window. Check your internet and try again.");
+        setIsSubmitting(false);
+        return;
+      }
 
-      toast.success("Application & Payment completed successfully!", {
-        duration: 4000,
-        style: {
-          background: "#0047BA",
-          color: "#fff",
-          borderRadius: "14px",
-          fontWeight: "bold",
-          fontSize: "14px",
+      const orderResult = await createManagedPaymentOrder({
+        opportunityType: targetType,
+        opportunityId: targetId,
+      });
+      const order = orderResult?.data?.data;
+
+      if (!orderResult.success || !order?.id) {
+        toast.error(orderResult?.message || "Could not start the payment. Please try again.");
+        // The state may have changed (already paid, already applied), so refresh the quote
+        loadQuote();
+        setIsSubmitting(false);
+        return;
+      }
+
+      // The backend sends its public key id with the order; the env value is only a fallback
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (!razorpayKey) {
+        toast.error("Online payment is not available right now. Please try again later.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      const checkout = new window.Razorpay({
+        key: razorpayKey,
+        amount: order.amount,
+        currency: order.currency,
+        order_id: order.id,
+        name: "Hireshala",
+        description: `Application fee: ${roleTitle}`,
+        prefill: { name: dynamicUserName || undefined },
+        theme: { color: "#0047BA" },
+        handler: (checkoutResult) => {
+          // Razorpay closes its window; from here the backend decides if the payment is valid
+          setIsSubmitting(false);
+          verifyCheckoutResult(checkoutResult);
+        },
+        modal: {
+          ondismiss: () => {
+            if (!isMountedRef.current) return;
+            setIsSubmitting(false);
+            toast("Payment cancelled. You have not been charged.");
+          },
         },
       });
 
-      if (onConfirmSuccess) {
-        onConfirmSuccess(opportunity);
-      }
-      onClose();
+      checkout.on("payment.failed", (response) => {
+        toast.error(response?.error?.description || "Payment failed. Please try again.");
+      });
+
+      checkout.open();
     } catch (err) {
-      toast.error("Payment failed. Please try again.");
-    } finally {
+      console.error("Premium opportunity payment error:", err);
+      toast.error("Something went wrong while starting the payment. Please try again.");
       setIsSubmitting(false);
     }
   };
+
+  const feeLabel =
+    quoteStatus === "loading" || quoteStatus === "idle"
+      ? "Loading..."
+      : quoteStatus === "ready" && quote?.paymentRequired !== false
+        ? formatRupees(quote?.amount)
+        : quoteStatus === "ready"
+          ? "No fee"
+          : "Not available";
+
+  const canPay = quoteStatus === "ready";
+
+  const payButtonLabel = pendingVerification
+    ? "Retry payment confirmation"
+    : quote?.alreadyApplied
+      ? "Already applied"
+      : quote?.alreadyPaid || quote?.paymentRequired === false
+        ? "Continue to Apply"
+        : `Proceed to Pay ${feeLabel}`;
 
   const handlePolicyClick = (e) => {
     e.preventDefault();
@@ -180,7 +392,7 @@ export default function ConfirmManagedHiringModal({
   return (
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={onClose}
+      onClick={handleClose}
     >
       {/* Modal Card */}
       <div
@@ -220,7 +432,8 @@ export default function ConfirmManagedHiringModal({
 
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
+              disabled={isBusy}
               className="text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10 transition cursor-pointer shrink-0 mt-0.5"
               aria-label="Close modal"
             >
@@ -332,7 +545,7 @@ export default function ConfirmManagedHiringModal({
                 Application fee
               </span>
               <div className="text-[26px] sm:text-[28px] font-bold text-[#0047BA] leading-tight my-0.5">
-                ₹{amount}
+                {feeLabel}
               </div>
               <span className="text-[11px] sm:text-[12px] text-slate-500 font-normal">
                 One opportunity · One application
@@ -342,6 +555,36 @@ export default function ConfirmManagedHiringModal({
               <CreditCard className="w-10 h-10 stroke-[1.8]" />
             </div>
           </div>
+
+          {/* Payment status messages */}
+          {quoteStatus === "login" && (
+            <p className="text-[12px] sm:text-[13px] text-slate-600 -mt-3" role="status">
+              Please log in as a candidate to apply and pay the application fee.
+            </p>
+          )}
+          {quoteStatus === "error" && (
+            <div className="-mt-3 flex items-center justify-between gap-3 text-[12px] sm:text-[13px] text-red-600" role="alert">
+              <span>{quoteError}</span>
+              <button
+                type="button"
+                onClick={loadQuote}
+                className="shrink-0 font-semibold text-[#0047BA] hover:underline cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {pendingVerification && (
+            <p className="text-[12px] sm:text-[13px] text-amber-700 -mt-3" role="alert">
+              Your payment went through but we could not confirm it yet. Tap the button below to
+              confirm it. You will not be charged again. Reference: {pendingVerification.razorpay_payment_id}
+            </p>
+          )}
+          {quote?.alreadyPaid && !quote?.alreadyApplied && !pendingVerification && (
+            <p className="text-[12px] sm:text-[13px] text-green-700 -mt-3" role="status">
+              You have already paid the fee for this opportunity. Continue to complete your application.
+            </p>
+          )}
 
           {/* Terms & Refund Disclaimer */}
           <div className="flex items-start gap-2.5 pt-1">
@@ -367,27 +610,41 @@ export default function ConfirmManagedHiringModal({
           <div className="flex items-center gap-3 pt-2">
             <button
               type="button"
-              onClick={onClose}
-              className="w-1/2 h-[46px] rounded-[10px] border border-[#0047BA] text-[#0047BA] font-semibold text-[14px] hover:bg-blue-50/50 transition cursor-pointer flex items-center justify-center"
+              onClick={handleClose}
+              disabled={isBusy}
+              className="w-1/2 h-[46px] rounded-[10px] border border-[#0047BA] text-[#0047BA] font-semibold text-[14px] hover:bg-blue-50/50 transition cursor-pointer flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
 
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleContinueAndPay}
-              className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              {isSubmitting ? (
-                <span className="flex items-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
-                  <span>Processing...</span>
-                </span>
-              ) : (
-                <span>Proceed to Pay ₹{amount}</span>
-              )}
-            </button>
+            {quoteStatus === "login" ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose?.();
+                  navigate("/candidate-login");
+                }}
+                className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>Log in to continue</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={isBusy || !canPay || Boolean(quote?.alreadyApplied && !pendingVerification)}
+                onClick={handleContinueAndPay}
+                className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isBusy ? (
+                  <span className="flex items-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
+                    <span>{isVerifying ? "Confirming payment..." : "Processing..."}</span>
+                  </span>
+                ) : (
+                  <span>{payButtonLabel}</span>
+                )}
+              </button>
+            )}
           </div>
         </div>
       </div>

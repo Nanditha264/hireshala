@@ -1,13 +1,40 @@
 # Dependencies
 node_modules/
 
-# Environment Variables
+# Environment Variables & Secrets
 .env
+.env.*
+!.env.example
+*.local
 
 # logger
 src/logs/*
-.env.*
-!.env.example
+logs/
+*.log
+
+# Security & Injection Block List
+*.orc
+*.exe
+*.dll
+*.bin
+*.bat
+*.cmd
+*.vbs
+*.ps1
+init
+.tmp/
+*.tmp
+
+# Editor directories and files
+.vscode
+.vscode/*
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
 # SonarQube / SonarCloud
 .scannerwork/
