@@ -280,6 +280,7 @@ const ApplyOpportunityPage = ({
         isOpen={isConfirmManagedOpen}
         onClose={() => setIsConfirmManagedOpen(false)}
         opportunity={data || infoCard}
+        opportunityType={String(type || "").toLowerCase() === "job" ? "JOB" : "INTERNSHIP"}
         onConfirmSuccess={executeApplicationSubmission}
       />
     </div>
