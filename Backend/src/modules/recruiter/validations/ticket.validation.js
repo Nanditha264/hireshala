@@ -1,7 +1,17 @@
 import { z } from "zod";
 
+const validCategories = [
+  "JOB_POSTING",
+  "CANDIDATE_APPLICATIONS",
+  "CANDIDATE_SCREENING",
+  "PROFILE_VERIFICATION",
+  "ACCOUNT_LOGIN",
+  "PAYMENT_BILLING",
+  "OTHER",
+];
+
 const normalizeCategory = (val) => {
-  if (!val || typeof val !== "string") return "OTHER";
+  if (!val || typeof val !== "string") return val;
   const cleaned = val
     .trim()
     .toUpperCase()
@@ -9,22 +19,15 @@ const normalizeCategory = (val) => {
     .replace(/[^A-Z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
 
-  const validCategories = [
-    "JOB_POSTING",
-    "CANDIDATE_APPLICATIONS",
-    "CANDIDATE_SCREENING",
-    "PROFILE_VERIFICATION",
-    "ACCOUNT_LOGIN",
-    "PAYMENT_BILLING",
-    "OTHER",
-  ];
-
-  return validCategories.includes(cleaned) ? cleaned : "OTHER";
+  return cleaned;
 };
 
 export const createTicketSchema = z
   .object({
-    category: z.preprocess((val) => normalizeCategory(val), z.string()),
+    category: z.preprocess(
+      (val) => normalizeCategory(val),
+      z.enum(validCategories, { message: "Invalid ticket category" }),
+    ),
 
     subject: z
       .string()
@@ -46,7 +49,10 @@ export const createTicketSchema = z
       .max(2000, "Message cannot exceed 2000 characters")
       .optional(),
   })
-  .passthrough()
+  .refine((data) => Boolean(data.description || data.message), {
+    message: "Description or message is required",
+    path: ["description"],
+  })
   .transform((data) => {
     const finalDescription = data.description || data.message || "Support Request";
     return {

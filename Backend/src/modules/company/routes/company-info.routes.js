@@ -1,5 +1,6 @@
 import express from "express";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import { requireRecruiter } from "../../recruiter/permissions/recruiter.permissions.js";
 import { uploadSingle } from "../../../middlewares/upload.middleware.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
@@ -32,26 +33,25 @@ const router = express.Router();
  * GET    /api/v1/company-info
  * POST   /api/v1/company-info
  * PATCH  /api/v1/company-info
- * PUT    /api/v1/company-info
  * POST   /api/v1/company-info/logo
  * POST   /api/v1/company-info/:id/logo
  * GET    /api/v1/company-info/:id
  */
 
 // 1. Get current recruiter's company info
-router.get("/", authMiddleware, getMyCompanyController);
+router.get("/", authMiddleware, requireRecruiter, getMyCompanyController);
 
 // 2. Create or upsert recruiter's company info
-router.post("/", authMiddleware, validateCreateCompany, createCompanyController);
+router.post("/", authMiddleware, requireRecruiter, validateCreateCompany, createCompanyController);
 
 // 3. Update recruiter's company info
-router.patch("/", authMiddleware, validateUpdateCompany, updateMyCompanyController);
-router.put("/", authMiddleware, validateUpdateCompany, updateMyCompanyController);
+router.patch("/", authMiddleware, requireRecruiter, validateUpdateCompany, updateMyCompanyController);
 
 // 4. Logo upload without needing company ID in URL (auto-detects recruiter company)
 router.post(
   "/logo",
   authMiddleware,
+  requireRecruiter,
   uploadSingle("logo"),
   asyncHandler(async (req, res) => {
     if (!req.file) {
@@ -76,12 +76,13 @@ router.post(
 router.post(
   "/:id/logo",
   authMiddleware,
+  requireRecruiter,
   validateCompanyParams,
   uploadSingle("logo"),
   uploadCompanyLogoController
 );
 
 // 6. Get company by ID
-router.get("/:id", authMiddleware, validateCompanyParams, getCompanyByIdController);
+router.get("/:id", authMiddleware, requireRecruiter, validateCompanyParams, getCompanyByIdController);
 
 export default router;

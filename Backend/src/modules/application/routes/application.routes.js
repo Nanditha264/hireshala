@@ -295,25 +295,11 @@ router.get(
   applicationController.getShortlistedCandidatesController,
 );
 
-router.get(
-  "/recruiter/shortlisted-candidates",
-  authMiddleware,
-  requireRecruiter,
-  applicationController.getShortlistedCandidatesController,
-);
-
 // --------------------------------------------------- //
 //         Recruiter Selected Candidates               //
 // --------------------------------------------------- //
 router.get(
   "/recruiter/selected",
-  authMiddleware,
-  requireRecruiter,
-  applicationController.getSelectedCandidatesController,
-);
-
-router.get(
-  "/recruiter/selected-candidates",
   authMiddleware,
   requireRecruiter,
   applicationController.getSelectedCandidatesController,
@@ -382,58 +368,6 @@ router.patch(
   authMiddleware,
   requireRecruiter,
   applicationController.shortlistCandidateController,
-);
-
-
-// --------------------------------------------------- //
-//         Get Candidate Profile                       //
-// --------------------------------------------------- //
-
-/**
- * @swagger
- * /api/v1/applications/candidate/profile/{id}:
- *   get:
- *     summary: Get candidate profile for a specific application
- *     description: Fetches candidate contact details and resume links for a given application ID.
- *     tags:
- *       - Recruiter Applications
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: Application ID
- *         schema:
- *           type: string
- *     responses:
- *       200:
- *         description: Candidate profile fetched successfully
- *         content:
- *           application/json:
- *             example:
- *               success: true
- *               data:
- *                 candidate:
- *                   name: "John Doe"
- *                   email: "john@example.com"
- *                 resume:
- *                   secureUrl: "https://res.cloudinary.com/demo/image/upload/sample.pdf"
- *                   publicId: "resumes/sample123"
- *       401:
- *         description: Unauthorized
- *       403:
- *         description: Forbidden (only recruiter can access this endpoint)
- *       404:
- *         description: Candidate profile not found for the given application ID
- *       500:
- *         description: Internal server error
- */
-router.get(
-  "/candidate/profile/:applicationId",
-  authMiddleware,
-  requireRecruiter,
-  applicationController.getCandidateProfileController,
 );
 
 

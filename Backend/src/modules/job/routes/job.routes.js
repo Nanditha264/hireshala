@@ -283,6 +283,28 @@ router.get(
 
 /**
  * @swagger
+ * /api/v1/jobs/recruiter/stats:
+ *   get:
+ *     summary: Get dashboard stats for the authenticated recruiter
+ *     description: Use Swagger Authorize or send an Authorization header as Bearer <JWT_TOKEN> to access this route.
+ *     tags: [Jobs]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Dashboard stats fetched successfully
+ *       401:
+ *         description: Unauthorized
+ */
+router.get(
+  "/recruiter/stats",
+  authMiddleware,
+  allowRecruiter,
+  getDashboardStatsController,
+);
+
+/**
+ * @swagger
  * /api/v1/jobs/{id}:
  *   get:
  *     summary: Get public job opportunity detail before login
@@ -437,29 +459,6 @@ router.delete(
   allowRecruiter,
   validateJobParams,
   deleteJobController,
-);
-
-/**
- * @swagger
- * /api/v1/jobs/recruiter/stats:
- *   get:
- *     summary: Get dashboard stats for the authenticated recruiter
- *     description: Use Swagger Authorize or send an Authorization header as Bearer <JWT_TOKEN> to access this route.
- *     tags: [Jobs]
- *     security:
- *       - bearerAuth: []
- *     responses:
- *       200:
- *         description: Dashboard stats fetched successfully
- *       401:
- *         description: Unauthorized
- */
-
-router.get(
-  "/recruiter/stats",
-  authMiddleware,
-  allowRecruiter,
-  getDashboardStatsController,
 );
 
 
