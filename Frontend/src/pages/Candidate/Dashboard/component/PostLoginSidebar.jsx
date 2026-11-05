@@ -11,8 +11,10 @@ import {
   ChevronDown,
   Menu,
   Crown,
+  ShieldCheck,
 } from "lucide-react";
 import Logo from "../../../../assets/images/Hireshala_Logo.svg";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 /* --- PURE STYLE HELPERS --- */
 function getItemClass(open, isPremiumTheme, isActive) {
@@ -301,7 +303,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
           </nav>
         </div>
 
-        <div className={`border-t border-gray-100 ${open ? "p-4" : "p-4 flex justify-center"}`}>
+        <div className={`border-t border-gray-100 ${open ? "p-4 space-y-2.5" : "p-4 flex flex-col items-center gap-2"}`}>
           <Link
             to="/candidate/settings"
             onClick={handleNavClick}
@@ -311,6 +313,20 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
             <Settings size={20} className={getIconClass(isPremiumTheme, isSettingsActive)} />
             {open && "Settings"}
           </Link>
+
+          {open ? (
+            <div className="px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100/80 flex items-center justify-between text-xs">
+              <span className="text-slate-500 font-medium">Student ID:</span>
+              <span className="font-mono font-bold text-[#005DF6]">{tokenStorage.getCandidateUniqueId()}</span>
+            </div>
+          ) : (
+            <div
+              title={`Student ID: ${tokenStorage.getCandidateUniqueId()}`}
+              className="w-10 h-10 rounded-xl bg-blue-50 text-[#005DF6] flex items-center justify-center border border-blue-100/80 cursor-default"
+            >
+              <ShieldCheck size={18} />
+            </div>
+          )}
         </div>
       </aside>
     </>
