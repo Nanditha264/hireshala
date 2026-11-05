@@ -5,6 +5,10 @@ export const PAYMENT_MODULES = Object.freeze({
   CORPORATE_LAUNCHPAD: "CorporateLaunchpad",
   INTERNSHIP_PROGRAM: "InternshipProgram",
   RECRUITER_POSTING: "RecruiterPosting",
+  // Application fee paid by a candidate to apply to a Managed (Premium) job or internship.
+  // The value is the Mongoose model name, so refPath can populate referenceId.
+  JOB: "Job",
+  INTERNSHIP: "Internship",
 });
 
 export const PAYMENT_STATUSES = Object.freeze({

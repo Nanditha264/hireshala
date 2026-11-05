@@ -28,6 +28,7 @@ import uploadRouter from "./modules/upload/routes/upload.routes.js";
 import internshipRoutes from "./modules/internship/index.js";
 import careerGuidanceRoutes from "./modules/career-guidance/index.js";
 import paymentRoutes from "./modules/payment/index.js";
+import managedPaymentRoutes from "./modules/managed-payment/index.js";
 import jobEventRouter from "./modules/analytics/routes/jobEvents.routes.js";
 import managedHiringRoutes from "./modules/managedHiring/index.js";
 
@@ -167,7 +168,7 @@ app.use("/api/v1/offers", offerRouter);
 
 // Upload
 app.use("/api/v1/uploads", uploadRouter);
-app.use("/api/v1/recruiter", recruiterRouter);
+//app.use("/api/v1/recruiter", recruiterRouter);
 
 // Internship
 app.use("/api/v1/internship", internshipRoutes);
@@ -178,8 +179,14 @@ app.use("/api/v1/career-guidance", careerGuidanceRoutes);
 // Centralized Payments
 app.use("/api/v1/payments", paymentRoutes);
 
+// Application fee payment for Managed (Premium) opportunities
+app.use("/api/v1/managed-opportunities/payment", managedPaymentRoutes);
+
 // Need-Help API
 app.use("/api/v1/premium", premiumRoutes);
+
+// Internship APIs
+app.use("/api/v1/internship", internshipRoutes);
 
 // Application APIs
 app.use("/api/v1/applications", applicationRouter);
@@ -187,6 +194,9 @@ app.use("/api/v1/applications", applicationRouter);
 // Interview APIs
 app.use("/api/v1/interviews", interviewRouter);
 
+
+// Job APIs
+app.use("/api/v1/jobs", jobRouter);
 
 // Job Events (impressions, clicks, apply started, performance stats)
 app.use("/api/v1/job-events", jobEventRouter);

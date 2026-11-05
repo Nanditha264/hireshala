@@ -14,7 +14,13 @@ const razorpay = isRazorpayConfigured
     })
   : null;
 
-const createPaymentOrder = async ({ userId = null, amount, currency = "INR", moduleType, referenceId }) => {
+const createPaymentOrder = async ({
+  userId = null,
+  amount,
+  currency = "INR",
+  moduleType,
+  referenceId,
+}) => {
   if (!isRazorpayConfigured) {
     throw new Error("Razorpay payment gateway is not configured on this server.");
   }
@@ -25,7 +31,8 @@ const createPaymentOrder = async ({ userId = null, amount, currency = "INR", mod
   const options = {
     amount: razorpayAmount,
     currency,
-    receipt: `receipt_${moduleType.toLowerCase()}_${Date.now()}`,
+    // Razorpay allows at most 40 characters in a receipt
+    receipt: `receipt_${moduleType.toLowerCase()}_${Date.now()}`.slice(0, 40),
   };
 
   const order = await razorpay.orders.create(options);

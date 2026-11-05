@@ -5,6 +5,7 @@ export const PRICING_KEYS = Object.freeze({
   CAREER_LAUNCHPAD: "CAREER_LAUNCHPAD",
   CAREER_GUIDANCE: "CAREER_GUIDANCE",
   JOB_POSTING: "JOB_POSTING",
+  PREMIUM_OPPORTUNITY: "PREMIUM_OPPORTUNITY",
 });
 
 const pricingModelSchema = new mongoose.Schema(
