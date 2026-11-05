@@ -393,8 +393,8 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     : "STIPEND";
 
   const isManaged = Boolean(
-    String(opportunity?.postedByType || "").toUpperCase() === "MANAGED_BY_HIRESHALA" ||
-    String(opportunity?.postedType || "").toUpperCase() === "MANAGED_BY_HIRESHALA" ||
+    opportunity?.postedByType === "MANAGED_BY_Hireshala" ||
+    opportunity?.postedType === "MANAGED_BY_Hireshala" ||
     opportunity?.isManaged ||
     badge?.toLowerCase().includes("managed") ||
     opp?.managedBy?.toLowerCase().includes("managed")
@@ -1581,7 +1581,6 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
         isOpen={isConfirmManagedOpen}
         onClose={() => setIsConfirmManagedOpen(false)}
         opportunity={fullData || opportunity}
-        opportunityType={isJob ? "JOB" : "INTERNSHIP"}
         onConfirmSuccess={(oppItem) => {
           onClose?.();
           const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");

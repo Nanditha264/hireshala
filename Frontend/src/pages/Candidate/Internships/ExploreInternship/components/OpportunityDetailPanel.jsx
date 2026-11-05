@@ -852,7 +852,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
         isOpen={isConfirmManagedOpen}
         onClose={() => setIsConfirmManagedOpen(false)}
         opportunity={item}
-        opportunityType={isJob ? "JOB" : "INTERNSHIP"}
         onConfirmSuccess={(oppItem) => {
           navigate(applyPath, {
             state: {

@@ -16,11 +16,36 @@ function isPublishedStatus(j) {
   return true;
 }
 
+const DEFAULT_SKILLS = ["React.js", "JavaScript", "Node.js", "AWS"];
+const DEFAULT_RESPONSIBILITIES = [
+  "Design, develop, and maintain scalable web applications.",
+  "Collaborate with cross-functional teams to define and ship new features.",
+  "Write clean, maintainable code and participate in code reviews.",
+];
+const DEFAULT_REQUIREMENTS = [
+  "Bachelor's degree in Computer Science or related field.",
+  "Familiarity with JavaScript, React and Node.js.",
+];
+const DEFAULT_PREFERRED = [
+  "Internship or project experience building web apps.",
+];
+const DEFAULT_ELIGIBILITY = [
+  "Open to freshers and early-career engineers.",
+];
+const DEFAULT_BENEFITS = [
+  "Health Insurance",
+  "Flexible Work Hours",
+  "Certificate",
+];
+const DEFAULT_GAINS = [
+  "Full-time product development experience",
+  "Mentorship and growth opportunities",
+];
+
 function formatOpportunityWorkMode(workMode) {
   if (workMode === "REMOTE") return "Remote";
   if (workMode === "HYBRID") return "Hybrid";
-  if (workMode === "WORK_FROM_OFFICE" || workMode === "ONSITE") return "On-site";
-  return workMode || "";
+  return "On-site";
 }
 
 function formatOpportunitySalary(j, isInternship) {
@@ -78,7 +103,7 @@ function formatItemDate(dateVal, fallbackVal) {
 }
 
 function formatLocationString(location) {
-  if (!location) return "";
+  if (!location) return "India";
   let rawStr = "";
   if (typeof location === "string") {
     rawStr = location;
@@ -88,24 +113,24 @@ function formatLocationString(location) {
     rawStr = `${city}${state}`;
   }
   const cleaned = rawStr.replace(/^location:\s*/i, "").trim();
-  if (!cleaned) return "";
+  if (!cleaned) return "India";
   const parts = cleaned.split(",").map((p) => p.trim()).filter(Boolean);
   const unique = parts.filter(
     (p, index) => parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
   );
-  return unique.join(", ");
+  return unique.join(", ") || "India";
 }
 
 function resolveBenefits(perks, employeeBenefits) {
   if (Array.isArray(perks) && perks.length > 0) return perks;
   if (Array.isArray(employeeBenefits) && employeeBenefits.length > 0) return employeeBenefits;
-  return [];
+  return DEFAULT_BENEFITS;
 }
 
 function resolveDisplayType(isInternship, employmentType) {
   if (isInternship) return "Internship";
   if (employmentType === "FULL_TIME") return "Full-Time";
-  return employmentType || "";
+  return employmentType || "Full-Time";
 }
 
 function extractRawJobs(data) {
@@ -158,47 +183,53 @@ function resolveCompanyDetails(j) {
     j.companyDetails?.companyName ||
     j.recruiterId?.companyName ||
     j.organizationName ||
-    "";
+    "Hireshala";
+  const compStr = typeof company === "string" ? company.toLowerCase() : "";
   const isManaged =
-    String(j.postedByType || "").toUpperCase() === "MANAGED_BY_HIRESHALA" ||
+    j.postedByType === "MANAGED_BY_Hireshala" ||
     j.badge === "Managed by Hireshala" ||
     j.badge === "MANAGED" ||
     j.isManaged === true ||
-    j.postedBy === "Hireshala";
-  const badge = isManaged ? "Managed by Hireshala" : (j.postedByType ? "Posted Directly by Company" : "");
+    j.postedBy === "Hireshala" ||
+    compStr.includes("Hireshala");
+  const badge = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
   return { company, isManaged, badge };
 }
 
 function resolveLists(j) {
-  const skls = resolveArrayField(j.skills, []);
-  const resp = resolveListField(j.rolesAndResponsibilities || j.roleResponsibilities, []);
-  const reqs = resolveListField(j.requirements, []);
-  const pref = resolveListField(j.preferredQualification || j.preferredQualifications, []);
-  const elig = resolveListField(j.eligibility, []);
+  const skls = resolveArrayField(j.skills, DEFAULT_SKILLS);
+  const resp = resolveListField(j.rolesAndResponsibilities || j.roleResponsibilities, DEFAULT_RESPONSIBILITIES);
+  const reqs = resolveListField(j.requirements, DEFAULT_REQUIREMENTS);
+  const pref = resolveListField(j.preferredQualification || j.preferredQualifications, DEFAULT_PREFERRED);
+  const elig = resolveListField(j.eligibility, DEFAULT_ELIGIBILITY);
   const bnft = resolveBenefits(j.perks, j.employeeBenefits);
-  const gns = resolveArrayField(j.gains, []);
+  const gns = resolveArrayField(j.gains, DEFAULT_GAINS);
   return { skls, resp, reqs, pref, elig, bnft, gns };
 }
 
-function resolveAboutRole(j) {
+function resolveAboutRole(j, isInternship) {
   if (j.aboutRole) return j.aboutRole;
   if (j.aboutTheRole) return j.aboutTheRole;
-  return "";
+  return isInternship
+    ? "Join our team for an exciting internship experience."
+    : "Join our team to build scalable, high-quality software products.";
 }
 
 function resolveDatesAndTerms(j, isInternship) {
   const rawPostDate = j.createdAt || j.publishedAt || j.datePosted || j.postedDate || j.postDate || j.created_at;
   const rawDeadline = j.applicationDeadline || j.applicationEndDate || j.deadline;
-  const postedDate = formatItemDate(rawPostDate, "");
+  const todayStr = formatItemDate(new Date());
+
+  const postedDate = formatItemDate(rawPostDate, todayStr);
   const postDate = postedDate;
-  const deadline = formatItemDate(rawDeadline, "");
+  const deadline = formatItemDate(rawDeadline, "N/A");
 
   let duration;
   let experience;
   if (isInternship) {
-    duration = j.internshipDuration || j.duration || "";
+    duration = j.internshipDuration || j.duration || "3 Months";
   } else {
-    experience = j.experience || "";
+    experience = j.experience || "0-1 Years";
   }
 
   return { postedDate, postDate, deadline, duration, experience };
@@ -211,12 +242,12 @@ function formatRawOpportunity(j, fetchFn) {
   const loc = formatLocationString(j.location);
   const { company, isManaged, badge } = resolveCompanyDetails(j);
   const { skls, resp, reqs, pref, elig, bnft, gns } = resolveLists(j);
-  const roleAbout = resolveAboutRole(j);
+  const roleAbout = resolveAboutRole(j, isInternship);
   const displayType = resolveDisplayType(isInternship, j.employmentType);
   const { postedDate, postDate, deadline, duration, experience } = resolveDatesAndTerms(j, isInternship);
 
   const additionalPerks = j.additionalPerks || j.additionalEmployeeBenefits || "";
-  const openings = j.numberOfOpenings || "";
+  const openings = j.numberOfOpenings || 1;
 
   const companyLogo = resolveCompanyLogo(j);
 
@@ -309,11 +340,8 @@ function matchesSearchQuery(item, query) {
   return searchableFields.some((field) => (field || "").toLowerCase().includes(q));
 }
 
-export function useOpportunities({ fetchFn = getPublicJobs, excludeManaged = false }) {
+export function useOpportunities({ mockData, fetchFn = getPublicJobs, excludeManaged = false }) {
   const [apiJobs, setApiJobs] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
   const [searchVal, setSearchVal] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [workMode, setWorkMode] = useState("All");
@@ -323,55 +351,21 @@ export function useOpportunities({ fetchFn = getPublicJobs, excludeManaged = fal
   const timeoutRef = useRef(null);
 
   useEffect(() => {
-    let isActive = true;
-
-    const loadOpportunities = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const response = await fetchFn({ page: 1, limit: 50 });
-
-        if (!response?.success) {
-          throw new Error(response?.error?.message || response?.message || "Unable to load opportunities.");
+    fetchFn({ limit: 50 }).then((res) => {
+      if (res?.success) {
+        const rawJobs = extractRawJobs(res.data);
+        if (Array.isArray(rawJobs)) {
+          const published = rawJobs.filter(isPublishedStatus);
+          setApiJobs(published.map((j) => formatRawOpportunity(j, fetchFn)));
         }
-
-        const rawItems = extractRawJobs(response.data);
-        if (!Array.isArray(rawItems)) {
-          throw new Error("The server returned an unexpected opportunities response.");
-        }
-
-        const publishedItems = rawItems
-          .filter(isPublishedStatus)
-          .map((item) => formatRawOpportunity(item, fetchFn));
-
-        if (isActive) setApiJobs(publishedItems);
-      } catch (requestError) {
-        if (isActive) {
-          setError(requestError);
-          setApiJobs([]);
-          console.error("Failed to load opportunities:", requestError);
-        }
-      } finally {
-        if (isActive) setIsLoading(false);
       }
-    };
-
-    loadOpportunities();
-
-    return () => {
-      isActive = false;
-    };
-  }, [fetchFn, reloadKey]);
-
-  const retry = useCallback(() => {
-    setReloadKey((current) => current + 1);
-  }, []);
+    });
+  }, [fetchFn]);
 
   const activeData = useMemo(() => {
-    const list = apiJobs !== null ? apiJobs : [];
+    const list = apiJobs !== null ? apiJobs : (mockData || []);
     return list.filter(isPublishedStatus);
-  }, [apiJobs]);
+  }, [apiJobs, mockData]);
 
   useEffect(() => {
     return () => {
@@ -438,9 +432,6 @@ export function useOpportunities({ fetchFn = getPublicJobs, excludeManaged = fal
   return {
     searchVal,
     debouncedSearch,
-    isLoading,
-    error,
-    retry,
     workMode,
     visibleOpportunities,
     allOpportunities: activeData,
@@ -452,3 +443,4 @@ export function useOpportunities({ fetchFn = getPublicJobs, excludeManaged = fal
     handleWorkModeChange,
   };
 }
+
