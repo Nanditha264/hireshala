@@ -1,5 +1,5 @@
 export const formatLocation = (location) => {
-  if (!location) return "India";
+  if (!location) return "";
   let rawStr = "";
 
   if (typeof location === "string") {
@@ -19,14 +19,14 @@ export const formatLocation = (location) => {
     } else if (city && state) {
       rawStr = `${city}, ${state}`;
     } else {
-      rawStr = city || state || country || location.address || "India";
+      rawStr = city || state || country || location.address || "";
     }
   }
 
   // Remove prefixes like "location:" or trailing work modes like "/Hybrid", "/Remote", "/Onsite"
   let cleaned = rawStr.replace(/^location:\s*/i, "").trim();
   cleaned = cleaned.replace(/\s*\/\s*(hybrid|remote|onsite|on-site)$/i, "").trim();
-  if (!cleaned) return "India";
+  if (!cleaned) return "";
 
   // Split on commas or slashes and trim
   const parts = cleaned
@@ -40,13 +40,14 @@ export const formatLocation = (location) => {
       parts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
   );
 
-  return uniqueParts.join(", ") || "India";
+  return uniqueParts.join(", ");
 };
 
 export const formatWorkMode = (mode) => {
   if (mode === "REMOTE") return "Remote";
   if (mode === "HYBRID") return "Hybrid";
-  return "On-site";
+  if (mode === "ONSITE" || mode === "WORK_FROM_OFFICE") return "On-site";
+  return mode || "";
 };
 
 export const isManagedOpportunity = (item) => {
@@ -63,8 +64,8 @@ export const isManagedOpportunity = (item) => {
     item.badge === "MANAGED" ||
     badgeLower.includes("managed") ||
     postedByLower === "Hireshala" ||
-    postedByTypeLower === "managed_by_Hireshala" ||
-    rawPostedByTypeLower === "managed_by_Hireshala" ||
+    postedByTypeLower === "managed_by_hireshala" ||
+    rawPostedByTypeLower === "managed_by_hireshala" ||
     comp.includes("Hireshala")
   );
 };
@@ -299,7 +300,7 @@ const resolveCompanyName = (item) => {
   if (item.companyDetails?.companyName) return item.companyDetails.companyName;
   if (item.recruiterId?.companyName) return item.recruiterId.companyName;
   if (item.organizationName) return item.organizationName;
-  return "Hireshala";
+  return "";
 };
 
 export const buildOpportunityObject = (item, slug, type = "job") => {
@@ -313,16 +314,16 @@ export const buildOpportunityObject = (item, slug, type = "job") => {
   const compValue = isJob
     ? formatStipendOrSalary(item.package, "", item.internshipType)
     : formatStipendOrSalary(item.stipend, "month", item.internshipType);
-  const duration = isJob ? (item.duration || undefined) : (item.internshipDuration || item.duration || "3 Months");
-  const experience = isJob ? (item.experience || "0-1 Years") : (item.experience || undefined);
+  const duration = isJob ? (item.duration || undefined) : (item.internshipDuration || item.duration || undefined);
+  const experience = item.experience || undefined;
   const displayType = isJob
-    ? item.employmentType === "FULL_TIME" ? "Full-Time" : item.employmentType || "Full-Time"
+    ? item.employmentType === "FULL_TIME" ? "Full-Time" : item.employmentType || ""
     : "Internship";
 
-  const isManaged = item.postedByType === "MANAGED_BY_Hireshala";
-  const badge = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
+  const isManaged = String(item.postedByType || "").toUpperCase() === "MANAGED_BY_HIRESHALA";
+  const badge = isManaged ? "Managed by Hireshala" : (item.postedByType ? "Posted Directly by Company" : "");
   const skills = item.skills || [];
-  const aboutText = item.aboutRole || item.aboutTheRole || (isJob ? "Join our team to build scalable, high-quality software products." : "Join our team for an exciting internship experience.");
+  const aboutText = item.aboutRole || item.aboutTheRole || item.description || "";
   const responsibilities = toArray(item.rolesAndResponsibilities || item.roleResponsibilities);
   const requirements = toArray(item.requirements);
   const preferred = toArray(item.preferredQualification || item.preferredQualifications);
@@ -331,9 +332,7 @@ export const buildOpportunityObject = (item, slug, type = "job") => {
 
   const rawPostDate = item.createdAt || item.publishedAt || item.datePosted || item.postedDate || item.postDate || item.created_at;
   const rawDeadline = item.applicationDeadline || item.applicationEndDate || item.deadline;
-  const todayStr = formatDate(new Date());
-
-  const postedDate = formatDate(rawPostDate, todayStr);
+  const postedDate = formatDate(rawPostDate, "");
   const postDate = postedDate;
   const deadline = formatDate(rawDeadline, "N/A");
 
