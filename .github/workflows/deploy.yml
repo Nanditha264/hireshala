@@ -1,4 +1,3 @@
-
 name: Deploy HireShala to AWS EC2
 
 on:
@@ -14,12 +13,12 @@ env:
   AWS_REGION: us-east-1
   ECR_REPOSITORY: hs
   EC2_INSTANCE_ID: i-02fff86b3fb725bbc
-  EC2_PROJECT_DIR: /home/ubuntu/hs-202
 
 jobs:
   build-and-deploy:
     name: Build, Push and Deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout code
@@ -64,36 +63,36 @@ jobs:
           set -euo pipefail
 
           COMMANDS=$(cat <<'SCRIPT'
-          set -e
+          set -euo pipefail
           cd /home/ubuntu/hs-202
 
-          cat > docker-compose.yml <<'COMPOSE'
-          services:
-            backend:
-              image: 160900808102.dkr.ecr.us-east-1.amazonaws.com/hs:backend-latest
-              container_name: hs-backend
-              restart: unless-stopped
-              env_file:
-                - ./Backend/.env
-              expose:
-                - "5000"
+          # Protect the existing production configuration
+          test -f docker-compose.yml
+          test -f Caddyfile
+          test -f Backend/.env
 
-            frontend:
-              image: 160900808102.dkr.ecr.us-east-1.amazonaws.com/hs:frontend-latest
-              container_name: hs-frontend
-              restart: unless-stopped
-              ports:
-                - "80:80"
-              depends_on:
-                - backend
-          COMPOSE
+          # Login to ECR
+          aws ecr get-login-password --region us-east-1 | \
+            docker login --username AWS --password-stdin \
+            160900808102.dkr.ecr.us-east-1.amazonaws.com
 
-          aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 160900808102.dkr.ecr.us-east-1.amazonaws.com
+          # Validate the existing complete Compose configuration
+          docker compose config --quiet
 
-          docker compose pull
-          docker compose up -d --remove-orphans
-          docker image prune -f
+          # Update ONLY backend and frontend
+          docker compose pull backend frontend
+          docker compose up -d backend frontend
+
+          # Verify Caddy and Redis were preserved
+          test "$(docker inspect -f '{{.State.Status}}' hs-caddy)" = "running"
+          test "$(docker inspect -f '{{.State.Health.Status}}' hs-redis)" = "healthy"
+
+          # Verify the website over HTTPS
+          sleep 10
+          curl -fsS --max-time 30 -o /dev/null https://hireshala.duckdns.org/
+
           docker compose ps
+          echo "DEPLOYMENT AND HTTPS CHECK PASSED"
           SCRIPT
           )
 
@@ -110,20 +109,37 @@ jobs:
 
           echo "SSM Command ID: $COMMAND_ID"
 
-          if ! aws ssm wait command-executed \
-            --region "$AWS_REGION" \
-            --command-id "$COMMAND_ID" \
-            --instance-id "$EC2_INSTANCE_ID"; then
-            aws ssm get-command-invocation \
+          STATUS="Pending"
+
+          for attempt in {1..60}; do
+            STATUS=$(aws ssm get-command-invocation \
               --region "$AWS_REGION" \
               --command-id "$COMMAND_ID" \
-              --instance-id "$EC2_INSTANCE_ID"
-            exit 1
-          fi
+              --instance-id "$EC2_INSTANCE_ID" \
+              --query 'Status' \
+              --output text 2>/dev/null || echo "Pending")
+
+            echo "Deployment status: $STATUS"
+
+            case "$STATUS" in
+              Success)
+                break
+                ;;
+              Failed|Cancelled|TimedOut|Cancelling)
+                break
+                ;;
+            esac
+
+            sleep 5
+          done
 
           aws ssm get-command-invocation \
             --region "$AWS_REGION" \
             --command-id "$COMMAND_ID" \
             --instance-id "$EC2_INSTANCE_ID" \
-            --query '{Status:Status,Output:StandardOutputContent}' \
             --output json
+
+          if [ "$STATUS" != "Success" ]; then
+            echo "Deployment failed or timed out."
+            exit 1
+          fi
