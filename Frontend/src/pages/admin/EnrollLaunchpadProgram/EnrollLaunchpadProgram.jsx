@@ -1,132 +1,307 @@
-import React, { useState } from "react";
-import StatsCards from "./components/StatsCards";
-import EnrollmentTable from "./components/EnrollmentTable";
+import React, { useState, useMemo, useCallback } from "react";
+import { Rocket, Calendar } from "lucide-react";
+import LaunchpadStats from "./components/LaunchpadStats";
+import LaunchpadToolbar, { LaunchpadStatusTabs } from "./components/LaunchpadToolbar";
+import LaunchpadEnrollmentTable from "./components/LaunchpadEnrollmentTable";
 import ViewProfileModal from "./components/ViewProfileModal";
-import { initialEnrollments, initialStats } from "./data/mockEnrollments";
+import {
+  LAUNCHPAD_STATS,
+  generateFullLaunchpadData,
+} from "./data/launchpadEnrollmentsData";
 
 export default function EnrollLaunchpadProgram() {
-  const [enrollments, setEnrollments] = useState(initialEnrollments);
-  const [stats, setStats] = useState(initialStats);
+  // All 248 students generated with exact top 10 matching screenshot (normalizing any legacy "Registration Completed" to "Not Approved")
+  const [allStudents, setAllStudents] = useState(() =>
+    generateFullLaunchpadData().map((s) =>
+      s.currentStatus === "Registration Completed"
+        ? { ...s, currentStatus: "Not Approved" }
+        : s
+    )
+  );
+  const [activeStatus, setActiveStatus] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedRole, setSelectedRole] = useState("All Roles");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState({ key: "sNo", direction: "asc" });
+
+  // Detail Modal state
+  const [selectedStudent, setSelectedStudent] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedEnrollment, setSelectedEnrollment] = useState(null);
 
-  // Recalculate stats dynamically
-  const updateStats = (updatedList) => {
-    const baseTotal = 128;
-    const baseCompanies = 20;
-    const baseOngoing = 59;
-    const baseCompleted = 56;
-    const basePending = 14;
+  // Dynamic counts for status pills and stats cards
+  const stats = useMemo(() => {
+    const counts = {
+      all: allStudents.length,
+      rejected: 0,
+      approved: 0,
+      paymentDue: 0,
+      paymentCompleted: 0,
+      onboarded: 0,
+    };
 
-    const completedCount = updatedList.filter((e) => e.status === "Completed").length;
-    const pendingCount = updatedList.filter((e) => e.status === "Pending").length;
-    const ongoingCount = updatedList.filter(
-      (e) => e.status === "Running" || e.status === "Running Internship"
-    ).length;
+    allStudents.forEach((s) => {
+      if (s.currentStatus === "Rejected") counts.rejected += 1;
+      else if (s.currentStatus === "Not Approved" || s.currentStatus === "Approved") counts.approved += 1;
+      else if (s.currentStatus === "Approved/Payment Due" || s.currentStatus === "Payment Due") counts.paymentDue += 1;
+      else if (s.currentStatus === "Payment Completed") counts.paymentCompleted += 1;
+      else if (s.currentStatus === "Onboarded") counts.onboarded += 1;
+    });
 
-    const initialCompleted = initialEnrollments.filter((e) => e.status === "Completed").length;
-    const initialPending = initialEnrollments.filter((e) => e.status === "Pending").length;
-    const initialOngoing = initialEnrollments.filter(
-      (e) => e.status === "Running" || e.status === "Running Internship"
-    ).length;
+    return counts;
+  }, [allStudents]);
 
-    setStats((prevStats) =>
-      prevStats.map((stat) => {
-        if (stat.id === "candidate")
-          return { ...stat, value: (baseTotal + (updatedList.length - initialEnrollments.length)).toString() };
-        if (stat.id === "companies")
-          return { ...stat, value: baseCompanies.toString() };
-        if (stat.id === "ongoing")
-          return { ...stat, value: (baseOngoing + (ongoingCount - initialOngoing)).toString() };
-        if (stat.id === "completed")
-          return { ...stat, value: (baseCompleted + (completedCount - initialCompleted)).toString() };
-        if (stat.id === "pending")
-          return { ...stat, value: (basePending + (pendingCount - initialPending)).toString() };
-        return stat;
-      })
-    );
-  };
+  // Handle Tab or Stat Card Selection
+  const handleSelectStatus = useCallback((statusId) => {
+    setActiveStatus(statusId);
+    setCurrentPage(1);
+  }, []);
 
-  const handleOpenViewProfile = (enrollment) => {
-    setSelectedEnrollment(enrollment);
+  // Handle Search Input
+  const handleSearchChange = useCallback((query) => {
+    setSearchQuery(query);
+    setCurrentPage(1);
+  }, []);
+
+  // Handle Role Selection
+  const handleRoleChange = useCallback((role) => {
+    setSelectedRole(role);
+    setCurrentPage(1);
+  }, []);
+
+  // Handle From Date Selection
+  const handleFromDateChange = useCallback((date) => {
+    setFromDate(date);
+    setCurrentPage(1);
+  }, []);
+
+  // Handle To Date Selection
+  const handleToDateChange = useCallback((date) => {
+    setToDate(date);
+    setCurrentPage(1);
+  }, []);
+
+  // Clear all applied filters
+  const handleClearFilters = useCallback(() => {
+    setActiveStatus("All");
+    setSearchQuery("");
+    setSelectedRole("All Roles");
+    setFromDate("");
+    setToDate("");
+    setCurrentPage(1);
+  }, []);
+
+  // Column Sorting
+  const handleSort = useCallback((key) => {
+    setSortConfig((prev) => {
+      if (prev.key === key) {
+        return { key, direction: prev.direction === "asc" ? "desc" : "asc" };
+      }
+      return { key, direction: "asc" };
+    });
+  }, []);
+
+  // Filtered and Sorted Students
+  const filteredStudents = useMemo(() => {
+    let list = [...allStudents];
+
+    // Status filter
+    if (activeStatus !== "All") {
+      list = list.filter((s) => {
+        if (activeStatus === "Not Approved") {
+          return s.currentStatus === "Not Approved" || s.currentStatus === "Approved";
+        }
+        if (activeStatus === "Approved/Payment Due") {
+          return s.currentStatus === "Approved/Payment Due" || s.currentStatus === "Payment Due";
+        }
+        return s.currentStatus === activeStatus;
+      });
+    }
+
+    // Role filter
+    if (selectedRole !== "All Roles") {
+      list = list.filter((s) => s.jobRole === selectedRole);
+    }
+
+    // Search query filter (name, email, phone, uniqueId)
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter(
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.email.toLowerCase().includes(q) ||
+          s.phone.toLowerCase().includes(q) ||
+          s.uniqueId.toLowerCase().includes(q)
+      );
+    }
+
+    // Bulletproof ISO YYYY-MM-DD converter
+    const toIsoString = (dStr) => {
+      if (!dStr) return "";
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr;
+      const d = new Date(dStr);
+      if (isNaN(d.getTime())) return "";
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    // Date filter: From Date
+    if (fromDate) {
+      list = list.filter((s) => {
+        const studentIso = toIsoString(s.registrationDate);
+        return studentIso ? studentIso >= fromDate : false;
+      });
+    }
+
+    // Date filter: To Date
+    if (toDate) {
+      list = list.filter((s) => {
+        const studentIso = toIsoString(s.registrationDate);
+        return studentIso ? studentIso <= toDate : false;
+      });
+    }
+
+    // Sorting
+    if (sortConfig.key) {
+      list.sort((a, b) => {
+        let valA = a[sortConfig.key];
+        let valB = b[sortConfig.key];
+
+        if (sortConfig.key === "paidAmount") {
+          valA = parseInt(String(valA).replace(/[^0-9]/g, ""), 10) || 0;
+          valB = parseInt(String(valB).replace(/[^0-9]/g, ""), 10) || 0;
+        }
+
+        if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;
+        if (valA > valB) return sortConfig.direction === "asc" ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return list;
+  }, [allStudents, activeStatus, selectedRole, searchQuery, fromDate, toDate, sortConfig]);
+
+  // Paginated chunk
+  const [pageSize, setPageSize] = useState(10);
+  const paginatedStudents = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredStudents.slice(start, start + pageSize);
+  }, [filteredStudents, currentPage, pageSize]);
+
+  // Open Details Modal
+  const handleViewStudent = (student) => {
+    setSelectedStudent(student);
     setIsModalOpen(true);
   };
 
-  const handleUpdateStatus = (id, newStatus) => {
-    const updated = enrollments.map((item) => {
-      if (item.id === id) {
-        return { ...item, status: newStatus };
-      }
-      return item;
-    });
-
-    setEnrollments(updated);
-    updateStats(updated);
-
-    if (selectedEnrollment && selectedEnrollment.id === id) {
-      setSelectedEnrollment((prev) => ({ ...prev, status: newStatus }));
+  // Update Status from modal
+  const handleUpdateStatus = (studentId, newStatus) => {
+    setAllStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, currentStatus: newStatus } : s))
+    );
+    if (selectedStudent && selectedStudent.id === studentId) {
+      setSelectedStudent((prev) => ({ ...prev, currentStatus: newStatus }));
     }
   };
 
-  const handleExportCSV = () => {
-    if (!enrollments.length) return;
-
-    const headers = [
-      "S.No",
-      "Name",
-      "Email",
-      "Phone",
-      "Status",
-      "Time Cycle",
-      "Applied Date",
-    ];
-
-    const rows = enrollments.map((e, idx) => [
-      idx + 1,
-      `"${e.name}"`,
-      `"${e.email}"`,
-      `"${e.phone}"`,
-      `"${e.status}"`,
-      `"${e.timeCycle || ""}"`,
-      `"${e.appliedDate || ""}"`,
-    ]);
-
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `enroll_corporate_launchpad_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
-    <div className="w-full space-y-4  pb-12 animate-in fade-in duration-300">
-      {/* Title Header (Mobile View Only matching Figma mobile spec) */}
-      <h1 className="font-['Inter'] font-bold text-[22px] sm:text-[24px] text-[#002068] block md:hidden">
-        Enroll-Corporate Launchpad Program
-      </h1>
+    <div className="w-full space-y-6 pb-12 font-['Inter'] animate-in fade-in duration-300">
+      {/* 1. Page Header matching reference screenshot */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          {/* Rocket Icon Box */}
+          <div className="w-12 h-12 rounded-2xl bg-[#EBF2FE] flex items-center justify-center text-[#0A58D0] shrink-0 shadow-2xs">
+            <Rocket className="w-6 h-6 -rotate-45" strokeWidth={2.2} />
+          </div>
 
-      {/* Top 5 Metric Stats Cards */}
-      <StatsCards stats={stats} />
+          <div>
 
-      {/* Main Enrollment Table */}
-      <EnrollmentTable
-        enrollments={enrollments}
-        onOpenViewProfile={handleOpenViewProfile}
-        onExportCSV={handleExportCSV}
+            <p className="text-xs sm:text-[13px] text-slate-500 font-normal mt-0.5">
+              Manage student registrations, approvals, payments and placements — all in one place.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Widget: Last updated */}
+        <div className="flex items-center gap-2.5 self-start sm:self-auto bg-white/70 sm:bg-transparent px-3 py-1.5 sm:p-0 rounded-xl border sm:border-0 border-slate-200">
+          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500">
+            <Calendar className="w-4 h-4" />
+          </div>
+          <div className="flex flex-col text-left">
+            <span className="text-[10px] text-slate-400 font-normal uppercase tracking-wider">
+              Last updated
+            </span>
+            <span className="text-xs font-normal text-slate-500">
+              15 Apr 2025, 10:30 AM
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Top 6 Metric Stat Cards */}
+      <LaunchpadStats
+        stats={stats}
+        activeStatus={activeStatus}
+        onSelectStatus={handleSelectStatus}
       />
 
-      {/* Profile Detail Modal */}
+      {/* 3. Quick Status Pill Tabs Row (sitting on page background above table card) */}
+      <LaunchpadStatusTabs
+        activeStatus={activeStatus}
+        onSelectStatus={handleSelectStatus}
+        stats={stats}
+      />
+
+      {/* 4. Main Table Card Container */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+        {/* Search & Filter Bar */}
+        <div className="p-4 sm:p-5 border-b border-slate-100">
+          <LaunchpadToolbar
+            searchQuery={searchQuery}
+            onSearchChange={handleSearchChange}
+            activeStatus={activeStatus}
+            onSelectStatus={handleSelectStatus}
+            selectedRole={selectedRole}
+            onRoleChange={handleRoleChange}
+            fromDate={fromDate}
+            onFromDateChange={handleFromDateChange}
+            toDate={toDate}
+            onToDateChange={handleToDateChange}
+            onClearFilters={handleClearFilters}
+          />
+        </div>
+
+        {/* Student Enrollment Table */}
+        <LaunchpadEnrollmentTable
+          students={paginatedStudents}
+          totalCount={filteredStudents.length}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
+          onViewStudent={handleViewStudent}
+          sortConfig={sortConfig}
+          onSort={handleSort}
+        />
+      </div>
+
+      {/* 5. View Candidate Profile & Payment Management Modal */}
       <ViewProfileModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        enrollment={selectedEnrollment}
-        onUpdateStatus={handleUpdateStatus}
+        student={selectedStudent}
+        onUpdateStudent={(updatedStudent) => {
+          setAllStudents((prev) =>
+            prev.map((s) => (s.id === updatedStudent.id ? updatedStudent : s))
+          );
+          setSelectedStudent(updatedStudent);
+        }}
       />
     </div>
   );

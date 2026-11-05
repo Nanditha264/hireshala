@@ -80,7 +80,7 @@ const GeneralSettingsCard = ({ settings, onEdit }) => {
             className="text-right font-inter font-semibold text-[14px] sm:text-[20px] leading-[20px] sm:leading-[28px] tracking-normal text-[#0B1C30] truncate"
             style={{ fontFamily: "'Inter', sans-serif", fontWeight: 600, color: "#0B1C30" }}
           >
-            {settings?.platformName || "HireShala"}
+            {settings?.platformName || "Hireshala"}
           </div>
         </div>
 
@@ -118,7 +118,7 @@ const GeneralSettingsCard = ({ settings, onEdit }) => {
             className="text-right font-inter font-normal text-[13px] sm:text-[16px] leading-[18px] sm:leading-[24px] tracking-normal text-[#0058BE] hover:underline cursor-pointer truncate"
             style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, color: "#0058BE" }}
           >
-            {settings?.supportEmail || "support@hireshala.com"}
+            {settings?.supportEmail || "support@Hireshala.com"}
           </div>
         </div>
 
@@ -156,7 +156,7 @@ const GeneralSettingsCard = ({ settings, onEdit }) => {
             className="text-right font-inter font-normal text-[13px] sm:text-[16px] leading-[18px] sm:leading-[24px] tracking-normal text-[#0058BE] hover:underline cursor-pointer truncate"
             style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, color: "#0058BE" }}
           >
-            {settings?.officialWebsite || "www.hireshala.com"}
+            {settings?.officialWebsite || "www.Hireshala.com"}
           </div>
         </div>
 

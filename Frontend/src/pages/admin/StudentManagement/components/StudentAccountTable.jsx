@@ -71,72 +71,72 @@ const StudentAccountTable = () => {
             <div className="overflow-x-auto scrollbar-none">
                 <table className="w-full text-left border-collapse min-w-[940px] lg:min-w-full table-auto">
                     <thead>
-                        <tr className="border-b border-slate-200/80 bg-slate-50/50 text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-slate-500 leading-snug">
-                            <th className="py-3 px-2 w-10 text-center">S.NO.</th>
-                            <th className="py-3 px-2 sm:px-3">STUDENT NAME & EMAIL</th>
-                            <th className="py-3 px-2">UNIQUE ID</th>
-                            <th className="py-3 px-2">GENDER</th>
-                            <th className="py-3 px-2">CONTACT</th>
-                            <th className="py-3 px-2">10TH</th>
-                            <th className="py-3 px-2">12TH/DIPLOMA</th>
-                            <th className="py-3 px-2">BIRTHPLACE</th>
-                            <th className="py-3 px-2">
-                                COURSE &<br />COLLEGE
+                        <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+                            <th className="py-3 px-3 w-10 text-center font-medium">S.No</th>
+                            <th className="py-3 px-3 font-medium">Student Name & Email</th>
+                            <th className="py-3 px-3 font-medium">Unique ID</th>
+                            <th className="py-3 px-3 font-medium">Gender</th>
+                            <th className="py-3 px-3 font-medium">Contact</th>
+                            <th className="py-3 px-3 font-medium">10th</th>
+                            <th className="py-3 px-3 font-medium">12th/Diploma</th>
+                            <th className="py-3 px-3 font-medium">Birthplace</th>
+                            <th className="py-3 px-3 font-medium">
+                                Course &<br />College
                             </th>
-                            <th className="py-3 px-2 text-center">CGPA</th>
-                            <th className="py-3 px-2 sm:pr-3">
-                                COLLEGE<br />STATE
+                            <th className="py-3 px-3 text-center font-medium">CGPA</th>
+                            <th className="py-3 px-3 font-medium">
+                                College<br />State
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-[11px] sm:text-xs">
+                    <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
                         {paginatedStudents.length > 0 ? (
                             paginatedStudents.map((item, index) => (
                                 <tr
                                     key={item.id}
-                                    className="hover:bg-slate-50/70 transition-colors"
+                                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                                 >
-                                    <td className="py-3 px-2 text-center font-medium text-slate-400">
+                                    <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                                         {startIndex + index + 1}
                                     </td>
-                                    <td className="py-3 px-2 sm:px-3">
-                                        <p className="font-bold text-slate-900 text-xs">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
+                                        <p className="font-normal text-slate-700">
                                             {item.name}
                                         </p>
-                                        <p className="text-[10.5px] text-slate-400 font-normal mt-0.5">
+                                        <p className="text-[10px] text-slate-400 font-normal">
                                             {item.email}
                                         </p>
                                     </td>
-                                    <td className="py-3 px-2 font-semibold text-slate-600 uppercase text-[11px]">
+                                    <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
                                         {item.uniqueId}
                                     </td>
-                                    <td className="py-3 px-2 font-medium text-slate-600">
+                                    <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">
                                         {item.gender}
                                     </td>
-                                    <td className="py-3 px-2 font-medium text-slate-700 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">
                                         {item.contact}
                                     </td>
-                                    <td className="py-3 px-2 font-medium text-slate-600 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 font-normal text-slate-600 whitespace-nowrap">
                                         {item.tenthScore}
                                     </td>
-                                    <td className="py-3 px-2 font-medium text-slate-600 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 font-normal text-slate-600 whitespace-nowrap">
                                         {item.twelfthScore}
                                     </td>
-                                    <td className="py-3 px-2 font-medium text-slate-600">
+                                    <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">
                                         {item.birthplace}
                                     </td>
-                                    <td className="py-3 px-2">
-                                        <p className="font-bold text-slate-800 text-xs">
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
+                                        <p className="font-normal text-slate-700">
                                             {item.course}
                                         </p>
-                                        <p className="text-[10.5px] text-slate-400 font-normal mt-0.5">
+                                        <p className="text-[10px] text-slate-400 font-normal">
                                             {item.college}
                                         </p>
                                     </td>
-                                    <td className="py-3 px-2 text-center font-bold text-slate-800">
+                                    <td className="px-3 py-2.5 text-center font-normal text-slate-700 whitespace-nowrap">
                                         {item.cgpa}
                                     </td>
-                                    <td className="py-3 px-2 sm:pr-3 font-medium text-slate-700 whitespace-nowrap">
+                                    <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">
                                         {item.collegeState}
                                     </td>
                                 </tr>

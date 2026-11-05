@@ -80,3 +80,81 @@ export async function updateRecruiterApplicationStatus(applicationId, status) {
     return ApiResponseMessage.err(error);
   }
 }
+
+/**
+ * 6. Get Shortlisted Candidates directly
+ * Endpoint: GET /api/v1/applications/recruiter/shortlisted
+ * @param {Object} params - { page, limit, search, job, type }
+ */
+export async function getShortlistedCandidates(params = {}) {
+  try {
+    const queryParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== "" && v !== "All")
+    );
+    let response;
+    try {
+      response = await PrivateApi.get("/applications/recruiter/shortlisted", {
+        params: queryParams,
+      });
+    } catch {
+      response = await PrivateApi.get("/recruiter/shortlisted", {
+        params: queryParams,
+      });
+    }
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    try {
+      const fb = await PrivateApi.get("/applications/recruiter/applications", {
+        params: { ...params, status: "SHORTLISTED" },
+      });
+      return ApiResponseMessage.success(fb.data);
+    } catch {
+      return ApiResponseMessage.err(error);
+    }
+  }
+}
+
+/**
+ * 7. Mark candidate as Shortlisted
+ * Endpoint: PATCH /api/v1/applications/recruiter/applications/{id}/shortlist
+ * @param {string} applicationId - Application ID
+ */
+export async function markCandidateShortlisted(applicationId, note) {
+  try {
+    let response;
+    try {
+      response = await PrivateApi.patch(
+        `/applications/recruiter/applications/${applicationId}/shortlist`,
+        { note }
+      );
+    } catch {
+      response = await PrivateApi.patch(
+        `/applications/recruiter/applications/${applicationId}/status`,
+        { status: "SHORTLISTED", note }
+      );
+    }
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * 8. Get Selected Candidates directly
+ * Endpoint: GET /api/v1/applications/recruiter/applications?status=ACCEPTED
+ * @param {Object} params - { page, limit, search, job, type }
+ */
+export async function getSelectedCandidates(params = {}) {
+  try {
+    const queryParams = Object.fromEntries(
+      Object.entries(params).filter(([, v]) => v !== undefined && v !== "" && v !== "All")
+    );
+    const response = await PrivateApi.get("/applications/recruiter/applications", {
+      params: { ...queryParams, status: "ACCEPTED" },
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    return ApiResponseMessage.err(error);
+  }
+}
+

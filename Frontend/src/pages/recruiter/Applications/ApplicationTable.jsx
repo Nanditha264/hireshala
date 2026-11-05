@@ -118,6 +118,19 @@ const ApplicationTable = ({
         if (targetStatus === "applied" || targetStatus === "new") {
           return itemSt === "applied" || itemSt === "new";
         }
+        if (
+          targetStatus === "pending_interview" ||
+          targetStatus === "pending_internview" ||
+          targetStatus === "under_review"
+        ) {
+          return (
+            itemSt === "pending_interview" ||
+            itemSt === "pending_internview" ||
+            itemSt === "under_review" ||
+            joinSt === "pending_interview" ||
+            joinSt === "under_review"
+          );
+        }
         if (targetStatus === "selected" || targetStatus === "accepted") {
           return (
             itemSt === "selected" ||
@@ -324,42 +337,48 @@ const ApplicationTable = ({
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
-                            normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
-                              ? "bg-amber-50 text-amber-700 border-amber-200/60"
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
+                            ? "bg-amber-50 text-amber-700 border-amber-200/60"
+                            : normalizedStatus === "selected" ||
+                              normalizedStatus === "accepted" ||
+                              normalizedStatus === "offer_accepted" ||
+                              normalizedStatus === "joined"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                              : normalizedStatus === "rejected" ||
+                                normalizedStatus === "not_joined" ||
+                                normalizedStatus === "offer_declined"
+                                ? "bg-rose-50 text-rose-700 border-rose-200/60"
+                                : normalizedStatus === "under_review" ||
+                                  normalizedStatus === "pending_interview" ||
+                                  normalizedStatus === "pending_internview" ||
+                                  currentStatus === "Under Review"
+                                  ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                                  : "bg-blue-50 text-blue-700 border-blue-200/60"
+                            }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
+                              ? "bg-amber-500"
                               : normalizedStatus === "selected" ||
                                 normalizedStatus === "accepted" ||
                                 normalizedStatus === "offer_accepted" ||
                                 normalizedStatus === "joined"
-                                ? "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+                                ? "bg-emerald-500"
                                 : normalizedStatus === "rejected" ||
                                   normalizedStatus === "not_joined" ||
                                   normalizedStatus === "offer_declined"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200/60"
-                                  : normalizedStatus === "under_review"
-                                    ? "bg-purple-50 text-purple-700 border-purple-200/60"
-                                    : "bg-blue-50 text-blue-700 border-blue-200/60"
-                            }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              normalizedStatus === "shortlisted" || normalizedStatus === "joining_pending"
-                                ? "bg-amber-500"
-                                : normalizedStatus === "selected" ||
-                                  normalizedStatus === "accepted" ||
-                                  normalizedStatus === "offer_accepted" ||
-                                  normalizedStatus === "joined"
-                                  ? "bg-emerald-500"
-                                  : normalizedStatus === "rejected" ||
-                                    normalizedStatus === "not_joined" ||
-                                    normalizedStatus === "offer_declined"
-                                    ? "bg-rose-500"
-                                    : normalizedStatus === "under_review"
-                                      ? "bg-purple-500"
-                                      : "bg-blue-600"
+                                  ? "bg-rose-500"
+                                  : normalizedStatus === "under_review" ||
+                                    normalizedStatus === "pending_interview" ||
+                                    normalizedStatus === "pending_internview" ||
+                                    currentStatus === "Under Review"
+                                    ? "bg-purple-500"
+                                    : "bg-blue-600"
                               }`}
                           />
-                          {currentStatus}
+                          {currentStatus === "Under Review" || currentStatus === "Pending Internview"
+                            ? "Pending Interview"
+                            : currentStatus}
                         </span>
                       )}
                     </td>
@@ -368,7 +387,10 @@ const ApplicationTable = ({
                     <td className="px-4 py-2.5 text-center whitespace-nowrap">
                       <div className="inline-flex items-center gap-1">
                         {/* 1. When status is Under Review -> Shortlist, Select, Reject */}
-                        {currentStatus === "Under Review" && (
+                        {(currentStatus === "Under Review" ||
+                          currentStatus === "Pending Internview" ||
+                          currentStatus === "Pending Interview" ||
+                          normalizedStatus === "under_review") && (
                           <>
                             <button
                               type="button"
@@ -403,18 +425,18 @@ const ApplicationTable = ({
                           </>
                         )}
 
-                        {/* 2. When status is Applied or New -> Review, Shortlist, Reject */}
+                        {/* 2. When status is Applied or New -> Pending Interview, Shortlist, Reject */}
                         {(currentStatus === "Applied" || currentStatus === "New") && (
                           <>
                             <button
                               type="button"
-                              onClick={() => setStatusToConfirm({ candidate, statusCode: "UNDER_REVIEW", statusLabel: "Under Review" })}
+                              onClick={() => setStatusToConfirm({ candidate, statusCode: "PENDING_INTERVIEW", statusLabel: "Pending Interview" })}
                               disabled={isUpdating}
                               className="h-7 px-2 text-xs font-medium text-purple-700 hover:bg-purple-100 bg-purple-50 rounded-md transition-all border border-purple-200/70 inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                              title="Mark Under Review"
+                              title="Mark Pending Interview"
                             >
                               <Clock size={12} />
-                              <span>Under Review</span>
+                              <span>Pending Interview</span>
                             </button>
                             <button
                               type="button"

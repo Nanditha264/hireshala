@@ -76,7 +76,7 @@ const statusOptions = [
 
 const categoryOptions = [
   {
-    label: "ALL",
+    label: "All",
     value: "All",
     color: "font-semibold text-[#18253A]",
   },
@@ -133,13 +133,13 @@ const categoryStyles = {
 // =========================
 
 const tableHeadings = [
-  "TICKET ID",
-  "SUBJECT",
-  "USER",
-  "CATEGORY",
-  "CREATED ON",
-  "STATUS",
-  "ACTIONS",
+  "Ticket ID",
+  "Subject",
+  "User",
+  "Category",
+  "Created On",
+  "Status",
+  "Actions",
 ];
 
 // =========================
@@ -403,11 +403,13 @@ const [openDropdown, setOpenDropdown] = useState(null);
             {/* Table Head */}
 
             <thead>
-              <tr className="bg-[#F8FAFD]">
+              <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
                 {tableHeadings.map((heading) => (
                   <th
                     key={heading}
-                    className="border-b border-[#E5EAF2] px-6 py-4 text-left text-[11px] font-semibold tracking-wide text-[#64748B]"
+                    className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${
+                      heading === "Actions" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : "text-left"
+                    }`}
                   >
                     {heading}
                   </th>
@@ -431,78 +433,64 @@ const [openDropdown, setOpenDropdown] = useState(null);
                     return (
                       <tr
                         key={`${ticket.id}-${index}`}
-                        className="border-b border-[#EDF1F5] transition hover:bg-[#FAFCFF]"
+                        className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                       >
-
                         {/* Ticket ID */}
-
-                        <td className="px-6 py-5 text-[13px] font-semibold text-[#2563EB]">
+                        <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
                           {ticket.id}
                         </td>
 
                         {/* Subject */}
-
-                        <td className="px-6 py-5 text-[13px] font-medium text-[#13254A]">
+                        <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
                           {ticket.subject}
                         </td>
 
                         {/* User */}
-
-                        <td className="px-6 py-5">
-                          <p className="text-[13px] font-medium text-[#13254A]">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
+                          <p className="font-normal text-slate-700">
                             {ticket.user}
                           </p>
-
-                          <p className="text-[11px] text-[#94A3B8]">
+                          <p className="text-[10px] text-slate-400 font-normal">
                             {ticket.role}
                           </p>
                         </td>
 
                         {/* Category */}
-
-                        <td className="px-6 py-5">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
                           <span
-                            className={`inline-flex rounded-full border px-4 py-1 text-[11px] font-medium ${categoryStyle}`}
+                            className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-normal ${categoryStyle}`}
                           >
                             {ticket.category}
                           </span>
                         </td>
 
                         {/* Created On */}
-
-                        <td className="px-6 py-5">
-                          <p className="text-[13px] text-[#142957]">
-                            {ticket.date}
-                          </p>
-
-                          <p className="text-[11px] text-[#94A3B8]">
-                            {ticket.time}
-                          </p>
+                        <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
+                          <p>{ticket.date}</p>
+                          <p className="text-[10px] text-slate-400">{ticket.time}</p>
                         </td>
 
                         {/* Status */}
-
-                        <td className="px-6 py-5">
+                        <td className="px-3 py-2.5 whitespace-nowrap">
                           {statusStyle && (
                             <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-medium ${statusStyle.wrapper}`}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-normal ${statusStyle.wrapper}`}
                             >
                               <span
-                                className={`h-[6px] w-[6px] rounded-full ${statusStyle.dot}`}
+                                className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
                               />
-
                               {ticket.status}
                             </span>
                           )}
                         </td>
 
                         {/* Actions */}
-
-                        <td className="px-4 text-center">
+                        <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                           <ViewButton
                             onClick={() =>
                               setSelectedTicket(ticket)
                             }
+                            label="View"
                           />
                         </td>
                       </tr>

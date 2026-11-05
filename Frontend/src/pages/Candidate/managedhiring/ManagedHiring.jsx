@@ -7,9 +7,9 @@ import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/o
 import ManagedHiringBanner from "./ManagedHiringBanner";
 
 const MANAGED_HIRING_SEO = {
-  title: "Managed Hiring | HireShala Student Portal",
-  description: "Discover internship and job opportunities managed by HireShala tailored to your career goals.",
-  keywords: "managed hiring, student portal, internships, jobs, opportunities, hireshala",
+  title: "Premium Opportunities | Hireshala Student Portal",
+  description: "Discover internship and job opportunities managed by Hireshala tailored to your career goals.",
+  keywords: "Premium Opportunities, student portal, internships, jobs, opportunities, Hireshala",
 };
 
 const MANAGED_TABS = ["All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];

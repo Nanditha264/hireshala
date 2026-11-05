@@ -352,7 +352,7 @@ const HelpModal = ({
           {/* HEADER */}
           <div className="mb-5 pr-6">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-[10px] sm:text-[11px] font-bold tracking-wider text-[#003EA8] uppercase">
-              HIRESHALA SUPPORT
+              Hireshala SUPPORT
             </span>
             <h2
               id="help-modal-title"

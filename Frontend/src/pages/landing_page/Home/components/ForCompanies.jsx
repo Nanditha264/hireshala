@@ -45,28 +45,29 @@ const ForCompanies = () => {
               </h3>
 
               <p className="mt-1 text-sm text-slate-600">
-                Post jobs for free and manage applications directly.
+              Post jobs and internships for free on Hireshala and manage your hiring process directly.
               </p>
 
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Post job for free
+                  Post Jobs and Internships for Free
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Receive candidate applications
+                  Receive Applications from Interested Candidates
+
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Review and manage candidates
+                  Review Applications and Shortlist Candidates
                 </li>
 
                 <li className="flex items-center">
                   <CheckCircle2 className="mr-2.5 h-4 w-4 flex-shrink-0 text-emerald-500" />
-                  Handle screening & interviews yourself
+                  Coordinate interviews and make hiring decisions yourself.
                 </li>
               </ul>
             </div>
@@ -84,7 +85,7 @@ const ForCompanies = () => {
           </div>
 
           {/* Card 2 — Managed Hiring */}
-          <div className="relative flex flex-col justify-between rounded-2xl bg-[#0b1329] p-8 text-white shadow-md">
+          <div className="relative flex flex-col justify-between rounded-2xl bg-[#00143D] p-8 text-white shadow-md">
             <div>
               <div className="flex items-start justify-between gap-4">
                 <span className="rounded-md bg-blue-900/60 px-2.5 py-1 text-xs font-semibold text-blue-300">

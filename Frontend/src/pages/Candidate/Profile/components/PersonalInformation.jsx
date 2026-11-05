@@ -5,6 +5,7 @@ import {
   Calendar,
   MapPin,
   VenusAndMars,
+  MessageSquare,
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
@@ -12,13 +13,32 @@ import ProfileFieldIcon from "./ProfileFieldIcon";
 const PersonalInformation = ({ profileData }) => {
   const personal = profileData?.personal || {};
   const currentAddress = personal.currentAddress || {};
+  const permanentAddress = personal.permanentAddress || {};
 
-  const addressString = [
+  const currentAddressString = [
     currentAddress.addressLine1,
     currentAddress.city,
     currentAddress.state,
     currentAddress.pincode ? `- ${currentAddress.pincode}` : ""
   ].filter(Boolean).join(", ");
+
+  const permAddressData = permanentAddress.address || permanentAddress;
+  const permAddressString = permanentAddress.sameAsCurrent
+    ? "Same as Current Address"
+    : [
+        permAddressData.addressLine1,
+        permAddressData.city,
+        permAddressData.state,
+        permAddressData.pincode ? `- ${permAddressData.pincode}` : ""
+      ].filter(Boolean).join(", ") || (currentAddressString ? "Same as Current Address" : "-");
+
+  const formattedDob = personal?.dateOfBirth
+    ? new Date(personal.dateOfBirth).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "-";
 
   const infoFields = [
     {
@@ -27,37 +47,40 @@ const PersonalInformation = ({ profileData }) => {
       Icon: User,
     },
     {
-      label: "Address",
-      value: addressString || "-",
-      Icon: MapPin,
-    },
-    {
       label: "Email Address",
-      value: profileData?.email || "NA",
+      value: profileData?.email || "-",
       Icon: Mail,
       breakAll: true,
     },
     {
-      label: "Gender",
-      value: personal?.gender || "NA",
-      Icon: VenusAndMars,
-    },
-    {
       label: "Phone Number",
-      value: personal?.contactNumber || "NA",
+      value: personal?.contactNumber || "-",
       Icon: Phone,
     },
     {
       label: "Whatsapp Number",
-      value: personal?.whatsappNumber || "NA",
-      Icon: Phone,
+      value: personal?.whatsappNumber || "-",
+      Icon: MessageSquare,
+    },
+    {
+      label: "Gender",
+      value: personal?.gender || "-",
+      Icon: VenusAndMars,
     },
     {
       label: "Date of Birth",
-      value: personal?.dateOfBirth
-        ? new Date(personal.dateOfBirth).toLocaleDateString("en-GB")
-        : "-",
+      value: formattedDob,
       Icon: Calendar,
+    },
+    {
+      label: "Current Address",
+      value: currentAddressString || "-",
+      Icon: MapPin,
+    },
+    {
+      label: "Permanent Address",
+      value: permAddressString || "-",
+      Icon: MapPin,
     },
   ];
 

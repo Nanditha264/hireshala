@@ -1,12 +1,12 @@
 
 import CollegePartnersHero from './CollegePartnersHero'
-import PartnerWithHireShalaForm from './PartnerWithHireShala'
+import PartnerWithHireshalaForm from './PartnerWithHireShala'
 
 const CollageTpo = () => {
   return (
     <div>
       <CollegePartnersHero />
-      <PartnerWithHireShalaForm />
+      <PartnerWithHireshalaForm />
     </div>
   )
 }

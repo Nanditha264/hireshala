@@ -2,6 +2,9 @@ import {
   findPublicJobs,
   countPublicJobs,
   findPublicJobById,
+  findPublicJobFilterOptions,
+  findPublicJobSuggestions,
+  findSimilarPublicJobs,
   createJob,
   updateJob,
   deleteJob,
@@ -59,6 +62,23 @@ export const getPublicJobByIdService = async (jobId) => {
   return job;
 };
 
+export const getPublicJobFiltersService = async () => {
+  return await findPublicJobFilterOptions();
+};
+
+export const getPublicJobSuggestionsService = async (searchTerm) => {
+  return await findPublicJobSuggestions(searchTerm);
+};
+
+export const getSimilarPublicJobsService = async (jobId) => {
+  const sourceJob = await findPublicJobById(jobId);
+  if (!sourceJob) {
+    throw new ApiError(404, "Job opportunity not found.");
+  }
+
+  return await findSimilarPublicJobs(sourceJob);
+};
+
 // ========== createJob ========== //
 
 export const createJobService = async (jobData, user) => {
@@ -91,11 +111,11 @@ export const createJobService = async (jobData, user) => {
 
     jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
 
-    // Recruiter-created jobs always start as DRAFT
-    if (jobData.status === JOB_STATUS.UNDER_REVIEW) {
-      jobData.status = JOB_STATUS.UNDER_REVIEW;
-    } else {
+    // Recruiter-created jobs: when posted, go to UNDER_REVIEW, unless explicitly DRAFT
+    if (jobData.status === JOB_STATUS.DRAFT) {
       jobData.status = JOB_STATUS.DRAFT;
+    } else {
+      jobData.status = JOB_STATUS.UNDER_REVIEW;
     }
     jobData.publishedAt = null;
   }

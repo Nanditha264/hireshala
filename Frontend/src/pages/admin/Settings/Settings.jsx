@@ -17,18 +17,18 @@ import {
 const Settings = () => {
   // State for General Settings
   const [generalSettings, setGeneralSettings] = useState({
-    platformName: "HireShala",
+    platformName: "Hireshala",
     platformTagline: "Recruit. Connect. Grow.",
-    supportEmail: "support@hireshala.com",
+    supportEmail: "support@Hireshala.com",
     contactNumber: "+91 98765 43210",
-    officialWebsite: "www.hireshala.com",
+    officialWebsite: "www.Hireshala.com",
     defaultPaginationLimit: "25 items per page",
   });
 
   // State for Admin Profile
   const [adminProfile, setAdminProfile] = useState({
-    name: "HireShala",
-    email: "hireshala@hireshala.com",
+    name: "Hireshala",
+    email: "Hireshala@Hireshala.com",
     phone: "+91 98123 45678",
     role: "SUPER ADMIN",
     lastPasswordUpdate: "Last updated 14 days ago",
@@ -89,7 +89,7 @@ const Settings = () => {
   // Modal form states
   const [generalForm, setGeneralForm] = useState({ ...generalSettings });
   const [profileForm, setProfileForm] = useState({ ...adminProfile });
-  const [testMailAddress, setTestMailAddress] = useState("admin@hireshala.com");
+  const [testMailAddress, setTestMailAddress] = useState("admin@Hireshala.com");
   const [passwordForm, setPasswordForm] = useState({
     current: "",
     newPass: "",

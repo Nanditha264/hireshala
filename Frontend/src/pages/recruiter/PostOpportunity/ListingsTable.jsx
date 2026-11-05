@@ -15,7 +15,6 @@ import {
   MoreVertical,
   Edit3,
   Lock,
-  Unlock,
   Trash2,
   Users,
   CheckCircle2,
@@ -193,8 +192,7 @@ const ListingsTable = ({
   };
 
   const handleToggleClose = (item) => {
-    const isAct = item.status?.toUpperCase() === "ACTIVE";
-    setActiveConfirmModal({ type: isAct ? "close" : "reopen", item });
+    setActiveConfirmModal({ type: "close", item });
   };
 
   const handleDelete = (item) => {
@@ -207,16 +205,14 @@ const ListingsTable = ({
     setActiveConfirmModal(null);
 
     if (type === "edit") {
-      const targetPath = item.isInternship
-        ? "/recruiter/internships/details"
-        : "/recruiter/jobs/details";
+      const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
+      const targetPath = isIntern
+        ? "/recruiter/post-internship"
+        : "/recruiter/post-job";
 
       navigate(targetPath, {
         state: {
-          jobData: item.rawJob,
-          jobId: item.id || item._id,
-          internshipData: item.rawJob,
-          internshipId: item.id || item._id,
+          editItem: item.rawJob || item,
         },
       });
     } else if (type === "delete") {
@@ -491,7 +487,14 @@ const ListingsTable = ({
               ) : (
                 paginatedListings.map((item, index) => {
                   const sno = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
-                  const isActiveStatus = item.status === "Active";
+                  const rawStatusNormalized = String(
+                    item.rawStatus || item.status || item.rawJob?.status || ""
+                  ).toUpperCase().replace(/[-_]/g, " ");
+                  const isUnderReview = rawStatusNormalized.includes("REVIEW");
+                  const isDraft = rawStatusNormalized === "DRAFT";
+                  const isRejected = ["REJECT", "REJECTED"].includes(rawStatusNormalized);
+                  const isActiveStatus = !isUnderReview && !isDraft && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
+                  const isEditable = ["DRAFT", "REJECT", "REJECTED"].includes(rawStatusNormalized);
 
                   return (
                     <tr
@@ -563,14 +566,29 @@ const ListingsTable = ({
 
                       {/* STATUS */}
                       <td className="py-2.5 px-4 whitespace-nowrap text-left">
-                        {isActiveStatus ? (
+                        {isUnderReview ? (
+                          <span className="bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                            Under Review
+                          </span>
+                        ) : isDraft ? (
+                          <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+                            Draft
+                          </span>
+                        ) : isRejected ? (
+                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            Rejected
+                          </span>
+                        ) : isActiveStatus ? (
                           <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
                         ) : (
-                          <span className="bg-rose-50 text-rose-700 border border-rose-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                          <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                             Closed
                           </span>
                         )}
@@ -620,42 +638,37 @@ const ListingsTable = ({
                                 onClick={(e) => e.stopPropagation()}
                                 className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
-                                <button
-                                  type="button"
-                                  onMouseDown={(e) => e.stopPropagation()}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveActionMenuId(null);
-                                    handleEditListing(item);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
-                                >
-                                  <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-                                  <span>Edit</span>
-                                </button>
+                                {isEditable && (
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setActiveActionMenuId(null);
+                                      handleEditListing(item);
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5 text-slate-500" />
+                                    <span>Edit</span>
+                                  </button>
+                                )}
 
-                                <button
-                                  type="button"
-                                  onMouseDown={(e) => e.stopPropagation()}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveActionMenuId(null);
-                                    handleToggleClose(item);
-                                  }}
-                                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
-                                >
-                                  {isActiveStatus ? (
-                                    <>
-                                      <Lock className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Close</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Unlock className="w-3.5 h-3.5 text-slate-500" />
-                                      <span>Reopen</span>
-                                    </>
-                                  )}
-                                </button>
+                                {isActiveStatus && (
+                                  <button
+                                    type="button"
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setActiveActionMenuId(null);
+                                      handleToggleClose(item);
+                                    }}
+                                    className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                  >
+                                    <Lock className="w-3.5 h-3.5 text-slate-500" />
+                                    <span>Close</span>
+                                  </button>
+                                )}
 
                                 <button
                                   type="button"

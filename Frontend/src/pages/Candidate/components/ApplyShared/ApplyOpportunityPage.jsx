@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import ResumeUpload from "./ResumeUpload";
+import ResumeUpload, { sanitizeAndValidateUrl } from "./ResumeUpload";
 import ConfirmationCheckboxes from "./ConfirmationCheckboxes";
 import ActionButtons from "./ActionButtons";
 import ApplicationSuccessModal from "./ApplicationSuccessModal";
-import { createApplication, uploadFileToCloudinary } from "../../../../services/candidate/applicationServices";
+import { createApplication } from "../../../../services/candidate/applicationServices";
 import { getCandidateProfile } from "../../../../services/candidate/candidateServices";
 
 import ConfirmManagedHiringModal from "../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
@@ -15,12 +15,12 @@ const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 const saveAppliedIdToLocalStorage = (targetId) => {
   if (!targetId) return;
   try {
-    const stored = localStorage.getItem("hireshala_applied_ids");
+    const stored = localStorage.getItem("Hireshala_applied_ids");
     const ids = stored ? JSON.parse(stored) : [];
     const targetIdStr = String(targetId);
     if (!ids.includes(targetIdStr)) {
       ids.push(targetIdStr);
-      localStorage.setItem("hireshala_applied_ids", JSON.stringify(ids));
+      localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
     }
   } catch (err) {
     // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)
@@ -28,36 +28,23 @@ const saveAppliedIdToLocalStorage = (targetId) => {
 };
 
 const processResumeUpload = async (resume) => {
-  if (typeof resume === "string" || (resume && resume.url)) {
-    const url = typeof resume === "string" ? resume : resume.url;
+  const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
+  const validation = sanitizeAndValidateUrl(rawUrl);
+
+  if (validation.isValid) {
     return {
       success: true,
       data: {
-        url,
-        fileName: "Resume Link",
+        url: validation.formatted,
+        fileName: resume?.fileName || "Resume Link",
         fileType: "link",
       },
     };
   }
-  if (!(resume instanceof File)) return { success: true, data: null };
 
-  const uploadRes = await uploadFileToCloudinary(resume);
-  if (!uploadRes?.success) {
-    return {
-      success: false,
-      error: uploadRes?.message || uploadRes?.error || "Failed to upload resume file.",
-    };
-  }
-
-  const f = uploadRes.data?.data || uploadRes.data;
   return {
-    success: true,
-    data: {
-      url: f?.url || f?.secure_url,
-      publicId: f?.publicId || f?.public_id,
-      fileName: f?.fileName || f?.originalname || resume.name,
-      fileType: f?.fileType || f?.mimetype || resume.type,
-    },
+    success: false,
+    error: validation.message || "Please provide a valid resume URL (e.g. Google Drive link).",
   };
 };
 
@@ -86,14 +73,15 @@ const ApplyOpportunityPage = ({
   const [resume, setResume] = useState(() => {
     try {
       const savedUrl = localStorage.getItem("candidateResumeUrl");
-      const isBad = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
-      if (!isBad) {
-        return {
-          url: savedUrl.trim(),
-          name: "Resume Link",
-          isExisting: true,
-        };
-      } else if (savedUrl && /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim())) {
+      if (savedUrl) {
+        const validation = sanitizeAndValidateUrl(savedUrl);
+        if (validation.isValid) {
+          return {
+            url: validation.formatted,
+            name: "Resume Link",
+            isExisting: true,
+          };
+        }
         localStorage.removeItem("candidateResumeUrl");
       }
     } catch (e) {}
@@ -115,24 +103,24 @@ const ApplyOpportunityPage = ({
           setProfileProgress(pct);
         }
         const savedUrl = localStorage.getItem("candidateResumeUrl");
-        const isBadSaved = !savedUrl || savedUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(savedUrl.trim());
-        if (!isBadSaved) {
+        const savedValidation = sanitizeAndValidateUrl(savedUrl);
+        if (savedValidation.isValid) {
           setResume({
-            url: savedUrl.trim(),
+            url: savedValidation.formatted,
             name: "Resume Link",
             isExisting: true,
           });
         } else {
-          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || "");
-          const isBadExisting = !existingUrl || existingUrl.includes("cloudinary.com") || /^(https?:\/\/)?(\d{1,3}\.){3}\d{1,3}/.test(existingUrl.trim());
-          if (!isBadExisting) {
+          const existingUrl = typeof p?.resume === "string" ? p.resume : (p?.resume?.url || p?.resume?.secureUrl || "");
+          const existingValidation = sanitizeAndValidateUrl(existingUrl);
+          if (existingValidation.isValid) {
             setResume({
-              url: existingUrl.trim(),
+              url: existingValidation.formatted,
               name: "Resume Link",
               isExisting: true,
             });
             try {
-              localStorage.setItem("candidateResumeUrl", existingUrl.trim());
+              localStorage.setItem("candidateResumeUrl", existingValidation.formatted);
             } catch (e) {}
           }
         }

@@ -38,8 +38,8 @@ import {
     ];
   
     return (
-      <div className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-[0_4px_4px_0px_#00000040] mt-10">
-        <h2 className="mb-5 text-[16px] font-medium text-[#0F172A]">
+      <div className="w-full rounded-2xl border border-slate-200/80 bg-white px-5 py-4.5 shadow-2xs mt-6">
+        <h2 className="mb-4 text-sm font-semibold text-slate-800">
           Pending Verification
         </h2>
   

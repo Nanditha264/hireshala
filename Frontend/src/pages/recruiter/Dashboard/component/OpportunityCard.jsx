@@ -8,9 +8,7 @@ import {
 const OpportunityCard = ({
   item,
   onApplications,
-  onEdit,
   onClose,
-  onReopen,
   onDelete,
 }) => {
   if (!item) return null;
@@ -20,8 +18,11 @@ const OpportunityCard = ({
   const displayLocation = parseLocationString(item.location);
   const displayWorkMode = parseFieldString(item.workMode, "Remote");
 
-  const statusStr = String(item.status || "").toLowerCase();
-  const isItemActive = statusStr === "active" || statusStr === "published";
+  const statusStr = String(item.status || item.rawStatus || "").toLowerCase();
+  const isItemUnderReview = statusStr.includes("review");
+  const isItemDraft = statusStr === "draft";
+  const isItemRejected = statusStr.includes("reject");
+  const isItemActive = !isItemUnderReview && !isItemDraft && !isItemRejected && (statusStr === "active" || statusStr === "published");
 
   const displayType =
     item.type?.toLowerCase() === "internship" || item.isInternship
@@ -45,8 +46,20 @@ const OpportunityCard = ({
 
         {/* Badges Row */}
         <div className="flex items-center gap-2 mt-1.5">
-          {/* Active / Closed Badge */}
-          {isItemActive ? (
+          {/* Status Badge */}
+          {isItemUnderReview ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
+              Under Review
+            </span>
+          ) : isItemDraft ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/60">
+              Draft
+            </span>
+          ) : isItemRejected ? (
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200/60">
+              Rejected
+            </span>
+          ) : isItemActive ? (
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E8F8F0] text-[#16A34A]">
               Active
             </span>
@@ -101,31 +114,14 @@ const OpportunityCard = ({
           Application
         </button>
 
-        {/* Edit */}
-        {/* <button
-          type="button"
-          onClick={() => onEdit && onEdit(item)}
-          className="flex-1 sm:flex-initial text-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
-        >
-          Edit
-        </button> */}
-
-        {/* Close / ReOpen */}
-        {isItemActive ? (
+        {/* Close (if active) */}
+        {isItemActive && (
           <button
             type="button"
             onClick={() => onClose && onClose(item)}
             className="flex-1 sm:flex-initial text-center justify-center border border-amber-200/70 bg-amber-50/70 hover:bg-amber-100 text-amber-800 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
           >
             Close
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onReopen && onReopen(item)}
-            className="flex-1 sm:flex-initial text-center justify-center border border-emerald-200/70 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 font-medium text-xs py-1.5 px-3 rounded-lg transition-all cursor-pointer"
-          >
-            ReOpen
           </button>
         )}
 

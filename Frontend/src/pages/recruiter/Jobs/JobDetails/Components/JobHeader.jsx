@@ -1,128 +1,95 @@
-
+import React from "react";
 import { ArrowLeft } from "lucide-react";
-import remoteLocationIcon from "../../../../../assets/images/remote-location.svg";
-import hireshalaBuildingIcon from "../../../../../assets/images/hireshala-building-logo.svg";
-import editPenIcon from "../../../../../assets/images/edit-pen.svg";
-import deleteBinIcon from "../../../../../assets/images/delete-bin.svg";
-import { StatusBadge } from "../../../common";
 
 /**
- *
- *
- * @param {Object} props
- * @param {string} props.title - Job title name
- * @param {string} props.mode - Work mode (e.g. Remote)
- * @param {string} props.company - Company name (e.g. HireShala)
- * @param {Function} [props.onBack] - Handler for back button click
- * @param {Function} [props.onEdit] - Handler for edit button click
- * @param {Function} [props.onDelete] - Handler for delete button click
+ * JobHeader Component
+ * Matches design in Image 3:
+ * - Top back link: '← Back to Jobs & Internships'
+ * - Clean white card header with Job Title, Company · WorkMode · Location
+ * - Active badge with continuous blinking/pulsing green beacon + Live badge
+ * - Delete button on top right with red border and red text
  */
-const noop = () => {
-  /* Intentional no-op default handler */
-};
-
 const JobHeader = ({
-  title = "Front End Development",
+  title = "AI Full Stack Developer",
   mode = "Remote",
-  company = "HireShala",
+  company = "edunova",
   location = "",
-  datePosted = "",
-  status = "",
-  onBack = noop,
-  onEdit = noop,
-  onDelete = noop,
-  editLabel = "Edit Job",
+  status = "Active",
+  isClosed = false,
+  onBack = () => {},
+  onDelete = () => {},
   deleteLabel = "Delete Job",
-  isEditable = true,
 }) => {
-  const displayTitle = title || "Front End Development";
+  const displayTitle = title || "AI Full Stack Developer";
   const displayMode = mode || "Remote";
-  const displayCompany = company || "HireShala";
-  return (
-    <header className="w-full space-y-4">
-      {/* Back Navigation Button (Desktop Only) */}
-      <div className="hidden md:block">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Go back"
-          className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back</span>
-        </button>
-      </div>
+  const displayCompany = company || "edunova";
+  const displayLocation = location || "";
 
-      {/* Main Title & Action Buttons Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Title and Metadata */}
+  const isCurrentlyClosed = isClosed || String(status).toUpperCase() === "CLOSED";
+
+  return (
+    <div className="w-full">
+      {/* Top Back Button */}
+      <button
+        type="button"
+        onClick={onBack}
+        className="group inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-white border border-slate-200/90 hover:border-blue-300 hover:bg-blue-50/40 text-slate-700 hover:text-blue-600 shadow-2xs hover:shadow-xs text-xs sm:text-sm font-semibold transition-all cursor-pointer mb-3.5 active:scale-[0.98]"
+      >
+        <ArrowLeft className="w-4 h-4 text-slate-500 group-hover:text-blue-600 transition-colors" />
+        <span>Back to Jobs &amp; Internships</span>
+      </button>
+
+      {/* Main Header Card */}
+      <div className="w-full bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Left Side: Title, Subtitle, Badges */}
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
-              {displayTitle}
-            </h1>
-            {status && <StatusBadge status={status} />}
+          <h1 className="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight leading-tight">
+            {displayTitle}
+          </h1>
+
+          {/* Subtitle: company · mode · location */}
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500 font-normal mt-1.5">
+            <span>{displayCompany}</span>
+            <span className="text-slate-400">·</span>
+            <span>{displayMode}</span>
+            {displayLocation && (
+              <>
+                <span className="text-slate-400">·</span>
+                <span>{displayLocation}</span>
+              </>
+            )}
           </div>
 
-          {/* Subtitle Metadata Container (Remote & HireShala & Date Posted) */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-4 mt-2">
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
-              <img src={remoteLocationIcon} alt="Location" className="w-3 h-3 object-contain shrink-0 opacity-70" />
-              {displayMode}{location && !displayMode.includes(location) ? ` (${location})` : ""}
-            </span>
-            <span className="w-1 h-1 rounded-full bg-slate-300 inline-block shrink-0" aria-hidden="true" />
-            <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 font-normal">
-              <img src={hireshalaBuildingIcon} alt="Company" className="w-3 h-3 object-contain shrink-0 opacity-70" />
-              {displayCompany}
-            </span>
-            {datePosted && (
-              <>
-                <span className="w-1 h-1 rounded-full bg-slate-300 inline-block shrink-0" aria-hidden="true" />
-                <span className="text-xs sm:text-sm text-slate-400 font-normal">
-                  Posted: {datePosted}
+          {/* Badges: Active (Green with blinking dot) */}
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            {isCurrentlyClosed ? (
+              <span className="px-3 py-0.5 rounded-full text-xs font-medium border bg-slate-100 text-slate-600 border-slate-200">
+                Closed
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold border bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]">
+                <span className="relative flex h-2 w-2 items-center justify-center">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 animate-pulse"></span>
                 </span>
-              </>
+                <span>Active</span>
+              </span>
             )}
           </div>
         </div>
 
-        {/* Edit and Delete Actions */}
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          {/* Edit Job Button */}
-          <button
-            type="button"
-            onClick={isEditable ? onEdit : undefined}
-            disabled={!isEditable}
-            title={!isEditable ? "Only draft or rejected listings can be edited" : undefined}
-            className={`
-              flex-1 sm:flex-none
-              h-9 px-4 rounded-lg
-              flex items-center justify-center gap-1.5
-              text-xs sm:text-sm font-medium
-              transition-colors
-              ${
-                isEditable
-                  ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-                  : "bg-slate-100 text-slate-400 cursor-not-allowed pointer-events-none"
-              }
-            `}
-          >
-            <span>{editLabel}</span>
-            <img src={editPenIcon} alt="Edit" className={`w-3.5 h-3.5 object-contain shrink-0 ${!isEditable ? "opacity-40" : ""}`} />
-          </button>
-
-          {/* Delete Job Button */}
+        {/* Right Side: Delete Action */}
+        <div className="flex items-center self-start sm:self-center shrink-0">
           <button
             type="button"
             onClick={onDelete}
-            className="flex-1 sm:flex-none h-9 px-4 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 flex items-center justify-center gap-1.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-500 hover:text-red-600 text-xs sm:text-sm font-medium transition-colors cursor-pointer"
           >
-            <span>{deleteLabel}</span>
-            <img src={deleteBinIcon} alt="Delete" className="w-3.5 h-3.5 object-contain shrink-0" />
+            {deleteLabel}
           </button>
         </div>
       </div>
-    </header>
+    </div>
   );
 };
 

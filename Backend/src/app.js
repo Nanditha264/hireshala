@@ -1,4 +1,4 @@
-﻿import express from "express"
+import express from "express"
 import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
@@ -20,6 +20,7 @@ import collegeEnquiryRoutes from "./modules/college-enquiry/index.js";
 import applicationRouter from "./modules/application/routes/application.routes.js";
 import interviewRouter from "./modules/interview/routes/interview.routes.js";
 import companyRouter from "./modules/company/index.js";
+import companyInfoRouter from "./modules/company/routes/company-info.routes.js";
 import premiumRoutes from "./modules/premium/index.js";
 import adminRouter from "./modules/admin/admin.routes.js";
 
@@ -142,12 +143,13 @@ app.use("/api/v1/recruiter", recruiterRouter);
 app.use("/api/v1/recruiter-enquiry", recruiterEnquiryRoutes);
 
 // Managed Hiring
-app.use("/api/v1/managed/hiring", managedHiringRoutes);
+app.use("/api/v1/managed-hiring", managedHiringRoutes);
 
 // College Enquiry
 app.use("/api/v1/college-enquiries", collegeEnquiryRoutes);
 
 // Company
+app.use("/api/v1/company-info", companyInfoRouter);
 app.use("/api/v1/companies", companyRouter);
 
 // Jobs
@@ -165,7 +167,7 @@ app.use("/api/v1/offers", offerRouter);
 
 // Upload
 app.use("/api/v1/uploads", uploadRouter);
-//app.use("/api/v1/recruiter", recruiterRouter);
+app.use("/api/v1/recruiter", recruiterRouter);
 
 // Internship
 app.use("/api/v1/internship", internshipRoutes);
@@ -179,18 +181,12 @@ app.use("/api/v1/payments", paymentRoutes);
 // Need-Help API
 app.use("/api/v1/premium", premiumRoutes);
 
-// Internship APIs
-app.use("/api/v1/internship", internshipRoutes);
-
 // Application APIs
 app.use("/api/v1/applications", applicationRouter);
 
 // Interview APIs
 app.use("/api/v1/interviews", interviewRouter);
 
-
-// Job APIs
-app.use("/api/v1/jobs", jobRouter);
 
 // Job Events (impressions, clicks, apply started, performance stats)
 app.use("/api/v1/job-events", jobEventRouter);

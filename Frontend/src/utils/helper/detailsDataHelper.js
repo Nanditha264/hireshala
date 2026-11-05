@@ -146,6 +146,39 @@ export const formatPackageStr = (pkg, stipend, internshipType) => {
   return "Not Disclosed";
 };
 
+export const formatPrettyDate = (dStr) => {
+  if (!dStr) return "N/A";
+  if (typeof dStr === "string") {
+    const trimmed = dStr.trim();
+    if (!trimmed) return "N/A";
+    if (/^\d{1,2}\s+[A-Za-z]{3}\s+\d{4}$/.test(trimmed)) return trimmed;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+    if (dmyMatch) {
+      const day = String(dmyMatch[1]).padStart(2, "0");
+      const mIdx = parseInt(dmyMatch[2], 10) - 1;
+      const month = months[mIdx] || dmyMatch[2];
+      return `${day} ${month} ${dmyMatch[3]}`;
+    }
+    const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+    if (ymdMatch) {
+      const day = String(ymdMatch[3]).padStart(2, "0");
+      const mIdx = parseInt(ymdMatch[2], 10) - 1;
+      const month = months[mIdx] || ymdMatch[2];
+      return `${day} ${month} ${ymdMatch[1]}`;
+    }
+  }
+  const d = new Date(dStr);
+  if (!Number.isNaN(d.getTime())) {
+    const day = String(d.getDate()).padStart(2, "0");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const month = months[d.getMonth()];
+    const year = d.getFullYear();
+    return `${day} ${month} ${year}`;
+  }
+  return String(dStr);
+};
+
 export const formatDateStr = (dStr) => {
   if (!dStr) return null;
   if (typeof dStr === "string") {

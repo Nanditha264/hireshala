@@ -133,7 +133,7 @@ export default function ManagedHiringModal({ isOpen, onClose }) {
         <div className="bg-gradient-to-r from-[#012C95] to-[#0142C8] px-6 py-5 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-white">
-              Enquire about Managed Hiring
+              Enquire about Premium Opportunities
             </h2>
             <p className="text-sm text-white/90 mt-1">
               Get personalized enterprise hiring solutions tailored to your

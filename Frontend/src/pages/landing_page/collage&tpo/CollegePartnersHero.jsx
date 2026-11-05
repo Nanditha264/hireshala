@@ -28,7 +28,7 @@ export default function CollegePartnersHero() {
         {/* Description */}
         <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white sm:text-lg">
           Connect your students with jobs, internships, campus placements
-          and industry programs through HireShala.
+          and industry programs through Hireshala.
         </p>
       </div>
 

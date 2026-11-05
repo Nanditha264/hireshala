@@ -7,8 +7,16 @@ import {
 import { updatePersonalInformationSchema, corporateLaunchpadApplicationSchema } from "../validations/corporateLaunchpad.validation.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 import corporateLaunchpadController from "../controllers/corporateLaunchpad.controller.js";
-import { createSupportQuerySchema } from "../validations/supportQuery.validation.js";
-import { createSupportQuery } from "../controllers/supportQuery.controller.js";
+import { internshipProgramQuerySchema } from "../validations/internshipProgramQuery.validation.js"
+import { createInternshipProgramQuery } from "../controllers/internshipProgramQuery.controller.js";
+
+import {
+  createHelpEnquiryController,
+} from "../controllers/launchpadHelpEnquiry.controller.js";
+
+import {
+  createHelpEnquirySchema,
+} from "../validations/launchpadHelpEnquiry.validation.js";
 
 const router = express.Router();
 
@@ -549,12 +557,12 @@ router.patch(
 
 /**
  * @swagger
- * /api/v1/premium/corporate-launchpad/support-query:
+ * /api/v1/premium/internship-program/help-enquiries:
  *   post:
- *     summary: Submit a Support Query
- *     description: Submit a query related to Corporate Launchpad Program
- *     tags:
- *       - Support Queries
+ *     summary: Submit a Help & Enquiry request
+ *     description: Public API for submitting questions about the internship program
+ *     tags: [Help & Enquiry]
+ *
  *     requestBody:
  *       required: true
  *       content:
@@ -564,8 +572,10 @@ router.patch(
  *             required:
  *               - name
  *               - email
- *               - subject
- *               - query
+ *               - phoneNumber
+ *               - whatsappNumber 
+ *               - topic
+ *               - question
  *             properties:
  *               name:
  *                 type: string
@@ -574,28 +584,35 @@ router.patch(
  *                 type: string
  *                 format: email
  *                 example: sagarika@example.com
- *               subject:
+ *               phoneNumber: 
+*                  type: string
+*                  example: "9876543210"
+ *               topic:
  *                 type: string
- *                 description: Select a subject from the available options.
+ *                 description: Select a topic from the available options.
  *                 enum:
- *                   - Internship Program Details
- *                   - Corporate Launchpad Inquiry
- *                   - Eligibility & Selection Process
- *                   - Fees, Payment & Refund Terms
- *                   - Domains & Live Projects
- *                   - Partner Companies & Placement
- *                   - Application Status
- *                   - Technical Support / Login Issue
- *                   - Other Query
- *                 example: Internship Program Details
- *               query:
+ *                   - Software Development
+ *                   - Web Development
+ *                   - Mobile App Development
+ *                   - Data Analytics
+ *                   - Artificial Intelligence / Machine Learning
+ *                   - Digital Marketing
+ *                   - Human Resources / Recruitment
+ *                   - Graphic Design / UI/UX
+ *                   - Business Development / Sales
+ *                   - Finance / Accounting
+ *                   - Content Writing
+ *                   - Other / Need Guidance
+ *                 example: Software Development
+ *               question:
  *                 type: string
  *                 example: I would like to know more about the internship program.
  *           example:
  *             name: Sagarika Jaiswal
  *             email: sagarika@example.com
- *             subject: Internship Program Details
- *             query: I would like to know more about the internship program.
+ *             phoneNumber: "9876543210"
+ *             profile: Software Development
+ *             question: I would like to know more about the internship program.
  *     responses:
  *       201:
  *         description: Query submitted successfully.
@@ -603,10 +620,144 @@ router.patch(
  *         description: Invalid request data.
  */
 router.post(
-  "/corporate-launchpad/support-query",
-  authMiddleware,
-  validate(createSupportQuerySchema),
-  createSupportQuery,
+  "/internship-program/help-enquiries",
+  //authMiddleware,
+  validate(internshipProgramQuerySchema),
+  createInternshipProgramQuery,
 );
 
+
+/**
+ * @swagger
+ * /api/v1/corporate-launchpad/help-enquiries:
+ *   post:
+ *     summary: Submit a Help & Enquiry request
+ *     description: Public API for submitting questions about program fees, deployment, eligibility, refunds, and other program details. Authentication is not required.
+ *     tags: [Help & Enquiry]
+ *
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - fullName
+ *               - mobileNumber
+ *               - email
+ *               - topic
+ *               - question
+ *             properties:
+ *               fullName:
+ *                 type: string
+ *                 minLength: 2
+ *                 maxLength: 100
+ *                 example: Kajal Kajal
+ *                 description: Full name of the person submitting the enquiry
+ *
+ *               mobileNumber:
+ *                 type: string
+ *                 pattern: '^[6-9][0-9]{9}$'
+ *                 example: "9876543210"
+ *                 description: Valid 10-digit Indian mobile number
+ *
+ *               email:
+ *                 type: string
+ *                 format: email
+ *                 maxLength: 254
+ *                 example: callmemisskajal@gmail.com
+ *                 description: Email address of the person submitting the enquiry
+ *
+ *               topic:
+ *                 type: string
+ *                 enum:
+ *                   - REGISTRATION_FEE
+ *                   - PROGRAM_FEE_AND_PAYMENT
+ *                   - DEPLOYMENT_COMMITMENT
+ *                   - REFUND_POLICY
+ *                   - ELIGIBILITY_AND_PREFERRED_DOMAIN
+ *                   - PROGRAM_DETAILS
+ *                 example: PROGRAM_FEE_AND_PAYMENT
+ *                 description: Topic selected from the enquiry dropdown
+ *
+ *               question:
+ *                 type: string
+ *                 minLength: 5
+ *                 maxLength: 2000
+ *                 example: Could you please explain the total program fee and available payment options?
+ *                 description: Question or enquiry submitted by the user
+ *
+ *     responses:
+ *       201:
+ *         description: Enquiry submitted successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Your enquiry has been submitted successfully
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: string
+ *                       example: 68f000000000000000000001
+ *                     fullName:
+ *                       type: string
+ *                       example: Kajal Kajal
+ *                     email:
+ *                       type: string
+ *                       example: callmemisskajal@gmail.com
+ *                     topic:
+ *                       type: string
+ *                       example: PROGRAM_FEE_AND_PAYMENT
+ *                     question:
+ *                       type: string
+ *                       example: Could you please explain the total program fee and available payment options?
+ *                     status:
+ *                       type: string
+ *                       example: NEW
+ *                     createdAt:
+ *                       type: string
+ *                       format: date-time
+ *
+ *       400:
+ *         description: Validation failed due to invalid or missing fields
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: false
+ *                 message:
+ *                   type: string
+ *                   example: Validation failed
+ *                 errors:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       field:
+ *                         type: string
+ *                         example: mobileNumber
+ *                       message:
+ *                         type: string
+ *                         example: Please enter a valid 10-digit Indian mobile number
+ *
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+  "/corporate-launchpad/help-enquiries",
+  authMiddleware,
+  validate(createHelpEnquirySchema),
+  createHelpEnquiryController,
+);
 export default router;

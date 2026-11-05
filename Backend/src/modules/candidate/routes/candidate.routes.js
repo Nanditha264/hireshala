@@ -336,9 +336,23 @@ router.patch(
  *         description: Candidate profile not found
  */
 // Resume
+const optionalResumeUpload = (req, res, next) => {
+  if (req.is("multipart/form-data")) {
+    return uploadSingle("resume")(req, res, next);
+  }
+  next();
+};
+
+router.get(
+  "/profile/resume",
+  authMiddleware,
+  candidateController.getResume,
+);
+
 router.post(
   "/profile/resume",
   authMiddleware,
+  optionalResumeUpload,
   candidateController.updateResume,
 );
 

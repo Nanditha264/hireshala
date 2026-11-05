@@ -29,13 +29,14 @@ import {
 import LogoAvatar from "./LogoAvatar";
 import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareApplyModal";
 import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
+import PremiumOpportunityBanner from "../../../../../components/cards/OpportunityCard/PremiumOpportunityBanner";
 import { Link, useNavigate } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
 import { isDeadlineExpired, formatLocation } from "../../../../../utils/helper/opportunityFormatter";
 
 const loadAppliedIdsFromStorage = () => {
   try {
-    const stored = localStorage.getItem("hireshala_applied_ids");
+    const stored = localStorage.getItem("Hireshala_applied_ids");
     return stored ? new Set(JSON.parse(stored)) : new Set();
   } catch (err) {
     return new Set();
@@ -44,7 +45,7 @@ const loadAppliedIdsFromStorage = () => {
 
 const saveAppliedIdsToStorage = (idsSet) => {
   try {
-    localStorage.setItem("hireshala_applied_ids", JSON.stringify(Array.from(idsSet)));
+    localStorage.setItem("Hireshala_applied_ids", JSON.stringify(Array.from(idsSet)));
   } catch (err) {
     // Ignore storage errors
   }
@@ -324,7 +325,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             <div className="relative shrink-0">
               <LogoAvatar item={item} size={54} className="md:!w-[58px] md:!h-[58px] shadow-xs border-slate-200" />
               {isManagedHiring && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4" title="Managed Hiring by HireShala">
+                <span className="absolute -top-1 -right-1 flex h-4 w-4" title="Premium Opportunities by Hireshala">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-4 w-4 bg-[#0046BD] items-center justify-center text-[9px] text-white font-black">
                     ⚡
@@ -341,7 +342,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 {isManagedHiring && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0046BD] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
                     <Zap className="w-3 h-3 fill-current text-[#0046BD]" />
-                    <span>Managed Hiring</span>
+                    <span>Premium Opportunities</span>
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
@@ -500,20 +501,18 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
 
             {/* 4. Apply By / Deadline */}
             <div className="flex items-center gap-3">
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                isExpired
+              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${isExpired
                   ? "bg-red-50 text-red-600 border-red-200"
                   : "bg-amber-50 text-amber-600 border-amber-100/80"
-              }`}>
+                }`}>
                 <CalendarDays className="h-4 w-4" strokeWidth={1.8} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                   Apply By
                 </p>
-                <p className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${
-                  isExpired ? "text-red-600" : "text-slate-900"
-                }`} title={deadlineDisplay}>
+                <p className={`mt-0.5 text-xs sm:text-sm font-bold truncate ${isExpired ? "text-red-600" : "text-slate-900"
+                  }`} title={deadlineDisplay}>
                   {deadlineDisplay || "Open"}
                 </p>
               </div>
@@ -554,6 +553,9 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           </div>
         </div>
 
+
+        <PremiumOpportunityBanner variant="mini" />
+
         {/* ================= ABOUT THE ROLE ================= */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-3.5 pb-3 border-b border-slate-100">
@@ -579,7 +581,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
               <p className="text-xs sm:text-sm text-slate-400 italic">No description provided for this role.</p>
             )
           }
-        </div >
+        </div>
 
         {/* ================= HIRING HIGHLIGHTS ================= */}
         {
@@ -713,7 +715,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0046BD]">
                   <CheckCircle2 className="w-4 h-4 stroke-[2]" />
                 </div>
-                <h3 className="font-bold text-base sm:text-lg text-slate-900">Eligibility Criteria</h3>
+                <h3 className="font-bold text-base sm:text-lg text-slate-900">Who Can Apply</h3>
               </div>
               <div className="space-y-2.5">
                 {eligibility.map((el, idx) => (

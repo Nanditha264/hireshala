@@ -4,6 +4,39 @@ import ApiError from "../../../utils/apiError.util.js";
 
 import { MANAGED_HIRING_STATUS } from "../models/managed-hiring.model.js";
 
+export const MANAGED_HIRING_TYPE = {
+  FULL_TIME: "FULL_TIME",
+  INTERNSHIP: "INTERNSHIP",
+  CONTRACT: "CONTRACT",
+  PART_TIME: "PART_TIME",
+};
+
+export const MANAGED_CANDIDATE_TYPE = {
+  FRESHER: "FRESHER",
+  EXPERIENCED: "EXPERIENCED",
+  BOTH: "BOTH",
+};
+
+export const MANAGED_JOB_LOCATION = {
+  ONSITE: "ONSITE",
+  HYBRID: "HYBRID",
+  REMOTE: "REMOTE",
+};
+
+export const MANAGED_EXPERIENCE = {
+  FRESHER: "FRESHER",
+  ONE_TO_TWO_YEARS: "1-2_YEARS",
+  TWO_TO_FIVE_YEARS: "2-5_YEARS",
+  FIVE_PLUS_YEARS: "5_PLUS_YEARS",
+};
+
+export const MANAGED_HIRING_TIMELINE = {
+  WITHIN_7_DAYS: "WITHIN_7_DAYS",
+  WITHIN_15_DAYS: "WITHIN_15_DAYS",
+  WITHIN_30_DAYS: "WITHIN_30_DAYS",
+  MORE_THAN_30_DAYS: "MORE_THAN_30_DAYS",
+};
+
 /* -------------------------------------------------------------------------- */
 /*                           Common Schemas                                   */
 /* -------------------------------------------------------------------------- */
@@ -36,11 +69,18 @@ const managedHiringBaseSchema = z
       .min(2, "Contact person name must be at least 2 characters")
       .max(100, "Contact person name cannot exceed 100 characters"),
 
+    designation: z
+      .string()
+      .trim()
+      .min(2, "Designation must be at least 2 characters")
+      .max(100, "Designation cannot exceed 100 characters"),
+      
     workEmail: z
       .string()
       .trim()
       .email("Invalid work email")
-      .max(150, "Work email cannot exceed 150 characters"),
+      .max(150, "Work email cannot exceed 150 characters")
+      .transform((value) => value.toLowerCase()),
 
     phoneNumber: z
       .string()
@@ -48,7 +88,10 @@ const managedHiringBaseSchema = z
       .min(10, "Invalid phone number")
       .max(15, "Invalid phone number"),
 
-    companyWebsite: z.string().trim().url("Invalid company website"),
+    companyWebsite: z
+      .string()
+      .trim()
+      .url("Invalid company website"),
 
     companyAddress: z
       .string()
@@ -69,38 +112,62 @@ const managedHiringBaseSchema = z
       .trim()
       .min(2, "Job role is required")
       .max(150, "Job role cannot exceed 150 characters"),
-
-    hiringType: z.string().trim().min(1, "Hiring type is required").max(50),
+      
+    hiringType: z
+      .array(
+        z.enum(Object.values(MANAGED_HIRING_TYPE), {
+          error: "Please select a valid hiring type",
+        }),
+      )
+      .min(1, "Select at least one hiring type"),
 
     candidateType: z
-      .string()
-      .trim()
-      .min(1, "Candidate type is required")
-      .max(50),
+      .array(
+        z.enum(Object.values(MANAGED_CANDIDATE_TYPE), {
+          error: "Please select a valid candidate type",
+        }),
+      )
+      .min(1, "Select at least one candidate type"),
 
-    numberOfOpenings: z.coerce
-      .number()
-      .int()
-      .min(1, "At least one opening is required"),
+    jobLocation: z
+      .array(
+        z.enum(Object.values(MANAGED_JOB_LOCATION), {
+          error: "Please select a valid job location",
+        }),
+      )
+      .min(1, "Select at least one job location"),
 
-    jobLocation: z.string().trim().min(1, "Job location is required").max(150),
+    numberOfOpenings: z
+      .union([
+        z.number(),
+        z.string().trim().regex(/^[1-9]\d*$/, {
+          error: "Enter a valid number of openings",
+        }).transform(Number),
+      ])
+      .pipe(
+        z.number()
+          .int("Number of openings must be a whole number")
+          .min(1, "At least one opening is required"),
+      ),
 
     experienceRequired: z.preprocess(
       emptyStringToUndefined,
-      z.string().trim().max(100).optional(),
+      z.enum(
+        Object.values(MANAGED_EXPERIENCE),
+        { error: "Please select a valid experience range" },
+      ),
     ),
 
     salaryRange: z
       .string()
       .trim()
       .min(1, "Salary / stipend range is required")
-      .max(100),
+      .max(100, "Salary / stipend range cannot exceed 100 characters"),
 
-    expectedHiringTimeline: z
-      .string()
-      .trim()
-      .min(1, "Expected hiring timeline is required")
-      .max(100),
+    expectedHiringTimeline: z.enum(
+      Object.values(MANAGED_HIRING_TIMELINE),
+      { error: "Please select a valid expected hiring timeline" },
+    ),
 
     hiringRequirement: z
       .string()
@@ -110,12 +177,9 @@ const managedHiringBaseSchema = z
         "Hiring requirement / job details must be at least 20 characters",
       )
       .max(5000, "Hiring requirement cannot exceed 5000 characters"),
-
-    /* -------------------------- Internal Fields -------------------------- */
-
-    status: z.enum(Object.values(MANAGED_HIRING_STATUS)).optional(),
   })
   .strict();
+
 
 /* -------------------------------------------------------------------------- */
 /*                              Create Schema                                 */
@@ -149,7 +213,7 @@ const parseRequestPart = (schema, key) => (req, res, next) => {
   const result = schema.safeParse(req[key]);
 
   if (!result.success) {
-    const errors = result.error.issues.map((issue) => issue.message);
+    const errors = result.error.issues.map((issue) => { return { [issue.path.join(".")]: issue.message }; });
 
     return next(new ApiError(400, "Validation failed", errors));
   }

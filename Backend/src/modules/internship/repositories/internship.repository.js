@@ -63,6 +63,7 @@ const buildRecruiterInternshipQuery = ({
   recruiterId,
   status,
   search,
+  workMode,
 } = {}) => {
   const query = {
     recruiterId,
@@ -82,6 +83,10 @@ const buildRecruiterInternshipQuery = ({
         INTERNSHIP_STATUS.ON_HOLD,
       ],
     };
+  }
+
+  if (workMode) {
+    query.workMode = workMode;
   }
 
   if (search) {
@@ -181,12 +186,13 @@ export const createInternship = async (internshipData) => {
 
 export const getRecruiterInternships = async (
   recruiterId,
-  { page = 1, limit = 10, status, search } = {},
+  { page = 1, limit = 10, status, search, workMode } = {},
 ) => {
   const query = buildRecruiterInternshipQuery({
     recruiterId,
     status,
     search,
+    workMode,
   });
 
   return await populateInternshipRelations(

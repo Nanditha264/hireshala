@@ -8,7 +8,6 @@ import MetaInformation from "./components/MetaInformation";
 import TimelinesBlock from "./components/TimelinesBlock";
 import DescriptionSection from "./components/DescriptionSection";
 import BenefitsSection from "./components/BenefitsSection";
-import HiringHighlights from "./components/HiringHighlights";
 import ApplyModal from "./components/ApplyModal";
 import Button from "../../Common_ui/Button/Button";
 import { formatPackageStr } from "../../../utils/helper/detailsDataHelper";
@@ -65,7 +64,7 @@ function getJobSchema(opportunity, isJob, origin) {
 function getSEOConfig(opportunity, isJob, href, jobSchema) {
   if (!opportunity) {
     return {
-      title: "Opportunity Details | HireShala",
+      title: "Opportunity Details | Hireshala",
       description: "Opportunity details and requirements.",
       canonical: href,
       ogTitle: "Opportunity Details",
@@ -82,7 +81,7 @@ function getSEOConfig(opportunity, isJob, href, jobSchema) {
   const timeVal = isJob ? opportunity.experience : opportunity.duration;
 
   return {
-    title: `${opportunity.title} ${roleText} at ${opportunity.company} | HireShala`,
+    title: `${opportunity.title} ${roleText} at ${opportunity.company} | Hireshala`,
     description: `Apply for ${opportunity.title} at ${opportunity.company} in ${opportunity.location}. ${salaryText}: ${salaryVal}, ${timeText}: ${timeVal}.`,
     canonical: href,
     ogTitle: `${opportunity.title} - ${opportunity.company}`,
@@ -298,9 +297,27 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
               isJob={isJob}
               benefits={benefits}
             />
-            <HiringHighlights
-              highlights={hiringHighlights}
-            />
+
+            {/* Bottom Apply Button */}
+            <div className="mt-12 pt-8 border-t border-slate-200/80 flex items-center justify-center">
+              <Button
+                variant="custom"
+                onClick={() => navigate('/student-signup')}
+                className="w-full sm:w-64 h-14 text-white rounded-xl hover:scale-[1.02] shadow-md transition-all flex items-center justify-center cursor-pointer"
+                style={{
+                  background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
+                  fontFamily: '"Hanken Grotesk", sans-serif',
+                  fontWeight: 700,
+                  fontSize: '20px',
+                  lineHeight: '28px',
+                  letterSpacing: '0px',
+                  textAlign: 'center',
+                  verticalAlign: 'middle',
+                }}
+              >
+                Apply
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -317,9 +334,24 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
             isJob={isJob}
             benefits={benefits}
           />
-          <HiringHighlights
-            highlights={hiringHighlights}
-          />
+
+          {/* Bottom Mobile Apply Button */}
+          <div className="mt-8 pt-4 pb-6 flex flex-col gap-3">
+            <Button
+              variant="custom"
+              onClick={() => navigate('/student-signup')}
+              className="w-full h-[46px] text-white rounded-[8px] hover:scale-[1.02] flex items-center justify-center cursor-pointer shadow-md"
+              style={{
+                background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
+                fontFamily: '"Hanken Grotesk", sans-serif',
+                fontWeight: 600,
+                fontSize: '16px',
+                textAlign: 'center',
+              }}
+            >
+              Apply
+            </Button>
+          </div>
         </div>
       </main>
 

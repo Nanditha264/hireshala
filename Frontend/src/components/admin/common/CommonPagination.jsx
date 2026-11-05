@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { ChevronLeft, ChevronRight, ChevronDown } from "lucide-react";
 
-const PAGE_SIZES = [10, 20, 50, 100];
+const PAGE_SIZES = [10, 25, 50, 100, 500, 1000];
 
 const CommonPagination = ({
   currentPage = 1,
@@ -10,9 +10,11 @@ const CommonPagination = ({
   rowsPerPage = 10,
   onPageChange,
   onRowsPerPageChange,
+  pageSizeOptions = PAGE_SIZES,
+  className = "",
 }) => {
-    const startItem = totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
-    const endItem = Math.min(currentPage * rowsPerPage, totalItems);
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1;
+  const endItem = Math.min(currentPage * rowsPerPage, totalItems);
 
   const pages = useMemo(() => {
     if (totalPages <= 5) {
@@ -39,31 +41,56 @@ const CommonPagination = ({
   };
 
   const handleRowsChange = (event) => {
-    onRowsPerPageChange(Number(event.target.value));
+    if (onRowsPerPageChange) {
+      onRowsPerPageChange(Number(event.target.value));
+    }
   };
 
   return (
-    <div className="flex w-full flex-col gap-4 border-t border-[#E5E7EB] px-4 py-4 sm:px-5 md:flex-row md:items-center md:justify-between">
-      <p className="whitespace-nowrap text-sm text-gray-500 md:text-left">
-        Showing <span className="font-medium  text-gray-700">{startItem}-{endItem}</span> of <span className="font-medium text-gray-700">{totalItems.toLocaleString()}</span> results
+    <div
+      className={`flex w-full flex-col gap-2.5 border-t border-slate-200/80 bg-white px-3.5 py-2.5 sm:px-4 md:flex-row md:items-center md:justify-between font-['Inter',sans-serif] ${className}`}
+    >
+      {/* Results Count Text - Compact & Clear */}
+      <p className="whitespace-nowrap text-[11px] text-slate-500 md:text-left font-normal select-none">
+        {totalItems === 0 ? (
+          "No results found"
+        ) : (
+          <>
+            Showing{" "}
+            <span className="font-medium text-slate-700">
+              {startItem}–{endItem}
+            </span>{" "}
+            of{" "}
+            <span className="font-medium text-slate-700">
+              {totalItems.toLocaleString()}
+            </span>{" "}
+            results
+          </>
+        )}
       </p>
 
-      <div className="flex w-full items-center justify-center gap-2 sm:gap-3 md:w-auto">
+      {/* Pagination Controls - Refined Text Size & Alignment */}
+      <div className="flex w-full items-center justify-center gap-1.5 sm:gap-2 md:w-auto">
+        {/* Previous Button */}
         <button
           type="button"
           disabled={!canGoPrevious}
           onClick={() => handlePageChange(currentPage - 1)}
           aria-label="Previous page"
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <ChevronLeft size={18} strokeWidth={2} />
+          <ChevronLeft size={14} strokeWidth={1.8} />
         </button>
 
+        {/* Page Number Buttons */}
         <div className="flex items-center gap-1">
           {pages.map((page, index) => {
             if (page === "...") {
               return (
-                <span key={`dots-${index}`} className="flex h-9 w-7 items-center justify-center text-sm text-gray-400 sm:w-9">
+                <span
+                  key={`dots-${index}`}
+                  className="flex h-7 w-5 items-center justify-center text-[11px] text-slate-400 select-none"
+                >
                   ...
                 </span>
               );
@@ -77,7 +104,11 @@ const CommonPagination = ({
                 type="button"
                 onClick={() => handlePageChange(page)}
                 aria-current={isActive ? "page" : undefined}
-                className={`flex h-9 min-w-9 items-center justify-center cursor-pointer rounded-lg px-2 text-sm font-medium transition sm:px-3 ${isActive ? "bg-[#2563EB] text-white" : "text-gray-600 hover:bg-gray-100"}`}
+                className={`flex h-7 min-w-7 items-center justify-center cursor-pointer rounded-md px-1.5 text-[11px] transition-all select-none ${
+                  isActive
+                    ? "bg-[#005DF6] text-white shadow-2xs font-medium"
+                    : "text-slate-600 font-normal hover:bg-slate-100/80 hover:text-slate-800"
+                }`}
               >
                 {page}
               </button>
@@ -85,36 +116,45 @@ const CommonPagination = ({
           })}
         </div>
 
+        {/* Next Button */}
         <button
           type="button"
           disabled={!canGoNext}
           onClick={() => handlePageChange(currentPage + 1)}
           aria-label="Next page"
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition-all duration-200 hover:border-[#8DB4FF] hover:bg-[#EFF5FF] hover:text-[#2563EB] hover:shadow-[0_3px_8px_rgba(37,99,235,0.12)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-600 disabled:hover:shadow-none"
+          className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-35"
         >
-          <ChevronRight size={18} strokeWidth={2} />
+          <ChevronRight size={14} strokeWidth={1.8} />
         </button>
 
-        <div className="flex shrink-0 items-center">
-          <span className="mr-2 hidden text-sm text-gray-500 lg:block">per page</span>
+        {/* Rows per page selector */}
+        {onRowsPerPageChange && (
+          <div className="flex shrink-0 items-center ml-1 sm:ml-2">
+            <span className="mr-1.5 hidden text-[11px] text-slate-400 lg:block font-normal select-none">
+              per page
+            </span>
 
-          <div className="relative">
-            <select
-              value={rowsPerPage}
-              onChange={handleRowsChange}
-              aria-label="Rows per page"
-             className="h-9 cursor-pointer appearance-none rounded-lg border border-gray-200 bg-white px-2 pr-7 text-sm text-gray-600 outline-none transition-all duration-200 hover:border-[#8DB4FF] hover:bg-[#F8FAFF] hover:text-[#2563EB] focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] sm:px-3"
-            >
-              {PAGE_SIZES.map((size) => (
-                <option key={size} value={size} className="cursor-pointer">
-                  {size}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={rowsPerPage}
+                onChange={handleRowsChange}
+                aria-label="Rows per page"
+                className="h-7 cursor-pointer appearance-none rounded-md border border-slate-200 bg-white px-2 pr-6 text-[11px] text-slate-600 outline-none transition-all hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 font-normal"
+              >
+                {pageSizeOptions.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
 
-            <ChevronDown size={14} className="pointer-events-none  absolute right-2 top-1/2 -translate-y-1/2 text-gray-500" />
+              <ChevronDown
+                size={12}
+                className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

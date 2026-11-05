@@ -19,7 +19,7 @@ import EnquiryDetailsModal from "./EnquiryDetailsModal";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 500, 1000];
 
 const RecruiterTable = ({
   recruiters = recruiterData,
@@ -502,93 +502,97 @@ const RecruiterTable = ({
           {/* HEADER */}
 
           <thead>
-            <tr className="h-[40px] border-b border-[#F3F4F6] bg-[#F8FAFC]">
-
-              <th className="w-[65px] px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                S NO
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 uppercase tracking-wider select-none">
+              <th className="w-[60px] px-3 py-3 text-center">
+                S.No
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                RECRUITER
+              <th className="px-3 py-3 text-left">
+                Recruiter
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                COMPANY
+              <th className="px-3 py-3 text-left">
+                Company
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                EMAIL
+              <th className="px-3 py-3 text-left">
+                Email
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                STATUS
+              <th className="px-3 py-3 text-left">
+                Status
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                ACCOUNT TYPE
+              <th className="px-3 py-3 text-left">
+                Account Type
               </th>
 
-              <th className="px-4 text-left font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                CREATED DATE
+              <th className="px-3 py-3 text-left">
+                Created Date
               </th>
 
-              <th className="px-4 text-center font-inter text-[12px] font-semibold uppercase text-[#6A7282]">
-                ACTIONS
+              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] z-10">
+                Actions
               </th>
             </tr>
           </thead>
 
           {/* BODY */}
 
-          <tbody>
+          <tbody className="divide-y divide-slate-100 bg-white">
             {currentRecruiters.length > 0 ? (
               currentRecruiters.map(
                 (item, index) => (
                   <tr
                     key={item.id}
-                    className="h-[71px] border-t border-[#EDF0F4] transition-colors hover:bg-[#FAFBFD]"
+                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                   >
-                    <td className="px-4 font-inter text-[11px] text-[#99A1AF]">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-400">
                       {startIndex + index + 1}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 font-inter text-[12px] font-semibold text-[#1E2939]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-700">
                       {item.recruiter}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 font-inter text-[12px] text-[#4A5565]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.company}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 font-inter text-[12px] text-[#4A5565]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.email}
                     </td>
 
-                    <td className="px-4">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <span
-                        className={`font-inter text-[12px] ${getStatusClass(
-                          item.status
-                        )}`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal ${
+                          item.status?.toLowerCase() === "active"
+                            ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
+                            : item.status?.toLowerCase() === "pending"
+                            ? "bg-amber-50 text-amber-600 border border-amber-200/60"
+                            : "bg-rose-50 text-rose-600 border border-rose-200/60"
+                        }`}
                       >
                         {item.status}
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-4 font-inter text-[12px] font-medium text-[#1D4ED8]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-blue-600">
                       {item.accountType}
                     </td>
 
-                    <td className="whitespace-nowrap px-4 font-inter text-[12px] text-[#6B7280]">
+                    <td className="whitespace-nowrap px-3 py-2.5 font-normal text-slate-500">
                       {item.createdDate}
                     </td>
 
-                    <td className="px-4 text-center">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton
                         onClick={() =>
                           setSelectedRecruiter(
                             item
                           )
                         }
+                        label="View"
                       />
                     </td>
                   </tr>
@@ -598,7 +602,7 @@ const RecruiterTable = ({
               <tr>
                 <td
                   colSpan={8}
-                  className="h-[150px] text-center font-inter text-[15px] text-[#7B879A]"
+                  className="py-12 text-center font-inter text-xs text-slate-400"
                 >
                   No recruiters found
                 </td>

@@ -21,11 +21,11 @@ export default function ManagedHiringList() {
 
   // Dynamic SEO Integration
   useSEO({
-    title: "Explore Managed Hiring Opportunities | HireShala",
-    description: "Discover verified managed internship and job opportunities with end-to-end support managed directly by HireShala.",
-    canonical: `${window.location.origin}/managed-hiring`,
-    ogTitle: "Explore Managed Hiring Opportunities - HireShala",
-    ogDescription: "Apply to premium managed software engineering, UI/UX, product, and business roles verified directly by HireShala.",
+    title: "Explore Premium Opportunities Opportunities | Hireshala",
+    description: "Discover verified managed internship and job opportunities with end-to-end support managed directly by Hireshala.",
+    canonical: `${window.location.origin}/premium-opportunities`,
+    ogTitle: "Explore Premium Opportunities Opportunities - Hireshala",
+    ogDescription: "Apply to premium managed software engineering, UI/UX, product, and business roles verified directly by Hireshala.",
     ogType: "website"
   });
 
@@ -122,7 +122,7 @@ export default function ManagedHiringList() {
         tabs={MANAGED_TABS}
       />
 
-      {/* 3. Managed Hiring Grid */}
+      {/* 3. Premium Opportunities Grid */}
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-0">
         {filteredOpportunities.length === 0 ? (
           /* Empty Search Results Layout */

@@ -7,6 +7,7 @@ import { Parser } from "json2csv";
 
 import {
   createCompanyService,
+  getMyCompanyService,
   getCompanyByIdService,
   getAllCompanyLogosService,
   updateCompanyService,
@@ -61,12 +62,37 @@ import {
 /* -------------------------------------------------------------------------- */
 
 export const createCompanyController = asyncHandler(async (req, res) => {
-  const company = await createCompanyService(req.validatedBody, req.user.id);
+  const data = req.validatedBody || req.body;
+  const company = await createCompanyService(data, req.user.id);
 
   return res
     .status(201)
     .json(new ApiResponse(201, company, "Company created successfully."));
 });
+
+export const getMyCompanyController = asyncHandler(async (req, res) => {
+  const company = await getMyCompanyService(req.user.id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company fetched successfully."));
+});
+
+export const updateMyCompanyController = asyncHandler(async (req, res) => {
+  const existingCompany = await getMyCompanyService(req.user.id);
+  const data = req.validatedBody || req.body;
+  if (!existingCompany) {
+    const created = await createCompanyService(data, req.user.id);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, created, "Company saved successfully."));
+  }
+  const updated = await updateCompanyService(existingCompany._id, req.user.id, data);
+  return res
+    .status(200)
+    .json(new ApiResponse(200, updated, "Company updated successfully."));
+});
+
 
 /* -------------------------------------------------------------------------- */
 /*                           Get Company By Id                                */
@@ -198,6 +224,13 @@ export const getAllCompanyLogosController = asyncHandler(async (req, res) => {
  */
 
 export const getAdminCompaniesController = asyncHandler(async (req, res) => {
+  if (req.user && (req.user.role === "recruiter" || req.user.role === "employer")) {
+    const company = await getMyCompanyService(req.user.id);
+    return res
+      .status(200)
+      .json(new ApiResponse(200, company, "Company fetched successfully."));
+  }
+
   const result = await getAdminCompaniesService(req.validatedQuery);
 
   return res

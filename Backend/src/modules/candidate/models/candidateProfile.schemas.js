@@ -134,6 +134,12 @@ const higherEducationSchema = new Schema(
       maxlength: 150,
     },
 
+    collegeState: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+    },
+
     degree: {
       type: String,
       trim: true,
@@ -269,7 +275,6 @@ const experienceSchema = new Schema(
   {
     preferredJobTypes: {
       type: [String],
-      enum: ["Full-Time Job", "Internship", "Both"],
       required: true,
       default: [],
     },
@@ -280,33 +285,42 @@ const experienceSchema = new Schema(
       default: [],
     },
 
+    preferredRoles: {
+      type: [String],
+      required: false,
+      default: [],
+    },
+
     preferredDomains: {
       type: [String],
-      required: true,
+      required: false,
       default: [],
     },
 
     skills: {
       type: [String],
-      required: true,
+      required: false,
       default: [],
     },
 
     workMode: {
       type: String,
-      enum: ["On-site", "Remote", "Hybrid", "Open to all"],
       default: null,
     },
 
     availabilityToJoin: {
       type: String,
-      enum: ["Immediate", "Within a Month", "2-3 Months"],
-      default: null,
+      default: "Immediate",
     },
 
     willingToRelocate: {
       type: Boolean,
       default: false,
+    },
+
+    openToWork: {
+      type: Boolean,
+      default: true,
     },
   },
   {

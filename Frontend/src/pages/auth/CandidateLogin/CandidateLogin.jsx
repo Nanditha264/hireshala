@@ -164,7 +164,7 @@ function CandidateLogin() {
 
   return (
     <div
-      className="flex min-h-dvh min-h-screen lg:h-screen lg:max-h-screen w-full flex-col bg-white lg:flex-row overflow-x-hidden lg:overflow-hidden"
+      className="flex h-screen max-h-screen w-full flex-col bg-white lg:flex-row overflow-hidden"
       style={{
         fontFamily:
           "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -184,24 +184,24 @@ function CandidateLogin() {
         </div>
       </LeftPanel>
 
-      <main className="relative z-10 flex w-full items-center lg:items-start justify-center bg-white px-5 py-9 lg:w-1/2 lg:px-12 lg:py-12 rounded-t-[24px] lg:rounded-none -mt-[40px] lg:mt-0 border-t-[3px] border-t-[#0070FF] lg:border-t-0 shadow-[0_-8px_20px_rgba(0,0,0,0.1)] lg:shadow-none">
+      <main className="relative z-10 flex h-full w-full items-center justify-center bg-white px-5 py-6 lg:w-1/2 lg:px-12 lg:py-6 rounded-t-[24px] lg:rounded-none -mt-[40px] lg:mt-0 border-t-[3px] border-t-[#0070FF] lg:border-t-0 shadow-[0_-8px_20px_rgba(0,0,0,0.1)] lg:shadow-none overflow-hidden">
         <BackButton
           onClick={() => navigate("/")}
-          className="left-5 top-5 lg:left-12 lg:top-9"
+          className="left-5 top-5 lg:left-12 lg:top-6"
         />
 
-        <div className="w-full max-w-lg xl:max-w-[520px] mt-8 lg:mt-12 xl:mt-20">
-          <h2 className="mb-2 text-2xl font-semibold text-slate-900 lg:text-3xl xl:text-4xl lg:mb-3">
+        <div className="w-full max-w-lg xl:max-w-[520px] mt-2 lg:mt-4 xl:mt-6">
+          <h2 className="mb-1 text-2xl font-semibold text-slate-900 lg:text-3xl xl:text-4xl lg:mb-2">
             Welcome Candidate
           </h2>
-          <p className="mb-5 font-['Inter'] font-normal text-sm leading-relaxed tracking-normal align-middle text-slate-500 lg:text-base lg:mb-8">
+          <p className="mb-4 font-['Inter'] font-normal text-sm leading-relaxed tracking-normal align-middle text-slate-500 lg:text-base lg:mb-5">
             Every Great Career Begins with One Click. <br />
-            Login to explore new opportunities at HireShala platform.
+            Login to explore new opportunities at Hireshala platform.
           </p>
 
           <form
             onSubmit={handleSubmit}
-            className="flex flex-col gap-3 lg:gap-6"
+            className="flex flex-col gap-2.5 lg:gap-4"
           >
             <AuthInput
               id="email"
@@ -243,7 +243,7 @@ function CandidateLogin() {
                   </button>
                 }
               />
-              <div className="flex justify-end pt-1">
+              <div className="flex justify-end pt-0.5">
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(true)}
@@ -255,7 +255,7 @@ function CandidateLogin() {
             </div>
 
             <PrimaryButton
-              className="mt-2.5 lg:mt-6"
+              className="mt-1 lg:mt-3"
               gradientClassName="bg-[linear-gradient(180deg,#003996_0%,#005DF6_100%)]"
               disabled={isSubmitting}
               loading={isSubmitting}
@@ -264,11 +264,13 @@ function CandidateLogin() {
             </PrimaryButton>
           </form>
 
-          <AuthDivider text="OR" className="lg:my-8" />
+          <AuthDivider text="OR" className="my-3 lg:my-4" />
 
-          <GoogleButton />
+          <div className="relative z-20">
+            <GoogleButton />
+          </div>
 
-          <p className="mt-5 text-center text-sm lg:text-base text-slate-500 lg:mt-8">
+          <p className="mt-3 text-center text-sm lg:text-base text-slate-500 lg:mt-5">
             Don&apos;t have an account?
             <Link
               to="/candidate-signup"

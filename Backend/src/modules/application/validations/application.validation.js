@@ -13,8 +13,19 @@ export const createApplicationSchema = z.object({
   jobId: objectId.optional(),
 
   internshipId: objectId.optional(),
-  resumeId: objectId.optional(),
+  resumeId: z.any().optional(),
 
+  resume: z.union([
+    z.string().trim(),
+    z.object({
+      url: z.string().trim(),
+      fileName: z.string().optional(),
+      fileType: z.string().optional(),
+      publicId: z.string().optional(),
+    }).passthrough(),
+  ]).optional(),
+
+  resumeUrl: z.string().trim().optional(),
 }).refine(
   (data)=>{
 
@@ -32,22 +43,18 @@ export const createApplicationSchema = z.object({
 
 
 export const getRecruiterApplicationsSchema = z.object({
-
-  query: z.object({
-
-    type: z.enum([
-      "JOB",
-      "INTERNSHIP"
-    ]).optional(),
-
-    applicationType: z.enum(["JOB", "INTERNSHIP"]).optional(),
-
-    page: z.coerce.number().int().positive().optional(),
-
-    limit: z.coerce.number().int().positive().optional(),
-
-  }),
-
+  query: z
+    .object({
+      type: z.enum(["JOB", "INTERNSHIP"]).optional(),
+      applicationType: z.enum(["JOB", "INTERNSHIP"]).optional(),
+      page: z.coerce.number().int().positive().optional(),
+      limit: z.coerce.number().int().positive().optional(),
+      status: z.string().optional(),
+      search: z.string().optional(),
+      jobId: z.string().optional(),
+      job: z.string().optional(),
+    })
+    .passthrough(),
 });
 
 export const getCandidateApplicationsSchema = z.object({
@@ -78,20 +85,33 @@ export const getApplicationByIdSchema = z.object({
 
 });
 
+const normalizeApplicationStatus = (val) => {
+  if (typeof val !== "string") return val;
+  const upper = val.trim().toUpperCase().replace(/\s+/g, "_");
+  if (upper === "JOINED" || upper === "OFFER_ACCEPTED") return "ACCEPTED";
+  if (upper === "JOINING_PENDING" || upper === "HIRED") return "SELECTED";
+  if (upper === "PENDING_INTERVIEW") return "APPLIED";
+  return upper;
+};
+
 export const updateApplicationStatusSchema = z.object({
+  params: z
+    .object({
+      applicationId: z.string().optional(),
+      id: z.string().optional(),
+    })
+    .passthrough(),
 
-  params: z.object({
-
-    applicationId: z.string(),
-
-  }),
-
-  body: z.object({
-
-    status: z.enum(Object.values(Status)),
-
-  }),
-})
+  body: z
+    .object({
+      status: z.preprocess(
+        normalizeApplicationStatus,
+        z.enum(Object.values(Status)).or(z.string()),
+      ),
+      note: z.string().optional(),
+    })
+    .passthrough(),
+});
 
 
 export const getCandidateProfileSchema = z.object({

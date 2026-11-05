@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Eye, UserCheck } from "lucide-react";
 import { DEFAULT_SELECTED_CANDIDATES } from "./selectedMockData";
 import {
+  getSelectedCandidates,
   getRecruiterApplications,
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
@@ -36,11 +37,12 @@ const Selected = () => {
     let isMounted = true;
     setLoading(true);
 
-    getRecruiterApplications({ status: "ACCEPTED", limit: 100 })
+    getSelectedCandidates({ limit: 100 })
       .then((res) => {
         if (!isMounted) return;
         const payload = res?.data?.data || res?.data;
         const apps =
+          payload?.selectedCandidates ||
           payload?.applications ||
           payload?.candidates ||
           (Array.isArray(payload) ? payload : []);

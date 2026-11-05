@@ -1,46 +1,91 @@
-import  { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../../../components/Common_ui/Button/Button";
 import { CheckCircle, AlertCircle } from "lucide-react";
 import { getCandidateDashboard } from "../../../../services/candidate/candidateServices";
 
-function ProfileBadgeItem({ label, completed }) {
-  const bgClass = completed ? "bg-[#DFE9FA]" : "bg-[#FFDAD64D]";
+function ProfileBadgeItem({ label, completed, onClick }) {
+  const bgClass = completed
+    ? "bg-[#DFE9FA] hover:bg-[#D5E4F9] text-[#003180]"
+    : "bg-[#FFDAD64D] hover:bg-[#FFDAD680] text-[#BA1A1A]";
   const textClass = completed ? "text-[#003180]" : "text-[#BA1A1A]";
 
   return (
-    <span className={`inline-flex items-center justify-center gap-[4px] px-[10px] sm:px-[12px] py-[4px] h-[28px] sm:h-[32px] rounded-full ${bgClass}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center justify-center gap-[4px] px-[10px] sm:px-[12px] py-[4px] h-[28px] sm:h-[32px] rounded-full cursor-pointer transition-all active:scale-95 ${bgClass}`}
+      title={completed ? `Completed: ${label} (Click to edit)` : `Incomplete: ${label} (Click to update)`}
+    >
       {completed ? (
-        <CheckCircle size={14} className="text-[#003180]" />
+        <CheckCircle size={14} className="text-[#003180] shrink-0" />
       ) : (
-        <AlertCircle size={14} className="text-[#BA1A1A]" />
+        <AlertCircle size={14} className="text-[#BA1A1A] shrink-0" />
       )}
       <span className={`text-[14px] sm:text-[16px] font-normal ${textClass}`}>
         {label}
       </span>
-    </span>
+    </button>
   );
 }
 
 const formatSectionLabel = (secKey) => {
+  if (!secKey) return "";
+  const key = String(secKey).toLowerCase().trim();
   const map = {
     personal: "Personal Info",
+    "personal info": "Personal Info",
+    personalinfo: "Personal Info",
     academics: "Education",
-    experience: "Experience",
+    academic: "Education",
+    education: "Education",
+    experience: "Work Experience",
+    "work experience": "Work Experience",
+    workexperience: "Work Experience",
+    work_experience: "Work Experience",
     preferences: "Preferences",
+    careerpreferences: "Preferences",
+    "career preferences": "Preferences",
     resume: "Resume",
+    "resume / cv": "Resume",
+    cv: "Resume",
   };
-  return map[secKey] || (typeof secKey === "string" ? secKey.charAt(0).toUpperCase() + secKey.slice(1) : String(secKey));
+  return map[key] || (typeof secKey === "string" ? secKey.charAt(0).toUpperCase() + secKey.slice(1) : String(secKey));
+};
+
+const getSectionRoute = (secKeyOrLabel) => {
+  if (!secKeyOrLabel) return "/student/profile";
+  const key = String(secKeyOrLabel).toLowerCase().trim();
+
+  if (key.includes("work") || key.includes("exp")) {
+    return "/work-experience";
+  }
+  if (key.includes("acad") || key.includes("edu")) {
+    return "/academic-credentials";
+  }
+  if (key.includes("pref")) {
+    return "/career-preferences";
+  }
+  if (key.includes("resum") || key.includes("cv")) {
+    return "/resume-upload";
+  }
+  if (key.includes("person") || key.includes("info")) {
+    return "/personal-info";
+  }
+  return "/student/profile";
 };
 
 export default function ProfileCompletionCard({ percentage: propPercentage }) {
   const navigate = useNavigate();
   const [completionPercentage, setCompletionPercentage] = useState(propPercentage ?? 0);
   const [profileCompleted, setProfileCompleted] = useState(false);
-  const [incompleteSections, setIncompleteSections] = useState([]);
+  const [incompleteSections, setIncompleteSections] = useState(["experience", "resume"]);
   const [badges, setBadges] = useState([
-    { label: "Education", completed: true },
-    { label: "Projects", completed: true },
+    { key: "personal", label: "Personal Info", completed: true },
+    { key: "academics", label: "Education", completed: true },
+    { key: "preferences", label: "Preferences", completed: true },
+    { key: "experience", label: "Work Experience", completed: false },
+    { key: "resume", label: "Resume", completed: false },
   ]);
 
   useEffect(() => {
@@ -58,10 +103,10 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
         const result = await getCandidateDashboard();
         if (result?.success) {
           const data = result.data?.data || result.data;
-          
-          const fetchedPercentage = 
-            data?.profileCompletionPercentage ?? 
-            data?.completionPercentage ?? 
+
+          const fetchedPercentage =
+            data?.profileCompletionPercentage ??
+            data?.completionPercentage ??
             data?.percentage;
           if (fetchedPercentage !== undefined && propPercentage === undefined) {
             setCompletionPercentage(fetchedPercentage);
@@ -79,30 +124,38 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
 
             if (Array.isArray(data.sections.completed)) {
               data.sections.completed.forEach((sec) => {
-                newBadges.push({ label: formatSectionLabel(sec), completed: true });
+                newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: true });
               });
             }
             if (Array.isArray(data.sections.incomplete)) {
               data.sections.incomplete.forEach((sec) => {
                 incSections.push(sec);
-                newBadges.push({ label: formatSectionLabel(sec), completed: false });
+                newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: false });
               });
             }
-            
+
             setIncompleteSections(incSections);
             if (newBadges.length > 0) {
               setBadges(newBadges);
             }
           } else if (data?.badges && Array.isArray(data.badges)) {
-            setBadges(data.badges);
-            const inc = data.badges.filter(b => !b.completed).map(b => b.label);
+            const formattedBadges = data.badges.map((b) => ({
+              ...b,
+              key: b.key || b.name || b.label,
+              label: formatSectionLabel(b.label || b.name || b.key),
+              completed: Boolean(b.completed),
+            }));
+            setBadges(formattedBadges);
+            const inc = formattedBadges.filter((b) => !b.completed).map((b) => b.key || b.label);
             setIncompleteSections(inc);
           } else if (Array.isArray(data?.sections)) {
-            setBadges(data.sections.map(s => ({
-              label: s.name || s.label || formatSectionLabel(s),
-              completed: Boolean(s.completed)
-            })));
-            const inc = data.sections.filter(s => !s.completed).map(s => s.name || s.label || s);
+            const formattedBadges = data.sections.map((s) => ({
+              key: s.key || s.name || s.label || s,
+              label: formatSectionLabel(s.name || s.label || s),
+              completed: Boolean(s.completed),
+            }));
+            setBadges(formattedBadges);
+            const inc = formattedBadges.filter((s) => !s.completed).map((s) => s.key || s.label);
             setIncompleteSections(inc);
           }
         }
@@ -145,21 +198,42 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
     return isComplete ? "View Profile" : "Update Now";
   };
 
+  const handleActionClick = () => {
+    if (isComplete) {
+      navigate("/student/profile");
+      return;
+    }
+
+    // Determine target incomplete section to update
+    let targetSection = null;
+    if (incompleteSections && incompleteSections.length > 0) {
+      targetSection = incompleteSections[0];
+    } else {
+      const firstIncompleteBadge = badges.find((b) => !b.completed);
+      if (firstIncompleteBadge) {
+        targetSection = firstIncompleteBadge.key || firstIncompleteBadge.label;
+      }
+    }
+
+    const route = getSectionRoute(targetSection);
+    navigate(route, { state: { from: "/student/dashboard" } });
+  };
+
   return (
-    <div 
+    <div
       className="bg-[#FFFFFF] rounded-[16px] border border-[#C3C6D5] shadow-[0px_1px_2px_0px_#0000000D] p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between font-inter w-full min-h-[177px] relative overflow-hidden shrink-0 opacity-100 gap-4 md:gap-[10px]"
       style={{ transform: "rotate(0deg)" }}
     >
-      <div 
+      <div
         className="hidden md:block absolute rounded-full pointer-events-none z-0"
         style={{
-          width: '256px',
-          height: '256px',
-          top: '-79px',
-          right: '-79px',
-          background: '#0031801A',
-          filter: 'blur(64px)',
-          WebkitFilter: 'blur(64px)'
+          width: "256px",
+          height: "256px",
+          top: "-79px",
+          right: "-79px",
+          background: "#0031801A",
+          filter: "blur(64px)",
+          WebkitFilter: "blur(64px)",
         }}
       />
 
@@ -201,21 +275,30 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
           </p>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-[21px] mt-3 sm:mt-[16px]">
-            {badges.map((badge) => (
-              <ProfileBadgeItem key={badge.label} label={badge.label} completed={badge.completed} />
+            {badges.map((badge, index) => (
+              <ProfileBadgeItem
+                key={`${badge.key || badge.label}-${index}`}
+                label={badge.label}
+                completed={badge.completed}
+                onClick={() => {
+                  const target = badge.key || badge.label;
+                  const route = getSectionRoute(target);
+                  navigate(route, { state: { from: "/student/dashboard" } });
+                }}
+              />
             ))}
           </div>
         </div>
       </div>
 
       <div className="mt-3 md:mt-0 w-full md:w-auto shrink-0 z-10 relative flex justify-center">
-        <Button 
-          variant="primary" 
-          onClick={() => navigate('/student/profile')}
+        <Button
+          variant="primary"
+          onClick={handleActionClick}
           className="w-full md:w-[160px] h-[48px] md:h-[56px] px-[32px] py-[16px] rounded-[12px] font-semibold text-white flex items-center justify-center cursor-pointer hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-2 hover:ring-white/90"
-          style={{ 
+          style={{
             background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
-            transition: "all 300ms linear"
+            transition: "all 300ms linear",
           }}
         >
           <span className="text-[15px] sm:text-[16px] font-bold text-white text-center flex items-center justify-center">

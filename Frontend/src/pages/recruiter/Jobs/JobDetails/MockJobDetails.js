@@ -1,8 +1,10 @@
 export const mockJobDetailsData = {
   id: "job-1",
-  title: "Front End Development",
+  title: "AI Full Stack Developer",
   mode: "Remote",
-  company: "HireShala",
+  location: "Bhopal, India",
+  locationStr: "Bhopal, Madhya Pradesh",
+  company: "edunova",
   allCandidates: 0,
   newCandidates: 0,
   performance: {
@@ -12,18 +14,33 @@ export const mockJobDetailsData = {
     finishedApps: 0,
   },
   aboutRole:
-    "We are looking  for a highly skilled and passionate Front End Developer to join our core engineering team at HireShala. You will be responsible for building high-performance, accessible and beautiful user interfaces that empower thousands of recruiters and candidates.",
-  requiredSkills: ["React.js", "TypeScript", "Tailwind CSS", "UX/UI Design", "REST APIs"],
-  datePosted: "28 June 2024",
-  estimatedPay: "35,000-55,000/month",
-  employmentType: "Full-Time (Remote)",
+    "We are looking for an AI Full Stack Developer to help build, improve, and maintain modern web applications and AI-powered features.",
+  requiredSkills: [
+    "JavaScript and modern frontend development.",
+    "React or a similar frontend framework.",
+    "Backend APIs and database fundamentals.",
+    "Problem-solving and communication skills."
+  ],
+  datePosted: "25 Oct 2026",
+  applicationEndDate: "05 Nov 2026",
+  estimatedPay: "₹3–5 LPA",
+  employmentType: "Full Time",
   keyResponsibilities: [
-    "Develop new user facing features using React.js and Tailwind CSS",
-    "Build reusable components and front end libraries for future use.",
-    "Optimize applications for maximum speed and scalability.",
-    "Collaborate with back end developers and web designers to improve usability.",
-    "Maintain consistency in design system and reusable UI.",
-    "Debug, troubleshoot, and resolve front-end issues efficiently.",
-    "Improve website accessibility (WCAG) and usability."
-  ]
+    "Develop and maintain frontend and backend features.",
+    "Integrate APIs, databases, and AI capabilities.",
+    "Write readable, maintainable code and resolve issues.",
+    "Collaborate with the team on product improvements."
+  ],
+  requirements: [
+    "Applicants should have relevant development skills, a willingness to learn, and the ability to work collaboratively."
+  ],
+  eligibility: [],
+  preferredQualifications: [
+    "Experience with AI integrations, cloud services, or personal development projects is a plus."
+  ],
+  additionalInfo:
+    "Compensation and other benefits are subject to the details confirmed by the employer.",
+  employeeBenefits: []
 };
+
+export default mockJobDetailsData;

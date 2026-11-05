@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link2, ExternalLink, Edit3, Check, X, AlertCircle } from "lucide-react";
 
+const INVALID_FILE_EXTS = new Set([
+  "pdf", "doc", "docx", "txt", "rtf", "odt", "png", "jpg", "jpeg", "gif", "zip", "rar", "tar", "gz"
+]);
+
 export const isIpOrLocalhost = (urlStr) => {
   if (!urlStr || typeof urlStr !== "string") return false;
   const clean = urlStr.trim().replace(/^https?:\/\//i, "");
@@ -11,10 +15,37 @@ export const isIpOrLocalhost = (urlStr) => {
 };
 
 export const sanitizeAndValidateUrl = (urlStr) => {
-  if (!urlStr || typeof urlStr !== "string") return { isValid: false, formatted: "" };
+  if (!urlStr || typeof urlStr !== "string") {
+    return { isValid: false, formatted: "", message: "Please enter your resume URL." };
+  }
   let trimmed = urlStr.trim();
-  if (!trimmed) return { isValid: false, formatted: "" };
+  if (!trimmed) {
+    return { isValid: false, formatted: "", message: "Please enter your resume URL." };
+  }
 
+  // Reject local file paths (e.g., C:\..., /Users/..., file://)
+  if (/^[a-zA-Z]:[\\\/]/i.test(trimmed) || /^\/[a-zA-Z0-9_\-]/i.test(trimmed) || /^file:\/\//i.test(trimmed)) {
+    return {
+      isValid: false,
+      formatted: trimmed,
+      message: "File paths are not supported. Only public web links (e.g. Google Drive, OneDrive) are accepted."
+    };
+  }
+
+  // Reject plain file names (e.g., my_resume.pdf, resume.docx)
+  const plainFileMatch = trimmed.match(/^([a-zA-Z0-9_\-\s]+)\.([a-zA-Z0-9]+)$/i);
+  if (plainFileMatch) {
+    const ext = plainFileMatch[2].toLowerCase();
+    if (INVALID_FILE_EXTS.has(ext)) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Only resume URLs are accepted (e.g. Google Drive link), not local file names."
+      };
+    }
+  }
+
+  // Normalize protocol
   if (!/^https?:\/\//i.test(trimmed)) {
     trimmed = `https://${trimmed}`;
   }
@@ -22,15 +53,58 @@ export const sanitizeAndValidateUrl = (urlStr) => {
   try {
     const parsed = new URL(trimmed);
     const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
-    const hasDomain = parsed.hostname.includes(".");
-    const isIp = isIpOrLocalhost(trimmed);
+    const hostname = parsed.hostname.toLowerCase();
 
-    if (isHttp && hasDomain && !isIp) {
-      return { isValid: true, formatted: trimmed };
+    if (!isHttp) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Only http:// or https:// URLs are accepted."
+      };
     }
-  } catch (e) {}
 
-  return { isValid: false, formatted: trimmed };
+    if (isIpOrLocalhost(trimmed) || isIpOrLocalhost(hostname)) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Please enter a public web link (e.g. Google Drive), not an IP address."
+      };
+    }
+
+    const hostParts = hostname.split(".");
+    if (hostParts.length < 2) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Please enter a valid resume link (e.g. https://drive.google.com/...)."
+      };
+    }
+
+    const tld = hostParts[hostParts.length - 1];
+    if (INVALID_FILE_EXTS.has(tld)) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Please enter a valid resume link (e.g. Google Drive / OneDrive), not a file name."
+      };
+    }
+
+    if (!/^[a-z]{2,24}$/i.test(tld)) {
+      return {
+        isValid: false,
+        formatted: trimmed,
+        message: "Please enter a valid website URL."
+      };
+    }
+
+    return { isValid: true, formatted: parsed.href, message: "" };
+  } catch (e) { }
+
+  return {
+    isValid: false,
+    formatted: trimmed,
+    message: "Please enter a valid resume URL (e.g. https://drive.google.com/...)."
+  };
 };
 
 const ResumeUpload = ({ resume, setResume }) => {
@@ -47,23 +121,24 @@ const ResumeUpload = ({ resume, setResume }) => {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const rawUrl = typeof resume === "string" ? resume : (resume?.url || "");
+    const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
     const savedUrl = localStorage.getItem("candidateResumeUrl") || "";
 
     const candidateUrl = rawUrl || savedUrl;
 
     if (candidateUrl) {
-      if (isIpOrLocalhost(candidateUrl) || candidateUrl.includes("cloudinary.com")) {
-        // Clear out invalid IP / internal address
+      const validation = sanitizeAndValidateUrl(candidateUrl);
+      if (!validation.isValid || isIpOrLocalhost(candidateUrl)) {
+        // Clear out invalid IP / internal address / non-URL string
         try {
           localStorage.removeItem("candidateResumeUrl");
-        } catch (e) {}
+        } catch (e) { }
         setUrlInput("");
         setResume(null);
         setIsEditing(true);
         sessionStorage.removeItem("candidateResume_isEditing");
       } else {
-        setUrlInput(candidateUrl);
+        setUrlInput(validation.formatted);
         // Only switch to view card if user wasn't actively editing
         const wasEditing = sessionStorage.getItem("candidateResume_isEditing") === "true";
         if (!wasEditing) {
@@ -84,7 +159,7 @@ const ResumeUpload = ({ resume, setResume }) => {
       setResume(null);
       try {
         localStorage.removeItem("candidateResumeUrl");
-      } catch (e) {}
+      } catch (e) { }
       return;
     }
 
@@ -94,29 +169,36 @@ const ResumeUpload = ({ resume, setResume }) => {
       return;
     }
 
-    const { isValid, formatted } = sanitizeAndValidateUrl(trimmed);
+    const { isValid, formatted, message } = sanitizeAndValidateUrl(trimmed);
     if (isValid) {
+      setError("");
       setResume({ url: formatted, name: "Resume Link", isExisting: true });
       try {
         localStorage.setItem("candidateResumeUrl", formatted);
-      } catch (e) {}
+      } catch (e) { }
+    } else {
+      // Keep resume null when input is not a valid URL
+      setResume(null);
     }
   };
 
   const handleSaveUrl = () => {
     if (!urlInput || !urlInput.trim()) {
       setError("Please enter your resume URL.");
+      setResume(null);
       return;
     }
 
     if (isIpOrLocalhost(urlInput.trim())) {
       setError("Please enter a valid public link (e.g. Google Drive), not an IP address.");
+      setResume(null);
       return;
     }
 
-    const { isValid, formatted } = sanitizeAndValidateUrl(urlInput);
+    const { isValid, formatted, message } = sanitizeAndValidateUrl(urlInput);
     if (!isValid) {
-      setError("Please enter a valid web URL (e.g. https://drive.google.com/...)");
+      setError(message || "Please enter a valid resume URL (e.g. https://drive.google.com/...)");
+      setResume(null);
       return;
     }
 
@@ -126,22 +208,23 @@ const ResumeUpload = ({ resume, setResume }) => {
     try {
       localStorage.setItem("candidateResumeUrl", formatted);
       sessionStorage.removeItem("candidateResume_isEditing");
-    } catch (e) {}
+    } catch (e) { }
     setIsEditing(false);
   };
 
   const handleCancelEdit = () => {
     try {
       sessionStorage.removeItem("candidateResume_isEditing");
-    } catch (e) {}
+    } catch (e) { }
     setError("");
 
-    const rawUrl = typeof resume === "string" ? resume : (resume?.url || "");
+    const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
     const savedUrl = localStorage.getItem("candidateResumeUrl") || "";
     const existing = rawUrl || savedUrl;
 
-    if (existing && !isIpOrLocalhost(existing)) {
-      setUrlInput(existing);
+    const validation = sanitizeAndValidateUrl(existing);
+    if (validation.isValid) {
+      setUrlInput(validation.formatted);
       setIsEditing(false);
     }
   };
@@ -149,12 +232,13 @@ const ResumeUpload = ({ resume, setResume }) => {
   const handleStartEditing = () => {
     try {
       sessionStorage.setItem("candidateResume_isEditing", "true");
-    } catch (e) {}
+    } catch (e) { }
     setIsEditing(true);
   };
 
-  const rawUrl = typeof resume === "string" ? resume : (resume?.url || urlInput);
-  const activeUrl = rawUrl && !rawUrl.includes("cloudinary.com") && !isIpOrLocalhost(rawUrl) ? rawUrl : "";
+  const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || urlInput);
+  const validated = sanitizeAndValidateUrl(rawUrl);
+  const activeUrl = validated.isValid ? validated.formatted : "";
 
   return (
     <div className="w-full py-2 px-4 sm:px-6 rounded-xl sm:rounded-2xl border border-[#CBDDF8] bg-[#F0F4FC] flex flex-col justify-center">

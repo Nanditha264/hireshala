@@ -6,6 +6,7 @@ import { submitManagedHiring } from "../../../../services/recuriter/managedHirin
 const INITIAL_FORM = {
   companyName: "",
   contactPerson: "",
+  personDesignation: "",
   workEmail: "",
   phone: "",
   website: "",
@@ -105,8 +106,8 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
   const handleChange = (e) => {
     let { name, value } = e.target;
 
-    // Contact Person Name: Only letters, spaces, dots, and hyphens (no numbers/symbols)
-    if (name === "contactPerson") {
+    // Contact Person Name & Person Designation: Only letters, spaces, dots, and hyphens (no numbers/symbols)
+    if (name === "contactPerson" || name === "personDesignation") {
       value = value.replace(/[^a-zA-Z\s.-]/g, "");
     }
 
@@ -148,6 +149,12 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
       errs.contactPerson = "Contact Person Name should contain only letters";
     }
 
+    if (!f.personDesignation.trim()) {
+      errs.personDesignation = "Person Designation is required";
+    } else if (!/^[a-zA-Z\s.-]+$/.test(f.personDesignation.trim())) {
+      errs.personDesignation = "Person Designation should contain only letters";
+    }
+
     if (!f.workEmail.trim()) errs.workEmail = "Work Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.workEmail.trim())) errs.workEmail = "Enter a valid work email address";
 
@@ -182,7 +189,12 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     if (!f.salaryRange.trim()) errs.salaryRange = "Salary / Stipend Range is required";
     if (!f.hiringTimeline) errs.hiringTimeline = "Please select expected hiring timeline";
 
-    if (!f.jobDetails.trim()) errs.jobDetails = "Hiring Requirement / Job Details are required";
+    if (!f.jobDetails.trim()) {
+  errs.jobDetails = "Hiring Requirement / Job Details are required";
+} else if (f.jobDetails.trim().length < 20) {
+  errs.jobDetails =
+    "Job details must be at least 20 characters";
+}
 
     if (Object.keys(errs).length > 0) {
       console.warn("⚠️ [TalkToHiringTeamModal] Validation failed for fields:", errs);
@@ -211,6 +223,8 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
       const payload = {
         companyName: (formData.companyName || "").trim(),
         contactPersonName: (formData.contactPerson || "").trim(),
+        personDesignation: (formData.personDesignation || "").trim(),
+        designation: (formData.personDesignation || "").trim(),
         workEmail: (formData.workEmail || "").trim(),
         phoneNumber: (formData.phone || "").trim(),
         companyWebsite: (formData.website || "").trim(),
@@ -275,7 +289,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <span className="inline-block px-3 py-1 text-[11px] font-bold tracking-wider uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full mb-2">Requirement Submitted</span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-hanken">Thank You! 🎉</h3>
           <p className="mt-2 text-xs sm:text-sm text-slate-600 font-inter leading-relaxed max-w-md mx-auto">
-            Your hiring requirement has been submitted successfully to HireShala. Our team will review details & contact you.
+            Your hiring requirement has been submitted successfully to Hireshala. Our team will review details & contact you.
           </p>
           <div className="mt-5 p-4 bg-slate-50 border border-slate-200/70 rounded-2xl text-left space-y-2 text-xs text-slate-700 font-inter">
             <p className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-1.5">🚀 What happens next?</p>
@@ -298,7 +312,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
           <button type="button" onClick={handleDone} className="absolute top-5 right-5 sm:top-6 sm:right-6 p-2 text-white/90 hover:text-white bg-white/15 hover:bg-white/25 rounded-full transition cursor-pointer">
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
-          <span className="inline-block px-3 py-1 mb-2 text-[11px] font-bold tracking-wider uppercase text-white bg-white/20 border border-white/30 rounded-full">Hire With HireShala</span>
+          <span className="inline-block px-3 py-1 mb-2 text-[11px] font-bold tracking-wider uppercase text-white bg-white/20 border border-white/30 rounded-full">Hire With Hireshala</span>
           <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-hanken">Talk to Hiring Team</h2>
           <p className="mt-1 text-xs sm:text-sm text-blue-100/90 font-inter">Share your hiring requirement and our team will help you find the right candidates.</p>
         </div>
@@ -315,6 +329,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
                 <InputField label="Company Name" name="companyName" placeholder="Enter company name" required value={formData.companyName} error={errors.companyName} onChange={handleChange} />
                 <InputField label="Contact Person Name" name="contactPerson" placeholder="Enter contact person name" required value={formData.contactPerson} error={errors.contactPerson} onChange={handleChange} />
+                <InputField label="Person Designation" name="personDesignation" placeholder="e.g. HR Manager / Recruiter" required value={formData.personDesignation} error={errors.personDesignation} onChange={handleChange} />
                 <InputField label="Work Email" name="workEmail" type="email" placeholder="name@company.com" required value={formData.workEmail} error={errors.workEmail} onChange={handleChange} />
                 <InputField label="Phone Number / WhatsApp" name="phone" type="tel" placeholder="10-digit mobile number" required value={formData.phone} error={errors.phone} onChange={handleChange} maxLength={10} />
                 <InputField label="Company Website" name="website" type="url" placeholder="https://company.com" required value={formData.website} error={errors.website} onChange={handleChange} />
@@ -364,7 +379,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
         {/* FOOTER */}
         <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 sm:px-8 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
           <div className="text-center sm:text-left">
-            <h4 className="text-xs sm:text-sm font-bold text-slate-800 font-hanken">HireShala Hiring Support</h4>
+            <h4 className="text-xs sm:text-sm font-bold text-slate-800 font-hanken">Hireshala Hiring Support</h4>
             <p className="text-[11px] sm:text-xs text-slate-500 max-w-md font-inter leading-relaxed">
               Our hiring team will review your requirement and contact you to discuss the next steps and applicable service terms.
             </p>

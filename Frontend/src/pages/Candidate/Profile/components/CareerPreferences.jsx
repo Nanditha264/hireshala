@@ -3,11 +3,7 @@ import {
   Search,
   Layers3,
   MapPin,
-  Move,
   Monitor,
-  CalendarDays,
-  Clock3,
-  Plane,
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
@@ -19,9 +15,26 @@ const PreferenceColumn = ({ items }) => (
         <ProfileFieldIcon icon={item.icon} mobileSize={16} desktopSize={19} className="text-gray-400" />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] sm:text-[12px] text-gray-400">{item.label}</p>
-          <p className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words">
-            {item.value}
-          </p>
+          <div className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words flex items-center gap-1.5">
+            {item.badge ? (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  item.isOpen
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    item.isOpen ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                  }`}
+                />
+                {item.value}
+              </span>
+            ) : (
+              item.value
+            )}
+          </div>
         </div>
       </div>
     ))}
@@ -31,26 +44,46 @@ const PreferenceColumn = ({ items }) => (
 const CareerPreferences = ({ profileData }) => {
   const preferences = profileData?.preferences || {};
 
+  const lookingFor = preferences.preferredJobTypes?.length
+    ? preferences.preferredJobTypes.join(", ")
+    : preferences.opportunity || "-";
+
+  const domainRole = (
+    preferences.preferredRoles?.length
+      ? preferences.preferredRoles
+      : preferences.preferredDomains
+  )?.length
+    ? (preferences.preferredRoles?.length
+        ? preferences.preferredRoles
+        : preferences.preferredDomains
+      ).join(", ")
+    : preferences.role || "-";
+
+  const city = preferences.preferredLocations?.length
+    ? preferences.preferredLocations.join(", ")
+    : preferences.location || "-";
+
+  const workMode = preferences.workMode || "-";
+
+  const isOpenToWork = preferences.openToWork !== false;
+
   const leftColumn = [
     {
       icon: Search,
       label: "Looking For",
-      value: preferences.preferredJobTypes?.join(', ') || "NA",
+      value: lookingFor,
     },
     {
       icon: Layers3,
-      label: "Preferred Domain",
-      value: preferences.preferredDomains?.join(', ') || "NA",
+      label: "Domain / Field",
+      value: domainRole,
     },
     {
-      icon: MapPin,
-      label: "Preferred Cities",
-      value: preferences.preferredLocations?.join(', ') || "NA",
-    },
-    {
-      icon: Move,
-      label: "Relocation",
-      value: preferences.willingToRelocate ? "Yes, I am open to relocate" : "No",
+      icon: Briefcase,
+      label: "Open to Work",
+      value: isOpenToWork ? "Yes, I'm open" : "Not now",
+      badge: true,
+      isOpen: isOpenToWork,
     },
   ];
 
@@ -58,18 +91,12 @@ const CareerPreferences = ({ profileData }) => {
     {
       icon: Monitor,
       label: "Preferred Work Mode",
-      value: preferences.workMode || "NA",
+      value: workMode,
     },
     {
-      icon: CalendarDays,
-      label: "Availability to Join",
-      value: preferences.availabilityToJoin || "NA",
-    },
-
-    {
-      icon: Plane,
-      label: "Ready to Relocate",
-      value: preferences.willingToRelocate ? "Yes" : "No",
+      icon: MapPin,
+      label: "Current City",
+      value: city,
     },
   ];
 

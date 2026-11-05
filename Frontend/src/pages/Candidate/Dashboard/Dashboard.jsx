@@ -1,4 +1,4 @@
-import  { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import { useTokenValidation } from "../../../hooks/useTokenValidation";
 import ProfileCompletionCard from "./component/ProfileCompletionCard";
@@ -168,7 +168,7 @@ export default function StudentPostLoginDashboard() {
     const fetchProgress = async () => {
       try {
         const result = await getCandidateDashboard();
-        
+
         if (result?.success) {
           const dashboardObj = result.data?.data || result.data;
           const fetchedPercentage =
@@ -188,7 +188,7 @@ export default function StudentPostLoginDashboard() {
 
         // Fallback to getCandidateProfile
         const profileResult = await getCandidateProfile();
-        
+
         if (profileResult?.success) {
           const candidateObj = profileResult.data?.data || profileResult.data;
           setCompletionPercentage(candidateObj?.profileCompletionPercentage || 0);
@@ -235,7 +235,7 @@ export default function StudentPostLoginDashboard() {
       <div className="w-full">
         <CardCarouselSection
           title="Internships for you"
-          subtitle="Recommended based on your profile and skills."
+          subtitle="Explore All Opportunities"
           viewAllLink="/student/opportunities/internships"
           items={candidateInternships}
           type="internship"
@@ -247,7 +247,7 @@ export default function StudentPostLoginDashboard() {
       <div className="w-full mb-6">
         <CardCarouselSection
           title="Jobs for you"
-          subtitle="Recommended based on your profile and skills."
+          subtitle="Explore All Opportunities"
           viewAllLink="/student/opportunities/job-openings"
           items={candidateJobs}
           type="job"
@@ -255,12 +255,12 @@ export default function StudentPostLoginDashboard() {
         />
       </div>
 
-      {/* Managed Hiring Row */}
+      {/* Premium Opportunities Row */}
       <div className="w-full mb-12">
         <CardCarouselSection
-          title="Managed Hiring for you"
-          subtitle="Recommended based on your profile and skills."
-          viewAllLink="/student/managed-hiring"
+          title="Premium Opportunities for you"
+          subtitle="Explore All Opportunities"
+          viewAllLink="/student/premium-opportunities"
           items={candidateManaged}
           type="managed"
           isSidebarOpen={isSidebarOpen}

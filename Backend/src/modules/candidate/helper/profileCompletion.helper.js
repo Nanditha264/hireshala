@@ -101,7 +101,9 @@ const isPreferencesComplete = (preferences) => {
   // Check if at least some preference data is filled
   const hasJobTypes = Array.isArray(preferences.preferredJobTypes) && preferences.preferredJobTypes.length > 0;
   const hasLocations = Array.isArray(preferences.preferredLocations) && preferences.preferredLocations.length > 0;
-  const hasRoles = Array.isArray(preferences.preferredRoles) && preferences.preferredRoles.length > 0;
+  const hasRoles =
+    (Array.isArray(preferences.preferredRoles) && preferences.preferredRoles.length > 0) ||
+    (Array.isArray(preferences.preferredDomains) && preferences.preferredDomains.length > 0);
   const hasWorkMode = preferences.workMode && preferences.workMode.length > 0;
   const hasRelocate = preferences.willingToRelocate !== undefined && preferences.willingToRelocate !== null;
   const hasSkills = Array.isArray(preferences.skills) && preferences.skills.length > 0;
@@ -126,10 +128,7 @@ const getSectionStatus = (profile) => ({
   preferences: isPreferencesComplete(
     profile.preferences
   ),
-
- resume:
-  Boolean(profile.resume?.url) &&
-  Boolean(profile.resume?.fileName)
+  resume: Boolean(profile.resume?.url && profile.resume.url.trim()),
 });
 
 const calculateProfileCompletion = (profile) => {

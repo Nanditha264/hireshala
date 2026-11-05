@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import ApiError from "../../../utils/apiError.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
@@ -69,7 +70,17 @@ export const getCandidateApplicationsController = asyncHandler(
 export const getApplicationDetailsController = asyncHandler(
   async (req, res) => {
     const candidateId = req.user.id; 
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
+
+    if (!applicationId || !mongoose.Types.ObjectId.isValid(applicationId)) {
+      return res.status(404).json(
+        new ApiError(
+          404,
+          null,
+          "Application not found."
+        )
+      );
+    }
 
     const application = await applicationService.getApplicationDetails(
       applicationId
@@ -85,7 +96,8 @@ export const getApplicationDetailsController = asyncHandler(
       );
     }
 
-    if (String(application.candidateId) !== String(candidateId)) {
+    const appCandidateId = application.candidateId?._id || application.candidateId;
+    if (String(appCandidateId) !== String(candidateId)) {
       return res.status(403).json(
         new ApiError(
           403,
@@ -172,15 +184,27 @@ export const getRecruiterApplicationsController = asyncHandler(
 
     const recruiterId = req.user.id;
     const query = req.validatedQuery || req.query;
-    const { applicationType: requestedType, type, page = 1, limit = 10 } = query;
+    const {
+      applicationType: requestedType,
+      type,
+      page = 1,
+      limit = 10,
+      status,
+      search,
+      jobId,
+      job,
+    } = query;
     const applicationType = requestedType || type;
 
-    const result = await applicationService.getRecruiterJobApplications(
+    const result = await applicationService.getRecruiterJobApplications({
       recruiterId,
       applicationType,
-      Number(page),
-      Number(limit)
-    );
+      page: Number(page),
+      limit: Number(limit),
+      status,
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
 
     return res.status(200).json(
       new ApiResponse(
@@ -199,7 +223,7 @@ export const getRecruiterApplicationsController = asyncHandler(
  */
 export const getCandidateProfileController = asyncHandler(
   async (req, res) => {
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
 
     const candidateProfile = await applicationService.getCandidateProfile(
       applicationId,
@@ -243,7 +267,7 @@ export const getCandidateProfileController = asyncHandler(
 export const updateApplicationStatusController = asyncHandler(
   async (req, res) => {
     const recruiterId = req.user.id;
-    const { applicationId } = req.params;
+    const applicationId = req.params.applicationId || req.params.id;
     const { status  } = req.body;
 
     const updatedApplication = await applicationService.updateApplicationStatus(
@@ -266,16 +290,168 @@ export const updateApplicationStatusController = asyncHandler(
   }
 );
 
+/**
+ * @desc    Get shortlisted candidates for recruiter
+ * @route   GET /api/v1/applications/recruiter/shortlisted
+ * @access  Private (Recruiter)
+ */
+export const getShortlistedCandidatesController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const query = req.query || {};
+    const {
+      applicationType,
+      type,
+      page = 1,
+      limit = 100,
+      search,
+      jobId,
+      job,
+    } = query;
+
+    const result = await applicationService.getRecruiterJobApplications({
+      recruiterId,
+      applicationType: applicationType || type,
+      page: Number(page),
+      limit: Number(limit),
+      status: "SHORTLISTED",
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
+
+    const applications = result.applications || [];
+    const total = result.pagination?.total ?? applications.length;
+    const jobs = applications.filter((a) => {
+      const isJobType = a.applicationType === "JOB";
+      const hasJobId = !!a.jobId;
+      return isJobType || hasJobId;
+    }).length;
+    const internships = applications.filter((a) => {
+      const isInternType = a.applicationType === "INTERNSHIP";
+      const hasInternId = !!a.internshipId;
+      return isInternType || hasInternId;
+    }).length;
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          ...result,
+          shortlistedCandidates: applications,
+          candidates: applications,
+          stats: {
+            total,
+            jobs,
+            internships,
+          },
+        },
+        "Shortlisted candidates fetched successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Mark candidate as Shortlisted
+ * @route   PATCH /api/v1/applications/recruiter/applications/:id/shortlist
+ * @access  Private (Recruiter)
+ */
+export const shortlistCandidateController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const applicationId = req.params.applicationId || req.params.id;
+
+    const updatedApplication = await applicationService.updateApplicationStatus(
+      applicationId,
+      recruiterId,
+      "SHORTLISTED"
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          applicationId: updatedApplication._id,
+          status: updatedApplication.status,
+          statusHistory: updatedApplication.statusHistory,
+        },
+        "Candidate shortlisted successfully."
+      )
+    );
+  }
+);
+
+/**
+ * @desc    Get selected candidates for recruiter
+ * @route   GET /api/v1/applications/recruiter/selected
+ * @access  Private (Recruiter)
+ */
+export const getSelectedCandidatesController = asyncHandler(
+  async (req, res) => {
+    const recruiterId = req.user.id;
+    const query = req.query || {};
+    const {
+      applicationType,
+      type,
+      page = 1,
+      limit = 100,
+      search,
+      jobId,
+      job,
+    } = query;
+
+    const result = await applicationService.getRecruiterJobApplications({
+      recruiterId,
+      applicationType: applicationType || type,
+      page: Number(page),
+      limit: Number(limit),
+      status: "ACCEPTED",
+      search,
+      jobId: jobId || (job && job !== "All" ? job : undefined),
+    });
+
+    const applications = result.applications || [];
+    const total = result.pagination?.total ?? applications.length;
+    const jobs = applications.filter((a) => {
+      const isJobType = a.applicationType === "JOB";
+      const hasJobId = !!a.jobId;
+      return isJobType || hasJobId;
+    }).length;
+    const internships = applications.filter((a) => {
+      const isInternType = a.applicationType === "INTERNSHIP";
+      const hasInternId = !!a.internshipId;
+      return isInternType || hasInternId;
+    }).length;
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        {
+          ...result,
+          selectedCandidates: applications,
+          candidates: applications,
+          stats: {
+            total,
+            jobs,
+            internships,
+          },
+        },
+        "Selected candidates fetched successfully."
+      )
+    );
+  }
+);
+
 export default {
   createApplicationController,
   getCandidateApplicationsController,
   getApplicationDetailsController,
   getApplicationSummaryController,
-
-
-
   getRecruiterApplicationStatsController,
   getRecruiterApplicationsController,
   getCandidateProfileController,
   updateApplicationStatusController,
+  getShortlistedCandidatesController,
+  shortlistCandidateController,
+  getSelectedCandidatesController,
 };

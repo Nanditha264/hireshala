@@ -65,8 +65,8 @@ router.use(authMiddleware);
  *       401:
  *         description: Authentication is required.
  */
-//router.get("/email-preferences", getEmailPreferencesController);
 router.get("/", getEmailPreferencesController);
+router.get("/email-preferences", getEmailPreferencesController);
 
 /**
  * @swagger
@@ -118,6 +118,12 @@ router.get("/", getEmailPreferencesController);
  */
 router.patch(
   "/",
+  validateEmailPreferencesBody,
+  updateEmailPreferencesController,
+);
+
+router.patch(
+  "/email-preferences",
   validateEmailPreferencesBody,
   updateEmailPreferencesController,
 );

@@ -70,7 +70,17 @@ const formatListingItem = (item, isInternship) => {
     rawStatusUpper === "CLOSED" ||
     rawStatusUpper === "EXPIRED";
 
-  const statusKey = isClosedStatus ? "EXPIRED" : (rawStatusUpper || "PUBLISHED");
+  const isUnderReview = rawStatusUpper === "UNDER_REVIEW" || rawStatusUpper === "UNDER REVIEW";
+  const isDraft = rawStatusUpper === "DRAFT";
+  const isRejected = rawStatusUpper === "REJECTED" || rawStatusUpper === "REJECT";
+
+  let displayStatus = "Active";
+  if (isClosedStatus) displayStatus = "Closed";
+  else if (isUnderReview) displayStatus = "Under Review";
+  else if (isDraft) displayStatus = "Draft";
+  else if (isRejected) displayStatus = "Rejected";
+
+  const statusKey = isClosedStatus ? "EXPIRED" : (rawStatusUpper || "UNDER_REVIEW");
 
   const openings =
     item.numberOfOpenings ||
@@ -146,7 +156,7 @@ const formatListingItem = (item, isInternship) => {
     mode,
     applicationsCount,
 
-    status: isClosedStatus ? "Closed" : "Active",
+    status: displayStatus,
 
     rawStatus: statusKey,
 

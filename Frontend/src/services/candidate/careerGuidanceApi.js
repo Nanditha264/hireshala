@@ -4,7 +4,7 @@ import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 async function createConsultationDetails(data) {
   try {
     const response = await PrivateApi.post(
-      "/career-support/consultation-details",
+      "/career-guidance/consultation-details",
       data,
     );
 
@@ -17,7 +17,7 @@ async function createConsultationDetails(data) {
 
 async function createPaymentOrder(consultationId,planId="6a991a366ac8d7b93845ae2b") {
   try {
-    const response = await PrivateApi.post("/career-support/payment/order", {
+    const response = await PrivateApi.post("/career-guidance/payment/order", {
       consultationId,
       planId,
     });
@@ -30,7 +30,7 @@ async function createPaymentOrder(consultationId,planId="6a991a366ac8d7b93845ae2
 async function verifyPayment(data) {
   try {
     const response = await PrivateApi.post(
-      "/career-support/payment/verify",
+      "/career-guidance/payment/verify",
       data,
     );
 
@@ -43,7 +43,7 @@ async function verifyPayment(data) {
 async function getBookingTimeline(consultationId) {
   try {
     const response = await PrivateApi.get(
-      `/career-support/booking-timeline/${consultationId}`,
+      `/career-guidance/booking-timeline/${consultationId}`,
     );
 
     return ApiResponseMessage.success(response.data);

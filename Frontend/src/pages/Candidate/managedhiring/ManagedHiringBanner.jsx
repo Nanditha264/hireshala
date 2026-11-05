@@ -37,14 +37,14 @@ const ManagedHiring = () => {
         ========================= */}
           <div className="mb-5 flex items-center gap-3 sm:mb-6 sm:gap-4">
 
-            {/* Managed Hiring */}
+            {/* Premium Opportunities */}
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 shadow-md backdrop-blur-md sm:px-4 sm:py-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
                 <Users className="h-4 w-4 text-blue-100" />
               </span>
 
               <span className="text-[11px] font-semibold tracking-tight text-white sm:text-[14px]">
-                Managed Hiring
+                Premium Opportunities • Managed by Hireshala
               </span>
             </div>
 
@@ -59,18 +59,19 @@ const ManagedHiring = () => {
           {/* =========================
             HEADING
         ========================= */}
-          <h1 className="max-w-4xl text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[38px] lg:text-[48px]">
-            Hireshala-managed hiring with{" "}
-            <span className="text-[#67E8F9]">
-              client companies.
+          <h1 className="max-w-4xl text-[26px] font-bold leading-[1.15] tracking-[-0.025em] text-white sm:text-[40px] lg:text-[50px]">
+            Exclusive Opportunities.
+            <br />
+            <span className="text-[#38BDF8] sm:text-[#22D3EE]">
+              Dedicated Hiring Support.
             </span>
           </h1>
 
           {/* =========================
             DESCRIPTION
         ========================= */}
-          <p className="mt-3 max-w-2xl text-[12px] font-medium leading-6 text-blue-50 sm:mt-4 sm:text-[15px]">
-            Interview support from application to joining.
+          <p className="mt-3 max-w-2xl text-[13px] font-medium leading-6 text-blue-50 sm:mt-4 sm:text-[16px]">
+            Managed directly by Hireshala, with support from application to joining.
           </p>
 
           {/* =========================

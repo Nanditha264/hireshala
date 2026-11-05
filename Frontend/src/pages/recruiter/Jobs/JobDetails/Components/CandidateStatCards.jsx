@@ -1,85 +1,117 @@
-
-import { ArrowRight } from "lucide-react";
-import linePeopleIcon from "../../../../../assets/images/line-people.svg";
-import linePlusPeopleIcon from "../../../../../assets/images/line-plus-people.svg";
+import { useState } from "react";
 
 /**
  * CandidateStatCards Component
- *
- *
- *
- * @param {Object} props
- * @param {number} [props.allCandidates=221] - Total candidate count
- * @param {number} [props.newCandidates=45] - New candidate count
- * @param {Function} [props.onViewAll] - Handler for "View all application"
- * @param {Function} [props.onReviewNew] - Handler for "Review all application"
+ * Matches design in Image 3:
+ * - Section header: 'Applications'
+ * - 5 horizontal stat cards:
+ *   1. Total Received
+ *   2. Pending Interview
+ *   3. Shortlisted (active blue border)
+ *   4. Selected
+ *   5. Rejected
+ * - Clicking on the card only selects/highlights it (does NOT navigate)
+ * - Navigation ONLY happens when clicking the action link (e.g. "View shortlisted →")
  */
 const CandidateStatCards = ({
-  allCandidates = 0,
-  newCandidates = 0,
+  counts = {},
   onViewAll = () => {},
-  onReviewNew = () => {},
+  onViewPending = () => {},
+  onViewShortlisted = () => {},
+  onViewSelected = () => {},
+  onViewRejected = () => {},
 }) => {
+  // By default, Shortlisted has the active blue border as in screenshot Image 3
+  const [activeCardId, setActiveCardId] = useState("shortlisted");
+
   const cardsConfig = [
     {
-      id: "all-candidates",
-      count: allCandidates,
-      title: "All Candidates",
-      description: "Applications received since posting.",
-      actionText: "View all applications",
+      id: "total-received",
+      count: counts.total ?? 0,
+      title: "Total Received",
+      actionText: "View all applications →",
       onAction: onViewAll,
     },
     {
-      id: "new-candidates",
-      count: newCandidates,
-      title: "New Candidates",
-      description: "Fresh applications awaiting review.",
-      actionText: "Review applications",
-      onAction: onReviewNew,
+      id: "pending-interview",
+      count: counts.pending ?? 0,
+      title: "Pending Interview",
+      actionText: "View pending →",
+      onAction: onViewPending,
+    },
+    {
+      id: "shortlisted",
+      count: counts.shortlisted ?? 0,
+      title: "Shortlisted",
+      actionText: "View shortlisted →",
+      onAction: onViewShortlisted,
+    },
+    {
+      id: "selected",
+      count: counts.selected ?? 0,
+      title: "Selected",
+      actionText: "View selected →",
+      onAction: onViewSelected,
+    },
+    {
+      id: "rejected",
+      count: counts.rejected ?? 0,
+      title: "Rejected",
+      actionText: "View rejected →",
+      onAction: onViewRejected,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-      {cardsConfig.map((card) => {
-        return (
-          <div
-            key={card.id}
-            role="button"
-            tabIndex={0}
-            onClick={card.onAction}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                card.onAction?.();
-              }
-            }}
-            className="bg-white rounded-xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs flex flex-col justify-between hover:border-blue-200 hover:shadow-xs transition-all cursor-pointer group"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="text-xs font-semibold text-slate-500 tracking-wide uppercase">
+    <section className="w-full">
+      <h2 className="text-sm sm:text-base font-bold text-slate-900 mb-2.5 sm:mb-3">
+        Applications
+      </h2>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 w-full">
+        {cardsConfig.map((card) => {
+          const isActive = activeCardId === card.id;
+
+          return (
+            <div
+              key={card.id}
+              onClick={() => setActiveCardId(card.id)}
+              className={`
+                bg-white rounded-lg sm:rounded-xl p-3 sm:px-4 sm:py-3 flex flex-col justify-between min-h-[92px] sm:min-h-[96px] cursor-pointer transition-colors duration-150 select-none
+                ${
+                  isActive
+                    ? "border border-blue-600 shadow-xs"
+                    : "border border-slate-200/90 hover:border-slate-300 shadow-2xs hover:shadow-xs"
+                }
+              `}
+            >
+              <div>
+                <span className="text-[11px] sm:text-xs font-normal text-slate-500 block truncate">
                   {card.title}
+                </span>
+                <span className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-none mt-1 sm:mt-1.5 mb-2 sm:mb-2.5 block">
+                  {card.count}
                 </span>
               </div>
 
-              <div className="text-2xl font-medium text-slate-900 tracking-tight leading-none mb-2">
-                {card.count ?? 0}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveCardId(card.id);
+                    card.onAction?.();
+                  }}
+                  className="text-[11px] sm:text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 cursor-pointer transition-colors text-left"
+                >
+                  {card.actionText}
+                </button>
               </div>
-
-              <p className="text-xs text-slate-500 font-normal">
-                {card.description}
-              </p>
             </div>
-
-            <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-blue-600 group-hover:text-blue-700">
-              <span>{card.actionText}</span>
-              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-            </div>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </section>
   );
 };
 

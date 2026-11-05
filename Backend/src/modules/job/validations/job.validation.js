@@ -23,8 +23,8 @@ const emptyStringToUndefined = (value) => {
 
 const normalizeWorkMode = (value) => {
   if (typeof value === "string") {
-    const trimmedValue = value.trim();
-    return trimmedValue === "" ? undefined : trimmedValue.toUpperCase();
+    const trimmedValue = value.trim().toUpperCase();
+    return trimmedValue === "" || trimmedValue === "ALL" ? undefined : trimmedValue;
   }
 
   return value;
@@ -39,6 +39,12 @@ const optionalFilterSchema = (fieldName) =>
       .min(1, `${fieldName} cannot be empty`)
       .max(100, `${fieldName} cannot exceed 100 characters`)
       .optional(),
+  );
+
+const optionalSalarySchema = (fieldName) =>
+  z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().finite().min(0, `${fieldName} cannot be negative`).optional(),
   );
 
 
@@ -83,16 +89,44 @@ export const publicJobQuerySchema = z
 
     category: optionalFilterSchema("Category"),
 
-    status : z.preprocess((value)=>
-      typeof value === "string" ? value.trim().toUpperCase() : value,
-      z.enum(Object.values(JOB_STATUS)).optional()
-    )
+    location: optionalFilterSchema("Location"),
+
+    experience: optionalFilterSchema("Experience"),
+
+    minSalary: optionalSalarySchema("Minimum salary"),
+
+    maxSalary: optionalSalarySchema("Maximum salary"),
+
+    // Keep unknown sort names harmless; the repository falls back to its default order.
+    sort: z.preprocess(
+      (value) => typeof value === "string" ? value.trim().toLowerCase() || undefined : value,
+      z.string().max(100).optional(),
+    ),
+
+    status: z.preprocess((value) => {
+      if (typeof value === "string") {
+        const upper = value.trim().toUpperCase();
+        return upper === "" || upper === "ALL" ? undefined : upper;
+      }
+      return value;
+    }, z.enum(Object.values(JOB_STATUS)).optional())
   })
+  .refine(
+    (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
+    { message: "Minimum salary cannot exceed maximum salary", path: ["minSalary"] },
+  )
   .transform((query) =>
     Object.fromEntries(
       Object.entries(query).filter(([, value]) => value !== undefined),
     ),
   );
+
+export const jobSuggestionQuerySchema = z.object({
+  q: z.preprocess(
+    (value) => typeof value === "string" ? value.trim() : value,
+    z.string().min(1, "Search query is required").max(100, "Search query cannot exceed 100 characters"),
+  ),
+});
 
 /* -------------------------------------------------------------------------- */
 /*                            Validation Middleware                           */
@@ -219,8 +253,9 @@ const baseJobObject = z.object({
       .max(5000, "About the role cannot exceed 5000 characters"),
   ),
   preferredQualifications: z
-    .array(z.string().trim().min(1, "Preferred qualifications are required"))
-    .min(1, "At least one preferred qualification is required"),
+    .array(z.string().trim())
+    .optional()
+    .default([]),
   roleResponsibilities: z
     .array(z.string().trim().min(1, "Responsibilities are required"))
     .min(1, "At least one responsibility is required"),
@@ -235,7 +270,9 @@ const baseJobObject = z.object({
     .min(1, "At least one skill is required"),
   status: z.enum(Object.values(JOB_STATUS)).optional(),
   employeeBenefits: z
-    .array(z.string().trim().min(1, "Employee benefits are required")).optional(),
+    .array(z.string().trim())
+    .optional()
+    .default([]),
   additionalEmployeeBenefits: z.preprocess(
     emptyStringToUndefined,
     z
@@ -245,12 +282,15 @@ const baseJobObject = z.object({
       .optional(),
   ),
   hiringHighlights: z
-    .array(z.string().trim().min(1, "Hiring highlights are required"))
-    .min(1, "At least one hiring highlight is required"),
+    .array(z.string().trim())
+    .optional()
+    .default([]),
   numberOfOpenings: z.coerce
     .number()
     .int()
-    .min(1, "Number of openings must be at least 1"),
+    .min(1, "Number of openings must be at least 1")
+    .optional()
+    .default(1),
   applicationEndDate: z.coerce
     .date()
     .nullable()
@@ -277,6 +317,16 @@ const baseJobObject = z.object({
       .max(5000, "Additional compensation cannot exceed 5000 characters")
       .optional(),
   ),
+  contactEmail: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().email().or(z.literal("")).optional(),
+  ),
+  applicationInstructions: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().max(4000).optional(),
+  ),
+  postingPlan: z.string().trim().optional(),
+  plan: z.string().trim().optional(),
 });
 
 
@@ -305,9 +355,9 @@ export const createJobSchema = z.preprocess(
     baseJobObject
       .partial()
       .extend({ status: z.literal(JOB_STATUS.DRAFT) })
-      .strict(),
-    baseJobObject.extend({ status: z.literal(JOB_STATUS.PUBLISHED) }).strict(),
-    baseJobObject.extend({ status: z.literal(JOB_STATUS.UNDER_REVIEW) }).strict(),
+      .passthrough(),
+    baseJobObject.extend({ status: z.literal(JOB_STATUS.PUBLISHED) }).passthrough(),
+    baseJobObject.extend({ status: z.literal(JOB_STATUS.UNDER_REVIEW) }).passthrough(),
   ])
 ).refine(
   (data) => {
@@ -343,7 +393,7 @@ export const updateJobSchema = baseJobObject
         message: "Package minCTC cannot be greater than maxCTC",
       }
     )
-    .strict()
+    .passthrough()
 
 /* -------------------------------------------------------------------------- */
 /*                               Export Middleware                            */
@@ -360,6 +410,11 @@ export const validateUpdateJobBody = parseRequestPart(
 
 export const validatePublicJobQuery = parseRequestPart(
   publicJobQuerySchema,
+  "query",
+);
+
+export const validateJobSuggestionQuery = parseRequestPart(
+  jobSuggestionQuerySchema,
   "query",
 );
 

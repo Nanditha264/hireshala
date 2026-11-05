@@ -4,7 +4,7 @@ import SearchBar from "../../../components/Common_ui/SearchBar/SearchBar";
 import TrackerHeader from "./components/TrackerHeader";
 import NoteBanner from "./components/NoteBanner";
 import ApplicationTabs from "./components/ApplicationTabs";
-import HireShalaServices from "./components/HireShalaServices";
+import HireshalaServices from "./components/HireShalaServices";
 import { applications as defaultApplications } from "./data/applicationData";
 import { getCandidateApplications } from "../../../services/candidate/applicationServices";
 import { getPublicJobs } from "../../../services/jobs/publicJobService";
@@ -138,7 +138,7 @@ const Application = () => {
         {/* Tracker Header */} <TrackerHeader activeTab={activeTab} setActiveTab={setActiveTab} />
         {/* Note Banner */} <NoteBanner />
         {/* Applications / Tabs */} <ApplicationTabs applications={filteredApplications} activeTab={activeTab} setActiveTab={setActiveTab} isLoading={isLoading} />
-        <HireShalaServices />
+        <HireshalaServices />
       </div>
     </main>
   );

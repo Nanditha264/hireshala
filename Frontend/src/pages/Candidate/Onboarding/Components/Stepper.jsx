@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { FiCheck } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
-export const PROFILE_STEPS = ["Personal", "Academics", "Experience", "Career Preferences", "Resume / CV"];
+export const PROFILE_STEPS = ["Personal", "Academics", "Work Experience", "Career Preferences", "Resume / CV"];
 
 export const PROFILE_STEP_PATHS = [
   "/personal-info",
@@ -17,6 +17,7 @@ const FURTHEST_STEP_KEY = "onboarding_furthest_step";
 // On phones only, these labels get an explicit line break so they wrap the
 // same way every time instead of depending on the column width.
 const MOBILE_LINE_BREAKS = {
+  "Work Experience": ["Work", "Experience"],
   "Career Preferences": ["Career", "Preferences"],
   "Resume / CV": ["Resume /", "CV"],
 };

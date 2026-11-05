@@ -10,8 +10,9 @@ import {
   UserCircle,
   UserRound,
   Settings,
+  SlidersHorizontal,
 } from "lucide-react";
-import logoImg from "../../../assets/icons/Company/hireshala logo.svg";
+import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
 
 const PAGE_TITLES = {
@@ -22,23 +23,32 @@ const PAGE_TITLES = {
   "/admin/recruiter-account-status": "Recruiter Account Status",
   "/admin/internship-posted-list": "Internship Posted List",
   "/admin/job-posted-list": "Job Posted List",
-  "/admin/premium-internship-program": "Premium Internship Program",
+  "/admin/premium-internship-program": "Internship Program Enquiries",
+  "/admin/contact-us-enquiries": "Contact Us Enquiries",
+  "/admin/college-enquiries": "College Enquiries",
+  "/admin/company-enquiries": "Company Enquiries",
+  "/admin/company-logo": "Company List",
   "/admin/enroll-internship-program": "Enroll Internship Program",
-  "/admin/corporate-launchpad-program": "Enquiry-Corporate Launchpad Program",
+  "/admin/corporate-launchpad-program": "Corporate Launchpad Enquiries",
   "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
-  "/admin/account-status-student": "Account Status (Student)",
+  "/admin/account-status-student": "User Management",
+  "/admin/user-management": "User Management",
   "/admin/payment-management": "Payment Management",
   "/admin/recruiter-account-management": "Recruiter Account Management",
   "/admin/role-and-permission": "Role and Permission",
   "/admin/settings": "Settings",
   "/admin/profile": "My Profile",
+  "/admin/managed-hiring": "Managed Hiring",
+  "/admin/selection-tracker": "Selected Student Tracker",
   "/admin/dashboard/support-tickets": "Support Tickets",
   "/admin/dashboard/refunds": "Refund Status",
   "/admin/dashboard/add-employer": "Add Employer",
   "/admin/dashboard/announcements": "Announcements",
   "/admin/dashboard/add-job-post": "Add Job Post",
   "/admin/dashboard/add-internship-post": "Add Internship Post",
-  "/admin/total-sub-admin": "",
+  "/admin/pricing-controls": "Pricing Controls",
+  "/admin/portal-settings/pricing-controls": "Pricing Controls",
+  "/admin/total-sub-admin": "Total Sub Admin",
 };
 
 export default function AdminHeader({ toggleSidebar }) {
@@ -66,7 +76,7 @@ export default function AdminHeader({ toggleSidebar }) {
   return (
     <>
       <header className="sticky top-0 z-40 flex h-[70px] w-full border-b border-[#D1D5DB] bg-[#012C95] shadow-sm md:h-[70px] md:bg-[#F8F9FC]">
-        
+
         {/* Desktop Logo */}
         <div className="hidden h-full shrink-0 items-center justify-center border-r border-[#D1D5DB] bg-[#012C95] md:flex lg:w-[310px]">
           <img
@@ -121,7 +131,6 @@ export default function AdminHeader({ toggleSidebar }) {
 
           {/* Right Section */}
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6">
-
             {/* Notification */}
             <button
               type="button"
@@ -204,6 +213,15 @@ export default function AdminHeader({ toggleSidebar }) {
                       >
                         <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
                         <span>Total Sub Admin</span>
+                      </Link>
+
+                      <Link
+                        to="/admin/pricing-controls"
+                        onClick={closeProfileDropdown}
+                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                      >
+                        <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
+                        <span>Pricing Controls</span>
                       </Link>
 
                       <Link

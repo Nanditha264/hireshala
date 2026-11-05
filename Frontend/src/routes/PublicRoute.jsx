@@ -59,6 +59,9 @@ const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 const RecruiterLogin = lazy(
   () => import("../pages/auth/RecruiterLogin/RecruiterLogin"),
 );
+const AdminLogin = lazy(
+  () => import("../pages/auth/AdminLogin/AdminLogin"),
+);
 const RecruiterSignup = lazy(
   () => import("../pages/auth/RecruiterSignup/RecruiterSignup"),
 );
@@ -228,7 +231,7 @@ const PublicRoute = () => {
           />
           <Route path="/internships/:slug" element={<PublicRouteGuard element={<InternshipDetails />} targetType="internships" />} />
           <Route
-            path="/managed-hiring"
+            path="/premium-opportunities"
             element={<ManagedHiringList />}
           />
           <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
@@ -257,6 +260,12 @@ const PublicRoute = () => {
 
         {/* ================= SECTION 2: AUTHENTICATION PAGES ================= */}
         <Route element={<GuestRoute />}>
+          {/* Super Admin Secret Route (Unguessable & Anti-Crawl) */}
+          <Route
+            path={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
+            element={<AdminLogin />}
+          />
+
           {/* Recruiter Auth */}
           <Route path="/recruiter-login" element={<RecruiterLogin />} />
           <Route path="/recruiter-signup" element={<RecruiterSignup />} />
@@ -347,7 +356,7 @@ const PublicRoute = () => {
               element={<StudentJobOpenings />}
             />
             <Route
-              path="/student/managed-hiring"
+              path="/student/premium-opportunities"
               element={<ManagedHiring />}
             />
             {/* ========================================================

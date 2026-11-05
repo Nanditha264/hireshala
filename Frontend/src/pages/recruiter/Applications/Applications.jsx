@@ -240,18 +240,19 @@ const Applications = () => {
 
   const handleViewProfile = async (candidate) => {
     setSelectedCandidate(candidate);
-    const candidateId = candidate.candidateId || candidate.id || candidate._id;
-    if (!candidateId) return;
+    const targetId = candidate.applicationId || candidate.id || candidate._id || candidate.candidateId;
+    if (!targetId) return;
 
     setProfileLoading(true);
     try {
-      const res = await getCandidateApplicationProfile(candidateId);
+      const res = await getCandidateApplicationProfile(targetId);
       if (res.success && res.data) {
         const fullProfile = res.data.data || res.data;
         setSelectedCandidate((prev) => ({
           ...prev,
           ...fullProfile,
-          resume: fullProfile.resume || prev.resume,
+          resume: fullProfile.resume || prev?.resume,
+          resumeUrl: fullProfile.resume?.url || fullProfile.resume?.secureUrl || prev?.resumeUrl,
         }));
       }
     } catch (err) {

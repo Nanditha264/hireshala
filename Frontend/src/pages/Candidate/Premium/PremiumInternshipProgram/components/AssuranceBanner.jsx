@@ -28,7 +28,7 @@ export default function AssuranceBanner() {
               </h3>
             </div>
             <p className="font-hanken mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
-              HireShala works with you and its partner companies throughout the internship selection process.
+              Hireshala works with you and its partner companies throughout the internship selection process.
             </p>
           </div>
 

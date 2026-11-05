@@ -41,6 +41,7 @@ import {
   cleanItemStr,
   joinArr,
   formatDeadlineDate,
+  INDIAN_CITIES,
 } from './postingHelpers';
 
 // Perks list specified for internships
@@ -169,8 +170,15 @@ const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'fre
     requirements: formData.eligibility.trim() || 'Pursuing or completed a Bachelor degree in related field.',
     eligibility: formData.eligibility.trim() || 'Open to all eligible candidates.',
     additionalInfo: formData.additionalInfo.trim(),
-    contactEmail: formData.contactEmail.trim(),
     applicationInstructions: formData.applicationInstructions.trim(),
+    contactEmail: formData.contactEmail?.trim() || (() => {
+      try {
+        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        return u.email || '';
+      } catch {
+        return '';
+      }
+    })(),
     skills: skills.length > 0 ? skills : ['Communication', 'Teamwork'],
     internshipType: formData.internshipType || 'Paid',
     stipend: {
@@ -235,14 +243,17 @@ export default function PostInternship() {
   });
   const [perks, setPerks] = useState(initialPerksState);
   const [confirmAccuracy, setConfirmAccuracy] = useState(false);
+  const [isOtherDuration, setIsOtherDuration] = useState(false);
+  const [customDuration, setCustomDuration] = useState('');
 
   // Populate form if editing
   useEffect(() => {
     if (editItem) {
-      const statusStr = String(editItem.status || editItem.rawStatus || '').toUpperCase();
-      if (statusStr && statusStr !== 'DRAFT' && statusStr !== 'REJECT' && statusStr !== 'REJECTED') {
-        alert('Only draft or rejected listings can be edited.');
-        navigate('/recruiter/internships', { replace: true });
+      const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
+      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+      if (statusStr && !isAllowedToEdit) {
+        toast.error("Only draft or rejected listings can be edited.");
+        navigate("/recruiter/internships", { replace: true });
         return;
       }
       if (editItem.postingPlan || editItem.plan) {
@@ -256,8 +267,23 @@ export default function PostInternship() {
       setDepartment(initialData.department);
       setSkills(initialData.skills);
       setPerks(initialData.perks);
+
+      const dur = initialData.formData.duration;
+      if (dur && !['1 Month', '2 Months', '3 Months', '6 Months'].includes(dur)) {
+        setIsOtherDuration(true);
+        setCustomDuration(dur);
+      } else {
+        setIsOtherDuration(false);
+        setCustomDuration('');
+      }
     }
-  }, [editItem, navigate]);
+    if (location.state?.plan) {
+      const p = String(location.state.plan).toLowerCase();
+      if (p === 'starter' || p === 'premium' || p === 'paid') {
+        setPostingPlan('premium');
+      }
+    }
+  }, [editItem, location.state, navigate]);
 
   // Handlers
   const handleInputChange = (field, value) => {
@@ -270,6 +296,12 @@ export default function PostInternship() {
     });
   };
 
+  const isStipendInvalid =
+    formData.internshipType === 'Paid' &&
+    Boolean(formData.stipendMin) &&
+    Boolean(formData.stipendMax) &&
+    Number(formData.stipendMax) < Number(formData.stipendMin);
+
   const validateStipend = (minStr, maxStr, type) => {
     if (type !== 'Paid') {
       setStipendError('');
@@ -278,6 +310,11 @@ export default function PostInternship() {
     const min = minStr ? Number(minStr) : 0;
     if (!minStr || min <= 0) {
       toast.error('Please enter the monthly stipend amount.');
+      return false;
+    }
+    const max = maxStr ? Number(maxStr) : 0;
+    if (max > 0 && max < min) {
+      setStipendError('Maximum stipend cannot be less than Minimum stipend.');
       return false;
     }
     setStipendError('');
@@ -348,16 +385,12 @@ export default function PostInternship() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!department) {
-      toast.error('Please select a department.');
-      return;
-    }
     if (!formData.title.trim()) {
       toast.error('Please enter the Profile / Role.');
       return;
     }
-    if (!formData.duration) {
-      toast.error('Please select the Internship Duration.');
+    if (!formData.duration?.trim() || (isOtherDuration && !customDuration.trim())) {
+      toast.error('Please specify the Internship Duration.');
       return;
     }
     if (!formData.location.trim()) {
@@ -366,10 +399,6 @@ export default function PostInternship() {
     }
     if (!formData.openings || Number(formData.openings) <= 0) {
       toast.error('Number of Openings must be at least 1.');
-      return;
-    }
-    if (!formData.deadline) {
-      toast.error('Please select an Application Closing Date.');
       return;
     }
     if (!formData.aboutRole.trim()) {
@@ -392,11 +421,6 @@ export default function PostInternship() {
     if (formData.internshipType === 'Paid') {
       const isValid = validateStipend(formData.stipendMin, formData.stipendMax, formData.internshipType);
       if (!isValid) return;
-    }
-
-    if (!formData.contactEmail?.trim()) {
-      toast.error('Please enter the Admin Contact Email.');
-      return;
     }
 
     if (!confirmAccuracy) {
@@ -458,204 +482,225 @@ export default function PostInternship() {
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Internship Details</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Specify the core role, department, work mode, and timeline.
+                    Start with the core information candidates need to understand the role.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-6">
-                {/* Profile / Role & Department Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
-                  {/* Profile / Role * */}
-                  <div>
-                    <label htmlFor="title" className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Profile / Role <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <Briefcase size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="title"
-                        type="text"
-                        placeholder="e.g. Software Developer Intern"
-                        value={formData.title}
-                        maxLength={70}
-                        onChange={(e) => handleInputChange('title', e.target.value)}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
-                    <span className="text-[11px] text-gray-400 mt-1 block">
-                      Be specific — clear titles attract better applicants
-                    </span>
-                  </div>
-
-                  {/* Department * */}
-                  <div>
-                    <CustomSelect
-                      label="Department"
-                      value={department}
-                      onChange={setDepartment}
-                      placeholder="Select department"
-                      icon={Building}
-                      options={DEPARTMENT_OPTIONS}
-                      required={true}
-                    />
-                  </div>
+              <div className="space-y-4">
+                {/* Profile / Role * (Full Width) */}
+                <div>
+                  <label htmlFor="title" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                    Profile / Role <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="title"
+                    type="text"
+                    placeholder="e.g. Software Developer Intern"
+                    value={formData.title}
+                    maxLength={70}
+                    onChange={(e) => handleInputChange('title', e.target.value)}
+                    className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                    required
+                  />
                 </div>
 
-                {/* Internship Duration & Location Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                {/* 2-Column Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 items-start">
                   {/* Internship Duration * */}
                   <div>
                     <CustomSelect
                       label="Internship Duration"
-                      value={formData.duration}
-                      onChange={(val) => handleInputChange('duration', val)}
+                      value={isOtherDuration ? 'Other' : formData.duration}
+                      onChange={(val) => {
+                        if (val === 'Other') {
+                          setIsOtherDuration(true);
+                          handleInputChange('duration', customDuration.trim() || 'Other');
+                        } else {
+                          setIsOtherDuration(false);
+                          setCustomDuration('');
+                          handleInputChange('duration', val);
+                        }
+                      }}
                       placeholder="Select duration"
-                      icon={Clock}
                       options={DURATION_OPTIONS}
                       required={true}
+                      size="sm"
                     />
+
+                    {isOtherDuration && (
+                      <div className="mt-2">
+                        <label htmlFor="customDuration" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Specify Duration <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="customDuration"
+                          type="text"
+                          placeholder="e.g. 45 Days, 4 Months, 6 Weeks"
+                          value={customDuration}
+                          maxLength={50}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setCustomDuration(val);
+                            handleInputChange('duration', val);
+                          }}
+                          className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                          required
+                          autoFocus
+                        />
+                      </div>
+                    )}
                   </div>
 
                   {/* Location * */}
                   <div>
-                    <label htmlFor="location" className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Location <span className="text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                      <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="location"
-                        type="text"
-                        placeholder="e.g. Bhopal, Madhya Pradesh"
-                        value={formData.location}
-                        maxLength={100}
-                        onChange={(e) => handleInputChange('location', e.target.value)}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
+                    <CustomSelect
+                      label="Location"
+                      value={formData.location}
+                      onChange={(val) => handleInputChange('location', val)}
+                      placeholder="Select or type your city"
+                      searchPlaceholder="Search or type your city name..."
+                      options={INDIAN_CITIES}
+                      required={true}
+                      searchable={true}
+                      creatable={true}
+                      creatableText="Use"
+                      size="sm"
+                    />
                   </div>
-                </div>
 
-                {/* Work Mode & Number of Openings Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
                   {/* Work Mode * */}
                   <fieldset className="border-none p-0 m-0">
-                    <legend className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <legend className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Work Mode <span className="text-red-500">*</span>
                     </legend>
-                    <div className="flex flex-wrap gap-2.5">
-                      {WORK_MODE_OPTIONS.map((mode) => (
-                        <button
-                          key={mode.id}
-                          type="button"
-                          onClick={() => setWorkMode(mode.id)}
-                          className={`flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-12 min-h-[48px] rounded-[8px] text-xs sm:text-sm font-bold transition-all border-2 ${workMode === mode.id
-                            ? 'bg-[#F3F6FB] text-blue-600 border-blue-500 shadow-2xs'
-                            : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:bg-slate-50'
+                    <div className="flex items-center gap-2.5 h-10">
+                      {WORK_MODE_OPTIONS.map((mode) => {
+                        const isSelected = workMode === mode.id;
+                        return (
+                          <label
+                            key={mode.id}
+                            className={`flex-1 flex items-center justify-center gap-2 h-full px-3 rounded-xl border cursor-pointer text-xs font-medium transition-all ${
+                              isSelected
+                                ? 'border-[#2563EB] bg-blue-50/30 text-gray-900 shadow-2xs'
+                                : 'border-[#D1D5DB] bg-white text-gray-700 hover:border-[#9CA3AF] hover:bg-slate-50'
                             }`}
-                        >
-                          <span className="font-mono text-base opacity-90">{mode.symbol}</span>
-                          <span>{mode.label}</span>
-                        </button>
-                      ))}
+                          >
+                            <input
+                              type="radio"
+                              name="internshipWorkMode"
+                              value={mode.id}
+                              checked={isSelected}
+                              onChange={() => setWorkMode(mode.id)}
+                              className="w-3.5 h-3.5 text-blue-600 border-[#D1D5DB] focus:ring-blue-500 cursor-pointer accent-[#2563EB]"
+                            />
+                            <span className="select-none">{mode.label}</span>
+                          </label>
+                        );
+                      })}
                     </div>
                   </fieldset>
 
                   {/* Number of Openings * */}
                   <div>
-                    <label htmlFor="openings" className="block text-sm font-bold text-gray-800 mb-1.5">
+                    <label htmlFor="openings" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                       Number of Openings <span className="text-red-500">*</span>
                     </label>
-                    <div className="relative">
-                      <Users size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                      <input
-                        id="openings"
-                        type="text"
-                        inputMode="numeric"
-                        placeholder="e.g. 5"
-                        value={formData.openings}
-                        onChange={(e) => {
-                          const sanitized = e.target.value.replace(/\D/g, '').replace(/^0+/, '');
-                          handleInputChange('openings', sanitized);
-                        }}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
-                        required
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Stipend & Application Closing Date Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 items-start">
-                  {/* Stipend * */}
-                  <div>
-                    <label htmlFor="stipend" className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Stipend <span className="text-red-500">*</span>
-                    </label>
-                    <div className="flex items-center gap-2.5 sm:gap-3">
-                      <div className="relative flex-1">
-                        <input
-                          id="stipend"
-                          type="text"
-                          inputMode="numeric"
-                          placeholder={formData.internshipType === 'Unpaid' ? 'Unpaid' : '₹ per month'}
-                          value={formData.internshipType === 'Unpaid' ? '' : formData.stipendMin}
-                          disabled={formData.internshipType === 'Unpaid'}
-                          onChange={(e) => {
-                            const val = e.target.value.replace(/\D/g, '').slice(0, 8);
-                            handleInputChange('stipendMin', val);
-                            handleInputChange('stipendMax', val);
-                            if (stipendError) setStipendError('');
-                          }}
-                          className={`w-full min-h-[48px] bg-white border border-[#D7DFEA] rounded-[14px] px-4 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-xs ${formData.internshipType === 'Unpaid' ? 'bg-slate-50 cursor-not-allowed opacity-75' : ''
-                            }`}
-                          required={formData.internshipType === 'Paid'}
-                        />
-                      </div>
-
-                      {/* Paid / Unpaid Toggle */}
-                      <div className="flex items-center p-1 bg-white border border-[#D7DFEA] rounded-[14px] shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleInternshipTypeChange('Paid')}
-                          className={`px-4 sm:px-5 py-2 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer ${formData.internshipType === 'Paid'
-                              ? 'bg-[#155EEF] text-white shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                            }`}
-                        >
-                          Paid
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleInternshipTypeChange('Unpaid')}
-                          className={`px-4 sm:px-5 py-2 rounded-[10px] text-xs sm:text-sm font-semibold transition-all cursor-pointer ${formData.internshipType === 'Unpaid'
-                              ? 'bg-[#155EEF] text-white shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                            }`}
-                        >
-                          Unpaid
-                        </button>
-                      </div>
-                    </div>
-                    <span className="text-[11px] text-gray-400 mt-1 block">
-                      Enter the monthly stipend in INR.
-                    </span>
-                    {stipendError && <p className="text-red-500 text-xs font-semibold mt-1">{stipendError}</p>}
+                    <input
+                      id="openings"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="e.g. 5"
+                      value={formData.openings}
+                      onChange={(e) => {
+                        const sanitized = e.target.value.replace(/\D/g, '').replace(/^0+/, '');
+                        handleInputChange('openings', sanitized);
+                      }}
+                      className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                      required
+                    />
                   </div>
 
-                  {/* Application Closing Date * */}
+                  {/* Internship Type * */}
                   <div>
-                    <label htmlFor="deadline" className="block text-sm font-bold text-gray-800 mb-1.5">
-                      Application Closing Date <span className="text-red-500">*</span>
+                    <CustomSelect
+                      label="Internship Type"
+                      value={formData.internshipType}
+                      onChange={handleInternshipTypeChange}
+                      placeholder="Select type"
+                      options={[
+                        { label: 'Paid', value: 'Paid' },
+                        { label: 'Unpaid', value: 'Unpaid' },
+                      ]}
+                      required={true}
+                      size="sm"
+                    />
+                  </div>
+
+                  {/* Minimum & Maximum Stipend */}
+                  {formData.internshipType === 'Paid' ? (
+                    <>
+                      <div>
+                        <label htmlFor="stipendMin" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Minimum Stipend (₹ per month) <span className="text-red-500">*</span>
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="stipendMin"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="e.g. 10000"
+                            value={formData.stipendMin}
+                            onChange={(e) => handleNumericInputChange('stipendMin', e.target.value, 8)}
+                            className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl pl-3.5 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
+                            required
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
+                            ₹ / mo
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="stipendMax" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                          Maximum Stipend (₹ per month)
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="stipendMax"
+                            type="text"
+                            inputMode="numeric"
+                            placeholder="e.g. 25000"
+                            value={formData.stipendMax}
+                            onChange={(e) => handleNumericInputChange('stipendMax', e.target.value, 8)}
+                            className={`w-full h-10 bg-white border ${
+                              isStipendInvalid ? 'border-red-500' : 'border-[#D1D5DB] hover:border-[#9CA3AF]'
+                            } focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl pl-3.5 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200`}
+                          />
+                          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none select-none">
+                            ₹ / mo
+                          </span>
+                        </div>
+                        {isStipendInvalid && (
+                          <p className="text-red-500 text-[11px] font-semibold mt-1">
+                            Maximum stipend cannot be less than Minimum stipend.
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="col-span-1 md:col-span-2 flex items-center gap-2 p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl text-blue-900 text-xs font-medium">
+                      <Sparkles size={15} className="text-blue-600 shrink-0" />
+                      <span>This is an unpaid internship opportunity.</span>
+                    </div>
+                  )}
+
+                  {/* Application Closing Date */}
+                  <div>
+                    <label htmlFor="deadline" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                      Application Closing Date
                     </label>
                     <div className="relative">
-                      <Calendar
-                        size={18}
-                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                      />
                       <input
                         id="deadline"
                         type="date"
@@ -663,13 +708,9 @@ export default function PostInternship() {
                         value={formData.deadline}
                         onChange={(e) => handleInputChange('deadline', e.target.value)}
                         onClick={(e) => e.currentTarget.showPicker?.()}
-                        className="w-full min-h-[48px] bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] pl-10 pr-4 py-2.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-100"
-                        required
+                        className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 outline-none transition-all duration-200 cursor-pointer [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-80 hover:[&::-webkit-calendar-picker-indicator]:opacity-100"
                       />
                     </div>
-                    <span className="text-[11px] text-gray-400 mt-1 block">
-                      Applications close on the selected date.
-                    </span>
                   </div>
                 </div>
               </div>
@@ -721,14 +762,14 @@ export default function PostInternship() {
                   03
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">Skills & Eligibility</h3>
+                  <h3 className="text-base font-bold text-slate-900">Skills & Who Can Apply</h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Specify the skills and requirements for applicants.
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* Required Skills * */}
                 <div>
                   <SkillsSection
@@ -741,27 +782,27 @@ export default function PostInternship() {
                     recommendedSkills={RECOMMENDED_SKILLS}
                     pillBorderColor="border-blue-200"
                   />
-                  <span className="text-[11px] text-gray-400 mt-1.5 block">
+                  <span className="text-[11px] text-slate-400 mt-1 block">
                     Add relevant technical skills, tools, or soft skills.
                   </span>
                 </div>
 
                 {/* Who Can Apply? * */}
                 <div>
-                  <label htmlFor="eligibility" className="block text-sm font-bold text-gray-800 mb-1.5">
+                  <label htmlFor="eligibility" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                     Who Can Apply? <span className="text-red-500">*</span>
                   </label>
                   <textarea
                     id="eligibility"
-                    rows={4}
+                    rows={3}
                     value={formData.eligibility}
                     maxLength={1000}
                     onChange={(e) => handleInputChange('eligibility', e.target.value)}
                     placeholder="e.g. Final-year students, recent graduates, students pursuing B.Tech/BCA, eligible graduation years, or other requirements..."
-                    className="w-full bg-[#F8FAFE] border border-[#D7DFEA] rounded-[14px] p-3.5 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-sm"
+                    className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
                     required
                   />
-                  <div className="flex justify-between items-center text-[11px] text-gray-400 mt-1">
+                  <div className="flex justify-between items-center text-[11px] text-slate-400 mt-1">
                     <span>Clearly explain who is eligible to apply.</span>
                     <span>{formData.eligibility.length}/1000 characters</span>
                   </div>
@@ -783,25 +824,25 @@ export default function PostInternship() {
                 </div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-5">
                 {/* Perks & Benefits Checkboxes */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-800 mb-3">Perks & Benefits</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3.5 gap-x-6">
+                  <label className="block text-xs font-semibold text-slate-700 mb-2.5 select-none">Perks & Benefits</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3 gap-x-6">
                     {INTERNSHIP_PERKS.map((item) => {
                       const isChecked = Boolean(perks[item.key]);
                       return (
                         <label
                           key={item.key}
-                          className="flex items-center gap-2.5 cursor-pointer select-none group"
+                          className="flex items-center gap-2 cursor-pointer select-none group"
                         >
                           <input
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => togglePerk(item.key)}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer transition-all shrink-0"
+                            className="w-4 h-4 rounded border-[#D1D5DB] text-blue-600 focus:ring-blue-500 cursor-pointer transition-all shrink-0 accent-[#2563EB]"
                           />
-                          <span className="text-xs sm:text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
+                          <span className="text-xs text-slate-700 group-hover:text-slate-900 transition-colors">
                             {item.label}
                           </span>
                         </label>
@@ -827,77 +868,29 @@ export default function PostInternship() {
               </div>
 
               <div>
-                <label htmlFor="additionalInfo" className="block text-sm font-bold text-gray-800 mb-2">
+                <label htmlFor="additionalInfo" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
                   Additional Information
                 </label>
                 <textarea
                   id="additionalInfo"
-                  rows={4}
+                  rows={3}
                   value={formData.additionalInfo}
                   maxLength={1500}
                   onChange={(e) => handleInputChange('additionalInfo', e.target.value)}
                   placeholder="Any extra guidance for candidates..."
-                  className="w-full bg-white border border-[#D7DFEA] rounded-[14px] p-4 text-sm text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all resize-none shadow-xs"
+                  className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
                 />
-                <div className="text-[11px] text-gray-400 mt-1">
+                <div className="text-[11px] text-slate-400 mt-1">
                   <span>{formData.additionalInfo.length}/1500 characters</span>
                 </div>
               </div>
             </section>
 
-            {/* ================= SECTION 06: ADMIN CONTACT INFORMATION ================= */}
-            <section>
-              <div className="flex items-start gap-3 pb-4 mb-6 border-b border-slate-100">
-                <span className="w-8 h-8 rounded-lg bg-[#EFF4FF] text-[#155EEF] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                  06
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Admin Contact Information</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Internal contact information for HireShala admin support.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-5">
-                {/* For admin use only alert box */}
-                <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 sm:p-5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm select-none" aria-hidden="true">🔒</span>
-                    <h4 className="text-sm font-bold text-slate-900">For admin use only</h4>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-                    This email is for HireShala admin communication and support related to this internship. It will not be displayed to candidates.
-                  </p>
-                </div>
-
-                {/* Admin Contact Email Field */}
-                <div>
-                  <label htmlFor="contactEmail" className="block text-sm font-bold text-gray-800 mb-1.5">
-                    Admin Contact Email <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="contactEmail"
-                    type="email"
-                    placeholder="Enter admin contact email"
-                    value={formData.contactEmail}
-                    maxLength={80}
-                    onChange={(e) => handleInputChange('contactEmail', e.target.value)}
-                    className="w-full min-h-[48px] bg-white border border-[#D7DFEA] rounded-[14px] px-4 py-2.5 text-sm text-gray-700 placeholder:text-gray-400 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all shadow-xs"
-                    required
-                  />
-                  <span className="text-[11px] sm:text-xs text-gray-400 mt-1.5 block">
-                    Use the email address authorized for internal internship-related communication.
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            {/* ================= SECTION 07: FINAL REVIEW ================= */}
+            {/* ================= SECTION 06: FINAL REVIEW ================= */}
             <section className="space-y-4">
               <div className="flex items-start gap-3 pb-4 border-b border-slate-100">
                 <span className="w-8 h-8 rounded-lg bg-[#EFF4FF] text-[#155EEF] font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                  07
+                  06
                 </span>
                 <div>
                   <h3 className="text-base font-bold text-slate-900">Final Review</h3>
@@ -908,22 +901,22 @@ export default function PostInternship() {
               </div>
 
               {/* Review Card */}
-              <div className="bg-[#F8FAFC] rounded-2xl border border-slate-200/90 p-5 sm:p-6 space-y-4">
+              <div className="bg-[#F8FAFC] rounded-xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5">
                 <div>
-                  <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    <ShieldCheck size={20} className="text-[#003996] shrink-0" />
+                  <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <ShieldCheck size={18} className="text-[#155EEF] shrink-0" />
                     <span>Ready to submit your opportunity?</span>
                   </h4>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                    Check the role, stipend, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by HireShala before publication.
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Check the role, stipend, work mode, responsibilities, eligibility and closing date. Your listing may be reviewed by Hireshala before publication.
                   </p>
                 </div>
 
                 {/* Checkbox Card */}
                 <label
                   htmlFor="confirmAccuracy"
-                  className={`flex items-start sm:items-center gap-3 p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer select-none ${confirmAccuracy
-                    ? 'bg-blue-50/80 border-[#003996] text-[#003996] shadow-2xs ring-2 ring-blue-500/15'
+                  className={`flex items-start sm:items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${confirmAccuracy
+                    ? 'bg-blue-50/80 border-[#155EEF] text-[#155EEF] shadow-2xs ring-2 ring-blue-500/15'
                     : 'bg-white border-slate-200 hover:border-slate-300 text-slate-800'
                     }`}
                 >
@@ -932,10 +925,10 @@ export default function PostInternship() {
                     type="checkbox"
                     checked={confirmAccuracy}
                     onChange={(e) => setConfirmAccuracy(e.target.checked)}
-                    className="w-4 h-4 rounded border-slate-300 text-[#003996] focus:ring-blue-500 cursor-pointer shrink-0 mt-0.5 sm:mt-0"
+                    className="w-4 h-4 rounded border-slate-300 text-[#155EEF] focus:ring-blue-500 cursor-pointer shrink-0 mt-0.5 sm:mt-0 accent-[#155EEF]"
                     required
                   />
-                  <span className="text-xs sm:text-sm font-semibold leading-snug">
+                  <span className="text-xs font-semibold leading-snug">
                     I confirm that the information is accurate and the opportunity is genuine.
                   </span>
                 </label>
@@ -962,6 +955,9 @@ export default function PostInternship() {
         onSelectPlan={handlePublishWithPlan}
         opportunityType="internship"
         isSubmitting={submitting}
+        usedCount={postingQuota.used}
+        remainingCount={postingQuota.remaining}
+        freeLimit={postingQuota.total}
       />
 
       <UnderReviewModal

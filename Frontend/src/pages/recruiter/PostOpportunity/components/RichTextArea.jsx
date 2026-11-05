@@ -28,7 +28,7 @@ const RichTextArea = ({
       Link.configure({ openOnClick: false, HTMLAttributes: { class: 'text-blue-600 underline cursor-pointer' } }),
       PlaceholderExtension.configure({
         placeholder: placeholder,
-        emptyEditorClass: 'before:content-[attr(data-placeholder)] before:text-gray-400 text-sm before:pointer-events-none before:absolute before:left-3.5 before:top-0',
+        emptyEditorClass: 'before:content-[attr(data-placeholder)] before:text-slate-400 text-xs before:pointer-events-none before:absolute before:left-3.5 before:top-3',
       }),
       CharacterCount.configure({
         limit: maxLength, // Hard-blocks keyboard typing beyond 4000
@@ -38,7 +38,7 @@ const RichTextArea = ({
     editorProps: {
       attributes: {
         id: inputId,
-        className: 'relative w-full min-h-[120px] p-3.5 text-sm text-gray-700 whitespace-pre-wrap focus:outline-none [&_p]:m-0',
+        className: 'relative w-full min-h-[110px] p-3.5 text-xs text-slate-800 whitespace-pre-wrap focus:outline-none [&_p]:m-0',
       },
       handlePaste(view, event) {
         if (!editor) return false;
@@ -115,39 +115,39 @@ const RichTextArea = ({
   // Uses editor.storage.characterCount.characters() for the UI counter
   const currentLength = editor.storage.characterCount.characters();
   const getButtonClass = (isActive) =>
-    `p-1.5 rounded transition-colors ${isActive ? 'bg-blue-100 text-blue-600 font-semibold' : 'hover:text-gray-900 hover:bg-gray-200/60 text-gray-500'
+    `p-1 rounded transition-colors ${isActive ? 'bg-blue-100 text-blue-600 font-semibold' : 'hover:text-gray-900 hover:bg-gray-200/60 text-gray-500'
     }`;
 
   return (
-    <div className="flex flex-col gap-1.5 mb-6">
+    <div className="flex flex-col mb-4">
       {label && (
-        <label htmlFor={inputId} className="text-base font-bold text-gray-800">
+        <label htmlFor={inputId} className="block text-xs font-semibold text-slate-700 mb-1 select-none">
           {label} <span className="text-red-500">*</span>
         </label>
       )}
-      <div className="border border-gray-200 rounded-xl overflow-hidden bg-white focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition-all [&_.ProseMirror]:outline-none [&_.ProseMirror]:border-none [&_.ProseMirror-focused]:outline-none [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-6 [&_.ProseMirror_ul]:my-2 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-6 [&_.ProseMirror_ol]:my-2 [&_.ProseMirror_li]:my-1 [&_.ProseMirror_strong]:font-bold [&_.ProseMirror_b]:font-bold [&_.ProseMirror_em]:italic [&_.ProseMirror_i]:italic [&_.ProseMirror_u]:underline [&_.ProseMirror_[style*='text-align:_center']]:text-center [&_.ProseMirror_[style*='text-align:center']]:text-center [&_.ProseMirror_[style*='text-align:_right']]:text-right [&_.ProseMirror_[style*='text-align:right']]:text-right">
+      <div className="border border-[#D1D5DB] rounded-xl overflow-hidden bg-white hover:border-[#9CA3AF] focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20 transition-all [&_.ProseMirror]:outline-none [&_.ProseMirror]:border-none [&_.ProseMirror-focused]:outline-none [&_.ProseMirror_ul]:list-disc [&_.ProseMirror_ul]:pl-5 [&_.ProseMirror_ul]:my-1.5 [&_.ProseMirror_ol]:list-decimal [&_.ProseMirror_ol]:pl-5 [&_.ProseMirror_ol]:my-1.5 [&_.ProseMirror_li]:my-0.5 [&_.ProseMirror_strong]:font-bold [&_.ProseMirror_b]:font-bold [&_.ProseMirror_em]:italic [&_.ProseMirror_i]:italic [&_.ProseMirror_u]:underline [&_.ProseMirror_[style*='text-align:_center']]:text-center [&_.ProseMirror_[style*='text-align:center']]:text-center [&_.ProseMirror_[style*='text-align:_right']]:text-right [&_.ProseMirror_[style*='text-align:right']]:text-right">
         {/* Toolbar */}
-        <div className="flex items-center gap-1 px-3 py-1.5 border-b border-gray-100 bg-[#F8FAFE] text-gray-500 text-xs select-none flex-wrap">
+        <div className="flex items-center gap-1 px-2.5 py-1 border-b border-slate-100 bg-[#F8FAFC] text-gray-500 text-xs select-none flex-wrap">
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => chain.toggleBold())} className={getButtonClass(editor.isActive('bold'))} title="Bold" aria-label="Toggle Bold">
-            <Bold size={14} />
+            <Bold size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => chain.toggleItalic())} className={getButtonClass(editor.isActive('italic'))} title="Italic" aria-label="Toggle Italic">
-            <Italic size={14} />
+            <Italic size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => chain.toggleUnderline())} className={getButtonClass(editor.isActive('underline'))} title="Underline" aria-label="Toggle Underline">
-            <UnderlineIcon size={14} />
+            <UnderlineIcon size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => chain.toggleBulletList())} className={getButtonClass(editor.isActive('bulletList'))} title="Bullet List" aria-label="Toggle Bullet List">
-            <List size={14} />
+            <List size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => chain.toggleOrderedList())} className={getButtonClass(editor.isActive('orderedList'))} title="Ordered List" aria-label="Toggle Ordered List">
-            <ListOrdered size={14} />
+            <ListOrdered size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => toggleFormat((chain) => (editor.isActive({ textAlign: 'center' }) ? chain.unsetTextAlign() : chain.setTextAlign('center')))} className={getButtonClass(editor.isActive({ textAlign: 'center' }))} title="Align Center" aria-label="Toggle Align Center">
-            <AlignCenter size={14} />
+            <AlignCenter size={13} />
           </button>
           <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={handleLinkToggle} className={getButtonClass(editor.isActive('link'))} title="Link" aria-label="Toggle Link">
-            <LinkIcon size={14} />
+            <LinkIcon size={13} />
           </button>
         </div>
 
@@ -157,7 +157,7 @@ const RichTextArea = ({
           className="min-h-[100px] cursor-text [&_.ProseMirror]:min-h-[100px]"
         />
         {/* Footer */}
-        <div className="flex justify-between items-center text-xs text-gray-400 px-4 py-2 border-t border-gray-100 bg-gray-50/50 select-none">
+        <div className="flex justify-between items-center text-[11px] text-slate-400 px-3 py-1.5 border-t border-slate-100 bg-slate-50/50 select-none">
           <span>Supports markdown formatting</span>
           <span className={currentLength >= maxLength ? 'text-red-500 font-semibold' : ''}>
             {currentLength}/{maxLength}

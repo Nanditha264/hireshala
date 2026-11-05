@@ -1,26 +1,32 @@
 import React from 'react';
 
-export default function StatCard({ icon, iconBg, label, value }) {
-  return (
-    <div className="flex items-center gap-2.5 bg-white border border-gray-100 rounded-2xl p-3 shadow-sm transition-all duration-200 hover:border-blue-500 hover:shadow-md sm:gap-4 sm:p-5">
-      {/* Icon Box */}
-      <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12"
-        style={{ backgroundColor: iconBg }}
-      >
-        {icon}
-      </div>
+const toneStyles = {
+  primary: {
+    valColor: 'text-blue-600',
+  },
+  warning: {
+    valColor: 'text-amber-500',
+  },
+  success: {
+    valColor: 'text-emerald-600',
+  },
+  indigo: {
+    valColor: 'text-indigo-600',
+  },
+};
 
-      {/* Text Content */}
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        {/* whitespace-nowrap prevents line wrapping, text-[9px] ensures fit */}
-        <p className="text-[9px] font-semibold tracking-tight text-[#718096] uppercase leading-tight whitespace-nowrap sm:text-xs sm:tracking-wide">
-          {label}
-        </p>
-        <p className="text-lg font-semibold text-[#1a202c] leading-tight mt-0.5 sm:text-2xl">
-          {value}
-        </p>
-      </div>
+export default function StatCard({ title, label, value, tone = 'primary' }) {
+  const currentTone = toneStyles[tone] || toneStyles.primary;
+  const displayTitle = title || label;
+
+  return (
+    <div className="flex flex-1 min-w-[200px] flex-col justify-center rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs hover:shadow-xs transition-all duration-200">
+      <span className="text-xs font-medium text-slate-600 truncate" title={displayTitle}>
+        {displayTitle}
+      </span>
+      <span className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 ${currentTone.valColor}`}>
+        {typeof value === 'number' ? value.toLocaleString() : value}
+      </span>
     </div>
   );
 }

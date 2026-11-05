@@ -1,5 +1,6 @@
-import  { useState } from "react";
+import { useState } from "react";
 import { SquarePen, Eye } from "lucide-react";
+import toast from "react-hot-toast";
 import EditPriceModal from "./EditPriceModal";
 
 const PRICING_MODELS_DATA = [
@@ -28,7 +29,7 @@ const PRICING_MODELS_DATA = [
                 intensive.
             </>
         ),
-        price: "₹2,00,000",
+        price: "₹1,20,000",
         lastUpdated: "Jul 26, 2026",
     },
     {
@@ -56,13 +57,71 @@ const PRICING_MODELS_DATA = [
                 premium.
             </>
         ),
-        price: "₹799",
+        price: "₹2,999",
         lastUpdated: "Jul 26, 2026",
     },
 ];
 
 const PricingModels = () => {
     const [selectedModelToEdit, setSelectedModelToEdit] = useState(null);
+    const [pricingModels, setPricingModels] = useState(() => {
+        try {
+            const saved = localStorage.getItem("hireshala_pricing_controls");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                return PRICING_MODELS_DATA.map((item) => {
+                    let updatedPrice = item.price;
+                    if (item.id === 1 && parsed.internshipProgram?.programAmount) {
+                        updatedPrice = `₹${Number(parsed.internshipProgram.programAmount).toLocaleString("en-IN")}`;
+                    } else if (item.id === 2 && parsed.corporateLaunchpad?.totalAmount) {
+                        updatedPrice = `₹${Number(parsed.corporateLaunchpad.totalAmount).toLocaleString("en-IN")}`;
+                    } else if (item.id === 3 && parsed.careerSupport?.plans?.oneMonth?.price) {
+                        updatedPrice = `₹${Number(parsed.careerSupport.plans.oneMonth.price).toLocaleString("en-IN")}`;
+                    } else if (item.id === 4 && parsed.paidJobPost?.pricePerJob) {
+                        updatedPrice = `₹${Number(parsed.paidJobPost.pricePerJob).toLocaleString("en-IN")}`;
+                    }
+                    return { ...item, price: updatedPrice };
+                });
+            }
+        } catch (e) {
+            // fallback
+        }
+        return PRICING_MODELS_DATA;
+    });
+
+    const handleSavePrice = (modelId, newPriceStr) => {
+        const numericPrice = Number(String(newPriceStr).replace(/[^\d]/g, "")) || 0;
+        const formattedPrice = `₹${numericPrice.toLocaleString("en-IN")}`;
+        const todayDate = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+        setPricingModels((prev) =>
+            prev.map((item) =>
+                item.id === modelId
+                    ? { ...item, price: formattedPrice, lastUpdated: todayDate }
+                    : item
+            )
+        );
+
+        // Sync with central hireshala_pricing_controls
+        try {
+            const saved = localStorage.getItem("hireshala_pricing_controls");
+            const pricing = saved ? JSON.parse(saved) : {};
+            if (modelId === 1 && pricing.internshipProgram) {
+                pricing.internshipProgram.programAmount = numericPrice;
+            } else if (modelId === 2 && pricing.corporateLaunchpad) {
+                pricing.corporateLaunchpad.totalAmount = numericPrice;
+            } else if (modelId === 3 && pricing.careerSupport?.plans?.oneMonth) {
+                pricing.careerSupport.plans.oneMonth.price = numericPrice;
+            } else if (modelId === 4 && pricing.paidJobPost) {
+                pricing.paidJobPost.pricePerJob = numericPrice;
+            }
+            localStorage.setItem("hireshala_pricing_controls", JSON.stringify(pricing));
+        } catch (e) {
+            // ignore
+        }
+
+        toast.success("Pricing model updated successfully");
+    };
 
     return (
         <div className="bg-white rounded-2xl p-6 sm:px-9 sm:pt-9 sm:pb-12 border border-slate-100 shadow-sm">
@@ -92,7 +151,7 @@ const PricingModels = () => {
 
             {/* Cards Grid / Mobile Horizontal Scroll (1 Card Full + 1 Card Partial) */}
             <div className="flex lg:grid lg:grid-cols-4 overflow-x-auto lg:overflow-visible gap-3.5 lg:gap-5 mt-6 sm:mt-10 pb-2 lg:pb-0 snap-x snap-mandatory scrollbar-none -mx-2 px-2 sm:mx-0 sm:px-0">
-                {PRICING_MODELS_DATA.map((model) => (
+                {pricingModels.map((model) => (
                     <div
                         key={model.id}
                         className="bg-gradient-to-b from-[#BFDBFEB2] to-[#FFFFFF] border border-[#D2E4FC] rounded-[16px] p-4 sm:p-5 w-[76%] min-w-[76%] max-w-[265px] sm:min-w-[280px] lg:min-w-0 lg:max-w-none lg:w-full shrink-0 snap-start flex flex-col justify-between hover:border-[#BCE0FF] transition-all"
@@ -151,6 +210,7 @@ const PricingModels = () => {
                 isOpen={!!selectedModelToEdit}
                 model={selectedModelToEdit}
                 onClose={() => setSelectedModelToEdit(null)}
+                onSave={handleSavePrice}
             />
         </div>
     );

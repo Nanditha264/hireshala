@@ -108,7 +108,7 @@ const CompanyInfo = () => {
                   Why is this needed?
                 </h4>
                 <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                  Accurate recruiter and company details help HireShala review your account.
+                  Accurate recruiter and company details help Hireshala review your account.
                 </p>
               </div>
             </aside>

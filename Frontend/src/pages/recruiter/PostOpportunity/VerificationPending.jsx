@@ -18,7 +18,7 @@ const VerificationPending = () => {
         Your Jobs Are Under Review
         </h2>
         <p className="text-xs font-normal leading-relaxed text-amber-800/80 sm:text-sm">
-        New jobs and internships are reviewed by the HireShala team before becoming visible to candidates.
+        New jobs and internships are reviewed by the Hireshala team before becoming visible to candidates.
 2 opportunities awaiting review
 View Jobs →
         </p>

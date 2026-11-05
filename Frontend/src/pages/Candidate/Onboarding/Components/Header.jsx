@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Bell } from "lucide-react";
-import logo from "../../../../assets/icons/Company/hireshala logo.svg";
+import { ChevronDown, LayoutDashboard } from "lucide-react";
+import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/profile avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
-import ContactSupport from "../../../Candidate/Dashboard/component/ContactSupport";
+import ContactSupport from "../../Dashboard/component/ContactSupport";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { useLogout } from "../../../../hooks/useLogout";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
@@ -61,30 +61,18 @@ function Header({
         <div className="flex items-center min-w-0 overflow-hidden">
           <img
             src={logo}
-            alt="HireShala Logo"
+            alt="Hireshala Logo"
             className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
           />
         </div>
 
         <div className="flex items-center gap-2 md:gap-5 shrink-0 pr-2 md:pr-6">
-          {/* Notification button */}
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="w-10 h-10 md:w-11 md:h-11 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/10 active:scale-95 transition cursor-pointer"
-          >
-            <Bell
-              className="w-[22px] h-[22px] md:w-[26px] md:h-[26px]"
-              strokeWidth={2}
-            />
-          </button>
-
           {/* Profile Dropdown */}
           <div ref={profileRef} className="relative">
             <button
               type="button"
               onClick={() => setIsProfileOpen(!isProfileOpen)}
-              className="w-auto md:w-[140px] max-w-[150px] h-[44px] md:h-[51px] bg-white/10 md:bg-[#EEF4FF] border border-white/40 md:border-[#C3C6D5] rounded-full md:rounded-[20px] flex items-center pl-1 pr-2.5 md:px-3 gap-1.5 md:gap-2 hover:shadow transition cursor-pointer"
+              className="w-auto min-w-[70px] md:min-w-[120px] max-w-[240px] h-[44px] md:h-[51px] bg-white/10 md:bg-[#EEF4FF] border border-white/40 md:border-[#C3C6D5] rounded-full md:rounded-[20px] flex items-center pl-1.5 pr-2.5 md:px-3.5 gap-2 hover:shadow transition cursor-pointer shrink-0"
             >
               <UserAvatar
                 src={avatar}
@@ -92,16 +80,15 @@ function Header({
                 className="w-9 h-9 md:w-8 md:h-8 shrink-0 rounded-full object-cover"
               />
 
-              <span className="hidden md:inline text-[16px] font-medium text-[#2D3748] truncate min-w-0">
-                <b>{resolvedFirstName}</b>
+              <span className="hidden md:inline text-[15px] md:text-[16px] font-semibold text-[#2D3748] whitespace-nowrap">
+                {resolvedFirstName}
               </span>
 
               <ChevronDown
                 size={18}
                 strokeWidth={3}
-                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${
-                  isProfileOpen ? "rotate-180" : ""
-                }`}
+                className={`text-white md:text-[#2D3748] shrink-0 transition-transform ${isProfileOpen ? "rotate-180" : ""
+                  }`}
               />
             </button>
 
@@ -120,6 +107,15 @@ function Header({
 
                 {/* Menu Items */}
                 <div className="px-2 py-3 flex flex-col gap-1 border-b border-dashed border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={() => go("/student/dashboard")}
+                    className={menuItemStyle}
+                  >
+                    <LayoutDashboard className="w-[22px] h-[22px] shrink-0 text-[#2D3748]" />
+                    <span>Dashboard</span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => go("/student/profile")}

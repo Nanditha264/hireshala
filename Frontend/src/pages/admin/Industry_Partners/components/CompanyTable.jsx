@@ -184,47 +184,47 @@ export default function CompanyTable({
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#F8FAFC] text-[11px] font-bold text-[#64748B] uppercase tracking-wider border-b border-gray-200/70">
-              <th className="py-4 px-4 text-center w-16">S.NO</th>
-              <th className="py-4 px-4">LOGO</th>
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
+              <th className="py-3 px-3 text-center w-12">S.No</th>
+              <th className="py-3 px-3 text-center w-16">Logo</th>
               <th
                 onClick={() => handleSort("name")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition"
+                className="py-3 px-3 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
-                  COMPANY
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  Company
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
               <th
                 onClick={() => handleSort("industry")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition"
+                className="py-3 px-3 cursor-pointer hover:text-slate-700 transition"
               >
                 <div className="flex items-center gap-1">
-                  INDUSTRY
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  Industry
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
               <th
                 onClick={() => handleSort("recruiters")}
-                className="py-4 px-4 cursor-pointer hover:text-blue-600 transition text-center"
+                className="py-3 px-3 cursor-pointer hover:text-slate-700 transition text-center"
               >
                 <div className="flex items-center justify-center gap-1">
-                  RECRUITERS
-                  <ArrowUpDown className="w-3 h-3 text-gray-400" />
+                  Recruiters
+                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
-              <th className="py-4 px-4 text-center">ACTIVE JOBS</th>
-              <th className="py-4 px-4 text-center">APPLICATIONS</th>
-              <th className="py-4 px-4 text-center">VERIFICATION STATUS</th>
-              <th className="py-4 px-4 text-center">LAST ACTIVITY</th>
-              <th className="py-4 px-4 text-center">ACTIONS</th>
+              <th className="py-3 px-3 text-center">Active Jobs</th>
+              <th className="py-3 px-3 text-center">Applications</th>
+              <th className="py-3 px-3 text-center">Verification Status</th>
+              <th className="py-3 px-3 text-center">Last Activity</th>
+              <th className="py-3 px-3 text-center sticky right-0 bg-[#FAFBFD] z-10">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 text-sm">
+          <tbody className="divide-y divide-slate-100 bg-white">
             {paginatedCompanies.length === 0 ? (
               <tr>
-                <td colSpan="10" className="py-12 text-center text-gray-400 text-sm">
+                <td colSpan="10" className="py-12 text-center text-slate-400 text-xs">
                   No company partners match your search criteria.
                 </td>
               </tr>
@@ -236,83 +236,81 @@ export default function CompanyTable({
                 return (
                   <tr
                     key={company.id}
-                    className="hover:bg-blue-50/20 transition-colors"
+                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
                   >
                     {/* S.No */}
-                    <td className="py-4 px-4 text-center font-medium text-gray-500">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                       {globalIndex}
                     </td>
 
                     {/* Logo */}
-                    <td className="py-4 px-4">
-                      <div className="w-10 h-10 flex items-center justify-center shrink-0">
+                    <td className="px-3 py-2.5 text-center">
+                      <div className="w-8 h-8 mx-auto flex items-center justify-center shrink-0">
                         <CompanyLogo logoType={company.logoType} name={company.name} />
                       </div>
                     </td>
 
                     {/* Company */}
-                    <td className="py-4 px-4">
+                    <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-700">
                       <div>
-                        <div className="font-bold text-gray-900 leading-snug">
-                          {company.name}
-                        </div>
+                        <div>{company.name}</div>
                         <a
                           href={webUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-[#2563EB] hover:underline inline-flex items-center gap-0.5 mt-0.5"
+                          className="text-[10px] text-blue-600 hover:underline inline-flex items-center gap-0.5 mt-0.5"
                         >
                           {company.website}
-                          <ExternalLink className="w-3 h-3 text-blue-400" />
+                          <ExternalLink className="w-2.5 h-2.5 text-blue-400" />
                         </a>
                       </div>
                     </td>
 
                     {/* Industry */}
-                    <td className="py-4 px-4 font-medium text-gray-600">
+                    <td className="px-3 py-2.5 font-normal text-slate-500 whitespace-nowrap">
                       {company.industry}
                     </td>
 
                     {/* Recruiters */}
-                    <td className="py-4 px-4 text-center font-semibold text-gray-700">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {company.recruiters}
                     </td>
 
                     {/* Active Jobs */}
-                    <td className="py-4 px-4 text-center font-semibold text-gray-700">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {company.activeJobs}
                     </td>
 
                     {/* Applications */}
-                    <td className="py-4 px-4 text-center font-semibold text-gray-700">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-600 whitespace-nowrap">
                       {company.applications}
                     </td>
 
                     {/* Status Badge */}
-                    <td className="py-4 px-4 text-center">
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
                       {company.status === "Verified" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
-                          <CheckCircle className="w-3.5 h-3.5" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-normal bg-emerald-50 text-emerald-600 border border-emerald-200/60">
+                          <CheckCircle className="w-3 h-3" />
                           Verified
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]">
-                          <Clock className="w-3.5 h-3.5" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-normal bg-amber-50 text-amber-600 border border-amber-200/60">
+                          <Clock className="w-3 h-3" />
                           Pending
                         </span>
                       )}
                     </td>
 
                     {/* Last Activity */}
-                    <td className="py-4 px-4 text-center text-xs font-medium text-gray-600">
+                    <td className="px-3 py-2.5 text-center font-normal text-slate-500 whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         {company.lastActivity}
                       </span>
                     </td>
 
                     {/* Actions */}
-                    <td className="py-4 px-4 text-center">
+                    <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                       <ViewButton onClick={() => onOpenViewModal(company)} label="View" />
                     </td>
                   </tr>

@@ -17,7 +17,9 @@ export const jobsData = [
         location: "Bangalore",
         deadline: "2025-08-08",
         skillsRequired: ["Python", "TensorFlow", "Scikit-learn", "Machine Learning", "System Design"],
+        recruiterID: "HSR01",
         recruiter: {
+            id: "HSR01",
             name: "Priya Sharma",
             role: "Senior Tech Recruiter",
             email: "priya.sharma@razorpay.com",
@@ -35,6 +37,8 @@ export const jobsData = [
         application: 98,
         status: "Live",
         isVerified: true,
+        isManaged: true,
+        recruiterID: "HSMR01",
         website: "tcs.com",
         description: "Build robust user interfaces and interactive web applications for enterprise clients using modern JavaScript frameworks.",
         category: "Software Engineering",
@@ -42,10 +46,12 @@ export const jobsData = [
         deadline: "2025-08-10",
         skillsRequired: ["React", "JavaScript", "HTML/CSS", "TailwindCSS", "Redux"],
         recruiter: {
+            id: "HSMR01",
             name: "Anil Kumar",
-            role: "HR Manager",
+            role: "Managed HR Partner",
             email: "anil.k@tcs.com",
-            phone: "+91 98765 11122"
+            phone: "+91 98765 11122",
+            isManaged: true
         }
     },
     {
@@ -59,6 +65,7 @@ export const jobsData = [
         application: 156,
         status: "Pending",
         isVerified: false,
+        recruiterID: "HSR02",
         website: "infosys.com",
         description: "Design and implement highly scalable server-side logic and integrate frontend elements with robust APIs.",
         category: "Software Engineering",
@@ -66,6 +73,7 @@ export const jobsData = [
         deadline: "2025-08-15",
         skillsRequired: ["Node.js", "Express", "MongoDB", "REST APIs", "Microservices"],
         recruiter: {
+            id: "HSR02",
             name: "Sunita Reddy",
             role: "Talent Acquisition Specialist",
             email: "sunita.r@infosys.com",

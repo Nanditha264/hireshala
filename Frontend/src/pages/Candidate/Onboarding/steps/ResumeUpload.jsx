@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link2, Globe } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
 import SaveAndContinue from "../Components/SaveAndContinue";
 import { uploadCandidateResume, getCandidateProfile } from "../../../../services/candidate/candidateServices";
+import { sanitizeAndValidateUrl } from "../../components/ApplyShared/ResumeUpload";
 import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
 
@@ -16,6 +17,7 @@ const ResumeUpload = () => {
   const { isLoading, handleSubmit } = useSubmitHandler();
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Load existing user-entered resume URL on mount if available
   useEffect(() => {
@@ -25,19 +27,29 @@ const ResumeUpload = () => {
       try {
         const savedUrl = localStorage.getItem("candidateResumeUrl");
         if (savedUrl && isMounted) {
-          setResumeUrl(savedUrl);
+          const v = sanitizeAndValidateUrl(savedUrl);
+          if (v.isValid) {
+            setResumeUrl(v.formatted);
+          } else {
+            try {
+              localStorage.removeItem("candidateResumeUrl");
+            } catch (e) { }
+          }
         }
 
         const res = await getCandidateProfile();
         if (res?.success && isMounted) {
           const c = res.data?.data || res.data || {};
           const resume = c.resume;
-          const rUrl = typeof resume === "string" ? resume : (resume?.url || "");
+          const rUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
           if (rUrl) {
-            setResumeUrl(rUrl);
-            try {
-              localStorage.setItem("candidateResumeUrl", rUrl);
-            } catch (e) {}
+            const v = sanitizeAndValidateUrl(rUrl);
+            if (v.isValid) {
+              setResumeUrl(v.formatted);
+              try {
+                localStorage.setItem("candidateResumeUrl", v.formatted);
+              } catch (e) { }
+            }
           }
         }
       } catch (err) {
@@ -53,24 +65,13 @@ const ResumeUpload = () => {
   }, []);
 
   const validateUrl = (urlStr) => {
-    if (!urlStr || !urlStr.trim()) {
-      setError("Please enter your resume URL / link.");
+    const { isValid, formatted, message } = sanitizeAndValidateUrl(urlStr);
+    if (!isValid) {
+      setError(message || "Please enter a valid URL (e.g. https://drive.google.com/...)");
       return false;
     }
-
-    let trimmed = urlStr.trim();
-    if (!/^https?:\/\//i.test(trimmed)) {
-      trimmed = `https://${trimmed}`;
-    }
-
-    try {
-      new URL(trimmed);
-      setError("");
-      return trimmed;
-    } catch {
-      setError("Please enter a valid URL (e.g. https://drive.google.com/...)");
-      return false;
-    }
+    setError("");
+    return formatted;
   };
 
   const handleSubmitResume = async () => {
@@ -142,20 +143,14 @@ const ResumeUpload = () => {
             )}
 
             {/* Link Hints */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#667085]">
-              <span className="font-semibold text-[#344054]">Supported links:</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#D0D5DD]">Google Drive</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#D0D5DD]">Notion / Docs</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#D0D5DD]">Dropbox</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#D0D5DD]">OneDrive</span>
-              <span className="px-2 py-0.5 rounded-md bg-white border border-[#D0D5DD]">Public Portfolio</span>
-            </div>
+
           </div>
 
           <SaveAndContinue
             onClick={handleSubmitResume}
             onBack={() => navigate("/career-preferences")}
             isLoading={isLoading}
+
           />
         </section>
       </div>

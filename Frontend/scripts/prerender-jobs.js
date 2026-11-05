@@ -14,9 +14,14 @@ const distDir = path.join(projectRoot, "dist");
 const indexPath = path.join(distDir, "index.html");
 const SITE_ORIGIN = "https://hs-203.vercel.app";
 
+const BASE_API_URL =
+  process.env.VITE_BASE_URL ||
+  process.env.VITE_API_URL ||
+  "https://hireshala-202.onrender.com/api/v1";
+
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||
-  "https://hireshala.onrender.com/api/v1/jobs";
+  `${BASE_API_URL.replace(/\/+$/, "")}/jobs`;
 
 const JOB_ROUTE = "/job-share";
 const OG_IMAGE_PATH = "/og-image.png";
@@ -475,6 +480,14 @@ async function getJobs() {
 }
 
 async function prerenderJobs() {
+  if (
+    process.env.SKIP_PRERENDER === "true" ||
+    process.env.SKIP_PRERENDER === "1"
+  ) {
+    console.log("SKIP_PRERENDER is set. Skipping job prerendering.");
+    return;
+  }
+
   console.log(
     "Starting job prerender..."
   );
@@ -594,10 +607,11 @@ async function prerenderJobs() {
 }
 
 prerenderJobs().catch((error) => {
-  console.error(
-    "Job prerender failed:",
-    error
+  console.warn(
+    "⚠️ Warning: Job prerender could not complete (API unreachable or offline):",
+    error?.message || error
   );
-
-  process.exit(1);
+  console.warn(
+    "Continuing build without static job share prerender (client-side SPA fallback will handle routes)."
+  );
 });

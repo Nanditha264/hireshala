@@ -159,6 +159,12 @@ router.get(
 );
 
 router.get(
+  "/:applicationId",
+  authMiddleware,
+  applicationController.getApplicationDetailsController,
+);
+
+router.get(
   "/candidate/profile/:applicationId",
   authMiddleware,
   requireRecruiter,
@@ -280,6 +286,40 @@ router.get(
 );
 
 // --------------------------------------------------- //
+//         Recruiter Shortlisted Candidates            //
+// --------------------------------------------------- //
+router.get(
+  "/recruiter/shortlisted",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getShortlistedCandidatesController,
+);
+
+router.get(
+  "/recruiter/shortlisted-candidates",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getShortlistedCandidatesController,
+);
+
+// --------------------------------------------------- //
+//         Recruiter Selected Candidates               //
+// --------------------------------------------------- //
+router.get(
+  "/recruiter/selected",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getSelectedCandidatesController,
+);
+
+router.get(
+  "/recruiter/selected-candidates",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.getSelectedCandidatesController,
+);
+
+// --------------------------------------------------- //
 //         Update Application Status                   //
 // --------------------------------------------------- //
 
@@ -336,6 +376,15 @@ router.patch(
   applicationController.updateApplicationStatusController,
 );
 
+
+router.patch(
+  "/recruiter/applications/:applicationId/shortlist",
+  authMiddleware,
+  requireRecruiter,
+  applicationController.shortlistCandidateController,
+);
+
+
 // --------------------------------------------------- //
 //         Get Candidate Profile                       //
 // --------------------------------------------------- //
@@ -386,5 +435,6 @@ router.get(
   requireRecruiter,
   applicationController.getCandidateProfileController,
 );
+
 
 export default router;

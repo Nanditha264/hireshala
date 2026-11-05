@@ -46,24 +46,24 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
             {/* Heading with Underline Accent */}
             <div className="inline-block">
               <h2 className="font-inter text-[18px] min-[400px]:text-[20px] sm:text-[36px] font-bold text-[#0049C5] tracking-tight leading-none flex items-center gap-2.5">
-                <span>Managed Hiring</span>
+                <span>Premium Opportunities</span>
                 <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-  Managed by HireShala
+  Managed by Hireshala
 </span>
               </h2>
               <div className="w-full h-[2.5px] sm:h-[3.5px] bg-[#005FF9] rounded-full mt-1.5 sm:mt-2.5"></div>
             </div>
 
-            {/* View All Managed Hiring Button */}
+            {/* View All Premium Opportunities Button */}
             <Link
-              to="/managed-hiring"
-              className="group inline-flex h-[36px] sm:h-[48px] w-auto sm:w-[240px] cursor-pointer items-center justify-center gap-1.5 sm:gap-2.5 rounded-lg sm:rounded-xl border border-white/20 sm:border-2 px-3.5 sm:px-6 font-inter text-[12px] min-[400px]:text-[13px] sm:text-[16px] font-semibold text-white shadow-md transition-all duration-200 hover:border-white hover:bg-[#013895] hover:text-white hover:shadow-[0px_3px_6px_0px_#2664EB] hover:scale-[1.02] active:scale-[0.98] shrink-0"
+              to="/premium-opportunities"
+              className="group inline-flex h-[36px] sm:h-[48px] w-auto sm:w-[310px] cursor-pointer items-center justify-center gap-1.5 sm:gap-2.5 rounded-lg sm:rounded-xl border border-white/20 sm:border-2 px-3.5 sm:px-6 font-inter text-[12px] min-[400px]:text-[13px] sm:text-[16px] font-semibold text-white shadow-md transition-all duration-200 hover:border-white hover:bg-[#013895] hover:text-white hover:shadow-[0px_3px_6px_0px_#2664EB] hover:scale-[1.02] active:scale-[0.98] shrink-0"
               style={{
                 background:
                   "linear-gradient(270.23deg, #005FF9 0.01%, #003893 99.82%)",
               }}
             >
-              <span className="whitespace-nowrap">View All Managed Hiring</span>
+              <span className="whitespace-nowrap">View All Premium Opportunities</span>
 
               <svg
                 viewBox="0 0 24 24"
@@ -83,7 +83,7 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
 
           {/* Subtitle */}
           <p className="font-inter mt-3 text-[13px] min-[400px]:text-[14px] sm:text-[18px] text-[#6B7280] font-normal max-w-xl leading-relaxed sm:leading-normal">
-            Exclusive job and internship opportunities managed end-to-end by HireShala.
+            Exclusive job and internship opportunities managed end-to-end by Hireshala.
           </p>
         </div>
 

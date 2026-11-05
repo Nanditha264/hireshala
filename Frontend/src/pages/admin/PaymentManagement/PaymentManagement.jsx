@@ -1,20 +1,50 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
+import { CreditCard } from "lucide-react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import PaymentStatsCards from "./components/PaymentStatsCards";
 import PaymentTable from "./components/PaymentTable";
+import CollectionAnalytics from "./components/CollectionAnalytics";
+import {
+  mockTransactions,
+  computeDynamicKpiStats,
+} from "./data/mockPaymentData";
 
 const PaymentManagement = () => {
+  const [selectedService, setSelectedService] = useState("All");
+
+  // Top stats ONLY change when a service pill (selectedService) is clicked!
+  const stats = useMemo(() => {
+    return computeDynamicKpiStats(mockTransactions, selectedService);
+  }, [selectedService]);
+
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Mobile Title - Exact Figma Specs: Width 358px, Height 32px, Font Inter 700 24px, Line Height 32px, Color #002068 */}
-      <h1 className="block sm:hidden w-full max-w-[358px] h-[32px] font-['Inter'] font-bold text-[24px] text-[#002068] tracking-[0px] leading-[32px] mb-2">
-        Payment Management
-      </h1>
+    <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
+      {/* Top Header */}
+      <AdminPageHeader
+        title="Payment Management"
+        subtitle="Track incoming platform transactions, revenue collections, and service analytics."
+        icon={CreditCard}
+      />
 
-      {/* Top Summary Stat Cards Grid (8 Cards - 2 Columns on Mobile) */}
-      <PaymentStatsCards />
+      {/* Top 4 KPI Summary Stat Cards with Service Filter Pills on top */}
+      <PaymentStatsCards
+        stats={stats}
+        selectedService={selectedService}
+        onSelectService={setSelectedService}
+      />
 
-      {/* Main Payment Transactions Table Section */}
-      <PaymentTable />
+      {/* Main Payment Tracker Table (stays synced with selectedService) */}
+      <PaymentTable
+        selectedService={selectedService}
+        onServiceChange={setSelectedService}
+        hidePills={true}
+      />
+
+      {/* Collection Analytics Section */}
+      <CollectionAnalytics
+        selectedService={selectedService}
+        onServiceChange={setSelectedService}
+      />
     </div>
   );
 };

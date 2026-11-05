@@ -9,6 +9,8 @@ import {
   getTicket,
   getTicketStats,
   getDashboardStats,
+  getPlans,
+  getQuota,
 } from "../controllers/recruiter.controller.js";
 
 import {
@@ -25,6 +27,15 @@ import {
 
 import { validate } from "../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import {
+  getMyCompanyController,
+  createCompanyController,
+  updateMyCompanyController,
+} from "../../company/controllers/company.controller.js";
+import {
+  getShortlistedCandidatesController,
+  getSelectedCandidatesController,
+} from "../../application/controllers/application.controller.js";
 
 const router = Router();
 
@@ -318,6 +329,57 @@ router.get(
   authMiddleware,
   getDashboardStats
 );
+
+router.get(
+  "/plans",
+  authMiddleware,
+  getPlans
+);
+
+router.get(
+  "/quota",
+  authMiddleware,
+  getQuota
+);
+
+router.get(
+  "/company-info",
+  authMiddleware,
+  getMyCompanyController
+);
+
+router.post(
+  "/company-info",
+  authMiddleware,
+  createCompanyController
+);
+
+router.patch(
+  "/company-info",
+  authMiddleware,
+  updateMyCompanyController
+);
+
+router.get(
+  "/shortlisted",
+  authMiddleware,
+  getShortlistedCandidatesController
+);
+
+router.get(
+  "/selected",
+  authMiddleware,
+  getSelectedCandidatesController
+);
+
+
+router.get(
+  "/dashboard",
+  authMiddleware,
+  getDashboardStats
+);
+
+
 
 
 /**

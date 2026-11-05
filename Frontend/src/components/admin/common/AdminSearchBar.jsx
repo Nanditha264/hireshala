@@ -20,15 +20,15 @@ const AdminSearchBar = ({
   };
 
   return (
-    <div className={`relative flex items-center h-10 w-full bg-white border border-slate-200 rounded-lg shadow-2xs focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all ${className}`}>
-      <Search className="w-4 h-4 text-slate-400 shrink-0 ml-3.5 pointer-events-none" />
+    <div className={`relative flex items-center h-9 w-full bg-white border border-slate-200/90 rounded-xl shadow-2xs focus-within:ring-2 focus-within:ring-[#005DF6]/15 focus-within:border-[#005DF6] transition-all ${className}`}>
+      <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 ml-3 pointer-events-none" />
       <input
         type="text"
         value={value}
         onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
-        className={`w-full h-full bg-transparent border-none outline-none pl-2.5 pr-8 text-sm text-slate-800 placeholder-slate-400 font-normal ${inputClassName}`}
+        className={`w-full h-full bg-transparent border-none outline-none pl-2 pr-8 text-xs text-slate-700 placeholder-slate-400 font-normal ${inputClassName}`}
         {...props}
       />
       {value ? (

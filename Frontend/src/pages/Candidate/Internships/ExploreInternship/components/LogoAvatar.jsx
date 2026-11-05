@@ -1,4 +1,4 @@
-import hireShalaLogo from "../../../../../assets/images/logo/correct_hireshala_logo.svg";
+import HireshalaLogo from "../../../../../assets/images/logo/correct_hireshala_logo.svg";
 import swiggyLogo from "../../../../../assets/images/logo/swiggy_correct_logo.svg";
 import paytmLogo from "../../../../../assets/images/logo/paytm.svg";
 import tcsLogo from "../../../../../assets/images/logo/tcs_correct_logo.svg";
@@ -14,8 +14,8 @@ import deloitteLogo from "../../../../../assets/images/logo/delloite.svg";
 import credLogo from "../../../../../assets/images/logo/cred.svg";
 
 const logoMap = {
-  "hireshala partner": hireShalaLogo,
-  hireshala: hireShalaLogo,
+  "Hireshala partner": HireshalaLogo,
+  Hireshala: HireshalaLogo,
   microsoft: microsoftLogo,
   google: googleLogo,
   amazon: amazonLogo,
@@ -66,7 +66,7 @@ export default function LogoAvatar({
     }
   }
 
-  const finalSrc = logoSrc || hireShalaLogo;
+  const finalSrc = logoSrc || HireshalaLogo;
 
   return (
     <div
@@ -79,7 +79,7 @@ export default function LogoAvatar({
         className="w-full h-full object-contain rounded-xl"
         onError={(e) => {
           e.currentTarget.onerror = null;
-          e.currentTarget.src = hireShalaLogo;
+          e.currentTarget.src = HireshalaLogo;
         }}
       />
     </div>

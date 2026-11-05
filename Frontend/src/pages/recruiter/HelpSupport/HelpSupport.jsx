@@ -78,12 +78,20 @@ export default function HelpSupport() {
     const fetchBackendTickets = async () => {
       try {
         const res = await getTickets(1, 20);
-        if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-          const formatted = res.data.map((t) => ({
-            id: t.ticketNumber || t._id || `HS-${Math.floor(10000 + Math.random() * 90000)}`,
+        const rawList = Array.isArray(res?.data)
+          ? res.data
+          : (Array.isArray(res?.data?.data)
+              ? res.data.data
+              : (Array.isArray(res?.data?.data?.tickets)
+                  ? res.data.data.tickets
+                  : (Array.isArray(res?.data?.tickets) ? res.data.tickets : [])));
+
+        if (rawList.length > 0) {
+          const formatted = rawList.map((t) => ({
+            id: t.ticketNumber || t.id || t._id || `HS-${Math.floor(10000 + Math.random() * 90000)}`,
             subject: t.subject || "Support Ticket",
             category: t.category || "General",
-            status: t.status === "resolved" ? "Closed" : "Open",
+            status: (t.status === "RESOLVED" || t.status === "resolved" || t.status === "CLOSED" || t.status === "closed") ? "Closed" : "Open",
             message: t.message || t.description || "",
             createdAt: t.createdAt ? new Date(t.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Recently",
           }));
@@ -176,14 +184,14 @@ export default function HelpSupport() {
 
   const handleEmailSupportClick = (e) => {
     e.preventDefault();
-    const mailtoUrl = "mailto:support@hireshala.com?subject=Recruiter%20Support%20Request";
-    const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=support@hireshala.com&su=Recruiter%20Support%20Request";
+    const mailtoUrl = "mailto:support@Hireshala.com?subject=Recruiter%20Support%20Request";
+    const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=support@Hireshala.com&su=Recruiter%20Support%20Request";
 
     // Copy email to clipboard & show toast confirmation
     if (navigator.clipboard) {
-      navigator.clipboard.writeText("support@hireshala.com");
+      navigator.clipboard.writeText("support@Hireshala.com");
     }
-    toast.success("Opening Email support (support@hireshala.com)...");
+    toast.success("Opening Email support (support@Hireshala.com)...");
 
     // Open Gmail web compose in a new tab
     window.open(gmailUrl, "_blank", "noopener,noreferrer");
@@ -211,10 +219,10 @@ export default function HelpSupport() {
 
       {/* Top Cards Section (Grid 2 Cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        {/* Card 1: HireShala Support */}
+        {/* Card 1: Hireshala Support */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-2xs flex flex-col justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 mb-1">HireShala Support</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-1">Hireshala Support</h2>
             <p className="text-sm text-slate-500 leading-relaxed">
               Need help with your recruiter account? Raise a support ticket and our team will review your request.
             </p>
@@ -224,15 +232,15 @@ export default function HelpSupport() {
             <div>
               <p className="text-xs font-medium text-slate-500">Support Email</p>
               <a
-                href="mailto:support@hireshala.com?subject=Recruiter%20Support%20Request"
+                href="mailto:support@Hireshala.com?subject=Recruiter%20Support%20Request"
                 onClick={handleEmailSupportClick}
                 className="text-sm font-semibold text-[#1D61E7] mt-0.5 hover:underline block cursor-pointer"
               >
-                support@hireshala.com
+                support@Hireshala.com
               </a>
             </div>
             <a
-              href="mailto:support@hireshala.com?subject=Recruiter%20Support%20Request"
+              href="mailto:support@Hireshala.com?subject=Recruiter%20Support%20Request"
               onClick={handleEmailSupportClick}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D61E7] hover:underline cursor-pointer"
             >
@@ -278,7 +286,7 @@ export default function HelpSupport() {
         <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">My Support Tickets</h2>
-            <p className="text-sm text-slate-500 mt-0.5">View and track all your requests submitted to HireShala.</p>
+            <p className="text-sm text-slate-500 mt-0.5">View and track all your requests submitted to Hireshala.</p>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">

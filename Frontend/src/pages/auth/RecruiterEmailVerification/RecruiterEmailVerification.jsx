@@ -82,7 +82,7 @@ export default function RecruiterEmailVerification() {
 
   useEffect(() => {
     setAuthMeta({
-      title: "Recruiter Email Verification | HireShala",
+      title: "Recruiter Email Verification | Hireshala",
       description: "Verify your recruiter corporate email address.",
     });
 
@@ -132,6 +132,10 @@ export default function RecruiterEmailVerification() {
         
         if (pendingSignupData) {
           const signupData = JSON.parse(pendingSignupData);
+          if (signupData.companyName) {
+            localStorage.setItem("recruiterSelectedCompany", signupData.companyName);
+            localStorage.setItem("recruiter-company", signupData.companyName);
+          }
           
           console.log("📝 [EMAIL VERIFICATION] Step 3: Calling signup API...");
           
@@ -140,6 +144,10 @@ export default function RecruiterEmailVerification() {
           
           if (signupResult.success) {
             console.log("✅ [EMAIL VERIFICATION] Account created successfully!");
+            if (signupData.companyName) {
+              localStorage.setItem("recruiterSelectedCompany", signupData.companyName);
+              localStorage.setItem("recruiter-company", signupData.companyName);
+            }
             
             // Clear temporary data
             sessionStorage.removeItem('pendingRecruiterSignup');

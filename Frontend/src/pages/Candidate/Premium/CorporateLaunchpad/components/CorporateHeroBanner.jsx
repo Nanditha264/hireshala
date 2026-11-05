@@ -23,22 +23,54 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-4 sm:mb-5">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-              <span>HIRESHALA · CORPORATE LAUNCHPAD</span>
+              <span>Hireshala · CORPORATE LAUNCHPAD</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px] xl:text-[52px] leading-[1.14] tracking-tight text-white">
-              Move from fresher to <br className="hidden lg:inline" />
-              work-ready professional.
+            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px]  leading-[1.14] tracking-tight text-white">
+              Move From Fresher To <br className="hidden lg:inline" />
+              Work-Ready Professional.
             </h1>
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-blue-50/90 leading-relaxed font-normal max-w-xl">
-              A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a HireShala partner company.
+              A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a Hireshala partner company.
             </p>
 
+            {/* Registration Waiting List Badge (from 2nd image) */}
+            <div
+              onClick={onApply}
+              className="mt-4 sm:mt-5 bg-white rounded-2xl border border-blue-100/90 p-3 sm:p-3.5 shadow-sm flex items-center gap-3 sm:gap-4 max-w-xl hover:shadow-md transition-all duration-200 cursor-pointer"
+            >
+              {/* Overlapping Avatar Chips */}
+              <div className="flex items-center shrink-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#E2EDFD] border-2 border-white flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#0052CC] shadow-xs relative z-30">
+                  HS
+                </div>
+                <div className="w-8 h-8 sm:w-9 sm:h-9 -ml-2.5 rounded-full bg-[#E2EDFD] border-2 border-white flex items-center justify-center text-[11px] sm:text-xs font-bold text-[#0052CC] shadow-xs relative z-20">
+                  +
+                </div>
+                <div className="w-8 h-8 sm:w-9 sm:h-9 -ml-2.5 rounded-full bg-[#E2EDFD] border-2 border-white flex items-center justify-center text-[10px] sm:text-xs font-bold text-[#0052CC] shadow-xs relative z-10 px-0.5">
+                  500
+                </div>
+              </div>
+
+              {/* Text Information */}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className="font-bold text-xs sm:text-[14px] text-[#002B66] tracking-tight leading-snug">
+                    500+ Candidates on the Registration Waiting List
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500 font-normal">
+                  Register today to start your Corporate Launchpad journey.
+                </p>
+              </div>
+            </div>
+
             {/* Action Buttons */}
-            <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
               <button
                 type="button"
                 onClick={onApply}

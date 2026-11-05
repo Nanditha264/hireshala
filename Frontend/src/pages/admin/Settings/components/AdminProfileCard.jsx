@@ -1,6 +1,6 @@
 import React from "react";
 import { User, Pencil, Mail, Phone, Lock, Key, Info } from "lucide-react";
-import hireshalaLogo from "../../../../assets/icons/Company/hireshala.svg";
+import HireshalaLogo from "../../../../assets/icons/Company/hireshala.svg";
 
 const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManageSecurity }) => {
   return (
@@ -39,8 +39,8 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
         <div className="border-2 border-[#C6C6CD] rounded-xl p-2.5 sm:p-[24px] bg-white min-h-[72px] sm:min-h-[113px] flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             <img
-              src={hireshalaLogo}
-              alt="HireShala Logo"
+              src={HireshalaLogo}
+              alt="Hireshala Logo"
               className="w-[32px] h-[32px] sm:w-[48px] sm:h-[48px] rounded-[8px] object-cover shrink-0"
               style={{ borderRadius: "8px" }}
             />
@@ -50,7 +50,7 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
                   className="font-inter font-semibold text-[13px] sm:text-[20px] leading-[18px] sm:leading-[28px] tracking-normal text-[#001D54] whitespace-nowrap"
                   style={{ fontFamily: "'Inter', sans-serif", fontWeight: 600, color: "#001D54" }}
                 >
-                  {profile?.name || "HireShala"}
+                  {profile?.name || "Hireshala"}
                 </span>
                 <span
                   className="inline-flex items-center justify-center px-1 py-0.5 sm:px-2.5 bg-[#DCE9FF] text-[#004395] rounded-[4px] font-inter font-bold text-[8px] sm:text-[10px] leading-[11px] sm:leading-[15px] tracking-[-0.25px] uppercase whitespace-nowrap shrink-0"
@@ -63,7 +63,7 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
                 className="font-inter font-normal text-[10px] sm:text-[16px] leading-[14px] sm:leading-[20px] tracking-normal text-[#45464D] mt-0.5 whitespace-nowrap sm:truncate"
                 style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, color: "#45464D" }}
               >
-                {profile?.email || "hireshala@hireshala.com"}
+                {profile?.email || "Hireshala@Hireshala.com"}
               </p>
             </div>
           </div>
@@ -101,7 +101,7 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
               className="text-right font-inter font-bold text-[13px] sm:text-[16px] leading-[18px] sm:leading-[24px] tracking-normal text-[#0B1C30] truncate"
               style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#0B1C30" }}
             >
-              {profile?.name || "HireShala"}
+              {profile?.name || "Hireshala"}
             </div>
           </div>
 
@@ -120,7 +120,7 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
               className="text-right font-inter font-normal text-[12px] sm:text-[16px] leading-[18px] sm:leading-[24px] tracking-normal text-[#0B1C30] truncate"
               style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, color: "#0B1C30" }}
             >
-              {profile?.email || "hireshala@hireshala.com"}
+              {profile?.email || "Hireshala@Hireshala.com"}
             </div>
           </div>
 

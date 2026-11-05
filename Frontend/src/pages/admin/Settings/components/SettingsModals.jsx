@@ -51,7 +51,7 @@ export const EditGeneralModal = ({
     if (!formData.officialWebsite || !formData.officialWebsite.trim()) {
       newErrors.officialWebsite = "Official Website is required.";
     } else if (!websiteRegex.test(formData.officialWebsite.trim())) {
-      newErrors.officialWebsite = "Please enter a valid URL (e.g. www.hireshala.com).";
+      newErrors.officialWebsite = "Please enter a valid URL (e.g. www.Hireshala.com).";
     }
 
     setErrors(newErrors);
@@ -109,7 +109,7 @@ export const EditGeneralModal = ({
                   ? "border-red-500 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              placeholder="e.g. HireShala"
+              placeholder="e.g. Hireshala"
             />
             {errors.platformName && (
               <p className="text-[11px] text-red-500 mt-1 font-medium">{errors.platformName}</p>
@@ -154,7 +154,7 @@ export const EditGeneralModal = ({
                   ? "border-red-500 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              placeholder="e.g. support@hireshala.com"
+              placeholder="e.g. support@Hireshala.com"
             />
             {errors.supportEmail && (
               <p className="text-[11px] text-red-500 mt-1 font-medium">{errors.supportEmail}</p>
@@ -201,7 +201,7 @@ export const EditGeneralModal = ({
                   ? "border-red-500 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-1 focus:ring-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              placeholder="e.g. www.hireshala.com"
+              placeholder="e.g. www.Hireshala.com"
             />
             {errors.officialWebsite && (
               <p className="text-[11px] text-red-500 mt-1 font-medium">{errors.officialWebsite}</p>
@@ -311,7 +311,7 @@ export const SendTestMailModal = ({
                   ? "border-red-500 bg-red-50/20 text-red-900 focus:border-red-500"
                   : "border-gray-300 focus:border-blue-500"
               }`}
-              placeholder="name@hireshala.com"
+              placeholder="name@Hireshala.com"
             />
             {error && (
               <p className="text-[11px] text-red-500 mt-1 font-medium">{error}</p>
@@ -319,7 +319,7 @@ export const SendTestMailModal = ({
           </div>
 
           <p className="text-xs text-gray-500">
-            This will trigger a test deliverability email using current SMTP relay configuration (`smtp.hireshala.com:587`).
+            This will trigger a test deliverability email using current SMTP relay configuration (`smtp.Hireshala.com:587`).
           </p>
 
           <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">

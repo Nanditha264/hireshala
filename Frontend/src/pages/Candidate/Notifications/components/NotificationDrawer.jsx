@@ -5,7 +5,7 @@ import { ChevronDown, Menu, CheckCheck, Loader2 } from "lucide-react";
 
 import profileImg from "../../../../assets/images/male avatar.svg";
 import bellIcon from "../../../../assets/icons/bell.svg";
-import hireshalaLogo from "../../../../assets/images/Hireshala_Logo.svg";
+import HireshalaLogo from "../../../../assets/images/Hireshala_Logo.svg";
 import NotificationCard from "./NotificationCard.jsx";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
@@ -408,8 +408,8 @@ export default function NotificationDrawer({
 
         <div className="flex-1 flex items-center justify-center -ml-3 sm:-ml-4">
           <img
-            src={hireshalaLogo}
-            alt="HireShala"
+            src={HireshalaLogo}
+            alt="Hireshala"
             className="w-[145px] sm:w-[165px] h-[36px] object-contain shrink-0"
           />
         </div>

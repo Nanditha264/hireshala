@@ -138,7 +138,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
   })();
 
   const title = opp.title || (isJob ? "Software Development Engineer" : "Software Engineering Intern");
-  const company = opp.company || "HireShala";
+  const company = opp.company || "Hireshala";
   const rawLocStr = typeof opp.location === "string" ? opp.location : (opp.location?.city || "India");
   const cleanedLocStr = rawLocStr.replace(/^location:\s*/i, "").trim();
   const locParts = cleanedLocStr.split(",").map((p) => p.trim()).filter(Boolean);
@@ -146,7 +146,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     (p, index) => locParts.findIndex((x) => x.toLowerCase() === p.toLowerCase()) === index
   ).join(", ") || "India";
   const workMode = opp.workMode || "HYBRID";
-  const badge = opp.badge || (opp.isManaged ? "Managed by HireShala" : "Posted Directly by Company");
+  const badge = opp.badge || (opp.isManaged ? "Managed by Hireshala" : "Posted Directly by Company");
 
   const numberOfOpenings = opp.numberOfOpenings || opp.openings || 1;
   const datePosted = opp.datePosted || opp.postedDate || opp.postDate || "Recently";
@@ -393,8 +393,8 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     : "STIPEND";
 
   const isManaged = Boolean(
-    opportunity?.postedByType === "MANAGED_BY_HIRESHALA" ||
-    opportunity?.postedType === "MANAGED_BY_HIRESHALA" ||
+    opportunity?.postedByType === "MANAGED_BY_Hireshala" ||
+    opportunity?.postedType === "MANAGED_BY_Hireshala" ||
     opportunity?.isManaged ||
     badge?.toLowerCase().includes("managed") ||
     opp?.managedBy?.toLowerCase().includes("managed")
@@ -591,7 +591,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                   </svg>
 
                   <span className="truncate">
-                    MANAGED BY HIRESHALA
+                    MANAGED BY Hireshala
                   </span>
                 </span>
               ) : (
@@ -1313,7 +1313,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                 </svg>
 
                 <h3 className="font-inter font-bold text-lg text-[#0F172A]">
-                  Eligibility
+                  Who Can Apply
                 </h3>
 
               </div>
@@ -1402,102 +1402,20 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                   </div>
 
-                  <div className="flex flex-wrap gap-2.5 sm:gap-3">
-
+                  <div className="flex flex-wrap gap-2.5">
                     {defaultJobBenefits.map((benefit) => (
-                      <div
+                      <span
                         key={benefit.title}
-                        className="
-                          bg-white
-                          border
-                          border-[#DBEAFE]
-                          rounded-xl
-                          px-3
-                          sm:px-4
-                          py-2.5
-                          sm:py-3
-                          flex
-                          items-center
-                          gap-2
-                          sm:gap-3
-                          shadow-2xs
-                        "
+                        className="px-4 py-1.5 bg-[#E8F1FF] text-[#0D6EFD] border border-[#BBD9FF] text-xs font-semibold rounded-full select-none"
                       >
-
-                        <div className="w-5 h-5 flex items-center justify-center shrink-0">
-                          {benefit.icon}
-                        </div>
-
-                        <span className="font-inter font-bold text-xs sm:text-sm text-[#0F172A]">
-                          {benefit.title}
-                        </span>
-
-                      </div>
+                        {benefit.title}
+                      </span>
                     ))}
-
                   </div>
 
                 </div>
 
-                {/* Hiring Highlights */}
-                <div className="space-y-3 pt-1 sm:pt-2 pb-4">
 
-                  <div className="flex items-center gap-2.5">
-
-                    <svg
-                      className="w-5 h-5 text-[#2563EB]"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    </svg>
-
-                    <h3 className="font-inter font-bold text-lg text-[#0F172A]">
-                      Hiring Highlights
-                    </h3>
-
-                  </div>
-
-                  <div className="flex flex-wrap gap-2.5 sm:gap-3">
-
-                    {defaultHiringHighlights.map((highlight) => (
-                      <div
-                        key={highlight.title}
-                        className="
-                          bg-[#EFF6FF]
-                          border
-                          border-[#BFDBFE]
-                          rounded-xl
-                          px-3
-                          sm:px-5
-                          py-2.5
-                          sm:py-3
-                          flex
-                          items-center
-                          gap-2
-                        "
-                      >
-
-                        <div className="w-4.5 h-4.5 shrink-0">
-                          {highlight.icon}
-                        </div>
-
-                        <span className="font-inter font-bold text-xs sm:text-sm text-[#0F172A]">
-                          {highlight.title}
-                        </span>
-
-                      </div>
-                    ))}
-
-                  </div>
-
-                </div>
 
               </>
             ) : (
@@ -1528,71 +1446,15 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-
+                <div className="flex flex-wrap gap-2.5">
                   {defaultPerks.map((perk) => (
-                    <div
+                    <span
                       key={perk.title}
-                      className="
-                        bg-[#F8FAFC]
-                        border
-                        border-slate-200/80
-                        rounded-xl
-                        sm:rounded-2xl
-                        p-2
-                        sm:p-3
-                        md:p-4
-                        flex
-                        flex-col
-                        items-center
-                        text-center
-                        justify-center
-                        gap-1.5
-                        sm:gap-2
-                      "
+                      className="px-4 py-1.5 bg-[#E8F1FF] text-[#0D6EFD] border border-[#BBD9FF] text-xs font-semibold rounded-full select-none"
                     >
-
-                      <div
-                        className="
-                          w-7
-                          h-7
-                          sm:w-9
-                          sm:h-9
-                          md:w-10
-                          md:h-10
-                          rounded-lg
-                          sm:rounded-xl
-                          bg-blue-50
-                          flex
-                          items-center
-                          justify-center
-                        "
-                      >
-
-                        <img
-                          src={perk.icon}
-                          alt={perk.title}
-                          className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
-                        />
-
-                      </div>
-
-                      <span
-                        className="
-                          font-inter
-                          font-bold
-                          text-[9.5px]
-                          sm:text-xs
-                          text-[#0F172A]
-                          leading-tight
-                        "
-                      >
-                        {perk.title}
-                      </span>
-
-                    </div>
+                      {perk.title}
+                    </span>
                   ))}
-
                 </div>
 
               </div>

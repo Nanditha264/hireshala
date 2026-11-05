@@ -5,6 +5,7 @@ import Job, { JOB_STATUS } from "../models/job.model.js";
 import logger from "../../../config/logger.config.js";
 
 import User from "../../auth/models/user.model.js";
+import Company from "../../company/models/company.model.js";
 
 /* -------------------------------------------------------------------------- */
 /*                              Select Fields                                 */
@@ -66,7 +67,18 @@ const RecruiterJobDetailSelect = `
 /*                          Build Public Job Query                             */
 /* -------------------------------------------------------------------------- */
 
-const buildPublicJobQuery = ({ search, workMode } = {}) => {
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const buildPublicJobQuery = ({
+  search,
+  workMode,
+  department,
+  category,
+  location,
+  experience,
+  minSalary,
+  maxSalary,
+} = {}) => {
   const query = {
     status: JOB_STATUS.PUBLISHED,
   };
@@ -79,7 +91,56 @@ const buildPublicJobQuery = ({ search, workMode } = {}) => {
     query.workMode = workMode;
   }
 
+  if (department) {
+    query.department = department;
+  }
+
+  if (category) {
+    query.category = category;
+  }
+
+  if (location) {
+    // Match a location fragment in any stored location field without treating it as a regex.
+    const locationPattern = new RegExp(escapeRegex(location), "i");
+    query.$or = [
+      { "location.city": locationPattern },
+      { "location.state": locationPattern },
+      { "location.country": locationPattern },
+    ];
+  }
+
+  if (experience) {
+    // Experience is stored as a label, so compare the full value without case sensitivity.
+    query.experience = new RegExp(`^${escapeRegex(experience)}$`, "i");
+  }
+
+  // Overlap a requested range with the stored CTC range using its opposite bound.
+  if (minSalary !== undefined) {
+    query["package.maxCTC"] = { $gte: minSalary };
+  }
+
+  if (maxSalary !== undefined) {
+    query["package.minCTC"] = { $lte: maxSalary };
+  }
+
   return query;
+};
+
+const buildPublicJobSort = (sort, search) => {
+  // Sort before pagination; relevance uses MongoDB's existing text search score.
+  switch (sort) {
+    case "salary_high_to_low":
+      return { "package.maxCTC": -1, createdAt: -1 };
+    case "salary_low_to_high":
+      return { "package.minCTC": 1, createdAt: -1 };
+    case "deadline":
+      return { applicationEndDate: 1, createdAt: -1 };
+    case "relevance":
+      return search ? { score: { $meta: "textScore" }, createdAt: -1 } : { createdAt: -1 };
+    case "newest":
+    default:
+      return { createdAt: -1 };
+  }
 };
 
 /* -------------------------------------------------------------------------- */
@@ -149,12 +210,21 @@ export const findPublicJobs = async ({
   limit = 10,
   search,
   workMode,
+  department,
+  category,
+  location,
+  experience,
+  minSalary,
+  maxSalary,
+  sort,
 } = {}) => {
-  const query = buildPublicJobQuery({ search, workMode });
+  const query = buildPublicJobQuery({
+    search, workMode, department, category, location, experience, minSalary, maxSalary,
+  });
 
   return await populateJobRelations(
     Job.find(query)
-      .sort({ createdAt: -1 })
+      .sort(buildPublicJobSort(sort, search))
       .skip((page - 1) * limit)
       .limit(limit)
       .select(CandidateJobBaseSelect),
@@ -165,10 +235,189 @@ export const findPublicJobs = async ({
 /*                         Count Public Jobs                                   */
 /* -------------------------------------------------------------------------- */
 
-export const countPublicJobs = async ({ search, workMode } = {}) => {
-  const query = buildPublicJobQuery({ search, workMode });
+export const countPublicJobs = async ({
+  search,
+  workMode,
+  department,
+  category,
+  location,
+  experience,
+  minSalary,
+  maxSalary,
+} = {}) => {
+  const query = buildPublicJobQuery({
+    search, workMode, department, category, location, experience, minSalary, maxSalary,
+  });
 
   return await Job.countDocuments(query);
+};
+
+/* -------------------------------------------------------------------------- */
+/*                       Public Job Filter Options                            */
+/* -------------------------------------------------------------------------- */
+
+export const findPublicJobFilterOptions = async () => {
+  const publicJobsOnly = { status: JOB_STATUS.PUBLISHED };
+  const [departments, categories, workModes, experiences, locations] = await Promise.all([
+    Job.distinct("department", publicJobsOnly),
+    Job.distinct("category", publicJobsOnly),
+    Job.distinct("workMode", publicJobsOnly),
+    Job.distinct("experience", publicJobsOnly),
+    Job.aggregate([
+      { $match: publicJobsOnly },
+      {
+        $group: {
+          _id: {
+            city: "$location.city",
+            state: "$location.state",
+            country: "$location.country",
+          },
+        },
+      },
+      { $sort: { "_id.city": 1, "_id.state": 1, "_id.country": 1 } },
+      { $project: { _id: 0, city: "$_id.city", state: "$_id.state", country: "$_id.country" } },
+    ]),
+  ]);
+
+  // Keep filter options unique, sorted, and limited to values used by public jobs.
+  const cleanValues = (values) => values.filter((value) => typeof value === "string" && value.trim()).sort();
+  return {
+    departments: cleanValues(departments),
+    categories: cleanValues(categories),
+    locations: locations.filter((location) => location.city || location.state || location.country),
+    workModes: cleanValues(workModes),
+    experiences: cleanValues(experiences),
+  };
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         Public Job Suggestions                             */
+/* -------------------------------------------------------------------------- */
+
+export const findPublicJobSuggestions = async (searchTerm) => {
+  const pattern = new RegExp(escapeRegex(searchTerm), "i");
+  // Search existing company and job fields while bounding the candidates used for suggestions.
+  const matchingCompanies = await Company.find({ organizationName: pattern })
+    .select("organizationName")
+    .sort({ organizationName: 1 })
+    .limit(100)
+    .lean();
+  const companyIds = matchingCompanies.map((company) => company._id);
+  const suggestionMatches = [
+    { title: pattern },
+    { department: pattern },
+    { category: pattern },
+    { skills: pattern },
+    { "location.city": pattern },
+    { "location.state": pattern },
+    { "location.country": pattern },
+  ];
+
+  if (companyIds.length) {
+    suggestionMatches.push({ companyId: { $in: companyIds } });
+  }
+
+  const jobs = await Job.find({ status: JOB_STATUS.PUBLISHED, $or: suggestionMatches })
+    .select("title companyId department category skills location")
+    .populate({ path: "companyId", select: "organizationName" })
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
+  // Deduplicate suggestions across jobs and fields while tracking repeated matches.
+  const candidates = new Map();
+  const addSuggestion = (type, value) => {
+    if (typeof value !== "string" || !value.trim() || !value.toLowerCase().includes(searchTerm.toLowerCase())) return;
+    const normalizedValue = value.trim();
+    const key = normalizedValue.toLowerCase();
+    const existing = candidates.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      candidates.set(key, { type, value: normalizedValue, count: 1 });
+    }
+  };
+
+  for (const job of jobs) {
+    addSuggestion("title", job.title);
+    addSuggestion("company", job.companyId?.organizationName);
+    for (const skill of job.skills || []) addSuggestion("skill", skill);
+    addSuggestion("location", job.location?.city);
+    addSuggestion("location", job.location?.state);
+    addSuggestion("location", job.location?.country);
+    addSuggestion("department", job.department);
+    addSuggestion("category", job.category);
+  }
+
+  // Rank direct prefixes and repeated suggestions ahead of secondary field matches.
+  const typeOrder = { title: 0, company: 1, skill: 2, location: 3, department: 4, category: 5 };
+  return [...candidates.values()]
+    .sort((left, right) => {
+      const leftPrefix = left.value.toLowerCase().startsWith(searchTerm.toLowerCase()) ? 1 : 0;
+      const rightPrefix = right.value.toLowerCase().startsWith(searchTerm.toLowerCase()) ? 1 : 0;
+      return rightPrefix - leftPrefix || right.count - left.count || typeOrder[left.type] - typeOrder[right.type];
+    })
+    .slice(0, 10)
+    .map(({ type, value }) => ({ type, value }));
+};
+
+/* -------------------------------------------------------------------------- */
+/*                        Similar Public Jobs                                 */
+/* -------------------------------------------------------------------------- */
+
+export const findSimilarPublicJobs = async (sourceJob, { limit = 10 } = {}) => {
+  const conditions = [];
+  const scoreParts = [];
+  const addExactMatch = (field, value, weight) => {
+    if (typeof value !== "string" || !value.trim()) return;
+    conditions.push({ [field]: value });
+    scoreParts.push({ $cond: [{ $eq: [`$${field}`, value] }, weight, 0] });
+  };
+
+  // Give stronger weight to shared departments and categories than broad work-mode matches.
+  addExactMatch("department", sourceJob.department, 5);
+  addExactMatch("category", sourceJob.category, 4);
+  addExactMatch("workMode", sourceJob.workMode, 1);
+  addExactMatch("experience", sourceJob.experience, 1);
+  addExactMatch("location.city", sourceJob.location?.city, 3);
+  addExactMatch("location.state", sourceJob.location?.state, 2);
+
+  const skills = [...new Set((sourceJob.skills || []).filter((skill) => typeof skill === "string" && skill.trim()))];
+  if (skills.length) {
+    conditions.push({ skills: { $in: skills } });
+    scoreParts.push({
+      $multiply: [
+        2,
+        { $size: { $setIntersection: [{ $ifNull: ["$skills", []] }, skills] } },
+      ],
+    });
+  }
+
+  if (!conditions.length) return [];
+
+  // Exclude the source job and unpublished records before ranking similar public jobs.
+  const rankedJobs = await Job.aggregate([
+    {
+      $match: {
+        status: JOB_STATUS.PUBLISHED,
+        _id: { $ne: sourceJob._id },
+        $or: conditions,
+      },
+    },
+    { $addFields: { similarityScore: { $add: scoreParts } } },
+    { $sort: { similarityScore: -1, createdAt: -1 } },
+    { $limit: limit },
+    { $project: { _id: 1 } },
+  ]);
+  const rankedIds = rankedJobs.map((job) => job._id);
+  if (!rankedIds.length) return [];
+
+  // Fetch only ranked public jobs and reuse the same fields and populated relations as job listings.
+  const jobs = await populateJobRelations(
+    Job.find({ _id: { $in: rankedIds }, status: JOB_STATUS.PUBLISHED })
+      .select(CandidateJobBaseSelect),
+  ).lean();
+  const jobsById = new Map(jobs.map((job) => [String(job._id), job]));
+  return rankedIds.map((id) => jobsById.get(String(id))).filter(Boolean);
 };
 
 /* -------------------------------------------------------------------------- */

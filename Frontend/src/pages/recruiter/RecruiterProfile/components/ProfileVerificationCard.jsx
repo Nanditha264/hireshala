@@ -26,7 +26,7 @@ const ProfileVerificationCard = () => {
               Your profile is under review
             </h3>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-              The HireShala team reviews recruiter details before enabling full hiring features.
+              The Hireshala team reviews recruiter details before enabling full hiring features.
             </p>
           </div>
         </div>

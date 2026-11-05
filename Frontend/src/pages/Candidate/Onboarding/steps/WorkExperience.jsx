@@ -6,11 +6,13 @@ import FullTimeForm from "../FullTimeForm";
 import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
 import SaveAndContinue from "../Components/SaveAndContinue";
+import Select from "../../../../components/Common_ui/Select/Select";
 import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useFormAutoSave } from "../hooks/useFormAutoSave";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
 import { updateCandidateExperience, getCandidateProfile } from "../../../../services/candidate/candidateServices";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
+import { WORKING_EXPERIENCE_OPTIONS, normalizeWorkingExperience } from "../constants/onboarding";
 
 const ExperienceChoice = ({
   question,
@@ -61,6 +63,14 @@ const WorkExperience = () => {
   const { isLoading, handleSubmit } = useSubmitHandler();
 
   // =========================================================
+  // WORKING EXPERIENCE DROPDOWN
+  // =========================================================
+  const [workingExperience, setWorkingExperience] = useState("");
+  const [workingExperienceError, setWorkingExperienceError] = useState("");
+
+  // =========================================================
+  // INTERNSHIP EXPERIENCE
+  // =========================================================
   const [hasInternship, setHasInternship] = useState(null);
   const [internshipError, setInternshipError] = useState("");
   const [internships, setInternships] = useState([]);
@@ -93,6 +103,19 @@ const WorkExperience = () => {
         if (res?.success && isMounted) {
           const c = res.data?.data || res.data || {};
           const expObj = c.experience || {};
+
+          const savedWorkingExp =
+            expObj.workingExperience ||
+            expObj.totalExperience ||
+            expObj.experienceLevel ||
+            expObj.experience ||
+            c.workingExperience ||
+            c.totalExperience ||
+            "";
+
+          if (savedWorkingExp && isMounted) {
+            setWorkingExperience(normalizeWorkingExperience(savedWorkingExp));
+          }
 
           const rawInternships = expObj.internshipExperiences || expObj.internships || [];
           const rawFullTimes = expObj.fullTimeExperiences || expObj.experiences || [];
@@ -130,6 +153,9 @@ const WorkExperience = () => {
     if (savedData) {
       try {
         const data = savedData;
+        if (data.workingExperience) {
+          setWorkingExperience(normalizeWorkingExperience(data.workingExperience));
+        }
         if (data.hasInternship !== undefined) setHasInternship(data.hasInternship);
         if (data.hasWorkExperience !== undefined) setHasWorkExperience(data.hasWorkExperience);
         if (data.internships?.length) setInternships(data.internships);
@@ -150,6 +176,7 @@ const WorkExperience = () => {
   // AUTO-SAVE TO LOCALSTORAGE
   // =========================================================
   useFormAutoSave("workExperience", {
+    workingExperience,
     hasInternship,
     hasWorkExperience,
     internships,
@@ -185,6 +212,13 @@ const WorkExperience = () => {
   // =========================================================
   const validateForm = () => {
     let valid = true;
+
+    if (!workingExperience) {
+      setWorkingExperienceError("Please select working experience.");
+      valid = false;
+    } else {
+      setWorkingExperienceError("");
+    }
 
     if (hasInternship === null) {
       setInternshipError("Please select Yes or No.");
@@ -256,6 +290,8 @@ const WorkExperience = () => {
     };
 
     const experienceData = {
+      workingExperience: workingExperience || "",
+      totalExperience: workingExperience || "",
       hasInternshipExperience: hasInternship === true,
       internshipExperiences:
         hasInternship === true ? internships.map(transformExperience) : [],
@@ -305,6 +341,23 @@ const WorkExperience = () => {
             <h1 className="text-lg font-semibold text-[#20242A]">
               Work Experience / Internships
             </h1>
+          </div>
+
+          {/* WORKING EXPERIENCE DROPDOWN */}
+          <div className="mb-8">
+            <Select
+              label="Working Experience"
+              value={workingExperience}
+              onChange={(val) => {
+                setWorkingExperience(val);
+                setWorkingExperienceError("");
+              }}
+              options={WORKING_EXPERIENCE_OPTIONS}
+              placeholder="Select working experience"
+              searchPlaceholder="Search working experience..."
+              error={workingExperienceError}
+              labelClassName="text-sm font-medium text-[#343A46]"
+            />
           </div>
 
           {/* INTERNSHIP */}

@@ -179,20 +179,20 @@ function resolveCompanyDetails(j) {
     j.companyId?.organizationName ||
     j.companyId?.name ||
     j.companyName ||
-    (j.company !== "HireShala Partner" ? j.company : null) ||
+    (j.company !== "Hireshala Partner" ? j.company : null) ||
     j.companyDetails?.companyName ||
     j.recruiterId?.companyName ||
     j.organizationName ||
-    "HireShala";
+    "Hireshala";
   const compStr = typeof company === "string" ? company.toLowerCase() : "";
   const isManaged =
-    j.postedByType === "MANAGED_BY_HIRESHALA" ||
-    j.badge === "Managed by HireShala" ||
+    j.postedByType === "MANAGED_BY_Hireshala" ||
+    j.badge === "Managed by Hireshala" ||
     j.badge === "MANAGED" ||
     j.isManaged === true ||
-    j.postedBy === "HireShala" ||
-    compStr.includes("hireshala");
-  const badge = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+    j.postedBy === "Hireshala" ||
+    compStr.includes("Hireshala");
+  const badge = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
   return { company, isManaged, badge };
 }
 
@@ -308,7 +308,7 @@ function isWorkModeOnsite(itemMode) {
 
 function matchesWorkMode(item, workMode) {
   if (workMode === "All") return true;
-  if (workMode === "Managed Hiring" || workMode === "MANAGED") {
+  if (workMode === "Premium Opportunities" || workMode === "MANAGED") {
     return isManagedOpportunity(item);
   }
   const itemMode = (item.workMode || "").toLowerCase();

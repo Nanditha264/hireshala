@@ -39,7 +39,7 @@ export default function TwelveMonthJourney() {
           Your next steps, explained clearly
         </h2>
         <p className="mt-1 text-xs sm:text-sm text-slate-400 font-normal">
-          Registration starts the process. HireShala’s team guides you through the next steps.
+          Registration starts the process. Hireshala’s team guides you through the next steps.
         </p>
       </div>
 

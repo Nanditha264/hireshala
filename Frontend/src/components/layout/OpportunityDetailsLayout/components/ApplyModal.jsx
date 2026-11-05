@@ -1,21 +1,21 @@
 import { useState } from "react";
 import Modal from "../../../Common_ui/Modal/Modal";
 import Input from "../../../Common_ui/Input/Input";
-import FileUpload from "../../../Common_ui/FileUpload/FileUpload";
 import Button from "../../../Common_ui/Button/Button";
-import { createApplication, uploadFileToCloudinary } from "../../../../services/candidate/applicationServices";
+import { createApplication } from "../../../../services/candidate/applicationServices";
+import { sanitizeAndValidateUrl } from "../../../../pages/Candidate/components/ApplyShared/ResumeUpload";
 
 const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 
 const saveAppliedIdToLocalStorage = (opportunityId) => {
   if (!opportunityId) return;
   try {
-    const stored = localStorage.getItem("hireshala_applied_ids");
+    const stored = localStorage.getItem("Hireshala_applied_ids");
     const ids = stored ? JSON.parse(stored) : [];
     const oppIdStr = String(opportunityId);
     if (!ids.includes(oppIdStr)) {
       ids.push(oppIdStr);
-      localStorage.setItem("hireshala_applied_ids", JSON.stringify(ids));
+      localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
     }
   } catch (err) {
     // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)
@@ -23,37 +23,23 @@ const saveAppliedIdToLocalStorage = (opportunityId) => {
 };
 
 const processResumeUpload = async (formResume) => {
-  if (typeof formResume === "string" && formResume.trim()) {
-    let url = formResume.trim();
-    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  const rawUrl = typeof formResume === "string" ? formResume : (formResume?.url || "");
+  const validation = sanitizeAndValidateUrl(rawUrl);
+
+  if (validation.isValid) {
     return {
       success: true,
       data: {
-        url,
+        url: validation.formatted,
         fileName: "Resume Link",
         fileType: "link",
       },
     };
   }
-  if (!(formResume instanceof File)) return { success: true, data: null };
 
-  const uploadRes = await uploadFileToCloudinary(formResume);
-  if (!uploadRes?.success) {
-    return {
-      success: false,
-      error: uploadRes?.message || uploadRes?.error || "Failed to upload resume file.",
-    };
-  }
-
-  const f = uploadRes.data?.data || uploadRes.data;
   return {
-    success: true,
-    data: {
-      url: f?.url || f?.secure_url,
-      publicId: f?.publicId || f?.public_id,
-      fileName: f?.fileName || f?.originalname || formResume.name,
-      fileType: f?.fileType || f?.mimetype || formResume.type,
-    },
+    success: false,
+    error: validation.message || "Please provide a valid resume URL (e.g. Google Drive link).",
   };
 };
 

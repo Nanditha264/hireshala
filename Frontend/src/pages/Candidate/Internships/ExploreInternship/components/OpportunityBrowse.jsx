@@ -133,14 +133,14 @@ const buildDetailedJobItem = (j, selected) => {
     j.companyId?.organizationName ||
     j.companyId?.name ||
     j.companyName ||
-    (j.company !== "HireShala Partner" ? j.company : null) ||
+    (j.company !== "Hireshala Partner" ? j.company : null) ||
     j.companyDetails?.companyName ||
     j.recruiterId?.companyName ||
     j.organizationName ||
-    (selected?.company !== "HireShala Partner" ? selected?.company : null) ||
-    "HireShala";
-  const isManaged = j.postedByType === "MANAGED_BY_HIRESHALA";
-  const badgeText = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+    (selected?.company !== "Hireshala Partner" ? selected?.company : null) ||
+    "Hireshala";
+  const isManaged = j.postedByType === "MANAGED_BY_Hireshala";
+  const badgeText = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
 
   const resp = resolveArrayField(j.roleResponsibilities, selected?.roleResponsibilities, DEFAULT_JOB_DEFAULTS.responsibilities);
   const reqs = resolveArrayField(j.requirements, selected?.requirements, DEFAULT_JOB_DEFAULTS.requirements);
@@ -208,9 +208,9 @@ const buildDetailedInternshipItem = (item, selected) => {
   if (!item) return selected || null;
   const stipendStr = formatStipendString(item?.stipend);
   const loc = formatLocationStr(item?.location, selected?.location);
-  const compName = item?.companyId?.companyName || item?.companyName || selected?.company || "HireShala Partner";
-  const isManaged = item?.postedByType === "MANAGED_BY_HIRESHALA";
-  const badgeText = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+  const compName = item?.companyId?.companyName || item?.companyName || selected?.company || "Hireshala Partner";
+  const isManaged = item?.postedByType === "MANAGED_BY_Hireshala";
+  const badgeText = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
 
   const resp = item.rolesAndResponsibilities
     ? [item.rolesAndResponsibilities]

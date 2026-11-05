@@ -12,6 +12,30 @@ import {
 } from "../repositories/ticket.repository.js";
 
 
+const getOrEnsureRecruiter = async (userId) => {
+  let recruiter = await findRecruiterByUserId(userId);
+  if (!recruiter) {
+    try {
+      const User = (await import("../../auth/models/user.model.js")).default;
+      const Recruiter = (await import("../models/recruiter.model.js")).default;
+      const user = await User.findById(userId);
+      if (user) {
+        recruiter = await Recruiter.create({
+          userId: user._id,
+          firstName: user.firstName || "Recruiter",
+          lastName: user.lastName || "User",
+          companyName: user.companyName || "Organization",
+          companyEmail: user.email,
+          contactNumber: user.phoneNumber || "0000000000",
+          whatsappNumber: user.phoneNumber || "0000000000",
+          profileCompleted: false,
+        });
+      }
+    } catch {}
+  }
+  return recruiter;
+};
+
 /**
  * Create a new support ticket
  */
@@ -19,10 +43,7 @@ export const createRecruiterTicket = async (
   userId,
   ticketData
 ) => {
-
-  // Find recruiter profile
-  const recruiter =
-    await findRecruiterByUserId(userId);
+  const recruiter = await getOrEnsureRecruiter(userId);
 
   if (!recruiter) {
     throw new ApiError(
@@ -31,11 +52,14 @@ export const createRecruiterTicket = async (
     );
   }
 
+  const finalDescription = ticketData.description || ticketData.message || "Support Request";
 
   // Create ticket
   const ticket = await createTicket({
     recruiterId: recruiter._id,
     ...ticketData,
+    description: finalDescription,
+    message: finalDescription,
   });
 
   return ticket;
@@ -53,18 +77,11 @@ export const getRecruiterTickets = async (
   userId,
   filters
 ) => {
-
-  // Find recruiter profile
-  const recruiter =
-    await findRecruiterByUserId(userId);
+  const recruiter = await getOrEnsureRecruiter(userId);
 
   if (!recruiter) {
-    throw new ApiError(
-      404,
-      "Recruiter profile not found"
-    );
+    return { tickets: [], pagination: { total: 0, page: 1, limit: 10, totalPages: 0 } };
   }
-
 
   return await findTicketsByRecruiterId(
     recruiter._id,
@@ -82,10 +99,7 @@ export const getRecruiterTicket = async (
   userId,
   ticketNumber
 ) => {
-
-  // Find recruiter profile
-  const recruiter =
-    await findRecruiterByUserId(userId);
+  const recruiter = await getOrEnsureRecruiter(userId);
 
   if (!recruiter) {
     throw new ApiError(
@@ -94,13 +108,11 @@ export const getRecruiterTicket = async (
     );
   }
 
-
   const ticket =
     await findTicketByNumber(
       ticketNumber,
       recruiter._id
     );
-
 
   if (!ticket) {
     throw new ApiError(
@@ -108,7 +120,6 @@ export const getRecruiterTicket = async (
       "Ticket not found"
     );
   }
-
 
   return ticket;
 };
@@ -125,19 +136,11 @@ export const getRecruiterTicket = async (
 export const getRecruiterTicketStats = async (
   userId
 ) => {
-
-  // Find recruiter profile
-  const recruiter =
-    await findRecruiterByUserId(userId);
-
+  const recruiter = await getOrEnsureRecruiter(userId);
 
   if (!recruiter) {
-    throw new ApiError(
-      404,
-      "Recruiter profile not found"
-    );
+    return { total: 0, open: 0, resolved: 0, pending: 0 };
   }
-
 
   return await getTicketStatsByRecruiterId(
     recruiter._id

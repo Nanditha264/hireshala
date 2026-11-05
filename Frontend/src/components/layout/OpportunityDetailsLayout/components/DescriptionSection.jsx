@@ -1,5 +1,7 @@
 
 
+import PremiumOpportunityBanner from "../../../cards/OpportunityCard/PremiumOpportunityBanner";
+
 const renderHtmlOrList = (content) => {
   if (!content) return null;
 
@@ -45,6 +47,9 @@ export default function DescriptionSection({
 }) {
   return (
     <div className="mt-10 space-y-8 text-slate-700 leading-relaxed text-[15px]">
+      {/* Mini Premium Banner (Above About the Role) */}
+      <PremiumOpportunityBanner variant="mini" />
+
       {/* About the Role */}
       {description && (
         <div className="flex flex-col gap-2">
@@ -69,10 +74,10 @@ export default function DescriptionSection({
         </div>
       )}
 
-      {/* Eligibility */}
+      {/* Who Can Apply */}
       {eligibility && (Array.isArray(eligibility) ? eligibility.length > 0 : Boolean(eligibility)) && (
         <div className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-[#0D1B3E]">Eligibility</h2>
+          <h2 className="text-lg font-bold text-[#0D1B3E]">Who Can Apply</h2>
           {renderHtmlOrList(eligibility)}
         </div>
       )}

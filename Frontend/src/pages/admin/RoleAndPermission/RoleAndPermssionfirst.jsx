@@ -20,11 +20,12 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
+import ViewButton from "../../../components/admin/common/ViewButton";
 const subAdmins = [
   {
     id: 1,
     name: "Rohan Sharma",
-    email: "rohan@hireshala.com",
+    email: "rohan@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Limited Access",
@@ -34,7 +35,7 @@ const subAdmins = [
   {
     id: 2,
     name: "Anjanay Verma",
-    email: "anjanay@hireshala.com",
+    email: "anjanay@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -44,7 +45,7 @@ const subAdmins = [
   {
     id: 3,
     name: "Vikram Singh",
-    email: "vikram@hireshala.com",
+    email: "vikram@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -54,7 +55,7 @@ const subAdmins = [
   {
     id: 4,
     name: "Priya Sharma",
-    email: "priya@hireshala.com",
+    email: "priya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -64,7 +65,7 @@ const subAdmins = [
   {
     id: 5,
     name: "Rahul Mehta",
-    email: "rahul@hireshala.com",
+    email: "rahul@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Limited Access",
@@ -74,7 +75,7 @@ const subAdmins = [
   {
     id: 6,
     name: "Aman Gupta",
-    email: "aman@hireshala.com",
+    email: "aman@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Full Access",
@@ -84,7 +85,7 @@ const subAdmins = [
   {
     id: 7,
     name: "Neha Kapoor",
-    email: "neha@hireshala.com",
+    email: "neha@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Limited Access",
@@ -94,7 +95,7 @@ const subAdmins = [
   {
     id: 8,
     name: "Arjun Malhotra",
-    email: "arjun@hireshala.com",
+    email: "arjun@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -104,7 +105,7 @@ const subAdmins = [
   {
     id: 9,
     name: "Sneha Patel",
-    email: "sneha@hireshala.com",
+    email: "sneha@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -114,7 +115,7 @@ const subAdmins = [
   {
     id: 10,
     name: "Karan Joshi",
-    email: "karan@hireshala.com",
+    email: "karan@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -124,7 +125,7 @@ const subAdmins = [
   {
     id: 11,
     name: "Pooja Verma",
-    email: "pooja@hireshala.com",
+    email: "pooja@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -134,7 +135,7 @@ const subAdmins = [
   {
     id: 12,
     name: "Nikhil Jain",
-    email: "nikhil@hireshala.com",
+    email: "nikhil@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -144,7 +145,7 @@ const subAdmins = [
   {
     id: 13,
     name: "Aditi Singh",
-    email: "aditi@hireshala.com",
+    email: "aditi@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -154,7 +155,7 @@ const subAdmins = [
   {
     id: 14,
     name: "Ritesh Kumar",
-    email: "ritesh@hireshala.com",
+    email: "ritesh@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -164,7 +165,7 @@ const subAdmins = [
   {
     id: 15,
     name: "Simran Kaur",
-    email: "simran@hireshala.com",
+    email: "simran@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -174,7 +175,7 @@ const subAdmins = [
   {
     id: 16,
     name: "Mohit Agarwal",
-    email: "mohit@hireshala.com",
+    email: "mohit@Hireshala.com",
     password: "siddhant",
     role: "Finance Executive",
     access: "Limited Access",
@@ -184,7 +185,7 @@ const subAdmins = [
   {
     id: 17,
     name: "Kavya Nair",
-    email: "kavya@hireshala.com",
+    email: "kavya@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Full Access",
@@ -194,7 +195,7 @@ const subAdmins = [
   {
     id: 18,
     name: "Aditya Rao",
-    email: "aditya@hireshala.com",
+    email: "aditya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Limited Access",
@@ -204,7 +205,7 @@ const subAdmins = [
   {
     id: 19,
     name: "Megha Shah",
-    email: "megha@hireshala.com",
+    email: "megha@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -214,7 +215,7 @@ const subAdmins = [
   {
     id: 20,
     name: "Varun Malhotra",
-    email: "varun@hireshala.com",
+    email: "varun@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -224,7 +225,7 @@ const subAdmins = [
   {
     id: 21,
     name: "Isha Gupta",
-    email: "isha@hireshala.com",
+    email: "isha@Hireshala.com",
     password: "siddhant",
     role: "Training Coordinator",
     access: "Full Access",
@@ -234,7 +235,7 @@ const subAdmins = [
   {
     id: 22,
     name: "Yash Tiwari",
-    email: "yash@hireshala.com",
+    email: "yash@Hireshala.com",
     password: "siddhant",
     role: "Support Executive",
     access: "Limited Access",
@@ -244,7 +245,7 @@ const subAdmins = [
   {
     id: 23,
     name: "Riya Mehta",
-    email: "riya@hireshala.com",
+    email: "riya@Hireshala.com",
     password: "siddhant",
     role: "Placement Officer",
     access: "Full Access",
@@ -254,7 +255,7 @@ const subAdmins = [
   {
     id: 24,
     name: "Abhishek Joshi",
-    email: "abhishek@hireshala.com",
+    email: "abhishek@Hireshala.com",
     password: "siddhant",
     role: "Corporate Relations",
     access: "Limited Access",
@@ -264,7 +265,7 @@ const subAdmins = [
   {
     id: 25,
     name: "Tanvi Kapoor",
-    email: "tanvi@hireshala.com",
+    email: "tanvi@Hireshala.com",
     password: "siddhant",
     role: "HR Manager",
     access: "Full Access",
@@ -274,7 +275,7 @@ const subAdmins = [
   {
     id: 26,
     name: "Saurabh Mishra",
-    email: "saurabh@hireshala.com",
+    email: "saurabh@Hireshala.com",
     password: "siddhant",
     role: "Operations Admin",
     access: "Limited Access",
@@ -934,7 +935,7 @@ function ConfigureSubAdminModal({ onClose }) {
               onChange={(event) =>
                 handleChange("email", event.target.value)
               }
-              placeholder="agam@hireshala.com"
+              placeholder="agam@Hireshala.com"
               className={`${inputClass} ${errors.email ? "border-red-500" : ""
                 }`}
             />
@@ -1191,40 +1192,28 @@ function ConfigureSubAdminModal({ onClose }) {
 function StatisticsCard({
   label,
   value,
-  icon: Icon,
-  iconBg,
-  iconColor,
-  valueColor,
+  subtext,
 }) {
   return (
     <div
-      className="flex h-[132px] cursor-pointer items-center rounded-[20px] border border-transparent bg-white px-8
-        transition-all duration-200 ease-in-out
-        hover:-translate-y-1
-        hover:border-[#d9e5f5]
-        hover:shadow-lg"
+      className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between min-h-[96px] font-['Inter',sans-serif]"
     >
-      <div
-        className={`flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[20px] ${iconBg}`}
-      >
-        <Icon
-          size={36}
-          strokeWidth={2.2}
-          className={iconColor}
-        />
-      </div>
-
-      <div className="ml-5">
-        <p className="text-[14px] font-medium text-[#8a9ab5]">
-          {label}
-        </p>
-
-        <h2
-          className={`mt-0.5 text-[38px] font-bold leading-none ${valueColor}`}
+      <div>
+        <span
+          className="text-[11px] sm:text-xs font-normal text-slate-400 block mb-1 truncate"
+          title={label}
         >
-          {value}
-        </h2>
+          {label}
+        </span>
+        <span className="text-xl sm:text-2xl font-semibold text-slate-700 tracking-tight leading-snug block">
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </span>
       </div>
+      {subtext && (
+        <p className="text-[11px] text-slate-400 font-normal mt-1">
+          {subtext}
+        </p>
+      )}
     </div>
   );
 }
@@ -1232,20 +1221,20 @@ function PasswordCell({ admin, visible, onToggle }) {
   const passwordVisible = visible[admin.id];
 
   return (
-    <td className="px-4 py-4">
-      <div className="flex items-center gap-2 text-[13px] text-[#667085]">
-        <span className="min-w-[75px]">
+    <td className="px-3 py-2.5">
+      <div className="flex items-center gap-2 text-[11px] text-slate-500 font-normal">
+        <span className="min-w-[65px]">
           {passwordVisible ? admin.password : "••••••••"}
         </span>
 
         <button
           type="button"
           onClick={() => onToggle(admin.id)}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-[#667085] transition hover:bg-[#eef4fb] hover:text-[#174487]"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           aria-label={passwordVisible ? "Hide password" : "Show password"}
           title={passwordVisible ? "Hide password" : "Show password"}
         >
-          {passwordVisible ? <Eye size={16} /> : <EyeOff size={16} />}
+          {passwordVisible ? <Eye size={13} /> : <EyeOff size={13} />}
         </button>
       </div>
     </td>
@@ -1262,18 +1251,18 @@ const ROLE_STYLES = {
 }; function StatusBadge({ value, type }) {
   const styles = {
     access: {
-      "Full Access": "bg-[#e7f6eb] text-[#39804c]",
-      "Limited Access": "bg-[#ffe8e8] text-[#d34c4c]",
+      "Full Access": "bg-[#e7f6eb] text-[#39804c] border border-emerald-200/60",
+      "Limited Access": "bg-[#ffe8e8] text-[#d34c4c] border border-rose-200/60",
     },
     status: {
-      Active: "bg-[#e8f6eb] text-[#38804c]",
-      Inactive: "bg-[#ffe8e8] text-[#d34c4c]",
+      Active: "bg-[#e8f6eb] text-[#38804c] border border-emerald-200/60",
+      Inactive: "bg-[#ffe8e8] text-[#d34c4c] border border-rose-200/60",
     },
   };
 
   return (
     <span
-      className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold ${styles[type][value]
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-normal ${styles[type][value]
         }`}
     >
       {value}
@@ -1293,15 +1282,15 @@ function AdminTable({
   onRowsPerPageChange,
 }) {
   const headers = [
-    "S.NO",
-    "NAME",
-    "EMAIL",
-    "PASSWORD",
-    "ROLE",
-    "ACCESS",
-    "EXPIRY DATE",
-    "STATUS",
-    "ACTION",
+    "S.No",
+    "Name",
+    "Email",
+    "Password",
+    "Role",
+    "Access",
+    "Expiry Date",
+    "Status",
+    "Action",
   ];
 
   return (
@@ -1321,12 +1310,13 @@ function AdminTable({
           </colgroup>
 
           <thead>
-            <tr className="border-b border-[#e4e9ef] bg-[#f8fafc]">
+            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               {headers.map((header) => (
                 <th
                   key={header}
-                  className={`px-4 py-4 text-left text-[12px] font-bold text-[#667085] ${header === "ACTION" ? "text-center" : ""
-                    }`}
+                  className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${
+                    header === "Action" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.No" ? "text-center w-12" : "text-left"
+                  }`}
                 >
                   {header}
                 </th>
@@ -1334,27 +1324,27 @@ function AdminTable({
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {admins.map((admin, index) => (
               <tr
                 key={admin.id}
-                className="border-b border-[#edf0f3] last:border-0 hover:bg-[#fafcff]"
+                className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
               >
                 {/* S.NO */}
-                <td className="px-4 py-4 text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
                   {(currentPage - 1) * rowsPerPage + index + 1}
                 </td>
 
                 {/* NAME */}
-                <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] font-medium text-[#263238]">
+                <td className="px-3 py-2.5">
+                  <p className="truncate whitespace-nowrap font-normal text-slate-700">
                     {admin.name}
                   </p>
                 </td>
 
                 {/* EMAIL */}
-                <td className="px-4 py-4">
-                  <p className="truncate whitespace-nowrap text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5">
+                  <p className="truncate whitespace-nowrap font-normal text-slate-500">
                     {admin.email}
                   </p>
                 </td>
@@ -1367,9 +1357,9 @@ function AdminTable({
                 />
 
                 {/* ROLE */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5">
                   <span
-                    className={`whitespace-nowrap text-[13px] font-medium ${ROLE_STYLES[admin.role] || "text-[#667085]"
+                    className={`whitespace-nowrap text-[11px] font-normal ${ROLE_STYLES[admin.role] || "text-slate-600"
                       }`}
                   >
                     {admin.role}
@@ -1377,7 +1367,7 @@ function AdminTable({
                 </td>
 
                 {/* ACCESS */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5 whitespace-nowrap">
                   <StatusBadge
                     value={admin.access}
                     type="access"
@@ -1385,12 +1375,12 @@ function AdminTable({
                 </td>
 
                 {/* EXPIRY DATE */}
-                <td className="px-4 py-4 text-[13px] text-[#667085]">
+                <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
                   {admin.date}
                 </td>
 
                 {/* STATUS */}
-                <td className="px-4 py-4">
+                <td className="px-3 py-2.5 whitespace-nowrap">
                   <StatusBadge
                     value={admin.status}
                     type="status"
@@ -1398,16 +1388,9 @@ function AdminTable({
                 </td>
 
                 {/* ACTION */}
-                <td className="px-4 py-4 text-center">
-                  <Link
-                    to="../total-sub-admin"
-                    className="inline-flex h-[32px] w-[76px] cursor-pointer items-center justify-center rounded-md px-3 text-xs font-medium text-white shadow-xs transition-colors hover:opacity-90"
-                    style={{
-                      background:
-                        "linear-gradient(90deg, rgb(26, 86, 219) 0%, rgb(14, 46, 117) 100%)",
-                    }}
-                  >
-                    View
+                <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                  <Link to="../total-sub-admin">
+                    <ViewButton label="View" />
                   </Link>
                 </td>
               </tr>

@@ -18,39 +18,55 @@ const InternshipPostListing = lazy(() => import("../pages/admin/PostedInternship
 const StudentAccountStatus = lazy(() => import("../pages/admin/StudentManagement/StudentAccountStatus"));
 const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
 const PaymentManagement = lazy(() => import("../pages/admin/PaymentManagement/PaymentManagement"));
-const CareerGuidance = lazy(() => import("../pages/admin/CareerGuidance/CareerGuidance"));
+const CareerSupport = lazy(() => import("../pages/admin/CareerSupport/CareerSupport"));
 const MyProfile = lazy(() => import("../pages/admin/MyProfile/MyProfile"));
 const JobsPostListing = lazy(() => import("../pages/admin/PostedJobsListing/JobsPostListing"));
 const RecruiterAccountStatus = lazy(() => import("../pages/admin/RecruiterAccountStatus/RecruiterAccountStatus"));
 const EnquiryPremiumInternship = lazy(() => import("../pages/admin/EnquiryPremiumInternship/EnquiryPage"));
+const ContactUsEnquiries = lazy(() => import("../pages/admin/ContactUsEnquiries/ContactUsEnquiries"));
+const CollegeEnquiries = lazy(() => import("../pages/admin/CollegeEnquiries/CollegeEnquiries"));
+const CompanyEnquiries = lazy(() => import("../pages/admin/CompanyEnquiries/CompanyEnquiries"));
+const CompanyLogoManagement = lazy(() => import("../pages/admin/CompanyLogo/CompanyLogoManagement"));
 const EnrollInternshipProgram = lazy(() => import("../pages/admin/EnrollInternship/EnrollInternshipProgram"));
 const RoleandPermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermissionSecond"));
 const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleAndPermssionfirst"));
+const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHiring"));
+const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
+const PricingControls = lazy(() => import("../pages/admin/PricingControls/PricingControls"));
 
 const AdminRouter = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
-        {/* <Route element={<ProtectedRoute redirectTo="/candidate-login" allowedRoles={["admin", "sub-admin"]} />}> */}
+        {/* Common predictable /admin/login route is disabled to prevent automated guessing */}
         {/* Admin Layout */}
         <Route path="/" element={<AdminLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="industry-partners" element={<IndustryPartners />} />
           <Route path="content-management" element={<ContentManagement />} />
-          <Route path="career-support" element={<CareerGuidance />} />
+          <Route path="career-support" element={<CareerSupport />} />
           <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
           <Route path="internship-posted-list" element={<InternshipPostListing />} />
           <Route path="job-posted-list" element={<JobsPostListing />} />
           <Route path="premium-internship-program" element={<EnquiryPremiumInternship />} />
+          <Route path="contact-us-enquiries" element={<ContactUsEnquiries />} />
+          <Route path="college-enquiries" element={<CollegeEnquiries />} />
+          <Route path="company-enquiries" element={<CompanyEnquiries />} />
+          <Route path="company-logo" element={<CompanyLogoManagement />} />
           <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
           <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
           <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
           <Route path="account-status-student" element={<StudentAccountStatus />} />
+          <Route path="user-management" element={<StudentAccountStatus />} />
           <Route path="payment-management" element={<PaymentManagement />} />
+          <Route path="managed-hiring" element={<ManagedHiring />} />
+          <Route path="selection-tracker" element={<SelectionTracker />} />
           <Route path="recruiter-account-management" element={<RecruiterManagement />} />
           <Route path="role-and-permission" element={<RolePermission />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="pricing-controls" element={<PricingControls />} />
+          <Route path="portal-settings/pricing-controls" element={<PricingControls />} />
           <Route path="total-sub-admin" element={<RoleandPermission />} />
           <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
           <Route path="dashboard/add-employer" element={<AddEmployer />} />

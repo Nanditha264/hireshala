@@ -22,11 +22,11 @@ export default function InternshipList() {
 
   // Dynamic SEO Integration
   useSEO({
-    title: "Explore Internship Opportunities | HireShala",
-    description: "Discover verified hybrid, remote, and onsite internship opportunities at leading companies including Microsoft, Google, Swiggy, Adobe, and Swiggy, managed directly by HireShala.",
+    title: "Explore Internship Opportunities | Hireshala",
+    description: "Discover verified hybrid, remote, and onsite internship opportunities at leading companies including Microsoft, Google, Swiggy, Adobe, and Swiggy, managed directly by Hireshala.",
     canonical: `${window.location.origin}/internships`,
-    ogTitle: "Explore High-Quality Internships - HireShala",
-    ogDescription: "Apply to premium software engineering, UI/UX, product, and business internships. Verified directly by HireShala.",
+    ogTitle: "Explore High-Quality Internships - Hireshala",
+    ogDescription: "Apply to premium software engineering, UI/UX, product, and business internships. Verified directly by Hireshala.",
     ogType: "website"
   });
 

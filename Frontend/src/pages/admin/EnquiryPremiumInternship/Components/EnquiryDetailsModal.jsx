@@ -45,10 +45,13 @@ export default function EnquiryDetailsModal({ enquiry, onClose, onStatusChange }
           <ProfileSummary name={enquiry.name} email={enquiry.email} status={enquiry.status} />
 
           <div className="rounded-2xl border border-gray-100 bg-[#f8f9fc]/60 p-5 flex flex-col gap-3">
+            <DetailField label="Unique ID" value={enquiry.uniqueId} />
             <DetailField label="Name" value={enquiry.name} />
             <DetailField label="Email" value={enquiry.email} />
             <DetailField label="Mobile No." value={enquiry.mobile || enquiry.whatsapp} />
-            <DescriptionBox label="Discription" text={enquiry.description} />
+            <DetailField label="Internship Profile" value={enquiry.internshipProfile} />
+            <DetailField label="Enquiry Date" value={enquiry.enquiryDate} />
+            <DescriptionBox label="Description" text={enquiry.description} />
           </div>
         </div>
 

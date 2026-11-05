@@ -95,7 +95,7 @@ const FormFooter = ({
               }`}
             >
               {isPremium ? <Sparkles size={13} /> : <CheckCircle2 size={13} />}
-              {isPremium ? "Premium Featured" : "Free Plan"}
+              {isPremium ? "Starter (Per Job Post)" : "Free Plan"}
             </span>
           </div>
 
@@ -104,7 +104,7 @@ const FormFooter = ({
             <span className="text-slate-500 font-medium">Application Limit</span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200/80">
               <Users size={13} className="text-slate-400" />
-              {isPremium ? "1,000 applications" : "50 applications"}
+              {isPremium ? "Unlimited applications" : "50 applications"}
             </span>
           </div>
         </div>
@@ -144,24 +144,24 @@ const FormFooter = ({
         </div>
 
         {/* Right: Save as Draft, Cancel & Publish Buttons */}
-        <div className="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 w-full sm:w-auto">
           {onSaveDraft && (
             <button
               type="button"
               disabled={isAnyLoading}
               onClick={onSaveDraft}
-              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 h-11 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 hover:text-[#003996] hover:border-blue-300 font-bold text-sm transition-all shadow-xs ${
+              className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#2563EB] hover:border-blue-300 font-semibold text-xs transition-all shadow-xs ${
                 isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
               }`}
             >
               {isSavingDraft ? (
                 <>
-                  <span className="w-4 h-4 rounded-full border-2 border-slate-600 border-t-transparent animate-spin shrink-0" />
+                  <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-600 border-t-transparent animate-spin shrink-0" />
                   <span>Saving Draft...</span>
                 </>
               ) : (
                 <>
-                  <Save size={16} />
+                  <Save size={14} />
                   <span>Save as Draft</span>
                 </>
               )}
@@ -172,7 +172,7 @@ const FormFooter = ({
             type="button"
             disabled={isAnyLoading}
             onClick={handleCancel}
-            className={`flex-1 sm:flex-none px-5 h-11 rounded-xl border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-bold text-sm transition-all shadow-xs ${
+            className={`flex-1 sm:flex-none px-4 h-10 rounded-xl border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-semibold text-xs transition-all shadow-xs ${
               isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
             }`}
           >
@@ -182,19 +182,19 @@ const FormFooter = ({
           <button
             type="submit"
             disabled={isAnyLoading}
-            className={`flex-1 sm:flex-none px-6 h-11 rounded-xl bg-[#003996] hover:bg-[#002D7A] text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 ${
+            className={`flex-1 sm:flex-none px-5 h-10 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 ${
               isAnyLoading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer active:scale-98'
             }`}
           >
             {isSubmitting ? (
               <>
-                <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin shrink-0" />
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-white border-t-transparent animate-spin shrink-0" />
                 <span>Publishing...</span>
               </>
             ) : (
               <>
                 <span>Publish {isInternship ? 'Internship' : 'Job'}</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={14} />
               </>
             )}
           </button>

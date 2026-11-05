@@ -1,8 +1,8 @@
 import companyLogo from "../../../../assets/images/company_logo.svg";
 
 const internshipData = {
-  company: "HireShala",
-  managedBy: "MANAGED BY HIRESHALA",
+  company: "Hireshala",
+  managedBy: "MANAGED BY Hireshala",
   title: "Software Engineering Intern",
   location: "Pune, Maharashtra",
   duration: "2 Months",

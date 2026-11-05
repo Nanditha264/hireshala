@@ -252,7 +252,7 @@ const RecruiterProfile = () => {
 
           {/* Bottom Footer Note */}
           <p className="text-center text-[11px] sm:text-xs text-slate-400 mt-4 leading-normal">
-            HireShala Recruiter Portal · Keep your account information accurate and up to date.
+            Hireshala Recruiter Portal · Keep your account information accurate and up to date.
           </p>
         </div>
       )}

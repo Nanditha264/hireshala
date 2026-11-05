@@ -18,7 +18,7 @@ const TrackerHeader = ({ activeTab, setActiveTab }) => {
         </div>
         {/* Tracker Description */}
         <p className="font-hanken text-xs leading-relaxed text-[#64748B] sm:text-sm">
-          Monitor the progress and stages of your submitted job and internship applications.
+        Keep track of your job and internship applications.
         </p>
       </div>
       {/* RIGHT SIDE - STATISTICS CARDS */}

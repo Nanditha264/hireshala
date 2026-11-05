@@ -139,12 +139,60 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
     salarySubtext: isIntern ? "Stipend / Month" : "Salary",
     status: normalizedStatus,
     action: normalizedStatus === "Shortlisted" ? "Schedule Interview" : "View Profile",
-    resume: candidateInfo.resume || item.resume || {
-      url: candidateInfo.resumeUrl || item.resumeUrl,
-      email: candidateInfo.email || item.email,
-      phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile,
-      location: candidateInfo.location || item.location,
-    },
+    resumeUrl: (() => {
+      const raw =
+        candidateInfo.resumeUrl ||
+        item.resumeUrl ||
+        (typeof candidateInfo.resume === "string" ? candidateInfo.resume : null) ||
+        candidateInfo.resume?.url ||
+        candidateInfo.resume?.secureUrl ||
+        (typeof item.resume === "string" ? item.resume : null) ||
+        item.resume?.url ||
+        item.resume?.secureUrl ||
+        (typeof item.resumeId === "string" ? item.resumeId : null) ||
+        item.resumeId?.url ||
+        item.resumeId?.secureUrl ||
+        null;
+      if (!raw || typeof raw !== "string" || !raw.trim()) return null;
+      const trimmed = raw.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    })(),
+    resume: (() => {
+      const rawResume = candidateInfo.resume || item.resume || item.resumeId || null;
+      const rawUrl =
+        candidateInfo.resumeUrl ||
+        item.resumeUrl ||
+        (typeof candidateInfo.resume === "string" ? candidateInfo.resume : null) ||
+        candidateInfo.resume?.url ||
+        candidateInfo.resume?.secureUrl ||
+        (typeof item.resume === "string" ? item.resume : null) ||
+        item.resume?.url ||
+        item.resume?.secureUrl ||
+        (typeof item.resumeId === "string" ? item.resumeId : null) ||
+        item.resumeId?.url ||
+        item.resumeId?.secureUrl ||
+        null;
+      const formattedUrl = rawUrl && typeof rawUrl === "string" && rawUrl.trim()
+        ? (/^https?:\/\//i.test(rawUrl.trim()) ? rawUrl.trim() : `https://${rawUrl.trim()}`)
+        : "";
+
+      return typeof rawResume === "object" && rawResume !== null
+        ? {
+            ...rawResume,
+            url: formattedUrl || rawResume.url || rawResume.secureUrl || "",
+            secureUrl: formattedUrl || rawResume.secureUrl || rawResume.url || "",
+            email: candidateInfo.email || item.email || rawResume.email,
+            phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || rawResume.phone,
+            location: candidateInfo.location || item.location || rawResume.location,
+          }
+        : {
+            url: formattedUrl,
+            secureUrl: formattedUrl,
+            email: candidateInfo.email || item.email,
+            phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile,
+            location: candidateInfo.location || item.location,
+          };
+    })(),
     shortlistedOn: formatDisplayDate(item.updatedAt || item.createdAt),
     selectedOn: formatDisplayDate(item.updatedAt || item.createdAt),
     appliedDate: formatDateISO(item.createdAt || item.appliedDate),

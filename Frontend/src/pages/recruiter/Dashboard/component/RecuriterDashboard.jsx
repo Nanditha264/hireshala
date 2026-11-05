@@ -117,10 +117,16 @@ const RecuriterDashboard = () => {
             : [];
       }
 
+      const getOpportunityStatus = (item) => {
+        const raw = String(item.status || "").toUpperCase();
+        if (raw === "CLOSED" || raw === "EXPIRED") return "Closed";
+        if (raw.includes("REVIEW")) return "Under Review";
+        if (raw === "DRAFT") return "Draft";
+        if (raw.includes("REJECT")) return "Rejected";
+        return "Active";
+      };
+
       const mappedJobs = jobsList.map((item) => {
-        const isClosed =
-          String(item.status || "").toUpperCase() === "CLOSED" ||
-          String(item.status || "").toUpperCase() === "EXPIRED";
         return {
           id: item._id || item.id,
           _id: item._id || item.id,
@@ -129,7 +135,8 @@ const RecuriterDashboard = () => {
             "Software Developer"
           ),
           type: "Job",
-          status: isClosed ? "Closed" : "Active",
+          status: getOpportunityStatus(item),
+          rawStatus: String(item.status || "").toUpperCase(),
           department: parseFieldString(
             item.department || item.category,
             "Engineering"
@@ -148,9 +155,6 @@ const RecuriterDashboard = () => {
       });
 
       const mappedInternships = internList.map((item) => {
-        const isClosed =
-          String(item.status || "").toUpperCase() === "CLOSED" ||
-          String(item.status || "").toUpperCase() === "EXPIRED";
         return {
           id: item._id || item.id,
           _id: item._id || item.id,
@@ -159,7 +163,8 @@ const RecuriterDashboard = () => {
             "Marketing Intern"
           ),
           type: "Internship",
-          status: isClosed ? "Closed" : "Active",
+          status: getOpportunityStatus(item),
+          rawStatus: String(item.status || "").toUpperCase(),
           department: parseFieldString(
             item.department || item.category,
             "Marketing"
@@ -450,9 +455,7 @@ const RecuriterDashboard = () => {
           opportunities={opportunities}
           loading={loading}
           onApplications={handleApplicationsClick}
-          onEdit={handleOpenEdit}
           onClose={handleOpenClose}
-          onReopen={handleOpenReopen}
           onDelete={handleOpenDelete}
         />
       </div>

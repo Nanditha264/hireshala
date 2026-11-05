@@ -7,7 +7,7 @@ import { LuFileText } from "react-icons/lu";
 import {
   LayoutDashboard,
   Briefcase,
-  
+
   File,
   GraduationCap,
   Sparkles,
@@ -16,9 +16,14 @@ import {
   Rocket,
   UserCheck,
   CreditCard,
-  UserCog,
   ShieldCheck,
   Compass,
+  Mail,
+  School,
+  Building2,
+  Images,
+  ClipboardCheck,
+  SlidersHorizontal,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -29,25 +34,90 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: LayoutDashboard,
     },
     {
-      name: "Industry Partners",
-      path: "/admin/industry-partners",
-      icon: PiBuildings,
+      name: "User Management",
+      path: "/admin/user-management",
+      icon: LuUsers,
+    },
+    {
+      name: "Career Support",
+      path: "/admin/career-support",
+      icon: Compass,
+    },
+
+
+    {
+      name: "student Contact Us Enquiries",
+      path: "/admin/contact-us-enquiries",
+      icon: Mail,
+    },
+    {
+      name: "College Partnership",
+      path: "/admin/college-enquiries",
+      icon: School,
+    },
+    {
+      name: "Company Enquiries",
+      path: "/admin/company-enquiries",
+      icon: Building2,
+    },
+    {
+      name: "Company List",
+      path: "/admin/company-logo",
+      icon: Images,
+    },
+    {
+      name: "Internship Program Enquiries",
+      path: "/admin/premium-internship-program",
+      icon: Sparkles,
+    },
+    {
+      name: "Corporate Launchpad Enquiries",
+      path: "/admin/corporate-launchpad-program",
+      icon: Award,
+    },
+    {
+      name: "Enroll Internship Program",
+      path: "/admin/enroll-internship-program",
+      icon: GraduationCap,
+    },
+    {
+      name: "Enroll Corporate Launchpad",
+      path: "/admin/enroll-launchpad-program",
+      icon: Rocket,
+    },
+
+    {
+      name: "Payment Management",
+      path: "/admin/payment-management",
+      icon: CreditCard,
+    },
+    {
+      name: "Pricing Controls",
+      path: "/admin/pricing-controls",
+      icon: SlidersHorizontal,
+    },
+    {
+      name: "Managed Hiring",
+      path: "/admin/managed-hiring",
+      icon: UserCheck,
+    },
+    {
+      name: "Selected Student Tracker",
+      path: "/admin/selection-tracker",
+      icon: ClipboardCheck,
     },
     {
       name: "Content Management",
       path: "/admin/content-management",
       icon: Briefcase,
     },
-    {
-      name: "Career Guidance",
-      path: "/admin/career-support",
-      icon: Compass,
-    },
+
     {
       name: "Recruiter Account Status",
       path: "/admin/recruiter-account-status",
       icon: LuUsers,
     },
+
     {
       name: "Internship Posted List",
       path: "/admin/internship-posted-list",
@@ -58,45 +128,19 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/job-posted-list",
       icon: LuFileText,
     },
-    {
-      name: "Premium Internship Program",
-      path: "/admin/premium-internship-program",
-      icon: Sparkles,
-    },
-    {
-      name: "Enroll Internship Program",
-      path: "/admin/enroll-internship-program",
-      icon: GraduationCap,
-    },
-    {
-      name: "Corporate Launchpad Program",
-      path: "/admin/corporate-launchpad-program",
-      icon: Award,
-    },
-    {
-      name: "Enroll Launchpad Program",
-      path: "/admin/enroll-launchpad-program",
-      icon: Rocket,
-    },
-    {
-      name: "Account Status (Student)",
-      path: "/admin/account-status-student",
-      icon: UserCheck,
-    },
-    {
-      name: "Payment Management",
-      path: "/admin/payment-management",
-      icon: CreditCard,
-    },
-    {
-      name: "Recruiter Account Management",
-      path: "/admin/recruiter-account-management",
-      icon: UserCog,
-    },
+
+
+
+
     {
       name: "Role and Permission",
       path: "/admin/role-and-permission",
       icon: ShieldCheck,
+    },
+    {
+      name: "Industry Partners",
+      path: "/admin/industry-partners",
+      icon: PiBuildings,
     },
   ];
 
@@ -108,7 +152,7 @@ const AdminSidebar = ({ closeSidebar }) => {
 
   return (
     <div className="w-[310px] h-full bg-white border-r border-gray-200 overflow-y-auto shrink-0 flex flex-col">
-      
+
       {/* Navigation Links */}
       <nav className="flex-1 py-6 px-4 flex flex-col gap-2">
         {menuItems.map((item) => {
@@ -120,19 +164,18 @@ const AdminSidebar = ({ closeSidebar }) => {
               to={item.path}
               onClick={handleClose}
               className={({ isActive }) =>
-                `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
-                text-[15px] font-medium transition-colors
-                ${
-                  isActive
-                    ? "bg-[#E7EEF8] text-[#012C95]"
-                    : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
+                `group w-full flex items-center gap-3 px-4 py-2 rounded-lg
+                text-[13px] font-medium transition-colors
+                ${isActive
+                  ? "bg-[#E7EEF8] text-[#012C95]"
+                  : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <Icon
-                    size={20}
+                    size={16}
                     strokeWidth={2}
                     className={
                       isActive
@@ -158,18 +201,17 @@ const AdminSidebar = ({ closeSidebar }) => {
           onClick={handleClose}
           className={({ isActive }) =>
             `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
-            text-[15px] font-medium transition-colors
-            ${
-              isActive
-                ? "bg-[#E7EEF8] text-[#012C95]"
-                : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
+            text-[13px] font-medium transition-colors
+            ${isActive
+              ? "bg-[#E7EEF8] text-[#012C95]"
+              : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
             }`
           }
         >
           {({ isActive }) => (
             <>
               <Settings
-                size={20}
+                size={16}
                 strokeWidth={2}
                 className={
                   isActive

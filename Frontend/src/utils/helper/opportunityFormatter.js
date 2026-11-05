@@ -59,13 +59,13 @@ export const isManagedOpportunity = (item) => {
 
   return (
     item.isManaged === true ||
-    item.badge === "Managed by HireShala" ||
+    item.badge === "Managed by Hireshala" ||
     item.badge === "MANAGED" ||
     badgeLower.includes("managed") ||
-    postedByLower === "hireshala" ||
-    postedByTypeLower === "managed_by_hireshala" ||
-    rawPostedByTypeLower === "managed_by_hireshala" ||
-    comp.includes("hireshala")
+    postedByLower === "Hireshala" ||
+    postedByTypeLower === "managed_by_Hireshala" ||
+    rawPostedByTypeLower === "managed_by_Hireshala" ||
+    comp.includes("Hireshala")
   );
 };
 
@@ -295,11 +295,11 @@ const resolveCompanyName = (item) => {
   const companyIdName = item.companyId?.companyName || item.companyId?.organizationName || item.companyId?.name;
   if (companyIdName) return companyIdName;
   if (item.companyName) return item.companyName;
-  if (item.company && item.company !== "HireShala Partner") return item.company;
+  if (item.company && item.company !== "Hireshala Partner") return item.company;
   if (item.companyDetails?.companyName) return item.companyDetails.companyName;
   if (item.recruiterId?.companyName) return item.recruiterId.companyName;
   if (item.organizationName) return item.organizationName;
-  return "HireShala";
+  return "Hireshala";
 };
 
 export const buildOpportunityObject = (item, slug, type = "job") => {
@@ -319,8 +319,8 @@ export const buildOpportunityObject = (item, slug, type = "job") => {
     ? item.employmentType === "FULL_TIME" ? "Full-Time" : item.employmentType || "Full-Time"
     : "Internship";
 
-  const isManaged = item.postedByType === "MANAGED_BY_HIRESHALA";
-  const badge = isManaged ? "Managed by HireShala" : "Posted Directly by Company";
+  const isManaged = item.postedByType === "MANAGED_BY_Hireshala";
+  const badge = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
   const skills = item.skills || [];
   const aboutText = item.aboutRole || item.aboutTheRole || (isJob ? "Join our team to build scalable, high-quality software products." : "Join our team for an exciting internship experience.");
   const responsibilities = toArray(item.rolesAndResponsibilities || item.roleResponsibilities);

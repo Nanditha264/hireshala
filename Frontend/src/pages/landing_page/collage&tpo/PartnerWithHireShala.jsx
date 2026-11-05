@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -15,9 +15,6 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  ChevronDown,
-  Check,
-  Search,
   Loader2,
 } from "lucide-react";
 
@@ -104,6 +101,12 @@ const schema = z.object({
   courses: z
     .array(z.string())
     .min(1, "Please select at least one course"),
+
+  otherCourse: z
+    .string()
+    .trim()
+    .max(100, "Course name must not exceed 100 characters")
+    .optional(),
 
   collegeEmail: z
     .string()
@@ -207,6 +210,14 @@ const schema = z.object({
       "Additional requirements cannot exceed 500 characters"
     )
     .optional(),
+}).superRefine((data, ctx) => {
+  if (data.courses?.includes("Other") && (!data.otherCourse || !data.otherCourse.trim())) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Please specify the other course(s)",
+      path: ["otherCourse"],
+    });
+  }
 });
 
 /* =========================================================
@@ -290,7 +301,7 @@ const StateSelect = ({ value, onChange, error }) => {
    MAIN COMPONENT
 ========================================================= */
 
-export default function PartnerWithHireShalaForm({
+export default function PartnerWithHireshalaForm({
   onSubmitted,
   isSubmitted: controlledIsSubmitted,
   setIsSubmitted: controlledSetIsSubmitted,
@@ -318,6 +329,7 @@ export default function PartnerWithHireShalaForm({
     handleSubmit,
     watch,
     setValue,
+    clearErrors,
     reset,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -328,6 +340,7 @@ export default function PartnerWithHireShalaForm({
       state: "",
       city: "",
       courses: [],
+      otherCourse: "",
       collegeEmail: "",
       collegeContactNumber: "",
 
@@ -373,6 +386,10 @@ export default function PartnerWithHireShalaForm({
           shouldDirty: true,
         }
       );
+      if (fieldName === "courses" && item === "Other") {
+        setValue("otherCourse", "");
+        clearErrors("otherCourse");
+      }
     } else {
       setValue(
         fieldName,
@@ -436,7 +453,7 @@ export default function PartnerWithHireShalaForm({
 
             {/* Heading */}
             <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#002068] sm:text-3xl">
-              Thank You for Partnering With HireShala
+              Thank You for Partnering With Hireshala
             </h2>
 
             {/* Description */}
@@ -487,7 +504,7 @@ export default function PartnerWithHireShalaForm({
 
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-[#002068] sm:text-4xl">
-              Partner With HireShala
+              Partner With Hireshala
             </h1>
 
             <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600">
@@ -638,6 +655,30 @@ export default function PartnerWithHireShalaForm({
                 <FieldError
                   message={errors.courses?.message}
                 />
+
+                {selectedCourses.includes("Other") && (
+                  <div className="mt-3">
+                    <label className="mb-1.5 block text-xs font-medium text-[#002068]">
+                      Specify Other Course(s){" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+
+                    <input
+                      type="text"
+                      maxLength={100}
+                      placeholder="e.g. B.Sc, Diploma, B.Arch, Pharmacy"
+                      {...register("otherCourse")}
+                      className={`${inputBase} ${errors.otherCourse
+                          ? errorClass
+                          : "border-[#DCE5F2]"
+                        }`}
+                    />
+
+                    <FieldError
+                      message={errors.otherCourse?.message}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* College Email / Contact */}

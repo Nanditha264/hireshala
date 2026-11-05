@@ -17,9 +17,14 @@ const SITE_ORIGIN = "https://hs-203.vercel.app";
 const OG_IMAGE_PATH = "/og-image.png";
 
 // Jobs API
+const BASE_API_URL =
+  process.env.VITE_BASE_URL ||
+  process.env.VITE_API_URL ||
+  "https://hireshala-202.onrender.com/api/v1";
+
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||
-  "https://hireshala.onrender.com/api/v1/jobs";
+  `${BASE_API_URL.replace(/\/+$/, "")}/jobs`;
 
 
 
@@ -433,6 +438,14 @@ function removeExistingMetaTags(html) {
  * Generate static HTML pages for every job.
  */
 async function prerenderJobs() {
+  if (
+    process.env.SKIP_PRERENDER === "true" ||
+    process.env.SKIP_PRERENDER === "1"
+  ) {
+    console.log("SKIP_PRERENDER is set. Skipping job prerendering.");
+    return;
+  }
+
   console.log(
     "Starting job prerendering."
   );
@@ -627,5 +640,7 @@ prerenderJobs().catch((error) => {
     )
   );
 
-  process.exit(1);
+  console.warn(
+    "Continuing build without static job prerender (client-side SPA fallback will handle routes)."
+  );
 });
