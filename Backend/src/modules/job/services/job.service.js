@@ -2,6 +2,9 @@ import {
   findPublicJobs,
   countPublicJobs,
   findPublicJobById,
+  findPublicJobFilterOptions,
+  findPublicJobSuggestions,
+  findSimilarPublicJobs,
   createJob,
   updateJob,
   deleteJob,
@@ -57,6 +60,23 @@ export const getPublicJobByIdService = async (jobId) => {
   updateView(jobId);
 
   return job;
+};
+
+export const getPublicJobFiltersService = async () => {
+  return await findPublicJobFilterOptions();
+};
+
+export const getPublicJobSuggestionsService = async (searchTerm) => {
+  return await findPublicJobSuggestions(searchTerm);
+};
+
+export const getSimilarPublicJobsService = async (jobId) => {
+  const sourceJob = await findPublicJobById(jobId);
+  if (!sourceJob) {
+    throw new ApiError(404, "Job opportunity not found.");
+  }
+
+  return await findSimilarPublicJobs(sourceJob);
 };
 
 // ========== createJob ========== //

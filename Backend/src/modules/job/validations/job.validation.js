@@ -41,6 +41,12 @@ const optionalFilterSchema = (fieldName) =>
       .optional(),
   );
 
+const optionalSalarySchema = (fieldName) =>
+  z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().finite().min(0, `${fieldName} cannot be negative`).optional(),
+  );
+
 
 /* -------------------------------------------------------------------------- */
 /*                               Params Schema                                */
@@ -83,6 +89,20 @@ export const publicJobQuerySchema = z
 
     category: optionalFilterSchema("Category"),
 
+    location: optionalFilterSchema("Location"),
+
+    experience: optionalFilterSchema("Experience"),
+
+    minSalary: optionalSalarySchema("Minimum salary"),
+
+    maxSalary: optionalSalarySchema("Maximum salary"),
+
+    // Keep unknown sort names harmless; the repository falls back to its default order.
+    sort: z.preprocess(
+      (value) => typeof value === "string" ? value.trim().toLowerCase() || undefined : value,
+      z.string().max(100).optional(),
+    ),
+
     status: z.preprocess((value) => {
       if (typeof value === "string") {
         const upper = value.trim().toUpperCase();
@@ -91,11 +111,22 @@ export const publicJobQuerySchema = z
       return value;
     }, z.enum(Object.values(JOB_STATUS)).optional())
   })
+  .refine(
+    (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
+    { message: "Minimum salary cannot exceed maximum salary", path: ["minSalary"] },
+  )
   .transform((query) =>
     Object.fromEntries(
       Object.entries(query).filter(([, value]) => value !== undefined),
     ),
   );
+
+export const jobSuggestionQuerySchema = z.object({
+  q: z.preprocess(
+    (value) => typeof value === "string" ? value.trim() : value,
+    z.string().min(1, "Search query is required").max(100, "Search query cannot exceed 100 characters"),
+  ),
+});
 
 /* -------------------------------------------------------------------------- */
 /*                            Validation Middleware                           */
@@ -379,6 +410,11 @@ export const validateUpdateJobBody = parseRequestPart(
 
 export const validatePublicJobQuery = parseRequestPart(
   publicJobQuerySchema,
+  "query",
+);
+
+export const validateJobSuggestionQuery = parseRequestPart(
+  jobSuggestionQuerySchema,
   "query",
 );
 

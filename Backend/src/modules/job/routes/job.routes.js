@@ -6,6 +6,9 @@ import express from "express";
 import {
   getPublicJobsController,
   getPublicJobByIdController,
+  getPublicJobFiltersController,
+  getPublicJobSuggestionsController,
+  getSimilarPublicJobsController,
   createJobController,
   deleteJobController,
   updateJobController,
@@ -17,6 +20,7 @@ import {
 //======================validations=======================//
 import {
   validatePublicJobQuery,
+  validateJobSuggestionQuery,
   validateJobParams,
   validateUpdateJobBody,
   validateCreateJobBody,
@@ -83,6 +87,34 @@ const router = express.Router();
  *           type: string
  *           enum: [REMOTE, HYBRID, WORK_FROM_OFFICE]
  *         description: Filter by work mode
+ *       - in: query
+ *         name: location
+ *         schema:
+ *           type: string
+ *         description: Match a city, state, or country in the job location
+ *       - in: query
+ *         name: experience
+ *         schema:
+ *           type: string
+ *         description: Match the stored experience label
+ *       - in: query
+ *         name: minSalary
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *         description: Minimum requested salary; matches jobs whose maxCTC reaches this value
+ *       - in: query
+ *         name: maxSalary
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *         description: Maximum requested salary; matches jobs whose minCTC is within this value
+ *       - in: query
+ *         name: sort
+ *         schema:
+ *           type: string
+ *           enum: [newest, salary_high_to_low, salary_low_to_high, deadline, relevance]
+ *         description: Sort order; relevance uses text score when search is provided
  *     responses:
  *       200:
  *         description: Job opportunities fetched successfully
@@ -92,6 +124,71 @@ const router = express.Router();
 
 //=====================get public jobs=======================//
 router.get("/", validatePublicJobQuery, getPublicJobsController);
+
+/**
+ * @swagger
+ * /api/v1/jobs/filters:
+ *   get:
+ *     summary: Get filter values from published jobs
+ *     tags: [Jobs]
+ *     responses:
+ *       200:
+ *         description: Public job filter options fetched successfully
+ */
+router.get("/filters", getPublicJobFiltersController);
+
+/**
+ * @swagger
+ * /api/v1/jobs/suggestions:
+ *   get:
+ *     summary: Get public job search suggestions
+ *     tags: [Jobs]
+ *     parameters:
+ *       - in: query
+ *         name: q
+ *         required: true
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *           maxLength: 100
+ *     responses:
+ *       200:
+ *         description: Job suggestions fetched successfully
+ *       400:
+ *         description: Validation error
+ */
+router.get(
+  "/suggestions",
+  validateJobSuggestionQuery,
+  getPublicJobSuggestionsController,
+);
+
+/**
+ * @swagger
+ * /api/v1/jobs/{id}/similar:
+ *   get:
+ *     summary: Get similar published jobs
+ *     tags: [Jobs]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB job id
+ *     responses:
+ *       200:
+ *         description: Similar jobs fetched successfully
+ *       400:
+ *         description: Invalid job id
+ *       404:
+ *         description: Public job not found
+ */
+router.get(
+  "/:id/similar",
+  validateJobParams,
+  getSimilarPublicJobsController,
+);
 
 /**
  * @swagger

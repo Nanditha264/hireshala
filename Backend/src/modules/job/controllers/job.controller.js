@@ -4,6 +4,9 @@ import asyncHandler from "../../../utils/asyncHandler.util.js";
 import {
   getPublicJobsService,
   getPublicJobByIdService,
+  getPublicJobFiltersService,
+  getPublicJobSuggestionsService,
+  getSimilarPublicJobsService,
 
 
   createJobService,
@@ -38,6 +41,30 @@ export const getPublicJobByIdController = asyncHandler(async (req, res) => {
       job,
       "Job opportunity fetched successfully."
     )
+  );
+});
+
+export const getPublicJobFiltersController = asyncHandler(async (_req, res) => {
+  const filters = await getPublicJobFiltersService();
+
+  return res.status(200).json(
+    new ApiResponse(200, filters, "Job filter options fetched successfully."),
+  );
+});
+
+export const getPublicJobSuggestionsController = asyncHandler(async (req, res) => {
+  const suggestions = await getPublicJobSuggestionsService(req.validatedQuery.q);
+
+  return res.status(200).json(
+    new ApiResponse(200, { suggestions }, "Job suggestions fetched successfully."),
+  );
+});
+
+export const getSimilarPublicJobsController = asyncHandler(async (req, res) => {
+  const jobs = await getSimilarPublicJobsService(req.validatedParams.id);
+
+  return res.status(200).json(
+    new ApiResponse(200, jobs, "Similar job opportunities fetched successfully."),
   );
 });
 
