@@ -95,12 +95,17 @@ function Header({
             {/* Dropdown Menu */}
             {isProfileOpen && (
               <div className="absolute right-0 mt-2 w-[calc(100vw-24px)] max-w-[288px] md:w-[288px] bg-white rounded-[12px] border border-[#C4C6D3] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] overflow-hidden z-20 animate-in fade-in duration-150">
-                {/* Header — name + email */}
+                {/* Header — name + email + Student ID */}
                 <div className="bg-[#EEF4FF] px-5 py-4">
-                  <p className="text-[18px] font-bold text-[#1A202C] leading-tight truncate">
-                    {resolvedFullName}
-                  </p>
-                  <p className="text-[15px] text-[#2D3748] mt-1 break-all truncate">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[17px] font-bold text-[#1A202C] leading-tight truncate">
+                      {resolvedFullName}
+                    </p>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
+                      ID: {tokenStorage.getCandidateUniqueId()}
+                    </span>
+                  </div>
+                  <p className="text-[14px] text-[#2D3748] mt-1 break-all truncate">
                     {resolvedEmail}
                   </p>
                 </div>

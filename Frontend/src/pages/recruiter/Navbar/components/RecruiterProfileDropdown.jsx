@@ -6,6 +6,7 @@ import { ChevronDown, LogOut, Tag } from "lucide-react";
 import profileImg from "../../../../assets/images/male avatar.svg";
 import iconPeople2 from "../../../../assets/icons/Icon_people2.svg";
 import UserAvatar from "./UserAvatar";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const DEFAULT_MENU_ITEMS = [
   {
@@ -38,6 +39,10 @@ export default function RecruiterProfileDropdown({
     ? `${firstName} ${lastName}`.trim()
     : recruiterInfo.name?.trim() || "User";
   const displayEmail = recruiterInfo.email || "user@Hireshala.com";
+  const recruiterId =
+    recruiterInfo.uniqueId ||
+    recruiterInfo.recruiterId ||
+    tokenStorage.getRecruiterUniqueId();
 
   // Calculate coordinates to align dropdown nicely under the trigger button
   const updatePosition = useCallback(() => {
@@ -104,8 +109,8 @@ export default function RecruiterProfileDropdown({
             </span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-              <span className="text-[11px] font-medium text-slate-600 leading-tight">
-                Recruiter
+              <span className="text-[10px] font-medium text-slate-500 font-mono leading-tight">
+                {recruiterId}
               </span>
             </div>
           </div>
@@ -152,6 +157,12 @@ export default function RecruiterProfileDropdown({
                 <p className="text-sm font-normal text-[#434653] truncate mt-1">
                   {displayEmail}
                 </p>
+                <div className="mt-2.5 pt-2 border-t border-blue-200/60 flex items-center justify-between text-xs">
+                  <span className="text-[#64748B] font-medium text-[11px]">Recruiter ID:</span>
+                  <span className="font-semibold text-[#005DF6] font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-blue-200">
+                    {recruiterId}
+                  </span>
+                </div>
               </div>
 
               {/* Menu Items */}

@@ -1,9 +1,10 @@
-import  { useState } from "react";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, KeyRound, ShieldCheck, Copy, Check } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changePassword } from "../../../../services/candidate/candidate-auth/candidate-change";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import toast from "react-hot-toast";
 
 const passwordSchema = z
@@ -46,6 +47,22 @@ const passwordSchema = z
   );
 
 const AccountCredentials = () => {
+  const [copied, setCopied] = useState(false);
+  const recruiterInfo = tokenStorage.getRecruiterSignupInfo();
+  const recruiterId = tokenStorage.getRecruiterUniqueId();
+  const companyName = tokenStorage.getRecruiterCompanyName() || recruiterInfo.companyName || "Organization";
+  const recruiterName = tokenStorage.getRecruiterFirstName()
+    ? `${tokenStorage.getRecruiterFirstName()} ${tokenStorage.getRecruiterLastName()}`.trim()
+    : "Recruiter";
+
+  const handleCopyId = () => {
+    if (recruiterId) {
+      navigator.clipboard.writeText(recruiterId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
   const [showPassword, setShowPassword] = useState({
     current: false,
     new: false,
@@ -101,9 +118,9 @@ const onSubmit = async (data) => {
   }
 };
   return (
-    <section className="w-full">
+    <section className="w-full flex flex-col gap-5">
       {/* Heading */}
-      <div className="mb-5 sm:mb-6">
+      <div>
         <h1 className="text-2xl font-semibold text-slate-900 tracking-tight">
           Account &amp; Credentials
         </h1>
@@ -111,6 +128,59 @@ const onSubmit = async (data) => {
         <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
           Configure security clearances and manage active credentials
         </p>
+      </div>
+
+      {/* Recruiter Account Identification Card */}
+      <div className="w-full rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#005DF6] flex items-center justify-center shrink-0 border border-blue-100">
+              <ShieldCheck size={24} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                  {recruiterName}
+                </h3>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-[#012C95]">
+                  Recruiter
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                {companyName} · {recruiterInfo.email || "Active Recruiter Account"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 self-start sm:self-center bg-[#F8FAFC] border border-slate-200/80 px-3.5 py-2 rounded-lg">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+                Recruiter ID
+              </span>
+              <span className="font-mono font-bold text-sm text-[#005DF6]">
+                {recruiterId}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyId}
+              className="ml-2 inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors cursor-pointer"
+              title="Copy Recruiter ID"
+            >
+              {copied ? (
+                <>
+                  <Check size={12} className="text-emerald-600" />
+                  <span className="text-emerald-600">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={12} className="text-slate-500" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Card */}
