@@ -107,6 +107,10 @@ async function recruiterLogin({ email, password }) {
             recruiterEmail,
             recruiter.companyName || ""
           );
+
+          if (recruiter.uniqueId || recruiter.recruiterId) {
+            tokenStorage.setRecruiterUniqueId?.(recruiter.uniqueId || recruiter.recruiterId);
+          }
         } else {
           clearAuthStorage();
           return ApiResponseMessage.err({

@@ -1,11 +1,27 @@
-import { UserCheck } from "lucide-react";
+import { useState } from "react";
+import { UserCheck, Copy, Check } from "lucide-react";
 import { ProfileCard, CardHeader } from "./ProfileSection";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const AccountDetailsCard = ({ data }) => {
+  const [copied, setCopied] = useState(false);
   const loginEmail =
     data?.personalEmailId ||
     data?.companyEmailId ||
     "Not provided";
+
+  const recruiterId =
+    data?.uniqueId ||
+    data?.recruiterId ||
+    tokenStorage.getRecruiterUniqueId();
+
+  const handleCopy = () => {
+    if (recruiterId) {
+      navigator.clipboard.writeText(recruiterId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   return (
     <ProfileCard>
@@ -16,6 +32,36 @@ const AccountDetailsCard = ({ data }) => {
       />
 
       <div className="flex flex-col gap-4">
+        {/* Recruiter ID */}
+        <div>
+          <p className="text-[11px] sm:text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">
+            Recruiter ID
+          </p>
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold font-mono text-[#005DF6] bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200/80">
+              {recruiterId}
+            </span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1 px-2 py-1 text-xs text-slate-500 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 rounded border border-slate-200 transition-colors cursor-pointer"
+              title="Copy Recruiter ID"
+            >
+              {copied ? (
+                <>
+                  <Check size={12} className="text-emerald-600" />
+                  <span className="text-emerald-600 font-medium">Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy size={12} />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
         {/* Account Type */}
         <div>
           <p className="text-[11px] sm:text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">

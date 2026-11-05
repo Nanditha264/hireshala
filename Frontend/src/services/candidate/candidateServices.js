@@ -12,8 +12,12 @@ async function getCandidateProfile() {
         const fName = candidateObj.firstName || candidateObj.first || "";
         const lName = candidateObj.lastName || candidateObj.last || "";
         const email = candidateObj.email || "";
+        const uid = candidateObj.uniqueId || candidateObj.studentId || "";
         if (fName || lName) {
           tokenStorage.setCandidateSignupInfo(fName, lName, email);
+        }
+        if (uid) {
+          tokenStorage.setCandidateUniqueId(uid);
         }
       }
     }

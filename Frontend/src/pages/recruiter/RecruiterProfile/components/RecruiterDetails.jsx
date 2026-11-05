@@ -1,8 +1,14 @@
 import { UserRound } from "lucide-react";
 import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const RecruiterDetails = ({ data }) => {
   if (!data) return null;
+
+  const recruiterId =
+    data.uniqueId ||
+    data.recruiterId ||
+    tokenStorage.getRecruiterUniqueId();
 
   const linkedinValue =
     data.linkedinUrl === "https://linkedin.com/in/meera-nair"
@@ -23,8 +29,8 @@ const RecruiterDetails = ({ data }) => {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
-        <DetailItem label="First Name" value={data.firstName} />
-        <DetailItem label="Last Name" value={data.lastName} />
+        <DetailItem label="Recruiter ID" value={recruiterId} />
+        <DetailItem label="Full Name" value={`${data.firstName || ""} ${data.lastName || ""}`.trim() || "-"} />
 
         <DetailItem label="Personal / Work Email" value={data.personalEmailId} />
         <DetailItem label="Phone Number" value={data.contactNo} />

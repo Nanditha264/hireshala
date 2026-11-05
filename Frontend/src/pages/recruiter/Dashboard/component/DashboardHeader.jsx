@@ -2,10 +2,10 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
- 
   RefreshCw,
- 
+  ShieldCheck,
 } from "lucide-react";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   const navigate = useNavigate();
@@ -39,10 +39,13 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           <h1 className="text-2xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
             Recruiter Dashboard
           </h1>
-
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#005DF6] border border-blue-200 shadow-2xs">
+            <ShieldCheck size={13} className="text-[#005DF6]" />
+            <span>Recruiter ID: <strong className="font-mono">{tokenStorage.getRecruiterUniqueId()}</strong></span>
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm mt-1">
           <span>Manage your job and internship postings, applications, and candidates in one place.</span>
         </div>
       </div>

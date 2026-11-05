@@ -137,11 +137,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       path: "/admin/role-and-permission",
       icon: ShieldCheck,
     },
-    {
-      name: "Industry Partners",
-      path: "/admin/industry-partners",
-      icon: PiBuildings,
-    },
+
   ];
 
   const handleClose = () => {

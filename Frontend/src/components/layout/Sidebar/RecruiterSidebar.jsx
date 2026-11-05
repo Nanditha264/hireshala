@@ -12,8 +12,10 @@ import {
   Tag,
   PanelLeftClose,
   PanelLeftOpen,
+  ShieldCheck,
 } from 'lucide-react';
 import usePostingQuota from '../../../hooks/usePostingQuota';
+import { tokenStorage } from '../../../utils/helper/tokenStorage';
 
 const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse }) => {
   const location = useLocation();
@@ -233,6 +235,21 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
             </>
           )}
         </NavLink>
+
+        {/* Recruiter Self ID Badge */}
+        {!isCollapsed ? (
+          <div className="mt-2.5 px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100/80 flex items-center justify-between text-xs">
+            <span className="text-slate-500 font-medium">Recruiter ID:</span>
+            <span className="font-mono font-bold text-[#003996]">{tokenStorage.getRecruiterUniqueId()}</span>
+          </div>
+        ) : (
+          <div
+            title={`Recruiter ID: ${tokenStorage.getRecruiterUniqueId()}`}
+            className="mt-2 w-11 h-11 mx-auto rounded-xl bg-blue-50 text-[#003996] flex items-center justify-center border border-blue-100/80 cursor-default"
+          >
+            <ShieldCheck size={18} />
+          </div>
+        )}
       </div>
     </div>
   );

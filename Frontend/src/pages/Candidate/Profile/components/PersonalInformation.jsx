@@ -6,9 +6,11 @@ import {
   MapPin,
   VenusAndMars,
   MessageSquare,
+  ShieldCheck,
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const PersonalInformation = ({ profileData }) => {
   const personal = profileData?.personal || {};
@@ -40,7 +42,18 @@ const PersonalInformation = ({ profileData }) => {
       })
     : "-";
 
+  const candidateId =
+    profileData?.uniqueId ||
+    profileData?.studentId ||
+    tokenStorage.getCandidateUniqueId();
+
   const infoFields = [
+    {
+      label: "Student ID",
+      value: candidateId,
+      Icon: ShieldCheck,
+      highlight: true,
+    },
     {
       label: "Full Name",
       value: `${profileData?.firstName || ""} ${profileData?.lastName || ""}`.trim() || "-",

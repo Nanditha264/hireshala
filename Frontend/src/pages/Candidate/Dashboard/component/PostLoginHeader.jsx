@@ -99,7 +99,8 @@ export default function PostLoginHeader({
     const fn = typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
     const ln = typeof tokenStorage?.getCandidateLastName === "function" ? tokenStorage.getCandidateLastName() : "";
     const em = typeof tokenStorage?.getCandidateEmail === "function" ? tokenStorage.getCandidateEmail() : "";
-    return { firstName: fn, lastName: ln, email: em };
+    const uid = typeof tokenStorage?.getCandidateUniqueId === "function" ? tokenStorage.getCandidateUniqueId() : "";
+    return { firstName: fn, lastName: ln, email: em, uniqueId: uid };
   });
 
   useEffect(() => {
@@ -112,10 +113,14 @@ export default function PostLoginHeader({
             const fName = candidateObj.firstName || candidateObj.first || "";
             const lName = candidateObj.lastName || candidateObj.last || "";
             const em = candidateObj.email || "";
+            const uid = candidateObj.uniqueId || candidateObj.studentId || tokenStorage.getCandidateUniqueId();
             if (fName || lName) {
               tokenStorage.setCandidateSignupInfo(fName, lName, em);
-              setProfileData({ firstName: fName, lastName: lName, email: em });
             }
+            if (uid) {
+              tokenStorage.setCandidateUniqueId(uid);
+            }
+            setProfileData({ firstName: fName, lastName: lName, email: em, uniqueId: uid });
           }
         }
       } catch (err) {
@@ -281,12 +286,17 @@ export default function PostLoginHeader({
                       right: `${dropdownCoords.right}px`,
                     }}
                   >
-                    {/* Header — name + email */}
+                    {/* Header — name + email + Student ID */}
                     <div className="bg-[#EEF4FF] px-5 py-4">
-                      <p className="text-[18px] font-bold text-[#1A202C] leading-tight truncate">
-                        {fullName}
-                      </p>
-                      <p className="text-[15px] text-[#2D3748] mt-1 break-all truncate">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[17px] font-bold text-[#1A202C] leading-tight truncate">
+                          {fullName}
+                        </p>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
+                          ID: {profileData.uniqueId || tokenStorage.getCandidateUniqueId()}
+                        </span>
+                      </div>
+                      <p className="text-[14px] text-[#4A5568] mt-1 break-all truncate">
                         {userEmail}
                       </p>
                     </div>

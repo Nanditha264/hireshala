@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { X, Phone, Mail, Award } from "lucide-react";
 
 function ViewEnrollmentModal({

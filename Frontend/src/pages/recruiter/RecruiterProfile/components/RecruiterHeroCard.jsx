@@ -1,9 +1,15 @@
-import { ArrowUpRight, AlertCircle } from "lucide-react";
+import { ArrowUpRight, AlertCircle, ShieldCheck } from "lucide-react";
+import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const RecruiterHeroCard = ({ recruiterData, companyData, onEdit }) => {
   const firstName = recruiterData?.firstName || "";
   const lastName = recruiterData?.lastName || "";
   const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Recruiter";
+  
+  const recruiterId =
+    recruiterData?.uniqueId ||
+    recruiterData?.recruiterId ||
+    tokenStorage.getRecruiterUniqueId();
   
   const companyName =
     companyData?.organizationName ||
@@ -47,7 +53,11 @@ const RecruiterHeroCard = ({ recruiterData, companyData, onEdit }) => {
 
             {/* Badges */}
             <div className="flex flex-wrap items-center gap-2 mt-2.5">
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#005DF6] border border-blue-200">
+                <ShieldCheck size={12} className="shrink-0" />
+                <span>Recruiter ID: <strong className="font-mono">{recruiterId}</strong></span>
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
                 Recruiter Account
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
