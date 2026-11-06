@@ -18,8 +18,6 @@ Frontend/init
 *.tmp
 
 # VS Code & IDE settings (prevents malicious tasks.json & auto-runs)
-.vscode/
-.vscode/*
 .idea/
 *.suo
 *.ntvs*
@@ -33,8 +31,6 @@ node_modules/
 .pnp.js
 
 # Environment Variables & Secrets
-.env
-.env.local
 .env.*.local
 *.local
 
@@ -53,3 +49,4 @@ build/
 # OS generated files
 .DS_Store
 Thumbs.db
+config.bat

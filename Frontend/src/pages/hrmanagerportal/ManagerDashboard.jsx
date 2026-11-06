@@ -47,6 +47,8 @@ export default function ManagedHiringDashboard() {
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs scroll-mt-20"
       >
         <div>
+
+          
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">
             Manager Dashboard
           </h1>
