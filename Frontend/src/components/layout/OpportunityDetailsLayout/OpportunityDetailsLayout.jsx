@@ -119,7 +119,11 @@ function OpportunityNotFound({ isJob, onBackClick }) {
   );
 }
 
-export default function OpportunityDetailsLayout({ opportunity, type = "internship" }) {
+  export default function OpportunityDetailsLayout({
+  opportunity,
+  type = "internship",
+  isLoading = false
+}) {
   const navigate = useNavigate();
   const isJob = type === "job";
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
@@ -131,7 +135,19 @@ export default function OpportunityDetailsLayout({ opportunity, type = "internsh
   const jobSchema = getJobSchema(opportunity, isJob, window.location.origin);
   useSEO(getSEOConfig(opportunity, isJob, window.location.href, jobSchema));
 
-  if (!opportunity || isDeadlineExpired(opportunity)) {
+ if (isLoading) {
+  return (
+    <div className="flex flex-col min-h-screen bg-[#F5F9FD]">
+      <main className="grow flex items-center justify-center pt-24 px-6">
+        <p className="text-slate-500">
+          Loading opportunity details...
+        </p>
+      </main>
+    </div>
+  );
+}
+
+if (!opportunity || isDeadlineExpired(opportunity)) {
     const listUrl = isJob ? "/jobs" : "/internships";
     return <OpportunityNotFound isJob={isJob} onBackClick={() => navigate(listUrl)} />;
   }
