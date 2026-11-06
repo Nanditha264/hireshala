@@ -158,7 +158,7 @@ const findAllEnquiriesForExport = async (program) => {
     program,
   })
     .select(
-      "enquiryId fullName email whatsappNumber interest status createdAt"
+      "enquiryId fullName email whatsappNumber supportSubject querySummary messageDescription status createdAt"
     )
     .sort({ createdAt: -1 })
     .lean();

@@ -65,6 +65,21 @@ export const updateRecruiterProfile = async (
     profileCompleted: true,
   };
 
+  const mergedProfile = {
+  ...recruiter.toObject(),
+  ...normalizedData,
+};
+
+const requiredProfileFields = [
+  mergedProfile.firstName,
+  mergedProfile.lastName,
+  mergedProfile.companyName,
+];
+
+normalizedData.profileCompleted = requiredProfileFields.every(
+  (value) => typeof value === "string" && value.trim().length > 0
+);
+
   // Update existing recruiter
   const updatedRecruiter =
     await updateRecruiterByUserId(

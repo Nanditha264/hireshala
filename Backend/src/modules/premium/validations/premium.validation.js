@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PREMIUM_BATCHES } from "../constants/premium.constants.js";
 
 export const createNeedHelpSchema = z.object({
   program: z.enum([
@@ -44,8 +45,12 @@ export const createNeedHelpSchema = z.object({
     .trim()
     .min(20, "Message description must be at least 20 characters")
     .max(2000, "Message description cannot exceed 2000 characters"),
-  
-  
+
+    program: z.enum([
+      "PREMIUM_INTERNSHIP",
+      "CORPORATE_LAUNCHPAD",
+      "GENERAL"
+    ]).optional()  
 });
 
 
@@ -257,9 +262,7 @@ const PREFERRED_DOMAINS = [
   "Others",
 ];
 
-const PREFERRED_BATCHES = [
-  "JULY_2025",
-];
+const PREFERRED_BATCHES = PREMIUM_BATCHES;
 
 const JOINING_AVAILABILITIES = [
   "IMMEDIATELY",

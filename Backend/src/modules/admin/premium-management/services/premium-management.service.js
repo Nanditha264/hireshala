@@ -152,8 +152,16 @@ const exportEnquiries = async (program) => {
       value: (item) => item.whatsappNumber,
     },
     {
-      label: "Interest",
-      value: (item) => item.interest,
+      label: "Support Subject",
+      value: (item) => item.supportSubject,
+    },
+    {
+      label: "Query Summary",
+      value: (item) => item.querySummary,
+    },
+    {
+      label: "Message Description",
+      value: (item) => item.messageDescription,
     },
     {
       label: "Status",
