@@ -14,6 +14,7 @@ export default function JobsList() {
     workMode,
     visibleJobs,
     filteredCount,
+    isLoading,
     hasMore,
     isLoadingMore,
     loadMore,
@@ -51,7 +52,13 @@ export default function JobsList() {
 
       {/* 3. Job Grid */}
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-0">
-        {filteredCount === 0 ? (
+        {isLoading ? (
+  <div className="flex flex-col items-center justify-center py-20 px-6">
+    <p className="text-slate-500 text-sm">
+      Loading jobs...
+    </p>
+  </div>
+) : filteredCount === 0 ? (
           /* Empty Search Results Layout */
           <div className="flex flex-col items-center justify-center py-20 px-6 bg-white border border-[#E9F2FF] rounded-2xl shadow-sm text-center">
             <svg viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.5" className="w-16 h-16 mb-4 opacity-50">

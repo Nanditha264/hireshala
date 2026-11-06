@@ -7,27 +7,60 @@ import { buildOpportunityObject, isDeadlineExpired } from "../../../utils/helper
 export default function InternshipDetails() {
   const { slug } = useParams();
   const [internshipData, setInternshipData] = useState(null);
-
+const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
-    if (!slug) return;
-    let isMounted = true;
+  if (!slug) {
+    setIsLoading(false);
+    return;
+  }
 
-    getPublicInternshipById(slug).then((res) => {
+  let isMounted = true;
+
+  setIsLoading(true);
+  setInternshipData(null);
+
+  getPublicInternshipById(slug)
+    .then((res) => {
       if (!isMounted) return;
+
       const item = res.data?.data?.data || res.data?.data || res.data;
-      if (res.success && item && (item._id || item.title)) {
-        if ((item.status && item.status !== "PUBLISHED") || isDeadlineExpired(item)) return;
-        setInternshipData(buildOpportunityObject(item, slug, "internship"));
+
+      if (
+        res.success &&
+        item &&
+        (item._id || item.title) &&
+        !(item.status && item.status !== "PUBLISHED") &&
+        !isDeadlineExpired(item)
+      ) {
+        setInternshipData(
+          buildOpportunityObject(item, slug, "internship")
+        );
+      }
+    })
+    .catch(() => {
+      if (isMounted) {
+        setInternshipData(null);
+      }
+    })
+    .finally(() => {
+      if (isMounted) {
+        setIsLoading(false);
       }
     });
 
-    return () => {
-      isMounted = false;
-    };
-  }, [slug]);
+  return () => {
+    isMounted = false;
+  };
+}, [slug]);
 
   const rawInternship = internshipData;
   const internship = (rawInternship && !isDeadlineExpired(rawInternship)) ? rawInternship : null;
 
-  return <OpportunityDetailsLayout opportunity={internship} type="internship" />;
+  return (
+  <OpportunityDetailsLayout
+    opportunity={internship}
+    type="internship"
+    isLoading={isLoading}
+  />
+);
 }
