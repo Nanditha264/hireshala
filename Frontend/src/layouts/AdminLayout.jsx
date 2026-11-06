@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import AdminHeader from "../components/layout/TopHeader/AdminHeader";
 import AdminSidebar from "../components/layout/Sidebar/AdminSidebar";
+import Loader from "../components/Common_ui/Loader/Loader";
 
 export default function AdminLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -25,8 +26,16 @@ export default function AdminLayout() {
         </div>
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full h-full p-4 md:p-6 overflow-y-auto bg-[#F5F8FD] overflow-x-hidden">
-          <Outlet />
+        <main className="flex-1 w-full h-full p-4 md:p-6 overflow-y-auto bg-[#F5F8FD] overflow-x-hidden font-['Inter',sans-serif] text-slate-800">
+          <Suspense
+            fallback={
+              <div className="flex h-full w-full items-center justify-center min-h-[350px]">
+                <Loader />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

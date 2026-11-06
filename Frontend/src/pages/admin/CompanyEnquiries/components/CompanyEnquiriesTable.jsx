@@ -53,7 +53,7 @@ export default function CompanyEnquiriesTable({
       <div className="p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <h2 className="text-base md:text-lg font-bold text-[#0F172A]">
-            All Company Enquiries
+            Managed Hiring Enquiries
           </h2>
           <span className="text-sm font-semibold text-slate-400">
             ({totalCount})
@@ -73,55 +73,55 @@ export default function CompanyEnquiriesTable({
 
       {/* HORIZONTAL SCROLLABLE TABLE */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center w-12">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-[10.5px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 text-center w-12 whitespace-nowrap">
                 S.No
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Company Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Contact Person
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Work Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Mobile No.
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Company Website
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Country
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Enquiry Date
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Hiring Type
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Job Role
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center">
+              <th className="py-3 px-3 whitespace-nowrap text-center">
                 No. of Openings
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Job Location
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Experience Required
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Salary / Stipend Range
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Expected Hiring Timeline
               </th>
-              <th className="py-3 px-3 text-center text-[11px] font-medium text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
+              <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-slate-50 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
             </tr>
@@ -132,7 +132,7 @@ export default function CompanyEnquiriesTable({
               <tr>
                 <td
                   colSpan={16}
-                  className="py-12 text-center text-slate-400 text-xs"
+                  className="py-12 text-center text-slate-400 text-xs sm:text-sm"
                 >
                   No company enquiries found matching your criteria.
                 </td>
@@ -141,40 +141,40 @@ export default function CompanyEnquiriesTable({
               enquiries.map((row, idx) => (
                 <tr
                   key={row.id}
-                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
+                  className="group hover:bg-slate-50/70 transition-colors border-b border-slate-100 text-xs sm:text-[13px] text-slate-700"
                 >
                   {/* S. NO. */}
-                  <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
+                  <td className="px-3 py-3 text-center font-normal text-slate-400 whitespace-nowrap">
                     {row.sNo || idx + 1}
                   </td>
 
                   {/* COMPANY NAME */}
-                  <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-700">
+                  <td className="px-3 py-3 whitespace-nowrap font-medium text-slate-900">
                     {row.companyName}
                   </td>
 
                   {/* CONTACT PERSON */}
-                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
+                  <td className="px-3 py-3 font-normal text-slate-700 whitespace-nowrap">
                     {row.contactPerson}
                   </td>
 
                   {/* WORK EMAIL */}
-                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+                  <td className="px-3 py-3 text-slate-500 whitespace-nowrap font-normal">
                     <a
                       href={`mailto:${row.workEmail}`}
-                      className="text-slate-500 hover:text-blue-600 hover:underline"
+                      className="text-slate-600 hover:text-blue-600 hover:underline"
                     >
                       {row.workEmail}
                     </a>
                   </td>
 
                   {/* MOBILE NO. */}
-                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+                  <td className="px-3 py-3 text-slate-600 whitespace-nowrap font-normal">
                     {row.mobileNo}
                   </td>
 
                   {/* COMPANY WEBSITE */}
-                  <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+                  <td className="px-3 py-3 text-slate-500 whitespace-nowrap font-normal">
                     <a
                       href={
                         row.companyWebsite?.startsWith("http")

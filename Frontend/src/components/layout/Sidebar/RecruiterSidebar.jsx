@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -13,6 +14,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  Copy,
 } from 'lucide-react';
 import usePostingQuota from '../../../hooks/usePostingQuota';
 import { tokenStorage } from '../../../utils/helper/tokenStorage';
@@ -21,6 +23,18 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
   const location = useLocation();
   const navigate = useNavigate();
   const quota = usePostingQuota();
+  const [copiedId, setCopiedId] = useState(false);
+  const recruiterId = tokenStorage.getRecruiterUniqueId();
+
+  const handleCopyId = (e) => {
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
+    if (recruiterId) {
+      navigator.clipboard.writeText(recruiterId);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
+    }
+  };
 
   const menuItems = [
     { name: 'Dashboard', path: '/recruiter/dashboard', icon: LayoutGrid },
@@ -238,17 +252,38 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
 
         {/* Recruiter Self ID Badge */}
         {!isCollapsed ? (
-          <div className="mt-2.5 px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100/80 flex items-center justify-between text-xs">
-            <span className="text-slate-500 font-medium">Recruiter ID:</span>
-            <span className="font-mono font-bold text-[#003996]">{tokenStorage.getRecruiterUniqueId()}</span>
+          <div className="mt-2.5 px-3 py-2.5 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50/40 border border-blue-200/70 flex items-center justify-between text-xs transition-all hover:border-blue-300 shadow-2xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-6 h-6 rounded-md bg-[#003996] text-white flex items-center justify-center shrink-0">
+                <ShieldCheck size={13} />
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[9.5px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                  Recruiter ID
+                </span>
+                <span className="font-mono font-bold text-xs text-[#003996] truncate mt-0.5">
+                  {recruiterId}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyId}
+              className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shrink-0"
+              title="Copy Recruiter ID"
+            >
+              {copiedId ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+            </button>
           </div>
         ) : (
-          <div
-            title={`Recruiter ID: ${tokenStorage.getRecruiterUniqueId()}`}
-            className="mt-2 w-11 h-11 mx-auto rounded-xl bg-blue-50 text-[#003996] flex items-center justify-center border border-blue-100/80 cursor-default"
+          <button
+            type="button"
+            onClick={handleCopyId}
+            title={`Recruiter ID: ${recruiterId} (Click to copy)`}
+            className="mt-2 w-11 h-11 mx-auto rounded-xl bg-blue-50 text-[#003996] flex items-center justify-center border border-blue-200/70 hover:bg-blue-100 transition-colors cursor-pointer"
           >
-            <ShieldCheck size={18} />
-          </div>
+            {copiedId ? <Check size={16} className="text-emerald-600" /> : <ShieldCheck size={18} />}
+          </button>
         )}
       </div>
     </div>

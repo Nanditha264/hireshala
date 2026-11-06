@@ -1,5 +1,5 @@
-import { Routes, Route } from "react-router-dom";
-import  { Suspense, lazy } from "react";
+import { Routes, Route, Navigate } from "react-router-dom";
+import { Suspense, lazy } from "react";
 import AdminLayout from "../layouts/AdminLayout";
 import Loader from "../components/Common_ui/Loader/Loader";
 
@@ -33,49 +33,61 @@ const RolePermission = lazy(() => import("../pages/admin/RoleAndPermission/RoleA
 const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHiring"));
 const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
 const PricingControls = lazy(() => import("../pages/admin/PricingControls/PricingControls"));
+const ManagerControl = lazy(() => import("../pages/admin/managercontrol/ManagerControl"));
+const PreJobControl = lazy(() => import("../pages/admin/PreJobControl/PreJobControl"));
+const ManagerDashboard = lazy(() => import("../pages/hrmanagerportal/ManagerDashboard"));
 
 const AdminRouter = () => {
   return (
-    <Suspense fallback={<Loader fullscreen />}>
-      <Routes>
-        {/* Common predictable /admin/login route is disabled to prevent automated guessing */}
-        {/* Admin Layout */}
-        <Route path="/" element={<AdminLayout />}>
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="industry-partners" element={<IndustryPartners />} />
-          <Route path="content-management" element={<ContentManagement />} />
-          <Route path="career-support" element={<CareerSupport />} />
-          <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
-          <Route path="internship-posted-list" element={<InternshipPostListing />} />
-          <Route path="job-posted-list" element={<JobsPostListing />} />
-          <Route path="premium-internship-program" element={<EnquiryPremiumInternship />} />
-          <Route path="contact-us-enquiries" element={<ContactUsEnquiries />} />
-          <Route path="college-enquiries" element={<CollegeEnquiries />} />
-          <Route path="company-enquiries" element={<CompanyEnquiries />} />
-          <Route path="company-logo" element={<CompanyLogoManagement />} />
-          <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
-          <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
-          <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
-          <Route path="account-status-student" element={<StudentAccountStatus />} />
-          <Route path="user-management" element={<StudentAccountStatus />} />
-          <Route path="payment-management" element={<PaymentManagement />} />
-          <Route path="managed-hiring" element={<ManagedHiring />} />
-          <Route path="selection-tracker" element={<SelectionTracker />} />
-          <Route path="recruiter-account-management" element={<RecruiterManagement />} />
-          <Route path="role-and-permission" element={<RolePermission />} />
-          <Route path="profile" element={<MyProfile />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="pricing-controls" element={<PricingControls />} />
-          <Route path="portal-settings/pricing-controls" element={<PricingControls />} />
-          <Route path="total-sub-admin" element={<RoleandPermission />} />
-          <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
-          <Route path="dashboard/add-employer" element={<AddEmployer />} />
-          <Route path="dashboard/refunds" element={<Refund />} />
-        </Route>
-        <Route path="*" element={<NotFound />} />
-        {/* </Route> */}
-      </Routes>
-    </Suspense>
+    <Routes>
+      {/* Common predictable /admin/login route is disabled to prevent automated guessing */}
+      {/* Admin Layout (Pathless layout to avoid remounting on route transitions) */}
+      <Route element={<AdminLayout />}>
+        <Route index element={<Navigate to="dashboard" replace />} />
+        <Route path="dashboard" element={<Dashboard />} />
+        <Route path="industry-partners" element={<IndustryPartners />} />
+        <Route path="career-support" element={<CareerSupport />} />
+        <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
+        <Route path="internship-posted-list" element={<InternshipPostListing />} />
+        <Route path="job-posted-list" element={<JobsPostListing />} />
+        <Route path="premium-internship-program" element={<EnquiryPremiumInternship />} />
+        <Route path="contact-us-enquiries" element={<ContactUsEnquiries />} />
+        <Route path="college-enquiries" element={<CollegeEnquiries />} />
+        <Route path="tpo-college-list" element={<CollegeEnquiries />} />
+        <Route path="company-enquiries" element={<CompanyEnquiries />} />
+        <Route path="managed-hiring-enquiries" element={<CompanyEnquiries />} />
+        <Route path="company-logo" element={<CompanyLogoManagement />} />
+        <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
+        <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
+        <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
+        <Route path="account-status-student" element={<StudentAccountStatus />} />
+        <Route path="user-management" element={<StudentAccountStatus />} />
+        <Route path="payment-management" element={<PaymentManagement />} />
+        <Route path="managed-hiring" element={<ManagedHiring />} />
+        <Route path="selection-tracker" element={<SelectionTracker />} />
+        <Route path="recruiter-account-management" element={<RecruiterManagement />} />
+        <Route path="role-and-permission" element={<RolePermission />} />
+        <Route path="profile" element={<MyProfile />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="pricing-controls" element={<PricingControls />} />
+        <Route path="portal-settings/pricing-controls" element={<PricingControls />} />
+        <Route path="total-sub-admin" element={<RoleandPermission />} />
+        <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
+        <Route path="dashboard/add-employer" element={<AddEmployer />} />
+        <Route path="pre-job-control" element={<PreJobControl />} />
+        <Route path="manager-control" element={<ManagerControl />} />
+
+        <Route path="dashboard/refunds" element={<Refund />} />
+      </Route>
+      <Route
+        path="*"
+        element={
+          <Suspense fallback={<Loader fullscreen />}>
+            <NotFound />
+          </Suspense>
+        }
+      />
+    </Routes>
   );
 };
 

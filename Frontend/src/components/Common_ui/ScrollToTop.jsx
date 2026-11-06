@@ -31,10 +31,11 @@ export default function ScrollToTop() {
     const mainEl = document.querySelector("main");
     if (mainEl) {
       mainEl.scrollTop = 0;
+      // Only reset scrollable content containers inside <main>, NEVER the sidebar or nav
+      mainEl.querySelectorAll(".overflow-y-auto").forEach((el) => {
+        el.scrollTop = 0;
+      });
     }
-    document.querySelectorAll(".overflow-y-auto").forEach((el) => {
-      el.scrollTop = 0;
-    });
   }, [pathname, hash]);
 
   return null;

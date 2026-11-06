@@ -1,4 +1,5 @@
 
+import React, { memo, useRef, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { LuUsers } from "react-icons/lu";
 import { PiBuildings } from "react-icons/pi";
@@ -24,6 +25,7 @@ import {
   Images,
   ClipboardCheck,
   SlidersHorizontal,
+  Users2,
 } from "lucide-react";
 
 const AdminSidebar = ({ closeSidebar }) => {
@@ -51,13 +53,13 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: Mail,
     },
     {
-      name: "College Partnership",
-      path: "/admin/college-enquiries",
+      name: "TPO & College List",
+      path: "/admin/tpo-college-list",
       icon: School,
     },
     {
-      name: "Company Enquiries",
-      path: "/admin/company-enquiries",
+      name: "Managed Hiring Enquiries",
+      path: "/admin/managed-hiring-enquiries",
       icon: Building2,
     },
     {
@@ -102,15 +104,23 @@ const AdminSidebar = ({ closeSidebar }) => {
       icon: UserCheck,
     },
     {
+      name: "Manager Control",
+      path: "/admin/manager-control",
+      icon: Users2,
+    },
+
+    {
+      name: "Pre-Job Control",
+      path: "/admin/pre-job-control",
+      icon: Users2,
+    },
+    {
       name: "Selected Student Tracker",
       path: "/admin/selection-tracker",
       icon: ClipboardCheck,
     },
-    {
-      name: "Content Management",
-      path: "/admin/content-management",
-      icon: Briefcase,
-    },
+
+
 
     {
       name: "Recruiter Account Status",
@@ -140,6 +150,26 @@ const AdminSidebar = ({ closeSidebar }) => {
 
   ];
 
+  const sidebarRef = useRef(null);
+
+  // Preserve and restore sidebar scroll position so clicking links NEVER jumps or resets scroll
+  useEffect(() => {
+    const el = sidebarRef.current;
+    if (!el) return;
+
+    const savedScroll = sessionStorage.getItem("admin_sidebar_scroll_top");
+    if (savedScroll !== null) {
+      el.scrollTop = Number(savedScroll);
+    }
+
+    const onScroll = () => {
+      sessionStorage.setItem("admin_sidebar_scroll_top", String(el.scrollTop));
+    };
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
   const handleClose = () => {
     if (closeSidebar) {
       closeSidebar();
@@ -147,7 +177,10 @@ const AdminSidebar = ({ closeSidebar }) => {
   };
 
   return (
-    <div className="w-[310px] h-full bg-white border-r border-gray-200 overflow-y-auto shrink-0 flex flex-col">
+    <div
+      ref={sidebarRef}
+      className="w-[310px] h-full bg-white border-r border-gray-200 overflow-y-auto shrink-0 flex flex-col"
+    >
 
       {/* Navigation Links */}
       <nav className="flex-1 py-6 px-4 flex flex-col gap-2">
@@ -225,4 +258,4 @@ const AdminSidebar = ({ closeSidebar }) => {
   );
 };
 
-export default AdminSidebar;
+export default memo(AdminSidebar);

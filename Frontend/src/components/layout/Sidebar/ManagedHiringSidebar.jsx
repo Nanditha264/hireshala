@@ -11,6 +11,9 @@ import {
   X,
 } from 'lucide-react';
 
+/**
+ * HR Manager Portal Sidebar Navigation
+ */
 export default function ManagedHiringSidebar({
   isCollapsed = false,
   onToggleCollapse,
@@ -76,7 +79,7 @@ export default function ManagedHiringSidebar({
       >
         {!isCollapsed && (
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">
-            Navigation
+            HR Manager
           </span>
         )}
         <button
@@ -92,7 +95,7 @@ export default function ManagedHiringSidebar({
 
       {/* Mobile Drawer Close Header */}
       <div className="flex md:hidden items-center justify-between px-4 py-3 border-b border-slate-100">
-        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Menu</span>
+        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">HR Manager Menu</span>
         <button
           type="button"
           onClick={onCloseMobile}
@@ -174,3 +177,4 @@ export default function ManagedHiringSidebar({
     </>
   );
 }
+

@@ -221,7 +221,7 @@ export default function CompanyEnquiries() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `company-enquiries-${new Date().toISOString().split("T")[0]}.csv`
+      `managed-hiring-enquiries-${new Date().toISOString().split("T")[0]}.csv`
     );
     document.body.appendChild(link);
     link.click();
@@ -229,7 +229,19 @@ export default function CompanyEnquiries() {
   }, [filteredEnquiries]);
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10 font-['Inter',sans-serif]">
+      {/* 1. PAGE HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Managed Hiring Enquiries
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Track and manage corporate hiring enquiries, company requirements, and placement timelines.
+          </p>
+        </div>
+      </div>
+
       {/* 4 STATS CARDS */}
       <CompanyStatsCards stats={stats} />
 
