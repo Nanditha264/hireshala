@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { PREMIUM_BATCHES } from "../constants/premium.constants.js";
 
 
 
@@ -79,9 +80,8 @@ const internshipProgramSelectionSchema = new mongoose.Schema(
 
     preferredBatch: {
       type: String,
-      enum: [
-        "JULY_2025",
-      ],
+      enum: PREMIUM_BATCHES
+  
     },
 
     joiningAvailability: {

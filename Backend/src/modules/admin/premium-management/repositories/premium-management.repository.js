@@ -1,4 +1,64 @@
 import PremiumEnquiry from "../../../premium/models/premiumEnquiry.model.js";
+import PremiumApplication from "../../../premium/models/premiumApplication.model.js";
+
+const populatePremiumApplicationCandidate = (query) =>
+  query.populate({
+    path: "candidateId",
+    select: "firstName lastName userId",
+    populate: {
+      path: "userId",
+      select: "email",
+    },
+  });
+
+const findPremiumApplications = async ({
+  page,
+  limit,
+  reviewStatus,
+}) => {
+  const filter = {
+    applicationStatus: "SUBMITTED",
+    ...(reviewStatus ? { reviewStatus } : {}),
+  };
+
+  const [applications, total] = await Promise.all([
+    populatePremiumApplicationCandidate(
+      PremiumApplication.find(filter)
+        .sort({ submittedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+    ).lean(),
+    PremiumApplication.countDocuments(filter),
+  ]);
+
+  return { applications, total };
+};
+
+const findPremiumApplicationById = async (applicationId) =>
+  populatePremiumApplicationCandidate(
+    PremiumApplication.findOne({
+      _id: applicationId,
+      applicationStatus: "SUBMITTED",
+    })
+  ).lean();
+
+const updatePremiumApplicationReviewStatus = async (
+  applicationId,
+  reviewStatus
+) =>
+  PremiumApplication.findOneAndUpdate(
+    {
+      _id: applicationId,
+      applicationStatus: "SUBMITTED",
+    },
+    {
+      $set: { reviewStatus },
+    },
+    {
+      returnDocument: "after",
+      runValidators: true,
+    }
+  ).lean();
 
 const getEnquiryStats = async (program) => {
   const [stats] = await PremiumEnquiry.aggregate([
@@ -98,13 +158,16 @@ const findAllEnquiriesForExport = async (program) => {
     program,
   })
     .select(
-      "enquiryId fullName email whatsappNumber interest status createdAt"
+      "enquiryId fullName email whatsappNumber supportSubject querySummary messageDescription status createdAt"
     )
     .sort({ createdAt: -1 })
     .lean();
 };
 
 export default {
+  findPremiumApplications,
+  findPremiumApplicationById,
+  updatePremiumApplicationReviewStatus,
   getEnquiryStats,
   findEnquiries,
   findEnquiryById,

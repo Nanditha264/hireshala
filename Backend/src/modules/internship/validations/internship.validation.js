@@ -5,8 +5,29 @@ import ApiError from "../../../utils/apiError.util.js";
 import {
   INTERNSHIP_STATUS,
   INTERNSHIP_WORK_MODES,
-  INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
+import { INTERNSHIP_REPORT_REASONS } from "../models/internship-report.model.js";
+import { INTERNSHIP_EVENT_TYPES } from "../models/internship-event.model.js";
+import {
+  INTERNSHIP_ERROR_CODES,
+  normalizeInternshipDeadline,
+  decodeCursor,
+} from "../utils/internship.utils.js";
+
+/* Input limits */
+const MAX_OPENINGS = 1000;
+const MAX_STIPEND = 1_000_000;
+const MAX_SKILLS = 20;
+const MAX_PERKS = 20;
+const MAX_PAGE = 10000;
+
+const deadlineSchema = z.coerce
+  .date()
+  .transform(normalizeInternshipDeadline)
+  .refine(
+    (value) => value.getTime() > Date.now(),
+    "Application deadline must be in the future",
+  );
 
 /* -------------------------------------------------------------------------- */
 /*                               Common Schemas                               */
@@ -68,12 +89,6 @@ const internshipBaseSchema = z
       .min(3, "Title must be at least 3 characters")
       .max(120, "Title cannot exceed 120 characters"),
 
-    companyId: objectIdSchema.optional(),
-
-    recruiterId: objectIdSchema.optional(),
-
-    postedByType: z.enum(Object.values(INTERNSHIP_POSTED_BY_TYPES)).optional(),
-
     workMode: z.preprocess(
       normalizeWorkMode,
       z.enum(Object.values(INTERNSHIP_WORK_MODES)),
@@ -82,7 +97,8 @@ const internshipBaseSchema = z
     numberOfOpenings: z.coerce
       .number()
       .int()
-      .min(1, "At least one opening is required"),
+      .min(1, "At least one opening is required")
+      .max(MAX_OPENINGS, `Openings cannot exceed ${MAX_OPENINGS}`),
 
     internshipDuration: z
       .string()
@@ -96,7 +112,7 @@ const internshipBaseSchema = z
 
     location: z.string().trim().min(2, "Location is required").max(250),
 
-    applicationDeadline: z.coerce.date(),
+    applicationDeadline: deadlineSchema,
 
     aboutRole: z
       .string()
@@ -133,8 +149,11 @@ const internshipBaseSchema = z
     ),
 
     skills: z
-      .array(z.string().trim().min(1, "Skill cannot be empty"))
-      .min(1, "At least one skill is required"),
+      .array(
+        z.string().trim().min(1, "Skill cannot be empty").max(50, "Skill is too long"),
+      )
+      .min(1, "At least one skill is required")
+      .max(MAX_SKILLS, `You can add at most ${MAX_SKILLS} skills`),
 
     internshipType: z
       .string()
@@ -143,11 +162,14 @@ const internshipBaseSchema = z
       .max(50),
 
     stipend: z.object({
-      min: z.coerce.number().min(0),
-      max: z.coerce.number().min(0),
+      min: z.coerce.number().min(0).max(MAX_STIPEND, "Stipend is too high"),
+      max: z.coerce.number().min(0).max(MAX_STIPEND, "Stipend is too high"),
     }),
 
-    perks: z.array(z.string().trim().min(1)).optional(),
+    perks: z
+      .array(z.string().trim().min(1).max(100, "Perk is too long"))
+      .max(MAX_PERKS, `You can add at most ${MAX_PERKS} perks`)
+      .optional(),
 
     additionalPerks: z.preprocess(
       emptyStringToUndefined,
@@ -164,12 +186,10 @@ const internshipBaseSchema = z
       z.string().trim().max(4000).optional(),
     ),
 
-    postingPlan: z.string().trim().optional(),
-    plan: z.string().trim().optional(),
-
     status: z.enum(Object.values(INTERNSHIP_STATUS)).optional(),
-  })
-  .passthrough();
+  });
+// Unknown keys (companyId, recruiterId, views, isActive, plan, ...) are
+// stripped on purpose: only the fields above may come from the client.
 
 /* -------------------------------------------------------------------------- */
 /*                               Create Schema                                */
@@ -208,16 +228,14 @@ export const createInternshipSchema = z
       internshipBaseSchema
         .partial()
         .extend({
+          title: internshipBaseSchema.shape.title,
           status: z.literal(INTERNSHIP_STATUS.DRAFT),
-        })
-        .passthrough(),
+        }),
 
       // Under_Review → all fields required
-      internshipBaseSchema
-        .extend({
-          status: z.literal(INTERNSHIP_STATUS.UNDER_REVIEW),
-        })
-        .passthrough(),
+      internshipBaseSchema.extend({
+        status: z.literal(INTERNSHIP_STATUS.UNDER_REVIEW),
+      }),
     ]),
   )
   .refine(
@@ -246,7 +264,7 @@ export const publicInternshipQuerySchema = z
   .object({
     page: z.preprocess(
       emptyStringToUndefined,
-      z.coerce.number().int().min(1).default(1),
+      z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
     ),
 
     limit: z.preprocess(
@@ -264,6 +282,40 @@ export const publicInternshipQuerySchema = z
     department: optionalFilterSchema("Department"),
 
     category: optionalFilterSchema("Category"),
+
+    location: optionalFilterSchema("Location"),
+
+    duration: optionalFilterSchema("Duration"),
+
+    // internships that pay at least this much (compared with the top of the range)
+    minStipend: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().min(0).max(MAX_STIPEND).optional(),
+    ),
+
+    featured: z.preprocess((value) => {
+      if (typeof value === "string") {
+        const lower = value.trim().toLowerCase();
+        if (lower === "true") return true;
+        if (lower === "false") return false;
+        if (lower === "") return undefined;
+      }
+      return value;
+    }, z.boolean().optional()),
+
+    sort: z.preprocess((value) => {
+      if (typeof value === "string") {
+        return value.trim().toLowerCase() || undefined;
+      }
+      return value;
+    }, z.enum(["newest", "stipend", "deadline"]).optional()),
+
+    // "load more" without skip: pass the nextCursor of the previous page
+    cursor: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+
     status: z.preprocess((value) => {
       if (typeof value === "string") {
         const upper = value.trim().toUpperCase();
@@ -271,6 +323,19 @@ export const publicInternshipQuerySchema = z
       }
       return value;
     }, z.enum(Object.values(INTERNSHIP_STATUS)).optional()),
+  })
+  .superRefine((query, ctx) => {
+    if (query.cursor === undefined) return;
+
+    if (!decodeCursor(query.cursor)) {
+      ctx.addIssue({ code: "custom", path: ["cursor"], message: "Invalid cursor" });
+    } else if (query.sort && query.sort !== "newest") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["cursor"],
+        message: "cursor works only with sort=newest",
+      });
+    }
   })
   .transform((query) =>
     Object.fromEntries(
@@ -300,7 +365,85 @@ export const updateInternshipSchema = internshipBaseSchema
       message: "Maximum stipend must be greater than or equal to minimum stipend",
     },
   )
-  .passthrough();
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "No valid fields to update",
+  });
+
+/* -------------------------------------------------------------------------- */
+/*                     Discovery / engagement schemas                         */
+/* -------------------------------------------------------------------------- */
+
+const intParam = (fallback, min, max) =>
+  z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(min).max(max).default(fallback),
+  );
+
+export const paginationQuerySchema = z.object({
+  page: intParam(1, 1, MAX_PAGE),
+  limit: intParam(10, 1, 100),
+});
+
+export const companyParamSchema = z.object({
+  companyId: objectIdSchema,
+});
+
+export const suggestionsQuerySchema = z.object({
+  q: z
+    .string()
+    .trim()
+    .min(2, "Query must be at least 2 characters")
+    .max(50, "Query cannot exceed 50 characters"),
+});
+
+export const trendingQuerySchema = z.object({
+  days: intParam(7, 1, 30),
+  limit: intParam(10, 1, 20),
+});
+
+export const closingSoonQuerySchema = z.object({
+  days: intParam(3, 1, 30),
+  page: intParam(1, 1, MAX_PAGE),
+  limit: intParam(10, 1, 100),
+});
+
+export const limitQuerySchema = (fallback) =>
+  z.object({ limit: intParam(fallback, 1, 20) });
+
+export const reportBodySchema = z.object({
+  reason: z.preprocess(
+    (value) => (typeof value === "string" ? value.trim().toUpperCase() : value),
+    z.enum(INTERNSHIP_REPORT_REASONS),
+  ),
+  note: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().max(500, "Note cannot exceed 500 characters").optional(),
+  ),
+});
+
+export const eventBodySchema = z.object({
+  type: z.enum(INTERNSHIP_EVENT_TYPES),
+});
+
+const MAX_ANALYTICS_DAYS = 366;
+
+export const analyticsQuerySchema = z
+  .object({
+    from: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
+    to: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
+  })
+  .refine((data) => !data.from || !data.to || data.from <= data.to, {
+    path: ["from"],
+    message: "from must be before to",
+  })
+  .refine(
+    (data) =>
+      !data.from ||
+      !data.to ||
+      data.to.getTime() - data.from.getTime() <=
+        MAX_ANALYTICS_DAYS * 24 * 60 * 60 * 1000,
+    { path: ["to"], message: `Date range cannot exceed ${MAX_ANALYTICS_DAYS} days` },
+  );
 
 /* -------------------------------------------------------------------------- */
 /*                            Validation Middleware                           */
@@ -310,9 +453,19 @@ const parseRequestPart = (schema, key) => (req, res, next) => {
   const result = schema.safeParse(req[key]);
 
   if (!result.success) {
-    const errors = result.error.issues.map((issue) => issue.message);
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
 
-    return next(new ApiError(400, "Validation failed", errors));
+    return next(
+      new ApiError(
+        400,
+        "Validation failed",
+        INTERNSHIP_ERROR_CODES.VALIDATION,
+        errors,
+      ),
+    );
   }
 
   switch (key) {
@@ -355,5 +508,49 @@ export const validateInternshipParams = parseRequestPart(
 
 export const validatePublicInternshipQuery = parseRequestPart(
   publicInternshipQuerySchema,
+  "query",
+);
+
+export const validatePaginationQuery = parseRequestPart(
+  paginationQuerySchema,
+  "query",
+);
+
+export const validateCompanyParams = parseRequestPart(
+  companyParamSchema,
+  "params",
+);
+
+export const validateSuggestionsQuery = parseRequestPart(
+  suggestionsQuerySchema,
+  "query",
+);
+
+export const validateTrendingQuery = parseRequestPart(
+  trendingQuerySchema,
+  "query",
+);
+
+export const validateClosingSoonQuery = parseRequestPart(
+  closingSoonQuerySchema,
+  "query",
+);
+
+export const validateSimilarQuery = parseRequestPart(
+  limitQuerySchema(6),
+  "query",
+);
+
+export const validateRecommendedQuery = parseRequestPart(
+  limitQuerySchema(10),
+  "query",
+);
+
+export const validateReportBody = parseRequestPart(reportBodySchema, "body");
+
+export const validateEventBody = parseRequestPart(eventBodySchema, "body");
+
+export const validateAnalyticsQuery = parseRequestPart(
+  analyticsQuerySchema,
   "query",
 );

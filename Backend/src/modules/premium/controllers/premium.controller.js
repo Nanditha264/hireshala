@@ -110,6 +110,7 @@
 
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
+import ApiError from "../../../utils/apiError.util.js";
 import premiumService from "../services/premium.service.js";
 import premiumEnquiryService from "../services/premiumEnquiry.service.js";
 
@@ -118,7 +119,7 @@ import premiumEnquiryService from "../services/premiumEnquiry.service.js";
 const createNeedHelpRequest = asyncHandler(async (req, res) => {
   
   const needHelpRequest = await premiumEnquiryService.createNeedHelpRequest({...req.body,
-    program: req.query.program,
+    program: req.body.program ?? req.query.program,
   });
   return res.status(201).json(
     new ApiResponse(

@@ -6,6 +6,8 @@ import {
   recruiterOrAdmin,
 } from "../permissions/internship.permissions.js";
 
+import { internshipRateLimit } from "../utils/internship.rateLimit.js";
+import extrasRouter from "./internship-extras.routes.js";
 import { recruiterCompanyMiddleware } from "../../company/permissions/company.permissions.js";
 
 import {
@@ -27,6 +29,11 @@ import {
 } from "../validations/internship.validation.js";
 
 const router = Router();
+
+// Extra APIs (saved, filters, trending, ...). Must stay first: fixed paths before /:id.
+router.use(extrasRouter);
+
+const publicLimit = internshipRateLimit({ max: 120 });
 
 /**
  * @swagger
@@ -85,13 +92,37 @@ const router = Router();
  *           type: string
  *           enum: [ONSITE, HYBRID, REMOTE]
  *         description: Filter by work mode
+ *       - in: query
+ *         name: location
+ *         schema: { type: string, maxLength: 100 }
+ *         description: Filter by location (partial match)
+ *       - in: query
+ *         name: duration
+ *         schema: { type: string, maxLength: 50 }
+ *         description: Filter by internship duration
+ *       - in: query
+ *         name: minStipend
+ *         schema: { type: integer, minimum: 0 }
+ *         description: Only internships paying at least this much
+ *       - in: query
+ *         name: featured
+ *         schema: { type: boolean }
+ *         description: Only featured internships
+ *       - in: query
+ *         name: sort
+ *         schema: { type: string, enum: [newest, stipend, deadline], default: newest }
+ *         description: Sort order
+ *       - in: query
+ *         name: cursor
+ *         schema: { type: string, maxLength: 100 }
+ *         description: Use the nextCursor from the previous response to get the next page (sort=newest only; page is then ignored)
  *     responses:
  *       200:
  *         description: Internships fetched successfully
  *       400:
  *         description: Validation error
  */
-router.get("/", validatePublicInternshipQuery, getPublicInternshipsController);
+router.get("/", publicLimit, validatePublicInternshipQuery, getPublicInternshipsController);
 
 /* -------------------------------------------------------------------------- */
 /*                             Recruiter Routes                               */
@@ -458,6 +489,6 @@ router.delete(
  *       404:
  *         description: Internship not found
  */
-router.get("/:id", validateInternshipParams, getPublicInternshipByIdController);
+router.get("/:id", publicLimit, validateInternshipParams, getPublicInternshipByIdController);
 
 export default router;

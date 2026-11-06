@@ -6,7 +6,8 @@ export const allowRoles = (...roles) => {
       return next(
         new ApiError(
           401,
-          "Authentication required."
+          "Authentication required.",
+          "AUTH_REQUIRED"
         )
       );
     }
@@ -15,7 +16,8 @@ export const allowRoles = (...roles) => {
       return next(
         new ApiError(
           403,
-          "You do not have permission to perform this action."
+          "You do not have permission to perform this action.",
+          "FORBIDDEN"
         )
       );
     }
@@ -25,6 +27,8 @@ export const allowRoles = (...roles) => {
 };
 
 export const recruiterOnly = allowRoles("recruiter");
+
+export const candidateOnly = allowRoles("candidate", "student");
 
 export const adminOnly = allowRoles("admin");
 

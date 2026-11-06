@@ -1,6 +1,87 @@
 import asyncHandler from "../../../../utils/asyncHandler.util.js";
 import ApiResponse from "../../../../utils/apiResponse.util.js";
+import ApiError from "../../../../utils/apiError.util.js";
+import mongoose from "mongoose";
 import premiumManagementService from "../services/premium-management.service.js";
+import {
+  getPremiumApplicationsQuerySchema,
+} from "../validations/premium-management.validation.js";
+
+const getPremiumInternshipApplications = asyncHandler(
+  async (req, res) => {
+    const parsedQuery =
+      getPremiumApplicationsQuerySchema.safeParse(req.query);
+
+    if (!parsedQuery.success) {
+      throw new ApiError(
+        400,
+        "Invalid Premium Internship application query parameters",
+        null,
+        parsedQuery.error.issues
+      );
+    }
+
+    const applications =
+      await premiumManagementService.getPremiumInternshipApplications(
+        parsedQuery.data
+      );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        applications,
+        "Premium Internship applications fetched successfully"
+      )
+    );
+  }
+);
+
+const getPremiumInternshipApplicationById = asyncHandler(
+  async (req, res) => {
+    const { applicationId } = req.params;
+
+    if (!mongoose.isValidObjectId(applicationId)) {
+      throw new ApiError(400, "Invalid Premium Internship application ID");
+    }
+
+    const application =
+      await premiumManagementService.getPremiumInternshipApplicationById(
+        applicationId
+      );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        application,
+        "Premium Internship application fetched successfully"
+      )
+    );
+  }
+);
+
+const reviewPremiumInternshipApplication = asyncHandler(
+  async (req, res) => {
+    const { applicationId } = req.params;
+
+    if (!mongoose.isValidObjectId(applicationId)) {
+      throw new ApiError(400, "Invalid Premium Internship application ID");
+    }
+
+    const application =
+      await premiumManagementService.reviewPremiumInternshipApplication(
+        applicationId,
+        req.body.reviewStatus
+      );
+
+    return res.status(200).json(
+      new ApiResponse(
+        200,
+        application,
+        `Premium Internship application ${req.body.reviewStatus.toLowerCase()} successfully`
+      )
+    );
+  }
+);
 
 const getEnquiryStats = (serviceMethod, message) =>
   asyncHandler(async (req, res) => {
@@ -170,6 +251,9 @@ const exportCorporateLaunchpadEnquiries =
   );
 
 export default {
+  getPremiumInternshipApplications,
+  getPremiumInternshipApplicationById,
+  reviewPremiumInternshipApplication,
   getPremiumInternshipEnquiryStats,
   getPremiumInternshipEnquiries,
   getPremiumInternshipEnquiryById,

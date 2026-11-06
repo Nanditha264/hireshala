@@ -46,6 +46,10 @@ export const findRecruiterById = async (
 export const getRecruiterManagementStats = async () => {
   const [
     totalRecruiters,
+    underReview,
+    approved,
+    rejected,
+    onHold,
     managedJobs,
     directJobs,
     managedInternships,
@@ -53,8 +57,10 @@ export const getRecruiterManagementStats = async () => {
   ] = await Promise.all([
     // Total number of recruiters
     Recruiter.countDocuments(),
-
-    // Jobs managed by HireShala
+    Recruiter.countDocuments({ accountStatus: "under_review" }),
+    Recruiter.countDocuments({ accountStatus: "approved" }),
+    Recruiter.countDocuments({ accountStatus: "rejected" }),
+    Recruiter.countDocuments({ accountStatus: "on_hold" }),
     Job.countDocuments({
       postedByType: "MANAGED_BY_HIRESHALA",
     }),
@@ -76,13 +82,15 @@ export const getRecruiterManagementStats = async () => {
   ]);
 
   return {
+    total: totalRecruiters,
+    underReview,
+    approved,
+    rejected,
+    onHold,
+    // Keep these existing fields so current API consumers still work.
     totalRecruiters,
-
-    managedHiring:
-      managedJobs + managedInternships,
-
-    directPosting:
-      directJobs + directInternships,
+    managedHiring: managedJobs + managedInternships,
+    directPosting: directJobs + directInternships,
   };
 };
 

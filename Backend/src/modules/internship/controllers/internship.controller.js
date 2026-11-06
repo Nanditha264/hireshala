@@ -95,7 +95,7 @@ export const updateInternshipController = asyncHandler(async (req, res) => {
 });
 
 export const deleteInternshipController = asyncHandler(async (req, res) => {
-  await deleteInternshipService(req.validatedParams.id, req.user.id);
+  await deleteInternshipService(req.validatedParams.id, req.user);
   return res
     .status(200)
     .json(new ApiResponse(200, null, "Internship deleted successfully."));

@@ -15,6 +15,7 @@ export const getRecruiterStats = async () => {
     underReview: 0,
     rejected: 0,
     approved: 0,
+    onHold: 0,
   };
 
   stats.forEach((item) => {
@@ -29,6 +30,10 @@ export const getRecruiterStats = async () => {
 
       case "approved":
         result.approved = item.count;
+        break;
+
+      case "on_hold":
+        result.onHold = item.count;
         break;
     }
   });
