@@ -20,6 +20,14 @@ export const INTERNSHIP_STATUS = Object.freeze({
   ON_HOLD: "ON_HOLD",
 });
 
+// Drafts may be saved incomplete. Every other status needs the full listing.
+const requiredUnlessDraft = (message) => [
+  function () {
+    return this.status !== INTERNSHIP_STATUS.DRAFT;
+  },
+  message,
+];
+
 const internshipSchema = new mongoose.Schema(
   {
     title: {
@@ -54,66 +62,66 @@ const internshipSchema = new mongoose.Schema(
     workMode: {
       type: String,
       enum: Object.values(INTERNSHIP_WORK_MODES),
-      required: [true, "Work mode is required"],
+      required: requiredUnlessDraft("Work mode is required"),
       index: true,
     },
 
     numberOfOpenings: {
       type: Number,
-      required: [true, "Number of openings is required"],
+      required: requiredUnlessDraft("Number of openings is required"),
       min: 1,
     },
 
     internshipDuration: {
       type: String,
-      required: [true, "Internship duration is required"],
+      required: requiredUnlessDraft("Internship duration is required"),
       trim: true,
       maxlength: 50,
     },
 
     department: {
       type: String,
-      required: [true, "Department is required"],
+      required: requiredUnlessDraft("Department is required"),
       trim: true,
       maxlength: 100,
     },
 
     category: {
       type: String,
-      required: [true, "Category is required"],
+      required: requiredUnlessDraft("Category is required"),
       trim: true,
       maxlength: 100,
     },
 
     location: {
       type: String,
-      required: [true, "Location is required"],
+      required: requiredUnlessDraft("Location is required"),
       trim: true,
       maxlength: 250,
     },
 
     applicationDeadline: {
       type: Date,
-      required: [true, "Application deadline is required"],
+      required: requiredUnlessDraft("Application deadline is required"),
     },
 
     aboutRole: {
       type: String,
-      required: [true, "About role is required"],
+      required: requiredUnlessDraft("About role is required"),
       trim: true,
       maxlength: 4000,
     },
 
     rolesAndResponsibilities: {
       type: String,
-      required: [true, "Roles and responsibilities are required"],
+      required: requiredUnlessDraft("Roles and responsibilities are required"),
       trim: true,
       maxlength: 4000,
     },
 
     requirements: {
       type: String,
-      required: [true, "Requirements are required"],
+      required: requiredUnlessDraft("Requirements are required"),
       trim: true,
       maxlength: 4000,
     },
@@ -128,7 +136,7 @@ const internshipSchema = new mongoose.Schema(
 
     eligibility: {
       type: String,
-      required: [true, "Eligibility is required"],
+      required: requiredUnlessDraft("Eligibility is required"),
       trim: true,
       maxlength: 4000,
     },
@@ -147,7 +155,7 @@ const internshipSchema = new mongoose.Schema(
 
     internshipType: {
       type: String,
-      required: [true, "Internship type is required"],
+      required: requiredUnlessDraft("Internship type is required"),
       trim: true,
       maxlength: 50,
     },
@@ -175,10 +183,13 @@ const internshipSchema = new mongoose.Schema(
       maxlength: 1000,
     },
 
+    // Legacy field kept for old rows. New rows always store upper case; the
+    // server decides the plan, never the client.
     postingPlan: {
       type: String,
       enum: ["FREE", "PREMIUM", "free", "premium"],
-      default: "free",
+      default: "FREE",
+      set: (value) => (typeof value === "string" ? value.toUpperCase() : value),
     },
 
     plan: {
@@ -217,6 +228,13 @@ const internshipSchema = new mongoose.Schema(
       index: true,
     },
 
+    // Set by admins (pinned for the home page). Never accepted from recruiters.
+    isFeatured: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
     views: {
       type: Number,
       default: 0,
@@ -234,6 +252,19 @@ const internshipSchema = new mongoose.Schema(
 );
 
 internshipSchema.index({ isActive: 1, createdAt: -1 });
+
+// Public list: filter on status/isActive/deadline, newest first, stable on _id.
+internshipSchema.index({
+  status: 1,
+  isActive: 1,
+  applicationDeadline: 1,
+  createdAt: -1,
+  _id: -1,
+});
+
+// Recruiter dashboard / list and company page.
+internshipSchema.index({ recruiterId: 1, status: 1, createdAt: -1 });
+internshipSchema.index({ companyId: 1, status: 1, createdAt: -1 });
 
 internshipSchema.index({
   title: "text",

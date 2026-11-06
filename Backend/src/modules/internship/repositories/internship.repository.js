@@ -1,17 +1,26 @@
 import Internship, { INTERNSHIP_STATUS } from "../models/internship.model.js";
+import SavedInternship from "../models/saved-internship.model.js";
+import InternshipReport from "../models/internship-report.model.js";
+import InternshipEvent from "../models/internship-event.model.js";
 import Company from "../../company/models/company.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import mongoose from "mongoose";
+import Application from "../../application/models/application.model.js";
+import { escapeRegex, decodeCursor } from "../utils/internship.utils.js";
+import logger from "../../../config/logger.config.js";
 
 /* -------------------------------------------------------------------------- */
 /*                               Select Fields                                */
 /* -------------------------------------------------------------------------- */
 
-const publicInternshipBaseSelect =
-  "title companyId recruiterId department category postedByType workMode location internshipType stipend numberOfOpenings applicationDeadline status createdAt";
+// Public responses never include the recruiter (no personal data).
+export const publicInternshipBaseSelect =
+  "title companyId department category postedByType workMode location internshipType internshipDuration skills stipend numberOfOpenings applicationDeadline status createdAt";
 
-const publicInternshipDetailSelect = `${publicInternshipBaseSelect}
-  internshipDuration
+// The owner's own views also carry the recruiter reference.
+const recruiterInternshipBaseSelect = `${publicInternshipBaseSelect} recruiterId`;
+
+const detailFields = `
   aboutRole
   rolesAndResponsibilities
   requirements
@@ -25,24 +34,57 @@ const publicInternshipDetailSelect = `${publicInternshipBaseSelect}
   applicationCount
   updatedAt`;
 
+const publicInternshipDetailSelect = `${publicInternshipBaseSelect}${detailFields}`;
+const recruiterInternshipDetailSelect = `${recruiterInternshipBaseSelect}${detailFields}`;
+
 /* -------------------------------------------------------------------------- */
 /*                           Build Public Query                               */
 /* -------------------------------------------------------------------------- */
 
-const buildPublicInternshipQuery = ({
+/**
+ * Search title, department, category, location, skills and company name.
+ * Partial words work ("pyth" finds "Python").
+ */
+const applySearch = async (query, search) => {
+  if (!search) return;
+
+  const pattern = new RegExp(escapeRegex(search), "i");
+
+  const companies = await Company.find({ organizationName: pattern })
+    .select("_id")
+    .limit(200)
+    .lean();
+
+  query.$or = [
+    { title: pattern },
+    { department: pattern },
+    { category: pattern },
+    { location: pattern },
+    { skills: pattern },
+    ...(companies.length
+      ? [{ companyId: { $in: companies.map((company) => company._id) } }]
+      : []),
+  ];
+};
+
+export const buildPublicInternshipQuery = async ({
   search,
   workMode,
   department,
   category,
+  location,
+  minStipend,
+  duration,
+  featured,
 } = {}) => {
   const query = {
     isActive: true,
     status: INTERNSHIP_STATUS.PUBLISHED,
+    // Hide a listing as soon as its deadline passes (the cron closes it later).
+    applicationDeadline: { $gte: new Date() },
   };
 
-  if (search) {
-    query.$text = { $search: search };
-  }
+  await applySearch(query, search);
 
   if (workMode) {
     query.workMode = workMode;
@@ -56,19 +98,42 @@ const buildPublicInternshipQuery = ({
     query.category = category;
   }
 
+  if (location) {
+    query.location = new RegExp(escapeRegex(location), "i");
+  }
+
+  if (duration) {
+    query.internshipDuration = new RegExp(`^${escapeRegex(duration)}$`, "i");
+  }
+
+  if (minStipend !== undefined) {
+    query["stipend.max"] = { $gte: minStipend };
+  }
+
+  if (featured === true) {
+    query.isFeatured = true;
+  } else if (featured === false) {
+    query.isFeatured = { $ne: true };
+  }
+
   return query;
 };
 
-const buildRecruiterInternshipQuery = ({
+const PUBLIC_SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  stipend: { "stipend.max": -1, createdAt: -1, _id: -1 },
+  deadline: { applicationDeadline: 1, _id: 1 },
+};
+
+// No isActive filter here: the expiry cron sets isActive=false on closed
+// listings, and the owner must still see them.
+const buildRecruiterInternshipQuery = async ({
   recruiterId,
   status,
   search,
   workMode,
 } = {}) => {
-  const query = {
-    recruiterId,
-    isActive: { $ne: false },
-  };
+  const query = { recruiterId };
 
   if (status) {
     query.status = status;
@@ -89,9 +154,7 @@ const buildRecruiterInternshipQuery = ({
     query.workMode = workMode;
   }
 
-  if (search) {
-    query.$text = { $search: search };
-  }
+  await applySearch(query, search);
 
   return query;
 };
@@ -100,16 +163,17 @@ const buildRecruiterInternshipQuery = ({
 /*                           Populate Relations                               */
 /* -------------------------------------------------------------------------- */
 
+export const populateCompany = (query) =>
+  query.populate({
+    path: "companyId",
+    select: "organizationName logo location website",
+  });
+
 const populateInternshipRelations = (query) =>
-  query
-    .populate({
-      path: "companyId",
-      select: "organizationName logo location website",
-    })
-    .populate({
-      path: "recruiterId",
-      select: "firstName lastName userId companyName",
-    });
+  populateCompany(query).populate({
+    path: "recruiterId",
+    select: "firstName lastName userId companyName",
+  });
 
 /* -------------------------------------------------------------------------- */
 /*                          Public Internship List                            */
@@ -122,18 +186,44 @@ export const getAllPublicInternships = async ({
   workMode,
   department,
   category,
+  location,
+  minStipend,
+  duration,
+  featured,
+  sort = "newest",
+  cursor,
 } = {}) => {
-  const query = buildPublicInternshipQuery({
+  const query = await buildPublicInternshipQuery({
     search,
     workMode,
     department,
     category,
+    location,
+    minStipend,
+    duration,
+    featured,
   });
 
-  return await populateInternshipRelations(
+  // Cursor paging (newest first): continue after the last item of the previous
+  // page instead of skipping rows, so deep pages stay fast.
+  const after = cursor && sort === "newest" ? decodeCursor(cursor) : null;
+
+  if (after) {
+    query.$and = [
+      ...(query.$and || []),
+      {
+        $or: [
+          { createdAt: { $lt: after.createdAt } },
+          { createdAt: after.createdAt, _id: { $lt: new mongoose.Types.ObjectId(after.id) } },
+        ],
+      },
+    ];
+  }
+
+  return await populateCompany(
     Internship.find(query)
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
+      .sort(PUBLIC_SORTS[sort] || PUBLIC_SORTS.newest)
+      .skip(after ? 0 : (page - 1) * limit)
       .limit(limit)
       .select(publicInternshipBaseSelect),
   ).lean();
@@ -148,12 +238,20 @@ export const getPublicInternshipsCount = async ({
   workMode,
   department,
   category,
+  location,
+  minStipend,
+  duration,
+  featured,
 } = {}) => {
-  const query = buildPublicInternshipQuery({
+  const query = await buildPublicInternshipQuery({
     search,
     workMode,
     department,
     category,
+    location,
+    minStipend,
+    duration,
+    featured,
   });
 
   return await Internship.countDocuments(query);
@@ -164,13 +262,31 @@ export const getPublicInternshipsCount = async ({
 /* -------------------------------------------------------------------------- */
 
 export const getPublicInternshipById = async (id) => {
-  return await populateInternshipRelations(
+  return await populateCompany(
     Internship.findOne({
       _id: id,
       status: INTERNSHIP_STATUS.PUBLISHED,
       isActive: true,
+      applicationDeadline: { $gte: new Date() },
     }).select(publicInternshipDetailSelect),
   ).lean();
+};
+
+/* -------------------------------------------------------------------------- */
+/*                           Increment Views                                  */
+/* -------------------------------------------------------------------------- */
+
+export const incrementApplicationCount = async (id) => {
+  return await Internship.updateOne({ _id: id }, { $inc: { applicationCount: 1 } });
+};
+
+// Fire and forget: a failed counter must never break the page.
+export const incrementInternshipViews = (id) => {
+  Internship.updateOne({ _id: id }, { $inc: { views: 1 } }).catch((error) =>
+    logger.error("Failed to increment internship views", {
+      message: error.message,
+    }),
+  );
 };
 
 /* -------------------------------------------------------------------------- */
@@ -188,7 +304,7 @@ export const getRecruiterInternships = async (
   recruiterId,
   { page = 1, limit = 10, status, search, workMode } = {},
 ) => {
-  const query = buildRecruiterInternshipQuery({
+  const query = await buildRecruiterInternshipQuery({
     recruiterId,
     status,
     search,
@@ -197,10 +313,10 @@ export const getRecruiterInternships = async (
 
   return await populateInternshipRelations(
     Internship.find(query)
-      .sort({ createdAt: -1 })
+      .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .select(publicInternshipBaseSelect),
+      .select(recruiterInternshipBaseSelect),
   ).lean();
 };
 
@@ -210,12 +326,13 @@ export const getRecruiterInternships = async (
 
 export const countRecruiterInternships = async (
   recruiterId,
-  { status, search } = {},
+  { status, search, workMode } = {},
 ) => {
-  const query = buildRecruiterInternshipQuery({
+  const query = await buildRecruiterInternshipQuery({
     recruiterId,
     status,
     search,
+    workMode,
   });
 
   return await Internship.countDocuments(query);
@@ -230,7 +347,6 @@ export const getInternshipStats = async (recruiterId) => {
     {
       $match: {
         recruiterId: new mongoose.Types.ObjectId(recruiterId),
-        isActive: true,
       },
     },
     {
@@ -253,8 +369,7 @@ export const getRecruiterInternshipById = async (recruiterId, internshipId) => {
     Internship.findOne({
       _id: internshipId,
       recruiterId,
-      isActive: true,
-    }).select(publicInternshipDetailSelect),
+    }).select(recruiterInternshipDetailSelect),
   ).lean();
 };
 
@@ -281,7 +396,41 @@ export const updateInternship = async (id, internshipData) => {
 /* -------------------------------------------------------------------------- */
 
 export const deleteInternship = async (id) => {
-  return await Internship.findByIdAndDelete(id);
+  const deleted = await Internship.findByIdAndDelete(id);
+
+  if (deleted) {
+    // Remove what only made sense for this listing (saves, reports, tracking).
+    // A failed clean-up must not undo or fail the delete.
+    try {
+      await Promise.all([
+        SavedInternship.deleteMany({ internshipId: id }),
+        InternshipReport.deleteMany({ internshipId: id }),
+        InternshipEvent.deleteMany({ internshipId: id }),
+      ]);
+    } catch (error) {
+      logger.warn("Internship clean-up after delete failed", { message: error.message });
+    }
+  }
+
+  return deleted;
+};
+
+export const countInternshipApplications = async (internshipId) => {
+  return await Application.countDocuments({ internshipId });
+};
+
+/* -------------------------------------------------------------------------- */
+/*              All internship ids of a recruiter (no paging)                 */
+/* -------------------------------------------------------------------------- */
+
+export const getRecruiterInternshipIds = async (recruiterId) => {
+  const rows = await Internship.find({ recruiterId }).select("_id").lean();
+
+  return rows.map((row) => row._id);
+};
+
+export const saveInternship = async (internship) => {
+  return await internship.save();
 };
 
 export const closeExpiredInternships = async () => {

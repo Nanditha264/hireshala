@@ -31,6 +31,21 @@ const applyForOpportunity = async (
     }
   }
 
+  // Internships: only a published, active listing before its deadline can be applied to.
+  if (data.applicationType === "INTERNSHIP") {
+    const openInternship = data.internshipId
+      ? await InternshipRepository.getPublicInternshipById(data.internshipId)
+      : null;
+
+    if (!openInternship) {
+      throw new ApiError(
+        400,
+        "This internship is not accepting applications.",
+        "INTERNSHIP_NOT_OPEN"
+      );
+    }
+  }
+
   const existing =
     await applicationRepository
       .findExistingApplication({
@@ -92,6 +107,13 @@ const applyForOpportunity = async (
       ...(resumeData ? { resume: resumeData, resumeId: resumeData.url || resumeData._id || resumeData } : {}),
 
     });
+
+  // Keep the internship's applicant counter in step (a failed counter must not fail the apply).
+  if (application.applicationType === "INTERNSHIP" && application.internshipId) {
+    try {
+      await InternshipRepository.incrementApplicationCount(application.internshipId);
+    } catch (e) {}
+  }
 
   // If candidate profile does not have a resume URL yet, sync it
   if (resumeData?.url && (!candidateProfile?.resume || !candidateProfile?.resume?.url)) {
@@ -191,10 +213,11 @@ const resolveRecruiterDocId = async (recruiterIdOrUserId) => {
 const getRecruiterApplicationStats = async (recruiterIdOrUserId) => {
     const recruiterDocId = await resolveRecruiterDocId(recruiterIdOrUserId);
     const recruiterJobs = await JobRepository.findRecruiterPostedJobs(recruiterDocId);
-    const recruiterInternships = await InternshipRepository.getRecruiterInternships(recruiterDocId);
+    // all of the recruiter's internships (the normal list is paged to 10)
+    const recruiterInternshipIds = await InternshipRepository.getRecruiterInternshipIds(recruiterDocId);
 
     const jobIds = recruiterJobs.map(job => job._id);
-    const internshipIds = recruiterInternships.map(internship => internship._id);
+    const internshipIds = recruiterInternshipIds;
 
     if(jobIds.length === 0 && internshipIds.length === 0){
         return {
@@ -253,13 +276,13 @@ const getRecruiterJobApplications = async (arg1, arg2, arg3, arg4) => {
     }
 
     const recruiterDocId = await resolveRecruiterDocId(recruiterIdOrUserId);
-    const [recruiterJobs, recruiterInternships] = await Promise.all([
+    const [recruiterJobs, recruiterInternshipIds] = await Promise.all([
       JobRepository.findRecruiterPostedJobs(recruiterDocId),
-      InternshipRepository.getRecruiterInternships(recruiterDocId),
+      InternshipRepository.getRecruiterInternshipIds(recruiterDocId),
     ]);
     return applicationRepository.getRecruiterApplications({
       jobIds: recruiterJobs.map(job => job._id),
-      internshipIds: recruiterInternships.map(internship => internship._id),
+      internshipIds: recruiterInternshipIds,
       applicationType: type?.toUpperCase(),
       page,
       limit,
