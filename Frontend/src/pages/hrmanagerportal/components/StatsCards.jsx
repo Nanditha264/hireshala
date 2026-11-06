@@ -1,12 +1,12 @@
 import React from 'react';
 import { ArrowUpRight, FileText, CheckCircle2, Clock } from 'lucide-react';
 
-export default function StatsCards({ metrics, reportPeriod = 'This month' }) {
+export default function StatsCards({ metrics = {}, reportPeriod = 'This month' }) {
   const cards = [
     {
       id: 'today',
       title: 'Applications Today',
-      value: metrics.appsToday,
+      value: metrics?.appsToday ?? 0,
       subtitle: 'Applications received today',
       icon: ArrowUpRight,
       iconBg: 'bg-blue-50 text-blue-600',
@@ -14,15 +14,15 @@ export default function StatsCards({ metrics, reportPeriod = 'This month' }) {
     {
       id: 'period',
       title: 'Applications in Period',
-      value: metrics.appsPeriod,
-      subtitle: `${metrics.percentage}% of ${metrics.combinedTarget} combined target applications · ${reportPeriod}`,
+      value: metrics?.appsPeriod ?? 0,
+      subtitle: `${metrics?.percentage ?? 0}% of ${metrics?.combinedTarget ?? 0} combined target applications · ${reportPeriod}`,
       icon: FileText,
       iconBg: 'bg-blue-50 text-blue-600',
     },
     {
       id: 'interviews',
       title: 'Interviews Done',
-      value: metrics.interviewsDone,
+      value: metrics?.interviewsDone ?? 0,
       subtitle: 'Completed interviews this month',
       icon: CheckCircle2,
       iconBg: 'bg-blue-50 text-blue-600',
@@ -30,7 +30,7 @@ export default function StatsCards({ metrics, reportPeriod = 'This month' }) {
     {
       id: 'pending',
       title: 'Pending Interviews',
-      value: metrics.pendingInterviews,
+      value: metrics?.pendingInterviews ?? 0,
       subtitle: 'Awaiting interview completion',
       icon: Clock,
       iconBg: 'bg-blue-50 text-blue-600',
@@ -51,7 +51,7 @@ export default function StatsCards({ metrics, reportPeriod = 'This month' }) {
 
             </div>
             <div className="mt-2.5">
-              <p className="text-3xl font-extrabold text-slate-900 tracking-tight">{card.value}</p>
+              <p className="text-2xl font-semibold text-slate-900 tracking-tight">{card.value}</p>
               <p className="text-[11px] text-slate-400 mt-1 font-normal leading-normal">
                 {card.subtitle}
               </p>

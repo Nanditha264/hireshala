@@ -10,7 +10,7 @@ import { getCandidateProfile, getCandidateDashboard } from "../../../services/ca
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
-import { Briefcase, ShieldCheck } from "lucide-react";
+import { Briefcase } from "lucide-react";
 
 function CardWrapper({ item, type, isMobile, cardFix }) {
   // cardFix targets the card's <a> as a DIRECT child — no extra div in between
@@ -211,15 +211,9 @@ export default function StudentPostLoginDashboard() {
       {/* Separate Full-Width Stretched Container for Welcome Heading */}
       <div className="w-full mb-4 sm:mb-6">
         <div className="w-full flex flex-col gap-1.5 shrink-0">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-left text-[24px] sm:text-[36px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0F172A]">
-              Welcome back, {firstName} 👋
-            </h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-sm font-semibold bg-blue-50 text-[#005DF6] border border-blue-200/80 shadow-2xs">
-              <ShieldCheck size={14} className="text-[#005DF6]" />
-              <span>Student ID: <strong className="font-mono">{tokenStorage.getCandidateUniqueId()}</strong></span>
-            </span>
-          </div>
+          <h1 className="w-full text-left text-[24px] sm:text-[36px] font-bold leading-[1.2] tracking-[-0.01em] text-[#0F172A]">
+            Welcome back, {firstName} 👋
+          </h1>
           <p className="w-full text-left text-[14px] sm:text-[17px] font-normal leading-[1.5] text-[#64748B]">
             We're excited to have you here. Let's take the next step toward
             building your career.

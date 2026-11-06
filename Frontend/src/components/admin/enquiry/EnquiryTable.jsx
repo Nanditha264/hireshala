@@ -32,15 +32,15 @@ export default function EnquiryTable({
   };
 
   return (
-    <div className="w-full overflow-x-auto border border-slate-100 rounded-xl font-['Inter']">
-      <table className="w-full border-collapse text-left min-w-[1080px]">
+    <div className="w-full overflow-x-auto border border-slate-100 rounded-xl font-['Inter',sans-serif]">
+      <table className="w-full border-collapse text-left min-w-[1080px] text-xs sm:text-sm">
         <thead>
-          <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-500 select-none">
+          <tr className="border-b border-slate-200 bg-slate-50/80 text-[10.5px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider select-none">
             {columns.map((col) => (
               <th
                 key={col.key}
                 onClick={() => onSort && onSort(col.key)}
-                className="px-3 py-3 text-[11px] font-medium text-slate-500 select-none cursor-pointer hover:text-slate-700 transition-colors whitespace-nowrap"
+                className="px-3.5 py-3 select-none cursor-pointer hover:text-slate-800 transition-colors whitespace-nowrap"
               >
                 <div className="flex items-center gap-1.5">
                   <span>{col.label}</span>
@@ -48,12 +48,12 @@ export default function EnquiryTable({
                 </div>
               </th>
             ))}
-            <th className="px-3 py-3 text-[11px] font-medium text-slate-500 text-center whitespace-nowrap sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
+            <th className="px-3.5 py-3 text-center whitespace-nowrap sticky right-0 bg-slate-50 border-l border-slate-200/70 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-20">
               Action
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
+        <tbody className="divide-y divide-slate-100 bg-white text-xs sm:text-[13px] text-slate-700">
           {enquiries.length === 0 ? (
             <tr>
               <td

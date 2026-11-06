@@ -218,8 +218,10 @@ export default function EnrollLaunchpadProgram() {
           </div>
 
           <div>
-
-            <p className="text-xs sm:text-[13px] text-slate-500 font-normal mt-0.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Enroll-Corporate Launchpad Program
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
               Manage student registrations, approvals, payments and placements — all in one place.
             </p>
           </div>

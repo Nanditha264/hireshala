@@ -3,9 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   Plus,
   RefreshCw,
-  ShieldCheck,
 } from "lucide-react";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   const navigate = useNavigate();
@@ -35,23 +33,17 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
       {/* Title & Live Status + Date */}
       <div className="min-w-0">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-2xl sm:text-2xl font-semibold text-slate-900 tracking-tight">
-            Recruiter Dashboard
-          </h1>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#005DF6] border border-blue-200 shadow-2xs">
-            <ShieldCheck size={13} className="text-[#005DF6]" />
-            <span>Recruiter ID: <strong className="font-mono">{tokenStorage.getRecruiterUniqueId()}</strong></span>
-          </span>
-        </div>
+        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+          Recruiter Dashboard
+        </h1>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-500 text-xs sm:text-sm mt-1">
           <span>Manage your job and internship postings, applications, and candidates in one place.</span>
         </div>
       </div>
 
-      {/* Right Actions: Refresh Button + Post Button with Dropdown */}
-      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end shrink-0">
+      {/* Right Actions: Refresh Button + Post Button */}
+      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end shrink-0 flex-wrap">
         {/* Real-time Refresh Button */}
         {onRefresh && (
           <button

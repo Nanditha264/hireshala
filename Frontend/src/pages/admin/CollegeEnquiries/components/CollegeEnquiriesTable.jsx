@@ -20,25 +20,25 @@ export default function CollegeEnquiriesTable({
     switch (st) {
       case "New":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]/80">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]/80">
             New
           </span>
         );
       case "In Progress":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]/80">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]/80">
             In Progress
           </span>
         );
       case "Contacted":
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/80">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]/80">
             Contacted
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-slate-100 text-slate-600">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
             {st}
           </span>
         );
@@ -51,7 +51,7 @@ export default function CollegeEnquiriesTable({
       <div className="p-5 md:p-6 pb-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h2 className="text-base md:text-lg font-bold text-[#0F172A]">
-            All College Enquiries
+            TPO & College List
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
             Review submitted college and placement contact details.
@@ -154,49 +154,49 @@ export default function CollegeEnquiriesTable({
 
       {/* TABLE */}
       <div className="overflow-x-auto border-t border-slate-100">
-        <table className="w-full text-left border-collapse">
+        <table className="w-full text-left text-xs sm:text-sm border-collapse">
           <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap text-center w-12">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-[10.5px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wider select-none">
+              <th className="py-3 px-3 text-center w-12 whitespace-nowrap">
                 S.No
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 College / Institution Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 State
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 College Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 College Contact Number
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 TPO / Placement Head Name
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 TPO Email
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 TPO Contact Number
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 City
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Student Strength
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Requirements
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Submitted
               </th>
-              <th className="py-3 px-3 text-[11px] font-medium text-slate-400 whitespace-nowrap">
+              <th className="py-3 px-3 whitespace-nowrap">
                 Status
               </th>
-              <th className="py-3 px-3 text-center text-[11px] font-medium text-slate-400 whitespace-nowrap sticky right-0 bg-[#FAFBFD] shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
+              <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-slate-50 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
             </tr>
@@ -207,7 +207,7 @@ export default function CollegeEnquiriesTable({
               <tr>
                 <td
                   colSpan={14}
-                  className="py-12 text-center text-slate-400 text-xs"
+                  className="py-12 text-center text-slate-400 text-xs sm:text-sm"
                 >
                   No college enquiries found matching your criteria.
                 </td>
@@ -216,15 +216,15 @@ export default function CollegeEnquiriesTable({
               enquiries.map((row, idx) => (
                 <tr
                   key={row.id}
-                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
+                  className="group hover:bg-slate-50/70 transition-colors border-b border-slate-100 text-xs sm:text-[13px] text-slate-700"
                 >
                   {/* S.NO */}
-                  <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
+                  <td className="px-3 py-3 text-center font-normal text-slate-400 whitespace-nowrap">
                     {idx + 1}
                   </td>
 
                   {/* COLLEGE NAME */}
-                  <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-700">
+                  <td className="px-3 py-3 whitespace-nowrap font-medium text-slate-900">
                     {row.collegeName}
                   </td>
 
