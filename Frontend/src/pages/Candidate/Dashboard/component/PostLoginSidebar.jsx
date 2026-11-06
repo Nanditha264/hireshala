@@ -12,6 +12,8 @@ import {
   Menu,
   Crown,
   ShieldCheck,
+  Copy,
+  Check,
 } from "lucide-react";
 import Logo from "../../../../assets/images/Hireshala_Logo.svg";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
@@ -200,6 +202,18 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isCareerGuidanceActive = path.includes("/career-support") || path.includes("/career-guidance");
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");
+  const [copiedId, setCopiedId] = React.useState(false);
+  const studentId = tokenStorage.getCandidateUniqueId();
+
+  const handleCopyId = (e) => {
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
+    if (studentId) {
+      navigator.clipboard.writeText(studentId);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
+    }
+  };
 
   const handleNavClick = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768 && open) {
@@ -303,7 +317,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
           </nav>
         </div>
 
-        <div className={`border-t border-gray-100 ${open ? "p-4 space-y-2.5" : "p-4 flex flex-col items-center gap-2"}`}>
+        <div className={`border-t border-gray-100 ${open ? "p-4 space-y-2.5" : "p-3 flex flex-col items-center gap-2"}`}>
           <Link
             to="/candidate/settings"
             onClick={handleNavClick}
@@ -315,17 +329,38 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
           </Link>
 
           {open ? (
-            <div className="px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-100/80 flex items-center justify-between text-xs">
-              <span className="text-slate-500 font-medium">Student ID:</span>
-              <span className="font-mono font-bold text-[#005DF6]">{tokenStorage.getCandidateUniqueId()}</span>
+            <div className="px-3 py-2 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50/40 border border-blue-200/70 flex items-center justify-between text-xs transition-all hover:border-blue-300 shadow-2xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center shrink-0">
+                  <ShieldCheck size={13} />
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-[9.5px] font-bold text-slate-400 uppercase tracking-wider leading-none">
+                    Student ID
+                  </span>
+                  <span className="font-mono font-bold text-xs text-[#003996] truncate mt-0.5">
+                    {studentId}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyId}
+                className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shrink-0"
+                title="Copy Student ID"
+              >
+                {copiedId ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+              </button>
             </div>
           ) : (
-            <div
-              title={`Student ID: ${tokenStorage.getCandidateUniqueId()}`}
-              className="w-10 h-10 rounded-xl bg-blue-50 text-[#005DF6] flex items-center justify-center border border-blue-100/80 cursor-default"
+            <button
+              type="button"
+              onClick={handleCopyId}
+              title={`Student ID: ${studentId} (Click to copy)`}
+              className="w-10 h-10 rounded-xl bg-blue-50 text-[#003996] flex items-center justify-center border border-blue-200/70 hover:bg-blue-100 transition-colors cursor-pointer"
             >
-              <ShieldCheck size={18} />
-            </div>
+              {copiedId ? <Check size={16} className="text-emerald-600" /> : <ShieldCheck size={18} />}
+            </button>
           )}
         </div>
       </aside>

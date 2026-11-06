@@ -298,7 +298,19 @@ export default function CompanyLogoManagement() {
   };
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10 font-['Inter',sans-serif]">
+      {/* 1. PAGE HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Company List &amp; Logos
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Manage company brand logos, verified directories, and unlisted employer profiles.
+          </p>
+        </div>
+      </div>
+
       {/* 3 TOP PILL TABS */}
       <CompanyLogoTabs
         activeTab={activeTab}

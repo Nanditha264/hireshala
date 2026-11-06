@@ -24,19 +24,33 @@ export const UserTableRow = memo(function UserTableRow({
 
   return (
     <tr
-      className={`transition-colors border-b border-slate-100 text-[11px] font-normal ${isBlocked
+      className={`group transition-colors border-b border-slate-100 text-[11px] font-normal ${isBlocked
           ? "bg-rose-50/25 hover:bg-rose-50/40 text-slate-500"
           : "hover:bg-blue-50/30 text-slate-600"
         }`}
     >
-      <td className="px-3 py-2.5 text-center font-normal text-slate-400">
+      <td className="px-3 py-2.5 text-center font-normal text-slate-400 border-b border-slate-100">
         {user.sNo}
       </td>
-      <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
-        {user.name}
+      <td className="px-3 py-2.5 whitespace-nowrap border-b border-slate-100">
+        <button
+          type="button"
+          onClick={() => onView(user)}
+          className="text-left font-semibold text-slate-800 hover:text-blue-600 hover:underline cursor-pointer transition-colors"
+          title="Click to view candidate profile"
+        >
+          {user.name}
+        </button>
       </td>
-      <td className="px-3 py-2.5 font-normal text-blue-600 whitespace-nowrap">
-        {user.uniqueId}
+      <td className="px-3 py-2.5 whitespace-nowrap border-b border-slate-100">
+        <button
+          type="button"
+          onClick={() => onView(user)}
+          className="text-left font-mono font-medium text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+          title="Click to view candidate profile"
+        >
+          {user.uniqueId}
+        </button>
       </td>
       <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
         {user.email}
@@ -208,7 +222,7 @@ export const UserTableRow = memo(function UserTableRow({
           );
         })()}
       </td>
-      <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+      <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-b border-slate-200/80 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)] z-10 transition-colors">
         <ViewButton
           onClick={() => onView(user)}
           label="View"
@@ -260,34 +274,34 @@ const UserManagementTable = memo(function UserManagementTable({
       <div className="w-full">
         {/* Responsive Table Scroll Container */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[1800px]">
+          <table className="w-full text-left border-separate border-spacing-0 min-w-[1800px]">
             <thead>
               <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-500 select-none">
-                <th className="px-3 py-3 text-center w-12">S.No</th>
-                <th className="px-3 py-3 whitespace-nowrap">Name</th>
-                <th className="px-3 py-3 whitespace-nowrap">Unique ID</th>
-                <th className="px-3 py-3 whitespace-nowrap">Email ID</th>
-                <th className="px-3 py-3 whitespace-nowrap">Mobile No</th>
-                <th className="px-3 py-3 whitespace-nowrap">Gender</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Passing Year</th>
-                <th className="px-3 py-3 whitespace-nowrap">Current State</th>
-                <th className="px-3 py-3 whitespace-nowrap">Current City</th>
-                <th className="px-3 py-3 whitespace-nowrap">Birthplace State</th>
-                <th className="px-3 py-3 whitespace-nowrap">College State</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">10th %</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">12th %</th>
-                <th className="px-3 py-3 whitespace-nowrap">College Name</th>
-                <th className="px-3 py-3 whitespace-nowrap">Degree</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Internship Exp.</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Full Time Exp.</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Total Exp.</th>
-                <th className="px-3 py-3 whitespace-nowrap">Looking For Role</th>
-                <th className="px-3 py-3 whitespace-nowrap">Opportunities</th>
-                <th className="px-3 py-3 whitespace-nowrap">Open to Work</th>
-                <th className="px-3 py-3 whitespace-nowrap">Last Login</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Profile %</th>
-                <th className="px-3 py-3 text-center whitespace-nowrap">Status</th>
-                <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-500 font-medium z-20 whitespace-nowrap">Action</th>
+                <th className="px-3 py-3 text-center w-12 border-b border-slate-200">S.No</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Name</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Unique ID</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Email ID</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Mobile No</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Gender</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Passing Year</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Current State</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Current City</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Birthplace State</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">College State</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">10th %</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">12th %</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">College Name</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Degree</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Internship Exp.</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Full Time Exp.</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Total Exp.</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Looking For Role</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Opportunities</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Open to Work</th>
+                <th className="px-3 py-3 whitespace-nowrap border-b border-slate-200">Last Login</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Profile %</th>
+                <th className="px-3 py-3 text-center whitespace-nowrap border-b border-slate-200">Status</th>
+                <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-b border-slate-200/80 text-slate-600 font-semibold shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.06)] z-20 whitespace-nowrap">Action</th>
               </tr>
             </thead>
             <tbody>

@@ -164,7 +164,19 @@ export default function CollegeEnquiries() {
   }, [filteredEnquiries]);
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10 font-['Inter',sans-serif]">
+      {/* 1. PAGE HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            TPO &amp; College List
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Manage registered colleges, TPO contact details, student placement capacities, and hiring tie-ups.
+          </p>
+        </div>
+      </div>
+
       {/* 4 STATS CARDS */}
       <CollegeStatsCards stats={stats} />
 

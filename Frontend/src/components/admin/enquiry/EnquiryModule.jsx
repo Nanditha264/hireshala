@@ -175,14 +175,14 @@ export default function EnquiryModule({
     <div className="flex flex-col gap-6">
       {/* Header (Title & Subtitle) */}
       {(title || subtitle) && (
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1 w-full font-['Inter',sans-serif]">
           {title && (
-            <h1 className="text-xl sm:text-2xl font-medium text-slate-800 tracking-tight md:hidden">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-400 font-normal">
+            <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5">
               {subtitle}
             </p>
           )}

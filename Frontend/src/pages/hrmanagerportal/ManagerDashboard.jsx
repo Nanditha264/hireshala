@@ -48,7 +48,7 @@ export default function ManagedHiringDashboard() {
       >
         <div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Managed Hiring Dashboard
+            Manager Dashboard
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Monitor your assigned HR team's applications, interviews, job posts and monthly targets.

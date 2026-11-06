@@ -198,9 +198,7 @@ const CareerPreferences = () => {
   // =========================================================
   const onSubmit = async () => {
     const effectiveLocation =
-      location === "Other" ? customCity.trim() : location.trim();
-
-    const normAvail = normalizeAvailability(availability);
+      location === "Other" ? customCity.trim() : (location || "").trim();
 
     const newErrors = {
       opportunity: opportunity ? "" : "Please choose an opportunity.",

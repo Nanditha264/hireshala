@@ -13,6 +13,10 @@ const getLoginRedirectPath = () => {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   const role = String(localStorage.getItem("userRole") || "").toLowerCase();
 
+  if (path.startsWith("/hr-manager") || path.startsWith("/hrmanager")) {
+    return null;
+  }
+
   if (path.startsWith("/recruiter") || role === "recruiter" || role === "employer") {
     return "/recruiter-login";
   }
@@ -58,9 +62,12 @@ PrivateApi.interceptors.request.use(
     clearAuthStorage();
 
     // Redirect to relevant login page after brief pause
-    setTimeout(() => {
-      window.location.replace(getLoginRedirectPath());
-    }, 1200);
+    const redirectPath = getLoginRedirectPath();
+    if (redirectPath) {
+      setTimeout(() => {
+        window.location.replace(redirectPath);
+      }, 1200);
+    }
 
     const authErr = new Error("No authentication token found");
     authErr.isAuthError = true;
@@ -85,9 +92,12 @@ PrivateApi.interceptors.response.use(
       toast.error("User session expired or user not found. Please log in again.", {
         id: "user-not-found-toast",
       });
-      setTimeout(() => {
-        window.location.replace(getLoginRedirectPath());
-      }, 1000);
+      const redirectPath = getLoginRedirectPath();
+      if (redirectPath) {
+        setTimeout(() => {
+          window.location.replace(redirectPath);
+        }, 1000);
+      }
       return response;
     }
     return response;
@@ -108,9 +118,12 @@ PrivateApi.interceptors.response.use(
       toast.error("User account not found or session invalid. Please log in again.", {
         id: "user-not-found-toast",
       });
-      setTimeout(() => {
-        window.location.replace(getLoginRedirectPath());
-      }, 1000);
+      const redirectPath = getLoginRedirectPath();
+      if (redirectPath) {
+        setTimeout(() => {
+          window.location.replace(redirectPath);
+        }, 1000);
+      }
       throw error;
     }
 
@@ -143,9 +156,12 @@ PrivateApi.interceptors.response.use(
       stopTokenExpirationWatcher();
       clearAuthStorage();
 
-      setTimeout(() => {
-        window.location.replace(getLoginRedirectPath());
-      }, 1500);
+      const redirectPath = getLoginRedirectPath();
+      if (redirectPath) {
+        setTimeout(() => {
+          window.location.replace(redirectPath);
+        }, 1500);
+      }
 
       throw error;
     }
