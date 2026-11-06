@@ -212,6 +212,9 @@ router.get(
  *                     approved:
  *                       type: integer
  *                       example: 75
+ *                     onHold:
+ *                       type: integer
+ *                       example: 15
  *
  *       401:
  *         description: Authentication required

@@ -1,6 +1,12 @@
 import { z } from "zod";
 
 export const createNeedHelpSchema = z.object({
+  program: z.enum([
+    "PREMIUM_INTERNSHIP",
+    "CORPORATE_LAUNCHPAD",
+    "GENERAL",
+  ]).optional(),
+
   fullName: z
     .string()
     .trim()

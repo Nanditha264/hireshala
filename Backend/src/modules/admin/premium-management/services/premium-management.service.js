@@ -7,6 +7,65 @@ const PROGRAMS = Object.freeze({
   CORPORATE_LAUNCHPAD: "CORPORATE_LAUNCHPAD",
 });
 
+const getPremiumInternshipApplications = async ({
+  page = 1,
+  limit = 10,
+  reviewStatus,
+}) => {
+  const { applications, total } =
+    await premiumManagementRepository.findPremiumApplications({
+      page,
+      limit,
+      reviewStatus,
+    });
+
+  return {
+    applications,
+    pagination: {
+      page,
+      limit,
+      totalRecords: total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+};
+
+const getPremiumInternshipApplicationById = async (applicationId) => {
+  const application =
+    await premiumManagementRepository.findPremiumApplicationById(
+      applicationId
+    );
+
+  if (!application) {
+    throw new ApiError(
+      404,
+      "Submitted Premium Internship application not found."
+    );
+  }
+
+  return application;
+};
+
+const reviewPremiumInternshipApplication = async (
+  applicationId,
+  reviewStatus
+) => {
+  const application =
+    await premiumManagementRepository.updatePremiumApplicationReviewStatus(
+      applicationId,
+      reviewStatus
+    );
+
+  if (!application) {
+    throw new ApiError(
+      404,
+      "Submitted Premium Internship application not found."
+    );
+  }
+
+  return application;
+};
+
 const getEnquiryStats = async (program) => {
   return premiumManagementRepository.getEnquiryStats(program);
 };
@@ -197,6 +256,9 @@ const exportCorporateLaunchpadEnquiries = async () => {
 };
 
 export default {
+  getPremiumInternshipApplications,
+  getPremiumInternshipApplicationById,
+  reviewPremiumInternshipApplication,
   getPremiumInternshipEnquiryStats,
   getPremiumInternshipEnquiries,
   getPremiumInternshipEnquiryById,
@@ -209,4 +271,3 @@ export default {
   updateCorporateLaunchpadEnquiryStatus,
   exportCorporateLaunchpadEnquiries,
 };
-

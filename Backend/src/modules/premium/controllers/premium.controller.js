@@ -110,16 +110,29 @@
 
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
+import ApiError from "../../../utils/apiError.util.js";
 import premiumService from "../services/premium.service.js";
 import premiumEnquiryService from "../services/premiumEnquiry.service.js";
 
 
 
 const createNeedHelpRequest = asyncHandler(async (req, res) => {
-  
-  const needHelpRequest = await premiumEnquiryService.createNeedHelpRequest({...req.body,
-    program: req.query.program,
-  });
+  const program = req.body.program ?? req.query.program ?? "GENERAL";
+  const allowedPrograms = [
+    "PREMIUM_INTERNSHIP",
+    "CORPORATE_LAUNCHPAD",
+    "GENERAL",
+  ];
+
+  if (!allowedPrograms.includes(program)) {
+    throw new ApiError(400, "Invalid enquiry program");
+  }
+
+  const needHelpRequest =
+    await premiumEnquiryService.createNeedHelpRequest({
+      ...req.body,
+      program,
+    });
   return res.status(201).json(
     new ApiResponse(
       201,

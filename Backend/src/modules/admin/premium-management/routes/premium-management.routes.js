@@ -1,6 +1,9 @@
 import express from "express";
 import premiumManagementController from "../controllers/premium-management.controller.js";
-import {updateCorporateLaunchpadEnquiryStatusSchema} from "../validations/premium-management.validation.js";
+import {
+  reviewPremiumApplicationSchema,
+  updateCorporateLaunchpadEnquiryStatusSchema,
+} from "../validations/premium-management.validation.js";
 import { validate } from "../../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
@@ -9,6 +12,114 @@ import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
 const router = express.Router();
 
 router.use(authMiddleware, adminMiddleware);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/applications/premium-internship:
+ *   get:
+ *     summary: List submitted Premium Internship applications
+ *     tags:
+ *       - Admin - Premium Management
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *       - in: query
+ *         name: reviewStatus
+ *         schema:
+ *           type: string
+ *           enum: [UNDER_REVIEW, ACCEPTED, REJECTED]
+ *     responses:
+ *       200:
+ *         description: Submitted applications and pagination returned.
+ *       400:
+ *         description: Invalid query parameters.
+ */
+router.get(
+  "/applications/premium-internship",
+  premiumManagementController.getPremiumInternshipApplications
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/applications/premium-internship/{applicationId}:
+ *   get:
+ *     summary: Get a submitted Premium Internship application
+ *     tags:
+ *       - Admin - Premium Management
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: applicationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Application fetched successfully.
+ *       400:
+ *         description: Invalid application ID.
+ *       404:
+ *         description: Submitted application not found.
+ */
+router.get(
+  "/applications/premium-internship/:applicationId",
+  premiumManagementController.getPremiumInternshipApplicationById
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/applications/premium-internship/{applicationId}/review:
+ *   patch:
+ *     summary: Accept or reject a submitted Premium Internship application
+ *     tags:
+ *       - Admin - Premium Management
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: applicationId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [reviewStatus]
+ *             properties:
+ *               reviewStatus:
+ *                 type: string
+ *                 enum: [ACCEPTED, REJECTED]
+ *     responses:
+ *       200:
+ *         description: Application review status updated successfully.
+ *       400:
+ *         description: Invalid ID or review status.
+ *       404:
+ *         description: Submitted application not found.
+ */
+router.patch(
+  "/applications/premium-internship/:applicationId/review",
+  validate(reviewPremiumApplicationSchema),
+  premiumManagementController.reviewPremiumInternshipApplication
+);
+
 /**
  * @swagger
  * /api/v1/admin/premium-management/enquiries/premium-internship/stats:
