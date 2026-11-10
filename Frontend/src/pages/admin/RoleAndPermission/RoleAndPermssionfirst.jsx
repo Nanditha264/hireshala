@@ -17,10 +17,12 @@ import {
   BriefcaseBusiness,
   WalletCards,
   X,
+  Search,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../components/admin/common/ViewButton";
+import CreateSubAdminModal from "./components/CreateSubAdminModal";
 const subAdmins = [
   {
     id: 1,
@@ -1280,6 +1282,10 @@ function AdminTable({
   rowsPerPage,
   onPageChange,
   onRowsPerPageChange,
+  searchTerm,
+  onSearchChange,
+  statusFilter,
+  onStatusFilterChange,
 }) {
   const headers = [
     "S.No",
@@ -1295,6 +1301,37 @@ function AdminTable({
 
   return (
     <div className="overflow-hidden rounded-xl border border-[#dfe8f2] bg-white shadow-sm">
+      {/* SEARCH & STATUS FILTER TOOLBAR (Matching Image 2) */}
+      <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center gap-3 bg-white">
+        {/* Search */}
+        <div className="relative w-full sm:w-72">
+          <Search
+            size={16}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+          />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search name or email..."
+            className="w-full pl-9 pr-3.5 py-2 text-xs md:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0d428d]/10 focus:border-[#0d428d] transition shadow-2xs"
+          />
+        </div>
+
+        {/* Status Filter */}
+        <div className="relative">
+          <select
+            value={statusFilter}
+            onChange={(e) => onStatusFilterChange(e.target.value)}
+            className="px-3.5 py-2 text-xs md:text-sm bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0d428d]/10 focus:border-[#0d428d] cursor-pointer transition shadow-2xs"
+          >
+            <option value="all">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1200px] table-fixed border-collapse">
           <colgroup>
@@ -1314,9 +1351,8 @@ function AdminTable({
               {headers.map((header) => (
                 <th
                   key={header}
-                  className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${
-                    header === "Action" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.No" ? "text-center w-12" : "text-left"
-                  }`}
+                  className={`px-3 py-3 text-[11px] font-medium text-slate-400 ${header === "Action" ? "text-center sticky right-0 bg-[#FAFBFD] z-10" : header === "S.No" ? "text-center w-12" : "text-left"
+                    }`}
                 >
                   {header}
                 </th>
@@ -1325,76 +1361,87 @@ function AdminTable({
           </thead>
 
           <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
-            {admins.map((admin, index) => (
-              <tr
-                key={admin.id}
-                className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
-              >
-                {/* S.NO */}
-                <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
-                  {(currentPage - 1) * rowsPerPage + index + 1}
-                </td>
-
-                {/* NAME */}
-                <td className="px-3 py-2.5">
-                  <p className="truncate whitespace-nowrap font-normal text-slate-700">
-                    {admin.name}
-                  </p>
-                </td>
-
-                {/* EMAIL */}
-                <td className="px-3 py-2.5">
-                  <p className="truncate whitespace-nowrap font-normal text-slate-500">
-                    {admin.email}
-                  </p>
-                </td>
-
-                {/* PASSWORD */}
-                <PasswordCell
-                  admin={admin}
-                  visible={visiblePasswords}
-                  onToggle={togglePassword}
-                />
-
-                {/* ROLE */}
-                <td className="px-3 py-2.5">
-                  <span
-                    className={`whitespace-nowrap text-[11px] font-normal ${ROLE_STYLES[admin.role] || "text-slate-600"
-                      }`}
-                  >
-                    {admin.role}
-                  </span>
-                </td>
-
-                {/* ACCESS */}
-                <td className="px-3 py-2.5 whitespace-nowrap">
-                  <StatusBadge
-                    value={admin.access}
-                    type="access"
-                  />
-                </td>
-
-                {/* EXPIRY DATE */}
-                <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
-                  {admin.date}
-                </td>
-
-                {/* STATUS */}
-                <td className="px-3 py-2.5 whitespace-nowrap">
-                  <StatusBadge
-                    value={admin.status}
-                    type="status"
-                  />
-                </td>
-
-                {/* ACTION */}
-                <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
-                  <Link to="../total-sub-admin">
-                    <ViewButton label="View" />
-                  </Link>
+            {admins.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={headers.length}
+                  className="py-12 text-center text-slate-400 font-normal text-xs"
+                >
+                  No sub-admins found matching your filters.
                 </td>
               </tr>
-            ))}
+            ) : (
+              admins.map((admin, index) => (
+                <tr
+                  key={admin.id}
+                  className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600"
+                >
+                  {/* S.NO */}
+                  <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
+                    {(currentPage - 1) * rowsPerPage + index + 1}
+                  </td>
+
+                  {/* NAME */}
+                  <td className="px-3 py-2.5">
+                    <p className="truncate whitespace-nowrap font-normal text-slate-700">
+                      {admin.name}
+                    </p>
+                  </td>
+
+                  {/* EMAIL */}
+                  <td className="px-3 py-2.5">
+                    <p className="truncate whitespace-nowrap font-normal text-slate-500">
+                      {admin.email}
+                    </p>
+                  </td>
+
+                  {/* PASSWORD */}
+                  <PasswordCell
+                    admin={admin}
+                    visible={visiblePasswords}
+                    onToggle={togglePassword}
+                  />
+
+                  {/* ROLE */}
+                  <td className="px-3 py-2.5">
+                    <span
+                      className={`whitespace-nowrap text-[11px] font-normal ${ROLE_STYLES[admin.role] || "text-slate-600"
+                        }`}
+                    >
+                      {admin.role}
+                    </span>
+                  </td>
+
+                  {/* ACCESS */}
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <StatusBadge
+                      value={admin.access}
+                      type="access"
+                    />
+                  </td>
+
+                  {/* EXPIRY DATE */}
+                  <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
+                    {admin.date}
+                  </td>
+
+                  {/* STATUS */}
+                  <td className="px-3 py-2.5 whitespace-nowrap">
+                    <StatusBadge
+                      value={admin.status}
+                      type="status"
+                    />
+                  </td>
+
+                  {/* ACTION */}
+                  <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
+                    <Link to="../total-sub-admin">
+                      <ViewButton label="View" />
+                    </Link>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -1415,6 +1462,9 @@ export default function RolePermission() {
   const [visiblePasswords, setVisiblePasswords] = useState({});
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [adminsList, setAdminsList] = useState(subAdmins);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const togglePassword = (id) => {
     setVisiblePasswords((prev) => ({
@@ -1423,13 +1473,56 @@ export default function RolePermission() {
     }));
   };
 
-  const totalItems = subAdmins.length;
-  const totalPages = Math.ceil(totalItems / rowsPerPage);
+  const handleSaveSubAdmin = (newAdminData) => {
+    const newEntry = {
+      id: Date.now(),
+      name: newAdminData.fullName,
+      email: newAdminData.email,
+      password: newAdminData.password,
+      role: newAdminData.role,
+      access: newAdminData.accessSummary || "Limited Access",
+      date: newAdminData.expiryDate,
+      status: newAdminData.accountStatus || "Active",
+    };
+    setAdminsList((prev) => [newEntry, ...prev]);
+  };
+
+  // Filter admins by search term and status
+  const filteredAdmins = useMemo(() => {
+    return adminsList.filter((admin) => {
+      // 1. Search filter: name or email
+      if (searchTerm.trim()) {
+        const query = searchTerm.toLowerCase().trim();
+        const matchName = admin.name?.toLowerCase().includes(query);
+        const matchEmail = admin.email?.toLowerCase().includes(query);
+        if (!matchName && !matchEmail) {
+          return false;
+        }
+      }
+
+      // 2. Status filter
+      if (statusFilter !== "all") {
+        if (admin.status?.toLowerCase() !== statusFilter.toLowerCase()) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }, [adminsList, searchTerm, statusFilter]);
+
+  const totalItems = filteredAdmins.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter]);
 
   const paginatedAdmins = useMemo(() => {
     const startIndex = (currentPage - 1) * rowsPerPage;
-    return subAdmins.slice(startIndex, startIndex + rowsPerPage);
-  }, [currentPage, rowsPerPage]);
+    return filteredAdmins.slice(startIndex, startIndex + rowsPerPage);
+  }, [filteredAdmins, currentPage, rowsPerPage]);
 
   return (
     <div className="min-h-screen  ">
@@ -1472,11 +1565,17 @@ export default function RolePermission() {
           setRowsPerPage(value);
           setCurrentPage(1);
         }}
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
       />
 
       {showModal && (
-        <ConfigureSubAdminModal
+        <CreateSubAdminModal
+          isOpen={showModal}
           onClose={() => setShowModal(false)}
+          onSave={handleSaveSubAdmin}
         />
       )}
     </div>
