@@ -1,10 +1,8 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { Eye, UserCheck } from "lucide-react";
-import { DEFAULT_SELECTED_CANDIDATES } from "./selectedMockData";
 import {
   getSelectedCandidates,
-  getRecruiterApplications,
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
 import {
@@ -13,13 +11,15 @@ import {
   RecruiterFilters,
   CandidateTable,
   mapRecruiterApplication,
+  normalizeStatus,
 } from "../common";
 import CandidateProfilePanel from "../Applications/CandidateProfilePanel";
 import JoiningModal from "./JoiningModal";
 
 const Selected = () => {
-  const [candidates, setCandidates] = useState(DEFAULT_SELECTED_CANDIDATES);
+  const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [opportunityType, setOpportunityType] = useState("All");
   const [positionFilter, setPositionFilter] = useState("All");
@@ -32,14 +32,20 @@ const Selected = () => {
   const [joiningCandidate, setJoiningCandidate] = useState(null);
   const [isJoiningModalOpen, setIsJoiningModalOpen] = useState(false);
 
-  // Fetch live candidates from backend with fallback
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  // Fetch live candidates from the backend; on failure show an honest error/empty state
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
 
-    getSelectedCandidates({ limit: 100 })
-      .then((res) => {
+    const fetchSelected = async () => {
+      setLoading(true);
+      setLoadError(null);
+
+      try {
+        const res = await getSelectedCandidates({ limit: 100 });
         if (!isMounted) return;
+
         const payload = res?.data?.data || res?.data;
         const apps =
           payload?.selectedCandidates ||
@@ -47,37 +53,46 @@ const Selected = () => {
           payload?.candidates ||
           (Array.isArray(payload) ? payload : []);
 
-        if (Array.isArray(apps) && apps.length > 0) {
+        if (res?.success && Array.isArray(apps)) {
           const mapped = apps.map((item, idx) => ({
             ...mapRecruiterApplication(item, idx, "ACCEPTED"),
             joiningDate: item.joiningDate || item.expectedJoiningDate || "",
-            status:
+            status: normalizeStatus(
               item.joiningStatus ||
-              (item.status && item.status !== "ACCEPTED"
-                ? item.status
-                : "Joining Pending"),
-            joiningStatus:
+                (item.status && item.status !== "ACCEPTED"
+                  ? item.status
+                  : "JOINING_PENDING")
+            ),
+            joiningStatus: normalizeStatus(
               item.joiningStatus ||
-              (item.status && item.status !== "ACCEPTED"
-                ? item.status
-                : "Joining Pending"),
+                (item.status && item.status !== "ACCEPTED"
+                  ? item.status
+                  : "JOINING_PENDING")
+            ),
           }));
           setCandidates(mapped);
         } else {
-          setCandidates(DEFAULT_SELECTED_CANDIDATES);
+          setCandidates([]);
+          setLoadError(res?.message || "Failed to load selected candidates");
+          toast.error(res?.message || "Failed to load selected candidates");
         }
-      })
-      .catch(() => {
-        if (isMounted) setCandidates(DEFAULT_SELECTED_CANDIDATES);
-      })
-      .finally(() => {
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Failed to load selected candidates:", err);
+        setCandidates([]);
+        setLoadError("Failed to load selected candidates");
+        toast.error("Failed to load selected candidates");
+      } finally {
         if (isMounted) setLoading(false);
-      });
+      }
+    };
+
+    fetchSelected();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshTrigger]);
 
   // Summary stats cards
   const statsCards = useMemo(() => {
@@ -165,47 +180,78 @@ const Selected = () => {
     setIsJoiningModalOpen(true);
   }, []);
 
-  const handleRejectCandidate = useCallback((candidate) => {
-    setCandidates((prev) =>
-      prev.filter(
-        (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
-      )
-    );
-    if (candidate.applicationId) {
-      updateRecruiterApplicationStatus(candidate.applicationId, "REJECTED").catch(() => {});
+  const handleRejectCandidate = useCallback(async (candidate) => {
+    if (!candidate.applicationId) {
+      toast.error("Application ID is missing — cannot update status");
+      return;
     }
-    toast.success(`${candidate.name} has been rejected`);
+    try {
+      const res = await updateRecruiterApplicationStatus(candidate.applicationId, "REJECTED");
+      if (!res?.success) {
+        toast.error(res?.message || "Failed to reject candidate");
+        return;
+      }
+      setCandidates((prev) =>
+        prev.filter(
+          (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
+        )
+      );
+      toast.success(`${candidate.name} has been rejected`);
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err) {
+      console.error("Failed to reject candidate:", err);
+      toast.error("Error updating candidate status");
+    }
   }, []);
 
-  const handleShortlistCandidate = useCallback((candidate) => {
-    setCandidates((prev) =>
-      prev.filter(
-        (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
-      )
-    );
-    if (candidate.applicationId) {
-      updateRecruiterApplicationStatus(candidate.applicationId, "SHORTLISTED").catch(() => {});
+  const handleShortlistCandidate = useCallback(async (candidate) => {
+    if (!candidate.applicationId) {
+      toast.error("Application ID is missing — cannot update status");
+      return;
     }
-    toast.success(`${candidate.name} moved back to Shortlisted`);
+    try {
+      const res = await updateRecruiterApplicationStatus(candidate.applicationId, "SHORTLISTED");
+      if (!res?.success) {
+        toast.error(res?.message || "Failed to move candidate back to shortlisted");
+        return;
+      }
+      setCandidates((prev) =>
+        prev.filter(
+          (item) => item.id !== candidate.id && item.applicationId !== candidate.applicationId
+        )
+      );
+      toast.success(`${candidate.name} moved back to Shortlisted`);
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err) {
+      console.error("Failed to shortlist candidate:", err);
+      toast.error("Error updating candidate status");
+    }
   }, []);
 
-  const handleConfirmJoining = useCallback((candidate, details) => {
-    setCandidates((prev) =>
-      prev.map((c) =>
-        c.id === candidate.id || c.applicationId === candidate.applicationId
-          ? {
-              ...c,
-              joiningStatus: details.joiningStatus,
-              status: details.joiningStatus || c.status,
-              joiningDate: details.joiningDate,
-              workMode: details.workMode,
-              notes: details.notes,
-            }
-          : c
-      )
-    );
-    toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
-    setIsJoiningModalOpen(false);
+  const handleConfirmJoining = useCallback(async (candidate, details) => {
+    const targetId = candidate.applicationId || candidate.id || candidate._id;
+    if (!targetId) {
+      toast.error("Application ID is missing — cannot update status");
+      return;
+    }
+    try {
+      const res = await updateRecruiterApplicationStatus(
+        targetId,
+        details.joiningStatus,
+        details.notes || undefined
+      );
+      if (!res?.success) {
+        toast.error(res?.message || "Failed to update joining status");
+        return;
+      }
+      toast.success(`Status updated for ${candidate.name}!`);
+      setIsJoiningModalOpen(false);
+      setJoiningCandidate(null);
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err) {
+      console.error("Failed to update joining status:", err);
+      toast.error("Error updating joining status");
+    }
   }, []);
 
   return (
@@ -235,6 +281,19 @@ const Selected = () => {
         onPositionChange={setPositionFilter}
         positionOptions={positionOptions}
       />
+
+      {loadError && (
+        <div className="w-full rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700 flex items-center justify-between gap-3">
+          <span>{loadError}. Showing no candidates.</span>
+          <button
+            type="button"
+            onClick={() => setRefreshTrigger((prev) => prev + 1)}
+            className="shrink-0 font-semibold text-rose-800 hover:text-rose-900 underline underline-offset-2 cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Reusable Candidate Table */}
       <CandidateTable

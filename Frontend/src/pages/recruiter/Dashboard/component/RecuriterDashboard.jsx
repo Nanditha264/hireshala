@@ -23,58 +23,27 @@ import ConfirmationModal from "./ConfirmationModal";
 import usePostingQuota from "../../../../hooks/usePostingQuota";
 
 import {
-  getStoredClosedIds,
-  getStoredDeletedIds,
-  addStoredClosedId,
-  removeStoredClosedId,
-  addStoredDeletedId,
   parseLocationString,
   parseFieldString,
   getItemTimestamp,
-  DEFAULT_OPPORTUNITIES,
 } from "./dashboardHelpers";
 
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
   const postingQuota = usePostingQuota();
 
-  // State with initial localStorage persistent state
-  const [opportunities, setOpportunities] = useState(() => {
-    const deletedIds = getStoredDeletedIds();
-    const closedIds = getStoredClosedIds();
-    return DEFAULT_OPPORTUNITIES
-      .filter(
-        (item) => !deletedIds.includes(item.id) && !deletedIds.includes(item._id)
-      )
-      .map((item) => {
-        if (closedIds.includes(item.id) || closedIds.includes(item._id)) {
-          return { ...item, status: "Closed" };
-        }
-        return item;
-      });
-  });
+  // Opportunities are sourced from the backend only
+  const [opportunities, setOpportunities] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [verificationProgress] = useState(70);
 
-  const [stats, setStats] = useState(() => {
-    const closedIds = getStoredClosedIds();
-    const deletedIds = getStoredDeletedIds();
-    const activeInit = DEFAULT_OPPORTUNITIES.filter(
-      (item) =>
-        !deletedIds.includes(item.id) &&
-        !deletedIds.includes(item._id) &&
-        !closedIds.includes(item.id) &&
-        !closedIds.includes(item._id)
-    ).length;
-
-    return {
-      activeOpportunities: activeInit,
-      totalApplications: 3,
-      shortlisted: 1,
-      selected: 1,
-    };
+  const [stats, setStats] = useState({
+    activeOpportunities: 0,
+    totalApplications: 0,
+    shortlisted: 0,
+    selected: 0,
   });
 
   // Dynamic Unified Modal State: { type: 'edit' | 'close' | 'reopen' | 'delete', item }
@@ -132,14 +101,14 @@ const RecuriterDashboard = () => {
           _id: item._id || item.id,
           title: parseFieldString(
             item.title || item.jobTitle,
-            "Software Developer"
+            "Untitled Opportunity"
           ),
           type: "Job",
           status: getOpportunityStatus(item),
           rawStatus: String(item.status || "").toUpperCase(),
           department: parseFieldString(
             item.department || item.category,
-            "Engineering"
+            ""
           ),
           location: parseLocationString(item.location),
           workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
@@ -160,14 +129,14 @@ const RecuriterDashboard = () => {
           _id: item._id || item.id,
           title: parseFieldString(
             item.title || item.roleTitle,
-            "Marketing Intern"
+            "Untitled Opportunity"
           ),
           type: "Internship",
           status: getOpportunityStatus(item),
           rawStatus: String(item.status || "").toUpperCase(),
           department: parseFieldString(
             item.department || item.category,
-            "Marketing"
+            ""
           ),
           location: parseLocationString(item.location),
           workMode: parseFieldString(item.workMode || item.mode, "Remote"),
@@ -192,27 +161,8 @@ const RecuriterDashboard = () => {
           appStatsRes.value.data?.data || appStatsRes.value.data || {};
       }
 
-      const closedIds = getStoredClosedIds();
-      const deletedIds = getStoredDeletedIds();
-      const baseList = combined.length > 0 ? combined : DEFAULT_OPPORTUNITIES;
-
-      // Apply persistent local storage filtering & statuses, sorted newest first
-      const processedOpportunities = baseList
-        .filter(
-          (item) =>
-            !deletedIds.includes(item.id) &&
-            (!item._id || !deletedIds.includes(item._id))
-        )
-        .map((item) => {
-          const isClosedStored =
-            closedIds.includes(item.id) ||
-            (item._id && closedIds.includes(item._id));
-          if (isClosedStored) {
-            return { ...item, status: "Closed" };
-          }
-          return item;
-        })
-        .sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
+      // Close/delete status is read from the backend payload only (no local shadow state)
+      const processedOpportunities = combined;
 
       setOpportunities(processedOpportunities);
 
@@ -224,29 +174,27 @@ const RecuriterDashboard = () => {
         appStatsData?.totalApplicant ??
         appStatsData?.totalApplicants ??
         appStatsData?.totalApplications ??
-        (processedOpportunities.length > 0
-          ? processedOpportunities.reduce(
-              (acc, curr) => acc + (curr.applicationsCount || 0),
-              0
-            )
-          : 3);
+        processedOpportunities.reduce(
+          (acc, curr) => acc + (curr.applicationsCount || 0),
+          0
+        );
 
       const shortlistedCount =
         appStatsData?.shortlisted ??
         appStatsData?.shortlistedApplicants ??
-        1;
+        0;
 
       const selectedCount =
         appStatsData?.selected ??
         appStatsData?.hired ??
         appStatsData?.interview ??
-        1;
+        0;
 
       setStats({
         activeOpportunities: activeCount,
-        totalApplications: totalApps || 3,
-        shortlisted: shortlistedCount || 1,
-        selected: selectedCount || 1,
+        totalApplications: totalApps,
+        shortlisted: shortlistedCount,
+        selected: selectedCount,
       });
 
       if (isManual) {
@@ -254,14 +202,13 @@ const RecuriterDashboard = () => {
       }
     } catch (error) {
       console.error("Dashboard fetch error:", error);
-      const closedIds = getStoredClosedIds();
-      const deletedIds = getStoredDeletedIds();
-      const fallback = DEFAULT_OPPORTUNITIES
-        .filter((item) => !deletedIds.includes(item.id))
-        .map((item) =>
-          closedIds.includes(item.id) ? { ...item, status: "Closed" } : item
-        );
-      setOpportunities(fallback);
+      setOpportunities([]);
+      setStats({
+        activeOpportunities: 0,
+        totalApplications: 0,
+        shortlisted: 0,
+        selected: 0,
+      });
       if (isManual) {
         toast.error("Failed to refresh data");
       }
@@ -325,19 +272,26 @@ const RecuriterDashboard = () => {
 
     try {
       if (type === "close") {
-        addStoredClosedId(item.id);
-        if (item._id) addStoredClosedId(item._id);
-
+        if (!targetId) {
+          toast.error("Cannot close this opportunity: missing listing ID.");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
+        }
+        let res;
         if (item.isInternship) {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await updateInternship(targetId, { status: "EXPIRED" });
-            if (!res?.success) await updateInternship(targetId, { status: "CLOSED" });
-          }
+          res = await updateInternship(targetId, { status: "CLOSED" });
+          if (!res?.success) res = await updateInternship(targetId, { status: "EXPIRED" });
         } else {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await updateJob(targetId, { status: "EXPIRED" });
-            if (!res?.success) await updateJob(targetId, { status: "CLOSED" });
-          }
+          res = await updateJob(targetId, { status: "CLOSED" });
+          if (!res?.success) res = await updateJob(targetId, { status: "EXPIRED" });
+        }
+
+        if (!res?.success) {
+          toast.error(res?.message || "Failed to close opportunity");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
         }
 
         setOpportunities((prev) =>
@@ -355,19 +309,26 @@ const RecuriterDashboard = () => {
 
         toast.success("Opportunity closed successfully");
       } else if (type === "reopen") {
-        removeStoredClosedId(item.id);
-        if (item._id) removeStoredClosedId(item._id);
-
+        if (!targetId) {
+          toast.error("Cannot reopen this opportunity: missing listing ID.");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
+        }
+        let res;
         if (item.isInternship) {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await updateInternship(targetId, { status: "PUBLISHED" });
-            if (!res?.success) await updateInternship(targetId, { status: "ACTIVE" });
-          }
+          res = await updateInternship(targetId, { status: "PUBLISHED" });
+          if (!res?.success) res = await updateInternship(targetId, { status: "ACTIVE" });
         } else {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await updateJob(targetId, { status: "PUBLISHED" });
-            if (!res?.success) await updateJob(targetId, { status: "ACTIVE" });
-          }
+          res = await updateJob(targetId, { status: "PUBLISHED" });
+          if (!res?.success) res = await updateJob(targetId, { status: "ACTIVE" });
+        }
+
+        if (!res?.success) {
+          toast.error(res?.message || "Failed to reopen opportunity");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
         }
 
         setOpportunities((prev) =>
@@ -385,19 +346,26 @@ const RecuriterDashboard = () => {
 
         toast.success("Opportunity reopened successfully");
       } else if (type === "delete") {
-        addStoredDeletedId(item.id);
-        if (item._id) addStoredDeletedId(item._id);
-
+        if (!targetId) {
+          toast.error("Cannot delete this opportunity: missing listing ID.");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
+        }
+        let res;
         if (item.isInternship) {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await deleteInternship(targetId);
-            if (!res?.success) await deleteJob(targetId);
-          }
+          res = await deleteInternship(targetId);
+          if (!res?.success) res = await deleteJob(targetId);
         } else {
-          if (targetId && !String(targetId).startsWith("default-")) {
-            let res = await deleteJob(targetId);
-            if (!res?.success) await deleteInternship(targetId);
-          }
+          res = await deleteJob(targetId);
+          if (!res?.success) res = await deleteInternship(targetId);
+        }
+
+        if (!res?.success) {
+          toast.error(res?.message || "Failed to delete opportunity");
+          setActiveModal(null);
+          setIsModalLoading(false);
+          return;
         }
 
         const wasActive =

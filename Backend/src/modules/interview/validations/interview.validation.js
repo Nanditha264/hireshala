@@ -21,6 +21,12 @@ export const scheduleInterviewSchema = z.object({
               : defaultError,
         }),
       }),
+      interviewType: z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR"]).optional(),
+      durationMinutes: z.coerce.number().int().min(10).max(240).optional(),
+      meetingLink: z.string().trim().max(2048).optional(),
+      location: z.string().trim().max(300).optional(),
+      notes: z.string().trim().max(2000).optional(),
+      timezone: z.string().trim().max(100).optional(),
     })
     .refine((data) => data.scheduledAt.getTime() > Date.now(), {
       message: "Scheduled date cannot be in the past.",
@@ -36,8 +42,13 @@ export const updateInterviewSchema = z.object({
   body: z
     .object({
       scheduledAt: z.coerce.date().optional(),
-
-      status: z.enum(Status).optional(),
+      interviewType: z.enum(["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR"]).optional(),
+      durationMinutes: z.coerce.number().int().min(10).max(240).optional(),
+      meetingLink: z.string().trim().max(2048).optional(),
+      location: z.string().trim().max(300).optional(),
+      notes: z.string().trim().max(2000).optional(),
+      timezone: z.string().trim().max(100).optional(),
+      status: z.enum(Object.values(Status)).optional(),
     })
     .refine((body) => Object.keys(body).length > 0, {
       message: "At least one field must be provided.",
@@ -52,9 +63,9 @@ export const interviewIdSchema = z.object({
 
 export const interviewListSchema = z.object({
   query: z.object({
-    status: z.enum(Status).optional(),
+    status: z.enum(Object.values(Status)).optional(),
     page: z.coerce.number().int().positive().optional(),
-    limit: z.coerce.number().int().positive().optional(),
+    limit: z.coerce.number().int().positive().max(100).optional(),
   }),
 });
 

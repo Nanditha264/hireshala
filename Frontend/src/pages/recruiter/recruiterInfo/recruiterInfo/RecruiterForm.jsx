@@ -38,67 +38,46 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
   const [showIdNumber, setShowIdNumber] = useState(false);
 
-  // Load data from localStorage or API on component mount
+  // Load recruiter data from the API on component mount
   useEffect(() => {
     const loadRecruiterData = async () => {
-      const cachedData = localStorage.getItem("recruiterProfileData");
-      if (cachedData) {
-        try {
-          const recruiterData = JSON.parse(cachedData);
-          Object.keys(recruiterData).forEach((key) => {
-            setValue(key, recruiterData[key], {
-              shouldValidate: false,
-              shouldDirty: true,
-              shouldTouch: false,
-            });
+      try {
+        const { default: PrivateApi } = await import(
+          "../../../../utils/privateApi"
+        );
+        const response = await PrivateApi.get("/recruiter/profile");
+
+        if (response.data?.data) {
+          const apiData = response.data.data;
+          const formData = {
+            firstName: apiData.firstName || "",
+            lastName: apiData.lastName || "",
+            personalEmail: apiData.personalEmail || apiData.email || "",
+            contactNo: apiData.contactNumber || apiData.contactNo || "",
+            whatsappNo: apiData.whatsappNumber || apiData.whatsappNo || "",
+            designation: apiData.designation || "",
+            employeeId: apiData.employeeId || "",
+            linkedInUrl: apiData.linkedinUrl || apiData.linkedInUrl || "",
+            workLocation: apiData.workLocation || "",
+            governmentIdType: apiData.governmentIdType || "",
+            idNumber: apiData.idNumber || "",
+            companyName: apiData.companyName || "",
+            companyEmail: apiData.corporateEmail || apiData.companyEmail || "",
+            joiningDate: apiData.joiningDate || "",
+          };
+
+          Object.keys(formData).forEach((key) => {
+            if (formData[key]) {
+              setValue(key, formData[key], {
+                shouldValidate: false,
+                shouldDirty: false,
+                shouldTouch: false,
+              });
+            }
           });
-        } catch (error) {
-          console.error("Failed to load recruiter data from localStorage:", error);
         }
-      } else {
-        try {
-          const { default: PrivateApi } = await import(
-            "../../../../utils/privateApi"
-          );
-          const response = await PrivateApi.get("/recruiter/profile");
-
-          if (response.data?.data) {
-            const apiData = response.data.data;
-            const formData = {
-              firstName: apiData.firstName || "",
-              lastName: apiData.lastName || "",
-              personalEmail: apiData.personalEmail || apiData.email || "",
-              contactNo: apiData.contactNumber || apiData.contactNo || "",
-              whatsappNo: apiData.whatsappNumber || apiData.whatsappNo || "",
-              designation: apiData.designation || "",
-              employeeId: apiData.employeeId || "",
-              linkedInUrl: apiData.linkedinUrl || apiData.linkedInUrl || "",
-              workLocation: apiData.workLocation || "",
-              governmentIdType: apiData.governmentIdType || "",
-              idNumber: apiData.idNumber || "",
-              companyName: apiData.companyName || "",
-              companyEmail: apiData.corporateEmail || apiData.companyEmail || "",
-              joiningDate: apiData.joiningDate || "",
-            };
-
-            Object.keys(formData).forEach((key) => {
-              if (formData[key]) {
-                setValue(key, formData[key], {
-                  shouldValidate: false,
-                  shouldDirty: false,
-                  shouldTouch: false,
-                });
-              }
-            });
-
-            localStorage.setItem(
-              "recruiterProfileData",
-              JSON.stringify(formData)
-            );
-          }
-        } catch {
-          // Ignore prefill errors
-        }
+      } catch {
+        // API prefill failed; leave the form empty rather than showing stale values
       }
     };
 
@@ -146,12 +125,6 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
       const response = await recruiterProfileInfo(apiPayload);
 
       if (response.success) {
-        try {
-          localStorage.setItem("recruiterProfileData", JSON.stringify(data));
-        } catch (storageError) {
-          console.error("Failed to save to localStorage:", storageError);
-        }
-
         onSubmitSuccess?.(data);
       } else {
         const errorMessage =

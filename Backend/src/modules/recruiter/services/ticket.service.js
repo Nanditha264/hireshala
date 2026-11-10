@@ -12,28 +12,8 @@ import {
 } from "../repositories/ticket.repository.js";
 
 
-const getOrEnsureRecruiter = async (userId) => {
-  let recruiter = await findRecruiterByUserId(userId);
-  if (!recruiter) {
-    try {
-      const User = (await import("../../auth/models/user.model.js")).default;
-      const Recruiter = (await import("../models/recruiter.model.js")).default;
-      const user = await User.findById(userId);
-      if (user) {
-        recruiter = await Recruiter.create({
-          userId: user._id,
-          firstName: user.firstName || "Recruiter",
-          lastName: user.lastName || "User",
-          companyName: user.companyName || "Organization",
-          companyEmail: user.email,
-          contactNumber: user.phoneNumber || "0000000000",
-          whatsappNumber: user.phoneNumber || "0000000000",
-          profileCompleted: false,
-        });
-      }
-    } catch {}
-  }
-  return recruiter;
+const findRecruiter = async (userId) => {
+  return findRecruiterByUserId(userId);
 };
 
 /**
@@ -43,7 +23,7 @@ export const createRecruiterTicket = async (
   userId,
   ticketData
 ) => {
-  const recruiter = await getOrEnsureRecruiter(userId);
+  const recruiter = await findRecruiter(userId);
 
   if (!recruiter) {
     throw new ApiError(
@@ -77,7 +57,7 @@ export const getRecruiterTickets = async (
   userId,
   filters
 ) => {
-  const recruiter = await getOrEnsureRecruiter(userId);
+  const recruiter = await findRecruiter(userId);
 
   if (!recruiter) {
     return { tickets: [], pagination: { total: 0, page: 1, limit: 10, totalPages: 0 } };
@@ -99,7 +79,7 @@ export const getRecruiterTicket = async (
   userId,
   ticketNumber
 ) => {
-  const recruiter = await getOrEnsureRecruiter(userId);
+  const recruiter = await findRecruiter(userId);
 
   if (!recruiter) {
     throw new ApiError(
@@ -136,7 +116,7 @@ export const getRecruiterTicket = async (
 export const getRecruiterTicketStats = async (
   userId
 ) => {
-  const recruiter = await getOrEnsureRecruiter(userId);
+  const recruiter = await findRecruiter(userId);
 
   if (!recruiter) {
     return { total: 0, open: 0, resolved: 0, pending: 0 };

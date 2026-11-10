@@ -29,12 +29,13 @@ import {
   exportCompaniesController,
 } from "../controllers/company.controller.js";
 
-import { authMiddleware, optionalAuthMiddleware } from "../../../middlewares/auth.middleware.js";
+import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 
 import {
   adminMiddleware,
   companyOwnerMiddleware,
   adminOrCompanyOwnerMiddleware,
+  recruiterOrAdminMiddleware,
 } from "../permissions/company.permissions.js";
 
 import {
@@ -137,7 +138,8 @@ const router = express.Router();
 
 router.get(
   "/",
-  optionalAuthMiddleware,
+  authMiddleware,
+  adminMiddleware,
   validateCompanyQuery,
   getAdminCompaniesController,
 );
@@ -410,6 +412,7 @@ router.get(
 router.post(
   "/",
   authMiddleware,
+  recruiterOrAdminMiddleware,
   validateCreateCompany,
   createCompanyController,
 );

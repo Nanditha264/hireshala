@@ -7,6 +7,12 @@ export const create = ({
   internshipId,
   recruiterId,
   scheduledAt,
+  interviewType,
+  durationMinutes,
+  meetingLink,
+  location,
+  notes,
+  timezone,
 }) => {
   return Interview.create({
     applicationId,
@@ -14,6 +20,12 @@ export const create = ({
     internshipId,
     recruiterId,
     scheduledAt,
+    interviewType,
+    durationMinutes,
+    meetingLink,
+    location,
+    notes,
+    timezone,
   });
 };
 
@@ -42,6 +54,8 @@ export const findRecruiterInterviews = async (
     filter.status = status;
   }
 
+  const pageNumber = Math.max(Number(page) || 1, 1);
+  const limitNumber = Math.min(Math.max(Number(limit) || 10, 1), 100);
   const [interviews, total] = await Promise.all([
     Interview.find(filter)
       .populate("jobId", "title")
@@ -55,8 +69,8 @@ export const findRecruiterInterviews = async (
         },
       })
       .sort({ scheduledAt: 1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
+      .skip((pageNumber - 1) * limitNumber)
+      .limit(limitNumber)
       .lean(),
     Interview.countDocuments(filter),
   ]);
@@ -64,16 +78,15 @@ export const findRecruiterInterviews = async (
   return {
     interviews,
     total,
-    page,
-    limit,
-    totalPages: Math.ceil(total / limit),
+    page: pageNumber,
+    limit: limitNumber,
+    totalPages: Math.ceil(total / limitNumber),
   };
 };
 
 export const findByApplicationId = (applicationId) => {
   return Interview.findOne({
     applicationId,
-  })
-    .populate("jobId")
-    .populate("applicationId");
+    status: { $in: ["UPCOMING", "RESCHEDULED"] },
+  });
 };

@@ -222,6 +222,9 @@ const getRecruiterApplications = async ({
   search,
   jobId,
 }) => {
+  const safeLimit = Math.min(Math.max(Number(limit) || 10, 1), 100);
+  const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
   const ownership = [];
 
   if ((!applicationType || applicationType === "JOB") && jobIds.length) {
@@ -258,7 +261,17 @@ const getRecruiterApplications = async ({
   if (status && status !== "ALL") {
     const s = status.toUpperCase();
     if (s === "ACCEPTED" || s === "SELECTED") {
-      queryConditions.push({ status: { $in: ["ACCEPTED", "SELECTED"] } });
+      queryConditions.push({
+        status: {
+          $in: [
+            "ACCEPTED",
+            "SELECTED",
+            "JOINING_PENDING",
+            "OFFER_ACCEPTED",
+            "JOINED",
+          ],
+        },
+      });
     } else {
       queryConditions.push({ status: s });
     }
@@ -266,10 +279,11 @@ const getRecruiterApplications = async ({
 
   if (search && search.trim()) {
     const s = search.trim();
+    const escapedSearch = escapeRegex(s);
     const matchingCandidates = await Candidate.find({
       $or: [
-        { firstName: { $regex: s, $options: "i" } },
-        { lastName: { $regex: s, $options: "i" } },
+        { firstName: { $regex: escapedSearch, $options: "i" } },
+        { lastName: { $regex: escapedSearch, $options: "i" } },
       ],
     }).select("userId").lean();
 
@@ -279,7 +293,7 @@ const getRecruiterApplications = async ({
     try {
       const User = mongoose.model("User");
       const users = await User.find({
-        email: { $regex: s, $options: "i" },
+           email: { $regex: escapedSearch, $options: "i" },
       }).select("_id").lean();
       matchingUserIds = users.map((u) => u._id);
     } catch {}
@@ -293,13 +307,14 @@ const getRecruiterApplications = async ({
   }
 
   const query = queryConditions.length === 1 ? queryConditions[0] : { $and: queryConditions };
-  const skip = (page - 1) * limit;
+  const pageNumber = Math.max(Number(page) || 1, 1);
+  const skip = (pageNumber - 1) * safeLimit;
 
   const [applications, total] = await Promise.all([
     Application.find(query)
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit)
+      .limit(safeLimit)
       .populate("candidateId", "firstName lastName email profilePicture")
       .populate("jobId", "title companyName location workMode")
       .populate("internshipId", "title companyName location workMode")
@@ -346,10 +361,10 @@ const getRecruiterApplications = async ({
   return {
     applications: formattedApplications,
     pagination: {
-      page,
-      limit,
+      page: pageNumber,
+      limit: safeLimit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / safeLimit),
     },
   };
 };
@@ -442,21 +457,28 @@ const verifyRecruiterOwnership = async (applicationId, recruiterIdOrUserId) => {
 // --------------------------------------------------- //
 //        Update Application Status                     //
 // --------------------------------------------------- //
-const updateApplicationStatus = async (applicationId, newStatus) => {
+const updateApplicationStatus = async (
+  applicationId,
+  newStatus,
+  note,
+  joiningDate,
+  workMode,
+) => {
     const application = await Application.findById(applicationId);
 
     if (!application) {
         throw new ApiError(404, "Application not found");
     }
 
-    console.log("Updating application status for applicationId:", applicationId, "to newStatus:", newStatus);
-
     // Update status and add to history
 
     application.status = newStatus;
+    if (joiningDate) application.joiningDate = joiningDate;
+    if (workMode) application.joiningWorkMode = workMode;
     application.statusHistory.push({
         status: newStatus,
         changedAt: new Date(),
+        note: note || null,
     });
 
     await application.save();

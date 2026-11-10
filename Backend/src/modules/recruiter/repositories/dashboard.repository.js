@@ -2,6 +2,7 @@ import Job, { JOB_STATUS } from "../../job/models/job.model.js";
 import Internship, {
   INTERNSHIP_STATUS,
 } from "../../internship/models/internship.model.js";
+import Application from "../../application/models/application.model.js";
 
 /**
  * Get recruiter dashboard statistics
@@ -16,6 +17,8 @@ export const getRecruiterDashboardStats = async (recruiterId) => {
     totalInternships,
     activeJobs,
     activeInternships,
+    recruiterJobIds,
+    recruiterInternshipIds,
   ] = await Promise.all([
     // Total jobs posted by recruiter
     Job.countDocuments({
@@ -39,11 +42,54 @@ export const getRecruiterDashboardStats = async (recruiterId) => {
       status: INTERNSHIP_STATUS.PUBLISHED,
       isActive: true,
     }),
+
+    Job.find({ recruiterId }).distinct("_id"),
+    Internship.find({ recruiterId }).distinct("_id"),
+  ]);
+
+  const ownershipFilter = {
+    $or: [
+      { jobId: { $in: recruiterJobIds } },
+      { internshipId: { $in: recruiterInternshipIds } },
+    ],
+  };
+
+  const [
+    totalApplications,
+    shortlisted,
+    selected,
+    underReview,
+  ] = await Promise.all([
+    Application.countDocuments(ownershipFilter),
+    Application.countDocuments({
+      ...ownershipFilter,
+      status: "SHORTLISTED",
+    }),
+    Application.countDocuments({
+      ...ownershipFilter,
+      status: {
+        $in: [
+          "SELECTED",
+          "ACCEPTED",
+          "JOINING_PENDING",
+          "OFFER_ACCEPTED",
+          "JOINED",
+        ],
+      },
+    }),
+    Application.countDocuments({
+      ...ownershipFilter,
+      status: "UNDER_REVIEW",
+    }),
   ]);
 
   return {
     totalListings: totalJobs + totalInternships,
     activeJobs,
     activeInternships,
+    totalApplications,
+    shortlisted,
+    selected,
+    underReview,
   };
 };

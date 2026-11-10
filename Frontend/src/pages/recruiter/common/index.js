@@ -7,6 +7,7 @@ export { default as StatusConfirmModal } from "./StatusConfirmModal";
 export { default as ConfirmationModal } from "./ConfirmationModal";
 export {
   normalizeStatus,
+  toBackendStatus,
   formatDisplayDate,
   formatDateISO,
   mapRecruiterApplication,

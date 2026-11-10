@@ -40,6 +40,45 @@ const interviewSchema = new mongoose.Schema(
       type: Date,
       required: true,
     },
+    interviewType: {
+      type: String,
+      enum: ["PHONE", "VIDEO", "ONSITE", "TECHNICAL", "HR"],
+      default: "VIDEO",
+    },
+    durationMinutes: {
+      type: Number,
+      min: 10,
+      max: 240,
+      default: 30,
+    },
+    meetingLink: {
+      type: String,
+      default: null,
+    },
+    location: {
+      type: String,
+      default: null,
+    },
+    notes: {
+      type: String,
+      default: null,
+    },
+    timezone: {
+      type: String,
+      default: null,
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    rescheduledAt: {
+      type: Date,
+      default: null,
+    },
     status: {
       type: String,
       enum: Object.values(Status),

@@ -3,28 +3,9 @@ import ApiError from "../../../utils/apiError.util.js";
 import { getRecruiterDashboardStats } from "../repositories/dashboard.repository.js";
 
 export const getRecruiterDashboardStatsService = async (userId) => {
-  let recruiter = await Recruiter.findOne({
+  const recruiter = await Recruiter.findOne({
     userId,
   }).select("_id");
-
-  if (!recruiter) {
-    try {
-      const User = (await import("../../auth/models/user.model.js")).default;
-      const user = await User.findById(userId);
-      if (user) {
-        recruiter = await Recruiter.create({
-          userId: user._id,
-          firstName: user.firstName || "Recruiter",
-          lastName: user.lastName || "User",
-          companyName: user.companyName || "Organization",
-          companyEmail: user.email,
-          contactNumber: user.phoneNumber || "0000000000",
-          whatsappNumber: user.phoneNumber || "0000000000",
-          profileCompleted: false,
-        });
-      }
-    } catch {}
-  }
 
   if (!recruiter) {
     return {
@@ -35,6 +16,7 @@ export const getRecruiterDashboardStatsService = async (userId) => {
       totalApplications: 0,
       shortlisted: 0,
       selected: 0,
+      underReview: 0,
     };
   }
 

@@ -11,6 +11,8 @@ export const normalizeStatus = (rawStatus) => {
     interview_scheduled: "Interview Scheduled",
     interview: "Interview Scheduled",
     under_review: "Under Review",
+    pending_interview: "Pending Interview",
+    pending_internview: "Pending Interview",
     rejected: "Rejected",
     accepted: "Selected",
     selected: "Selected",
@@ -21,6 +23,38 @@ export const normalizeStatus = (rawStatus) => {
     offer_declined: "Offer Declined",
   };
   return map[key] || rawStatus;
+};
+
+/**
+ * Maps a display/filter status (FE) to the backend status enum.
+ * Unknown values are passed through uppercased with spaces normalized to underscores.
+ */
+export const toBackendStatus = (status) => {
+  if (status == null) return "";
+  const key = String(status).toLowerCase().trim().replace(/[\s-]+/g, "_");
+  const map = {
+    all: "",
+    "": "",
+    new: "APPLIED",
+    applied: "APPLIED",
+    under_review: "PENDING_INTERVIEW",
+    pending: "PENDING_INTERVIEW",
+    pending_interview: "PENDING_INTERVIEW",
+    pending_internview: "PENDING_INTERVIEW",
+    interview: "PENDING_INTERVIEW",
+    interview_scheduled: "PENDING_INTERVIEW",
+    shortlisted: "SHORTLISTED",
+    selected: "ACCEPTED",
+    accepted: "ACCEPTED",
+    joining_pending: "JOINING_PENDING",
+    offer_accepted: "OFFER_ACCEPTED",
+    joined: "JOINED",
+    not_joined: "NOT_JOINED",
+    offer_declined: "OFFER_DECLINED",
+    rejected: "REJECTED",
+  };
+  if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+  return String(status).toUpperCase().trim().replace(/[\s-]+/g, "_");
 };
 
 /**
@@ -103,38 +137,38 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
     jobInfo.jobTitle ||
     jobInfo.name ||
     item.role ||
-    "Software Developer";
+    "";
 
   const displaySalary = jobInfo.package?.maxCTC
     ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA`
-    : item.salary || (isIntern ? "₹15,000" : "₹5–7 LPA");
+    : item.salary || "";
 
   return {
     id: item._id || item.id || `app-${idx}`,
     applicationId: item._id || item.id,
     candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
     name: candidateName,
-    email: candidateInfo.email || item.email || "candidate@example.com",
+    email: candidateInfo.email || item.email || "",
     phone:
       candidateInfo.phone ||
       candidateInfo.mobile ||
       item.phone ||
       item.mobile ||
-      "+91 98765 43210",
+      "",
     mobile:
       candidateInfo.phone ||
       candidateInfo.mobile ||
       item.phone ||
       item.mobile ||
-      "+91 98765 43210",
-    location: candidateInfo.location || item.location || "Bangalore, India",
+      "",
+    location: candidateInfo.location || item.location || "",
     role: roleName,
-    department: jobInfo.department || item.department || "Engineering",
+    department: jobInfo.department || item.department || "",
     type: isIntern ? "Internship" : "Full Time",
-    experience: candidateInfo.experience || item.experience || "Fresher",
+    experience: candidateInfo.experience || item.experience || "",
     skills: Array.isArray(candidateInfo.skills)
       ? candidateInfo.skills.join(", ")
-      : item.skills || "React, Node.js, SQL",
+      : item.skills || "",
     salary: displaySalary,
     salarySubtext: isIntern ? "Stipend / Month" : "Salary",
     status: normalizedStatus,

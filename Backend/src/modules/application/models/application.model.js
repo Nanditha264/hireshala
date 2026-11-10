@@ -1,17 +1,20 @@
 import mongoose from "mongoose";
 
 export const Status = Object.freeze({
-  ALL : "ALL",
   UNDER_REVIEW: "UNDER_REVIEW",
   ONHOLD: "ONHOLD",
   ACCEPTED: "ACCEPTED",
-  REJECTED: "REJECTED",
+  "REJECTED": "REJECTED",
   APPLIED: "APPLIED",
   SHORTLISTED: "SHORTLISTED",
   INTERVIEW_SCHEDULED: "INTERVIEW_SCHEDULED",
   SELECTED: "SELECTED",
-  REJECTED: "REJECTED",
   WITHDRAWN: "WITHDRAWN",
+  JOINING_PENDING: "JOINING_PENDING",
+  OFFER_ACCEPTED: "OFFER_ACCEPTED",
+  JOINED: "JOINED",
+  NOT_JOINED: "NOT_JOINED",
+  OFFER_DECLINED: "OFFER_DECLINED",
 });
 
 const statusHistorySchema = new mongoose.Schema(
@@ -70,6 +73,16 @@ const applicationSchema = new mongoose.Schema(
       type: String,
       enum: Object.values(Status),
       default: "APPLIED",
+    },
+
+    joiningDate: {
+      type: Date,
+      default: null,
+    },
+
+    joiningWorkMode: {
+      type: String,
+      default: null,
     },
 
 

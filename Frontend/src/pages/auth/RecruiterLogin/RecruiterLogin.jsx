@@ -12,7 +12,6 @@ import {
 } from "../utils/authValidators";
 import { recruiterLogin } from "../../../services/recuriter/recruiter-auth";
 import { safeSetItem } from "../../../utils/helper/storageHelper";
-import { findManagedHiringHrByEmail } from "../../../utils/helper/managedHiringAccounts";
 
 import {
   Mail,
@@ -59,20 +58,8 @@ export default function RecruiterLogin() {
     }
   }, [location]);
 
-  const validateLoginEmail = (val) => {
-    const trimmed = String(val || "").trim();
-    if (findManagedHiringHrByEmail(trimmed)) {
-      if (!trimmed) return "Email address is required";
-      if (trimmed.length > EMAIL_MAX) {
-        return `Email address cannot exceed ${EMAIL_MAX} characters`;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
-        return "Please enter a valid email address";
-      }
-      return "";
-    }
-    return validateEmail(val, { isCorporate: true, maxLength: EMAIL_MAX });
-  };
+  const validateLoginEmail = (val) =>
+    validateEmail(val, { isCorporate: true, maxLength: EMAIL_MAX });
 
   const handleEmailBlur = () => {
     setTouched((prev) => ({ ...prev, email: true }));
@@ -102,13 +89,11 @@ export default function RecruiterLogin() {
     if (emailErr || passwordErr) return;
 
     setIsSubmitting(true);
-    console.log("🚀 [RECRUITER LOGIN] Attempting login...");
 
     try {
       const result = await recruiterLogin({ email, password });
 
       if (result.success) {
-        console.log("✅ [RECRUITER LOGIN] Login successful!");
         const isManagedHiring = Boolean(
           result.data?.isManagedHiring ||
             result.data?.portalMode === "managed_hiring"

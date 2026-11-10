@@ -67,6 +67,14 @@ const isExperienceComplete = (experience) => {
 
   // Handle new format (multiple experience types)
   if (experience.hasInternshipExperience !== undefined || experience.hasFullTimeExperience !== undefined) {
+    // Both false flags represent a completed section for candidates with no experience.
+    if (
+      experience.hasInternshipExperience === false &&
+      experience.hasFullTimeExperience === false
+    ) {
+      return true;
+    }
+
     const hasInternship = experience.hasInternshipExperience === true && 
       Array.isArray(experience.internshipExperiences) && 
       experience.internshipExperiences.length > 0;

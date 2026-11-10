@@ -10,14 +10,56 @@ import CompanyDetails from "./components/CompanyDetails";
 import AccountDetailsCard from "./components/AccountDetailsCard";
 import NeedHelpCard from "./components/NeedHelpCard";
 import Loader from "../../../components/Common_ui/Loader/Loader";
-
-import recruiterProfileData from "./recruiterProfileData";
 import {
   recruiterProfile,
   getMyCompany,
 } from "../../../services/recuriter/recruiter-profile";
 import { formatDateStr } from "../../../utils/helper/detailsDataHelper";
 import { RecruiterPageHeader } from "../common";
+
+// Empty, non-identifying initial state. Real data comes from the backend only.
+const emptyProfileData = {
+  recruiterDetails: {
+    firstName: "",
+    lastName: "",
+    personalEmailId: "",
+    contactNo: "",
+    whatsappNo: "",
+    linkedinUrl: "",
+    companyName: "",
+    companyEmailId: "",
+    designation: "",
+    employeeId: "",
+    joiningDate: "",
+    location: "",
+    idProofType: "",
+    idNumber: "",
+    verificationStatus: "",
+    accountStatus: "",
+    profileStatus: "",
+  },
+  companyDetails: {
+    organizationName: "",
+    officeEmail: "",
+    logo: null,
+    companyDescription: "",
+    contactNo: "",
+    whatsappNo: "",
+    location: "",
+    fullAddress: "",
+    linkedin: "",
+    instagram: "",
+    twitter: "",
+    facebook: "",
+    websiteUrl: "",
+    registrationNumber: "",
+    cinNumber: "",
+    yearFounded: "",
+    companySize: "",
+    industry: "",
+    verificationStatus: "",
+  },
+};
 
 const mapRecruiterDetails = (data = {}) => ({
   firstName: data.firstName || "",
@@ -59,7 +101,7 @@ const mapCompanyDetails = (data = {}) => ({
 });
 
 const RecruiterProfile = () => {
-  const [profileData, setProfileData] = useState(recruiterProfileData);
+  const [profileData, setProfileData] = useState(emptyProfileData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
@@ -69,39 +111,6 @@ const RecruiterProfile = () => {
       try {
         setError(null);
         setLoading(true);
-
-        // Safe JSON parsing helper
-        const safeParse = (str) => {
-          try {
-            return str ? JSON.parse(str) : null;
-          } catch {
-            return null;
-          }
-        };
-
-        // Check localStorage for cached data first
-        const cachedRecruiterData = safeParse(localStorage.getItem("recruiterProfileData"));
-        const cachedCompanyData = safeParse(localStorage.getItem("companyInfoData"));
-        const cachedUserData = safeParse(localStorage.getItem("user"));
-
-        const hasCached = Boolean(cachedRecruiterData || cachedCompanyData || cachedUserData);
-
-        // If we have cached data, use it immediately
-        if (hasCached) {
-          const recruiterDetails = cachedRecruiterData || cachedUserData || {};
-          const companyDetails = cachedCompanyData || {};
-
-          setProfileData((prev) => ({
-            recruiterDetails: {
-              ...prev.recruiterDetails,
-              ...mapRecruiterDetails(recruiterDetails),
-            },
-            companyDetails: {
-              ...prev.companyDetails,
-              ...mapCompanyDetails(companyDetails),
-            },
-          }));
-        }
 
         // Fetch both recruiter and company data from APIs
         const [recruiterResponse, myCompanyResponse] = await Promise.allSettled([
@@ -142,23 +151,28 @@ const RecruiterProfile = () => {
           }
         }
 
-        // Merge non-empty API fields into state
-        setProfileData((prevData) => {
+        if (!recruiterData && !companyData) {
+          setError("Could not load your profile from the server. Please try again later.");
+          return;
+        }
+
+        // Merge API fields into state (no empty-string overwrite of nothing)
+        setProfileData(() => {
           const cleanRecruiter = recruiterData
-            ? Object.fromEntries(Object.entries(recruiterData).filter(([_, v]) => Boolean(v)))
+            ? Object.fromEntries(Object.entries(recruiterData).filter(([, v]) => Boolean(v)))
             : {};
           const cleanCompany = companyData
-            ? Object.fromEntries(Object.entries(companyData).filter(([_, v]) => Boolean(v)))
+            ? Object.fromEntries(Object.entries(companyData).filter(([, v]) => Boolean(v)))
             : {};
 
           return {
-            recruiterDetails: { ...prevData.recruiterDetails, ...cleanRecruiter },
-            companyDetails: { ...prevData.companyDetails, ...cleanCompany },
+            recruiterDetails: { ...emptyProfileData.recruiterDetails, ...cleanRecruiter },
+            companyDetails: { ...emptyProfileData.companyDetails, ...cleanCompany },
           };
         });
       } catch (err) {
         console.error("Error fetching profile:", err);
-        setError("Could not fetch latest data. Showing cached information.");
+        setError("Could not fetch your profile from the server. Please try again later.");
       } finally {
         setLoading(false);
       }

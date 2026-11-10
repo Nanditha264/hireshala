@@ -3,6 +3,7 @@ import ApiError from "../../../utils/apiError.util.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import applicationService from "../services/application.service.js";
+import Notification from "../../notification/models/notification.model.js";
 import { createNotification } from "../../notification/services/notification.service.js";
 import { NOTIFICATION_TYPES } from "../../notification/models/notification.model.js";
 
@@ -241,13 +242,22 @@ export const getCandidateProfileController = asyncHandler(
     }
 
     const application = await applicationService.getApplicationDetails(applicationId);
-    await createNotification({
+    const recentlyNotified = await Notification.exists({
       recipient: application.candidateId,
-      title: "Profile Viewed",
-      message: "A recruiter viewed your profile and resume.",
       type: NOTIFICATION_TYPES.PROFILE_VIEWED,
-      metadata: { applicationId, recruiterId: req.user.id, action: "VIEW_PROFILE" },
+      "metadata.applicationId": String(applicationId),
+      createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
     });
+
+    if (!recentlyNotified) {
+      await createNotification({
+        recipient: application.candidateId,
+        title: "Profile Viewed",
+        message: "A recruiter viewed your profile and resume.",
+        type: NOTIFICATION_TYPES.PROFILE_VIEWED,
+        metadata: { applicationId, recruiterId: req.user.id, action: "VIEW_PROFILE" },
+      });
+    }
 
     return res.status(200).json(
       new ApiResponse(
@@ -268,12 +278,15 @@ export const updateApplicationStatusController = asyncHandler(
   async (req, res) => {
     const recruiterId = req.user.id;
     const applicationId = req.params.applicationId || req.params.id;
-    const { status  } = req.body;
+    const { status, note, joiningDate, workMode, joiningWorkMode } = req.body;
 
     const updatedApplication = await applicationService.updateApplicationStatus(
       applicationId,
       recruiterId,
-      status
+      status,
+      note,
+      joiningDate,
+      joiningWorkMode || workMode,
     );
 
     return res.status(200).json(
@@ -283,6 +296,8 @@ export const updateApplicationStatusController = asyncHandler(
           applicationId: updatedApplication._id,
           status: updatedApplication.status,
           statusHistory: updatedApplication.statusHistory,
+          joiningDate: updatedApplication.joiningDate,
+          joiningWorkMode: updatedApplication.joiningWorkMode,
         },
         `Application status updated to ${status} successfully.`
       )

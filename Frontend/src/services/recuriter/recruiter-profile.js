@@ -3,12 +3,7 @@ import PrivateApi from "../../utils/privateApi";
 
 async function recruiterProfileInfo(data) {
   try {
-    let response;
-    try {
-      response = await PrivateApi.patch("/recruiter/info", data);
-    } catch {
-      response = await PrivateApi.patch("/recruiter/profile", data);
-    }
+    const response = await PrivateApi.patch("/recruiter/profile", data);
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);
@@ -26,12 +21,7 @@ async function companyInfo(data) {
 
 async function recruiterProfile() {
   try {
-    let response;
-    try {
-      response = await PrivateApi.get("/recruiter/info");
-    } catch {
-      response = await PrivateApi.get("/recruiter/profile");
-    }
+    const response = await PrivateApi.get("/recruiter/profile");
     return ApiResponseMessage.success(response.data);
   } catch (error_) {
     return ApiResponseMessage.err(error_);

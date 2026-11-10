@@ -88,9 +88,8 @@ export const getApplicationByIdSchema = z.object({
 const normalizeApplicationStatus = (val) => {
   if (typeof val !== "string") return val;
   const upper = val.trim().toUpperCase().replace(/\s+/g, "_");
-  if (upper === "JOINED" || upper === "OFFER_ACCEPTED") return "ACCEPTED";
-  if (upper === "JOINING_PENDING" || upper === "HIRED") return "SELECTED";
-  if (upper === "PENDING_INTERVIEW") return "APPLIED";
+  if (upper === "HIRED") return "JOINED";
+  if (upper === "PENDING_INTERVIEW") return "INTERVIEW_SCHEDULED";
   return upper;
 };
 
@@ -108,8 +107,15 @@ export const updateApplicationStatusSchema = z.object({
         normalizeApplicationStatus,
         z.enum(Object.values(Status)).or(z.string()),
       ),
-      note: z.string().optional(),
+      note: z.string().trim().max(1000).optional(),
+      joiningDate: z.coerce.date().optional(),
+      workMode: z.string().trim().max(50).optional(),
+      joiningWorkMode: z.string().trim().max(50).optional(),
     })
+    .refine(
+      (data) => Object.values(Status).includes(data.status),
+      { message: "Invalid status value", path: ["status"] },
+    )
     .passthrough(),
 });
 

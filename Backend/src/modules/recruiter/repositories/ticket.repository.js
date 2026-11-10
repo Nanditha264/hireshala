@@ -74,8 +74,8 @@ export const findTicketsByRecruiterId = async (
   }
 ) => {
 
-  const currentPage = Number(page);
-  const currentLimit = Number(limit);
+  const currentPage = Math.max(Number(page) || 1, 1);
+  const currentLimit = Math.min(Math.max(Number(limit) || 10, 1), 100);
 
   const skip = (currentPage - 1) * currentLimit;
 
@@ -91,6 +91,7 @@ export const findTicketsByRecruiterId = async (
       "OPEN",
       "PENDING",
       "RESOLVED",
+      "CLOSED",
     ];
 
 
@@ -152,6 +153,7 @@ export const findTicketsByRecruiterId = async (
       "OPEN",
       "PENDING",
       "RESOLVED",
+      "CLOSED",
     ];
 
 

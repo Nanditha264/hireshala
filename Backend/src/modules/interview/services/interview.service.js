@@ -1,14 +1,30 @@
 import ApiError from "../../../utils/apiError.util.js";
 import applicationRepsitory from "../../application/repositories/application.repository.js";
+import applicationService from "../../application/services/application.service.js";
 import * as interviewRepository from "../repositories/interview.repository.js";
 import { Status } from "../../application/models/application.model.js";
 
+const toObjectId = (reference) => {
+  if (!reference) return null;
+  if (reference._id) return reference._id;
+  return reference;
+};
+
 export const scheduleInterview = async (
   recruiterId,
-  { applicationId, scheduledAt },
+  {
+    applicationId,
+    scheduledAt,
+    interviewType,
+    durationMinutes,
+    meetingLink,
+    location,
+    notes,
+    timezone,
+  },
 ) => {
-  const application =
-    await applicationRepsitory.getApplicationById(applicationId);
+  await applicationRepsitory.verifyRecruiterOwnership(applicationId, recruiterId);
+  const application = await applicationRepsitory.getApplicationById(applicationId);
 
   if (!application) {
     throw new ApiError(404, "Application not found");
@@ -28,10 +44,10 @@ export const scheduleInterview = async (
 
   // 3. Conditionally extract job or internship ID
   const jobId =
-    application.applicationType === "JOB" ? application.jobId : null;
+    application.applicationType === "JOB" ? toObjectId(application.jobId) : null;
   const internshipId =
     application.applicationType === "INTERNSHIP"
-      ? application.internshipId
+      ? toObjectId(application.internshipId)
       : null;
 
   // 4. Create interview passing the resolved IDs
@@ -41,12 +57,20 @@ export const scheduleInterview = async (
     jobId,
     internshipId,
     scheduledAt,
+    interviewType,
+    durationMinutes,
+    meetingLink,
+    location,
+    notes,
+    timezone,
   });
 
-  // 5. Update application status
-  await applicationRepsitory.updateApplicationStatus(
+  // 5. Update application status and notify candidate
+  await applicationService.updateApplicationStatus(
     applicationId,
+    recruiterId,
     Status.INTERVIEW_SCHEDULED,
+    "Interview scheduled"
   );
 
   // 6. Return the created interview object
@@ -94,11 +118,15 @@ export const updateInterview = async ({
   return interviewRepository.update(interviewId, payload);
 };
 
-export const getInterviewById = async (interviewId) => {
+export const getInterviewById = async (interviewId, recruiterId) => {
   const interview = await interviewRepository.findById(interviewId);
 
   if (!interview) {
     throw new ApiError(404, "Interview not found.");
+  }
+
+  if (String(interview.recruiterId) !== String(recruiterId)) {
+    throw new ApiError(403, "You are not authorized to view this interview.");
   }
 
   return interview;

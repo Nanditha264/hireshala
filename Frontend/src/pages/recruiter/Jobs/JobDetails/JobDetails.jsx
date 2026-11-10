@@ -21,9 +21,6 @@ import {
 } from "../../../../services/recuriter/recruiter-internship";
 import { getRecruiterApplications } from "../../../../services/recuriter/recruiter-candidate&interview";
 
-// Import mock fallback Data for UI development
-import { mockJobDetailsData } from "./MockJobDetails";
-
 import {
   cleanText,
   formatArrayText,
@@ -73,7 +70,7 @@ const getEstimatedPay = (job) => {
   const pay = formatPackageStr(job.package, job.stipend, job.internshipType);
   if (pay !== "Not Disclosed") return pay;
   if (job.internshipType === "Unpaid") return "Unpaid";
-  return mockJobDetailsData.estimatedPay;
+  return "Not Disclosed";
 };
 
 const getEmployeeBenefits = (job) => {
@@ -87,7 +84,7 @@ const getEmployeeBenefits = (job) => {
 };
 
 const getCompany = (job) => {
-  return extractCompanyName(job, getStoredCompanyName()) || mockJobDetailsData.company;
+  return extractCompanyName(job, getStoredCompanyName()) || "";
 };
 
 const buildJobData = (job) => {
@@ -99,7 +96,7 @@ const buildJobData = (job) => {
   const respText = formatArrayText(
     job.rolesAndResponsibilities || job.roleResponsibilities || job.keyResponsibilities
   );
-  const keyResponsibilities = respText.length ? respText : mockJobDetailsData.keyResponsibilities;
+  const keyResponsibilities = respText;
 
   let empTypeInput = job.employmentType || job.type;
   if (!empTypeInput && job.internshipDuration) {
@@ -107,29 +104,28 @@ const buildJobData = (job) => {
   }
 
   return {
-    ...mockJobDetailsData,
-    ...job,
+    ...(job || {}),
     allCandidates: allCandidatesCount,
     newCandidates: newCandidatesCount,
-    id: job._id || job.id || mockJobDetailsData.id,
-    title: job.title || mockJobDetailsData.title,
+    id: job._id || job.id || "",
+    title: job.title || "",
     mode: formattedWorkMode,
-    locationStr: formattedLocation || mockJobDetailsData.locationStr,
+    locationStr: formattedLocation || "",
     company: getCompany(job),
-    aboutRole: cleanText(job.aboutTheRole || job.aboutRole) || mockJobDetailsData.aboutRole,
+    aboutRole: cleanText(job.aboutTheRole || job.aboutRole) || "",
     requiredSkills:
-      Array.isArray(job.skills) && job.skills.length ? job.skills : mockJobDetailsData.requiredSkills,
+      Array.isArray(job.skills) && job.skills.length ? job.skills : [],
     datePosted: extractDatePostedStr(job),
-    applicationEndDate: formatDateStr(job.applicationEndDate || job.applicationDeadline) || mockJobDetailsData.applicationEndDate,
+    applicationEndDate: formatDateStr(job.applicationEndDate || job.applicationDeadline) || "",
     estimatedPay: getEstimatedPay(job),
     employmentType: formatEmploymentTypeStr(empTypeInput),
     keyResponsibilities,
-    requirements: formatArrayText(job.requirements).length ? formatArrayText(job.requirements) : mockJobDetailsData.requirements,
+    requirements: formatArrayText(job.requirements),
     preferredQualifications: formatArrayText(
       job.preferredQualifications || job.preferredQualification
-    ).length ? formatArrayText(job.preferredQualifications || job.preferredQualification) : mockJobDetailsData.preferredQualifications,
+    ),
     eligibility: formatArrayText(job.eligibility),
-    additionalInfo: cleanText(job.additionalInfo || "") || mockJobDetailsData.additionalInfo,
+    additionalInfo: cleanText(job.additionalInfo || ""),
     employeeBenefits: getEmployeeBenefits(job),
     additionalEmployeeBenefits: cleanText(
       job.additionalEmployeeBenefits || job.additionalPerks || ""
@@ -214,7 +210,7 @@ const JobDetails = ({ jobDetails }) => {
   useEffect(() => {
     if (!targetJobId) return;
     let isMounted = true;
-    getRecruiterApplications({ limit: 100 })
+    getRecruiterApplications({ limit: 100, jobId: targetJobId })
       .then((res) => {
         if (!isMounted) return;
         if (res?.success && res?.data) {
@@ -242,7 +238,11 @@ const JobDetails = ({ jobDetails }) => {
           }
         }
       })
-      .catch(() => { });
+      .catch((err) => {
+        if (!isMounted) return;
+        console.warn("Failed to load application stats for this listing:", err);
+        toast.error("Could not load application stats for this listing.");
+      });
 
     return () => {
       isMounted = false;
@@ -341,7 +341,7 @@ const JobDetails = ({ jobDetails }) => {
   const handleToggleClose = async () => {
     if (!targetJobId) {
       // Local state fallback if previewing
-      const isCurrentlyClosed = jobStatus === "CLOSED" || isExpired;
+      const isCurrentlyClosed = jobStatus === "CLOSED";
       const nextStatus = isCurrentlyClosed ? "PUBLISHED" : "CLOSED";
       setLiveJob((prev) => ({
         ...(prev || job),
@@ -355,7 +355,7 @@ const JobDetails = ({ jobDetails }) => {
       return;
     }
 
-    const isCurrentlyClosed = jobStatus === "CLOSED" || isExpired;
+    const isCurrentlyClosed = jobStatus === "CLOSED";
     const newStatus = isCurrentlyClosed ? "PUBLISHED" : "CLOSED";
 
     setIsUpdatingStatus(true);

@@ -91,6 +91,12 @@ function applyFallbackNotifications(
   if (tab === "all") setTotalCount(formattedMock.length);
 }
 
+// Used when the drawer is API-driven and the backend fails: honest empty state
+function applyEmptyNotifications(setNotifications, setTotalCount) {
+  setNotifications([]);
+  setTotalCount(0);
+}
+
 export default function NotificationDrawer({
   isOpen,
   onClose,
@@ -109,6 +115,7 @@ export default function NotificationDrawer({
   const [unreadCount, setUnreadCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(null);
   const [isMarkingAllRead, setIsMarkingAllRead] = useState(false);
 
   // Keep drawer mounted during closing animation
@@ -189,6 +196,7 @@ export default function NotificationDrawer({
     async (tab = activeTab) => {
       if (typeof fetchNotificationsFn !== "function") return;
       setLoading(true);
+      setLoadError(null);
       try {
         const params =
           tab === "unread"
@@ -210,6 +218,12 @@ export default function NotificationDrawer({
                 : formatted.length
             );
           }
+        } else if (isApiDriven) {
+          // API-driven drawer (e.g. recruiter portal): never mask failures with mock data
+          applyEmptyNotifications(setNotifications, setTotalCount);
+          setLoadError(
+            res?.message || "Could not load notifications from the server."
+          );
         } else {
           applyFallbackNotifications(
             customNotifications,
@@ -219,18 +233,23 @@ export default function NotificationDrawer({
           );
         }
       } catch (err) {
-        console.warn("Failed to load notifications, falling back to mock UI data:", err);
-        applyFallbackNotifications(
-          customNotifications,
-          tab,
-          setNotifications,
-          setTotalCount
-        );
+        console.warn("Failed to load notifications:", err);
+        if (isApiDriven) {
+          applyEmptyNotifications(setNotifications, setTotalCount);
+          setLoadError("Could not load notifications from the server.");
+        } else {
+          applyFallbackNotifications(
+            customNotifications,
+            tab,
+            setNotifications,
+            setTotalCount
+          );
+        }
       } finally {
         setLoading(false);
       }
     },
-    [activeTab, customNotifications, fetchNotificationsFn]
+    [activeTab, customNotifications, fetchNotificationsFn, isApiDriven]
   );
 
   useEffect(() => {
@@ -666,9 +685,22 @@ export default function NotificationDrawer({
               text-sm
             "
           >
-            {activeTab === "unread"
-              ? "No unread notifications"
-              : "No notifications found"}
+            {loadError ? (
+              <>
+                <span className="text-rose-500 font-medium">{loadError}</span>
+                <button
+                  type="button"
+                  onClick={() => fetchNotifications(activeTab)}
+                  className="mt-2 text-xs font-semibold text-[#0A4CB5] hover:underline cursor-pointer"
+                >
+                  Try again
+                </button>
+              </>
+            ) : activeTab === "unread" ? (
+              "No unread notifications"
+            ) : (
+              "No notifications found"
+            )}
           </div>
         ) : (
           filteredNotifications.map((item) => (

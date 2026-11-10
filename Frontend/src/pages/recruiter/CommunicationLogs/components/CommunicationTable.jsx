@@ -15,7 +15,8 @@ export default function CommunicationTable({
     totalPages,
     startIndex,
     totalTickets,
-    getStatusColor
+    getStatusColor,
+    loading = false,
 }) {
     // Page number generator for pagination bar
     const getPageNumbers = (current, total) => {
@@ -63,7 +64,15 @@ export default function CommunicationTable({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
-                            {paginatedTickets.map((ticket) => (
+                            {loading ? (
+                                [1, 2, 3].map((i) => (
+                                    <tr key={`skeleton-${i}`} className="h-12 animate-pulse">
+                                        <td colSpan={6} className="px-6 py-4">
+                                            <div className="h-4 bg-slate-100 rounded w-full" />
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : paginatedTickets.map((ticket) => (
                                 <tr key={ticket.id} className="hover:bg-slate-50 transition-colors">
                                     <td className="px-6 py-3.5 whitespace-nowrap">
                                         <span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded text-xs font-medium border border-blue-200/80">
@@ -102,7 +111,7 @@ export default function CommunicationTable({
                         </tbody>
                     </table>
 
-                    {filteredTickets.length === 0 && (
+                    {!loading && filteredTickets.length === 0 && (
                         <div className="p-12 text-center text-gray-500 flex flex-col items-center gap-2">
                             <FileText className="w-10 h-10 text-gray-300" />
                             <p className="font-medium text-gray-700">No tickets found</p>
