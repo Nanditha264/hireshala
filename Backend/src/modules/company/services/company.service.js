@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import ApiError from "../../../utils/apiError.util.js";
 import logger from "../../../config/logger.config.js";
 
@@ -443,6 +444,27 @@ export const getAdminCompaniesService = async (filters = {}) => {
  */
 export const createAdminCompanyService = async (companyData, adminId) => {
   try {
+    let initialVerificationStatus =
+      companyData.verificationStatus || COMPANY_VERIFICATION_STATUS.PENDING;
+
+    // Check if company is being assigned to the Premium / Managed Recruiter
+    if (companyData.recruiterId) {
+      const Recruiter = mongoose.model("Recruiter");
+      const recruiter = await Recruiter.findById(companyData.recruiterId)
+        .populate("userId", "email")
+        .select("isAdminManaged personalEmail userId");
+
+      const isManagedAccount =
+        recruiter?.isAdminManaged === true ||
+        recruiter?.userId?.email === "recruiter@hireshala.com" ||
+        recruiter?.personalEmail === "recruiter@hireshala.com";
+
+      // ONLY auto-verify for the designated managed/premium recruiter account
+      if (isManagedAccount) {
+        initialVerificationStatus = COMPANY_VERIFICATION_STATUS.VERIFIED;
+      }
+    }
+
     /*
      * Admin company create kar raha hai.
      *
@@ -453,12 +475,12 @@ export const createAdminCompanyService = async (companyData, adminId) => {
 
       createdBy: adminId,
       createdByModel: "Admin",
+      recruiterId: companyData.recruiterId || null,
 
       /*
-       * New company default PENDING rahegi.
+       * Managed recruiter gets VERIFIED; all other companies remain PENDING.
        */
-      verificationStatus:
-        companyData.verificationStatus || COMPANY_VERIFICATION_STATUS.PENDING,
+      verificationStatus: initialVerificationStatus,
     });
   } catch (error) {
     logger.error("Failed to create company by admin", {

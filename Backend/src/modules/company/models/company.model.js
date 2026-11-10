@@ -129,6 +129,12 @@ const companySchema = new mongoose.Schema(
       enum: ["Recruiter", "Admin"],
       required: true,
     },
+    recruiterId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Recruiter",
+      index: true,
+      default: null,
+    }
   },
   {
     timestamps: true,

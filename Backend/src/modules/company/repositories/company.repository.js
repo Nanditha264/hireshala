@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Company, {
   COMPANY_VERIFICATION_STATUS,
 } from "../models/company.model.js";
@@ -76,25 +77,46 @@ export const findCompanyByEmail = async (officialEmail) => {
  * ke basis par identify hogi.
  */
 export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
+  if (!recruiterIdOrUserId) return null;
+
   let recruiterId = recruiterIdOrUserId;
+  let recruiterEmail = null;
+
   try {
-    const Recruiter = mongoose.model("Recruiter");
+    const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
+    const isValidObjId = mongoose.Types.ObjectId.isValid(recruiterIdOrUserId);
     const rec = await Recruiter.findOne({
       $or: [
-        { userId: recruiterIdOrUserId },
-        { _id: mongoose.Types.ObjectId.isValid(recruiterIdOrUserId) ? recruiterIdOrUserId : null },
+        { userId: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId },
+        { _id: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : null },
       ],
-    }).select("_id");
+    }).select("_id personalEmail");
+
     if (rec) {
       recruiterId = rec._id;
+      recruiterEmail = rec.personalEmail;
     }
   } catch {}
 
+  const ids = [];
+  if (mongoose.Types.ObjectId.isValid(recruiterId)) {
+    ids.push(new mongoose.Types.ObjectId(recruiterId));
+  }
+  if (mongoose.Types.ObjectId.isValid(recruiterIdOrUserId)) {
+    ids.push(new mongoose.Types.ObjectId(recruiterIdOrUserId));
+  }
+
+  const orConditions = [
+    { createdBy: { $in: ids } },
+    { recruiterId: { $in: ids } },
+  ];
+
+  if (recruiterEmail) {
+    orConditions.push({ officialEmail: recruiterEmail.toLowerCase() });
+  }
+
   return await Company.findOne({
-    $or: [
-      { createdBy: recruiterId, createdByModel: "Recruiter" },
-      { createdBy: recruiterIdOrUserId, createdByModel: "Recruiter" },
-    ],
+    $or: orConditions,
   });
 };
 

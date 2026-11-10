@@ -164,6 +164,12 @@ const recruiterSchema = new mongoose.Schema(
     // ==========================================
     // ADMIN / COMPANY VERIFICATION
     // ==========================================
+    isAdminManaged: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
     isCompanyVerified: {
       type: Boolean,
       default: false,

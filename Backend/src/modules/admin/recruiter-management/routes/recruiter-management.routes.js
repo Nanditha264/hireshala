@@ -5,6 +5,7 @@ import {
   getRecruiterDetailsController,
   getRecruiterManagementStatsController,
   exportRecruitersController,
+  provisionManagedRecruiterController,
 } from "../controllers/recruiter-management.controller.js";
 
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
@@ -376,6 +377,11 @@ router.patch(
   authMiddleware,
   // adminMiddleware,
   updateRecruiterStatusController
+);
+
+router.post(
+  "/:recruiterId/provision-managed",
+  provisionManagedRecruiterController
 );
 
 export default router;
