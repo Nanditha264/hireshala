@@ -78,6 +78,21 @@ const updateResume = (userId, resume) => {
   ).lean();
 };
 
+const removeResume = (userId) => {
+  return Candidate.findOneAndUpdate(
+    { userId },
+    {
+      $unset: {
+        resume: 1,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  ).lean();
+};
+
 // Get dashboard data
 const getDashboardData = (userId) => {
   return Candidate.findOne(
@@ -132,6 +147,7 @@ export default {
   updateProfileStatus,
   updateSection,
   updateResume,
+  removeResume,
   getDashboardData,
   updatePremiumPersonalInformation,
   findCandidateByUserId,
