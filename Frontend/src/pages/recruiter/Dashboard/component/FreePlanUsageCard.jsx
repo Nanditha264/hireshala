@@ -7,9 +7,9 @@ import { ArrowUpRight, Sparkles } from "lucide-react";
  * Clean, professional, and attractive usage card matching Hireshala portal theme.
  */
 const FreePlanUsageCard = ({
-  used = 3,
-  total = 5,
-  paidPrice = "₹2,999",
+  used = 0,
+  total = 0,
+  paidPrice = null,
   onPaidPostClick,
 }) => {
   const navigate = useNavigate();
@@ -22,7 +22,7 @@ const FreePlanUsageCard = ({
     }
   };
 
-  const percentage = Math.min(100, Math.max(0, Math.round((used / total) * 100)));
+  const percentage = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
   const remaining = Math.max(0, total - used);
 
   return (
@@ -41,10 +41,10 @@ const FreePlanUsageCard = ({
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
-            <span>{used} of {total} free posts used this month</span>
+            <span>{total > 0 ? `${used} of ${total} free posts used this month` : "Monthly quota unavailable"}</span>
             <span className="text-slate-300">·</span>
             <span className={`font-medium ${remaining > 0 ? "text-emerald-600" : "text-rose-600"}`}>
-              {remaining > 0 ? `${remaining} remaining` : "Limit reached"}
+              {total > 0 ? (remaining > 0 ? `${remaining} remaining` : "Limit reached") : "Unknown"}
             </span>
           </p>
         </div>
@@ -54,7 +54,7 @@ const FreePlanUsageCard = ({
           onClick={handleAction}
           className="self-start sm:self-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 font-medium text-xs border border-slate-200 transition-all cursor-pointer"
         >
-          <span>{paidPrice} Paid Post</span>
+          <span>{paidPrice ? `${paidPrice} Paid Post` : "Paid Post"}</span>
           <ArrowUpRight size={13} className="text-blue-600" />
         </button>
       </div>

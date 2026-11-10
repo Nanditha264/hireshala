@@ -68,12 +68,15 @@ export async function scheduleCandidateInterview(interviewData) {
  * Endpoint: PATCH /api/v1/applications/recruiter/applications/{id}/status
  * @param {string} applicationId - Application ID
  * @param {string} status - New application status
+ * @param {string} [note] - Optional note to attach to the status change
  */
-export async function updateRecruiterApplicationStatus(applicationId, status) {
+export async function updateRecruiterApplicationStatus(applicationId, status, note) {
   try {
+    const body = { status };
+    if (note) body.note = note;
     const response = await PrivateApi.patch(
       `/applications/recruiter/applications/${applicationId}/status`,
-      { status }
+      body
     );
     return ApiResponseMessage.success(response.data);
   } catch (error) {

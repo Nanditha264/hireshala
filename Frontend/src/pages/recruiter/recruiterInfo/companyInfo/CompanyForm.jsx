@@ -129,90 +129,68 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     };
   }, []);
 
-  // Load existing data from localStorage or API
+  // Load existing data from the API (no cached/localStorage source of truth)
   useEffect(() => {
     const loadCompanyData = async () => {
       const defaultComp = getInitialCompanyName();
-      const cachedData = localStorage.getItem("companyInfoData");
-      if (cachedData) {
-        try {
-          const companyData = JSON.parse(cachedData);
-          if (!companyData.organizationName && defaultComp) {
-            companyData.organizationName = defaultComp;
-          }
-          Object.keys(companyData).forEach((key) => {
-            setValue(key, companyData[key], {
-              shouldValidate: false,
-              shouldDirty: true,
-              shouldTouch: false,
-            });
+      try {
+        const { default: PrivateApi } = await import(
+          "../../../../utils/privateApi"
+        );
+        const response = await PrivateApi.get("/company-info");
+
+        const rawData = response.data?.data;
+        if (rawData && !Array.isArray(rawData)) {
+          const apiData = rawData.company || rawData;
+          const compName =
+            apiData.organizationName ||
+            apiData.companyName ||
+            defaultComp ||
+            "";
+          const formData = {
+            organizationName: compName,
+            officeEmail:
+              apiData.officialEmail || apiData.officeEmail || apiData.email || "",
+            contactNo:
+              apiData.contactNumber || apiData.contactNo || "",
+            whatsappNo:
+              apiData.whatsappNumber || apiData.whatsappNo || "",
+            linkedin: apiData.linkedin || "",
+            instagram: apiData.instagram || "",
+            websiteUrl: apiData.website || apiData.websiteUrl || "",
+            registrationNumber: apiData.registrationNumber || "",
+            cinNumber: apiData.cinNumber || "",
+            yearFounded: apiData.yearFounded || "",
+            companySize: apiData.companySize || "",
+            headquartersLocation:
+              apiData.headquartersLocation || apiData.location || "",
+            fullAddress:
+              apiData.fullAddress || apiData.companyDescription || "",
+          };
+
+          // Set form values from API
+          Object.keys(formData).forEach((key) => {
+            if (formData[key]) {
+              setValue(key, formData[key], {
+                shouldValidate: false,
+                shouldDirty: false,
+                shouldTouch: false,
+              });
+            }
           });
-        } catch (error) {
-          console.error("Failed to load company data from localStorage:", error);
+        } else if (defaultComp) {
+          setValue("organizationName", defaultComp, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
         }
-      } else {
-        try {
-          const { default: PrivateApi } = await import(
-            "../../../../utils/privateApi"
-          );
-          let response = await PrivateApi.get("/company-info");
-
-          const rawData = response.data?.data;
-          if (rawData && !Array.isArray(rawData)) {
-            const apiData = rawData.company || rawData;
-            const compName =
-              apiData.organizationName ||
-              apiData.companyName ||
-              defaultComp ||
-              "";
-            const formData = {
-              organizationName: compName,
-              officeEmail:
-                apiData.officialEmail || apiData.officeEmail || apiData.email || "",
-              contactNo:
-                apiData.contactNumber || apiData.contactNo || "",
-              whatsappNo:
-                apiData.whatsappNumber || apiData.whatsappNo || "",
-              linkedin: apiData.linkedin || "",
-              instagram: apiData.instagram || "",
-              websiteUrl: apiData.website || apiData.websiteUrl || "",
-              registrationNumber: apiData.registrationNumber || "",
-              cinNumber: apiData.cinNumber || "",
-              yearFounded: apiData.yearFounded || "",
-              companySize: apiData.companySize || "",
-              headquartersLocation:
-                apiData.headquartersLocation || apiData.location || "",
-              fullAddress:
-                apiData.fullAddress || apiData.companyDescription || "",
-            };
-
-            // Set form values from API
-
-            Object.keys(formData).forEach((key) => {
-              if (formData[key]) {
-                setValue(key, formData[key], {
-                  shouldValidate: false,
-                  shouldDirty: false,
-                  shouldTouch: false,
-                });
-              }
-            });
-
-            localStorage.setItem("companyInfoData", JSON.stringify(formData));
-          } else if (defaultComp) {
-            setValue("organizationName", defaultComp, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }
-        } catch {
-          // If API fails (e.g. new recruiter), prefill defaultComp
-          if (defaultComp) {
-            setValue("organizationName", defaultComp, {
-              shouldValidate: true,
-              shouldDirty: true,
-            });
-          }
+      } catch {
+        // If API fails (e.g. new recruiter), leave the form empty (or the signup default company)
+        if (defaultComp) {
+          setValue("organizationName", defaultComp, {
+            shouldValidate: true,
+            shouldDirty: true,
+          });
         }
       }
     };
@@ -261,12 +239,6 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       const response = await companyInfo(apiPayload);
 
       if (response && response.success !== false) {
-        try {
-          localStorage.setItem("companyInfoData", JSON.stringify(data));
-        } catch (storageError) {
-          console.error("Failed to save to localStorage:", storageError);
-        }
-
         onSubmitSuccess?.(data);
       } else {
         const errorMessage =

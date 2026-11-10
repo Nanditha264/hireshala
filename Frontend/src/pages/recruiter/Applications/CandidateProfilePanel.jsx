@@ -41,12 +41,12 @@ const CandidateProfilePanel = ({
 
   if (!candidate || isOpen === false) return null;
 
-  // Extract candidate data with smart fallbacks matching mock and API shapes
+  // Extract candidate data from the API payload (no fabricated placeholder PII)
   const candidateName =
     candidate.name ||
     candidate.fullName ||
     candidate.candidateName ||
-    "Rahul Sharma";
+    "Candidate";
 
   const initials =
     candidateName
@@ -55,7 +55,7 @@ const CandidateProfilePanel = ({
       .slice(0, 2)
       .map((w) => w.charAt(0))
       .join("")
-      .toUpperCase() || "RS";
+      .toUpperCase() || "C";
 
   const rawStatus = candidate.joiningStatus || candidate.status || "Pending Interview";
 
@@ -64,12 +64,12 @@ const CandidateProfilePanel = ({
     candidate.appliedPosition ||
     candidate.jobTitle ||
     candidate.position ||
-    "Software Developer";
+    "";
 
   const department =
     candidate.department ||
     candidate.jobDepartment ||
-    "Engineering";
+    "";
 
   const roleDepartmentText = [role, department].filter(Boolean).join(" · ");
 
@@ -77,37 +77,37 @@ const CandidateProfilePanel = ({
     candidate.passoutYear ||
     candidate.graduationYear ||
     candidate.batch ||
-    "2024 Passout";
+    "";
 
   const experienceText =
     candidate.experience ||
-    (candidate.totalExperience ? `${candidate.totalExperience} Exp` : "Fresher");
+    (candidate.totalExperience ? `${candidate.totalExperience} Exp` : "");
 
   const locationText =
     candidate.location ||
     candidate.resume?.location ||
     candidate.city ||
-    "Bhopal, MP";
+    "";
 
   // Application details
-  const appliedOnDate = candidate.appliedOn || candidate.shortlistedOn || candidate.selectedOn || "08 Oct 2026";
+  const appliedOnDate = candidate.appliedOn || candidate.shortlistedOn || candidate.selectedOn || "";
   const profileType = candidate.type || "Full-Time";
 
   const stipendOrSalaryValue =
     candidate.salary ||
-    (profileType.toLowerCase().includes("intern") ? "₹15,000 / Month" : "Not applicable");
+    (profileType.toLowerCase().includes("intern") ? "" : "Not applicable");
 
   // Skills
   const skillsList = Array.isArray(candidate.skills)
     ? candidate.skills
     : typeof candidate.skills === "string" && candidate.skills.trim()
     ? candidate.skills.split(",").map((s) => s.trim()).filter(Boolean)
-    : ["JavaScript", "React", "HTML", "CSS"];
+    : [];
 
   // Contact
   const resume = candidate.resume || {};
-  const candidateEmail = candidate.email || resume.email || "rahul@example.com";
-  const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "+91 98765 11223";
+  const candidateEmail = candidate.email || resume.email || "";
+  const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "";
 
   // Resume URL resolution
   const rawResumeUrl =
@@ -163,7 +163,7 @@ const CandidateProfilePanel = ({
     null;
 
   const resumeDateText = (() => {
-    if (!resumeDateVal) return "Updated on 24/10/2026";
+    if (!resumeDateVal) return "Upload date unavailable";
     try {
       const d = new Date(resumeDateVal);
       if (!Number.isNaN(d.getTime())) {

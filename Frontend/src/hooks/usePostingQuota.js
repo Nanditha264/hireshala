@@ -1,119 +1,173 @@
 import { useState, useEffect, useCallback } from "react";
-import { getRecruiterPostedJobs } from "../services/recuriter/recruiter-job";
-import { getRecruiterPostedInternships } from "../services/recuriter/recruiter-internship";
+import {
+  getRecruiterQuota,
+  getRecruiterPlans,
+} from "../services/recuriter/recruiter-profile";
 
-const FREE_LIMIT = 5;
+const pickNumber = (...candidates) => {
+  for (const value of candidates) {
+    const num = Number(value);
+    if (Number.isFinite(num)) return num;
+  }
+  return null;
+};
+
+const pickPlansArray = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== "object") return [];
+  if (Array.isArray(payload.plans)) return payload.plans;
+  if (Array.isArray(payload.data?.plans)) return payload.data.plans;
+  return [];
+};
+
+const formatPrice = (plan) => {
+  if (!plan) return null;
+  const raw =
+    plan.price ??
+    plan.amount ??
+    plan.perPostPrice ??
+    plan.postPrice ??
+    plan.cost ??
+    null;
+  const num = Number(raw);
+  if (Number.isFinite(num) && num > 0) {
+    return `₹${num.toLocaleString("en-IN")}`;
+  }
+  if (typeof raw === "string" && raw.trim()) {
+    return raw.trim().startsWith("₹") ? raw.trim() : `₹${raw.trim()}`;
+  }
+  return null;
+};
+
+const isPerPostPlan = (plan) => {
+  const haystack = [
+    plan?.type,
+    plan?.planType,
+    plan?.category,
+    plan?.name,
+    plan?.title,
+    plan?.code,
+  ]
+    .map((v) => String(v || "").toLowerCase())
+    .join(" ");
+  return (
+    haystack.includes("per_post") ||
+    haystack.includes("per post") ||
+    haystack.includes("per-post") ||
+    haystack.includes("starter") ||
+    haystack.includes("single") ||
+    haystack.includes("paid post")
+  );
+};
+
+const isPremiumPlan = (plan) => {
+  const haystack = [
+    plan?.type,
+    plan?.planType,
+    plan?.category,
+    plan?.name,
+    plan?.title,
+    plan?.code,
+  ]
+    .map((v) => String(v || "").toLowerCase())
+    .join(" ");
+  return (
+    haystack.includes("premium") ||
+    haystack.includes("pro") ||
+    haystack.includes("unlimited")
+  );
+};
 
 /**
  * usePostingQuota
- * Dynamically computes recruiter's free post quota for the current month
- * based on actual jobs and internships posted.
+ * Reads the recruiter's real monthly posting quota from the backend
+ * (GET /recruiter/quota) and plan pricing from GET /recruiter/plans.
+ * Never fabricates usage counts or prices: unknown values stay empty/zero.
  */
 export const usePostingQuota = () => {
-  const [quota, setQuota] = useState(() => {
-    try {
-      const cached = localStorage.getItem("recruiter_monthly_quota");
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        const now = new Date();
-        if (parsed.month === now.getMonth() && parsed.year === now.getFullYear()) {
-          return {
-            ...parsed,
-            loading: false,
-          };
-        }
-      }
-    } catch (e) {}
-    return {
-      total: FREE_LIMIT,
-      used: 3,
-      remaining: 2,
-      appsPerPost: 50,
-      premiumPrice: "₹2,999",
-      premiumApps: "1,000",
-      paidPrice: "₹999",
-      loading: true,
-    };
+  const [quota, setQuota] = useState({
+    total: 0,
+    used: 0,
+    remaining: 0,
+    appsPerPost: null,
+    premiumPrice: null,
+    premiumApps: null,
+    paidPrice: null,
+    loading: true,
+    error: false,
   });
 
   const fetchQuota = useCallback(async () => {
     try {
-      const [jobsRes, internsRes] = await Promise.allSettled([
-        getRecruiterPostedJobs({ limit: 50 }),
-        getRecruiterPostedInternships({ limit: 50 }),
+      const [quotaRes, plansRes] = await Promise.allSettled([
+        getRecruiterQuota(),
+        getRecruiterPlans(),
       ]);
 
-      const now = new Date();
-      const currentMonth = now.getMonth();
-      const currentYear = now.getFullYear();
-
-      let jobs = [];
-      if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
-        const jData = jobsRes.value.data?.data || jobsRes.value.data || {};
-        jobs = Array.isArray(jData.jobs) ? jData.jobs : (Array.isArray(jData) ? jData : []);
-      }
-
-      let interns = [];
-      if (internsRes.status === "fulfilled" && internsRes.value?.success) {
-        const iData = internsRes.value.data?.data || internsRes.value.data || {};
-        interns = Array.isArray(iData.internships) ? iData.internships : (Array.isArray(iData) ? iData : []);
-      }
-
-      const allListings = [...jobs, ...interns];
-
-      // Filter listings created in the current calendar month
-      const thisMonthListings = allListings.filter((item) => {
-        const dateStr = item.createdAt || item.datePosted || item.publishedAt;
-        if (!dateStr) return true;
-        const d = new Date(dateStr);
-        return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-      });
-
-      // Calculate used count (actual month listings if any, else total listings count capped, or fallback)
-      const calculatedCount = thisMonthListings.length > 0 
-        ? thisMonthListings.length 
-        : (allListings.length > 0 ? Math.min(FREE_LIMIT, allListings.length) : 3);
-
-      const usedCount = Math.min(FREE_LIMIT, Math.max(0, calculatedCount));
-      const remaining = Math.max(0, FREE_LIMIT - usedCount);
-
-      const updated = {
-        total: FREE_LIMIT,
-        used: usedCount,
-        remaining,
-        appsPerPost: 50,
-        premiumPrice: "₹2,999",
-        premiumApps: "1,000",
-        paidPrice: "₹999",
+      const next = {
+        total: 0,
+        used: 0,
+        remaining: 0,
+        appsPerPost: null,
+        premiumPrice: null,
+        premiumApps: null,
+        paidPrice: null,
         loading: false,
-        month: currentMonth,
-        year: currentYear,
+        error: false,
       };
 
-      setQuota(updated);
-      try {
-        localStorage.setItem("recruiter_monthly_quota", JSON.stringify(updated));
-      } catch (e) {}
+      if (quotaRes.status === "fulfilled" && quotaRes.value?.success) {
+        const raw = quotaRes.value.data?.data || quotaRes.value.data || {};
+        const d = raw.quota && typeof raw.quota === "object" ? raw.quota : raw;
+
+        const total =
+          pickNumber(d.total, d.limit, d.monthlyLimit, d.freeLimit, d.freePosts) ?? 0;
+        const used =
+          pickNumber(
+            d.used,
+            d.usedCount,
+            d.postsUsedThisMonth,
+            d.usedThisMonth,
+            d.consumed,
+          ) ?? 0;
+        const remainingRaw = pickNumber(d.remaining, d.remainingCount, d.remainingPosts);
+        const remaining =
+          remainingRaw != null ? Math.max(0, remainingRaw) : Math.max(0, total - used);
+
+        next.total = Math.max(0, total);
+        next.used = Math.max(0, used);
+        next.remaining = remaining;
+        next.appsPerPost =
+          pickNumber(d.appsPerPost, d.applicationsPerPost, d.upToApplications) ?? null;
+      } else {
+        next.error = true;
+      }
+
+      if (plansRes.status === "fulfilled" && plansRes.value?.success) {
+        const plansRaw =
+          plansRes.value.data?.data || plansRes.value.data || {};
+        const plans = pickPlansArray(plansRaw);
+        const perPostPlan = plans.find(isPerPostPlan) || null;
+        const premiumPlan = plans.find(isPremiumPlan) || null;
+
+        next.paidPrice = formatPrice(perPostPlan);
+        next.premiumPrice = formatPrice(premiumPlan);
+        if (premiumPlan) {
+          next.premiumApps =
+            pickNumber(
+              premiumPlan.applicationsPerPost,
+              premiumPlan.appsPerPost,
+              premiumPlan.upToApplications,
+              premiumPlan.maxApplications,
+            )?.toLocaleString("en-IN") ?? null;
+        }
+      }
+
+      setQuota(next);
     } catch (err) {
-      console.warn("Could not calculate dynamic quota, using defaults:", err);
-      setQuota((prev) => ({ ...prev, loading: false }));
+      console.warn("Could not load recruiter quota from backend:", err);
+      setQuota((prev) => ({ ...prev, loading: false, error: true }));
     }
-  }, []);
-
-  const incrementUsed = useCallback(() => {
-    setQuota((prev) => {
-      const nextUsed = Math.min(prev.total, prev.used + 1);
-      const nextRemaining = Math.max(0, prev.total - nextUsed);
-      const updated = {
-        ...prev,
-        used: nextUsed,
-        remaining: nextRemaining,
-      };
-      try {
-        localStorage.setItem("recruiter_monthly_quota", JSON.stringify(updated));
-      } catch (e) {}
-      return updated;
-    });
   }, []);
 
   useEffect(() => {
@@ -123,7 +177,6 @@ export const usePostingQuota = () => {
   return {
     ...quota,
     refreshQuota: fetchQuota,
-    incrementUsed,
   };
 };
 

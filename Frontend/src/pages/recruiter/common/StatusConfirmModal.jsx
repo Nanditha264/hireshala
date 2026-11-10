@@ -184,7 +184,7 @@ const StatusConfirmModal = ({
                   )}
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5 text-xs text-slate-500 truncate">
-                  <span className="truncate">{candidate.role || "Software Developer"}</span>
+                  <span className="truncate">{candidate.role || "—"}</span>
                   {candidate.department && (
                     <>
                       <span className="text-slate-300">•</span>

@@ -1,4 +1,5 @@
 import  { useState, useMemo, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { getTickets ,getTicketStats } from '../../../services/candidate/recruiter-support-tickets';
 import CommunicationHeader from './components/CommunicationHeader';
 import CommunicationStats from './components/CommunicationStats';
@@ -41,6 +42,7 @@ useEffect(() => {
                 "Failed to fetch ticket stats:",
                 error
             );
+            toast.error("Could not load ticket summary from the server.");
         }
     };
 
@@ -106,6 +108,10 @@ setTotalPages(pagination?.totalPages || 1);
                 "Failed to fetch communication logs:",
                 error
             );
+            setTickets([]);
+            setTotalTickets(0);
+            setTotalPages(1);
+            toast.error("Could not load communication logs from the server.");
         } finally {
             setLoading(false);
         }
@@ -202,6 +208,7 @@ const paginatedTickets = filteredTickets;
                     totalPages={totalPages}
                     startIndex={startIndex}
                     getStatusColor={getStatusColor}
+                    loading={loading}
                 />
             </div>
 

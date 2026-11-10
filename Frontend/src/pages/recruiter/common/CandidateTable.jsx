@@ -48,10 +48,10 @@ const CandidateTableRow = React.memo(({
       {/* POSITION */}
       <td className="px-4 py-2.5 whitespace-nowrap">
         <p className="text-xs font-medium text-slate-900">
-          {candidate.role || "Software Developer"}
+          {candidate.role || "—"}
         </p>
         <p className="text-[11px] text-slate-400 font-normal mt-0.5">
-          {candidate.department || "Engineering"}
+          {candidate.department || "—"}
         </p>
       </td>
 

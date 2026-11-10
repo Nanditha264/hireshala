@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useMemo } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import {
@@ -8,9 +8,6 @@ import {
   getCandidateApplicationProfile,
   updateRecruiterApplicationStatus,
 } from "../../../services/recuriter/recruiter-candidate&interview";
-import { getRecruiterPostedJobs } from "../../../services/recuriter/recruiter-job";
-import { DEFAULT_MOCK_CANDIDATES } from "./applicationMockData";
-
 import ApplicationHeader from "./ApplicationHeader";
 import ApplicationStats from "./ApplicationStats";
 import ApplicationFilters from "./ApplicationFilters";
@@ -18,28 +15,37 @@ import ApplicationTable from "./ApplicationTable";
 import CandidateProfilePanel from "./CandidateProfilePanel";
 import ScheduleInterviewCalendarModal from "./ScheduleInterviewCalendarModal";
 import JoiningModal from "../selected/JoiningModal";
-import { mapRecruiterApplication } from "../common";
+import { mapRecruiterApplication, toBackendStatus } from "../common";
 
+
+const pickNumberOr = (...values) => {
+  for (const value of values) {
+    const num = Number(value);
+    if (Number.isFinite(num)) return num;
+  }
+  return null;
+};
 
 const Applications = () => {
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  // jobId passed via navigation state (e.g. from JobDetails "View Applications")
+  const jobIdFilter =
+    location.state?.jobId || searchParams.get("jobId") || "";
 
   // Filter state
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("All");
   const [filterType, setFilterType] = useState("All"); // "All" | "Internships" | "Jobs"
   const [position, setPosition] = useState("All");
   const [allCandidatesPool, setAllCandidatesPool] = useState([]);
 
-  // Dynamic position options list
+  // Dynamic position options list (derived from the fetched page of applications)
   const positionOptions = useMemo(() => {
-    const source =
-      allCandidatesPool && allCandidatesPool.length > 0
-        ? allCandidatesPool
-        : DEFAULT_MOCK_CANDIDATES;
-    let pool = source;
+    let pool = allCandidatesPool;
     if (filterType !== "All") {
-      pool = source.filter((c) => {
+      pool = pool.filter((c) => {
         const t = (c.type || "").toLowerCase();
         return filterType === "Jobs"
           ? t === "full time" || t === "job" || c.applicationType?.toUpperCase() === "JOB"
@@ -92,6 +98,15 @@ const Applications = () => {
   const [isJoiningModalOpen, setIsJoiningModalOpen] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
+  // Debounce search input before hitting the backend (also resets to page 1)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+      setPagination((prev) => ({ ...prev, page: 1 }));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
   // Fetch Application Stats
   const fetchStats = useCallback(async () => {
     try {
@@ -99,10 +114,12 @@ const Applications = () => {
       if (res.success && res.data) {
         setStats(res.data.data || res.data);
       } else {
-        setStats({ totalApplications: 4, applied: 2, shortlisted: 1, selected: 1 });
+        setStats(null);
+        toast.error(res?.message || "Failed to load application stats");
       }
     } catch {
-      setStats({ totalApplications: 4, applied: 2, shortlisted: 1, selected: 1 });
+      setStats(null);
+      toast.error("Failed to load application stats");
     } finally {
       setStatsLoading(false);
     }
@@ -112,14 +129,20 @@ const Applications = () => {
     fetchStats();
   }, [fetchStats, refreshTrigger]);
 
-  // Fetch Applications Data
+  // Fetch Applications Data (server-side search, filter and pagination)
   useEffect(() => {
     let isMounted = true;
+    setTableLoading(true);
     const apiParams = {
-      page: 1,
-      limit: 100,
-      status: status === "All" ? "" : status,
+      page: pagination.page,
+      limit: pagination.limit,
+      search: debouncedSearch,
+      status: toBackendStatus(status),
     };
+
+    if (jobIdFilter) {
+      apiParams.jobId = jobIdFilter;
+    }
 
     if (filterType === "Internships") {
       apiParams.applicationType = "INTERNSHIP";
@@ -134,7 +157,9 @@ const Applications = () => {
         if (!isMounted) return;
         if (!res?.success || !res?.data) {
           setCandidates([]);
+          setAllCandidatesPool([]);
           setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
+          toast.error(res?.message || "Failed to load applications");
           return;
         }
 
@@ -144,77 +169,20 @@ const Applications = () => {
           payload.candidates ||
           (Array.isArray(payload) ? payload : []);
 
-        if (!Array.isArray(apps) || apps.length === 0) {
-          setAllCandidatesPool(DEFAULT_MOCK_CANDIDATES);
-          setCandidates([]);
-          setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
-          return;
-        }
-
-        const normalized = apps.map((item, index) =>
+        const normalized = (Array.isArray(apps) ? apps : []).map((item, index) =>
           mapRecruiterApplication(item, index, "New")
         );
         setAllCandidatesPool(normalized);
+        setCandidates(normalized);
 
-        let filtered = normalized;
+        // Totals come from the server pagination envelope when provided
+        const serverPagination = payload.pagination || res.data?.pagination || null;
+        const total =
+          pickNumberOr(serverPagination?.total, serverPagination?.totalItems, serverPagination?.count, apps.length);
+        const totalPages =
+          pickNumberOr(serverPagination?.totalPages, serverPagination?.pages, null) ??
+          Math.max(1, Math.ceil(total / pagination.limit));
 
-        if (filterType === "Internships") {
-          filtered = filtered.filter(
-            (app) =>
-              app.type?.toLowerCase() === "internship" ||
-              app.applicationType?.toUpperCase() === "INTERNSHIP"
-          );
-        } else if (filterType === "Jobs") {
-          filtered = filtered.filter(
-            (app) =>
-              app.type?.toLowerCase() === "full time" ||
-              app.type?.toLowerCase() === "job" ||
-              app.applicationType?.toUpperCase() === "JOB"
-          );
-        }
-
-        if (position && position !== "All") {
-          filtered = filtered.filter((app) => app.role === position);
-        }
-
-        if (status && status !== "All") {
-          const target = status.toLowerCase().replace(/[\s-]+/g, "_");
-          filtered = filtered.filter((app) => {
-            const raw = (app.status || "").toLowerCase().replace(/[\s-]+/g, "_");
-            const joinRaw = (app.joiningStatus || "").toLowerCase().replace(/[\s-]+/g, "_");
-            if (target === "new" || target === "applied") {
-              return raw === "new" || raw === "applied";
-            }
-            if (target === "interview_scheduled" || target === "interview") {
-              return raw === "interview_scheduled" || raw === "interview";
-            }
-            if (target === "selected" || target === "accepted") {
-              return (
-                raw === "selected" ||
-                raw === "accepted" ||
-                raw === "joined" ||
-                raw === "offer_accepted" ||
-                raw === "joining_pending" ||
-                raw === "not_joined" ||
-                raw === "offer_declined" ||
-                joinRaw === "joined" ||
-                joinRaw === "offer_accepted" ||
-                joinRaw === "joining_pending" ||
-                joinRaw === "not_joined" ||
-                joinRaw === "offer_declined" ||
-                Boolean(app.joiningStatus)
-              );
-            }
-            return raw === target || joinRaw === target;
-          });
-        }
-
-        const total = filtered.length;
-        const totalPages = Math.max(1, Math.ceil(total / pagination.limit));
-        const startIndex = (pagination.page - 1) * pagination.limit;
-        const pageItems = filtered.slice(startIndex, startIndex + pagination.limit);
-
-        setCandidates(pageItems);
         setPagination((prev) => ({
           ...prev,
           total,
@@ -222,12 +190,12 @@ const Applications = () => {
         }));
       })
       .catch((err) => {
+        if (!isMounted) return;
         console.error("Error loading applications:", err);
-        if (isMounted) {
-          setAllCandidatesPool(DEFAULT_MOCK_CANDIDATES);
-          setCandidates([]);
-          setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
-        }
+        setAllCandidatesPool([]);
+        setCandidates([]);
+        setPagination((prev) => ({ ...prev, total: 0, totalPages: 1 }));
+        toast.error("Failed to load applications");
       })
       .finally(() => {
         if (isMounted) setTableLoading(false);
@@ -236,7 +204,16 @@ const Applications = () => {
     return () => {
       isMounted = false;
     };
-  }, [pagination.page, pagination.limit, status, filterType, position, refreshTrigger]);
+  }, [pagination.page, pagination.limit, status, filterType, debouncedSearch, jobIdFilter, refreshTrigger]);
+
+  // Position narrows the already-fetched page of results client-side
+  const visibleCandidates = useMemo(
+    () =>
+      position && position !== "All"
+        ? candidates.filter((app) => app.role === position)
+        : candidates,
+    [candidates, position]
+  );
 
   const handleViewProfile = async (candidate) => {
     setSelectedCandidate(candidate);
@@ -337,34 +314,39 @@ const Applications = () => {
     setIsJoiningModalOpen(true);
   };
 
-  const handleConfirmJoining = (candidate, details) => {
-    const updatedStatus = details.joiningStatus;
+  const handleConfirmJoining = async (candidate, details) => {
+    const updatedStatus = toBackendStatus(details.joiningStatus);
     const targetId = candidate.applicationId || candidate.id || candidate._id;
 
-    setCandidates((prev) =>
-      prev.map((c) => {
-        const currentId = c.applicationId || c.id || c._id;
-        if (currentId === targetId) {
-          return {
-            ...c,
-            status: updatedStatus,
-            joiningStatus: details.joiningStatus,
-            joiningDate: details.joiningDate,
-            workMode: details.workMode,
-            notes: details.notes,
-          };
-        }
-        return c;
-      })
-    );
-
-    if (candidate.applicationId) {
-      updateRecruiterApplicationStatus(candidate.applicationId, details.joiningStatus).catch(() => {});
+    if (!targetId) {
+      toast.error("Application ID is missing — cannot update status");
+      return;
     }
 
-    toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
-    setIsJoiningModalOpen(false);
-    setJoiningCandidate(null);
+    setUpdatingCandidateId(targetId);
+    try {
+      const res = await updateRecruiterApplicationStatus(
+        targetId,
+        updatedStatus || "JOINING_PENDING",
+        details.notes || undefined
+      );
+
+      if (!res?.success) {
+        toast.error(res?.message || "Failed to update joining status");
+        return;
+      }
+
+      toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
+      setIsJoiningModalOpen(false);
+      setJoiningCandidate(null);
+      fetchStats();
+      setRefreshTrigger((prev) => prev + 1);
+    } catch (err) {
+      console.error("Joining status update error:", err);
+      toast.error("Error updating joining status");
+    } finally {
+      setUpdatingCandidateId(null);
+    }
   };
 
   return (
@@ -413,7 +395,7 @@ const Applications = () => {
       {/* Applications Table */}
       <div className="w-full min-w-0">
         <ApplicationTable
-          candidates={candidates}
+          candidates={visibleCandidates}
           loading={tableLoading}
           searchTerm={searchTerm}
           filterType={filterType}

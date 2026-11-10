@@ -1,46 +1,28 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState } from "react";
 import {
   Inbox,
   Loader2,
-  MoreVertical,
   Eye,
   UserCheck,
   CheckCircle,
   XCircle,
   Clock,
 } from "lucide-react";
-import { DEFAULT_MOCK_CANDIDATES } from "./applicationMockData";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import StatusConfirmModal from "../common/StatusConfirmModal";
-
-const getInitials = (name) => {
-  if (!name) return "C";
-  const parts = name.trim().split(" ");
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-};
 
 const ApplicationTable = ({
   candidates = [],
   loading = false,
-  searchTerm = "",
-  filterType = "All",
-  status = "All",
-  position = "All",
   updatingCandidateId = null,
   pagination = null,
   onPageChange,
   onLimitChange,
   onViewProfile,
-  onScheduleInterview,
   onUpdateStatus,
   onUpdateJoining,
 }) => {
-  const [localPage, setLocalPage] = useState(1);
-  const [localLimit, setLocalLimit] = useState(10);
-  const [openActionMenuId, setOpenActionMenuId] = useState(null);
   const [statusToConfirm, setStatusToConfirm] = useState(null);
-  const actionMenuRef = useRef(null);
 
   const handleConfirmStatusChange = () => {
     if (statusToConfirm) {
@@ -53,125 +35,22 @@ const ApplicationTable = ({
     }
   };
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (actionMenuRef.current && !actionMenuRef.current.contains(e.target)) {
-        setOpenActionMenuId(null);
-      }
-    };
-    if (openActionMenuId) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [openActionMenuId]);
-
-  const displayCandidates = useMemo(() => {
-    let list =
-      candidates && candidates.length > 0
-        ? candidates
-        : loading
-          ? []
-          : DEFAULT_MOCK_CANDIDATES;
-
-    // 1. Search term filter
-    if (searchTerm && searchTerm.trim()) {
-      const q = searchTerm.toLowerCase().trim();
-      list = list.filter((item) => {
-        return (
-          (item.name || "").toLowerCase().includes(q) ||
-          (item.role || "").toLowerCase().includes(q) ||
-          (item.email || "").toLowerCase().includes(q) ||
-          (item.skills || "").toLowerCase().includes(q) ||
-          (item.department || "").toLowerCase().includes(q)
-        );
-      });
-    }
-
-    // 2. Filter by Opportunity Type (filterType: "All" | "Jobs" | "Internships")
-    if (filterType && filterType !== "All") {
-      list = list.filter((item) => {
-        const itemType = (item.type || "").toLowerCase().trim();
-        const appType = (item.applicationType || "").toUpperCase().trim();
-        if (filterType === "Jobs" || filterType === "Job" || filterType === "Full Time") {
-          return itemType === "full time" || itemType === "job" || appType === "JOB";
-        }
-        if (filterType === "Internships" || filterType === "Internship") {
-          return itemType === "internship" || appType === "INTERNSHIP";
-        }
-        return true;
-      });
-    }
-
-    // 3. Filter by Position (position: "All" | specific role)
-    if (position && position !== "All") {
-      list = list.filter((item) => (item.role || "") === position);
-    }
-
-    // 4. Filter by Status (status: "All" | "Applied" | "Shortlisted" | "Selected" | "Under Review" | "Rejected" | Joining statuses)
-    if (status && status !== "All") {
-      const targetStatus = status.toLowerCase().replace(/[\s-]+/g, "_");
-      list = list.filter((item) => {
-        const itemSt = (item.status || "").toLowerCase().replace(/[\s-]+/g, "_");
-        const joinSt = (item.joiningStatus || "").toLowerCase().replace(/[\s-]+/g, "_");
-        if (targetStatus === "applied" || targetStatus === "new") {
-          return itemSt === "applied" || itemSt === "new";
-        }
-        if (
-          targetStatus === "pending_interview" ||
-          targetStatus === "pending_internview" ||
-          targetStatus === "under_review"
-        ) {
-          return (
-            itemSt === "pending_interview" ||
-            itemSt === "pending_internview" ||
-            itemSt === "under_review" ||
-            joinSt === "pending_interview" ||
-            joinSt === "under_review"
-          );
-        }
-        if (targetStatus === "selected" || targetStatus === "accepted") {
-          return (
-            itemSt === "selected" ||
-            itemSt === "accepted" ||
-            itemSt === "joined" ||
-            itemSt === "offer_accepted" ||
-            itemSt === "joining_pending" ||
-            itemSt === "not_joined" ||
-            itemSt === "offer_declined" ||
-            joinSt === "joined" ||
-            joinSt === "offer_accepted" ||
-            joinSt === "joining_pending" ||
-            joinSt === "not_joined" ||
-            joinSt === "offer_declined" ||
-            Boolean(item.joiningStatus)
-          );
-        }
-        return itemSt === targetStatus || joinSt === targetStatus;
-      });
-    }
-
-    return list;
-  }, [candidates, loading, searchTerm, filterType, position, status]);
+  // Server already applies search / type / position(status) filters and pagination,
+  // so the table renders the page it receives as-is.
+  const currentCandidates = candidates || [];
 
   const isServerPagination = Boolean(pagination);
-  const currentPage = isServerPagination ? pagination.page || 1 : localPage;
-  const itemsPerPage = isServerPagination ? pagination.limit || 10 : localLimit;
-  const totalItems = displayCandidates.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage) || 1;
+  const currentPage = pagination?.page || 1;
+  const itemsPerPage = pagination?.limit || 10;
+  const totalItems = pagination?.total ?? currentCandidates.length;
+  const totalPages = Math.max(1, pagination?.totalPages || 1);
 
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
-
-  const currentCandidates = displayCandidates.slice(startIndex, endIndex);
 
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages) {
       if (isServerPagination) {
         onPageChange?.(page);
-      } else {
-        setLocalPage(page);
       }
     }
   };
@@ -269,7 +148,7 @@ const ApplicationTable = ({
                           {candidate.name}
                         </p>
                         <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                          {candidate.email || "rahul@example.com"}
+                          {candidate.email || "—"}
                         </p>
                       </div>
                     </td>
@@ -277,9 +156,9 @@ const ApplicationTable = ({
                     {/* POSITION */}
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <p className="text-xs font-medium text-slate-900">
-                        {candidate.role || "Software Developer"}
+                        {candidate.role || "—"}
                       </p>
-                      <p className="text-[11px] text-slate-400 font-normal mt-0.5">{candidate.department || "Engineering"}</p>
+                      <p className="text-[11px] text-slate-400 font-normal mt-0.5">{candidate.department || "—"}</p>
                     </td>
 
                     {/* TYPE */}
@@ -311,18 +190,18 @@ const ApplicationTable = ({
                     <td className="px-4 py-2.5">
                       <span
                         className="text-xs text-slate-600 font-normal leading-relaxed max-w-[240px] block truncate"
-                        title={skillsList.length > 0 ? skillsList.join(", ") : (candidate.skills || "JavaScript, React, HTML, CSS")}
+                        title={skillsList.length > 0 ? skillsList.join(", ") : (candidate.skills || "—")}
                       >
                         {skillsList.length > 0
                           ? skillsList.join(", ")
-                          : (candidate.skills || "JavaScript, React, HTML, CSS")}
+                          : (candidate.skills || "—")}
                       </span>
                     </td>
 
                     {/* SALARY / STIPEND */}
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       <p className="text-xs font-medium text-slate-900">
-                        {candidate.salary || (candidate.type === "Internship" ? "₹15,000" : "₹4–6 LPA")}
+                        {candidate.salary || "—"}
                       </p>
                       <p className="text-[11px] font-normal text-slate-400 mt-0.5">
                         {candidate.salarySubtext || (candidate.type === "Internship" ? "Stipend / Month" : "Per Annum")}

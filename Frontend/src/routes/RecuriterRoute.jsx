@@ -51,6 +51,9 @@ const NotificationPage = lazy(
 const HelpSupport = lazy(
   () => import("../pages/recruiter/HelpSupport/HelpSupport"),
 );
+const CommunicationLogs = lazy(
+  () => import("../pages/recruiter/CommunicationLogs/CommunicationLogs"),
+);
 const Pricing = lazy(
   () => import("../pages/recruiter/Pricing/Pricing"),
 );
@@ -59,7 +62,8 @@ const RecuriterRoute = () => {
   return (
     <Suspense fallback={<Loader fullscreen />}>
       <Routes>
-        {/* <Route element={<ProtectedRoute redirectTo="/recruiter-login" allowedRoles={["recruiter", "employer"]} />}> */}
+        {/* Protected Recruiter Routes (recruiter / employer / company roles only) */}
+        <Route element={<ProtectedRoute redirectTo="/recruiter-login" allowedRoles={["recruiter", "employer", "company"]} />}>
         {/* Recruiter Details Routes */}
         <Route path="info" element={<RecruiterInfo />} />
         <Route path="company-info" element={<CompanyInfo />} />
@@ -88,11 +92,13 @@ const RecuriterRoute = () => {
           <Route path="candidates" element={<Shortlisted />} />
           <Route path="applications" element={<Applications />} />
           <Route path="help-support" element={<HelpSupport />} />
+          <Route path="communication-logs" element={<CommunicationLogs />} />
           <Route path="pricing" element={<Pricing />} />
+          <Route path="settings" element={<Setings />} />
 
           <Route path="*" element={<NotFound />} />
         </Route>
-        {/* </Route> */}
+        </Route>
       </Routes>
     </Suspense>
   );

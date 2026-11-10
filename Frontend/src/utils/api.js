@@ -10,13 +10,6 @@ const API = axios.create({
 
 API.interceptors.request.use(
   (config) => {
-    console.log('🚀 API Request:', {
-      method: config.method?.toUpperCase(),
-      url: config.url,
-      baseURL: config.baseURL,
-      fullURL: `${config.baseURL}${config.url}`
-    });
-    
     const token = tokenStorage.getToken();
     if (token) {
       config.headers = config.headers || {};
@@ -25,7 +18,6 @@ API.interceptors.request.use(
     return config;
   },
   (error) => {
-    console.error('❌ API Request Error:', error);
     return Promise.reject(error);
   },
 );
@@ -33,23 +25,9 @@ API.interceptors.request.use(
 // Add response interceptor for consistent error handling
 API.interceptors.response.use(
   (response) => {
-    console.log('✅ API Response:', {
-      status: response.status,
-      url: response.config.url,
-      data: response.data
-    });
     return response;
   },
   (error) => {
-    console.error('❌ API Response Error:', {
-      message: error.message,
-      code: error.code,
-      url: error.config?.url,
-      baseURL: error.config?.baseURL,
-      status: error.response?.status,
-      responseData: error.response?.data
-    });
-    
     // Use global error handler for all API errors
     handleApiError(error, {
       showToast: true,

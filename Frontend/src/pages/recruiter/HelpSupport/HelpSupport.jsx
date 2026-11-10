@@ -1,50 +1,26 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Search, X, ChevronDown, CheckCircle2, Clock, Mail, ArrowRight, Eye } from "lucide-react";
+import { Plus, Search, X, ChevronDown, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
-import { createTicket, getTickets, getTicketStats } from "../../../services/candidate/recruiter-support-tickets";
+import { createTicket, getTickets } from "../../../services/candidate/recruiter-support-tickets";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import { RecruiterPageHeader } from "../common";
 
-const INITIAL_TICKETS = [
-  {
-    id: "HS-10428",
-    subject: "Job Posting Review",
-    category: "Job Posting",
-    status: "Open",
-    message: "Our recently posted Job vacancy for Senior Frontend Developer is still under review for more than 24 hours. Kindly expedite the verification.",
-    createdAt: "Oct 08, 2026",
-  },
-  {
-    id: "HS-10391",
-    subject: "Recruiter Profile Verification",
-    category: "Profile Verification",
-    status: "Open",
-    message: "Submitted GST and company registration documents for profile verification. Please verify our recruiter profile badge.",
-    createdAt: "Oct 06, 2026",
-  },
-  {
-    id: "HS-10277",
-    subject: "Application Question",
-    category: "Candidate Applications",
-    status: "Closed",
-    message: "Query regarding bulk candidate CSV download option in applications dashboard.",
-    createdAt: "Sep 28, 2026",
-  },
+// Categories mirror the backend ticket enum (same contract used by Settings > Security & Ticket Desk)
+const CATEGORIES = [
+  { label: "Select category", value: "" },
+  { label: "Job Posting Issue", value: "JOB_POSTING" },
+  { label: "Candidate Screening Issue", value: "CANDIDATE_SCREENING" },
+  { label: "Profile Verification Issue", value: "PROFILE_VERIFICATION" },
+  { label: "Other", value: "OTHER" },
 ];
 
-const CATEGORIES = [
-  "Select category",
-  "Job Posting",
-  "Candidate Applications",
-  "Candidate Screening",
-  "Profile Verification",
-  "Account & Login",
-  "Payment & Billing",
-  "Other",
-];
+const CATEGORY_LABELS = CATEGORIES.reduce((acc, c) => {
+  if (c.value) acc[c.value] = c.label;
+  return acc;
+}, {});
 
 export default function HelpSupport() {
-  const [tickets, setTickets] = useState(INITIAL_TICKETS);
+  const [tickets, setTickets] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
@@ -58,7 +34,7 @@ export default function HelpSupport() {
 
   // Form State
   const [formData, setFormData] = useState({
-    category: "Select category",
+    category: "",
     subject: "",
     message: "",
   });
@@ -73,11 +49,16 @@ export default function HelpSupport() {
     }
   }, []);
 
-  // Fetch real tickets from backend if available
+  // Fetch real tickets from the backend
   useEffect(() => {
     const fetchBackendTickets = async () => {
       try {
         const res = await getTickets(1, 20);
+        if (!res?.success) {
+          setTickets([]);
+          toast.error(res?.message || "Could not load your support tickets from the server.");
+          return;
+        }
         const rawList = Array.isArray(res?.data)
           ? res.data
           : (Array.isArray(res?.data?.data)
@@ -86,19 +67,18 @@ export default function HelpSupport() {
                   ? res.data.data.tickets
                   : (Array.isArray(res?.data?.tickets) ? res.data.tickets : [])));
 
-        if (rawList.length > 0) {
-          const formatted = rawList.map((t) => ({
-            id: t.ticketNumber || t.id || t._id || `HS-${Math.floor(10000 + Math.random() * 90000)}`,
-            subject: t.subject || "Support Ticket",
-            category: t.category || "General",
-            status: (t.status === "RESOLVED" || t.status === "resolved" || t.status === "CLOSED" || t.status === "closed") ? "Closed" : "Open",
-            message: t.message || t.description || "",
-            createdAt: t.createdAt ? new Date(t.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Recently",
-          }));
-          setTickets(formatted);
-        }
+        const formatted = rawList.map((t) => ({
+          id: t.ticketNumber || t.id || t._id || "HS-N/A",
+          subject: t.subject || "Support Ticket",
+          category: CATEGORY_LABELS[t.category] || t.category || "General",
+          status: (t.status === "RESOLVED" || t.status === "resolved" || t.status === "CLOSED" || t.status === "closed") ? "Closed" : "Open",
+          message: t.message || t.description || "",
+          createdAt: t.createdAt ? new Date(t.createdAt).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }) : "Recently",
+        }));
+        setTickets(formatted);
       } catch {
-        // Fallback to initial static tickets when backend is unreachable
+        setTickets([]);
+        toast.error("Could not load your support tickets from the server.");
       }
     };
     fetchBackendTickets();
@@ -141,7 +121,7 @@ export default function HelpSupport() {
 
   const handleCreateTicket = async (e) => {
     e.preventDefault();
-    if (formData.category === "Select category" || !formData.category) {
+    if (!formData.category) {
       toast.error("Please select a category");
       return;
     }
@@ -155,31 +135,46 @@ export default function HelpSupport() {
     }
 
     setIsSubmitting(true);
-    const newTicketId = `HS-${Math.floor(10000 + Math.random() * 90000)}`;
-    const newTicketObj = {
-      id: newTicketId,
-      subject: formData.subject.trim(),
-      category: formData.category,
-      status: "Open",
-      message: formData.message.trim(),
-      createdAt: new Date().toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
-    };
 
     try {
-      await createTicket({
+      const res = await createTicket({
         category: formData.category,
         subject: formData.subject.trim(),
-        message: formData.message.trim(),
+        description: formData.message.trim(),
       });
-    } catch {
-      // API create failed, proceeding with local state fallback
-    }
 
-    setTickets([newTicketObj, ...tickets]);
-    setIsSubmitting(false);
-    setIsRaiseModalOpen(false);
-    setFormData({ category: "Select category", subject: "", message: "" });
-    toast.success("Support ticket raised successfully!");
+      if (!res?.success) {
+        toast.error(res?.message || "Failed to raise support ticket. Please try again.");
+        return;
+      }
+
+      const ticketPayload = res.data?.data || res.data || {};
+      const createdAtRaw = ticketPayload.createdAt ? new Date(ticketPayload.createdAt) : new Date();
+      const newTicketObj = {
+        id:
+          ticketPayload.ticketNumber ||
+          ticketPayload.ticketId ||
+          ticketPayload._id ||
+          "HS-N/A",
+        subject: ticketPayload.subject || formData.subject.trim(),
+        category:
+          CATEGORY_LABELS[ticketPayload.category] ||
+          formData.category,
+        status: "Open",
+        message: ticketPayload.description || formData.message.trim(),
+        createdAt: createdAtRaw.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" }),
+      };
+
+      setTickets((prev) => [newTicketObj, ...prev]);
+      setIsRaiseModalOpen(false);
+      setFormData({ category: "", subject: "", message: "" });
+      toast.success("Support ticket raised successfully!");
+    } catch (err) {
+      console.error("Failed to create support ticket:", err);
+      toast.error("Failed to raise support ticket. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleEmailSupportClick = (e) => {
@@ -448,9 +443,9 @@ export default function HelpSupport() {
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full appearance-none bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1D61E7] cursor-pointer"
                   >
-                    {CATEGORIES.map((cat, idx) => (
-                      <option key={cat} value={cat} disabled={idx === 0} className={idx === 0 ? "text-slate-400" : ""}>
-                        {cat}
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat.value || "placeholder"} value={cat.value} disabled={!cat.value} className={!cat.value ? "text-slate-400" : ""}>
+                        {cat.label}
                       </option>
                     ))}
                   </select>

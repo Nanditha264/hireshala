@@ -10,23 +10,9 @@ const isValidToken = (token) => {
 
 const tokenStorage = {
   setToken: (token) => {
-    console.log(
-      "🔑 [TOKEN STORAGE] setToken called with token:",
-      token ? "present" : "missing",
-    );
-    console.log("🔍 [TOKEN STORAGE] Token length:", token?.length);
-    console.log("🔍 [TOKEN STORAGE] Token valid:", isValidToken(token));
-
     if (token && isValidToken(token)) {
       try {
         localStorage.setItem("token", token);
-        console.log(
-          "✅ [TOKEN STORAGE] Token stored successfully in localStorage",
-        );
-        console.log(
-          "✅ [TOKEN STORAGE] Verification - Token in storage:",
-          localStorage.getItem("token") ? "YES" : "NO",
-        );
       } catch (err) {
         console.error("❌ [TOKEN STORAGE] Failed to store token:", err);
       }
@@ -45,7 +31,7 @@ const tokenStorage = {
         expired: Boolean(payload.exp && payload.exp * 1000 < Date.now()),
         payload,
       };
-    } catch (error) {
+    } catch {
       return {
         valid: false,
         expired: false,
@@ -326,10 +312,6 @@ const tokenStorage = {
         localStorage.setItem("recruiterSelectedCompany", companyName);
         localStorage.setItem("recruiter-company", companyName);
       }
-      console.log(
-        "✅ [TOKEN STORAGE] Recruiter signup info stored:",
-        signupInfo,
-      );
     } catch (err) {
       console.error("Failed to store recruiter signup info:", err);
     }
@@ -426,7 +408,6 @@ const tokenStorage = {
   clearRecruiterSignupInfo: () => {
     try {
       localStorage.removeItem("recruiter-signup-info");
-      console.log("✅ [TOKEN STORAGE] Recruiter signup info cleared");
     } catch (err) {
       console.error("Failed to clear recruiter signup info:", err);
     }
