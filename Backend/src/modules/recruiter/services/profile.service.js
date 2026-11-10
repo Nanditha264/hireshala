@@ -1,35 +1,22 @@
 import {
-  createRecruiter,
   findRecruiterByUserId,
   updateRecruiterByUserId,
 } from "../repositories/recruiter.repository.js";
 
 import ApiError from "../../../utils/apiError.util.js";
-import User from "../../auth/models/user.model.js";
 
 
 /**
  * Get recruiter profile
  */
 export const getRecruiterProfile = async (userId) => {
-  let recruiter = await findRecruiterByUserId(userId);
+  const recruiter = await findRecruiterByUserId(userId);
 
   if (!recruiter) {
-    const user = await User.findById(userId);
-    if (user) {
-      recruiter = await createRecruiter({
-        userId: user._id,
-        firstName: "Recruiter",
-        lastName: "User",
-        companyName: "Company",
-        personalEmail: user.email,
-      });
-    } else {
-      throw new ApiError(
-        404,
-        "Recruiter profile not found"
-      );
-    }
+    throw new ApiError(
+      404,
+      "Recruiter profile not found"
+    );
   }
 
   return recruiter;

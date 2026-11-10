@@ -4,13 +4,8 @@ import * as interviewService from "../services/interview.service.js";
 import ApiResponse from "../../../utils/apiResponse.util.js";
 
 export const scheduleInterview = asyncHandler(async (req, res) => {
-  console.log("Request Body:", req.body); // Log the request body for debugging
-  console.log("req.user:", req.user);
   const recruiterId = req.user.id;
-  const interview = await interviewService.scheduleInterview(recruiterId, {
-    applicationId: req.body.applicationId,
-    scheduledAt: req.body.scheduledAt,
-  });
+  const interview = await interviewService.scheduleInterview(recruiterId, req.body);
 
   res
     .status(201)
@@ -32,6 +27,7 @@ export const updateInterview = asyncHandler(async (req, res) => {
 export const getInterviewById = asyncHandler(async (req, res) => {
   const interview = await interviewService.getInterviewById(
     req.params.interviewId,
+    req.user.id,
   );
 
   res.json(new ApiResponse(200, interview, "Interview fetched successfully."));

@@ -1,6 +1,7 @@
 import express from "express";
 import paymentController from "../controllers/payment.controller.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import { adminMiddleware } from "../../../middlewares/admin.middleware.js";
 
 const router = express.Router();
 
@@ -21,6 +22,6 @@ const router = express.Router();
  *       200:
  *         description: Payment statistics fetched successfully
  */
-router.get("/dashboard/statistics", authMiddleware, paymentController.getDashboardStatistics);
+router.get("/dashboard/statistics", authMiddleware, adminMiddleware, paymentController.getDashboardStatistics);
 
 export default router;

@@ -253,7 +253,12 @@ const getRecruiterApplicationStats = async (recruiterIdOrUserId) => {
         applied: statsMap[Status.APPLIED] || 0,
         shortlisted : statsMap[Status.SHORTLISTED] || 0,
         interview : statsMap[Status.INTERVIEW_SCHEDULED] || 0,
-        selected: (statsMap[Status.SELECTED] || 0) + (statsMap[Status.ACCEPTED] || 0),
+        selected:
+          (statsMap[Status.SELECTED] || 0) +
+          (statsMap[Status.ACCEPTED] || 0) +
+          (statsMap[Status.JOINING_PENDING] || 0) +
+          (statsMap[Status.OFFER_ACCEPTED] || 0) +
+          (statsMap[Status.JOINED] || 0),
         accepted: (statsMap[Status.ACCEPTED] || 0) + (statsMap[Status.SELECTED] || 0),
         rejected: statsMap[Status.REJECTED] || 0,
     }
@@ -305,10 +310,14 @@ const getCandidateProfile = async (applicationId, recruiterId) => {
 //--------------------------------------------------- //
 //               update status of application         //
 //--------------------------------------------------- //
-const updateApplicationStatus = async (applicationId, recruiterId, status) => {
-
-  console.log("UPDATE STATUS:", applicationId, recruiterId, status);
-
+const updateApplicationStatus = async (
+  applicationId,
+  recruiterId,
+  status,
+  note,
+  joiningDate,
+  workMode,
+) => {
     const isOwner = await applicationRepository.verifyRecruiterOwnership(applicationId, recruiterId);
 
  
@@ -322,7 +331,13 @@ const updateApplicationStatus = async (applicationId, recruiterId, status) => {
         throw new ApiError(400, "Invalid status value");
     }
 
-    const application = await applicationRepository.updateApplicationStatus(applicationId, status);
+    const application = await applicationRepository.updateApplicationStatus(
+      applicationId,
+      status,
+      note,
+      joiningDate,
+      workMode,
+    );
     const notification = {
       [Status.SHORTLISTED]: {
         title: "Application Shortlisted",
