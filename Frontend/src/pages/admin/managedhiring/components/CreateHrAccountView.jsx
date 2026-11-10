@@ -58,6 +58,8 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       email: formData.email.trim(),
       mobile: formData.mobile.trim(),
       role: formData.role.trim(),
+      password: formData.password,
+      isManagedHiring: true,
       jobPostingLimit: Number(formData.jobPostingLimit) || 25,
       portalExpiry: formData.portalExpiry,
       status: formData.status,

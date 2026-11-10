@@ -97,7 +97,18 @@ export const getUserRole = () => {
  */
 export const getRoleDashboard = (role) => {
   const activeRole = String(role || "").toLowerCase();
+  if (
+    activeRole === "managed_hiring_recruiter" ||
+    activeRole === "managed-hiring" ||
+    activeRole === "managed_recruiter"
+  ) {
+    return "/recruiter-manage-hiring/dashboard";
+  }
   if (activeRole === "recruiter" || activeRole === "employer" || activeRole === "company") {
+    const portalMode = localStorage.getItem("recruiterPortalMode");
+    if (portalMode === "managed_hiring") {
+      return "/recruiter-manage-hiring/dashboard";
+    }
     return "/recruiter/dashboard";
   }
   if (activeRole === "candidate" || activeRole === "student") {

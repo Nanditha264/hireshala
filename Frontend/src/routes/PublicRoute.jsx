@@ -4,7 +4,7 @@ import { Route, Routes, Navigate, useParams, useSearchParams } from "react-route
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
 import ProtectedRoute, { GuestRoute } from "./ProtectedRoute";
-import { isTokenValid, getUserRole } from "./authUtils";
+import { isTokenValid, getUserRole, getRoleDashboard } from "./authUtils";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import CollageTpo from "../pages/landing_page/collage&tpo/CollageTpo";
@@ -14,8 +14,20 @@ const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
   const token = tokenStorage.getToken();
   if (token && isTokenValid(token)) {
     const activeRole = String(getUserRole() || "").toLowerCase();
-    if (activeRole === "recruiter" || activeRole === "employer") {
-      return <Navigate to="/recruiter/dashboard" replace />;
+    if (
+      activeRole === "recruiter" ||
+      activeRole === "employer" ||
+      activeRole === "company" ||
+      activeRole === "managed_hiring_recruiter" ||
+      activeRole === "managed-hiring" ||
+      activeRole === "managed_recruiter"
+    ) {
+      return (
+        <Navigate
+          to={getRoleDashboard(activeRole) || "/recruiter/dashboard"}
+          replace
+        />
+      );
     }
     if (activeRole === "admin" || activeRole === "sub-admin") {
       return <Navigate to="/admin/dashboard" replace />;

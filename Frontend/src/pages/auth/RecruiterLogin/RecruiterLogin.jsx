@@ -11,13 +11,14 @@ import {
   setAuthMeta,
 } from "../utils/authValidators";
 import { recruiterLogin } from "../../../services/recuriter/recruiter-auth";
+import { safeSetItem } from "../../../utils/helper/storageHelper";
+import { findManagedHiringHrByEmail } from "../../../utils/helper/managedHiringAccounts";
 
 import {
   Mail,
   Lock,
   Eye,
   EyeOff,
-  
   ArrowRight,
 } from "lucide-react";
 
@@ -40,7 +41,8 @@ export default function RecruiterLogin() {
   useEffect(() => {
     setAuthMeta({
       title: "Recruiter Login | Hireshala",
-      description: "Log in to your recruiter portal to manage job postings, applications, and campus hiring.",
+      description:
+        "Log in to your recruiter portal to manage job postings, applications, and campus hiring.",
     });
 
     // Check if user was redirected from email verification
@@ -57,11 +59,26 @@ export default function RecruiterLogin() {
     }
   }, [location]);
 
+  const validateLoginEmail = (val) => {
+    const trimmed = String(val || "").trim();
+    if (findManagedHiringHrByEmail(trimmed)) {
+      if (!trimmed) return "Email address is required";
+      if (trimmed.length > EMAIL_MAX) {
+        return `Email address cannot exceed ${EMAIL_MAX} characters`;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
+        return "Please enter a valid email address";
+      }
+      return "";
+    }
+    return validateEmail(val, { isCorporate: true, maxLength: EMAIL_MAX });
+  };
+
   const handleEmailBlur = () => {
     setTouched((prev) => ({ ...prev, email: true }));
     setErrors((prev) => ({
       ...prev,
-      email: validateEmail(email, { isCorporate: true, maxLength: EMAIL_MAX }),
+      email: validateLoginEmail(email),
     }));
   };
 
@@ -76,7 +93,7 @@ export default function RecruiterLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const emailErr = validateEmail(email, { isCorporate: true, maxLength: EMAIL_MAX });
+    const emailErr = validateLoginEmail(email);
     const passwordErr = validatePassword(password, { minLength: 6, maxLength: PASSWORD_MAX });
 
     setTouched({ email: true, password: true });
@@ -92,12 +109,29 @@ export default function RecruiterLogin() {
 
       if (result.success) {
         console.log("✅ [RECRUITER LOGIN] Login successful!");
+        const isManagedHiring = Boolean(
+          result.data?.isManagedHiring ||
+            result.data?.portalMode === "managed_hiring"
+        );
+        safeSetItem("recruiterPortalMode", isManagedHiring ? "managed_hiring" : "recruiter");
+
         toast.success("Login successful! Welcome back.");
-        const destination =
+
+        const defaultDest = isManagedHiring
+          ? "/recruiter-manage-hiring/dashboard"
+          : "/recruiter/dashboard";
+        const fromPath =
           location.state?.from?.pathname ||
-          (typeof location.state?.from === "string" ? location.state.from : null) ||
-          "/recruiter/dashboard";
-        navigate(destination);
+          (typeof location.state?.from === "string" ? location.state.from : null);
+
+        const isValidFrom =
+          fromPath &&
+          (isManagedHiring
+            ? fromPath.startsWith("/recruiter-manage-hiring")
+            : fromPath.startsWith("/recruiter") &&
+              !fromPath.startsWith("/recruiter-manage-hiring"));
+
+        navigate(isValidFrom ? fromPath : defaultDest, { replace: true });
       } else {
         console.error("❌ [RECRUITER LOGIN] Login failed:", result.message);
         toast.error(result.message || "Login failed. Please check your credentials.");
@@ -302,10 +336,7 @@ export default function RecruiterLogin() {
                     if (touched.email) {
                       setErrors((prev) => ({
                         ...prev,
-                        email: validateEmail(val, {
-                          isCorporate: true,
-                          maxLength: EMAIL_MAX,
-                        }),
+                        email: validateLoginEmail(val),
                       }));
                     }
                   }}

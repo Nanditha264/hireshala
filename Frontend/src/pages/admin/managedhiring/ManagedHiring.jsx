@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
 import ManagedHiringHeader from "./components/ManagedHiringHeader";
 import ManagedHiringKpiCards from "./components/ManagedHiringKpiCards";
 import PerformanceAndLeaderboard from "./components/PerformanceAndLeaderboard";
@@ -13,10 +13,20 @@ import {
   INITIAL_HR_ACCOUNTS,
   INITIAL_PAID_ACTIVITY,
 } from "./data/mockManagedHiringData";
+import {
+  getStoredHrAccounts,
+  saveStoredHrAccounts,
+} from "../../../utils/helper/managedHiringAccounts";
 
 export default function ManagedHiring() {
-  const [hrAccounts, setHrAccounts] = useState(INITIAL_HR_ACCOUNTS);
+  const [hrAccounts, setHrAccounts] = useState(() =>
+    getStoredHrAccounts(INITIAL_HR_ACCOUNTS)
+  );
   const [paidActivity, setPaidActivity] = useState(INITIAL_PAID_ACTIVITY);
+
+  useEffect(() => {
+    saveStoredHrAccounts(hrAccounts);
+  }, [hrAccounts]);
 
   // View mode: 'list' (main dashboard) or 'create' (Create HR Account page, Screenshot 5)
   const [viewMode, setViewMode] = useState("list");
@@ -157,10 +167,11 @@ export default function ManagedHiring() {
   const handleSaveHr = useCallback((savedRecord) => {
     setHrAccounts((prev) => {
       const exists = prev.some((h) => h.id === savedRecord.id);
-      if (exists) {
-        return prev.map((h) => (h.id === savedRecord.id ? savedRecord : h));
-      }
-      return [savedRecord, ...prev];
+      const next = exists
+        ? prev.map((h) => (h.id === savedRecord.id ? savedRecord : h))
+        : [savedRecord, ...prev];
+      saveStoredHrAccounts(next);
+      return next;
     });
   }, []);
 
@@ -170,7 +181,11 @@ export default function ManagedHiring() {
       ? target.map((item) => (typeof item === "object" ? item.id : item))
       : [typeof target === "object" ? target.id : target];
 
-    setHrAccounts((prev) => prev.filter((h) => !idsToDelete.includes(h.id)));
+    setHrAccounts((prev) => {
+      const next = prev.filter((h) => !idsToDelete.includes(h.id));
+      saveStoredHrAccounts(next);
+      return next;
+    });
   }, []);
 
   // Export HR Accounts list as CSV

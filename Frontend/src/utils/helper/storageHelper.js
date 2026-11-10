@@ -15,7 +15,9 @@ export const AUTH_STORAGE_KEYS = [
   "userRole",
   "userType",
   "recruiter-signup-info",
-  "candidate-signup-info"
+  "candidate-signup-info",
+  "recruiterPortalMode",
+  "managedHiringLocalSession"
 ];
 
 /**

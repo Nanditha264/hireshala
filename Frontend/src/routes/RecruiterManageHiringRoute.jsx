@@ -63,7 +63,13 @@ const RecruiterManageHiringRoute = () => {
           element={
             <ProtectedRoute
               redirectTo="/recruiter-login"
-              allowedRoles={["recruiter", "employer"]}
+              allowedRoles={[
+                "recruiter",
+                "employer",
+                "company",
+                "managed_hiring_recruiter",
+                "managed_recruiter",
+              ]}
             />
           }
         >

@@ -3,6 +3,7 @@ import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
 import { tokenStorage } from "./helper/tokenStorage";
 import { clearAuthStorage } from "./helper/storageHelper";
+import { isLocalManagedHiringSession } from "./helper/managedHiringAccounts";
 import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
@@ -41,6 +42,12 @@ const PrivateApi = axios.create({
 
 PrivateApi.interceptors.request.use(
   async (config) => {
+    if (isLocalManagedHiringSession()) {
+      const localErr = new Error("Local Managed Hiring session");
+      localErr.isLocalDemoAuth = true;
+      throw localErr;
+    }
+
     const { data, success } = await getTokenForPrivateApi();
 
     if (success && data?.token) {
@@ -103,6 +110,10 @@ PrivateApi.interceptors.response.use(
     return response;
   },
   async (error) => {
+    if (error?.isLocalDemoAuth || isLocalManagedHiringSession()) {
+      throw error;
+    }
+
     const originalConfig = error.config || {};
     const errCode = error.response?.data?.code;
     const errMsg = error.response?.data?.message || error?.message;

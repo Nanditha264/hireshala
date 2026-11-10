@@ -6,6 +6,11 @@ import {
 } from "../../utils/helper/storageHelper";
 import PrivateApi from "../../utils/privateApi";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
+import {
+  verifyManagedHiringHrLogin,
+  createLocalManagedHiringJwt,
+  isLocalManagedHiringSession,
+} from "../../utils/helper/managedHiringAccounts";
 
 async function recruiterSignup({
   firstName,
@@ -53,8 +58,68 @@ function extractUserRole(responseData, token) {
   return role ? String(role).toLowerCase() : "";
 }
 
+// Helper to establish local Managed Hiring HR session
+function activateLocalManagedHiringSession(hr) {
+  const nameParts = String(hr.name || "HR Recruiter").trim().split(/\s+/);
+  const firstName = nameParts[0] || "HR";
+  const lastName = nameParts.slice(1).join(" ");
+  const localToken = createLocalManagedHiringJwt(hr);
+
+  clearAuthStorage();
+  tokenStorage.setToken(localToken);
+  safeSetItem("userRole", "recruiter");
+  safeSetItem("recruiterPortalMode", "managed_hiring");
+  safeSetItem("managedHiringLocalSession", "true");
+
+  const hrUser = {
+    _id: hr.id,
+    id: hr.id,
+    hrId: hr.hrId,
+    uniqueId: hr.hrId,
+    firstName,
+    lastName,
+    name: hr.name,
+    email: hr.email,
+    mobile: hr.mobile,
+    role: "recruiter",
+    designation: hr.role || "Managed Hiring HR",
+    companyName: "HireShala Managed Hiring",
+    isManagedHiring: true,
+    jobPostingLimit: hr.jobPostingLimit,
+    portalExpiry: hr.portalExpiry,
+  };
+  safeSetItem("user", JSON.stringify(hrUser));
+  tokenStorage.setRecruiterSignupInfo?.(
+    firstName,
+    lastName,
+    hr.email,
+    "HireShala Managed Hiring"
+  );
+  if (hr.hrId) {
+    tokenStorage.setRecruiterUniqueId?.(hr.hrId);
+  }
+
+  return ApiResponseMessage.success({
+    isManagedHiring: true,
+    portalMode: "managed_hiring",
+    user: hrUser,
+  });
+}
+
 // Login
 async function recruiterLogin({ email, password }) {
+  // 1. Check Admin-created / default Managed Hiring HR accounts
+  const localHrCheck = verifyManagedHiringHrLogin(email, password);
+  if (localHrCheck.matched && !localHrCheck.success) {
+    return ApiResponseMessage.err({
+      response: {
+        data: {
+          message: localHrCheck.message,
+        },
+      },
+    });
+  }
+
   try {
     const response = await API.post("/auth/login", {
       email,
@@ -69,7 +134,9 @@ async function recruiterLogin({ email, password }) {
         detectedRole === "" ||
         detectedRole === "recruiter" ||
         detectedRole === "employer" ||
-        detectedRole === "company";
+        detectedRole === "company" ||
+        detectedRole === "managed_hiring_recruiter" ||
+        detectedRole === "managed_recruiter";
 
       if (!isAllowedRecruiterRole) {
         clearAuthStorage();
@@ -111,7 +178,25 @@ async function recruiterLogin({ email, password }) {
           if (recruiter.uniqueId || recruiter.recruiterId) {
             tokenStorage.setRecruiterUniqueId?.(recruiter.uniqueId || recruiter.recruiterId);
           }
+
+          if (
+            localHrCheck.matched ||
+            recruiter.isManagedHiring ||
+            recruiter.portalMode === "managed_hiring" ||
+            detectedRole === "managed_hiring_recruiter" ||
+            detectedRole === "managed_recruiter"
+          ) {
+            safeSetItem("recruiterPortalMode", "managed_hiring");
+            return ApiResponseMessage.success({
+              ...response.data,
+              isManagedHiring: true,
+              portalMode: "managed_hiring",
+            });
+          }
         } else {
+          if (localHrCheck.matched && localHrCheck.success) {
+            return activateLocalManagedHiringSession(localHrCheck.hr);
+          }
           clearAuthStorage();
           return ApiResponseMessage.err({
             response: {
@@ -123,6 +208,9 @@ async function recruiterLogin({ email, password }) {
           });
         }
       } catch (profileErr) {
+        if (localHrCheck.matched && localHrCheck.success) {
+          return activateLocalManagedHiringSession(localHrCheck.hr);
+        }
         clearAuthStorage();
         return ApiResponseMessage.err(profileErr);
       }
@@ -130,6 +218,9 @@ async function recruiterLogin({ email, password }) {
 
     return ApiResponseMessage.success(response.data);
   } catch (err) {
+    if (localHrCheck.matched && localHrCheck.success) {
+      return activateLocalManagedHiringSession(localHrCheck.hr);
+    }
     return ApiResponseMessage.err(err);
   }
 }
@@ -169,7 +260,9 @@ async function verifyOtpHandler(email, otp, purpose) {
 
 async function logoutHandler() {
   try {
-    await PrivateApi.post("/auth/logout");
+    if (!isLocalManagedHiringSession()) {
+      await PrivateApi.post("/auth/logout");
+    }
   } catch (error) {
     console.error("Logout API error:", error);
   } finally {
