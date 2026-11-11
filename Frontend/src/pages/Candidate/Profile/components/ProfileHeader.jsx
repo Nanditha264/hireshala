@@ -7,7 +7,8 @@ const ProfileHeader = ({ profileData }) => {
   const studentId =
     profileData?.uniqueId ||
     profileData?.studentId ||
-    tokenStorage.getCandidateUniqueId();
+    tokenStorage.getCandidateUniqueId() ||
+    (profileData?._id ? `HRS${String(profileData._id).slice(-5).toUpperCase()}` : "");
 
   const handleCopy = () => {
     if (studentId) {
@@ -24,10 +25,12 @@ const ProfileHeader = ({ profileData }) => {
           <h1 className="text-[18px] sm:text-[24px] font-bold leading-6 sm:leading-[32px] text-[#1E293B]">
             My Profile
           </h1>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50 text-[#005DF6] border border-blue-200/80">
-            <ShieldCheck size={13} className="text-[#005DF6]" />
-            <span>Student ID: <strong className="font-mono">{studentId}</strong></span>
-          </span>
+          {studentId && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-blue-50 text-[#005DF6] border border-blue-200/80">
+              <ShieldCheck size={13} className="text-[#005DF6]" />
+              <span>Student ID: <strong className="font-mono">{studentId}</strong></span>
+            </span>
+          )}
         </div>
 
         <p className="mt-1 sm:mt-1.5 text-[12px] sm:text-[14px] text-[#64748B]">
@@ -35,26 +38,28 @@ const ProfileHeader = ({ profileData }) => {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
-          title="Copy Student ID"
-        >
-          {copied ? (
-            <>
-              <Check size={13} className="text-emerald-600" />
-              <span className="text-emerald-600 font-semibold">Copied!</span>
-            </>
-          ) : (
-            <>
-              <Copy size={13} className="text-slate-500" />
-              <span>Copy ID</span>
-            </>
-          )}
-        </button>
-      </div>
+      {studentId && (
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+            title="Copy Student ID"
+          >
+            {copied ? (
+              <>
+                <Check size={13} className="text-emerald-600" />
+                <span className="text-emerald-600 font-semibold">Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy size={13} className="text-slate-500" />
+                <span>Copy ID</span>
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

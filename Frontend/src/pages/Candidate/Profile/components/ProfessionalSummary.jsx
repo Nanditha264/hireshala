@@ -7,7 +7,7 @@ const formatDate = (dateStr) => {
     const date = new Date(dateStr);
     if (isNaN(date.getTime())) return dateStr;
     return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  } catch (e) {
+  } catch {
     return dateStr;
   }
 };
@@ -69,17 +69,18 @@ const ProfessionalSummary = ({ profileData }) => {
                 {/* Timeline */}
                 <div className="relative w-6 flex-shrink-0">
                   {/* Top Dot */}
-                  <div className="absolute left-1/2 top-1 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#10B981]" />
+                  <div className="absolute left-1/2 top-1.5 -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#10B981]" />
 
                   {/* Line */}
                   <div
-                    className={`absolute left-1/2 top-3 -translate-x-1/2 w-[2px] bg-[#10B981] ${index === 0 ? "h-[34px]" : "h-[24px]"
-                      }`}
+                    className={`absolute left-1/2 top-3 -translate-x-1/2 w-[2px] bg-[#10B981] ${
+                      !isLast ? "-bottom-6" : "h-[28px]"
+                    }`}
                   />
 
                   {/* Bottom Dot for last item */}
                   {isLast && (
-                    <div className="absolute left-1/2 top-[34px] -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#10B981]" />
+                    <div className="absolute left-1/2 top-[38px] -translate-x-1/2 z-10 h-2.5 w-2.5 rounded-full bg-[#10B981]" />
                   )}
                 </div>
 

@@ -45,7 +45,9 @@ const PersonalInformation = ({ profileData }) => {
   const candidateId =
     profileData?.uniqueId ||
     profileData?.studentId ||
-    tokenStorage.getCandidateUniqueId();
+    tokenStorage.getCandidateUniqueId() ||
+    (profileData?._id ? `HRS${String(profileData._id).slice(-5).toUpperCase()}` : "") ||
+    "-";
 
   const infoFields = [
     {

@@ -16,6 +16,9 @@ const AcademicDetails = ({ profileData }) => {
     academicDetails.postGraduation &&
     (academicDetails.postGraduation.college || academicDetails.postGraduation.degree || academicDetails.postGraduation.collegeName)
   );
+  const languages = Array.isArray(academicDetails.languages)
+    ? academicDetails.languages.filter((item) => item?.language)
+    : [];
 
   return (
     <CandidateProfileSection
@@ -133,6 +136,32 @@ const AcademicDetails = ({ profileData }) => {
       )}
 
       
+      {/* Languages */}
+      {languages.length > 0 && (
+        <div className="px-3 sm:px-6 py-3 sm:py-4 border-t border-[#E2E8F0]">
+          <div className="flex items-start gap-2 sm:gap-3">
+            <ProfileFieldIcon icon={Languages} mobileSize={18} desktopSize={20} marginTop="mt-0.5" />
+            <div className="flex-1 min-w-0">
+              <p className="text-[11px] sm:text-[12px] text-[#94A3B8]">Languages</p>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {languages.map((lang, idx) => (
+                  <span
+                    key={`${lang.language}-${idx}`}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[12px] font-medium text-[#334155]"
+                  >
+                    <span>{lang.language}</span>
+                    {lang.proficiency && (
+                      <span className="text-[11px] text-[#64748B] font-normal">
+                        ({lang.proficiency})
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </CandidateProfileSection>
   );
 };
