@@ -178,27 +178,7 @@ const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManage
           </div>
         </div>
 
-        {/* Bottom Security Banner */}
-        <div className="bg-[#E5EEFF] border border-[#C6C6CD] rounded-xl px-2.5 sm:px-[24px] py-2.5 sm:py-[16px] min-h-[44px] sm:min-h-[53px] flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
-            <Info className="text-[#0058BE] shrink-0 w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
-            <span
-              className="font-inter font-medium text-[11px] sm:text-[14px] leading-[15px] sm:leading-[20px] tracking-[0.14px] text-[#0F172A]"
-              style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, color: "#0F172A" }}
-            >
-              Two-factor authentication is active on this account
-            </span>
-          </div>
 
-          <button
-            type="button"
-            onClick={onManageSecurity}
-            className="font-inter font-medium text-[11px] sm:text-[14px] leading-[15px] sm:leading-[20px] tracking-[0.14px] text-[#0058BE] hover:underline cursor-pointer shrink-0"
-            style={{ fontFamily: "'Inter', sans-serif", fontWeight: 500, color: "#0058BE" }}
-          >
-            Manage Security
-          </button>
-        </div>
       </div>
     </div>
   );

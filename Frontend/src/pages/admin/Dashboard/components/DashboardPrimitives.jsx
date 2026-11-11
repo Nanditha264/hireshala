@@ -20,6 +20,8 @@ import {
   AlertTriangle,
   Rocket,
   ArrowRight,
+  Sparkles,
+  Compass,
 } from "lucide-react";
 
 const ICON_MAP = {
@@ -42,6 +44,8 @@ const ICON_MAP = {
   shieldAlert: ShieldAlert,
   alertTriangle: AlertTriangle,
   rocket: Rocket,
+  sparkles: Sparkles,
+  compass: Compass,
 };
 
 const ICON_TONE_CLASSES = {
@@ -81,7 +85,7 @@ export const DashboardIcon = memo(function DashboardIcon({
     <div
       className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${toneCls} ${className}`}
     >
-      <IconComp size={size} strokeWidth={2} />
+      <IconComp size={size} strokeWidth={1.85} />
     </div>
   );
 });
@@ -90,7 +94,7 @@ export const StatusBadge = memo(function StatusBadge({ label, tone = "emerald" }
   const cls = BADGE_TONE_CLASSES[tone] || BADGE_TONE_CLASSES.slate;
   return (
     <span
-      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${cls}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-medium border ${cls}`}
     >
       {label}
     </span>
@@ -111,7 +115,7 @@ export const SectionHeader = memo(function SectionHeader({
       : rightTone === "amber"
       ? "text-amber-600"
       : rightTone === "blue"
-      ? "text-blue-600"
+      ? "text-[#1565D8]"
       : "text-slate-400";
 
   return (
@@ -120,16 +124,20 @@ export const SectionHeader = memo(function SectionHeader({
       className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 scroll-mt-20"
     >
       <div>
-        <h2 className="text-sm sm:text-[15px] font-semibold text-slate-700 tracking-tight">
+        <h2 className="text-[13.5px] sm:text-[14px] font-semibold text-slate-800 tracking-tight">
           {title}
         </h2>
-        {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
+        {subtitle && (
+          <p className="text-[11px] font-normal text-slate-400 mt-0.5">
+            {subtitle}
+          </p>
+        )}
       </div>
       {rightAction ? (
         <button
           type="button"
           onClick={rightAction.onClick}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1565D8] hover:text-[#012C95] hover:underline cursor-pointer self-start sm:self-auto"
         >
           <span>{rightAction.label}</span>
           <ArrowRight size={12} />
@@ -167,13 +175,13 @@ export const KpiCard = memo(function KpiCard({
 
       {valueFirst ? (
         <div>
-          <div className="text-lg sm:text-[19px] font-semibold text-slate-800 tracking-tight leading-snug">
+          <div className="text-[17px] sm:text-[18px] font-semibold text-slate-800 tracking-tight leading-snug tabular-nums">
             {value}
           </div>
           <div className="text-[11px] font-medium text-slate-600 mt-1">{label}</div>
           {subtext && (
             <p
-              className={`text-[11px] mt-0.5 ${
+              className={`text-[10.5px] font-normal mt-0.5 ${
                 SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
               }`}
             >
@@ -181,7 +189,7 @@ export const KpiCard = memo(function KpiCard({
             </p>
           )}
           {footer && (
-            <p className="text-[11px] text-slate-400 font-normal mt-2 pt-2 border-t border-slate-100">
+            <p className="text-[10.5px] text-slate-400 font-normal mt-2 pt-2 border-t border-slate-100">
               {footer}
             </p>
           )}
@@ -189,12 +197,12 @@ export const KpiCard = memo(function KpiCard({
       ) : (
         <div>
           <div className="text-[11px] font-medium text-slate-500">{label}</div>
-          <div className="text-lg sm:text-[19px] font-semibold text-slate-800 tracking-tight mt-1 leading-snug">
+          <div className="text-[17px] sm:text-[18px] font-semibold text-slate-800 tracking-tight mt-1 leading-snug tabular-nums">
             {value}
           </div>
           {subtext && (
             <p
-              className={`text-[11px] mt-1 font-normal ${
+              className={`text-[10.5px] mt-1 font-normal ${
                 SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
               }`}
             >
@@ -239,7 +247,7 @@ export const DashboardCard = memo(function DashboardCard({
       {(title || action) && (
         <div className="flex items-start justify-between gap-2 mb-3.5">
           <div>
-            {title && <h3 className="text-[13px] font-semibold text-slate-700">{title}</h3>}
+            {title && <h3 className="text-[13px] font-semibold text-slate-800">{title}</h3>}
             {subtitle && <p className="text-[11px] text-slate-400 mt-0.5">{subtitle}</p>}
           </div>
           {action}
@@ -247,13 +255,13 @@ export const DashboardCard = memo(function DashboardCard({
       )}
 
       {summaryMetrics && summaryMetrics.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-4 mb-4 border-b border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pb-3.5 mb-3.5 border-b border-slate-100">
           {summaryMetrics.map((m) => (
             <div key={m.label}>
               <div className="text-[11px] text-slate-400">{m.label}</div>
               <div
-                className={`text-base font-semibold mt-0.5 ${
-                  m.valueClassName || "text-slate-700"
+                className={`text-[15px] font-semibold mt-0.5 tabular-nums ${
+                  m.valueClassName || "text-slate-800"
                 }`}
               >
                 {m.value}
@@ -266,7 +274,7 @@ export const DashboardCard = memo(function DashboardCard({
       {children}
 
       {footnote && (
-        <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">{footnote}</p>
+        <p className="text-[10.5px] text-slate-400 mt-3 leading-relaxed">{footnote}</p>
       )}
     </div>
   );
@@ -282,11 +290,11 @@ export const DashboardDataTable = memo(function DashboardDataTable({
     <div className="overflow-x-auto">
       <table className={`w-full text-left border-collapse ${minWidthClass}`}>
         <thead>
-          <tr className="border-b border-slate-200/80 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+          <tr className="border-b border-slate-200/80 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {columns.map((col, idx) => (
               <th
                 key={col.key || idx}
-                className={`py-2.5 ${
+                className={`py-2 ${
                   idx === 0
                     ? "pr-4"
                     : idx === columns.length - 1
@@ -334,12 +342,12 @@ export const DistributionCard = memo(function DistributionCard({
 }) {
   return (
     <DashboardCard title={title} subtitle={subtitle}>
-      <div className="space-y-3.5">
+      <div className="space-y-3">
         {items.map((item) => (
-          <div key={item.label} className="space-y-1.5">
+          <div key={item.label} className="space-y-1">
             <div className="flex items-center justify-between text-[11.5px]">
               <span className="text-slate-600 font-medium">{item.label}</span>
-              <span className="font-semibold text-slate-700">{item.count}</span>
+              <span className="font-semibold text-slate-800 tabular-nums">{item.count}</span>
             </div>
             <ProgressBar percent={item.percent} color={item.color} height="h-1.5" />
           </div>
@@ -362,20 +370,20 @@ export const ActionQueueCard = memo(function ActionQueueCard({
             key={item.title}
             type="button"
             onClick={() => onSelect?.(item.path)}
-            className="w-full py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
+            className="w-full py-2 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 px-2 -mx-2 rounded-lg transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
               <DashboardIcon name={item.icon} tone={item.tone} />
               <div className="min-w-0">
-                <div className="text-[11.5px] font-semibold text-slate-700 truncate">
+                <div className="text-[11.5px] font-medium text-slate-800 truncate">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-slate-400 truncate">
+                <div className="text-[10.5px] text-slate-400 truncate">
                   {item.subtitle}
                 </div>
               </div>
             </div>
-            <span className="text-xs font-semibold text-slate-700 shrink-0">
+            <span className="text-[12px] font-semibold text-slate-800 shrink-0 tabular-nums">
               {item.count}
             </span>
           </button>

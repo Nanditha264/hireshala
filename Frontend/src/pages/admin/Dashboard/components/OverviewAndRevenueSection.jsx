@@ -485,7 +485,7 @@ function OverviewAndRevenueSection() {
           action={
             <button
               type="button"
-              onClick={() => navigate("/admin/managed-hiring")}
+              onClick={() => navigate("/admin/premium-jobs-hr-recruiter")}
               className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer shrink-0"
             >
               View all HR →

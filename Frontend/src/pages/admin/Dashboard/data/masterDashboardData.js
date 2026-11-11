@@ -507,7 +507,7 @@ export const PENDING_TASKS_LIST = [
     count: 12,
     icon: "shieldAlert",
     tone: "amber",
-    path: "/admin/recruiter-account-status",
+    path: "/admin/recruiter-accounts",
   },
   {
     title: "New Enquiries",
@@ -515,7 +515,7 @@ export const PENDING_TASKS_LIST = [
     count: 18,
     icon: "mail",
     tone: "blue",
-    path: "/admin/contact-us-enquiries",
+    path: "/admin/student-enquiries",
   },
   {
     title: "Pending Interviews",
@@ -523,7 +523,7 @@ export const PENDING_TASKS_LIST = [
     count: 125,
     icon: "clock",
     tone: "purple",
-    path: "/admin/managed-hiring",
+    path: "/admin/premium-jobs-hr-recruiter",
   },
   {
     title: "Expiring Opportunities",
@@ -531,7 +531,7 @@ export const PENDING_TASKS_LIST = [
     count: 9,
     icon: "alertTriangle",
     tone: "rose",
-    path: "/admin/job-posted-list",
+    path: "/admin/posted-jobs",
   },
   {
     title: "HR Targets Below Progress",
@@ -539,7 +539,7 @@ export const PENDING_TASKS_LIST = [
     count: 2,
     icon: "trendingUp",
     tone: "slate",
-    path: "/admin/managed-hiring",
+    path: "/admin/premium-jobs-hr-recruiter",
   },
 ];
 
@@ -550,7 +550,7 @@ export const BUSINESS_FOLLOWUP_LIST = [
     count: 6,
     icon: "building",
     tone: "blue",
-    path: "/admin/company-enquiries",
+    path: "/admin/managed-hiring-enquiries",
   },
   {
     title: "College Partnership Follow-up",
@@ -558,7 +558,7 @@ export const BUSINESS_FOLLOWUP_LIST = [
     count: 8,
     icon: "graduationCap",
     tone: "emerald",
-    path: "/admin/college-enquiries",
+    path: "/admin/college-tpo-enquiries",
   },
   {
     title: "Internship Enrollment Follow-up",
@@ -566,7 +566,7 @@ export const BUSINESS_FOLLOWUP_LIST = [
     count: 5,
     icon: "fileText",
     tone: "purple",
-    path: "/admin/enroll-internship-program",
+    path: "/admin/internship-program-enrollments",
   },
   {
     title: "Corporate Launchpad Leads",
@@ -574,7 +574,7 @@ export const BUSINESS_FOLLOWUP_LIST = [
     count: 4,
     icon: "rocket",
     tone: "amber",
-    path: "/admin/enroll-launchpad-program",
+    path: "/admin/corporate-launchpad-enrollments",
   },
 ];
 
@@ -620,25 +620,25 @@ export const QUICK_ADMIN_ACTIONS = [
     title: "Add HR Account",
     subtitle: "Managed hiring",
     icon: "userPlus",
-    path: "/admin/managed-hiring",
+    path: "/admin/premium-jobs-hr-recruiter",
   },
   {
     title: "Manage Recruiters",
     subtitle: "Account management",
     icon: "building",
-    path: "/admin/recruiter-account-status",
+    path: "/admin/recruiter-accounts",
   },
   {
     title: "View Opportunities",
     subtitle: "Jobs & internships",
     icon: "briefcase",
-    path: "/admin/job-posted-list",
+    path: "/admin/posted-jobs",
   },
   {
     title: "View Enquiries",
     subtitle: "Follow-up management",
     icon: "mail",
-    path: "/admin/contact-us-enquiries",
+    path: "/admin/student-enquiries",
   },
   {
     title: "Payment Management",
@@ -647,22 +647,125 @@ export const QUICK_ADMIN_ACTIONS = [
     path: "/admin/payment-management",
   },
   {
-    title: "User Management",
+    title: "Student Accounts",
     subtitle: "Candidate profiles",
     icon: "users",
-    path: "/admin/user-management",
+    path: "/admin/student-accounts",
   },
   {
     title: "College Partnerships",
     subtitle: "TPO enquiries",
     icon: "graduationCap",
-    path: "/admin/college-enquiries",
+    path: "/admin/college-tpo-enquiries",
   },
   {
     title: "Pending Tasks",
     subtitle: "Admin follow-ups",
     icon: "alertTriangle",
     scrollToId: "pending-actions",
+  },
+];
+
+export const MODEL_WISE_BUSINESS_CARDS = [
+  {
+    id: "free-job-posting",
+    title: "Free Job Posting",
+    subtitle: "Recruiter self-service - no posting fee",
+    icon: "fileText",
+    metrics: [
+      { label: "Recruiters using free plan", value: "842" },
+      { label: "Free jobs posted this month", value: "2,940" },
+      { label: "Applications received", value: "18,420" },
+      { label: "Recruiters at free limits", value: "186" },
+    ],
+    rulesBox: {
+      title: "Free-plan rules",
+      items: [
+        "5 free job posts per recruiter / month",
+        "50 applications per individual job / month",
+        "Each job has its own independent 50-application allowance",
+        "Both allowances reset monthly",
+      ],
+    },
+    footer:
+      "Application limits are tracked job-by-job, not pooled across the recruiter's five posts.",
+  },
+  {
+    id: "paid-job-posting",
+    title: "Paid Job Posting",
+    subtitle: "Additional recruiter posting capacity",
+    icon: "rupee",
+    metrics: [
+      { label: "Paid recruiter accounts", value: "398" },
+      { label: "Paid jobs posted", value: "1,126" },
+      { label: "Applications received", value: "6,440" },
+      { label: "Paid upgrades this month", value: "74" },
+    ],
+    revenue: { label: "Revenue collected", value: "₹8.42L" },
+    footer:
+      "Recruiters can purchase additional job-posting capacity after free quota limits are reached.",
+  },
+  {
+    id: "managed-hiring-premium",
+    title: "Managed Hiring / Premium Opportunities",
+    subtitle: "One model - B2B and B2C naming",
+    icon: "sparkles",
+    metrics: [
+      { label: "Companies using Managed Hiring", value: "68" },
+      { label: "Managed Hiring HR / recruiter accounts", value: "96" },
+      { label: "Student applications received", value: "3,420" },
+      { label: "Candidates selected", value: "286" },
+    ],
+    revenue: { label: "Application-fee revenue", value: "₹5.16L" },
+    footerSegments: [
+      { label: "B2B name:", text: " Managed Hiring · " },
+      { label: "B2C name:", text: " Premium Opportunities. These are the same service model, not separate businesses." },
+    ],
+  },
+  {
+    id: "career-support",
+    title: "Career Support",
+    subtitle: "Student career development plans",
+    icon: "compass",
+    metrics: [
+      { label: "Total enrollments", value: "684" },
+      { label: "Active enrollments", value: "512" },
+      { label: "Expired enrollments", value: "172" },
+      { label: "Renewals", value: "94" },
+    ],
+    revenue: { label: "Revenue collected", value: "₹12.8L" },
+    footer:
+      "Track plan duration, renewals and active access from Career Support management.",
+  },
+  {
+    id: "internship-program",
+    title: "Internship Program",
+    subtitle: "Paid student program",
+    icon: "graduationCap",
+    metrics: [
+      { label: "Total enrollments", value: "428" },
+      { label: "Active enrollments", value: "164" },
+      { label: "Completed programs", value: "264" },
+      { label: "Programs in progress", value: "164" },
+    ],
+    revenue: { label: "Revenue collected", value: "₹18.6L" },
+    footer:
+      "Monitor each program's enrolment, progress and completion status.",
+  },
+  {
+    id: "corporate-launchpad",
+    title: "Corporate Launchpad",
+    subtitle: "Corporate placement pathway",
+    icon: "rocket",
+    metrics: [
+      { label: "Total corporate clients", value: "24" },
+      { label: "Active programs", value: "18" },
+      { label: "Students enrolled", value: "316" },
+      { label: "Waitlisted candidates", value: "72" },
+    ],
+    revenue: { label: "Revenue collected", value: "₹3.79Cr" },
+    footer:
+      "Track corporate clients, program capacity, student enrolments and waitlist.",
   },
 ];
 

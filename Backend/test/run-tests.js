@@ -3,6 +3,7 @@ import "./job.validation.test.js";
 import "./notification.validation.test.js";
 import "./offer.validation.test.js";
 import "./notification.service.test.js";
+import "./application.candidate-fixes.test.js";
 import "./candidate.profile-fixes.test.js";
 import "./email.test.js";
 import "./cloudinary.test.js";

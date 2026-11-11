@@ -14,49 +14,25 @@ import {
 } from "lucide-react";
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
+import { ADMIN_SIDEBAR_PAGE_TITLES } from "../../../constants/adminNavigation";
 
 const PAGE_TITLES = {
-  "/admin/dashboard": "Admin Dashboard",
+  ...ADMIN_SIDEBAR_PAGE_TITLES,
   "/admin/industry-partners": "Industry Partners Management",
   "/admin/content-management": "Content Management",
-  "/admin/career-support": "Career Support",
-  "/admin/recruiter-account-status": "Recruiter Account Status",
-  "/admin/internship-posted-list": "Internship Posted List",
-  "/admin/job-posted-list": "Job Posted List",
-  "/admin/premium-internship-program": "Internship Program Enquiries",
-  "/admin/contact-us-enquiries": "Contact Us Enquiries",
-  "/admin/college-enquiries": "TPO & College List",
-  "/admin/tpo-college-list": "TPO & College List",
-  "/admin/company-enquiries": "Managed Hiring Enquiries",
-  "/admin/managed-hiring-enquiries": "Managed Hiring Enquiries",
-  "/admin/company-logo": "Company List",
-  "/admin/enroll-internship-program": "Enroll Internship Program",
-  "/admin/corporate-launchpad-program": "Corporate Launchpad Enquiries",
-  "/admin/enroll-launchpad-program": "Enroll-Corporate Launchpad Program",
-  "/admin/account-status-student": "User Management",
-  "/admin/user-management": "User Management",
-  "/admin/payment-management": "Payment Management",
   "/admin/recruiter-account-management": "Recruiter Account Management",
-  "/admin/role-and-permission": "Role and Permission",
-  "/admin/settings": "Settings",
   "/admin/profile": "My Profile",
-  "/admin/managed-hiring": "Managed Hiring",
-  "/admin/manager-control": "Manager Control",
   "/admin/hr-manager": "HR Manager",
   "/admin/hr-manager-portal": "HR Manager",
   "/admin/hrmanagerportal": "HR Manager",
   "/admin/pre-job-control": "Pre-Job Control",
   "/admin/pre-job-controls": "Pre-Job Control",
-  "/admin/selection-tracker": "Selected Student Tracker",
   "/admin/dashboard/support-tickets": "Support Tickets",
   "/admin/dashboard/refunds": "Refund Status",
   "/admin/dashboard/add-employer": "Add Employer",
   "/admin/dashboard/announcements": "Announcements",
   "/admin/dashboard/add-job-post": "Add Job Post",
   "/admin/dashboard/add-internship-post": "Add Internship Post",
-  "/admin/pricing-controls": "Pricing Controls",
-  "/admin/portal-settings/pricing-controls": "Pricing Controls",
-  "/admin/total-sub-admin": "Total Sub Admin",
 };
 
 export default function AdminHeader({ toggleSidebar }) {
@@ -215,21 +191,21 @@ export default function AdminHeader({ toggleSidebar }) {
                       </Link>
 
                       <Link
-                        to="/admin/total-sub-admin"
+                        to="/admin/sub-admin-management"
                         onClick={closeProfileDropdown}
                         className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
                       >
                         <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
-                        <span>Total Sub Admin</span>
+                        <span>Sub-admin Management</span>
                       </Link>
 
                       <Link
-                        to="/admin/pricing-controls"
+                        to="/admin/pricing-management"
                         onClick={closeProfileDropdown}
                         className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
                       >
                         <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
-                        <span>Pricing Controls</span>
+                        <span>Pricing Management</span>
                       </Link>
 
                       <Link

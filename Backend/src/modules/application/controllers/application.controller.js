@@ -43,14 +43,14 @@ export const createApplicationController = asyncHandler(
  */
 export const getCandidateApplicationsController = asyncHandler(
   async (req, res) => {
-    const candidateId = req.user.id; 
-    const { type, page = 1, limit = 10 } = req.query;
+    const candidateId = req.user.id;
+    const { type, page, limit } = req.validatedQuery;
 
     const data = await applicationService.getApplications(
       candidateId,
       type,
-      Number(page),
-      Number(limit)
+      page,
+      limit,
     );
 
     return res.status(200).json(

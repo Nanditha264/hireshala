@@ -1,138 +1,40 @@
-
-import { memo, useRef, useEffect } from "react";
-import { NavLink } from "react-router-dom";
-import { LuUsers, LuFileText } from "react-icons/lu";
-
+import { memo, useRef, useEffect, useState, useCallback } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { ChevronDown } from "lucide-react";
 import {
-  LayoutDashboard,
-  File,
-  GraduationCap,
-  Sparkles,
-  Award,
-  Settings,
-  Rocket,
-  UserCheck,
-  CreditCard,
-  ShieldCheck,
-  Compass,
-  Mail,
-  School,
-  Building2,
-  Images,
-  ClipboardCheck,
-  SlidersHorizontal,
-  Users2,
-} from "lucide-react";
+  ADMIN_DASHBOARD_NAV,
+  ADMIN_SETTINGS_NAV,
+  ADMIN_MANAGEMENT_GROUPS,
+} from "../../../constants/adminNavigation";
 
-const ADMIN_MENU_ITEMS = [
-  {
-    name: "Dashboard",
-    path: "/admin/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    name: "User Management",
-    path: "/admin/user-management",
-    icon: LuUsers,
-  },
-  {
-    name: "Career Support",
-    path: "/admin/career-support",
-    icon: Compass,
-  },
-  {
-    name: "student Contact Us Enquiries",
-    path: "/admin/contact-us-enquiries",
-    icon: Mail,
-  },
-  {
-    name: "TPO & College List",
-    path: "/admin/tpo-college-list",
-    icon: School,
-  },
-  {
-    name: "Managed Hiring Enquiries",
-    path: "/admin/managed-hiring-enquiries",
-    icon: Building2,
-  },
-  {
-    name: "Company List",
-    path: "/admin/company-logo",
-    icon: Images,
-  },
-  {
-    name: "Internship Program Enquiries",
-    path: "/admin/premium-internship-program",
-    icon: Sparkles,
-  },
-  {
-    name: "Corporate Launchpad Enquiries",
-    path: "/admin/corporate-launchpad-program",
-    icon: Award,
-  },
-  {
-    name: "Enroll Internship Program",
-    path: "/admin/enroll-internship-program",
-    icon: GraduationCap,
-  },
-  {
-    name: "Enroll Corporate Launchpad",
-    path: "/admin/enroll-launchpad-program",
-    icon: Rocket,
-  },
-  {
-    name: "Payment Management",
-    path: "/admin/payment-management",
-    icon: CreditCard,
-  },
-  {
-    name: "Pricing Controls",
-    path: "/admin/pricing-controls",
-    icon: SlidersHorizontal,
-  },
-  {
-    name: "Managed Hiring",
-    path: "/admin/managed-hiring",
-    icon: UserCheck,
-  },
-  {
-    name: "Manager Control",
-    path: "/admin/manager-control",
-    icon: Users2,
-  },
-  {
-    name: "Selected Student Tracker",
-    path: "/admin/selection-tracker",
-    icon: ClipboardCheck,
-  },
-  {
-    name: "Recruiter Account Status",
-    path: "/admin/recruiter-account-status",
-    icon: LuUsers,
-  },
-  {
-    name: "Internship Posted List",
-    path: "/admin/internship-posted-list",
-    icon: File,
-  },
-  {
-    name: "Job Posted List",
-    path: "/admin/job-posted-list",
-    icon: LuFileText,
-  },
-  {
-    name: "Role and Permission",
-    path: "/admin/role-and-permission",
-    icon: ShieldCheck,
-  },
-];
+const isItemActive = (item, pathname) => {
+  const paths = item.matchPaths || [item.path];
+  return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+};
+
+const findGroupForPath = (pathname) => {
+  const match = ADMIN_MANAGEMENT_GROUPS.find((group) =>
+    group.items.some((item) => isItemActive(item, pathname))
+  );
+  return match ? match.id : null;
+};
 
 const AdminSidebar = ({ closeSidebar }) => {
-  const menuItems = ADMIN_MENU_ITEMS;
-
+  const { pathname } = useLocation();
   const sidebarRef = useRef(null);
 
-  // Preserve and restore sidebar scroll position so clicking links NEVER jumps or resets scroll
+  const [openGroupId, setOpenGroupId] = useState(() => findGroupForPath(pathname));
+  const [prevPathname, setPrevPathname] = useState(pathname);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    const activeGroup = findGroupForPath(pathname);
+    if (activeGroup) {
+      setOpenGroupId(activeGroup);
+    }
+  }
+
+  // Preserve and restore sidebar scroll position so clicking links never jumps or resets scroll
   useEffect(() => {
     const el = sidebarRef.current;
     if (!el) return;
@@ -150,91 +52,175 @@ const AdminSidebar = ({ closeSidebar }) => {
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (closeSidebar) {
       closeSidebar();
     }
-  };
+  }, [closeSidebar]);
+
+  const toggleGroup = useCallback((groupId) => {
+    setOpenGroupId((prev) => (prev === groupId ? null : groupId));
+  }, []);
+
+  const DashboardIcon = ADMIN_DASHBOARD_NAV.icon;
+  const SettingsIcon = ADMIN_SETTINGS_NAV.icon;
+  const isDashboardActive = isItemActive(ADMIN_DASHBOARD_NAV, pathname);
 
   return (
-    <div
+    <aside
       ref={sidebarRef}
-      className="w-[310px] h-full bg-white border-r border-gray-200 overflow-y-auto shrink-0 flex flex-col"
+      className="w-full lg:w-[310px] h-full bg-white border-r border-slate-200 overflow-y-auto custom-scrollbar shrink-0 flex flex-col select-none"
     >
+      {/* Top Dashboard Link */}
+      <div className="px-4 pt-4 pb-3">
+        <NavLink
+          to={ADMIN_DASHBOARD_NAV.path}
+          onClick={handleClose}
+          className={`group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-colors duration-150 ${
+            isDashboardActive
+              ? "bg-[#EFF5FF] text-[#012C95] font-semibold"
+              : "text-slate-700 font-medium hover:bg-slate-50 hover:text-slate-900"
+          }`}
+        >
+          <DashboardIcon
+            size={18}
+            strokeWidth={1.8}
+            className={`shrink-0 transition-colors ${
+              isDashboardActive
+                ? "text-[#012C95]"
+                : "text-slate-400 group-hover:text-slate-600"
+            }`}
+          />
+          <span className="truncate">{ADMIN_DASHBOARD_NAV.name}</span>
+        </NavLink>
+      </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 py-6 px-4 flex flex-col gap-2">
-        {menuItems.map((item) => {
-          const Icon = item.icon;
+      {/* Divider */}
+      <div className="mx-4 border-b border-slate-100" />
 
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              onClick={handleClose}
-              className={({ isActive }) =>
-                `group w-full flex items-center gap-3 px-4 py-2 rounded-lg
-                text-[13px] font-medium transition-colors
-                ${isActive
-                  ? "bg-[#E7EEF8] text-[#012C95]"
-                  : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
+      {/* Management Section */}
+      <nav aria-label="Admin navigation" className="flex-1 px-4 pt-4 pb-4 flex flex-col">
+        <div className="px-3 pb-2 text-[11px] font-semibold tracking-[0.1em] text-slate-400 uppercase">
+          Management
+        </div>
+
+        <div className="flex flex-col gap-0.5">
+          {ADMIN_MANAGEMENT_GROUPS.map((group) => {
+            const Icon = group.icon;
+            const isOpen = openGroupId === group.id;
+            const hasActiveChild = group.items.some((item) =>
+              isItemActive(item, pathname)
+            );
+            const isHighlighted = isOpen || hasActiveChild;
+
+            return (
+              <div key={group.id} className="flex flex-col">
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={isOpen}
+                  className={`group w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-left text-[14px] transition-colors duration-150 cursor-pointer ${
+                    hasActiveChild
+                      ? "text-[#012C95] font-semibold bg-[#F6F9FF]"
+                      : isOpen
+                        ? "text-slate-900 font-semibold bg-slate-50/70"
+                        : "text-slate-700 font-medium hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <span className="flex items-center gap-3 min-w-0">
+                    <Icon
+                      size={18}
+                      strokeWidth={1.8}
+                      className={`shrink-0 transition-colors ${
+                        isHighlighted
+                          ? "text-[#012C95]"
+                          : "text-slate-400 group-hover:text-slate-600"
+                      }`}
+                    />
+                    <span className="truncate">{group.name}</span>
+                  </span>
+
+                  <ChevronDown
                     size={16}
                     strokeWidth={2}
-                    className={
-                      isActive
-                        ? "text-[#012C95] shrink-0"
-                        : "text-[#6B7280] group-hover:text-[#012C95] shrink-0"
-                    }
+                    className={`shrink-0 transition-transform duration-200 ${
+                      isOpen
+                        ? "rotate-180 text-[#012C95]"
+                        : isHighlighted
+                          ? "text-[#012C95]"
+                          : "text-slate-400 group-hover:text-slate-600"
+                    }`}
                   />
+                </button>
 
-                  <span className="whitespace-nowrap">
-                    {item.name}
-                  </span>
-                </>
-              )}
-            </NavLink>
-          );
-        })}
+                <div
+                  aria-hidden={!isOpen}
+                  className={`grid transition-all duration-200 ease-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100 mt-0.5 mb-1.5"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="flex flex-col gap-0.5 py-0.5">
+                      {group.items.map((item) => {
+                        const active = isItemActive(item, pathname);
+
+                        return (
+                          <NavLink
+                            key={item.path}
+                            to={item.path}
+                            tabIndex={isOpen ? 0 : -1}
+                            onClick={handleClose}
+                            className={`block w-full pl-[42px] pr-3 py-2 rounded-lg text-[13.5px] leading-snug transition-colors duration-150 ${
+                              active
+                                ? "bg-[#EFF5FF] text-[#012C95] font-semibold"
+                                : "text-slate-600 font-normal hover:bg-slate-50 hover:text-slate-900"
+                            }`}
+                          >
+                            {item.name}
+                          </NavLink>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Settings */}
-      <div className="p-4 mt-auto">
+      <div className="mt-auto px-4 py-3 border-t border-slate-100">
         <NavLink
-          to="/admin/settings"
+          to={ADMIN_SETTINGS_NAV.path}
           onClick={handleClose}
           className={({ isActive }) =>
-            `group w-full flex items-center gap-3 px-4 py-3 rounded-lg
-            text-[13px] font-medium transition-colors
-            ${isActive
-              ? "bg-[#E7EEF8] text-[#012C95]"
-              : "text-[#4B5563] hover:bg-[#E7EEF8] hover:text-[#012C95]"
+            `group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-colors duration-150 ${
+              isActive
+                ? "bg-[#EFF5FF] text-[#012C95] font-semibold"
+                : "text-slate-700 font-medium hover:bg-slate-50 hover:text-slate-900"
             }`
           }
         >
           {({ isActive }) => (
             <>
-              <Settings
-                size={16}
-                strokeWidth={2}
-                className={
+              <SettingsIcon
+                size={18}
+                strokeWidth={1.8}
+                className={`shrink-0 transition-colors ${
                   isActive
                     ? "text-[#012C95]"
-                    : "text-[#6B7280] group-hover:text-[#012C95]"
-                }
+                    : "text-slate-400 group-hover:text-slate-600"
+                }`}
               />
-
-              <span>Settings</span>
+              <span>{ADMIN_SETTINGS_NAV.name}</span>
             </>
           )}
         </NavLink>
       </div>
-    </div>
+    </aside>
   );
 };
 

@@ -66,9 +66,15 @@ export const getCandidateApplicationsSchema = z.object({
       "INTERNSHIP"
     ]).optional(),
 
-    page: z.coerce.number().int().positive().optional(),
+    page: z.preprocess(
+      (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+      z.coerce.number().int().min(1).default(1),
+    ),
 
-    limit: z.coerce.number().int().positive().optional(),
+    limit: z.preprocess(
+      (value) => typeof value === "string" && value.trim() === "" ? undefined : value,
+      z.coerce.number().int().min(1).max(100).default(10),
+    ),
 
   }),
 
@@ -140,6 +146,7 @@ const parseQuery = (schema) => (req, res, next) => {
 };
 
 export const validateRecruiterApplicationsQuery = parseQuery(getRecruiterApplicationsSchema.shape.query);
+export const validateCandidateApplicationsQuery = parseQuery(getCandidateApplicationsSchema.shape.query);
 export const validateApplicationStatusBody = (req, res, next) => {
   const result = updateApplicationStatusSchema.shape.body.safeParse(req.body);
   if (!result.success) {

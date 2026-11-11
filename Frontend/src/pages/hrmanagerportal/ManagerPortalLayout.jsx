@@ -128,7 +128,7 @@ export default function ManagedHiringPortalLayout() {
   const handleSignOutConfirm = () => {
     setIsSignOutModalOpen(false);
     toast.success('Signed out from HR Manager Portal');
-    navigate('/admin/manager-control');
+    navigate('/admin/premium-job-manager-management');
   };
 
   return (

@@ -2,6 +2,7 @@ export { default as DateRangePickerPopover } from "./DateRangePickerPopover.jsx"
 export * from "./dateRangeUtils.js";
 
 export { default as CommonPagination } from "./CommonPagination.jsx";
+export { usePagination } from "./usePagination.js";
 export { default as AdminSearchBar } from "./AdminSearchBar.jsx";
 export { default as BackButton } from "./BackButton.jsx";
 export { default as StatusDropdown } from "./StatusDropdown.jsx";
