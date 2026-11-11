@@ -15,7 +15,6 @@ import {
 import { getRecruiterApplicationStats } from "../../../../services/recuriter/recruiter-candidate&interview";
 
 import DashboardHeader from "./DashboardHeader";
-import VerificationBanner from "./VerificationBanner";
 import DashboardStats from "./DashboardStats";
 import RecentOpportunities from "./RecentOpportunities";
 import ConfirmationModal from "./ConfirmationModal";
@@ -53,7 +52,6 @@ const RecuriterDashboard = () => {
 
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [verificationProgress] = useState(70);
 
   const [stats, setStats] = useState(() => {
     const closedIds = getStoredClosedIds();
@@ -365,10 +363,7 @@ const RecuriterDashboard = () => {
         isRefreshing={isRefreshing}
       />
 
-      {/* 2. Enterprise Verification Banner */}
-      <VerificationBanner progress={verificationProgress} />
-
-      {/* 3. Top 4 Stats Cards */}
+      {/* 2. Top 4 Stats Cards */}
       <DashboardStats stats={stats} loading={loading} />
 
       {/* Note: FreePlan / Pricing card is excluded in Manage Hiring portal */}

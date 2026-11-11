@@ -15,10 +15,8 @@ import PageHeader from "./components/PageHeader";
 import SkillsSection from "./components/SkillsSection";
 import FormFooter from "./components/FormFooter";
 import UnderReviewModal from "./components/UnderReviewModal";
-import PublishingPlanModal from "./components/PublishingPlanModal";
 
 import { createJob, updateJob } from "../../../services/recuriter/recruiter-job";
-import usePostingQuota from "../../../hooks/usePostingQuota";
 import {
   EXPERIENCE_LEVEL_OPTIONS,
   DEPARTMENT_OPTIONS,
@@ -143,14 +141,12 @@ export default function PostJob() {
   const location = useLocation();
 
   // Page & API States
-  const postingQuota = usePostingQuota();
   const [editingJobId, setEditingJobId] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [postingPlan, setPostingPlan] = useState("free");
   const [ctcToggle, setCtcToggle] = useState("offered");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [confirmAccuracy, setConfirmAccuracy] = useState(false);
 
   // Form State
@@ -411,7 +407,7 @@ export default function PostJob() {
       return;
     }
 
-    setIsPlanModalOpen(true);
+    await handlePublishWithPlan(postingPlan);
   };
 
   const handlePublishWithPlan = async (chosenPlan) => {
@@ -422,7 +418,6 @@ export default function PostJob() {
     try {
       const res = await saveJobOpportunity(editingJobId, payload);
       if (res.success) {
-        setIsPlanModalOpen(false);
         setIsModalOpen(true);
       } else {
         toast.error(res.message || res.error?.message || "Failed to submit job opportunity.");
@@ -912,17 +907,6 @@ export default function PostJob() {
           </form>
         </main>
       </div>
-
-      <PublishingPlanModal
-        isOpen={isPlanModalOpen}
-        onClose={() => setIsPlanModalOpen(false)}
-        onSelectPlan={handlePublishWithPlan}
-        opportunityType="job"
-        isSubmitting={isSubmitting}
-        usedCount={postingQuota.used}
-        remainingCount={postingQuota.remaining}
-        freeLimit={postingQuota.total}
-      />
 
       <UnderReviewModal
         isOpen={isModalOpen}

@@ -20,10 +20,8 @@ import PageHeader from './components/PageHeader';
 import SkillsSection from './components/SkillsSection';
 import FormFooter from './components/FormFooter';
 import UnderReviewModal from './components/UnderReviewModal';
-import PublishingPlanModal from './components/PublishingPlanModal';
 import { createInternship, updateInternship } from '../../../services/recuriter/recruiter-internship';
 import toast from 'react-hot-toast';
-import usePostingQuota from '../../../hooks/usePostingQuota';
 import {
   DEPARTMENT_OPTIONS,
   DURATION_OPTIONS,
@@ -187,13 +185,11 @@ export default function PostInternship() {
   const location = useLocation();
   const editItem = location.state?.editItem || null;
   const isEditing = Boolean(editItem);
-  const postingQuota = usePostingQuota();
 
   const [activeTab, setActiveTab] = useState('internship');
   const [postingPlan, setPostingPlan] = useState('free');
   const [workMode, setWorkMode] = useState('Remote');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [stipendError, setStipendError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [isSavingDraft, setIsSavingDraft] = useState(false);
@@ -408,7 +404,7 @@ export default function PostInternship() {
       return;
     }
 
-    setIsPlanModalOpen(true);
+    await handlePublishWithPlan(postingPlan);
   };
 
   const handlePublishWithPlan = async (chosenPlan) => {
@@ -423,7 +419,6 @@ export default function PostInternship() {
     setSubmitting(false);
 
     if (res.success) {
-      setIsPlanModalOpen(false);
       setIsModalOpen(true);
     } else {
       const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
@@ -895,17 +890,6 @@ export default function PostInternship() {
           </form>
         </main>
       </div>
-
-      <PublishingPlanModal
-        isOpen={isPlanModalOpen}
-        onClose={() => setIsPlanModalOpen(false)}
-        onSelectPlan={handlePublishWithPlan}
-        opportunityType="internship"
-        isSubmitting={submitting}
-        usedCount={postingQuota.used}
-        remainingCount={postingQuota.remaining}
-        freeLimit={postingQuota.total}
-      />
 
       <UnderReviewModal
         isOpen={isModalOpen}

@@ -19,14 +19,17 @@ const MyProfile = () => {
       try {
         const result = await getCandidateProfile();
 
-        console.log("PROFILE RESULT:", result);
-
         if (result?.success) {
           // The API response wraps the candidate object in a `data` field
           const candidateObj = result.data?.data || result.data || {};
           
           // Safe fallback for email, firstName, and lastName without direct object mutation
-          const email = candidateObj.email || tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "";
+          const email =
+            candidateObj.email ||
+            candidateObj.userId?.email ||
+            tokenStorage.getCandidateEmail() ||
+            tokenStorage.getUserEmail() ||
+            "";
           const firstName = candidateObj.firstName || tokenStorage.getCandidateFirstName() || "";
           const lastName = candidateObj.lastName || tokenStorage.getCandidateLastName() || "";
 

@@ -159,6 +159,7 @@ export default function StudentPostLoginDashboard() {
     return [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
   }, [activeInternships, activeJobs]);
 
+  const [dashboardData, setDashboardData] = useState(null);
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [candidateFirstName, setCandidateFirstName] = useState(() => {
     return typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
@@ -167,34 +168,43 @@ export default function StudentPostLoginDashboard() {
   useEffect(() => {
     const fetchProgress = async () => {
       try {
-        const result = await getCandidateDashboard();
+        const [dashRes, profileRes] = await Promise.allSettled([
+          getCandidateDashboard(),
+          getCandidateProfile(),
+        ]);
 
-        if (result?.success) {
-          const dashboardObj = result.data?.data || result.data;
-          const fetchedPercentage =
-            dashboardObj?.profileCompletionPercentage ??
-            dashboardObj?.completionPercentage ??
-            dashboardObj?.percentage;
+        const dashObj =
+          dashRes.status === "fulfilled" && dashRes.value?.success
+            ? dashRes.value.data?.data || dashRes.value.data
+            : null;
 
-          if (dashboardObj?.firstName) {
-            setCandidateFirstName(dashboardObj.firstName);
-          }
+        const profileObj =
+          profileRes.status === "fulfilled" && profileRes.value?.success
+            ? profileRes.value.data?.data || profileRes.value.data
+            : null;
 
-          if (fetchedPercentage !== undefined) {
-            setCompletionPercentage(fetchedPercentage);
-            return;
-          }
+        if (dashObj) {
+          setDashboardData(dashObj);
         }
 
-        // Fallback to getCandidateProfile
-        const profileResult = await getCandidateProfile();
+        const fetchedPercentage =
+          dashObj?.profileCompletionPercentage ??
+          dashObj?.completionPercentage ??
+          dashObj?.percentage ??
+          profileObj?.profileCompletionPercentage ??
+          profileObj?.completionPercentage;
 
-        if (profileResult?.success) {
-          const candidateObj = profileResult.data?.data || profileResult.data;
-          setCompletionPercentage(candidateObj?.profileCompletionPercentage || 0);
-          if (candidateObj?.firstName) {
-            setCandidateFirstName(candidateObj.firstName);
-          }
+        if (fetchedPercentage !== undefined && fetchedPercentage !== null) {
+          setCompletionPercentage(Number(fetchedPercentage) || 0);
+        }
+
+        const fetchedFirstName =
+          profileObj?.firstName ||
+          dashObj?.firstName ||
+          profileObj?.userId?.firstName;
+
+        if (fetchedFirstName) {
+          setCandidateFirstName(fetchedFirstName);
         }
       } catch (error) {
         console.error("Failed to fetch profile completion:", error);
@@ -223,7 +233,10 @@ export default function StudentPostLoginDashboard() {
 
       {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
       <div className="w-full mb-6">
-        <ProfileCompletionCard percentage={completionPercentage} />
+        <ProfileCompletionCard
+          percentage={completionPercentage}
+          dashboardData={dashboardData}
+        />
       </div>
 
       {/* Separate Full-Width Stretched Container for Promotional Banner */}

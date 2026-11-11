@@ -75,7 +75,10 @@ const getSectionRoute = (secKeyOrLabel) => {
   return "/student/profile";
 };
 
-export default function ProfileCompletionCard({ percentage: propPercentage }) {
+export default function ProfileCompletionCard({
+  percentage: propPercentage,
+  dashboardData: propDashboardData,
+}) {
   const navigate = useNavigate();
   const [completionPercentage, setCompletionPercentage] = useState(propPercentage ?? 0);
   const [profileCompleted, setProfileCompleted] = useState(false);
@@ -88,76 +91,92 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
     { key: "resume", label: "Resume", completed: false },
   ]);
 
-  useEffect(() => {
+  const applyDashboardData = (data) => {
+    if (!data) return;
+
+    const fetchedPercentage =
+      data?.profileCompletionPercentage ??
+      data?.completionPercentage ??
+      data?.percentage;
+    if (fetchedPercentage !== undefined && fetchedPercentage !== null) {
+      setCompletionPercentage(Number(fetchedPercentage) || 0);
+    }
+
+    if (data?.profileCompleted !== undefined) {
+      setProfileCompleted(Boolean(data.profileCompleted));
+    } else if (fetchedPercentage !== undefined) {
+      setProfileCompleted(Number(fetchedPercentage) >= 100);
+    }
+
+    if (data?.sections && typeof data.sections === "object" && !Array.isArray(data.sections)) {
+      const newBadges = [];
+      const incSections = [];
+
+      if (Array.isArray(data.sections.completed)) {
+        data.sections.completed.forEach((sec) => {
+          newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: true });
+        });
+      }
+      if (Array.isArray(data.sections.incomplete)) {
+        data.sections.incomplete.forEach((sec) => {
+          incSections.push(sec);
+          newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: false });
+        });
+      }
+
+      setIncompleteSections(incSections);
+      if (newBadges.length > 0) {
+        setBadges(newBadges);
+      }
+    } else if (data?.badges && Array.isArray(data.badges)) {
+      const formattedBadges = data.badges.map((b) => ({
+        ...b,
+        key: b.key || b.name || b.label,
+        label: formatSectionLabel(b.label || b.name || b.key),
+        completed: Boolean(b.completed),
+      }));
+      setBadges(formattedBadges);
+      setIncompleteSections(
+        formattedBadges.filter((b) => !b.completed).map((b) => b.key || b.label)
+      );
+    } else if (Array.isArray(data?.sections)) {
+      const formattedBadges = data.sections.map((s) => ({
+        key: s.key || s.name || s.label || s,
+        label: formatSectionLabel(s.name || s.label || s),
+        completed: Boolean(s.completed),
+      }));
+      setBadges(formattedBadges);
+      setIncompleteSections(
+        formattedBadges.filter((s) => !s.completed).map((s) => s.key || s.label)
+      );
+    }
+  };
+
+  const [prevPropPct, setPrevPropPct] = useState(propPercentage);
+  if (propPercentage !== prevPropPct) {
+    setPrevPropPct(propPercentage);
     if (propPercentage !== undefined && propPercentage !== null) {
       setCompletionPercentage(propPercentage);
-      if (propPercentage >= 100) {
-        setProfileCompleted(true);
-      }
+      setProfileCompleted(propPercentage >= 100);
     }
-  }, [propPercentage]);
+  }
+
+  const [prevDashboardData, setPrevDashboardData] = useState(propDashboardData);
+  if (propDashboardData !== prevDashboardData) {
+    setPrevDashboardData(propDashboardData);
+    if (propDashboardData) {
+      applyDashboardData(propDashboardData);
+    }
+  }
 
   useEffect(() => {
+    if (propDashboardData !== undefined) return;
+
     const fetchDashboard = async () => {
       try {
         const result = await getCandidateDashboard();
         if (result?.success) {
-          const data = result.data?.data || result.data;
-
-          const fetchedPercentage =
-            data?.profileCompletionPercentage ??
-            data?.completionPercentage ??
-            data?.percentage;
-          if (fetchedPercentage !== undefined && propPercentage === undefined) {
-            setCompletionPercentage(fetchedPercentage);
-          }
-
-          if (data?.profileCompleted !== undefined) {
-            setProfileCompleted(data.profileCompleted);
-          } else if (fetchedPercentage >= 100) {
-            setProfileCompleted(true);
-          }
-
-          if (data?.sections && typeof data.sections === "object" && !Array.isArray(data.sections)) {
-            const newBadges = [];
-            const incSections = [];
-
-            if (Array.isArray(data.sections.completed)) {
-              data.sections.completed.forEach((sec) => {
-                newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: true });
-              });
-            }
-            if (Array.isArray(data.sections.incomplete)) {
-              data.sections.incomplete.forEach((sec) => {
-                incSections.push(sec);
-                newBadges.push({ key: sec, label: formatSectionLabel(sec), completed: false });
-              });
-            }
-
-            setIncompleteSections(incSections);
-            if (newBadges.length > 0) {
-              setBadges(newBadges);
-            }
-          } else if (data?.badges && Array.isArray(data.badges)) {
-            const formattedBadges = data.badges.map((b) => ({
-              ...b,
-              key: b.key || b.name || b.label,
-              label: formatSectionLabel(b.label || b.name || b.key),
-              completed: Boolean(b.completed),
-            }));
-            setBadges(formattedBadges);
-            const inc = formattedBadges.filter((b) => !b.completed).map((b) => b.key || b.label);
-            setIncompleteSections(inc);
-          } else if (Array.isArray(data?.sections)) {
-            const formattedBadges = data.sections.map((s) => ({
-              key: s.key || s.name || s.label || s,
-              label: formatSectionLabel(s.name || s.label || s),
-              completed: Boolean(s.completed),
-            }));
-            setBadges(formattedBadges);
-            const inc = formattedBadges.filter((s) => !s.completed).map((s) => s.key || s.label);
-            setIncompleteSections(inc);
-          }
+          applyDashboardData(result.data?.data || result.data);
         }
       } catch (error) {
         console.error("Failed to fetch candidate dashboard in ProfileCompletionCard:", error);
@@ -165,7 +184,7 @@ export default function ProfileCompletionCard({ percentage: propPercentage }) {
     };
 
     fetchDashboard();
-  }, [propPercentage]);
+  }, [propDashboardData]);
 
   const displayPercentage = completionPercentage ?? 0;
   const radius = 38;

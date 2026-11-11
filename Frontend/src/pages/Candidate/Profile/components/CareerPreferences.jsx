@@ -4,6 +4,9 @@ import {
   Layers3,
   MapPin,
   Monitor,
+  Clock,
+  Navigation,
+  Sparkles,
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
@@ -15,7 +18,7 @@ const PreferenceColumn = ({ items }) => (
         <ProfileFieldIcon icon={item.icon} mobileSize={16} desktopSize={19} className="text-gray-400" />
         <div className="min-w-0 flex-1">
           <p className="text-[11px] sm:text-[12px] text-gray-400">{item.label}</p>
-          <div className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words flex items-center gap-1.5">
+          <div className="mt-0.5 text-[12px] sm:text-[14px] font-semibold text-[#334155] break-words flex flex-wrap items-center gap-1.5">
             {item.badge ? (
               <span
                 className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
@@ -48,22 +51,33 @@ const CareerPreferences = ({ profileData }) => {
     ? preferences.preferredJobTypes.join(", ")
     : preferences.opportunity || "-";
 
-  const domainRole = (
-    preferences.preferredRoles?.length
-      ? preferences.preferredRoles
-      : preferences.preferredDomains
-  )?.length
-    ? (preferences.preferredRoles?.length
-        ? preferences.preferredRoles
-        : preferences.preferredDomains
-      ).join(", ")
+  const combinedDomains = Array.from(
+    new Set([
+      ...(Array.isArray(preferences.preferredRoles) ? preferences.preferredRoles : []),
+      ...(Array.isArray(preferences.preferredDomains) ? preferences.preferredDomains : []),
+    ].filter(Boolean))
+  );
+
+  const domainRole = combinedDomains.length
+    ? combinedDomains.join(", ")
     : preferences.role || "-";
 
-  const city = preferences.preferredLocations?.length
+  const preferredLocations = preferences.preferredLocations?.length
     ? preferences.preferredLocations.join(", ")
     : preferences.location || "-";
 
+  const skillsList = Array.isArray(preferences.skills) && preferences.skills.length
+    ? preferences.skills.join(", ")
+    : "-";
+
   const workMode = preferences.workMode || "-";
+  const availability = preferences.availabilityToJoin || "-";
+  const willingToRelocate =
+    preferences.willingToRelocate === undefined
+      ? "-"
+      : preferences.willingToRelocate
+        ? "Yes"
+        : "No";
 
   const isOpenToWork = preferences.openToWork !== false;
 
@@ -75,8 +89,13 @@ const CareerPreferences = ({ profileData }) => {
     },
     {
       icon: Layers3,
-      label: "Domain / Field",
+      label: "Domain / Role",
       value: domainRole,
+    },
+    {
+      icon: Sparkles,
+      label: "Skills",
+      value: skillsList,
     },
     {
       icon: Briefcase,
@@ -95,8 +114,18 @@ const CareerPreferences = ({ profileData }) => {
     },
     {
       icon: MapPin,
-      label: "Current City",
-      value: city,
+      label: "Preferred Locations",
+      value: preferredLocations,
+    },
+    {
+      icon: Clock,
+      label: "Availability to Join",
+      value: availability,
+    },
+    {
+      icon: Navigation,
+      label: "Willing to Relocate",
+      value: willingToRelocate,
     },
   ];
 
@@ -106,7 +135,6 @@ const CareerPreferences = ({ profileData }) => {
       icon={Briefcase}
       editPath="/career-preferences"
     >
-      {/* Content */}
       <div className="grid grid-cols-2 gap-x-3 sm:gap-x-6 lg:gap-x-16 gap-y-3.5 sm:gap-y-5 px-3 sm:px-6 py-3.5 sm:py-5">
         <PreferenceColumn items={leftColumn} />
         <PreferenceColumn items={rightColumn} />

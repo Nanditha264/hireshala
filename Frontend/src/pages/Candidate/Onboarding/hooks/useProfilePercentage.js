@@ -13,8 +13,13 @@ export const useProfilePercentage = () => {
     const fetchPercentage = async () => {
       try {
         const response = await getCandidateProfile();
-        if (response.success) {
-          setPercentage(response.data?.profileCompletionPercentage || 0);
+        if (response?.success) {
+          const profileObj = response.data?.data || response.data;
+          const pct =
+            profileObj?.profileCompletionPercentage ??
+            profileObj?.completionPercentage ??
+            0;
+          setPercentage(Number(pct) || 0);
         }
       } catch (error) {
         console.error("Failed to fetch profile percentage:", error);
