@@ -58,11 +58,23 @@
    */
   export const getProfile = asyncHandler(async (req, res) => {
     const recruiter = await getRecruiterProfile(req.user.id);
+    const profileObj = recruiter?.toObject ? recruiter.toObject() : { ...recruiter };
+
+    const isManaged =
+      profileObj.isAdminManaged === true ||
+      req.user?.email === "recruiter@hireshala.com" ||
+      profileObj.personalEmail === "recruiter@hireshala.com";
+
+    if (isManaged) {
+      profileObj.isManagedHiring = true;
+      profileObj.isAdminManaged = true;
+      profileObj.portalMode = "managed_hiring";
+    }
 
     return res.status(200).json(
       new ApiResponse(
         200,
-        recruiter,
+        profileObj,
         "Recruiter profile fetched successfully"
       )
     );
@@ -207,6 +219,38 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
  * GET /api/v1/recruiter/plans
  */
 export const getPlans = asyncHandler(async (req, res) => {
+  const Recruiter = (await import("../models/recruiter.model.js")).default;
+  const recruiter = req.user?.id
+    ? await Recruiter.findOne({ userId: req.user.id }).select("isAdminManaged")
+    : null;
+
+  const isManaged = recruiter?.isAdminManaged === true || req.user?.email === 'recruiter@hireshala.com';
+  if (isManaged) {
+    const managedPlans = [
+      {
+        id: "managed",
+        name: "Admin Managed",
+        price: 0,
+        currency: "INR",
+        billingPeriod: "unlimited",
+        postsPerMonth: "unlimited",
+        visibilityDays: "unlimited",
+        applicationsPerPost: "unlimited",
+        features: [
+          "Unlimited job or internship posts",
+          "Managed recruitment entitlement",
+          "Unlimited applications per post",
+          "Candidate profiles and applications",
+          "Shortlisting and candidate status management",
+          "Priority support",
+        ],
+      },
+    ];
+    return res.status(200).json(
+      new ApiResponse(200, managedPlans, "Plans fetched successfully")
+    );
+  }
+
   const plans = [
     {
       id: "free",
@@ -261,7 +305,7 @@ export const getQuota = asyncHandler(async (req, res) => {
   const Internship = (await import("../../internship/models/internship.model.js")).default;
   const Recruiter = (await import("../models/recruiter.model.js")).default;
 
-  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id");
+  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id isAdminManaged");
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -279,6 +323,24 @@ export const getQuota = asyncHandler(async (req, res) => {
       }),
     ]);
     usedCount = jobsThisMonth + internshipsThisMonth;
+  }
+
+  const isManaged = recruiter?.isAdminManaged === true || req.user?.email === 'recruiter@hireshala.com';
+  if (isManaged) {
+    const managedQuota = {
+      isAdminManaged: true,
+      unlimited: true,
+      total: null,
+      used: usedCount,
+      remaining: null,
+      appsPerPost: "unlimited",
+      month: now.getMonth(),
+      year: now.getFullYear(),
+    };
+
+    return res.status(200).json(
+      new ApiResponse(200, managedQuota, "Recruiter quota fetched successfully")
+    );
   }
 
   const FREE_LIMIT = 5;
