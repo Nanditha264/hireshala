@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
-import VerificationPending from "./VerificationPending";
 import ListingsTable from "./ListingsTable";
 import {
   getRecruiterDashboardStats,
@@ -229,7 +228,6 @@ const PostOpportunity = ({ listType = "all" }) => {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <VerificationPending />
       <ListingsTable
         listings={listings}
         loading={loading}
