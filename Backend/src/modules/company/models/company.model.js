@@ -134,7 +134,11 @@ const companySchema = new mongoose.Schema(
       ref: "Recruiter",
       index: true,
       default: null,
-    }
+    },
+    showOnWebsite: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,
@@ -153,6 +157,9 @@ companySchema.index({
 });
 companySchema.index({
   verificationStatus: 1,
+});
+companySchema.index({
+  showOnWebsite: 1,
 });
 const Company = mongoose.model("Company", companySchema);
 

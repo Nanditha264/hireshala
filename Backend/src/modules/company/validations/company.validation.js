@@ -312,3 +312,34 @@ export const validateExportCompanyQuery = parseRequestPart(
   exportCompanyQuerySchema,
   "query",
 );
+
+/* -------------------------------------------------------------------------- */
+/*                 Update Homepage Visibility Validation                      */
+/* -------------------------------------------------------------------------- */
+
+export const updateHomepageVisibilityBodySchema = z.object({
+  showOnWebsite: z.boolean({
+    required_error: "showOnWebsite is required",
+    invalid_type_error: "showOnWebsite must be a boolean",
+  }),
+});
+
+export const companyVisibilityParamSchema = z
+  .object({
+    id: objectIdSchema.optional(),
+    companyId: objectIdSchema.optional(),
+  })
+  .refine(
+    (data) => Boolean(data.id || data.companyId),
+    { message: "Invalid Company Id" },
+  );
+
+export const validateUpdateHomepageVisibilityBody = parseRequestPart(
+  updateHomepageVisibilityBodySchema,
+  "body",
+);
+
+export const validateUpdateHomepageVisibilityParams = parseRequestPart(
+  companyVisibilityParamSchema,
+  "params",
+);
