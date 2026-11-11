@@ -146,7 +146,7 @@ export const generateEnquiries = (totalCount = 900) => {
     const base = BASE_ENQUIRIES[(i - 1) % BASE_ENQUIRIES.length];
 
     // Determine status so totals match screenshot: 125 Pending, 775 Resolved
-    let status = "Resolved";
+    let status;
     if (i <= 10) {
       status = base.status;
       if (status === "Pending") pendingCount++;

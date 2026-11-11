@@ -1,4 +1,3 @@
-import React from "react";
 import {
   X,
   Building2,
@@ -6,10 +5,6 @@ import {
   Phone,
   Globe,
   MapPin,
-  Calendar,
-  Briefcase,
-  Users,
-  DollarSign,
   Clock,
 } from "lucide-react";
 

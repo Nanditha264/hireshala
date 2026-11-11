@@ -1,10 +1,12 @@
-import React, { useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Award } from "lucide-react";
 import {
   SectionHeader,
   KpiCard,
   ProgressBar,
+  DashboardCard,
+  DashboardDataTable,
 } from "./DashboardPrimitives";
 import {
   PLATFORM_OVERVIEW_CARDS,
@@ -17,44 +19,112 @@ import {
   HR_PERFORMANCE_RANKINGS,
 } from "../data/masterDashboardData";
 
-function RevenueGrowthChart() {
+const CHART_WIDTH = 560;
+const CHART_HEIGHT = 190;
+const PAD_X = 36;
+const PAD_TOP = 16;
+const PAD_BOTTOM = 28;
+const PLOT_W = CHART_WIDTH - PAD_X * 2;
+const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
+const MAX_VAL = 160;
+
+const toChartPoints = (key) =>
+  REVENUE_GROWTH_SERIES.map((item, idx) => ({
+    x: PAD_X + (idx / (REVENUE_GROWTH_SERIES.length - 1)) * PLOT_W,
+    y: PAD_TOP + PLOT_H - (item[key] / MAX_VAL) * PLOT_H,
+    value: item[key],
+    month: item.month,
+  }));
+
+const toPolylinePath = (pts) =>
+  pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+
+const SERVICE_REVENUE_COLUMNS = [
+  { key: "service", label: "Service", cellClassName: "font-semibold text-slate-800" },
+  { key: "payments", label: "Successful Payments", cellClassName: "text-slate-600" },
+  { key: "revenue", label: "Revenue", cellClassName: "font-semibold text-slate-800" },
+  {
+    key: "share",
+    label: "Share",
+    headerClassName: "text-right sm:text-left",
+    cellClassName: "text-slate-600 text-right sm:text-left",
+  },
+];
+
+const MEDAL_TONES = {
+  gold: "text-amber-500",
+  silver: "text-slate-400",
+  bronze: "text-orange-500",
+};
+
+const HR_RANKING_COLUMNS = [
+  {
+    key: "rank",
+    label: "Rank",
+    cellClassName: "font-semibold text-slate-600",
+    render: (hr) => (
+      <span className="inline-flex items-center gap-1">
+        {hr.medal && <Award size={14} className={MEDAL_TONES[hr.medal]} />}
+        <span>{hr.rank}</span>
+      </span>
+    ),
+  },
+  {
+    key: "employee",
+    label: "HR Employee",
+    render: (hr) => (
+      <div>
+        <div className="font-semibold text-slate-800">{hr.name}</div>
+        <div className="text-[11px] text-slate-400">{hr.code}</div>
+      </div>
+    ),
+  },
+  { key: "today", label: "Today", cellClassName: "text-slate-700 font-medium" },
+  { key: "monthlyApps", label: "Monthly Applications", cellClassName: "text-slate-800 font-semibold" },
+  { key: "interviewsDone", label: "Interviews Done", cellClassName: "text-slate-700" },
+  { key: "pending", label: "Pending", cellClassName: "text-slate-700" },
+  { key: "target", label: "Target", cellClassName: "text-slate-700" },
+  {
+    key: "progress",
+    label: "Progress",
+    headerClassName: "w-40",
+    render: (hr) => (
+      <div className="flex items-center gap-2.5">
+        <span className="text-[11px] font-semibold text-slate-700 w-8 shrink-0">
+          {hr.progress}%
+        </span>
+        <ProgressBar percent={hr.progress} color="#1D63ED" height="h-1.5" />
+      </div>
+    ),
+  },
+];
+
+const RevenueGrowthChart = memo(function RevenueGrowthChart() {
   const [hoveredIdx, setHoveredIdx] = useState(null);
 
-  const width = 560;
-  const height = 190;
-  const padX = 28;
-  const padTop = 16;
-  const padBottom = 28;
-  const plotW = width - padX * 2;
-  const plotH = height - padTop - padBottom;
-  const maxVal = 160;
-
-  const getCoords = (seriesKey) =>
-    REVENUE_GROWTH_SERIES.map((item, idx) => {
-      const x = padX + (idx / (REVENUE_GROWTH_SERIES.length - 1)) * plotW;
-      const y = padTop + plotH - (item[seriesKey] / maxVal) * plotH;
-      return { x, y, value: item[seriesKey], month: item.month };
-    });
-
-  const currentPts = useMemo(() => getCoords("current"), []);
-  const previousPts = useMemo(() => getCoords("previous"), []);
-
-  const toPath = (pts) =>
-    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
-
-  const areaPath = `${toPath(currentPts)} L ${currentPts[currentPts.length - 1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${currentPts[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+  const { currentPts, previousPts, currentPath, previousPath, areaPath } = useMemo(() => {
+    const curr = toChartPoints("current");
+    const prev = toChartPoints("previous");
+    const currLine = toPolylinePath(curr);
+    const prevLine = toPolylinePath(prev);
+    const area = `${currLine} L ${curr[curr.length - 1].x.toFixed(1)} ${(PAD_TOP + PLOT_H).toFixed(1)} L ${curr[0].x.toFixed(1)} ${(PAD_TOP + PLOT_H).toFixed(1)} Z`;
+    return {
+      currentPts: curr,
+      previousPts: prev,
+      currentPath: currLine,
+      previousPath: prevLine,
+      areaPath: area,
+    };
+  }, []);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between h-full">
-      <div className="mb-3">
-        <h3 className="text-sm font-bold text-slate-900">Revenue Growth</h3>
-        <p className="text-[11px] text-slate-400 mt-0.5">
-          Illustrative monthly revenue · ₹ thousands
-        </p>
-      </div>
-
+    <DashboardCard
+      title="Revenue Growth"
+      subtitle="Illustrative monthly revenue · ₹ thousands"
+      className="flex flex-col justify-between h-full"
+    >
       <div className="relative w-full overflow-hidden">
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 select-none">
+        <svg viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} className="w-full h-44 select-none">
           <defs>
             <linearGradient id="revGrowthGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#1D63ED" stopOpacity="0.16" />
@@ -62,40 +132,49 @@ function RevenueGrowthChart() {
             </linearGradient>
           </defs>
 
-          {[0.25, 0.5, 0.75, 1].map((ratio, idx) => {
-            const y = padTop + plotH * (1 - ratio);
+          {[
+            { ratio: 0.25, label: "40k" },
+            { ratio: 0.5, label: "80k" },
+            { ratio: 0.75, label: "120k" },
+            { ratio: 1, label: "160k" },
+          ].map(({ ratio, label }) => {
+            const y = PAD_TOP + PLOT_H * (1 - ratio);
             return (
-              <line
-                key={idx}
-                x1={padX}
-                y1={y}
-                x2={width - padX}
-                y2={y}
-                stroke="#F1F5F9"
-                strokeWidth="1"
-              />
+              <g key={label}>
+                <text x={PAD_X - 6} y={y + 3} textAnchor="end" className="fill-slate-400 text-[10px]">
+                  {label}
+                </text>
+                <line
+                  x1={PAD_X}
+                  y1={y}
+                  x2={CHART_WIDTH - 16}
+                  y2={y}
+                  stroke="#F1F5F9"
+                  strokeWidth="1"
+                />
+              </g>
             );
           })}
 
           <line
-            x1={padX}
-            y1={padTop + plotH}
-            x2={width - padX}
-            y2={padTop + plotH}
+            x1={PAD_X}
+            y1={PAD_TOP + PLOT_H}
+            x2={CHART_WIDTH - 16}
+            y2={PAD_TOP + PLOT_H}
             stroke="#E2E8F0"
             strokeWidth="1"
           />
 
           <path d={areaPath} fill="url(#revGrowthGrad)" />
           <path
-            d={toPath(previousPts)}
+            d={previousPath}
             fill="none"
             stroke="#CBD5E1"
             strokeWidth="2"
             strokeDasharray="4 4"
           />
           <path
-            d={toPath(currentPts)}
+            d={currentPath}
             fill="none"
             stroke="#1D63ED"
             strokeWidth="2.5"
@@ -110,7 +189,7 @@ function RevenueGrowthChart() {
               <g key={pt.month}>
                 <text
                   x={pt.x}
-                  y={height - 6}
+                  y={CHART_HEIGHT - 6}
                   textAnchor="middle"
                   className="fill-slate-400 text-[11px]"
                 >
@@ -120,9 +199,9 @@ function RevenueGrowthChart() {
                 {isHovered && (
                   <line
                     x1={pt.x}
-                    y1={padTop}
+                    y1={PAD_TOP}
                     x2={pt.x}
-                    y2={padTop + plotH}
+                    y2={PAD_TOP + PLOT_H}
                     stroke="#DBEAFE"
                     strokeWidth="1.5"
                   />
@@ -146,22 +225,27 @@ function RevenueGrowthChart() {
                 />
 
                 {isHovered && (
-                  <g transform={`translate(${Math.min(Math.max(pt.x - 42, 4), width - 92)}, ${Math.max(pt.y - 40, 2)})`}>
-                    <rect width="84" height="30" rx="6" fill="#0F172A" />
-                    <text x="42" y="13" textAnchor="middle" fill="#94A3B8" fontSize="9">
+                  <g
+                    transform={`translate(${Math.min(
+                      Math.max(pt.x - 44, PAD_X),
+                      CHART_WIDTH - 102
+                    )}, ${Math.max(pt.y - 42, 2)})`}
+                  >
+                    <rect width="88" height="32" rx="6" fill="#0F172A" />
+                    <text x="44" y="13" textAnchor="middle" fill="#94A3B8" fontSize="9.5">
                       {pt.month}: Prev ₹{prev.value}k
                     </text>
-                    <text x="42" y="24" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="600">
+                    <text x="44" y="25" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="600">
                       Curr ₹{pt.value}k
                     </text>
                   </g>
                 )}
 
                 <rect
-                  x={pt.x - plotW / 12}
-                  y={padTop}
-                  width={plotW / 6}
-                  height={plotH + 24}
+                  x={pt.x - PLOT_W / 12}
+                  y={PAD_TOP}
+                  width={PLOT_W / 6}
+                  height={PLOT_H + 24}
                   fill="transparent"
                   className="cursor-pointer"
                   onMouseEnter={() => setHoveredIdx(idx)}
@@ -183,49 +267,48 @@ function RevenueGrowthChart() {
           Current period
         </span>
       </div>
-    </div>
+    </DashboardCard>
   );
-}
+});
 
-function ServiceRevenueDonut() {
-  const [hoveredIdx, setHoveredIdx] = useState(null);
-  const radius = 54;
-  const strokeWidth = 18;
-  const circumference = 2 * Math.PI * radius;
+const DONUT_RADIUS = 54;
+const DONUT_STROKE = 18;
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 
-  let cumulativePercent = 0;
-  const segments = SERVICE_DONUT_SLICES.map((slice) => {
-    const startPercent = cumulativePercent;
-    cumulativePercent += slice.percent;
-    const dashLength = (slice.percent / 100) * circumference;
-    const gapLength = circumference - dashLength;
-    const rotateDeg = -90 + (startPercent / 100) * 360;
-    return { ...slice, dashLength, gapLength, rotateDeg };
+const DONUT_SEGMENTS = SERVICE_DONUT_SLICES.reduce((acc, slice) => {
+  const startPercent = acc.reduce((sum, item) => sum + item.percent, 0);
+  const dashLength = (slice.percent / 100) * DONUT_CIRCUMFERENCE;
+  acc.push({
+    ...slice,
+    dashLength,
+    gapLength: DONUT_CIRCUMFERENCE - dashLength,
+    rotateDeg: -90 + (startPercent / 100) * 360,
   });
+  return acc;
+}, []);
 
-  const activeSlice = hoveredIdx !== null ? segments[hoveredIdx] : null;
+const ServiceRevenueDonut = memo(function ServiceRevenueDonut() {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const activeSlice = hoveredIdx !== null ? DONUT_SEGMENTS[hoveredIdx] : null;
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between h-full">
-      <div className="mb-3">
-        <h3 className="text-sm font-bold text-slate-900">Service-wise Revenue</h3>
-        <p className="text-[11px] text-slate-400 mt-0.5">
-          Revenue distribution · Demo figures
-        </p>
-      </div>
-
+    <DashboardCard
+      title="Service-wise Revenue"
+      subtitle="Revenue distribution · Demo figures"
+      className="flex flex-col justify-between h-full"
+    >
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 my-auto py-2">
         <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
           <svg viewBox="0 0 140 140" className="w-full h-full">
-            {segments.map((seg, idx) => (
+            {DONUT_SEGMENTS.map((seg, idx) => (
               <circle
                 key={seg.label}
                 cx="70"
                 cy="70"
-                r={radius}
+                r={DONUT_RADIUS}
                 fill="none"
                 stroke={seg.color}
-                strokeWidth={hoveredIdx === idx ? strokeWidth + 3 : strokeWidth}
+                strokeWidth={hoveredIdx === idx ? DONUT_STROKE + 3 : DONUT_STROKE}
                 strokeDasharray={`${seg.dashLength} ${seg.gapLength}`}
                 transform={`rotate(${seg.rotateDeg} 70 70)`}
                 className="transition-all duration-200 cursor-pointer"
@@ -235,7 +318,7 @@ function ServiceRevenueDonut() {
             ))}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-            <span className="text-base font-bold text-slate-900 leading-tight">
+            <span className="text-sm font-semibold text-slate-700 leading-tight">
               {activeSlice ? `${activeSlice.percent}%` : "₹8.45L"}
             </span>
             <span className="text-[10px] text-slate-400 mt-0.5 leading-tight max-w-[74px] truncate">
@@ -245,7 +328,7 @@ function ServiceRevenueDonut() {
         </div>
 
         <div className="flex-1 w-full space-y-2.5">
-          {segments.map((seg, idx) => (
+          {DONUT_SEGMENTS.map((seg, idx) => (
             <div
               key={seg.label}
               onMouseEnter={() => setHoveredIdx(idx)}
@@ -266,11 +349,11 @@ function ServiceRevenueDonut() {
           ))}
         </div>
       </div>
-    </div>
+    </DashboardCard>
   );
-}
+});
 
-export default function OverviewAndRevenueSection() {
+function OverviewAndRevenueSection() {
   const navigate = useNavigate();
 
   return (
@@ -313,37 +396,16 @@ export default function OverviewAndRevenueSection() {
           </div>
         </div>
 
-        {/* Service Revenue Breakdown Table */}
-        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">
-            Service Revenue Breakdown
-          </h3>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200/80 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-2.5 pr-4">Service</th>
-                  <th className="py-2.5 px-4">Successful Payments</th>
-                  <th className="py-2.5 px-4">Revenue</th>
-                  <th className="py-2.5 pl-4 text-right sm:text-left">Share</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {SERVICE_REVENUE_BREAKDOWN.map((row) => (
-                  <tr key={row.service} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-3 pr-4 font-semibold text-slate-800">{row.service}</td>
-                    <td className="py-3 px-4 text-slate-600">{row.payments}</td>
-                    <td className="py-3 px-4 font-semibold text-slate-800">{row.revenue}</td>
-                    <td className="py-3 pl-4 text-slate-600 text-right sm:text-left">{row.share}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="text-[11px] text-slate-400 mt-3">
-            Demo breakdown. Connect to Payment Management for reconciled totals. Do not add failed or refunded transactions to successful revenue.
-          </p>
-        </div>
+        <DashboardCard
+          title="Service Revenue Breakdown"
+          footnote="Demo breakdown. Connect to Payment Management for reconciled totals. Do not add failed or refunded transactions to successful revenue."
+        >
+          <DashboardDataTable
+            columns={SERVICE_REVENUE_COLUMNS}
+            rows={SERVICE_REVENUE_BREAKDOWN}
+            rowKey={(row) => row.service}
+          />
+        </DashboardCard>
       </section>
 
       {/* 03. Managed Hiring Performance */}
@@ -361,15 +423,13 @@ export default function OverviewAndRevenueSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* HR Team Monthly Target */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between">
+          <DashboardCard
+            title="HR Team Monthly Target"
+            subtitle="November 2026 · Illustrative data"
+            className="flex flex-col justify-between"
+          >
             <div>
-              <h3 className="text-sm font-bold text-slate-900">HR Team Monthly Target</h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                November 2026 · Illustrative data
-              </p>
-
-              <div className="flex items-center justify-between text-xs font-semibold mt-5 mb-2">
+              <div className="flex items-center justify-between text-xs font-semibold mt-2 mb-2">
                 <span className="text-slate-700">326 / 370 Applications</span>
                 <span className="text-blue-600">88%</span>
               </div>
@@ -379,36 +439,32 @@ export default function OverviewAndRevenueSection() {
             <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-slate-100">
               <div>
                 <div className="text-[11px] text-slate-400">Team Target</div>
-                <div className="text-base font-bold text-slate-800 mt-0.5">370</div>
+                <div className="text-sm font-semibold text-slate-700 mt-0.5">370</div>
               </div>
               <div>
                 <div className="text-[11px] text-slate-400">Achieved</div>
-                <div className="text-base font-bold text-emerald-600 mt-0.5">326</div>
+                <div className="text-sm font-semibold text-emerald-600 mt-0.5">326</div>
               </div>
               <div>
                 <div className="text-[11px] text-slate-400">Remaining</div>
-                <div className="text-base font-bold text-amber-600 mt-0.5">44</div>
+                <div className="text-sm font-semibold text-amber-600 mt-0.5">44</div>
               </div>
             </div>
-          </div>
+          </DashboardCard>
 
-          {/* Interview Status */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs">
-            <h3 className="text-sm font-bold text-slate-900">Interview Status</h3>
-            <p className="text-[11px] text-slate-400 mt-0.5 mb-4">Current month</p>
-
+          <DashboardCard title="Interview Status" subtitle="Current month">
             <div className="space-y-3">
               {INTERVIEW_STATUS_METRICS.map((item) => (
                 <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-[11.5px]">
                     <span className="text-slate-600">{item.label}</span>
                     <span
-                      className={`font-bold ${
+                      className={`font-semibold ${
                         item.tone === "emerald"
                           ? "text-emerald-600"
                           : item.tone === "amber"
                           ? "text-amber-600"
-                          : "text-slate-800"
+                          : "text-slate-700"
                       }`}
                     >
                       {item.value}
@@ -420,86 +476,32 @@ export default function OverviewAndRevenueSection() {
                 </div>
               ))}
             </div>
-          </div>
+          </DashboardCard>
         </div>
 
-        {/* HR Performance Ranking */}
-        <div className="bg-white rounded-xl border border-slate-200/80 p-5 shadow-2xs">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">HR Performance Ranking</h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Monthly applications and target achievements
-              </p>
-            </div>
+        <DashboardCard
+          title="HR Performance Ranking"
+          subtitle="Monthly applications and target achievements"
+          action={
             <button
               type="button"
               onClick={() => navigate("/admin/managed-hiring")}
-              className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+              className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer shrink-0"
             >
               View all HR →
             </button>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[680px]">
-              <thead>
-                <tr className="border-b border-slate-200/80 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="py-2.5 pr-3">Rank</th>
-                  <th className="py-2.5 px-3">HR Employee</th>
-                  <th className="py-2.5 px-3">Today</th>
-                  <th className="py-2.5 px-3">Monthly Applications</th>
-                  <th className="py-2.5 px-3">Interviews Done</th>
-                  <th className="py-2.5 px-3">Pending</th>
-                  <th className="py-2.5 px-3">Target</th>
-                  <th className="py-2.5 pl-3 w-40">Progress</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {HR_PERFORMANCE_RANKINGS.map((hr) => {
-                  const medalTone =
-                    hr.medal === "gold"
-                      ? "text-amber-500"
-                      : hr.medal === "silver"
-                      ? "text-slate-400"
-                      : hr.medal === "bronze"
-                      ? "text-orange-500"
-                      : "";
-
-                  return (
-                    <tr key={hr.code} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="py-3 pr-3 font-semibold text-slate-600">
-                        <span className="inline-flex items-center gap-1">
-                          {hr.medal && <Award size={14} className={medalTone} />}
-                          <span>{hr.rank}</span>
-                        </span>
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-800">{hr.name}</div>
-                        <div className="text-[10.5px] text-slate-400">{hr.code}</div>
-                      </td>
-                      <td className="py-3 px-3 text-slate-700 font-medium">{hr.today}</td>
-                      <td className="py-3 px-3 text-slate-800 font-semibold">{hr.monthlyApps}</td>
-                      <td className="py-3 px-3 text-slate-700">{hr.interviewsDone}</td>
-                      <td className="py-3 px-3 text-slate-700">{hr.pending}</td>
-                      <td className="py-3 px-3 text-slate-700">{hr.target}</td>
-                      <td className="py-3 pl-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className="text-[11px] font-semibold text-slate-700 w-8 shrink-0">
-                            {hr.progress}%
-                          </span>
-                          <ProgressBar percent={hr.progress} color="#1D63ED" height="h-1.5" />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          }
+        >
+          <DashboardDataTable
+            columns={HR_RANKING_COLUMNS}
+            rows={HR_PERFORMANCE_RANKINGS}
+            rowKey={(hr) => hr.code}
+            minWidthClass="min-w-[680px]"
+          />
+        </DashboardCard>
       </section>
     </>
   );
 }
 
+export default memo(OverviewAndRevenueSection);

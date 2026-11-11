@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import ManagedHiringHeader from "./components/ManagedHiringHeader";
 import ManagedHiringKpiCards from "./components/ManagedHiringKpiCards";
 import PerformanceAndLeaderboard from "./components/PerformanceAndLeaderboard";
@@ -17,12 +17,13 @@ import {
   getStoredHrAccounts,
   saveStoredHrAccounts,
 } from "../../../utils/helper/managedHiringAccounts";
+import { exportToCsv } from "../../../components/admin/common";
 
 export default function ManagedHiring() {
   const [hrAccounts, setHrAccounts] = useState(() =>
     getStoredHrAccounts(INITIAL_HR_ACCOUNTS)
   );
-  const [paidActivity, setPaidActivity] = useState(INITIAL_PAID_ACTIVITY);
+  const [paidActivity] = useState(INITIAL_PAID_ACTIVITY);
 
   useEffect(() => {
     saveStoredHrAccounts(hrAccounts);
@@ -30,11 +31,6 @@ export default function ManagedHiring() {
 
   // View mode: 'list' (main dashboard) or 'create' (Create HR Account page, Screenshot 5)
   const [viewMode, setViewMode] = useState("list");
-
-  // Top quick filter states
-  const [timeFilter, setTimeFilter] = useState("This month");
-  const [selectedCategory, setSelectedCategory] = useState("All job categories");
-  const [selectedHr, setSelectedHr] = useState("All");
 
   // Modal states
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -45,66 +41,6 @@ export default function ManagedHiring() {
 
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingHr, setDeletingHr] = useState(null);
-
-  // Computed KPIs dynamically based on top filters
-  const computedStats = useMemo(() => {
-    let filteredHrList = hrAccounts;
-    if (selectedHr === "Active") {
-      filteredHrList = hrAccounts.filter((h) => h.status === "Active");
-    } else if (selectedHr === "Inactive") {
-      filteredHrList = hrAccounts.filter((h) => h.status === "Inactive");
-    } else if (selectedHr !== "All") {
-      filteredHrList = hrAccounts.filter((h) => h.name === selectedHr);
-    }
-    if (selectedCategory !== "All job categories") {
-      filteredHrList = filteredHrList.filter((h) =>
-        h.categories?.includes(selectedCategory)
-      );
-    }
-
-    const totalCount = filteredHrList.length;
-    const activeCount = filteredHrList.filter((h) => h.status === "Active").length;
-
-    // Time-based calculations
-    let appsCount = 14;
-    let totalAmt = 4186;
-    let timeLabel = "This month";
-
-    if (timeFilter === "Today") {
-      appsCount = filteredHrList.reduce((acc, h) => acc + (h.today || 0), 0) || 4;
-      totalAmt = appsCount * 299;
-      timeLabel = "Today";
-    } else if (timeFilter === "This month") {
-      appsCount = 14;
-      if (selectedCategory === "Internships" || selectedCategory === "Fresher jobs") appsCount = 5;
-      else if (selectedCategory === "Experienced jobs") appsCount = 4;
-      else if (selectedHr !== "All") {
-        const found = hrAccounts.find((h) => h.name === selectedHr);
-        appsCount = found ? found.paidApplicationsThisMonth : 3;
-      }
-      totalAmt = appsCount * 299;
-      timeLabel = "This month";
-    } else if (timeFilter === "This year") {
-      appsCount = 186;
-      if (selectedHr !== "All") appsCount = 38;
-      totalAmt = appsCount * 299;
-      timeLabel = "This year";
-    } else if (timeFilter === "All time") {
-      appsCount = 342;
-      if (selectedHr !== "All") appsCount = 76;
-      totalAmt = appsCount * 299;
-      timeLabel = "All time";
-    }
-
-    return {
-      totalHr: totalCount,
-      activeHr: activeCount,
-      paidApplications: appsCount,
-      paymentAmount: `₹${totalAmt.toLocaleString()}`,
-      paidAppsSubtext: `${timeLabel} · ₹${totalAmt.toLocaleString()} collected`,
-      amountSubtext: "₹299 per paid application",
-    };
-  }, [hrAccounts, timeFilter, selectedCategory, selectedHr]);
 
   // KPI card metrics matching screenshot reference (Total HR, Active HR, Today, This Month, This Year)
   const kpiMetrics = useMemo(() => {
@@ -126,13 +62,6 @@ export default function ManagedHiring() {
       yearCollected: `₹${yearAmount}`,
     };
   }, [hrAccounts]);
-
-  // Reset top filters cleanly
-  const handleResetTopFilters = useCallback(() => {
-    setTimeFilter("This month");
-    setSelectedCategory("All job categories");
-    setSelectedHr("All");
-  }, []);
 
   // Open Create HR Account Page (Screenshot 5)
   const handleOpenAdd = useCallback(() => {
@@ -206,31 +135,23 @@ export default function ManagedHiring() {
         ];
 
         const rows = dataToExport.map((h) => [
-          `"${h.hrId}"`,
-          `"${h.name}"`,
-          `"${h.email}"`,
-          `"${h.mobile}"`,
-          `"${h.status}"`,
+          h.hrId,
+          h.name,
+          h.email,
+          h.mobile,
+          h.status,
           h.today,
           h.thisMonth,
           h.thisYear,
           h.allTime,
-          `"${h.categories.join(", ")}"`,
+          h.categories.join(", "),
         ]);
 
-        const csvContent =
-          "data:text/csv;charset=utf-8," +
-          [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute(
-          "download",
-          `hireshala_hr_accounts_${new Date().toISOString().slice(0, 10)}.csv`
+        exportToCsv(
+          `hireshala_hr_accounts_${new Date().toISOString().slice(0, 10)}.csv`,
+          headers,
+          rows
         );
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
       } catch (err) {
         console.error("Export HR error:", err);
       }
@@ -258,31 +179,23 @@ export default function ManagedHiring() {
 
         const rows = dataToExport.map((a) => [
           a.sNo,
-          `"${a.txnId}"`,
-          `"${a.studentName}"`,
-          `"${a.jobRole}"`,
-          `"${a.category}"`,
-          `"${a.assignedHr}"`,
-          `"${a.formattedPayment}"`,
-          `"${a.dateTime}"`,
-          `"${a.upiId}"`,
-          `"${a.paymentMethod}"`,
-          `"${a.interviewStatus || "Pending"}"`,
+          a.txnId,
+          a.studentName,
+          a.jobRole,
+          a.category,
+          a.assignedHr,
+          a.formattedPayment,
+          a.dateTime,
+          a.upiId,
+          a.paymentMethod,
+          a.interviewStatus || "Pending",
         ]);
 
-        const csvContent =
-          "data:text/csv;charset=utf-8," +
-          [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-        const encodedUri = encodeURI(csvContent);
-        const link = document.createElement("a");
-        link.setAttribute("href", encodedUri);
-        link.setAttribute(
-          "download",
-          `hireshala_paid_activity_${new Date().toISOString().slice(0, 10)}.csv`
+        exportToCsv(
+          `hireshala_paid_activity_${new Date().toISOString().slice(0, 10)}.csv`,
+          headers,
+          rows
         );
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
       } catch (err) {
         console.error("Export Activity error:", err);
       }

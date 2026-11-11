@@ -212,7 +212,6 @@ const UserManagementFilters = React.memo(function UserManagementFilters({
   onToDateChange,
   onResetAll,
   onExport,
-  onExportByMetric,
 }) {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showFilters, setShowFilters] = useState(true);

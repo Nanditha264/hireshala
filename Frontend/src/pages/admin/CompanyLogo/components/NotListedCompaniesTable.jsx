@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
@@ -11,10 +11,12 @@ export default function NotListedCompaniesTable({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevCompanies, setPrevCompanies] = useState(companies);
 
-  useEffect(() => {
+  if (prevCompanies !== companies) {
+    setPrevCompanies(companies);
     setCurrentPage(1);
-  }, [companies]);
+  }
 
   const totalEntries = companies.length;
   const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));

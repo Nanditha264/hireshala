@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import toast from "react-hot-toast";
@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 import AdminLeftHero from "./components/AdminLeftHero";
 import ForgotPassword from "../ForgotPassword/ForgotPassword";
 import { adminLogin } from "../../../services/admin/admin-auth";
-import { setAuthMeta } from "../utils/authValidators";
 
 export default function AdminLogin() {
   const navigate = useNavigate();

@@ -298,7 +298,9 @@ function AcademicCredentials() {
             };
             try {
               formDataStorage.save(FORM_STORAGE_KEY, updated);
-            } catch (err) {}
+            } catch (err) {
+              console.debug("Failed to persist academics draft:", err);
+            }
             return updated;
           });
         }

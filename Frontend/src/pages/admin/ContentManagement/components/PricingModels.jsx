@@ -84,7 +84,7 @@ const PricingModels = () => {
                 });
             }
         } catch (e) {
-            // fallback
+            console.debug("Failed to read stored pricing controls:", e);
         }
         return PRICING_MODELS_DATA;
     });
@@ -117,7 +117,7 @@ const PricingModels = () => {
             }
             localStorage.setItem("hireshala_pricing_controls", JSON.stringify(pricing));
         } catch (e) {
-            // ignore
+            console.debug("Failed to sync stored pricing controls:", e);
         }
 
         toast.success("Pricing model updated successfully");
@@ -137,13 +137,7 @@ const PricingModels = () => {
                 >
                     Pricing Models
                 </h2>
-                <p
-                    className="mt-1 text-xs sm:text-base leading-snug sm:leading-relaxed text-[#434653]"
-                    style={{
-                        fontFamily: "'Hanken Grotesk', Inter, sans-serif",
-                        fontWeight: 400,
-                    }}
-                >
+                <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-500">
                     Manage program offerings, pricing tier structures, and<br className="block sm:hidden" />
                     course content.
                 </p>

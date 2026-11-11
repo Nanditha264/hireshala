@@ -195,7 +195,9 @@ function PersonalInfo() {
             };
             try {
               formDataStorage.save(STORAGE_KEY, updated);
-            } catch (err) {}
+            } catch (err) {
+              console.debug("Failed to persist personal info draft:", err);
+            }
             return updated;
           });
         }

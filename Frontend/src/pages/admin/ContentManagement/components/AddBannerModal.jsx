@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { X, PlusCircle, Image as ImageIcon, ChevronDown, Calendar, Save } from "lucide-react";
 
 const AddBannerModal = ({ isOpen, onClose }) => {
@@ -21,6 +21,7 @@ const AddBannerModal = ({ isOpen, onClose }) => {
             try {
                 startDateRef.current.showPicker();
             } catch (err) {
+                console.debug("Start date picker unavailable:", err);
                 startDateRef.current.focus();
             }
         }
@@ -31,6 +32,7 @@ const AddBannerModal = ({ isOpen, onClose }) => {
             try {
                 endDateRef.current.showPicker();
             } catch (err) {
+                console.debug("End date picker unavailable:", err);
                 endDateRef.current.focus();
             }
         }

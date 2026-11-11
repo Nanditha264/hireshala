@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
+import { exportToCsv } from "../../../components/admin/common";
 import {
   INITIAL_COMPANY_STATS,
   INITIAL_COMPANY_ENQUIRIES,
@@ -21,7 +22,7 @@ const INITIAL_FILTERS = {
 };
 
 export default function CompanyEnquiries() {
-  const [stats, setStats] = useState(INITIAL_COMPANY_STATS);
+  const [stats] = useState(INITIAL_COMPANY_STATS);
   const [enquiries, setEnquiries] = useState(INITIAL_COMPANY_ENQUIRIES);
 
   // Active filter state - single source of truth for instant multi-filtering
@@ -194,53 +195,35 @@ export default function CompanyEnquiries() {
 
     const rows = filteredEnquiries.map((e, idx) => [
       idx + 1,
-      `"${e.companyName}"`,
-      `"${e.contactPerson}"`,
-      `"${e.workEmail}"`,
-      `"${e.mobileNo}"`,
-      `"${e.companyWebsite}"`,
-      `"${e.companyAddress}"`,
-      `"${e.country}"`,
-      `"${e.enquiryDate}"`,
-      `"${e.hiringType}"`,
-      `"${e.jobRole}"`,
-      `"${e.openings}"`,
-      `"${e.jobLocation}"`,
-      `"${e.experienceRequired}"`,
-      `"${e.salaryRange}"`,
-      `"${e.timeline}"`,
-      `"${(e.notes || "").replace(/"/g, '""')}"`,
+      e.companyName,
+      e.contactPerson,
+      e.workEmail,
+      e.mobileNo,
+      e.companyWebsite,
+      e.companyAddress,
+      e.country,
+      e.enquiryDate,
+      e.hiringType,
+      e.jobRole,
+      e.openings,
+      e.jobLocation,
+      e.experienceRequired,
+      e.salaryRange,
+      e.timeline,
+      e.notes || "",
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute(
-      "download",
-      `managed-hiring-enquiries-${new Date().toISOString().split("T")[0]}.csv`
+    exportToCsv(
+      `managed-hiring-enquiries-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows
     );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
   }, [filteredEnquiries]);
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10 font-['Inter',sans-serif]">
-      {/* 1. PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Managed Hiring Enquiries
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Track and manage corporate hiring enquiries, company requirements, and placement timelines.
-          </p>
-        </div>
-      </div>
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+
+
 
       {/* 4 STATS CARDS */}
       <CompanyStatsCards stats={stats} />

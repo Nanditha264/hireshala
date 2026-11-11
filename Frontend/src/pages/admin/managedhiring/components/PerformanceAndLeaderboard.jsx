@@ -1,4 +1,4 @@
-import React, { memo, useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 import { Star, Info } from "lucide-react";
 
 // Period-specific dynamic metrics ensuring all cards update smoothly
@@ -119,7 +119,6 @@ const PERIOD_DATA = {
 
 const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
   hrAccounts = [],
-  paidActivity = [],
 }) {
   // Independent period states for each card
   const [leaderboardPeriod, setLeaderboardPeriod] = useState("This month");
@@ -128,32 +127,34 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
   const [rankingPeriod, setRankingPeriod] = useState("All time");
 
   // Helper to merge live HR data
-  const getPeriodData = (period) => {
-    const periodConf = PERIOD_DATA[period] || PERIOD_DATA["This month"];
-    const mergedHrs = periodConf.leaderboardHrs.map((hrItem) => {
-      const liveHr = hrAccounts.find(
-        (h) => h.id === hrItem.id || h.name === hrItem.name
-      );
-      if (liveHr) {
-        return {
-          ...hrItem,
-          name: liveHr.name || hrItem.name,
-          status: liveHr.status || hrItem.status,
-        };
-      }
-      return hrItem;
-    });
+  const getPeriodData = useMemo(() => {
+    return (period) => {
+      const periodConf = PERIOD_DATA[period] || PERIOD_DATA["This month"];
+      const mergedHrs = periodConf.leaderboardHrs.map((hrItem) => {
+        const liveHr = hrAccounts.find(
+          (h) => h.id === hrItem.id || h.name === hrItem.name
+        );
+        if (liveHr) {
+          return {
+            ...hrItem,
+            name: liveHr.name || hrItem.name,
+            status: liveHr.status || hrItem.status,
+          };
+        }
+        return hrItem;
+      });
 
-    return {
-      ...periodConf,
-      leaderboardHrs: mergedHrs,
+      return {
+        ...periodConf,
+        leaderboardHrs: mergedHrs,
+      };
     };
-  };
+  }, [hrAccounts]);
 
-  const leaderboardData = useMemo(() => getPeriodData(leaderboardPeriod), [leaderboardPeriod, hrAccounts]);
-  const summaryData = useMemo(() => getPeriodData(summaryPeriod), [summaryPeriod, hrAccounts]);
-  const categoryData = useMemo(() => getPeriodData(categoryPeriod), [categoryPeriod, hrAccounts]);
-  const rankingData = useMemo(() => getPeriodData(rankingPeriod), [rankingPeriod, hrAccounts]);
+  const leaderboardData = useMemo(() => getPeriodData(leaderboardPeriod), [getPeriodData, leaderboardPeriod]);
+  const summaryData = useMemo(() => getPeriodData(summaryPeriod), [getPeriodData, summaryPeriod]);
+  const categoryData = useMemo(() => getPeriodData(categoryPeriod), [getPeriodData, categoryPeriod]);
+  const rankingData = useMemo(() => getPeriodData(rankingPeriod), [getPeriodData, rankingPeriod]);
 
   const maxLeaderboardApps = useMemo(() => {
     return Math.max(...leaderboardData.leaderboardHrs.map((h) => h.apps), 1);

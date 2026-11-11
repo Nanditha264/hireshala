@@ -1199,11 +1199,8 @@ export const serviceKpiStatsMap = {
   },
 };
 
-// Compute Dynamic KPI Stats from transactions list filtered strictly by selectedService
-export const computeDynamicKpiStats = (
-  transactions = mockTransactions,
-  selectedService = "All"
-) => {
+// Compute Dynamic KPI Stats filtered strictly by selectedService
+export const computeDynamicKpiStats = (selectedService = "All") => {
   if (serviceKpiStatsMap[selectedService]) {
     return serviceKpiStatsMap[selectedService];
   }
@@ -1214,8 +1211,7 @@ export const computeDynamicKpiStats = (
 export const computeTrendData = (
   transactions = mockTransactions,
   timeFilter = "Week",
-  selectedService = "All",
-  selectedYear = "all"
+  selectedService = "All"
 ) => {
   // Filter by service if specified
   const filtered = transactions.filter((t) => {

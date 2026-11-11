@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { X, Calendar } from "lucide-react";
+import { useState } from "react";
+import { X } from "lucide-react";
 
 export default function EditManagerModal({
   isOpen,
@@ -7,6 +7,7 @@ export default function EditManagerModal({
   manager,
   onUpdateManager,
 }) {
+  const [prevManager, setPrevManager] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -15,17 +16,18 @@ export default function EditManagerModal({
     expiryDate: "",
   });
 
-  useEffect(() => {
-    if (manager) {
-      setFormData({
-        name: manager.name || "",
-        email: manager.email || "",
-        mobile: manager.mobile || "",
-        status: manager.status || "Active",
-        expiryDate: manager.expiryDate || "",
-      });
-    }
-  }, [manager]);
+  if (isOpen && manager && manager !== prevManager) {
+    setPrevManager(manager);
+    setFormData({
+      name: manager.name || "",
+      email: manager.email || "",
+      mobile: manager.mobile || "",
+      status: manager.status || "Active",
+      expiryDate: manager.expiryDate || "",
+    });
+  } else if (!isOpen && prevManager !== null) {
+    setPrevManager(null);
+  }
 
   if (!isOpen || !manager) return null;
 

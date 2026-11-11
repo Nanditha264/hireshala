@@ -1,4 +1,4 @@
-import React, { memo, useState, useRef, useEffect } from "react";
+import { memo, useState, useRef, useEffect } from "react";
 import { Search, ChevronDown, RotateCcw, X, Check } from "lucide-react";
 import { JOB_ROLES } from "../data/launchpadEnrollmentsData";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";

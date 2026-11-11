@@ -36,7 +36,7 @@ export const formatArrayText = (arr) => {
 
 export const formatLocationStr = (loc) => {
   if (!loc) return "";
-  let rawStr = "";
+  let rawStr;
   if (typeof loc === "string") {
     rawStr = loc;
   } else {

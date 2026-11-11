@@ -1,4 +1,3 @@
-import React from "react";
 import { ShieldCheck, Smartphone } from "lucide-react";
 
 const SecuritySettingsCard = ({ is2FAEnabled, onToggle2FA }) => {

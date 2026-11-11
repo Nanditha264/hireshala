@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
+import { AdminPageHeader } from "../../../components/admin/common";
 
 import GeneralSettingsCard from "./components/GeneralSettingsCard";
 import EmailDeliverabilityCard from "./components/EmailDeliverabilityCard";
@@ -148,23 +149,14 @@ const Settings = () => {
   };
 
   return (
-    <div className="w-full min-h-screen pb-12 font-sans bg-[#F5F8FD]">
+    <div className="w-full min-h-screen pb-12">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
-        <div>
-          <h1
-            className="font-inter font-bold text-[22px] sm:text-[30px] leading-[28px] sm:leading-[40px] tracking-[-0.64px] text-[#0B1C30]"
-            style={{ fontFamily: "'Inter', sans-serif", fontWeight: 700, color: "#0B1C30" }}
-          >
-            Settings
-          </h1>
-          <p
-            className="font-inter font-normal text-[11.5px] sm:text-[16px] leading-[16px] sm:leading-[24px] tracking-normal text-[#45464D] mt-0.5 whitespace-nowrap sm:whitespace-normal truncate sm:truncate-none"
-            style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, color: "#45464D" }}
-          >
-            Manage your platform configuration and account settings.
-          </p>
-        </div>
+        <AdminPageHeader
+          variant="plain"
+          title="Settings"
+          subtitle="Manage your platform configuration and account settings."
+        />
 
         {/* Card 1: General Settings */}
         <GeneralSettingsCard

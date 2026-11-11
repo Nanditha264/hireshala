@@ -7,6 +7,7 @@ import {
   getRecruiterDetailsService,
   getRecruiterManagementStatsService,
   exportRecruitersService,
+  provisionManagedRecruiterService,
 } from "../services/recruiter-management.service.js";
 
 export const updateRecruiterStatusController = asyncHandler(
@@ -261,5 +262,27 @@ export const exportRecruitersController = asyncHandler(
     );
 
     return res.status(200).send(csv);
+  }
+);
+
+export const provisionManagedRecruiterController = asyncHandler(
+  async (req, res) => {
+    const { recruiterId } = req.params;
+    const { companyId } = req.body;
+
+    const result = await provisionManagedRecruiterService({
+      recruiterId,
+      companyId,
+    });
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          result,
+          "Managed recruiter provisioned successfully"
+        )
+      );
   }
 );

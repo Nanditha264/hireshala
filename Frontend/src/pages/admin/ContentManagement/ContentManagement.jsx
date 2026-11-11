@@ -1,5 +1,5 @@
 
-import React, { memo } from "react";
+import { memo } from "react";
 import { LayoutDashboard } from "lucide-react";
 import { AdminPageHeader } from "../../../components/admin/common";
 import ContentStatsCards from "./components/ContentStatsCards";

@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { AdminStatsGrid } from "../../../../components/admin/common";
 
 const STATS_DATA = [

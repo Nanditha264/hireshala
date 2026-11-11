@@ -100,7 +100,7 @@ export const createJobService = async (jobData, user) => {
     // Recruiter profile
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id");
+    }).select("_id isAdminManaged");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
@@ -111,13 +111,20 @@ export const createJobService = async (jobData, user) => {
 
     jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
 
-    // Recruiter-created jobs: when posted, go to UNDER_REVIEW, unless explicitly DRAFT
+    // Admin-managed recruiters (HireShala-managed portal) bypass the review
+    // queue and go straight to PUBLISHED so their jobs are live immediately.
+    const isAdminManaged = recruiter.isAdminManaged === true;
+
     if (jobData.status === JOB_STATUS.DRAFT) {
       jobData.status = JOB_STATUS.DRAFT;
+      jobData.publishedAt = null;
+    } else if (isAdminManaged) {
+      jobData.status = JOB_STATUS.PUBLISHED;
+      jobData.publishedAt = new Date();
     } else {
       jobData.status = JOB_STATUS.UNDER_REVIEW;
+      jobData.publishedAt = null;
     }
-    jobData.publishedAt = null;
   }
 
   return await createJob(jobData);

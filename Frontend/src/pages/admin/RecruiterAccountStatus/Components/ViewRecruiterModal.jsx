@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Check, ExternalLink, Eye, EyeOff } from 'lucide-react';
 import StatusConfirmationModal from './StatusConfirmationModal';
 

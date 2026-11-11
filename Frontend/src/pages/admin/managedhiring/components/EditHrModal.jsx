@@ -1,4 +1,4 @@
-import React, { memo, useState, useEffect } from "react";
+import { memo, useState, useEffect } from "react";
 import { X, Trash2, ChevronDown, Calendar } from "lucide-react";
 
 const EditHrModal = memo(function EditHrModal({

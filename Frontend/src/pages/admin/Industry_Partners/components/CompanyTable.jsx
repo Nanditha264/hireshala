@@ -1,6 +1,5 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
-  Search,
   Plus,
   Upload,
   Download,
@@ -9,9 +8,6 @@ import {
   CheckCircle,
   Clock,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  X,
 } from "lucide-react";
 import CompanyLogo from "./CompanyLogos";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";

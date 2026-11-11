@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Plus, GraduationCap, Award, Users, Briefcase } from "lucide-react";
 import CreateMessageModal from "./CreateMessageModal";
 import ViewCommunicationModal from "./ViewCommunicationModal";
@@ -100,13 +100,7 @@ const PlatformCommunication = () => {
                 </div>
 
                 {/* Subtitle */}
-                <p
-                    className="mt-1 text-xs sm:text-base leading-tight sm:leading-relaxed text-[#434653]"
-                    style={{
-                        fontFamily: "'Hanken Grotesk', Inter, sans-serif",
-                        fontWeight: 400,
-                    }}
-                >
+                <p className="mt-1 text-xs sm:text-sm leading-relaxed text-slate-500">
                     Broadcast notifications and site-<br className="block sm:hidden" />
                     wide announcement banners to users.
                 </p>

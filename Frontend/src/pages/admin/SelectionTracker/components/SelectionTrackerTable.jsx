@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
@@ -8,10 +8,12 @@ export default function SelectionTrackerTable({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevSelections, setPrevSelections] = useState(selections);
 
-  useEffect(() => {
+  if (selections !== prevSelections) {
+    setPrevSelections(selections);
     setCurrentPage(1);
-  }, [selections]);
+  }
 
   const totalEntries = selections.length;
   const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));

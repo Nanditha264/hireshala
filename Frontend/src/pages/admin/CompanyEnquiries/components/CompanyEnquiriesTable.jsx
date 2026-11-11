@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowDownToLine, ChevronLeft, ChevronRight } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 
@@ -6,7 +5,6 @@ export default function CompanyEnquiriesTable({
   enquiries = [],
   totalCount = 8,
   onViewDetails,
-  onEditEnquiry,
   onExportCSV,
   currentPage = 1,
   totalPages = 1,

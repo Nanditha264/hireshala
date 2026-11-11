@@ -1,17 +1,33 @@
 import React, { memo } from "react";
 
+const TONE_COLOR_MAP = {
+  primary: "text-blue-600",
+  blue: "text-blue-600",
+  warning: "text-amber-500",
+  amber: "text-amber-600",
+  success: "text-emerald-600",
+  emerald: "text-emerald-600",
+  indigo: "text-indigo-600",
+  purple: "text-purple-600",
+  rose: "text-rose-600",
+  danger: "text-red-600",
+  slate: "text-slate-700",
+};
+
 function AdminStatCardComponent({
   title,
   label,
   value,
   subtext,
   icon: Icon,
-  valColor = "text-blue-600",
+  tone,
+  valColor,
   onClick,
   isActive = false,
   className = "",
 }) {
   const displayTitle = title || label;
+  const resolvedColor = valColor || TONE_COLOR_MAP[tone] || "text-blue-600";
 
   return (
     <div
@@ -26,7 +42,7 @@ function AdminStatCardComponent({
     >
       <div className="flex items-center justify-between gap-2">
         <span
-          className="text-xs font-medium text-slate-600 truncate"
+          className="text-[11px] sm:text-xs font-medium text-slate-500 truncate"
           title={displayTitle}
         >
           {displayTitle}
@@ -40,14 +56,14 @@ function AdminStatCardComponent({
 
       <div className="mt-1 flex items-baseline gap-1.5">
         <span
-          className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none ${valColor}`}
+          className={`text-base sm:text-lg font-semibold tracking-tight leading-none ${resolvedColor}`}
         >
           {typeof value === "number" ? value.toLocaleString("en-IN") : value}
         </span>
       </div>
 
       {subtext && (
-        <span className="text-[11px] font-light text-slate-400 mt-1 block truncate">
+        <span className="text-[11px] font-normal text-slate-400 mt-1 block truncate">
           {subtext}
         </span>
       )}
@@ -67,12 +83,17 @@ function AdminStatsGridComponent({
   if (!stats || stats.length === 0) return null;
 
   return (
-    <div className={`grid ${columns} gap-3.5 sm:gap-4 ${className}`}>
+    <div className={`grid ${columns} gap-3.5 sm:gap-4 font-['Inter',sans-serif] ${className}`}>
       {stats.map((item, index) => (
         <AdminStatCard
-          key={item.id || item.title || item.label || index}
+          key={item.id || item.key || item.title || item.label || index}
           {...item}
-          isActive={activeCardId && (item.id === activeCardId || item.title === activeCardId)}
+          isActive={
+            activeCardId &&
+            (item.id === activeCardId ||
+              item.key === activeCardId ||
+              item.title === activeCardId)
+          }
           onClick={onCardClick ? () => onCardClick(item) : item.onClick}
         />
       ))}

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Search, ChevronDown, X, RotateCcw } from "lucide-react";
 import ManagerPagination from "./ManagerPagination";
 
@@ -24,10 +24,12 @@ export default function ManagerAccountsTable({
     return counts;
   }, [hrAccounts]);
 
-  // Reset to page 1 whenever filters change
-  useEffect(() => {
+  const filterKey = `${searchTerm}|${statusFilter}|${pageSize}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
     setCurrentPage(1);
-  }, [searchTerm, statusFilter, pageSize]);
+  }
 
   // Filtered managers
   const filteredManagers = useMemo(() => {

@@ -49,7 +49,7 @@ const buildPagination = (page, limit, total) => ({
 });
 
 const findRecruiterByUserId = async (userId) => {
-  const recruiter = await Recruiter.findOne({ userId }).select("_id");
+  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged");
 
   if (!recruiter) {
     throw new ApiError(
@@ -148,23 +148,31 @@ export const createInternshipService = async (
 
     const recruiter = await findRecruiterByUserId(user.id);
 
+    // Admin-managed recruiters (HireShala-managed portal) bypass the review
+    // queue — their internships go straight to PUBLISHED immediately.
+    const isAdminManaged = recruiter.isAdminManaged === true;
+
+    const resolvedStatus =
+      internshipData.status === INTERNSHIP_STATUS.DRAFT
+        ? INTERNSHIP_STATUS.DRAFT
+        : isAdminManaged
+        ? INTERNSHIP_STATUS.PUBLISHED
+        : INTERNSHIP_STATUS.UNDER_REVIEW;
+
     // Ownership, plan, counters and visibility are decided here, never by the
     // client. A recruiter's listing starts as DRAFT, or UNDER_REVIEW when posted.
     const payload = {
       ...internshipData,
       companyId: company._id,
       recruiterId: recruiter._id,
-      status:
-        internshipData.status === INTERNSHIP_STATUS.DRAFT
-          ? INTERNSHIP_STATUS.DRAFT
-          : INTERNSHIP_STATUS.UNDER_REVIEW,
+      status: resolvedStatus,
       postedByType: INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
       plan: "FREE",
       postingPlan: "FREE",
       views: 0,
       applicationCount: 0,
       isActive: true,
-      publishedAt: null,
+      publishedAt: isAdminManaged && resolvedStatus === INTERNSHIP_STATUS.PUBLISHED ? new Date() : null,
     };
 
     return await createInternship(payload);

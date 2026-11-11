@@ -1,4 +1,3 @@
-import React from "react";
 import { User, Pencil, Mail, Phone, Lock, Key, Info } from "lucide-react";
 import HireshalaLogo from "../../../../assets/icons/Company/hireshala.svg";
 

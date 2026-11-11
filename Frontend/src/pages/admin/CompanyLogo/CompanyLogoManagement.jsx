@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { INITIAL_COMPANIES } from "./data/mockCompanyLogos";
 import {
   INITIAL_COMPANY_DIRECTORY,
@@ -69,8 +69,8 @@ export default function CompanyLogoManagement() {
           visibilityFilter === "all"
             ? true
             : visibilityFilter === "visible"
-            ? company.visible
-            : !company.visible;
+              ? company.visible
+              : !company.visible;
 
         return matchesSearch && matchesVisibility;
       })
@@ -256,15 +256,15 @@ export default function CompanyLogoManagement() {
         prev.map((item) =>
           item.id === editingDirectoryCompany.id
             ? {
-                ...item,
-                ...newCompany,
-                id: item.id,
-                totalRecruiters:
-                  item.totalRecruiters ?? newCompany.totalRecruiters ?? 1,
-                totalPost: item.totalPost ?? newCompany.totalPost ?? 1,
-                totalSelections:
-                  item.totalSelections ?? newCompany.totalSelections ?? 0,
-              }
+              ...item,
+              ...newCompany,
+              id: item.id,
+              totalRecruiters:
+                item.totalRecruiters ?? newCompany.totalRecruiters ?? 1,
+              totalPost: item.totalPost ?? newCompany.totalPost ?? 1,
+              totalSelections:
+                item.totalSelections ?? newCompany.totalSelections ?? 0,
+            }
             : item
         )
       );
@@ -298,18 +298,9 @@ export default function CompanyLogoManagement() {
   };
 
   return (
-    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10 font-['Inter',sans-serif]">
-      {/* 1. PAGE HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Company List &amp; Logos
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage company brand logos, verified directories, and unlisted employer profiles.
-          </p>
-        </div>
-      </div>
+    <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+
+
 
       {/* 3 TOP PILL TABS */}
       <CompanyLogoTabs

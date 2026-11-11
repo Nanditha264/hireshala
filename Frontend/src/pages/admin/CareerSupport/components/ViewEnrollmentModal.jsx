@@ -1,15 +1,21 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { X, Phone, Mail, Award } from "lucide-react";
 
 function ViewEnrollmentModal({
   enrollment,
   isOpen,
   onClose,
+  onUpdateStatus,
 }) {
   if (!isOpen || !enrollment) return null;
 
   const currentStatus = enrollment.status || "Active";
   const isExpired = currentStatus === "Expired";
+
+  const handleToggleStatus = () => {
+    const nextStatus = isExpired ? "Active" : "Expired";
+    onUpdateStatus?.(enrollment.id, nextStatus);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto font-['Inter',sans-serif]">

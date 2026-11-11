@@ -33,7 +33,9 @@ const ResumeUpload = () => {
           } else {
             try {
               localStorage.removeItem("candidateResumeUrl");
-            } catch (e) { }
+            } catch (e) {
+              console.debug("Failed to clear invalid resume URL:", e);
+            }
           }
         }
 
@@ -48,7 +50,9 @@ const ResumeUpload = () => {
               setResumeUrl(v.formatted);
               try {
                 localStorage.setItem("candidateResumeUrl", v.formatted);
-              } catch (e) { }
+              } catch (e) {
+                console.debug("Failed to cache resume URL:", e);
+              }
             }
           }
         }

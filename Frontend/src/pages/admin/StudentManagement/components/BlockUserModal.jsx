@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import { memo, useState } from "react";
 import { Ban, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 const BlockUserModal = memo(function BlockUserModal({

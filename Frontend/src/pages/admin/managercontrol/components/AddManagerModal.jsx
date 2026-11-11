@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X, Calendar, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { X, ChevronDown } from "lucide-react";
 
 export default function AddManagerModal({ isOpen, onClose, onAddManager }) {
   const [formData, setFormData] = useState({

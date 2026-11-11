@@ -1,5 +1,4 @@
-import React, { useState, useMemo } from 'react';
-import { Download, ChevronRight } from 'lucide-react';
+import { useState, useMemo } from 'react';
 import StatsOverview from './Components/StatsOverview';
 import SearchFilterBar from './Components/SearchFilter';
 import RecruiterTable from './Components/RecruiterTable';

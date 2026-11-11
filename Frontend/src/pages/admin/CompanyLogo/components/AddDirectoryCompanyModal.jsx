@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Building2, UploadCloud, Globe, Trash2 } from "lucide-react";
 
 export default function AddDirectoryCompanyModal({
@@ -13,22 +13,25 @@ export default function AddDirectoryCompanyModal({
   const [companyType, setCompanyType] = useState("MNC");
   const [iconUrl, setIconUrl] = useState("");
   const [errors, setErrors] = useState({});
+  const [prevSyncState, setPrevSyncState] = useState({ isOpen: false, company: null });
 
-  useEffect(() => {
-    if (company && isOpen) {
+  if (isOpen && (!prevSyncState.isOpen || prevSyncState.company !== company)) {
+    setPrevSyncState({ isOpen, company });
+    if (company) {
       setCompanyName(company.companyName || company.name || "");
       setCompanyWebsite(company.website || company.companyWebsite || "");
       setCompanyType(company.companyType || "MNC");
       setIconUrl(company.companyIcon || company.iconUrl || "");
-      setErrors({});
-    } else if (!company && isOpen) {
+    } else {
       setCompanyName("");
       setCompanyWebsite("");
       setCompanyType("MNC");
       setIconUrl("");
-      setErrors({});
     }
-  }, [company, isOpen]);
+    setErrors({});
+  } else if (!isOpen && prevSyncState.isOpen) {
+    setPrevSyncState({ isOpen: false, company: null });
+  }
 
   if (!isOpen) return null;
 

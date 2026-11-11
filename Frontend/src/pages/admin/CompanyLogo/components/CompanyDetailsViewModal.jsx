@@ -1,15 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import {
   X,
   Building2,
-  ExternalLink,
   Pencil,
   Trash2,
   Upload,
   AlertTriangle,
   Camera,
   CheckCircle2,
-  Image as ImageIcon,
 } from "lucide-react";
 
 export default function CompanyDetailsViewModal({
@@ -26,31 +24,33 @@ export default function CompanyDetailsViewModal({
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [formData, setFormData] = useState({});
+  const [prevSyncState, setPrevSyncState] = useState({ isOpen: false, company: null });
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    if (company) {
-      setFormData({
-        id: company.id,
-        companyName: company.companyName || company.name || "",
-        companyIcon: company.companyIcon || null,
-        website: company.website || company.companyWebsite || "",
-        companyType: company.companyType || "AI / Tech Startup",
-        recruiterName: company.recruiterName || "",
-        workEmail: company.workEmail || company.contactEmail || "",
-        location: company.location || "",
-        totalRecruiters:
-          company.totalRecruiters !== undefined ? company.totalRecruiters : 1,
-        totalPost: company.totalPost !== undefined ? company.totalPost : 1,
-        totalSelections:
-          company.totalSelections !== undefined ? company.totalSelections : 0,
-        mobileNo: company.mobileNo || "",
-        ...company,
-      });
-      setIsEditing(false);
-      setShowDeleteConfirm(false);
-    }
-  }, [company, isOpen]);
+  if (company && isOpen && (!prevSyncState.isOpen || prevSyncState.company !== company)) {
+    setPrevSyncState({ isOpen, company });
+    setFormData({
+      id: company.id,
+      companyName: company.companyName || company.name || "",
+      companyIcon: company.companyIcon || null,
+      website: company.website || company.companyWebsite || "",
+      companyType: company.companyType || "AI / Tech Startup",
+      recruiterName: company.recruiterName || "",
+      workEmail: company.workEmail || company.contactEmail || "",
+      location: company.location || "",
+      totalRecruiters:
+        company.totalRecruiters !== undefined ? company.totalRecruiters : 1,
+      totalPost: company.totalPost !== undefined ? company.totalPost : 1,
+      totalSelections:
+        company.totalSelections !== undefined ? company.totalSelections : 0,
+      mobileNo: company.mobileNo || "",
+      ...company,
+    });
+    setIsEditing(false);
+    setShowDeleteConfirm(false);
+  } else if (!isOpen && prevSyncState.isOpen) {
+    setPrevSyncState({ isOpen: false, company: null });
+  }
 
   if (!isOpen || !company) return null;
 

@@ -13,7 +13,9 @@ const ResumeSection = ({ profileData }) => {
         const parsed = JSON.parse(localStorage.getItem("resumeUpload") || "{}");
         savedStorageUrl = parsed?.url || "";
       }
-    } catch (e) { }
+    } catch (e) {
+      console.debug("Failed to read cached resume URL:", e);
+    }
   }
 
   const rawResumeUrl =

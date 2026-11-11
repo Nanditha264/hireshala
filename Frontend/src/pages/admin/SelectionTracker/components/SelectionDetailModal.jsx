@@ -1,5 +1,4 @@
-import React from "react";
-import { X, User, Briefcase, IndianRupee, MapPin, Calendar, Building, Phone, Mail, Award, CheckCircle2 } from "lucide-react";
+import { X, User, Briefcase, IndianRupee, MapPin, Calendar, Building, Phone, Mail, CheckCircle2 } from "lucide-react";
 
 export default function SelectionDetailModal({ isOpen, onClose, selection }) {
   if (!isOpen || !selection) return null;

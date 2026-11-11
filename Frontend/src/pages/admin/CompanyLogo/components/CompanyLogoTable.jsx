@@ -1,4 +1,3 @@
-import React from "react";
 import { Search, Pencil, Plus } from "lucide-react";
 import CompanyLogoBadge from "./CompanyLogoBadge";
 

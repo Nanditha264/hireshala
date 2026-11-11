@@ -104,7 +104,7 @@ function formatItemDate(dateVal, fallbackVal) {
 
 function formatLocationString(location) {
   if (!location) return "India";
-  let rawStr = "";
+  let rawStr;
   if (typeof location === "string") {
     rawStr = location;
   } else {

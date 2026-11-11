@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronsUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import ViewButton from '../common/ViewButton';
 

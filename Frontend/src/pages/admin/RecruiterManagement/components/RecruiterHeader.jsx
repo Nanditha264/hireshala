@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { Briefcase, Plus } from "lucide-react";
 import { AdminPageHeader } from "../../../../components/admin/common";
 

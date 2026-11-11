@@ -1,4 +1,3 @@
-import React from "react";
 import { SELECTION_TABS } from "../data/mockSelectionData";
 
 export default function SelectionTrackerTabs({ activeTab, onTabChange }) {

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Search, ChevronDown, X, RotateCcw, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ViewInternshipModal from './ViewInternshipModal';

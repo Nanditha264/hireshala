@@ -84,7 +84,9 @@ const ApplyOpportunityPage = ({
         }
         localStorage.removeItem("candidateResumeUrl");
       }
-    } catch (e) {}
+    } catch (e) {
+      console.debug("Failed to load cached resume URL:", e);
+    }
     return null;
   });
   const [confirmInfo, setConfirmInfo] = useState(false);
@@ -121,7 +123,9 @@ const ApplyOpportunityPage = ({
             });
             try {
               localStorage.setItem("candidateResumeUrl", existingValidation.formatted);
-            } catch (e) {}
+            } catch (e) {
+      console.debug("Failed to load cached resume URL:", e);
+    }
           }
         }
       }

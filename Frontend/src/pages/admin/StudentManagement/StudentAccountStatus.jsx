@@ -1,6 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { Users } from "lucide-react";
-import { AdminPageHeader } from "../../../components/admin/common";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import UserManagementStats from "./components/UserManagementStats";
 import UserManagementFilters from "./components/UserManagementFilters";
 import UserManagementTable from "./components/UserManagementTable";
@@ -204,11 +202,23 @@ const StudentAccountStatus = () => {
   }, [currentPage, pageSize, searchQuery, filters, activeMetricFilter]);
 
   useEffect(() => {
-    fetchStats();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchStats();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchStats]);
 
   useEffect(() => {
-    fetchUsers();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchUsers();
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchUsers]);
 
   // Client-side filtering fallback for mock data
@@ -660,7 +670,7 @@ const StudentAccountStatus = () => {
         console.error("Metric export error:", err);
       }
     },
-    [serverUsers, localUsers]
+    [serverUsers]
   );
 
   // Add new candidate account
@@ -808,12 +818,7 @@ const StudentAccountStatus = () => {
 
   return (
     <div className="space-y-5 font-['Inter',sans-serif]">
-      {/* 1. Reusable Page Header */}
-      <AdminPageHeader
-        title="User Management"
-        subtitle="Monitor registered candidate accounts, credentials, educational profiles, and account statuses."
-        icon={Users}
-      />
+
 
       {/* 2. Top 6 Metric Cards with click-to-filter & 1-click export */}
       <UserManagementStats

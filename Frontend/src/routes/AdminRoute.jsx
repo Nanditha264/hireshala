@@ -1,19 +1,14 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { Suspense, lazy } from "react";
 import AdminLayout from "../layouts/AdminLayout";
 import Loader from "../components/Common_ui/Loader/Loader";
 
-// Lazy-loaded Admin pages for maximum code splitting & performance
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
-const IndustryPartners = lazy(() => import("../pages/admin/Industry_Partners/Industry_Partners"));
 const Dashboard = lazy(() => import("../pages/admin/Dashboard/Dashboard"));
 const CorporateLaunchpad = lazy(() => import("../pages/admin/CorporateLaunchpad/CorporateLaunchpad"));
 const EnrollLaunchpadProgram = lazy(() => import("../pages/admin/EnrollLaunchpadProgram/EnrollLaunchpadProgram"));
-const ContentManagement = lazy(() => import("../pages/admin/ContentManagement/ContentManagement"));
 const RecruiterManagement = lazy(() => import("../pages/admin/RecruiterManagement/RecruiterManagement"));
 const Refund = lazy(() => import("../pages/admin/Dashboard/refund/Refund"));
-const SupportTicketsPage = lazy(() => import("../pages/admin/Dashboard/supporttickets/SupportTicketsPage"));
-const AddEmployer = lazy(() => import("../pages/admin/Dashboard/addemployer/AddEmployer"));
 const InternshipPostListing = lazy(() => import("../pages/admin/PostedInternshipListing/InternshipPostListing"));
 const StudentAccountStatus = lazy(() => import("../pages/admin/StudentManagement/StudentAccountStatus"));
 const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
@@ -34,59 +29,50 @@ const ManagedHiring = lazy(() => import("../pages/admin/managedhiring/ManagedHir
 const SelectionTracker = lazy(() => import("../pages/admin/SelectionTracker/SelectionTracker"));
 const PricingControls = lazy(() => import("../pages/admin/PricingControls/PricingControls"));
 const ManagerControl = lazy(() => import("../pages/admin/managercontrol/ManagerControl"));
-const PreJobControl = lazy(() => import("../pages/admin/PreJobControl/PreJobControl"));
 const ManagerDashboard = lazy(() => import("../pages/hrmanagerportal/ManagerDashboard"));
+
+const withSuspense = (element) => (
+  <Suspense fallback={<Loader />}>{element}</Suspense>
+);
 
 const AdminRouter = () => {
   return (
     <Routes>
-      {/* Common predictable /admin/login route is disabled to prevent automated guessing */}
       {/* Admin Layout (Pathless layout to avoid remounting on route transitions) */}
       <Route element={<AdminLayout />}>
         <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<Dashboard />} />
-        <Route path="industry-partners" element={<IndustryPartners />} />
-        <Route path="career-support" element={<CareerSupport />} />
-        <Route path="recruiter-account-status" element={<RecruiterAccountStatus />} />
-        <Route path="internship-posted-list" element={<InternshipPostListing />} />
-        <Route path="job-posted-list" element={<JobsPostListing />} />
-        <Route path="premium-internship-program" element={<EnquiryPremiumInternship />} />
-        <Route path="contact-us-enquiries" element={<ContactUsEnquiries />} />
-        <Route path="college-enquiries" element={<CollegeEnquiries />} />
-        <Route path="tpo-college-list" element={<CollegeEnquiries />} />
-        <Route path="company-enquiries" element={<CompanyEnquiries />} />
-        <Route path="managed-hiring-enquiries" element={<CompanyEnquiries />} />
-        <Route path="company-logo" element={<CompanyLogoManagement />} />
-        <Route path="enroll-internship-program" element={<EnrollInternshipProgram />} />
-        <Route path="corporate-launchpad-program" element={<CorporateLaunchpad />} />
-        <Route path="enroll-launchpad-program" element={<EnrollLaunchpadProgram />} />
-        <Route path="account-status-student" element={<StudentAccountStatus />} />
-        <Route path="user-management" element={<StudentAccountStatus />} />
-        <Route path="payment-management" element={<PaymentManagement />} />
-        <Route path="managed-hiring" element={<ManagedHiring />} />
-        <Route path="selection-tracker" element={<SelectionTracker />} />
-        <Route path="recruiter-account-management" element={<RecruiterManagement />} />
-        <Route path="role-and-permission" element={<RolePermission />} />
-        <Route path="profile" element={<MyProfile />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="pricing-controls" element={<PricingControls />} />
-        <Route path="portal-settings/pricing-controls" element={<PricingControls />} />
-        <Route path="total-sub-admin" element={<RoleandPermission />} />
-        <Route path="dashboard/support-tickets" element={<SupportTicketsPage />} />
-        <Route path="dashboard/add-employer" element={<AddEmployer />} />
-        <Route path="pre-job-control" element={<PreJobControl />} />
-        <Route path="manager-control" element={<ManagerControl />} />
-
-        <Route path="dashboard/refunds" element={<Refund />} />
+        <Route path="dashboard" element={withSuspense(<Dashboard />)} />
+        <Route path="career-support" element={withSuspense(<CareerSupport />)} />
+        <Route path="recruiter-account-status" element={withSuspense(<RecruiterAccountStatus />)} />
+        <Route path="internship-posted-list" element={withSuspense(<InternshipPostListing />)} />
+        <Route path="job-posted-list" element={withSuspense(<JobsPostListing />)} />
+        <Route path="premium-internship-program" element={withSuspense(<EnquiryPremiumInternship />)} />
+        <Route path="contact-us-enquiries" element={withSuspense(<ContactUsEnquiries />)} />
+        <Route path="college-enquiries" element={withSuspense(<CollegeEnquiries />)} />
+        <Route path="tpo-college-list" element={withSuspense(<CollegeEnquiries />)} />
+        <Route path="company-enquiries" element={withSuspense(<CompanyEnquiries />)} />
+        <Route path="managed-hiring-enquiries" element={withSuspense(<CompanyEnquiries />)} />
+        <Route path="company-logo" element={withSuspense(<CompanyLogoManagement />)} />
+        <Route path="enroll-internship-program" element={withSuspense(<EnrollInternshipProgram />)} />
+        <Route path="corporate-launchpad-program" element={withSuspense(<CorporateLaunchpad />)} />
+        <Route path="enroll-launchpad-program" element={withSuspense(<EnrollLaunchpadProgram />)} />
+        <Route path="account-status-student" element={withSuspense(<StudentAccountStatus />)} />
+        <Route path="user-management" element={withSuspense(<StudentAccountStatus />)} />
+        <Route path="payment-management" element={withSuspense(<PaymentManagement />)} />
+        <Route path="managed-hiring" element={withSuspense(<ManagedHiring />)} />
+        <Route path="selection-tracker" element={withSuspense(<SelectionTracker />)} />
+        <Route path="recruiter-account-management" element={withSuspense(<RecruiterManagement />)} />
+        <Route path="role-and-permission" element={withSuspense(<RolePermission />)} />
+        <Route path="profile" element={withSuspense(<MyProfile />)} />
+        <Route path="settings" element={withSuspense(<Settings />)} />
+        <Route path="pricing-controls" element={withSuspense(<PricingControls />)} />
+        <Route path="portal-settings/pricing-controls" element={withSuspense(<PricingControls />)} />
+        <Route path="total-sub-admin" element={withSuspense(<RoleandPermission />)} />
+        <Route path="manager-control" element={withSuspense(<ManagerControl />)} />
+        <Route path="hr-manager" element={withSuspense(<ManagerDashboard />)} />
+        <Route path="dashboard/refunds" element={withSuspense(<Refund />)} />
       </Route>
-      <Route
-        path="*"
-        element={
-          <Suspense fallback={<Loader fullscreen />}>
-            <NotFound />
-          </Suspense>
-        }
-      />
+      <Route path="*" element={withSuspense(<NotFound />)} />
     </Routes>
   );
 };

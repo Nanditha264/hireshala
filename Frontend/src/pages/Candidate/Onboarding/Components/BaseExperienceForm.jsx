@@ -39,7 +39,7 @@ const today = new Date().toISOString().split("T")[0];
       
       if (isInternship && (field === "joiningDate" || field === "duration")) {
         if (updated.joiningDate && updated.duration) {
-          const months = parseInt(updated.duration);
+          const months = parseInt(updated.duration, 10);
           if (!isNaN(months)) {
             const date = new Date(updated.joiningDate);
             date.setMonth(date.getMonth() + months);
@@ -164,7 +164,7 @@ const today = new Date().toISOString().split("T")[0];
   if (formData.joiningDate) {
     const minDate = new Date(formData.joiningDate);
     if (isInternship && formData.duration) {
-      const months = parseInt(formData.duration);
+      const months = parseInt(formData.duration, 10);
       if (!isNaN(months)) {
         minDate.setMonth(minDate.getMonth() + months);
       }

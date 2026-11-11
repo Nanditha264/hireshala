@@ -1,5 +1,5 @@
-import React, { useRef } from "react";
-import { ChevronDown, RotateCcw, Calendar } from "lucide-react";
+import { useRef } from "react";
+import { ChevronDown, RotateCcw } from "lucide-react";
 
 export default function CompanyEnquiriesFilter({
   filters,
@@ -18,6 +18,7 @@ export default function CompanyEnquiriesFilter({
         }
       }
     } catch (err) {
+      console.debug("Calendar picker unavailable:", err);
       ref?.current?.focus();
     }
   };

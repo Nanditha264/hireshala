@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import EnquiryStats from './EnquiryStats.jsx';
 import EnquiryToolbar from './EnquiryToolbar.jsx';
 import EnquiryTable from './EnquiryTable.jsx';
-import CommonPagination from '../common/CommonPagination.jsx';
+import { AdminPageHeader, CommonPagination, exportToCsv } from '../common';
 import EnquiryModal from './EnquiryModal.jsx';
 
 export default function EnquiryModule({
@@ -135,31 +135,22 @@ export default function EnquiryModule({
       'Status',
     ];
 
-    const csvRows = [
-      headers.join(','),
-      ...filteredAndSortedEnquiries.map((e) =>
-        [
-          e.sNo,
-          `"${e.uniqueId}"`,
-          `"${e.name}"`,
-          `"${e.email}"`,
-          `"${e.mobile || e.whatsapp}"`,
-          `"${e[categoryColumn.key] || ''}"`,
-          `"${e.enquiryDate}"`,
-          `"${e.status}"`,
-        ].join(',')
-      ),
-    ];
+    const rows = filteredAndSortedEnquiries.map((e) => [
+      e.sNo,
+      e.uniqueId,
+      e.name,
+      e.email,
+      e.mobile || e.whatsapp,
+      e[categoryColumn.key] || '',
+      e.enquiryDate,
+      e.status,
+    ]);
 
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${exportFilename}_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    exportToCsv(
+      `${exportFilename}_${new Date().toISOString().split('T')[0]}.csv`,
+      headers,
+      rows
+    );
   };
 
   const handleStatusUpdate = (id, newStatus) => {
@@ -175,18 +166,11 @@ export default function EnquiryModule({
     <div className="flex flex-col gap-6">
       {/* Header (Title & Subtitle) */}
       {(title || subtitle) && (
-        <div className="flex flex-col gap-1 w-full font-['Inter',sans-serif]">
-          {title && (
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              {title}
-            </h1>
-          )}
-          {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-500 font-normal mt-0.5">
-              {subtitle}
-            </p>
-          )}
-        </div>
+        <AdminPageHeader
+          variant="plain"
+          title={title}
+          subtitle={subtitle}
+        />
       )}
 
       {/* Top 3 Metric Stat Cards */}
