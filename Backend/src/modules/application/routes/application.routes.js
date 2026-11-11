@@ -4,6 +4,7 @@ import { validate } from "../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 import {
   createApplicationSchema,
+  validateCandidateApplicationsQuery,
   validateApplicationStatusBody,
   validateRecruiterApplicationsQuery,
 } from "../validations/application.validation.js";
@@ -94,7 +95,13 @@ router.post("/",
  *       200:
  *         description: Applications fetched successfully
  */
-router.get("/candidate", authMiddleware, requireCandidate, applicationController.getCandidateApplicationsController);
+router.get(
+  "/candidate",
+  authMiddleware,
+  requireCandidate,
+  validateCandidateApplicationsQuery,
+  applicationController.getCandidateApplicationsController,
+);
 
 /**
  * @swagger

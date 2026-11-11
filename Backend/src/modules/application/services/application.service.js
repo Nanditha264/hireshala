@@ -21,12 +21,30 @@ const applyForOpportunity = async (
 ) => {
 
   const candidateProfile = await findCandidateByUserId(candidateId);
-  if (candidateProfile) {
-    const completionPercentage = candidateProfile.profileCompletionPercentage ?? 0;
-    if (completionPercentage < 80) {
+  if (!candidateProfile) {
+    throw new ApiError(404, "Candidate profile not found.");
+  }
+
+  const completionPercentage = candidateProfile.profileCompletionPercentage ?? 0;
+  if (completionPercentage < 80) {
+    throw new ApiError(
+      400,
+      `Your profile completion is ${completionPercentage}%. You need at least 80% profile completion to apply for jobs and internships. Please complete your profile first.`
+    );
+  }
+
+  // Jobs must be published and within their optional application deadline.
+  if (data.applicationType === "JOB") {
+    const openJob = data.jobId
+      ? await JobRepository.findPublicJobById(data.jobId)
+      : null;
+    const deadline = openJob?.applicationEndDate;
+
+    if (!openJob || (deadline && new Date(deadline).getTime() <= Date.now())) {
       throw new ApiError(
         400,
-        `Your profile completion is ${completionPercentage}%. You need at least 80% profile completion to apply for jobs and internships. Please complete your profile first.`
+        "This job is not accepting applications.",
+        "JOB_NOT_OPEN"
       );
     }
   }
