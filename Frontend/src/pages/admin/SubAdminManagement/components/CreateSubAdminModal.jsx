@@ -1,0 +1,646 @@
+import { memo, useState, useMemo, useRef, useEffect, useCallback } from "react";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { AdminModal } from "../../../../components/admin/common";
+import {
+  ADMIN_PORTAL_MODULES,
+  computeAccessSummary,
+  normalizePermissions,
+} from "../subAdminModules";
+
+const formatIsoToDisplay = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+};
+
+const parseIsoDate = (iso) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  const [y, m, d] = iso.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setHours(0, 0, 0, 0);
+  return Number.isNaN(dt.getTime()) ? null : dt;
+};
+
+const INPUT_BASE =
+  "w-full px-3.5 py-2.5 text-[13.5px] bg-white border rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/15 transition";
+
+const getInputClass = (hasError) =>
+  `${INPUT_BASE} ${
+    hasError
+      ? "border-rose-400 focus:border-rose-500"
+      : "border-slate-200 focus:border-[#1565D8]"
+  }`;
+
+const FormField = memo(function FormField({ label, required, error, children }) {
+  return (
+    <div>
+      <label className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none">
+        {label} {required && <span className="text-rose-500">*</span>}
+      </label>
+      {children}
+      {error && <p className="text-[11.5px] text-rose-500 mt-1">{error}</p>}
+    </div>
+  );
+});
+
+const ExpiryDatePicker = memo(function ExpiryDatePicker({
+  value,
+  onChange,
+  error,
+}) {
+  const [open, setOpen] = useState(false);
+  const [viewDate, setViewDate] = useState(
+    () => parseIsoDate(value) || new Date()
+  );
+  const pickerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutsideClick = (e) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [open]);
+
+  const today = useMemo(() => {
+    const dt = new Date();
+    dt.setHours(0, 0, 0, 0);
+    return dt;
+  }, []);
+
+  const selectedDate = useMemo(() => parseIsoDate(value), [value]);
+
+  const { days, monthName } = useMemo(() => {
+    const monthStart = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+    const firstDay = monthStart.getDay();
+    const daysInMonth = new Date(
+      viewDate.getFullYear(),
+      viewDate.getMonth() + 1,
+      0
+    ).getDate();
+
+    const list = [];
+    for (let i = 0; i < firstDay; i += 1) list.push(null);
+    for (let d = 1; d <= daysInMonth; d += 1) list.push(d);
+
+    return {
+      days: list,
+      monthName: viewDate.toLocaleString("en-US", {
+        month: "long",
+        year: "numeric",
+      }),
+    };
+  }, [viewDate]);
+
+  const changeMonth = (amount) => {
+    setViewDate(
+      new Date(viewDate.getFullYear(), viewDate.getMonth() + amount, 1)
+    );
+  };
+
+  const handleDateSelect = (day) => {
+    if (!day) return;
+    const dayStr = String(day).padStart(2, "0");
+    const monthStr = String(viewDate.getMonth() + 1).padStart(2, "0");
+    onChange(`${viewDate.getFullYear()}-${monthStr}-${dayStr}`);
+    setOpen(false);
+  };
+
+  const displayValue = formatIsoToDisplay(value);
+
+  return (
+    <div className="relative" ref={pickerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`w-full px-3.5 py-2.5 text-[13.5px] bg-white border rounded-xl flex items-center justify-between text-left transition cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#1565D8]/15 ${
+          error
+            ? "border-rose-400 focus:border-rose-500"
+            : "border-slate-200 hover:border-slate-300 focus:border-[#1565D8]"
+        }`}
+      >
+        <span
+          className={
+            displayValue ? "text-slate-800 font-normal" : "text-slate-400"
+          }
+        >
+          {displayValue || "dd/mm/yyyy"}
+        </span>
+        <Calendar size={16} className="text-slate-400 shrink-0" />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 bottom-full mb-2 sm:bottom-auto sm:top-full sm:mt-1.5 z-50 w-[280px] bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5 font-['Inter',sans-serif]">
+          <div className="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              onClick={() => changeMonth(-1)}
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <span className="text-[13px] font-semibold text-slate-800">
+              {monthName}
+            </span>
+            <button
+              type="button"
+              onClick={() => changeMonth(1)}
+              className="w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-7 text-center text-[11px] font-medium text-slate-400 mb-1.5">
+            {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+              <div key={d} className="py-1">
+                {d}
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-1">
+            {days.map((day, idx) => {
+              if (!day) return <div key={`empty-${idx}`} />;
+              const thisDate = new Date(
+                viewDate.getFullYear(),
+                viewDate.getMonth(),
+                day
+              );
+              thisDate.setHours(0, 0, 0, 0);
+              const isSelected =
+                selectedDate && thisDate.getTime() === selectedDate.getTime();
+              const isToday = thisDate.getTime() === today.getTime();
+
+              return (
+                <button
+                  key={`day-${day}`}
+                  type="button"
+                  onClick={() => handleDateSelect(day)}
+                  className={`h-7 w-7 text-[12px] rounded-lg flex items-center justify-center transition cursor-pointer ${
+                    isSelected
+                      ? "bg-[#1565D8] text-white font-semibold"
+                      : isToday
+                        ? "border border-[#1565D8] text-[#1565D8] font-medium"
+                        : "text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
+
+const PermissionRow = memo(function PermissionRow({
+  module,
+  perm,
+  onTogglePage,
+  onToggleField,
+}) {
+  const isPageGranted = Boolean(perm?.page);
+
+  return (
+    <tr className="hover:bg-slate-50/70 transition-colors">
+      <td className="py-3 px-4">
+        <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={isPageGranted}
+            onChange={() => onTogglePage(module.id)}
+            className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 cursor-pointer accent-[#1565D8] shrink-0"
+          />
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="text-[13px] font-medium text-slate-700">
+              {module.label}
+            </span>
+            <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
+              {module.group}
+            </span>
+          </span>
+        </label>
+      </td>
+
+      <td className="py-3 px-4 whitespace-nowrap">
+        {isPageGranted ? (
+          <span className="text-[12.5px] font-medium text-emerald-600">
+            Granted
+          </span>
+        ) : (
+          <span className="text-[12.5px] font-normal text-slate-400">
+            Not granted
+          </span>
+        )}
+      </td>
+
+      {["view", "edit"].map((field) => (
+        <td key={field} className="py-3 px-4 whitespace-nowrap">
+          <label
+            className={`inline-flex items-center gap-2 select-none ${
+              isPageGranted
+                ? "cursor-pointer"
+                : "cursor-not-allowed opacity-45 pointer-events-none"
+            }`}
+          >
+            <input
+              type="checkbox"
+              disabled={!isPageGranted}
+              checked={Boolean(perm?.[field])}
+              onChange={() => onToggleField(module.id, field)}
+              className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 accent-[#1565D8] disabled:cursor-not-allowed"
+            />
+            <span
+              className={`text-[13px] capitalize ${
+                isPageGranted ? "text-slate-600" : "text-slate-400"
+              }`}
+            >
+              {field}
+            </span>
+          </label>
+        </td>
+      ))}
+    </tr>
+  );
+});
+
+export default function CreateSubAdminModal({
+  isOpen = true,
+  mode = "create",
+  initialData = null,
+  onClose,
+  onSave,
+}) {
+  const isEdit = mode === "edit";
+
+  const [formData, setFormData] = useState(() => ({
+    fullName: initialData?.name || "",
+    email: initialData?.email || "",
+    mobile: initialData?.mobile || "",
+    role: initialData?.role || "",
+    password: "",
+    confirmPassword: "",
+    expiryDate: initialData?.date || "",
+    accountStatus: initialData?.status || "Active",
+  }));
+
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [permissions, setPermissions] = useState(() =>
+    normalizePermissions(initialData?.permissions)
+  );
+
+  const { selectedPagesCount, viewAccessCount, editAccessCount } =
+    useMemo(() => {
+      let pages = 0;
+      let view = 0;
+      let edit = 0;
+
+      Object.values(permissions).forEach((perm) => {
+        if (perm.page || perm.view || perm.edit) pages += 1;
+        if (perm.view) view += 1;
+        if (perm.edit) edit += 1;
+      });
+
+      return {
+        selectedPagesCount: pages,
+        viewAccessCount: view,
+        editAccessCount: edit,
+      };
+    }, [permissions]);
+
+  const handleChange = useCallback((field, value) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: "" } : prev));
+  }, []);
+
+  const handleToggleModulePage = useCallback((moduleId) => {
+    setPermissions((prev) => {
+      const current = prev[moduleId] || {
+        page: false,
+        view: false,
+        edit: false,
+      };
+      const nextState = !current.page;
+      return {
+        ...prev,
+        [moduleId]: {
+          page: nextState,
+          view: nextState ? current.view : false,
+          edit: nextState ? current.edit : false,
+        },
+      };
+    });
+  }, []);
+
+  const handleTogglePermissionField = useCallback((moduleId, field) => {
+    setPermissions((prev) => {
+      const current = prev[moduleId] || {
+        page: false,
+        view: false,
+        edit: false,
+      };
+      if (!current.page) return prev;
+      return {
+        ...prev,
+        [moduleId]: {
+          ...current,
+          [field]: !current[field],
+        },
+      };
+    });
+  }, []);
+
+  const handleSetAllPermissions = useCallback((grantAll) => {
+    const updated = {};
+    ADMIN_PORTAL_MODULES.forEach((mod) => {
+      updated[mod.id] = { page: grantAll, view: grantAll, edit: grantAll };
+    });
+    setPermissions(updated);
+  }, []);
+
+  const handleSubmit = (e) => {
+    e?.preventDefault();
+    const newErrors = {};
+
+    if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
+    if (!formData.email.trim()) {
+      newErrors.email = "Email ID is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+    if (!formData.mobile.trim()) newErrors.mobile = "Mobile number is required";
+    if (!formData.role.trim()) newErrors.role = "Role is required";
+
+    if (!isEdit || formData.password) {
+      if (!formData.password) {
+        newErrors.password = "Password is required";
+      } else if (formData.password.length < 8) {
+        newErrors.password = "Password must be at least 8 characters";
+      }
+      if (!formData.confirmPassword && !isEdit) {
+        newErrors.confirmPassword = "Confirm password is required";
+      } else if (formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword = "Passwords do not match";
+      }
+    }
+
+    if (!formData.expiryDate) {
+      newErrors.expiryDate = "Expiry date is required";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
+    onSave?.({
+      ...formData,
+      id: initialData?.id,
+      permissions,
+      accessSummary: computeAccessSummary(permissions),
+    });
+
+    onClose?.();
+  };
+
+  const isStatusActive = formData.accountStatus === "Active";
+
+  const modalFooter = (
+    <>
+      <button
+        type="button"
+        onClick={onClose}
+        className="px-4 py-2 text-[13.5px] font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        onClick={handleSubmit}
+        className="px-5 py-2 text-[13.5px] font-semibold text-white bg-[#012C95] hover:bg-[#002068] rounded-xl shadow-xs transition cursor-pointer active:scale-[0.98]"
+      >
+        {isEdit ? "Save Changes" : "Create Account"}
+      </button>
+    </>
+  );
+
+  return (
+    <AdminModal
+      isOpen={isOpen}
+      onClose={onClose}
+      maxWidth="max-w-4xl"
+      title={isEdit ? "Sub Admin Account Details" : "Create Sub Admin Account"}
+      footer={modalFooter}
+    >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* SECTION 1: ACCOUNT DETAILS */}
+        <div>
+          <h3 className="text-[14px] font-semibold text-slate-800 mb-3.5">
+            Account Details
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
+            <FormField label="Full Name" required error={errors.fullName}>
+              <input
+                type="text"
+                value={formData.fullName}
+                onChange={(e) => handleChange("fullName", e.target.value)}
+                placeholder="Enter full name"
+                className={getInputClass(errors.fullName)}
+              />
+            </FormField>
+
+            <FormField label="Email ID" required error={errors.email}>
+              <input
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleChange("email", e.target.value)}
+                placeholder="Enter email address"
+                className={getInputClass(errors.email)}
+              />
+            </FormField>
+
+            <FormField label="Mobile Number" required error={errors.mobile}>
+              <input
+                type="tel"
+                value={formData.mobile}
+                onChange={(e) => handleChange("mobile", e.target.value)}
+                placeholder="Enter mobile number"
+                className={getInputClass(errors.mobile)}
+              />
+            </FormField>
+
+            <FormField label="Role" required error={errors.role}>
+              <input
+                type="text"
+                value={formData.role}
+                onChange={(e) => handleChange("role", e.target.value)}
+                placeholder="e.g. Operations Executive"
+                className={getInputClass(errors.role)}
+              />
+            </FormField>
+
+            <FormField
+              label={isEdit ? "New Password" : "Password"}
+              required={!isEdit}
+              error={errors.password}
+            >
+              <div className="flex items-center gap-2">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={formData.password}
+                  onChange={(e) => handleChange("password", e.target.value)}
+                  placeholder={
+                    isEdit
+                      ? "Leave blank to keep current"
+                      : "Minimum 8 characters"
+                  }
+                  className={getInputClass(errors.password)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="px-3.5 py-2.5 text-[13px] font-medium text-slate-600 hover:text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition cursor-pointer shrink-0"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </FormField>
+
+            <FormField
+              label={isEdit ? "Confirm New Password" : "Confirm Password"}
+              required={!isEdit}
+              error={errors.confirmPassword}
+            >
+              <input
+                type="password"
+                value={formData.confirmPassword}
+                onChange={(e) =>
+                  handleChange("confirmPassword", e.target.value)
+                }
+                placeholder={
+                  isEdit ? "Confirm new password" : "Re-enter password"
+                }
+                className={getInputClass(errors.confirmPassword)}
+              />
+            </FormField>
+
+            <FormField label="Expiry Date" required error={errors.expiryDate}>
+              <ExpiryDatePicker
+                value={formData.expiryDate}
+                onChange={(val) => handleChange("expiryDate", val)}
+                error={errors.expiryDate}
+              />
+            </FormField>
+
+            <FormField label="Account Status">
+              {isEdit ? (
+                <div className="flex items-center gap-3 h-[42px]">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isStatusActive}
+                    onClick={() =>
+                      handleChange(
+                        "accountStatus",
+                        isStatusActive ? "Inactive" : "Active"
+                      )
+                    }
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 ${
+                      isStatusActive ? "bg-emerald-600" : "bg-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-200 ${
+                        isStatusActive ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                  <span className="text-[13.5px] font-medium text-slate-800">
+                    {formData.accountStatus}
+                  </span>
+                </div>
+              ) : (
+                <select
+                  value={formData.accountStatus}
+                  onChange={(e) =>
+                    handleChange("accountStatus", e.target.value)
+                  }
+                  className="w-full px-3.5 py-2.5 text-[13.5px] bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/15 focus:border-[#1565D8] transition cursor-pointer"
+                >
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              )}
+            </FormField>
+          </div>
+        </div>
+
+        {/* SECTION 2: MODULE / ASSIGN PERMISSIONS */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-[14px] font-semibold text-slate-800">
+              {isEdit ? "Assign Permissions" : "Module Permissions"}
+            </h3>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleSetAllPermissions(true)}
+                className="px-3 py-1.5 text-[12.5px] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+              >
+                Select All
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSetAllPermissions(false)}
+                className="px-3 py-1.5 text-[12.5px] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition cursor-pointer"
+              >
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <div className="border border-slate-200/90 rounded-xl overflow-x-auto bg-white">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider select-none">
+                  <th className="py-3 px-4 whitespace-nowrap">
+                    Admin Portal Page
+                  </th>
+                  <th className="py-3 px-4 whitespace-nowrap">Page Access</th>
+                  <th className="py-3 px-4 whitespace-nowrap">View Access</th>
+                  <th className="py-3 px-4 whitespace-nowrap">Edit Access</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-[13px] text-slate-700">
+                {ADMIN_PORTAL_MODULES.map((module) => (
+                  <PermissionRow
+                    key={module.id}
+                    module={module}
+                    perm={permissions[module.id]}
+                    onTogglePage={handleToggleModulePage}
+                    onToggleField={handleTogglePermissionField}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="text-[12.5px] text-slate-500 mt-2.5 select-none">
+            {selectedPagesCount} pages selected • {viewAccessCount} view access •{" "}
+            {editAccessCount} edit access
+          </div>
+        </div>
+
+        <button type="submit" className="hidden" />
+      </form>
+    </AdminModal>
+  );
+}

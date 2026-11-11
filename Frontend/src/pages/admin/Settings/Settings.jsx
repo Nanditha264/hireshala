@@ -167,11 +167,6 @@ const Settings = () => {
           }}
         />
 
-        {/* Card 2: Email & Deliverability Configuration */}
-        <EmailDeliverabilityCard
-          onSendTestMail={() => setActiveModal("send_test_mail")}
-        />
-
         {/* Card 3: Admin Profile */}
         <AdminProfileCard
           profile={adminProfile}
@@ -184,16 +179,10 @@ const Settings = () => {
         />
 
         {/* Card 4: Security Settings */}
-        <SecuritySettingsCard
-          is2FAEnabled={is2FAEnabled}
-          onToggle2FA={handleToggle2FA}
-        />
+
 
         {/* Card 5: Sub-Admin Active Login Sessions */}
-        <SubAdminSessionsCard
-          sessions={sessions}
-          onRevokeSession={handleRevokeSession}
-        />
+
       </div>
 
       {/* Modals */}
@@ -205,13 +194,7 @@ const Settings = () => {
         onSave={handleSaveGeneral}
       />
 
-      <SendTestMailModal
-        isOpen={activeModal === "send_test_mail"}
-        onClose={() => setActiveModal(null)}
-        email={testMailAddress}
-        setEmail={setTestMailAddress}
-        onSend={handleSendTestMail}
-      />
+
 
       <UpdateProfileModal
         isOpen={activeModal === "update_profile"}

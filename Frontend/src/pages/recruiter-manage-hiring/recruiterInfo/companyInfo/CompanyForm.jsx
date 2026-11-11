@@ -8,7 +8,7 @@ import {
   ERROR_CLASS as ERROR_CLASSES,
 } from "../formConstants";
 import { companyInfo } from "../../../../services/recuriter/recruiter-profile";
-import { INITIAL_COMPANY_DIRECTORY } from "../../../admin/CompanyLogo/data/mockCompanyDirectoryData";
+import { INITIAL_COMPANY_DIRECTORY } from "../../../admin/PartnerCompanies/data/mockCompanyDirectoryData";
 
 const sanitizePhoneNumber = (value, maxLength = 10) =>
   value.replace(/\D/g, "").slice(0, maxLength);

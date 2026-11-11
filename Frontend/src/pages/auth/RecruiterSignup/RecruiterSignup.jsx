@@ -6,7 +6,7 @@ import RecruiterLeftHero from "../components/RecruiterLeftHero";
 import { sendOtpHandler } from "../../../services/recuriter/recruiter-auth";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import BackButton from "../CandidateLogin/components/BackButton";
-import { INITIAL_COMPANY_DIRECTORY } from "../../admin/CompanyLogo/data/mockCompanyDirectoryData";
+import { INITIAL_COMPANY_DIRECTORY } from "../../admin/PartnerCompanies/data/mockCompanyDirectoryData";
 
 import {
   Mail,

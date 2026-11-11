@@ -119,7 +119,7 @@ function OperationsMonitoringSection() {
           subtitle="All student, company and service enquiries"
           rightAction={{
             label: "View all enquiries",
-            onClick: () => navigate("/admin/contact-us-enquiries"),
+            onClick: () => navigate("/admin/student-enquiries"),
           }}
         />
 
