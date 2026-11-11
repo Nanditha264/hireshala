@@ -1,4 +1,3 @@
-import React from "react";
 
 export default function CompanyLogoBadge({ company, className = "" }) {
   const { name, logoImg, logoUrl, logoKey } = company || {};

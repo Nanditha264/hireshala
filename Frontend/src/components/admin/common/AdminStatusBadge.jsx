@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 
 const STATUS_THEMES = {
   active: "bg-emerald-50 text-emerald-600 border-emerald-200/60",

@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { X, ChevronsUpDown, Mail, Phone, GraduationCap, Calendar, Hash } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { X, ChevronsUpDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
 import CandidateViewModal from '../../../../components/admin/common/CandidateViewModal';
@@ -359,10 +359,12 @@ export default function ApplicationsModal({ isOpen, onClose, internship }) {
     });
   }, [defaultApplicants, searchTerm, statusFilter]);
 
-  // Reset page when search or status filter changes
-  useEffect(() => {
+  const [prevApplicantFilterKey, setPrevApplicantFilterKey] = useState(`${searchTerm}|${statusFilter}`);
+  const applicantFilterKey = `${searchTerm}|${statusFilter}`;
+  if (applicantFilterKey !== prevApplicantFilterKey) {
+    setPrevApplicantFilterKey(applicantFilterKey);
     setCurrentPage(1);
-  }, [searchTerm, statusFilter]);
+  }
 
   // Pagination calculations
   const totalPages = Math.ceil(filteredApplicants.length / rowsPerPage) || 1;

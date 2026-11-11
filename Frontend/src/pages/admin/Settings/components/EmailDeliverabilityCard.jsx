@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Mail, Send, Server, Eye, EyeOff, CheckCircle2 } from "lucide-react";
 
 const EmailDeliverabilityCard = ({ onSendTestMail }) => {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Search, ChevronDown, X, RotateCcw, Info } from 'lucide-react';
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
 

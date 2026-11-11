@@ -1,4 +1,3 @@
-import React from "react";
 import { Shield, Smartphone, History } from "lucide-react";
 
 const AccountSecurityCard = () => {

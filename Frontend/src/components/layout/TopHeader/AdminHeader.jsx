@@ -264,7 +264,7 @@ export default function AdminHeader({ toggleSidebar }) {
       {/* Logout Modal */}
       <LogoutModal
         isOpen={isLogoutModalOpen}
-        onClose={() => setIsLogoutModalOpen(false)}
+        onClose={closeLogoutModal}
         onConfirm={handleSignOut}
         panelName="the admin portal"
       />

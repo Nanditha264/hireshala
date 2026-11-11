@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 
 // Reusable MetricCard component with direct export icon and click-to-filter
 export const MetricCard = memo(function MetricCard({
@@ -7,7 +7,6 @@ export const MetricCard = memo(function MetricCard({
   value,
   isActive = false,
   onClick,
-  onExport,
 }) {
   return (
     <div

@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import toast from "react-hot-toast";
+import { AdminPageHeader, exportToCsv } from "../../../components/admin/common";
 import StatsCards from "./components/StatsCards";
 import CompanyTable from "./components/CompanyTable";
 import AddCompanyModal from "./components/AddCompanyModal";
@@ -114,28 +115,17 @@ export default function Industry_Partners() {
 
     const rows = companies.map((c, index) => [
       index + 1,
-      `"${c.name}"`,
-      `"${c.website}"`,
-      `"${c.industry}"`,
+      c.name,
+      c.website,
+      c.industry,
       c.recruiters,
       c.activeJobs,
       c.applications,
-      `"${c.status}"`,
-      `"${c.lastActivity}"`,
+      c.status,
+      c.lastActivity,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `industry_partners_${Date.now()}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
+    exportToCsv(`industry_partners_${Date.now()}.csv`, headers, rows);
     toast.success("CSV file downloaded successfully!");
   };
 
@@ -147,9 +137,11 @@ export default function Industry_Partners() {
   return (
     <div className="w-full space-y-4 sm:space-y-6 pb-12">
       {/* Title Header (Mobile View Only) */}
-      <h1 className="font-['Inter'] font-bold text-[23px] leading-[32px] tracking-normal align-middle text-[#002068] block sm:hidden">
-        Industry Partners Management
-      </h1>
+      <AdminPageHeader
+        variant="plain"
+        title="Industry Partners Management"
+        className="sm:hidden"
+      />
 
       {/* Top Metric Stats Cards */}
       <StatsCards stats={stats} />

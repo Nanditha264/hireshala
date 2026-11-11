@@ -1,24 +1,32 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { X, CheckCircle2 } from "lucide-react";
 
+const getInitialCompanyForm = (enquiry) => ({
+  companyName: enquiry?.companyName || "",
+  contactPerson: enquiry?.contactPerson || "",
+  workEmail: enquiry?.workEmail || "",
+  mobileNo: enquiry?.mobileNo || "",
+  hiringType: enquiry?.hiringType || "Full-time",
+  jobRole: enquiry?.jobRole || "",
+  openings: enquiry?.openings || 1,
+  jobLocation: enquiry?.jobLocation || "",
+  salaryRange: enquiry?.salaryRange || "",
+  timeline: enquiry?.timeline || "1–2 months",
+  notes: enquiry?.notes || "",
+});
+
 export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
-  if (!isOpen || !enquiry) return null;
-
-  const [formData, setFormData] = useState({
-    companyName: enquiry.companyName || "",
-    contactPerson: enquiry.contactPerson || "",
-    workEmail: enquiry.workEmail || "",
-    mobileNo: enquiry.mobileNo || "",
-    hiringType: enquiry.hiringType || "Full-time",
-    jobRole: enquiry.jobRole || "",
-    openings: enquiry.openings || 1,
-    jobLocation: enquiry.jobLocation || "",
-    salaryRange: enquiry.salaryRange || "",
-    timeline: enquiry.timeline || "1–2 months",
-    notes: enquiry.notes || "",
-  });
-
+  const [prevEnquiryId, setPrevEnquiryId] = useState(null);
+  const [formData, setFormData] = useState(() => getInitialCompanyForm(enquiry));
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  if (enquiry && enquiry.id !== prevEnquiryId) {
+    setPrevEnquiryId(enquiry.id);
+    setFormData(getInitialCompanyForm(enquiry));
+    setSavedSuccess(false);
+  }
+
+  if (!isOpen || !enquiry) return null;
 
   const handleChange = (field, val) => {
     setFormData((prev) => ({ ...prev, [field]: val }));

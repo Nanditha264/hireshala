@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -12,7 +12,7 @@ export default function ViewInternshipModal({
   // Normalize responsibilities: cleanly handle strings with \n, arrays, and bullet points
   const normalizedResponsibilities = useMemo(() => {
     if (!internship) return [];
-    let rawItems = [];
+    let rawItems;
     if (Array.isArray(internship.responsibilities)) {
       rawItems = internship.responsibilities.flatMap((r) =>
         typeof r === 'string' ? r.split(/\\n|\n/) : [r]
@@ -27,7 +27,7 @@ export default function ViewInternshipModal({
       ];
     }
     return rawItems
-      .map((item) => (typeof item === 'string' ? item.replace(/^[•\-\*]\s*/, '').trim() : item))
+      .map((item) => (typeof item === 'string' ? item.replace(/^[•\-*]\s*/, '').trim() : item))
       .filter(Boolean);
   }, [internship]);
 

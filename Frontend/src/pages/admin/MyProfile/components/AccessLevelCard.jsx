@@ -1,4 +1,3 @@
-import React from "react";
 import { KeyRound, CheckCircle2, XCircle } from "lucide-react";
 
 const AccessLevelCard = () => {

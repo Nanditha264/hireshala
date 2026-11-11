@@ -1,10 +1,9 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import {
   X,
   Building2,
   Briefcase,
   MapPin,
-  Calendar,
   GraduationCap,
   Users,
   Clock,

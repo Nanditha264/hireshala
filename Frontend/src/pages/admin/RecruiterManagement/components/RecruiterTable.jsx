@@ -1,12 +1,10 @@
-import React, {
+import {
   useMemo,
   useState,
   useCallback,
-  useEffect,
 } from "react";
 
 import {
-  Search,
   CalendarDays,
   Download,
   RotateCcw,
@@ -53,9 +51,11 @@ const RecruiterTable = ({
   // SYNC DATA
   // =========================
 
-  useEffect(() => {
+  const [prevRecruiters, setPrevRecruiters] = useState(recruiters);
+  if (recruiters !== prevRecruiters) {
+    setPrevRecruiters(recruiters);
     setRecruiterList(recruiters);
-  }, [recruiters]);
+  }
 
   // =========================
   // DROPDOWN OPTIONS
@@ -338,34 +338,6 @@ const RecruiterTable = ({
     );
 
   // =========================
-  // STATUS CLASS
-  // =========================
-
-  const getStatusClass = useCallback(
-    (itemStatus) => {
-      switch (
-      itemStatus?.toLowerCase()
-      ) {
-        case "active":
-          return "text-[#00A63C]";
-
-        case "hold":
-          return "text-[#FF1717]";
-
-        case "pending":
-          return "text-[#F59E0B]";
-
-        case "inactive":
-          return "text-[#F59E0B]";
-
-        default:
-          return "text-[#6B7280]";
-      }
-    },
-    []
-  );
-
-  // =========================
   // RESET
   // =========================
 
@@ -378,9 +350,7 @@ const RecruiterTable = ({
       setCurrentPage(1);
     }, []);
 
-  // =========================
-  // UI
-  // =========================
+
 
   return (
     <div className="mt-4 w-full overflow-hidden rounded-[14px] border border-[#E5E7EB] bg-white shadow-[0_1px_3px_0px_#0000001A]">

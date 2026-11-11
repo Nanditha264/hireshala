@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useRef } from "react";
 import { Download, ChevronDown } from "lucide-react";
 import {
   COMPANY_OPTIONS,
@@ -29,6 +29,7 @@ export default function SelectionTrackerFilters({
         }
       }
     } catch (err) {
+      console.debug("Date picker unavailable:", err);
       ref.current?.focus();
     }
   };

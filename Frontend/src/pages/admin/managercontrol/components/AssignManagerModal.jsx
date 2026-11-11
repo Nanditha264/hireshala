@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { X, ChevronDown } from "lucide-react";
 
 export default function AssignManagerModal({
@@ -8,17 +8,22 @@ export default function AssignManagerModal({
   managers = [],
   onSaveAssignment,
 }) {
+  const activeManagers = useMemo(
+    () => managers.filter((m) => m.status === "Active"),
+    [managers]
+  );
+
+  const [prevHrId, setPrevHrId] = useState(null);
   const [selectedManagerId, setSelectedManagerId] = useState("");
 
-  const activeManagers = managers.filter((m) => m.status === "Active");
-
-  useEffect(() => {
-    if (hrAccount) {
-      setSelectedManagerId(
-        hrAccount.assignedManagerId || (activeManagers[0]?.id ?? "")
-      );
-    }
-  }, [hrAccount, activeManagers]);
+  if (isOpen && hrAccount && hrAccount.id !== prevHrId) {
+    setPrevHrId(hrAccount.id);
+    setSelectedManagerId(
+      hrAccount.assignedManagerId || (activeManagers[0]?.id ?? "")
+    );
+  } else if (!isOpen && prevHrId !== null) {
+    setPrevHrId(null);
+  }
 
   if (!isOpen || !hrAccount) return null;
 

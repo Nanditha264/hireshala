@@ -145,7 +145,7 @@ export const generateLaunchpadEnquiries = (totalCount = 620) => {
   for (let i = 1; i <= totalCount; i++) {
     const base = BASE_LAUNCHPAD_ENQUIRIES[(i - 1) % BASE_LAUNCHPAD_ENQUIRIES.length];
 
-    let status = "Resolved";
+    let status;
     if (i <= 10) {
       status = base.status;
       if (status === "Pending") pendingCount++;

@@ -1,8 +1,6 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import toast from "react-hot-toast";
-import { RotateCcw, Save, SlidersHorizontal } from "lucide-react";
 import { initialPricingData } from "./data/pricingControlsData";
-import { AdminPageHeader } from "../../../components/admin/common";
 import PricingCard from "./components/PricingCard";
 import EditPricingModal from "./components/EditPricingModal";
 
@@ -12,7 +10,7 @@ export default function PricingControls() {
       const saved = localStorage.getItem("hireshala_pricing_controls");
       if (saved) return JSON.parse(saved);
     } catch (e) {
-      // fallback to initial
+      console.debug("Failed to read pricing controls:", e);
     }
     return initialPricingData;
   });
@@ -64,25 +62,6 @@ export default function PricingControls() {
     });
   }, []);
 
-  const handleReset = useCallback(() => {
-    setPricingData(initialPricingData);
-    try {
-      localStorage.removeItem("hireshala_pricing_controls");
-    } catch {
-      // ignore
-    }
-    toast.success("Settings reset to defaults");
-  }, []);
-
-  const handleSaveChangesAll = useCallback(() => {
-    try {
-      localStorage.setItem("hireshala_pricing_controls", JSON.stringify(pricingData));
-      toast.success("All pricing settings saved successfully");
-    } catch (e) {
-      toast.error("Failed to save settings");
-    }
-  }, [pricingData]);
-
   // Dynamically group items
   const recruiterCards = useMemo(
     () => Object.values(pricingData).filter((item) => item.section === "recruiter"),
@@ -97,32 +76,7 @@ export default function PricingControls() {
   return (
     <div className="space-y-5 pb-12 font-['Inter',sans-serif] max-w-7xl mx-auto">
       {/* Reusable Clean Light Header */}
-      <AdminPageHeader
-        title="Pricing Controls"
-        subtitle="Manage platform monetization limits, job posting quotas, and candidate career program pricing."
-        icon={SlidersHorizontal}
-        actions={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-normal text-slate-600 hover:text-slate-800 bg-white hover:bg-slate-50 border border-slate-200/90 rounded-lg transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-              <span>Reset Defaults</span>
-            </button>
 
-            <button
-              type="button"
-              onClick={handleSaveChangesAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#005DF6] hover:bg-blue-700 rounded-lg shadow-2xs transition-colors cursor-pointer"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>Save All</span>
-            </button>
-          </div>
-        }
-      />
 
       {/* Section 1: Recruiter Pricing (Dynamic) */}
       {recruiterCards.length > 0 && (

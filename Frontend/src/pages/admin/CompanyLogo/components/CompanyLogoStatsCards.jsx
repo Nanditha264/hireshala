@@ -1,4 +1,3 @@
-import React from "react";
 
 export default function CompanyLogoStatsCards({
   totalCompanies = 0,

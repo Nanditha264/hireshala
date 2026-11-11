@@ -1,22 +1,5 @@
-import React, { memo, useState, useEffect, useMemo } from "react";
-import {
-  X,
-  Printer,
-  Edit,
-  ShieldCheck,
-  Ban,
-  Download,
-  ExternalLink,
-  ChevronRight,
-  User,
-  GraduationCap,
-  Briefcase,
-  Compass,
-  FileText,
-  CreditCard,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { memo, useState } from "react";
+import { X, ExternalLink } from "lucide-react";
 import toast from "react-hot-toast";
 
 // Helper to generate initials from full name
@@ -103,50 +86,51 @@ function EditCandidateModal({ isOpen, onClose, candidate, onSave }) {
     profilePercentage: 85,
   });
 
-  useEffect(() => {
-    if (candidate) {
-      setFormData({
-        name: candidate.name || candidate.fullName || "Aditi Sharma",
-        email: candidate.email || "aditi@example.com",
-        mobileNo: candidate.mobileNo || candidate.phone || "9876543210",
-        gender: candidate.gender || "Female",
-        dob: candidate.dob || candidate.dateOfBirth || "12 May 2002",
-        passingYear: String(candidate.passingYear || "2027"),
-        currentState: candidate.currentState || "Madhya Pradesh",
-        currentCity: candidate.currentCity || "Bhopal",
-        birthplaceState: candidate.birthplaceState || "Madhya Pradesh",
-        collegeState: candidate.collegeState || "Madhya Pradesh",
-        collegeName: candidate.collegeName || "ABC Institute of Technology",
-        degree: candidate.degree || "B.Tech - Computer Science",
-        tenthPercentage: candidate.tenthPercentage || "Above 60%",
-        twelfthPercentage: candidate.twelfthPercentage || "Above 60%",
-        internshipExp: candidate.internshipExp || "Yes",
-        fullTimeExp: candidate.fullTimeExp || "No",
-        totalExp: candidate.totalExp || "Fresher",
-        whichRoleLookingFor:
-          candidate.whichRoleLookingFor ||
-          candidate.role ||
-          candidate.preferredProfile ||
-          "Software Developer",
-        openToWork:
-          String(candidate.openToWork || "").toLowerCase().includes("no")
-            ? "No"
-            : "Yes",
-        opportunities:
-          candidate.opportunities ||
-          candidate.opportunity ||
-          "Internship",
-        address:
-          candidate.address ||
-          `${candidate.currentCity || "Bhopal"}, ${candidate.currentState || "Madhya Pradesh"}`,
-        status: candidate.status || "Active",
-        profilePercentage:
-          typeof candidate.profilePercentage === "number"
-            ? candidate.profilePercentage
-            : parseInt(candidate.profilePercentage, 10) || 85,
-      });
-    }
-  }, [candidate, isOpen]);
+  const [prevCandidateSyncKey, setPrevCandidateSyncKey] = useState(null);
+  const candidateSyncKey = isOpen && candidate ? candidate : null;
+  if (candidateSyncKey && candidateSyncKey !== prevCandidateSyncKey) {
+    setPrevCandidateSyncKey(candidateSyncKey);
+    setFormData({
+      name: candidate.name || candidate.fullName || "Aditi Sharma",
+      email: candidate.email || "aditi@example.com",
+      mobileNo: candidate.mobileNo || candidate.phone || "9876543210",
+      gender: candidate.gender || "Female",
+      dob: candidate.dob || candidate.dateOfBirth || "12 May 2002",
+      passingYear: String(candidate.passingYear || "2027"),
+      currentState: candidate.currentState || "Madhya Pradesh",
+      currentCity: candidate.currentCity || "Bhopal",
+      birthplaceState: candidate.birthplaceState || "Madhya Pradesh",
+      collegeState: candidate.collegeState || "Madhya Pradesh",
+      collegeName: candidate.collegeName || "ABC Institute of Technology",
+      degree: candidate.degree || "B.Tech - Computer Science",
+      tenthPercentage: candidate.tenthPercentage || "Above 60%",
+      twelfthPercentage: candidate.twelfthPercentage || "Above 60%",
+      internshipExp: candidate.internshipExp || "Yes",
+      fullTimeExp: candidate.fullTimeExp || "No",
+      totalExp: candidate.totalExp || "Fresher",
+      whichRoleLookingFor:
+        candidate.whichRoleLookingFor ||
+        candidate.role ||
+        candidate.preferredProfile ||
+        "Software Developer",
+      openToWork:
+        String(candidate.openToWork || "").toLowerCase().includes("no")
+          ? "No"
+          : "Yes",
+      opportunities:
+        candidate.opportunities ||
+        candidate.opportunity ||
+        "Internship",
+      address:
+        candidate.address ||
+        `${candidate.currentCity || "Bhopal"}, ${candidate.currentState || "Madhya Pradesh"}`,
+      status: candidate.status || "Active",
+      profilePercentage:
+        typeof candidate.profilePercentage === "number"
+          ? candidate.profilePercentage
+          : parseInt(candidate.profilePercentage, 10) || 85,
+    });
+  }
 
   if (!isOpen) return null;
 
@@ -389,22 +373,21 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   user,
   onClose,
   onBlock,
-  onDelete,
   onUpdateUser,
 }) {
   const [activeTab, setActiveTab] = useState("Overview");
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [prevUserRef, setPrevUserRef] = useState(user);
   const [candidateData, setCandidateData] = useState(() => user || {});
   const [localBlocked, setLocalBlocked] = useState(
     Boolean(user?.isBlocked || user?.status === "Blocked")
   );
 
-  useEffect(() => {
-    if (user) {
-      setCandidateData(user);
-      setLocalBlocked(Boolean(user.isBlocked || user.status === "Blocked"));
-    }
-  }, [user]);
+  if (user && user !== prevUserRef) {
+    setPrevUserRef(user);
+    setCandidateData(user);
+    setLocalBlocked(Boolean(user.isBlocked || user.status === "Blocked"));
+  }
 
   if (!user) return null;
 
@@ -516,7 +499,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                       {candidateName}
                     </h3>
                     <p className="text-xs text-slate-500 font-normal mt-1">
-                      Portal ID: <span className="font-mono font-medium text-slate-700">{uniqueId}</span> · Candidate · {city}, {state}
+                      Unique ID: <span className="font-mono font-medium text-slate-700">{uniqueId}</span> · Candidate · {city}, {state}
                     </p>
                     <p className="text-xs text-slate-400 font-normal mt-0.5">
                       Account created: {accountCreated} · Last login: {lastLogin}
@@ -756,7 +739,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
 
                         <div>
                           <span className="text-[11px] font-medium text-slate-400 block mb-0.5">
-                            Portal ID
+                            Unique ID
                           </span>
                           <span className="text-xs font-bold text-slate-900 font-mono block">
                             {uniqueId}

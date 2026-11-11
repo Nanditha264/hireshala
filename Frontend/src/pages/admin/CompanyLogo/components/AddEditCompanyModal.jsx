@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Building2, UploadCloud } from "lucide-react";
 
 export default function AddEditCompanyModal({
@@ -11,8 +11,10 @@ export default function AddEditCompanyModal({
   const [logoUrl, setLogoUrl] = useState("");
   const [visible, setVisible] = useState(true);
   const [errors, setErrors] = useState({});
+  const [prevSyncState, setPrevSyncState] = useState({ isOpen: false, company: null });
 
-  useEffect(() => {
+  if (isOpen && (!prevSyncState.isOpen || prevSyncState.company !== company)) {
+    setPrevSyncState({ isOpen, company });
     if (company) {
       setName(company.name || "");
       setLogoUrl(company.logoUrl || "");
@@ -23,7 +25,9 @@ export default function AddEditCompanyModal({
       setVisible(true);
     }
     setErrors({});
-  }, [company, isOpen]);
+  } else if (!isOpen && prevSyncState.isOpen) {
+    setPrevSyncState({ isOpen: false, company: null });
+  }
 
   if (!isOpen) return null;
 

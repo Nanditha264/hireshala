@@ -1,4 +1,3 @@
-import React from "react";
 import { History, Laptop, Smartphone, Monitor, Trash2 } from "lucide-react";
 
 const SubAdminSessionsCard = ({ sessions, onRevokeSession }) => {

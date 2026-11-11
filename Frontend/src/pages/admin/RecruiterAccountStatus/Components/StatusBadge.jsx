@@ -1,6 +1,5 @@
-import React from 'react';
 
-export default function StatusBadge({ status, accessBlocked }) {
+export default function StatusBadge({ status }) {
   const norm = (status || '').toLowerCase();
 
   if (norm.includes('pending')) {

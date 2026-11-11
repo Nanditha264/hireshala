@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Search, ChevronDown, X, RotateCcw, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { jobsData as initialJobsData } from './mock.js';
@@ -382,21 +382,6 @@ export default function JobsTable({
     }
   };
 
-  const getPostTypeBadge = (postType) => {
-    if (postType === 'Free') {
-      return (
-        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-blue-50 text-blue-700 border border-blue-200/60">
-          Free
-        </span>
-      );
-    }
-    return (
-      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-purple-50 text-purple-700 border border-purple-200/60">
-        Paid
-      </span>
-    );
-  };
-
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs font-['Inter',sans-serif] overflow-hidden">
       {/* 1. Header: Title, Subtitle, Reset & Export Data */}
@@ -660,7 +645,6 @@ export default function JobsTable({
                 const packageVal = item.package || item.salary || '12 LPA';
                 const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
                 const location = item.location || 'Remote';
-                const postType = item.postType || 'Paid';
                 const postedDate = item.postedDate || '28 Oct 2026';
                 const rawStatus = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
                 const activity = item.activity || {

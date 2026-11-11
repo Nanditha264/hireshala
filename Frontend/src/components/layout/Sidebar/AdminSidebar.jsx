@@ -1,14 +1,10 @@
 
-import React, { memo, useRef, useEffect } from "react";
+import { memo, useRef, useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { LuUsers } from "react-icons/lu";
-import { PiBuildings } from "react-icons/pi";
-import { LuFileText } from "react-icons/lu";
+import { LuUsers, LuFileText } from "react-icons/lu";
 
 import {
   LayoutDashboard,
-  Briefcase,
-
   File,
   GraduationCap,
   Sparkles,
@@ -28,127 +24,111 @@ import {
   Users2,
 } from "lucide-react";
 
+const ADMIN_MENU_ITEMS = [
+  {
+    name: "Dashboard",
+    path: "/admin/dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "User Management",
+    path: "/admin/user-management",
+    icon: LuUsers,
+  },
+  {
+    name: "Career Support",
+    path: "/admin/career-support",
+    icon: Compass,
+  },
+  {
+    name: "student Contact Us Enquiries",
+    path: "/admin/contact-us-enquiries",
+    icon: Mail,
+  },
+  {
+    name: "TPO & College List",
+    path: "/admin/tpo-college-list",
+    icon: School,
+  },
+  {
+    name: "Managed Hiring Enquiries",
+    path: "/admin/managed-hiring-enquiries",
+    icon: Building2,
+  },
+  {
+    name: "Company List",
+    path: "/admin/company-logo",
+    icon: Images,
+  },
+  {
+    name: "Internship Program Enquiries",
+    path: "/admin/premium-internship-program",
+    icon: Sparkles,
+  },
+  {
+    name: "Corporate Launchpad Enquiries",
+    path: "/admin/corporate-launchpad-program",
+    icon: Award,
+  },
+  {
+    name: "Enroll Internship Program",
+    path: "/admin/enroll-internship-program",
+    icon: GraduationCap,
+  },
+  {
+    name: "Enroll Corporate Launchpad",
+    path: "/admin/enroll-launchpad-program",
+    icon: Rocket,
+  },
+  {
+    name: "Payment Management",
+    path: "/admin/payment-management",
+    icon: CreditCard,
+  },
+  {
+    name: "Pricing Controls",
+    path: "/admin/pricing-controls",
+    icon: SlidersHorizontal,
+  },
+  {
+    name: "Managed Hiring",
+    path: "/admin/managed-hiring",
+    icon: UserCheck,
+  },
+  {
+    name: "Manager Control",
+    path: "/admin/manager-control",
+    icon: Users2,
+  },
+  {
+    name: "Selected Student Tracker",
+    path: "/admin/selection-tracker",
+    icon: ClipboardCheck,
+  },
+  {
+    name: "Recruiter Account Status",
+    path: "/admin/recruiter-account-status",
+    icon: LuUsers,
+  },
+  {
+    name: "Internship Posted List",
+    path: "/admin/internship-posted-list",
+    icon: File,
+  },
+  {
+    name: "Job Posted List",
+    path: "/admin/job-posted-list",
+    icon: LuFileText,
+  },
+  {
+    name: "Role and Permission",
+    path: "/admin/role-and-permission",
+    icon: ShieldCheck,
+  },
+];
+
 const AdminSidebar = ({ closeSidebar }) => {
-  const menuItems = [
-    {
-      name: "Dashboard",
-      path: "/admin/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      name: "User Management",
-      path: "/admin/user-management",
-      icon: LuUsers,
-    },
-    {
-      name: "Career Support",
-      path: "/admin/career-support",
-      icon: Compass,
-    },
-
-
-    {
-      name: "student Contact Us Enquiries",
-      path: "/admin/contact-us-enquiries",
-      icon: Mail,
-    },
-    {
-      name: "TPO & College List",
-      path: "/admin/tpo-college-list",
-      icon: School,
-    },
-    {
-      name: "Managed Hiring Enquiries",
-      path: "/admin/managed-hiring-enquiries",
-      icon: Building2,
-    },
-    {
-      name: "Company List",
-      path: "/admin/company-logo",
-      icon: Images,
-    },
-    {
-      name: "Internship Program Enquiries",
-      path: "/admin/premium-internship-program",
-      icon: Sparkles,
-    },
-    {
-      name: "Corporate Launchpad Enquiries",
-      path: "/admin/corporate-launchpad-program",
-      icon: Award,
-    },
-    {
-      name: "Enroll Internship Program",
-      path: "/admin/enroll-internship-program",
-      icon: GraduationCap,
-    },
-    {
-      name: "Enroll Corporate Launchpad",
-      path: "/admin/enroll-launchpad-program",
-      icon: Rocket,
-    },
-
-    {
-      name: "Payment Management",
-      path: "/admin/payment-management",
-      icon: CreditCard,
-    },
-    {
-      name: "Pricing Controls",
-      path: "/admin/pricing-controls",
-      icon: SlidersHorizontal,
-    },
-    {
-      name: "Managed Hiring",
-      path: "/admin/managed-hiring",
-      icon: UserCheck,
-    },
-    {
-      name: "Manager Control",
-      path: "/admin/manager-control",
-      icon: Users2,
-    },
-
-    {
-      name: "Pre-Job Control",
-      path: "/admin/pre-job-control",
-      icon: Users2,
-    },
-    {
-      name: "Selected Student Tracker",
-      path: "/admin/selection-tracker",
-      icon: ClipboardCheck,
-    },
-
-
-
-    {
-      name: "Recruiter Account Status",
-      path: "/admin/recruiter-account-status",
-      icon: LuUsers,
-    },
-
-    {
-      name: "Internship Posted List",
-      path: "/admin/internship-posted-list",
-      icon: File,
-    },
-    {
-      name: "Job Posted List",
-      path: "/admin/job-posted-list",
-      icon: LuFileText,
-    },
-
-
-
-
-    {
-      name: "Role and Permission",
-      path: "/admin/role-and-permission",
-      icon: ShieldCheck,
-    },
-
-  ];
+  const menuItems = ADMIN_MENU_ITEMS;
 
   const sidebarRef = useRef(null);
 

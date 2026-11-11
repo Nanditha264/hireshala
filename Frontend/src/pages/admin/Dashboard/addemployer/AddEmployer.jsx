@@ -8,7 +8,6 @@ import {
   ChevronDown,
   Image as ImageIcon,
   ArrowLeft,
-  Search,
   Check,
 } from "lucide-react";
 import AdminSearchBar from "../../../../components/admin/common/AdminSearchBar";
@@ -231,11 +230,11 @@ const AddEmployer = () => {
       {/* Top Header */}
       <div className="mb-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <h1 className="text-[30px] font-bold leading-tight text-[#101828]">
+          <h1 className="text-lg sm:text-xl font-semibold leading-tight text-slate-800 tracking-tight">
             Add Employer
           </h1>
 
-          <p className="mt-1 text-[15px] text-[#667085]">
+          <p className="mt-0.5 text-xs text-slate-400">
             Add a new employer company to the platform.
           </p>
         </div>

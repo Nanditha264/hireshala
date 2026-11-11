@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Plus, Globe, GraduationCap, Briefcase, Layers, Sliders, Clock, ArrowRight, Check } from "lucide-react";
 import AddBannerModal from "./AddBannerModal";
 import ManageBannersModal from "./ManageBannersModal";
@@ -101,13 +101,7 @@ const BannerManagement = () => {
 
                 {/* Subtitle & Mobile Add Button Row */}
                 <div className="flex items-end justify-between mt-1 sm:mt-1 gap-2">
-                    <p
-                        className="text-[11.5px] xs:text-xs sm:text-base leading-snug sm:leading-relaxed text-[#434653]"
-                        style={{
-                            fontFamily: "'Hanken Grotesk', Inter, sans-serif",
-                            fontWeight: 400,
-                        }}
-                    >
+                    <p className="text-xs sm:text-sm leading-relaxed text-slate-500">
                         Organize website and portal banner<br className="block sm:hidden" />
                         placements by platform portal.
                     </p>

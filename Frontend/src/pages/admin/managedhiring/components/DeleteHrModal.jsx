@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { AlertTriangle, Trash2 } from "lucide-react";
 
 const DeleteHrModal = memo(function DeleteHrModal({

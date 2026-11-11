@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { HeadphonesIcon } from "lucide-react";
-import { AdminPageHeader } from "../../../components/admin/common";
+import { useState, useMemo, useCallback } from "react";
+import { exportToCsv } from "../../../components/admin/common";
 import StatsCards from "./components/StatsCards";
 import FilterTabs from "./components/FilterTabs";
 import FiltersBar from "./components/FiltersBar";
@@ -14,7 +13,7 @@ import {
 
 export default function CareerSupport() {
   const [enrollments, setEnrollments] = useState(INITIAL_ENROLLMENTS);
-  const [stats, setStats] = useState(INITIAL_STATS);
+  const [stats] = useState(INITIAL_STATS);
 
   // Filter states
   const [activeTab, setActiveTab] = useState("All");
@@ -244,37 +243,27 @@ export default function CareerSupport() {
 
     const rows = sortedEnrollments.map((item, idx) => [
       idx + 1,
-      `"${item.uniqueId}"`,
-      `"${item.name}"`,
-      `"${item.email}"`,
-      `"${item.mobile}"`,
-      `"${item.subscriptionPlan}"`,
-      `"${item.enrollmentDate}"`,
-      `"${item.expiryDate}"`,
-      `"${item.status}"`,
+      item.uniqueId,
+      item.name,
+      item.email,
+      item.mobile,
+      item.subscriptionPlan,
+      item.enrollmentDate,
+      item.expiryDate,
+      item.status,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `career-support-enrollments-${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportToCsv(
+      `career-support-enrollments-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows
+    );
   }, [sortedEnrollments]);
 
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
-      {/* Top Header */}
-      <AdminPageHeader
-        title="Career Support Management"
-        subtitle="Manage student career support enrollments, subscriptions, and validity status."
-        icon={HeadphonesIcon}
-      />
+
+
 
       {/* ================= 4 STAT CARDS ================= */}
       <StatsCards stats={stats} />

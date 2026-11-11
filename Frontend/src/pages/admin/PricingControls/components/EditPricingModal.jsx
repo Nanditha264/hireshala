@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from "react";
+import { useState, memo } from "react";
 import {
   IndianRupee,
   SquareDot,
@@ -22,13 +22,15 @@ const ICONS_MAP = {
 };
 
 function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
-  const [formData, setFormData] = useState(null);
+  const [prevSection, setPrevSection] = useState(section);
+  const [formData, setFormData] = useState(() =>
+    section ? JSON.parse(JSON.stringify(section)) : null
+  );
 
-  useEffect(() => {
-    if (section) {
-      setFormData(JSON.parse(JSON.stringify(section)));
-    }
-  }, [section]);
+  if (section !== prevSection) {
+    setPrevSection(section);
+    setFormData(section ? JSON.parse(JSON.stringify(section)) : null);
+  }
 
   if (!isOpen || !formData) return null;
 

@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
+import { exportToCsv } from "../../../components/admin/common";
 import EnrollStatsCards from "./Components/EnrollStatsCards";
 import EnrollFilterTabs from "./Components/EnrollFilterTabs";
 import EnrollTableToolbar from "./Components/EnrollTableToolbar";
@@ -12,7 +13,7 @@ import {
 
 export default function EnrollInternshipProgram() {
   const [candidates, setCandidates] = useState(INITIAL_ENROLLMENTS);
-  const [stats, setStats] = useState(INITIAL_STATS);
+  const [stats] = useState(INITIAL_STATS);
 
   // Filter states
   const [activeTab, setActiveTab] = useState("All");
@@ -232,34 +233,25 @@ export default function EnrollInternshipProgram() {
 
     const rows = sortedCandidates.map((c, idx) => [
       idx + 1,
-      `"${c.name}"`,
-      `"${c.uniqueId}"`,
-      `"${c.email}"`,
-      `"${c.mobile}"`,
-      `"${c.enrollmentDate}"`,
-      `"${c.status === "Selected" || c.status === "Refund"
-        ? "Close"
-        : c.timeCycle
-      }"`,
-      `"${c.internshipProfile}"`,
-      `"${c.status}"`,
+      c.name,
+      c.uniqueId,
+      c.email,
+      c.mobile,
+      c.enrollmentDate,
+      c.status === "Selected" || c.status === "Refund" ? "Close" : c.timeCycle,
+      c.internshipProfile,
+      c.status,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `enroll-internship-program-${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportToCsv(
+      `enroll-internship-program-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows
+    );
   }, [sortedCandidates]);
 
   return (
-    <div className="w-full min-h-screen bg-[#F3F6FA] ">
+    <div className="w-full space-y-6 pb-10">
       {/* ================= 4 STAT CARDS ================= */}
       <EnrollStatsCards stats={stats} />
 

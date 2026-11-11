@@ -24,7 +24,7 @@ export const sanitizeAndValidateUrl = (urlStr) => {
   }
 
   // Reject local file paths (e.g., C:\..., /Users/..., file://)
-  if (/^[a-zA-Z]:[\\\/]/i.test(trimmed) || /^\/[a-zA-Z0-9_\-]/i.test(trimmed) || /^file:\/\//i.test(trimmed)) {
+  if (/^[a-zA-Z]:[\\/]/i.test(trimmed) || /^\/[a-zA-Z0-9_-]/i.test(trimmed) || /^file:\/\//i.test(trimmed)) {
     return {
       isValid: false,
       formatted: trimmed,
@@ -98,7 +98,9 @@ export const sanitizeAndValidateUrl = (urlStr) => {
     }
 
     return { isValid: true, formatted: parsed.href, message: "" };
-  } catch (e) { }
+  } catch (e) {
+    console.debug("Invalid resume URL:", e);
+  }
 
   return {
     isValid: false,
@@ -112,7 +114,7 @@ const ResumeUpload = ({ resume, setResume }) => {
   const [isEditing, setIsEditing] = useState(() => {
     try {
       return sessionStorage.getItem("candidateResume_isEditing") === "true";
-    } catch (e) {
+    } catch {
       return false;
     }
   });
@@ -132,7 +134,9 @@ const ResumeUpload = ({ resume, setResume }) => {
         // Clear out invalid IP / internal address / non-URL string
         try {
           localStorage.removeItem("candidateResumeUrl");
-        } catch (e) { }
+        } catch (e) {
+          console.debug("Failed to remove invalid resume URL:", e);
+        }
         setUrlInput("");
         setResume(null);
         setIsEditing(true);
@@ -159,7 +163,9 @@ const ResumeUpload = ({ resume, setResume }) => {
       setResume(null);
       try {
         localStorage.removeItem("candidateResumeUrl");
-      } catch (e) { }
+      } catch (e) {
+        console.debug("Failed to clear resume URL:", e);
+      }
       return;
     }
 
@@ -169,13 +175,15 @@ const ResumeUpload = ({ resume, setResume }) => {
       return;
     }
 
-    const { isValid, formatted, message } = sanitizeAndValidateUrl(trimmed);
+    const { isValid, formatted } = sanitizeAndValidateUrl(trimmed);
     if (isValid) {
       setError("");
       setResume({ url: formatted, name: "Resume Link", isExisting: true });
       try {
         localStorage.setItem("candidateResumeUrl", formatted);
-      } catch (e) { }
+      } catch (e) {
+        console.debug("Failed to cache resume URL:", e);
+      }
     } else {
       // Keep resume null when input is not a valid URL
       setResume(null);
@@ -208,14 +216,18 @@ const ResumeUpload = ({ resume, setResume }) => {
     try {
       localStorage.setItem("candidateResumeUrl", formatted);
       sessionStorage.removeItem("candidateResume_isEditing");
-    } catch (e) { }
+    } catch (e) {
+      console.debug("Failed to persist resume URL state:", e);
+    }
     setIsEditing(false);
   };
 
   const handleCancelEdit = () => {
     try {
       sessionStorage.removeItem("candidateResume_isEditing");
-    } catch (e) { }
+    } catch (e) {
+      console.debug("Failed to clear resume edit flag:", e);
+    }
     setError("");
 
     const rawUrl = typeof resume === "string" ? resume : (resume?.url || resume?.secureUrl || "");
@@ -232,7 +244,9 @@ const ResumeUpload = ({ resume, setResume }) => {
   const handleStartEditing = () => {
     try {
       sessionStorage.setItem("candidateResume_isEditing", "true");
-    } catch (e) { }
+    } catch (e) {
+      console.debug("Failed to persist resume edit flag:", e);
+    }
     setIsEditing(true);
   };
 

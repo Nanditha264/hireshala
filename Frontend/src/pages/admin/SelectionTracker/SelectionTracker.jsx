@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import SelectionTrackerHeader from "./components/SelectionTrackerHeader";
+import { useState, useMemo } from "react";
+import { exportToCsv } from "../../../components/admin/common";
 import SelectionTrackerKpiCards from "./components/SelectionTrackerKpiCards";
 import SelectionTrackerTabs from "./components/SelectionTrackerTabs";
 import SelectionTrackerFilters from "./components/SelectionTrackerFilters";
@@ -34,12 +34,6 @@ export default function SelectionTracker() {
   // Filter change handler - instant real-time update
   const handleFilterChange = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
-  };
-
-  // Reset filters (resets search, dropdowns, and tab)
-  const handleResetFilters = () => {
-    setFilters(INITIAL_FILTER_STATE);
-    setActiveTab("all");
   };
 
   // Tab switch - immediately updates active tab
@@ -161,7 +155,7 @@ export default function SelectionTracker() {
       if (stipendRecords.length > 0) {
         const avgStipend = Math.round(
           stipendRecords.reduce((sum, r) => sum + r.compensationAmount, 0) /
-            stipendRecords.length
+          stipendRecords.length
         );
         avgOfferedDisplay = `₹${avgStipend.toLocaleString("en-IN")}`;
         avgOfferedSubtitle = `Average monthly stipend · ${stipendRecords.length} offers`;
@@ -185,10 +179,10 @@ export default function SelectionTracker() {
       activeTab === "all"
         ? "this category"
         : activeTab === "Internship"
-        ? "internships"
-        : activeTab === "Company Job Posting"
-        ? "job postings"
-        : "premium opportunities";
+          ? "internships"
+          : activeTab === "Company Job Posting"
+            ? "job postings"
+            : "premium opportunities";
 
     return {
       totalUnique,
@@ -233,41 +227,23 @@ export default function SelectionTracker() {
 
     const rows = dataList.map((item, index) => [
       index + 1,
-      `"${item.studentName.replace(/"/g, '""')}"`,
-      `"${item.studentId}"`,
-      `"${item.mobileNo}"`,
-      `"${item.email}"`,
-      `"${item.selectionType}"`,
-      `"${item.companyName.replace(/"/g, '""')}"`,
-      `"${item.recruiterName.replace(/"/g, '""')}"`,
-      `"${item.role.replace(/"/g, '""')}"`,
-      `"${item.selectionDateDisplay}"`,
-      `"${item.offeredCompensation}"`,
-      `"${item.compensationType}"`,
-      `"${item.location}"`,
-      `"${item.workMode}"`,
-      `"${item.joiningStatus}"`,
+      item.studentName,
+      item.studentId,
+      item.mobileNo,
+      item.email,
+      item.selectionType,
+      item.companyName,
+      item.recruiterName,
+      item.role,
+      item.selectionDateDisplay,
+      item.offeredCompensation,
+      item.compensationType,
+      item.location,
+      item.workMode,
+      item.joiningStatus,
     ]);
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const handleExportAll = () => {
-    const filename =
-      activeTab === "all"
-        ? `all_student_selections_${Date.now()}.csv`
-        : `${activeTab.toLowerCase().replace(/\s+/g, "_")}_selections_${Date.now()}.csv`;
-    downloadCsv(filteredSelections, filename);
+    exportToCsv(filename, headers, rows);
   };
 
   const handleExportFiltered = () => {
@@ -290,13 +266,7 @@ export default function SelectionTracker() {
 
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
-      {/* 1. Header */}
-      <SelectionTrackerHeader
-        onResetFilters={handleResetFilters}
-        onExportCsv={handleExportAll}
-      />
-
-      {/* 2. KPI Cards (Updates dynamically on Tab click!) */}
+      {/* KPI Cards (Updates dynamically on Tab click!) */}
       <SelectionTrackerKpiCards stats={stats} />
 
       {/* 3. Main Card Container containing Tabs, Filters & Table */}

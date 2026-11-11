@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -32,7 +32,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
       return;
     }
 
-    const uniqueId = `HRS${Math.floor(10000 + Math.random() * 90000)}`;
+    const randArr = new Uint32Array(1);
+    crypto.getRandomValues(randArr);
+    const uniqueId = `HRS${10000 + (randArr[0] % 90000)}`;
     const newCandidate = {
       ...formData,
       id: uniqueId,

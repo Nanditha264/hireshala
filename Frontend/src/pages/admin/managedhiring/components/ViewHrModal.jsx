@@ -1,4 +1,4 @@
-import React, { memo, useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 import { X, ChevronDown, RotateCcw } from "lucide-react";
 import JobDetailsModal from "./JobDetailsModal";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
@@ -16,7 +16,7 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
-  const postedJobs = hr?.postedJobs || [];
+  const postedJobs = useMemo(() => hr?.postedJobs || [], [hr?.postedJobs]);
   const jobsCount = postedJobs.length > 0 ? postedJobs.length : (hr?.categories?.length || 2);
   const totalApps = hr?.allTime || 1430;
 

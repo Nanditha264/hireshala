@@ -1,11 +1,10 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   Search,
   RotateCcw,
   Calendar as CalendarIcon,
   Download,
   X,
-  ChevronDown,
 } from "lucide-react";
 import {
   mockTransactions,
@@ -121,7 +120,7 @@ const PaymentTable = ({
 
       return true;
     });
-  }, [mockTransactions, paymentStatus, selectedService, fromDate, toDate, searchQuery]);
+  }, [paymentStatus, selectedService, fromDate, toDate, searchQuery]);
 
   // Handle CSV Export
   const handleExport = () => {
@@ -175,13 +174,16 @@ const PaymentTable = ({
     URL.revokeObjectURL(url);
   };
 
+  const filterResetKey = `${selectedService}|${fromDate}|${toDate}|${searchQuery}|${paymentStatus}`;
+  const [prevFilterResetKey, setPrevFilterResetKey] = useState(filterResetKey);
+  if (filterResetKey !== prevFilterResetKey) {
+    setPrevFilterResetKey(filterResetKey);
+    setCurrentPage(1);
+  }
+
   // Pagination calculation
   const totalEntries = filteredTransactions.length;
   const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));
-
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedService, fromDate, toDate, searchQuery, paymentStatus]);
 
   const startIndex = (currentPage - 1) * rowsPerPage;
   const endIndex = Math.min(startIndex + rowsPerPage, totalEntries);

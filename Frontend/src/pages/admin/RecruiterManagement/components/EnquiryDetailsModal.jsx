@@ -1,7 +1,5 @@
-import React from "react";
 import {
   X,
-  UserRound,
   Building2,
   CalendarDays,
 } from "lucide-react";

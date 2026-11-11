@@ -1,13 +1,9 @@
-import React, { useState, useMemo, useCallback } from "react";
-import { Rocket, Calendar } from "lucide-react";
+import { useState, useMemo, useCallback } from "react";
 import LaunchpadStats from "./components/LaunchpadStats";
 import LaunchpadToolbar, { LaunchpadStatusTabs } from "./components/LaunchpadToolbar";
 import LaunchpadEnrollmentTable from "./components/LaunchpadEnrollmentTable";
 import ViewProfileModal from "./components/ViewProfileModal";
-import {
-  LAUNCHPAD_STATS,
-  generateFullLaunchpadData,
-} from "./data/launchpadEnrollmentsData";
+import { generateFullLaunchpadData } from "./data/launchpadEnrollmentsData";
 
 export default function EnrollLaunchpadProgram() {
   // All 248 students generated with exact top 10 matching screenshot (normalizing any legacy "Registration Completed" to "Not Approved")
@@ -197,51 +193,10 @@ export default function EnrollLaunchpadProgram() {
     setIsModalOpen(true);
   };
 
-  // Update Status from modal
-  const handleUpdateStatus = (studentId, newStatus) => {
-    setAllStudents((prev) =>
-      prev.map((s) => (s.id === studentId ? { ...s, currentStatus: newStatus } : s))
-    );
-    if (selectedStudent && selectedStudent.id === studentId) {
-      setSelectedStudent((prev) => ({ ...prev, currentStatus: newStatus }));
-    }
-  };
-
   return (
-    <div className="w-full space-y-6 pb-12 font-['Inter'] animate-in fade-in duration-300">
-      {/* 1. Page Header matching reference screenshot */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          {/* Rocket Icon Box */}
-          <div className="w-12 h-12 rounded-2xl bg-[#EBF2FE] flex items-center justify-center text-[#0A58D0] shrink-0 shadow-2xs">
-            <Rocket className="w-6 h-6 -rotate-45" strokeWidth={2.2} />
-          </div>
+    <div className="w-full space-y-6 pb-12 animate-in fade-in duration-300">
 
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Enroll-Corporate Launchpad Program
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1">
-              Manage student registrations, approvals, payments and placements — all in one place.
-            </p>
-          </div>
-        </div>
 
-        {/* Right Widget: Last updated */}
-        <div className="flex items-center gap-2.5 self-start sm:self-auto bg-white/70 sm:bg-transparent px-3 py-1.5 sm:p-0 rounded-xl border sm:border-0 border-slate-200">
-          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500">
-            <Calendar className="w-4 h-4" />
-          </div>
-          <div className="flex flex-col text-left">
-            <span className="text-[10px] text-slate-400 font-normal uppercase tracking-wider">
-              Last updated
-            </span>
-            <span className="text-xs font-normal text-slate-500">
-              15 Apr 2025, 10:30 AM
-            </span>
-          </div>
-        </div>
-      </div>
 
       {/* 2. Top 6 Metric Stat Cards */}
       <LaunchpadStats

@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { AdminFilterTabs, AdminStatsGrid } from "../../../../components/admin/common";
 import {
   paymentKpiStats,

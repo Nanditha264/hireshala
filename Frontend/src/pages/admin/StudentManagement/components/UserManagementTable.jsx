@@ -1,10 +1,4 @@
-import React, { memo, useState, useEffect } from "react";
-import {
-  Eye,
-  Trash2,
-  Ban,
-  ShieldCheck,
-} from "lucide-react";
+import { memo, useMemo, useState } from "react";
 
 import CandidateViewModal from "../../../../components/admin/common/CandidateViewModal";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
@@ -17,8 +11,6 @@ export { CandidateViewModal };
 export const UserTableRow = memo(function UserTableRow({
   user,
   onView,
-  onBlock,
-  onDelete,
 }) {
   const isBlocked = Boolean(user.isBlocked || user.status === "Blocked");
 
@@ -249,23 +241,20 @@ const UserManagementTable = memo(function UserManagementTable({
   onDelete,
   onUpdateUser,
 }) {
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserId, setSelectedUserId] = useState(null);
 
-  // Sync selectedUser with updated users table (e.g. status changes, block/unblock)
-  useEffect(() => {
-    if (selectedUser) {
-      const match = users.find(
+  // Always derive the live selectedUser from users so status updates stay in sync without effects
+  const selectedUser = useMemo(() => {
+    if (!selectedUserId) return null;
+    return (
+      users.find(
         (u) =>
-          u.id === selectedUser.id ||
-          String(u.id) === String(selectedUser.id) ||
-          (u.uniqueId && u.uniqueId === selectedUser.uniqueId) ||
-          (u._id && selectedUser._id && u._id === selectedUser._id)
-      );
-      if (match) {
-        setSelectedUser(match);
-      }
-    }
-  }, [users]);
+          String(u.id) === String(selectedUserId) ||
+          (u.uniqueId && u.uniqueId === selectedUserId) ||
+          (u._id && u._id === selectedUserId)
+      ) || null
+    );
+  }, [users, selectedUserId]);
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
@@ -325,7 +314,7 @@ const UserManagementTable = memo(function UserManagementTable({
                   <UserTableRow
                     key={user.id || user.uniqueId}
                     user={user}
-                    onView={(u) => setSelectedUser(u)}
+                    onView={(u) => setSelectedUserId(u.id ?? u.uniqueId ?? u._id ?? null)}
                     onBlock={onBlock}
                     onDelete={onDelete}
                   />
@@ -351,11 +340,10 @@ const UserManagementTable = memo(function UserManagementTable({
       {selectedUser && (
         <CandidateViewModal
           user={selectedUser}
-          onClose={() => setSelectedUser(null)}
+          onClose={() => setSelectedUserId(null)}
           onBlock={onBlock}
           onDelete={onDelete}
           onUpdateUser={(updated) => {
-            setSelectedUser(updated);
             if (onUpdateUser) onUpdateUser(updated);
           }}
         />

@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { X, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 
-export const ADMIN_PORTAL_MODULES = [
+const ADMIN_PORTAL_MODULES = [
   { id: "dashboard", label: "Dashboard" },
   { id: "user_management", label: "User Management" },
   { id: "career_support", label: "Career Support" },
@@ -186,6 +186,25 @@ export default function CreateSubAdminModal({ isOpen = true, onClose, onSave }) 
     return initial;
   });
 
+  // Summary counts
+  const { selectedPagesCount, viewAccessCount, editAccessCount } = useMemo(() => {
+    let pages = 0;
+    let view = 0;
+    let edit = 0;
+
+    Object.values(permissions).forEach((perm) => {
+      if (perm.page || perm.view || perm.edit) pages += 1;
+      if (perm.view) view += 1;
+      if (perm.edit) edit += 1;
+    });
+
+    return {
+      selectedPagesCount: pages,
+      viewAccessCount: view,
+      editAccessCount: edit,
+    };
+  }, [permissions]);
+
   if (!isOpen) return null;
 
   const handleChange = (field, value) => {
@@ -259,25 +278,6 @@ export default function CreateSubAdminModal({ isOpen = true, onClose, onSave }) 
     });
     setPermissions(updated);
   };
-
-  // Summary counts
-  const { selectedPagesCount, viewAccessCount, editAccessCount } = useMemo(() => {
-    let pages = 0;
-    let view = 0;
-    let edit = 0;
-
-    Object.values(permissions).forEach((perm) => {
-      if (perm.page || perm.view || perm.edit) pages += 1;
-      if (perm.view) view += 1;
-      if (perm.edit) edit += 1;
-    });
-
-    return {
-      selectedPagesCount: pages,
-      viewAccessCount: view,
-      editAccessCount: edit,
-    };
-  }, [permissions]);
 
   const handleSubmit = (e) => {
     e.preventDefault();

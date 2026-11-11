@@ -6,7 +6,7 @@
  *   search & filter controls, and Internship Details popup modal
  * =========================================================================
  */
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import StatsSection from './components/StatsSection';
 import InternshipTable from './components/InternshipTable';
@@ -14,7 +14,7 @@ import { internshipsData } from './components/mock';
 
 const InternshipPostListing = () => {
     const [internships, setInternships] = useState(internshipsData);
-    const [isLoading, setIsLoading] = useState(false);
+    const isLoading = false;
 
     /* 
      * Ready for API Integration:
@@ -58,9 +58,9 @@ const InternshipPostListing = () => {
     };
 
     return (
-        <div className="font-sans text-slate-700 w-full max-w-full min-w-0 pb-8">
+        <div className="w-full max-w-full min-w-0 pb-8 space-y-4">
             {/* Mobile Page Title */}
-            <h1 className="md:hidden text-2xl sm:text-[28px] font-bold text-[#002068] mb-4 tracking-tight">
+            <h1 className="md:hidden text-lg sm:text-xl font-semibold text-slate-800 tracking-tight">
                 Internship Posted List
             </h1>
 

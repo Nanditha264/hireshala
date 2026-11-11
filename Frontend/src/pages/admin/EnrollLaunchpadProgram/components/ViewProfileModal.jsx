@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { X, CalendarDays, Plus, Pencil, Trash2 } from "lucide-react";
 
 const money = (amount) =>
@@ -23,6 +23,15 @@ const dateLabel = (dateStr) => {
   }
 };
 
+const isVerifiedPayment = (v) => {
+  if (!v) return false;
+  const str = String(v).trim().toLowerCase();
+  return str.startsWith("verified");
+};
+
+const normalizeStudentStatus = (status) =>
+  status === "Registration Completed" ? "Not Approved" : status || "Not Approved";
+
 const inputClass =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-50";
 
@@ -34,25 +43,15 @@ export default function ViewProfileModal({
   student,
   onUpdateStudent,
 }) {
-  if (!isOpen || !student) return null;
-
-  const candidateName = student.name || "Aarav Sharma";
-  const portalId = student.uniqueId || student.portalId || "HLCP00123";
-  const email = student.email || "—";
-  const phone = student.phone || "—";
-  const role = student.jobRole || student.role || "Software Developer";
-  const registrationDate = student.registrationDate || "10 Apr 2026";
-  const program = student.program || "Corporate Launchpad";
-  const fee = student.fee || 120000;
+  const safeStudent = student || {};
+  const fee = safeStudent.fee || 120000;
 
   // Local state for candidate status and payments (Registration Completed is deprecated/removed)
-  const normalizedInitialStatus =
-    student.currentStatus === "Registration Completed"
-      ? "Not Approved"
-      : student.currentStatus || "Not Approved";
+  const normalizedInitialStatus = normalizeStudentStatus(safeStudent.currentStatus);
 
+  const [prevStudentRef, setPrevStudentRef] = useState(null);
   const [currentStatus, setCurrentStatus] = useState(normalizedInitialStatus);
-  const [payments, setPayments] = useState(student.payments || []);
+  const [payments, setPayments] = useState(safeStudent.payments || []);
 
   const [showPayment, setShowPayment] = useState(false);
   const [editingPaymentId, setEditingPaymentId] = useState(null);
@@ -70,21 +69,20 @@ export default function ViewProfileModal({
   });
   const [error, setError] = useState("");
 
-  // Sync state when selected student changes
-  useEffect(() => {
-    const st =
-      student.currentStatus === "Registration Completed"
-        ? "Not Approved"
-        : student.currentStatus || "Not Approved";
+  // Sync state cleanly when selected student changes without cascading effect renders
+  if (student && student !== prevStudentRef) {
+    setPrevStudentRef(student);
+    const st = normalizeStudentStatus(student.currentStatus);
     setCurrentStatus(st);
     setApproval(st);
     setPayments(student.payments || []);
     setEditingPaymentId(null);
     setError("");
-  }, [student]);
+  }
 
   // Initial base deposit (e.g. ₹1,000 or ₹1,20,000 for Neha Singh)
   const initialDeposit = useMemo(() => {
+    if (!student) return 0;
     if (student.initialPaid !== undefined) return Number(student.initialPaid) || 0;
     if (typeof student.paidAmount === "number") return student.paidAmount;
     const parsed = parseInt(
@@ -93,13 +91,6 @@ export default function ViewProfileModal({
     );
     return isNaN(parsed) ? 0 : parsed;
   }, [student]);
-
-  // Helper to check if verification status is verified
-  const isVerifiedPayment = (v) => {
-    if (!v) return false;
-    const str = String(v).trim().toLowerCase();
-    return str.startsWith("verified");
-  };
 
   // Only verified payments contribute to total received
   const verifiedPaymentsSum = useMemo(() => {
@@ -112,32 +103,49 @@ export default function ViewProfileModal({
 
   const received = Math.min(fee, initialDeposit + verifiedPaymentsSum);
   const balance = Math.max(0, fee - received);
+  const isCompletedBalance =
+    Boolean(isOpen && student) &&
+    balance === 0 &&
+    currentStatus !== "Payment Completed" &&
+    currentStatus !== "Onboarded";
 
-  // When balance reaches 0, status automatically goes to "Payment Completed"
+  if (isCompletedBalance) {
+    setCurrentStatus("Payment Completed");
+    setApproval("Payment Completed");
+  }
+
+  // Sync parent student record when balance completes without calling local setState inside effect
   useEffect(() => {
+    if (!isOpen || !student || balance !== 0) return;
     if (
-      balance === 0 &&
-      currentStatus !== "Payment Completed" &&
-      currentStatus !== "Onboarded"
+      student.currentStatus !== "Payment Completed" &&
+      student.currentStatus !== "Onboarded" &&
+      onUpdateStudent
     ) {
-      setCurrentStatus("Payment Completed");
-      setApproval("Payment Completed");
-      if (onUpdateStudent) {
-        onUpdateStudent({
-          ...student,
-          currentStatus: "Payment Completed",
-          paymentCompleteDate:
-            student.paymentCompleteDate && student.paymentCompleteDate !== "—"
-              ? student.paymentCompleteDate
-              : new Date().toLocaleDateString("en-IN", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                }),
-        });
-      }
+      onUpdateStudent({
+        ...student,
+        currentStatus: "Payment Completed",
+        paymentCompleteDate:
+          student.paymentCompleteDate && student.paymentCompleteDate !== "—"
+            ? student.paymentCompleteDate
+            : new Date().toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              }),
+      });
     }
-  }, [balance, currentStatus, onUpdateStudent, student]);
+  }, [isOpen, balance, onUpdateStudent, student]);
+
+  if (!isOpen || !student) return null;
+
+  const candidateName = student.name || "Aarav Sharma";
+  const portalId = student.uniqueId || student.portalId || "HLCP00123";
+  const email = student.email || "—";
+  const phone = student.phone || "—";
+  const role = student.jobRole || student.role || "Software Developer";
+  const registrationDate = student.registrationDate || "10 Apr 2026";
+  const program = student.program || "Corporate Launchpad";
 
   const updatePaymentField = (key, value) => {
     setPaymentForm((prev) => ({ ...prev, [key]: value }));
@@ -392,7 +400,7 @@ export default function ViewProfileModal({
                 {candidateName}
               </h1>
               <p className="mt-0.5 text-xs font-normal text-slate-400">
-                Portal ID: {portalId}
+                Unique ID: {portalId}
               </p>
             </div>
             <button

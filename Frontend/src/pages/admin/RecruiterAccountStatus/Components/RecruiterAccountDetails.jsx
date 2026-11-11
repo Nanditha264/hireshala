@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Check,
   X,
@@ -7,8 +7,6 @@ import {
   ArrowLeft,
   Download,
   AlertCircle,
-  Calendar,
-  Clock,
 } from 'lucide-react';
 import StatusConfirmationModal from './StatusConfirmationModal';
 
@@ -84,29 +82,29 @@ export default function RecruiterAccountDetails({
     expiryDate: '2026-11-30',
   });
 
+  const [nowTimestamp] = useState(() => Date.now());
+
   // Check if Custom Plan has expired
   const isCustomExpired = useMemo(() => {
     if (!customPlan.hasCustom || !customPlan.expiryDate) return false;
     const exp = new Date(customPlan.expiryDate);
     exp.setHours(23, 59, 59, 999);
-    return exp.getTime() < Date.now();
-  }, [customPlan.hasCustom, customPlan.expiryDate]);
+    return exp.getTime() < nowTimestamp;
+  }, [customPlan.hasCustom, customPlan.expiryDate, nowTimestamp]);
 
   // Calculate days left for Custom Plan
   const customDaysLeft = useMemo(() => {
     if (!customPlan.hasCustom || !customPlan.expiryDate) return null;
     const exp = new Date(customPlan.expiryDate);
     exp.setHours(23, 59, 59, 999);
-    const diff = exp.getTime() - Date.now();
+    const diff = exp.getTime() - nowTimestamp;
     return Math.ceil(diff / (1000 * 60 * 60 * 24));
-  }, [customPlan.hasCustom, customPlan.expiryDate]);
+  }, [customPlan.hasCustom, customPlan.expiryDate, nowTimestamp]);
 
   // LOGIC: Custom plan khatam ho jayega, automatic free wala aa jayega
-  useEffect(() => {
-    if (isCustomExpired && autoDowngrade && activePlan === 'custom') {
-      setActivePlan('free');
-    }
-  }, [isCustomExpired, autoDowngrade, activePlan]);
+  if (isCustomExpired && autoDowngrade && activePlan === 'custom') {
+    setActivePlan('free');
+  }
 
   // Handlers for Edit Recruiter Profile
   const handleOpenEditProfile = () => {
@@ -542,7 +540,7 @@ export default function RecruiterAccountDetails({
               </h5>
               <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
                 <div>
-                  <p className="text-slate-400 text-[11px] font-normal">Portal ID</p>
+                  <p className="text-slate-400 text-[11px] font-normal">Unique ID</p>
                   <p className="font-medium text-slate-700 mt-0.5">{recruiter.uniqueId || 'HSR-001'}</p>
                 </div>
                 <div>
@@ -692,19 +690,15 @@ export default function RecruiterAccountDetails({
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Website</p>
-                {recruiter.website || 'http://localhost:5173/recruiter/company-info' ? (
-                  <a
-                    href={recruiter.website || 'http://localhost:5173/recruiter/company-info'}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline mt-0.5"
-                  >
-                    Visit website
-                    <ExternalLink size={11} />
-                  </a>
-                ) : (
-                  <p className="font-medium text-slate-700 mt-0.5">Not provided</p>
-                )}
+                <a
+                  href={recruiter.website || 'http://localhost:5173/recruiter/company-info'}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline mt-0.5"
+                >
+                  Visit website
+                  <ExternalLink size={11} />
+                </a>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">LinkedIn Company Page</p>
@@ -1221,7 +1215,7 @@ export default function RecruiterAccountDetails({
 
             <div className="space-y-2 text-xs pt-2.5">
               <div className="flex justify-between items-center">
-                <span className="text-slate-400 text-[11px] font-normal">Portal ID</span>
+                <span className="text-slate-400 text-[11px] font-normal">Unique ID</span>
                 <span className="font-medium text-slate-700">{recruiter.uniqueId || 'HSR-001'}</span>
               </div>
               <div className="flex justify-between items-center">

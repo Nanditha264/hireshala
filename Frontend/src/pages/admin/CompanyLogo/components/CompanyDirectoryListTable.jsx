@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { ExternalLink, Building2, Search, ChevronDown, Plus } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
@@ -15,10 +15,16 @@ export default function CompanyDirectoryListTable({
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [prevResetState, setPrevResetState] = useState({ companies, searchTerm, companyTypeFilter });
 
-  useEffect(() => {
+  if (
+    prevResetState.companies !== companies ||
+    prevResetState.searchTerm !== searchTerm ||
+    prevResetState.companyTypeFilter !== companyTypeFilter
+  ) {
+    setPrevResetState({ companies, searchTerm, companyTypeFilter });
     setCurrentPage(1);
-  }, [companies, searchTerm, companyTypeFilter]);
+  }
 
   const totalEntries = companies.length;
   const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));

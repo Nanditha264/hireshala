@@ -1,17 +1,16 @@
-import  { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, Save } from "lucide-react";
 
 const EditPriceModal = ({ isOpen, onClose, model, onSave }) => {
-    const [priceValue, setPriceValue] = useState("");
+    const [prevModel, setPrevModel] = useState(model);
+    const [priceValue, setPriceValue] = useState(() =>
+        model?.price ? String(model.price).replace("₹", "").trim() : ""
+    );
 
-    useEffect(() => {
-        if (model && model.price) {
-            // Remove currency symbol for editing
-            setPriceValue(String(model.price).replace("₹", "").trim());
-        } else {
-            setPriceValue("");
-        }
-    }, [model]);
+    if (model !== prevModel) {
+        setPrevModel(model);
+        setPriceValue(model?.price ? String(model.price).replace("₹", "").trim() : "");
+    }
 
     if (!isOpen || !model) return null;
 

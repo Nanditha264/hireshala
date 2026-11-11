@@ -1,4 +1,3 @@
-import React from "react";
 import { ChevronsUpDown } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
@@ -6,7 +5,6 @@ import CommonPagination from "../../../../components/admin/common/CommonPaginati
 export default function EnrollInternshipTable({
   candidates = [],
   onView,
-  sortConfig = { key: null, direction: "asc" },
   onSort,
   currentPage = 1,
   totalItems = 0,

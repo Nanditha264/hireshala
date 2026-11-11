@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   X,
   Mail,
@@ -6,9 +6,6 @@ import {
   MapPin,
   Building2,
   User,
-  Users,
-  Calendar,
-  FileText,
   Tag,
   CheckCircle2,
 } from "lucide-react";
@@ -19,11 +16,20 @@ export default function CollegeDetailModal({
   enquiry,
   onUpdateStatus,
 }) {
-  if (!isOpen || !enquiry) return null;
-
-  const [currentStatus, setCurrentStatus] = useState(enquiry.status);
-  const [internalNotes, setInternalNotes] = useState(enquiry.notes || "");
+  const [prevEnquiryKey, setPrevEnquiryKey] = useState(null);
+  const [currentStatus, setCurrentStatus] = useState(enquiry?.status || "");
+  const [internalNotes, setInternalNotes] = useState(enquiry?.notes || "");
   const [savedSuccess, setSavedSuccess] = useState(false);
+
+  const enquiryKey = enquiry ? `${enquiry.id}-${enquiry.status}-${enquiry.notes || ""}` : null;
+  if (enquiryKey && enquiryKey !== prevEnquiryKey) {
+    setPrevEnquiryKey(enquiryKey);
+    setCurrentStatus(enquiry.status || "");
+    setInternalNotes(enquiry.notes || "");
+    setSavedSuccess(false);
+  }
+
+  if (!isOpen || !enquiry) return null;
 
   const handleStatusChange = (newStatus) => {
     setCurrentStatus(newStatus);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { X, CheckCircle2, Clock } from 'lucide-react';
 
 export default function EnquiryModal({

@@ -1,4 +1,4 @@
-import React from "react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import PersonalInfoCard from "./components/PersonalInfoCard";
 import PlatformOverviewCard from "./components/PlatformOverviewCard";
 import ProfessionalSummaryCard from "./components/ProfessionalSummaryCard";
@@ -9,14 +9,11 @@ const MyProfile = () => {
     return (
         <div className="space-y-6 max-w-[1400px] mx-auto pb-10">
             {/* Page Header */}
-            <div>
-                <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#002B70] tracking-tight leading-tight">
-                    My Profile
-                </h1>
-                <p className="text-xs sm:text-sm text-[#64748B] mt-1 font-medium">
-                    Manage your personal, academic, and career information in one place.
-                </p>
-            </div>
+            <AdminPageHeader
+                variant="plain"
+                title="My Profile"
+                subtitle="Manage your personal, academic, and career information in one place."
+            />
 
             {/* TOP SECTION: Personal Information Card */}
             <PersonalInfoCard />

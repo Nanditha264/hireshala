@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { ChevronDown, Check, Calendar, ArrowUpDown } from 'lucide-react';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { ChevronDown, Check } from 'lucide-react';
 import CommonPagination from '../../../components/admin/common/CommonPagination';
 
 const SCOPE_OPTIONS = [
@@ -35,9 +35,10 @@ export default function IndividualHRPerformance({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  if (!selectedHr) return null;
-
-  const allMonthlyHistory = selectedHr.monthlyHistory || [];
+  const allMonthlyHistory = useMemo(
+    () => selectedHr?.monthlyHistory || [],
+    [selectedHr]
+  );
 
   // Filter months based on chosen performanceScope
   const filteredMonths = useMemo(() => {
@@ -58,6 +59,17 @@ export default function IndividualHRPerformance({
     return allMonthlyHistory;
   }, [allMonthlyHistory, performanceScope, customMonth]);
 
+  // Determine period label
+  const periodSubtitle = useMemo(() => {
+    if (performanceScope === 'This month') return 'October 2026';
+    if (performanceScope === 'Last month') return 'September 2026';
+    if (performanceScope === 'Last 2 months') return 'September – October 2026';
+    if (performanceScope === 'Select month / dates') return customMonth;
+    return `${allMonthlyHistory.length} available months`;
+  }, [performanceScope, customMonth, allMonthlyHistory.length]);
+
+  if (!selectedHr) return null;
+
   // Compute selected HR's totals across filtered months
   const totalApps = filteredMonths.reduce((acc, m) => acc + (m.applications || 0), 0);
   const totalTarget = filteredMonths.reduce((acc, m) => acc + (m.target || 0), 0);
@@ -72,15 +84,6 @@ export default function IndividualHRPerformance({
   const overallAchievement =
     totalTarget > 0 ? Math.round((totalApps / totalTarget) * 100) : 0;
   const neededApps = Math.max(totalTarget - totalApps, 0);
-
-  // Determine period label
-  const periodSubtitle = useMemo(() => {
-    if (performanceScope === 'This month') return 'October 2026';
-    if (performanceScope === 'Last month') return 'September 2026';
-    if (performanceScope === 'Last 2 months') return 'September – October 2026';
-    if (performanceScope === 'Select month / dates') return customMonth;
-    return `${allMonthlyHistory.length} available months`;
-  }, [performanceScope, customMonth, allMonthlyHistory.length]);
 
   // Pagination for the monthly table
   const totalItems = filteredMonths.length;

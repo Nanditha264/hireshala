@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import StatsSection from './components/StatsSection';
 import JobsTable from './components/JobsTable';
@@ -6,7 +6,7 @@ import { jobsData } from './components/mock';
 
 const JobsPostListing = () => {
     const [jobs, setJobs] = useState(jobsData);
-    const [isLoading, setIsLoading] = useState(false);
+    const isLoading = false;
 
     const handleStatusChange = async (id, newStatus) => {
         // Optimistic UI state update (supports id, job_id, and MongoDB _id)
@@ -17,9 +17,9 @@ const JobsPostListing = () => {
     };
 
     return (
-        <div className="font-sans text-slate-700 w-full max-w-full min-w-0 pb-8">
+        <div className="w-full max-w-full min-w-0 pb-8 space-y-4">
             {/* Mobile Page Title */}
-            <h1 className="md:hidden text-2xl sm:text-[28px] font-bold text-[#002068] mb-4 tracking-tight">
+            <h1 className="md:hidden text-lg sm:text-xl font-semibold text-slate-800 tracking-tight">
                 Job Posted List
             </h1>
 

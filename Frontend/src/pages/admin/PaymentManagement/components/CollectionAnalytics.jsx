@@ -1,10 +1,9 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   mockTransactions,
   serviceFilters,
   computeTrendData,
   computeRevenueByService,
-  computeSummaryCards,
   formatCurrency,
   formatDayMonth,
   currentSystemYear,
@@ -79,24 +78,24 @@ const CollectionAnalytics = ({
     return formatCurrency(sum);
   }, [dynamicRevenueList]);
 
-  // 3. Dynamic Bottom 3 Summary Cards
-  const summaryCards = useMemo(() => {
-    return computeSummaryCards(mockTransactions);
-  }, []);
-
   // SVG Donut calculation
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
-  let runningPercent = 0;
-  const donutSlices = dynamicRevenueList.map((slice) => {
-    const offset = -((runningPercent / 100) * circumference);
-    runningPercent += slice.percentage;
-    return {
-      ...slice,
-      strokeDasharray: `${(slice.percentage / 100) * circumference} ${circumference}`,
-      strokeDashoffset: offset,
-    };
-  });
+  const donutSlices = useMemo(() => {
+    return dynamicRevenueList.reduce(
+      (acc, slice) => {
+        const offset = -((acc.runningPercent / 100) * circumference);
+        acc.items.push({
+          ...slice,
+          strokeDasharray: `${(slice.percentage / 100) * circumference} ${circumference}`,
+          strokeDashoffset: offset,
+        });
+        acc.runningPercent += slice.percentage;
+        return acc;
+      },
+      { items: [], runningPercent: 0 }
+    ).items;
+  }, [dynamicRevenueList, circumference]);
 
   const isYearly = timeFilter.toLowerCase().includes("year");
   const isMonth = timeFilter.toLowerCase().includes("month");

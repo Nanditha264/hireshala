@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Search, CalendarDays } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ticketData from "../data/ticketData";

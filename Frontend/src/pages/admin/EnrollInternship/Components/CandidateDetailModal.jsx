@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X, Mail, Phone, Calendar, Clock, Award, Briefcase, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { X, Mail, Phone, Award } from "lucide-react";
 
 export default function CandidateDetailModal({
   candidate,
@@ -7,9 +7,16 @@ export default function CandidateDetailModal({
   onClose,
   onUpdateStatus,
 }) {
-  if (!isOpen || !candidate) return null;
+  const candidateKey = candidate ? `${candidate.uniqueId || candidate.id}-${candidate.status}` : null;
+  const [prevCandidateKey, setPrevCandidateKey] = useState(null);
+  const [currentStatus, setCurrentStatus] = useState(candidate?.status || "Pending");
 
-  const [currentStatus, setCurrentStatus] = useState(candidate.status || "Pending");
+  if (candidateKey && candidateKey !== prevCandidateKey) {
+    setPrevCandidateKey(candidateKey);
+    setCurrentStatus(candidate?.status || "Pending");
+  }
+
+  if (!isOpen || !candidate) return null;
 
   const handleStatusChange = (newStatus) => {
     setCurrentStatus(newStatus);

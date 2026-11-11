@@ -1,4 +1,5 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { AdminPageHeader } from "../../../components/admin/common";
 import {
   ArrowLeft,
   CalendarDays,
@@ -294,26 +295,21 @@ const RoleandPermission = () => {
 const Header = () => {
   return (
     <header className="w-full px-6 pb-5 pt-7 md:px-10 lg:px-12">
-      <div className="flex items-center justify-between gap-6">
-        <div>
-          <h1 className="text-[30px] font-bold leading-tight text-[#073c86] md:text-[34px]">
-            Admin Panel
-          </h1>
-
-          <p className="mt-2 text-[13px] text-[#8a9bb4] md:text-[14px]">
-            Manage Admin Accounts and their candidate access permissions
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => window.history.back()}
-          className={`${BUTTON_BASE_CLASS} h-[42px] shrink-0 cursor-pointer gap-2 bg-[#003b82] px-6 text-[12px] font-semibold text-white shadow-sm hover:bg-[#002f69]`}
-        >
-          <ArrowLeft size={16} />
-          Back to list
-        </button>
-      </div>
+      <AdminPageHeader
+        variant="plain"
+        title="Admin Panel"
+        subtitle="Manage Admin Accounts and their candidate access permissions"
+        actions={
+          <button
+            type="button"
+            onClick={() => window.history.back()}
+            className={`${BUTTON_BASE_CLASS} h-[40px] shrink-0 cursor-pointer gap-2 bg-[#003b82] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#002f69]`}
+          >
+            <ArrowLeft size={16} />
+            Back to list
+          </button>
+        }
+      />
     </header>
   );
 };

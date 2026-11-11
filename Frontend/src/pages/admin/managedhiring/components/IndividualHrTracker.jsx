@@ -1,4 +1,4 @@
-import React, { memo, useState, useMemo, useRef, useEffect } from "react";
+import { memo, useState, useMemo, useRef, useEffect } from "react";
 import { ChevronsUpDown, User, Calendar, Check, Search, X } from "lucide-react";
 
 const IndividualHrTracker = memo(function IndividualHrTracker({
@@ -54,7 +54,7 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
       return cat;
     };
 
-    let jobList = [];
+    let jobList;
     if (jobs.length > 0) {
       jobList = jobs.map((job, idx) => {
         let apps = 1;

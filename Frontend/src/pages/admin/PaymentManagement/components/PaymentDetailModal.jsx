@@ -1,5 +1,4 @@
-import React from "react";
-import { X, Download, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { X, Download, CheckCircle2 } from "lucide-react";
 
 const PaymentDetailModal = ({ isOpen, onClose, transaction }) => {
   if (!isOpen || !transaction) return null;

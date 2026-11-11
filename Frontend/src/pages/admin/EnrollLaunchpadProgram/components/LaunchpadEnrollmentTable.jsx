@@ -1,4 +1,4 @@
-import React, { memo, useState, useMemo } from "react";
+import { memo, useState, useMemo } from "react";
 import { Info, ArrowUpDown } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../../components/admin/common/ViewButton";
@@ -266,7 +266,6 @@ export default memo(function LaunchpadEnrollmentTable({
   onPageChange,
   onPageSizeChange,
   onViewStudent,
-  sortConfig = { key: "sNo", direction: "asc" },
   onSort,
 }) {
   const [selectedIds, setSelectedIds] = useState([]);

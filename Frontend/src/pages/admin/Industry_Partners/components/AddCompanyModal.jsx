@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { X, Building2, Globe, Briefcase, Users, CheckCircle, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { X, Building2, Globe, CheckCircle, Loader2 } from "lucide-react";
 import Modal from "../../../../components/Common_ui/Modal/Modal";
 import Select from "../../../../components/Common_ui/Select/Select";
 

@@ -1,4 +1,3 @@
-import React from "react";
 import microsoftLogoImg from "../../../../assets/icons/Company/microsoft_border.svg";
 import swiggyLogoImg from "../../../../assets/icons/Company/swiggy.svg";
 import tcsLogoImg from "../../../../assets/icons/Company/tcs.svg";

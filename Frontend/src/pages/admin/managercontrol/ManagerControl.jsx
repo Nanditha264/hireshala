@@ -1,7 +1,8 @@
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ExternalLink } from "lucide-react";
 import toast from "react-hot-toast";
+import { AdminPageHeader } from "../../../components/admin/common";
 
 import {
   INITIAL_MANAGERS,
@@ -109,10 +110,10 @@ export default function ManagerControl() {
       prev.map((h) =>
         h.id === hrId
           ? {
-              ...h,
-              assignedManagerId: managerId,
-              assignedManagerName: managerName,
-            }
+            ...h,
+            assignedManagerId: managerId,
+            assignedManagerName: managerName,
+          }
           : h
       )
     );
@@ -126,10 +127,10 @@ export default function ManagerControl() {
       prev.map((h) =>
         h.id === hrAccount.id
           ? {
-              ...h,
-              assignedManagerId: null,
-              assignedManagerName: null,
-            }
+            ...h,
+            assignedManagerId: null,
+            assignedManagerName: null,
+          }
           : h
       )
     );
@@ -137,35 +138,30 @@ export default function ManagerControl() {
   }, []);
 
   return (
-    <div className="w-full space-y-6 sm:space-y-8 pb-12 font-['Inter',sans-serif]">
+    <div className="w-full space-y-6 sm:space-y-8 pb-12">
       {/* 1. TOP HEADER & ADD MANAGER ACTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 w-full">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-            Manager Accounts
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage manager accounts, oversee HR assignments, and configure team permissions.
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <Link
-            to="/admin/hr-manager"
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95"
-          >
-            <ExternalLink size={15} className="text-slate-500" />
-            <span>HR Manager</span>
-          </Link>
-          <button
-            type="button"
-            onClick={() => setIsAddManagerOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer"
-          >
-            <Plus size={16} />
-            <span>Add Manager Account</span>
-          </button>
-        </div>
-      </div>
+      <AdminPageHeader
+        variant="plain"
+        actions={
+          <>
+            <Link
+              to="/admin/hr-manager"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95"
+            >
+              <ExternalLink size={15} className="text-slate-500" />
+              <span>HR Manager</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsAddManagerOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer"
+            >
+              <Plus size={16} />
+              <span>Add Manager Account</span>
+            </button>
+          </>
+        }
+      />
 
       {/* 2. 4 TOP KPI CARDS */}
       <ManagerStatsCards

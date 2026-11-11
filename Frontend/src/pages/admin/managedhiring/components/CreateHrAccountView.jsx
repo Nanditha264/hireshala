@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import { memo, useState } from "react";
 import { ArrowLeft, ChevronDown, Calendar } from "lucide-react";
 
 const CreateHrAccountView = memo(function CreateHrAccountView({
@@ -49,7 +49,9 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       .toUpperCase()
       .slice(0, 2);
 
-    const randomId = Math.floor(1030 + Math.random() * 90);
+    const randArr = new Uint32Array(1);
+    crypto.getRandomValues(randArr);
+    const randomId = 1030 + (randArr[0] % 90);
 
     const newHr = {
       id: `hr_${Date.now()}`,
@@ -100,7 +102,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
             HR ACCOUNT MANAGEMENT
           </span>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl sm:text-2xl font-semibold text-slate-800 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Create HR Account
             </h1>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal bg-emerald-50 text-emerald-600 border border-emerald-200/80">

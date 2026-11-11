@@ -1,4 +1,3 @@
-import React from "react";
 import { Briefcase, Pencil } from "lucide-react";
 
 const PROFESSIONAL_SUMMARY = [

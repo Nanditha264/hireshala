@@ -145,7 +145,7 @@ export const generateContactEnquiries = (totalCount = 620) => {
   for (let i = 1; i <= totalCount; i++) {
     const base = BASE_CONTACT_ENQUIRIES[(i - 1) % BASE_CONTACT_ENQUIRIES.length];
 
-    let status = "Resolved";
+    let status;
     if (i <= 10) {
       status = base.status;
       if (status === "Pending") pendingCount++;

@@ -1,5 +1,5 @@
 
-import React, { memo } from "react";
+import { memo } from "react";
 import RecruiterHeader from "./components/RecruiterHeader";
 import RecruiterStats from "./components/RecruiterStats";
 import RecruiterTable from "./components/RecruiterTable";

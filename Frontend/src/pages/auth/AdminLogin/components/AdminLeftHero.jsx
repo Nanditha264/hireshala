@@ -1,9 +1,8 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Settings, ShieldCheck, TrendingUp } from "lucide-react";
 import MainLogo from "../../../../assets/icons/main_logo.svg";
 
-export const adminFeatures = [
+const adminFeatures = [
   {
     icon: Settings,
     title: "Organization Configuration",

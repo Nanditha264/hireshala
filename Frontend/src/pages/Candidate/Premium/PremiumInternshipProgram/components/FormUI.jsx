@@ -160,7 +160,9 @@ export function ResumeUpload({ onFileSelect, initialResumeUrl }) {
       if (onFileSelect) onFileSelect(formatted);
       try {
         localStorage.setItem("candidateResumeUrl", formatted);
-      } catch (e) {}
+      } catch (e) {
+        console.debug("Failed to cache resume URL:", e);
+      }
     } else {
       if (onFileSelect) onFileSelect(null);
     }
