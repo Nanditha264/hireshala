@@ -103,7 +103,7 @@ export default function RecruiterLogin() {
         toast.success("Login successful! Welcome back.");
 
         const defaultDest = isManagedHiring
-          ? "/recruiter-manage-hiring/dashboard"
+          ? "/premium-hr-recruiter/dashboard"
           : "/recruiter/dashboard";
         const fromPath =
           location.state?.from?.pathname ||
@@ -112,9 +112,9 @@ export default function RecruiterLogin() {
         const isValidFrom =
           fromPath &&
           (isManagedHiring
-            ? fromPath.startsWith("/recruiter-manage-hiring")
+            ? fromPath.startsWith("/premium-hr-recruiter")
             : fromPath.startsWith("/recruiter") &&
-              !fromPath.startsWith("/recruiter-manage-hiring"));
+              !fromPath.startsWith("/premium-hr-recruiter"));
 
         navigate(isValidFrom ? fromPath : defaultDest, { replace: true });
       } else {

@@ -37,8 +37,8 @@ const ListingsTable = ({
   onDeleteJob,
   onToggleCloseJob,
   onRefresh,
-  newOpportunityPath = "/recruiter-manage-hiring/job-post",
-  listingDetailsPath = "/recruiter-manage-hiring/jobs/details",
+  newOpportunityPath = "/premium-hr-recruiter/job-post",
+  listingDetailsPath = "/premium-hr-recruiter/jobs/details",
   position: propPosition,
   onPositionChange: propOnPositionChange,
   positionOptions: propPositionOptions,
@@ -151,8 +151,8 @@ const ListingsTable = ({
 
   const handleViewListing = (item) => {
     const targetPath = item.isInternship
-      ? "/recruiter-manage-hiring/internships/details"
-      : "/recruiter-manage-hiring/jobs/details";
+      ? "/premium-hr-recruiter/internships/details"
+      : "/premium-hr-recruiter/jobs/details";
 
     navigate(targetPath, {
       state: {
@@ -184,8 +184,8 @@ const ListingsTable = ({
     if (type === "edit") {
       const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
       const targetPath = isIntern
-        ? "/recruiter-manage-hiring/internship-post"
-        : "/recruiter-manage-hiring/job-post";
+        ? "/premium-hr-recruiter/internship-post"
+        : "/premium-hr-recruiter/job-post";
 
       navigate(targetPath, {
         state: {
@@ -472,7 +472,7 @@ const ListingsTable = ({
                         <div>
                           <div
                             onClick={() =>
-                              navigate(`/recruiter-manage-hiring/candidates?jobId=${item.id || item._id}`)
+                              navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
                             }
                             className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer capitalize"
                           >
@@ -511,7 +511,7 @@ const ListingsTable = ({
                         <button
                           type="button"
                           onClick={() =>
-                            navigate(`/recruiter-manage-hiring/candidates?jobId=${item.id || item._id}`)
+                            navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
                           }
                           className="h-6 px-2 bg-blue-50 hover:bg-blue-100/80 text-blue-700 font-medium text-xs rounded-md inline-flex items-center border border-blue-200/60 transition-colors cursor-pointer"
                           title="View candidates"
@@ -554,7 +554,7 @@ const ListingsTable = ({
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(`/recruiter-manage-hiring/candidates?jobId=${item.id || item._id}`)
+                              navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
                             }
                             className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center transition-colors cursor-pointer"
                             title="View candidates"

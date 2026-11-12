@@ -18,7 +18,7 @@ function App() {
 
       <Routes>
         <Route path="/recruiter/*" element={<RecuriterRoute />} />
-        <Route path="/recruiter-manage-hiring/*" element={<RecruiterManageHiringRoute />} />
+        <Route path="/premium-hr-recruiter/*" element={<RecruiterManageHiringRoute />} />
         <Route path="/hr-manager/*" element={<HrManagerRoute />} />
         <Route
           path="/admin/*"

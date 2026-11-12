@@ -10,7 +10,7 @@ import UserAvatar from "./UserAvatar";
 const DEFAULT_MENU_ITEMS = [
   {
     label: "Your Profile",
-    path: "/recruiter-manage-hiring/profile",
+    path: "/premium-hr-recruiter/profile",
     icon: iconPeople2,
   },
 ];

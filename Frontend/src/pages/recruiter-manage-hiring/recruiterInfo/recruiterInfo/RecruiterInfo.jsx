@@ -20,7 +20,7 @@ const RecruiterInfo = () => {
     } catch {
       // ignore storage errors
     }
-    navigate("/recruiter-manage-hiring/company-info", { state: { recruiterData: data } });
+    navigate("/premium-hr-recruiter/company-info", { state: { recruiterData: data } });
   };
 
   const handleAsideWheel = (e) => {

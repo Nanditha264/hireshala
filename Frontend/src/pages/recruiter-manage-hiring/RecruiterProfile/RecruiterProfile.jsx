@@ -160,11 +160,11 @@ const RecruiterProfile = () => {
   }, []);
 
   const handleEditRecruiterDetails = () => {
-    navigate("/recruiter-manage-hiring/info");
+    navigate("/premium-hr-recruiter/info");
   };
 
   const handleEditCompanyDetails = () => {
-    navigate("/recruiter-manage-hiring/company-info");
+    navigate("/premium-hr-recruiter/company-info");
   };
 
   return (

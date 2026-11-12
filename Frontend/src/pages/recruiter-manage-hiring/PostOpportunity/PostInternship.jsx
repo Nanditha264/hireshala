@@ -230,7 +230,7 @@ export default function PostInternship() {
       const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
-        navigate("/recruiter-manage-hiring/internships", { replace: true });
+        navigate("/premium-hr-recruiter/internships", { replace: true });
         return;
       }
       if (editItem.postingPlan || editItem.plan) {
@@ -329,7 +329,7 @@ export default function PostInternship() {
 
   const handleTabChange = (tab) => {
     if (tab === 'jobs' || tab === 'job') {
-      navigate('/recruiter-manage-hiring/job-post');
+      navigate('/premium-hr-recruiter/job-post');
     } else {
       setActiveTab('internship');
     }
@@ -347,7 +347,7 @@ export default function PostInternship() {
       const res = await saveInternshipOpportunity(editItem, isEditing, payload);
       if (res.success) {
         toast.success('Internship draft saved successfully!');
-        navigate('/recruiter-manage-hiring/internships');
+        navigate('/premium-hr-recruiter/internships');
       } else {
         toast.error(res.message || 'Failed to save draft.');
       }
@@ -431,7 +431,7 @@ export default function PostInternship() {
       <RecuriterNavbar toggleSidebar={() => { }} />
 
       <div className="w-full">
-        <BackButton to="/recruiter-manage-hiring/internships" />
+        <BackButton to="/premium-hr-recruiter/internships" />
 
         <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
@@ -882,7 +882,7 @@ export default function PostInternship() {
               opportunityType="Internship"
               postingPlan={postingPlan}
               onSaveDraft={handleSaveDraft}
-              onCancel={() => navigate('/recruiter-manage-hiring/internships')}
+              onCancel={() => navigate('/premium-hr-recruiter/internships')}
               isSavingDraft={isSavingDraft}
               isSubmitting={submitting}
               showSummary={false}

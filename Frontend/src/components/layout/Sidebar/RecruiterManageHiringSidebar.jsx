@@ -13,26 +13,26 @@ const RecruiterManageHiringSidebar = ({ closeSidebar, isCollapsed = false, onTog
   const location = useLocation();
 
   const menuItems = [
-    { name: 'Dashboard', path: '/recruiter-manage-hiring/dashboard', icon: LayoutGrid },
-    { name: 'Jobs & Internships', path: '/recruiter-manage-hiring/jobs', icon: FileText },
-    { name: 'Applications', path: '/recruiter-manage-hiring/applications', icon: List },
-    { name: 'Shortlisted', path: '/recruiter-manage-hiring/shortlisted', icon: Star },
-    { name: 'Selected', path: '/recruiter-manage-hiring/selected', icon: Check },
+    { name: 'Dashboard', path: '/premium-hr-recruiter/dashboard', icon: LayoutGrid },
+    { name: 'Jobs & Internships', path: '/premium-hr-recruiter/jobs', icon: FileText },
+    { name: 'Applications', path: '/premium-hr-recruiter/applications', icon: List },
+    { name: 'Shortlisted', path: '/premium-hr-recruiter/shortlisted', icon: Star },
+    { name: 'Selected', path: '/premium-hr-recruiter/selected', icon: Check },
   ];
 
   const checkIsActive = (itemPath) => {
-    if (itemPath === '/recruiter-manage-hiring/shortlisted') {
+    if (itemPath === '/premium-hr-recruiter/shortlisted') {
       return (
-        location.pathname === '/recruiter-manage-hiring/shortlisted' ||
-        location.pathname === '/recruiter-manage-hiring/candidates'
+        location.pathname === '/premium-hr-recruiter/shortlisted' ||
+        location.pathname === '/premium-hr-recruiter/candidates'
       );
     }
-    if (itemPath === '/recruiter-manage-hiring/jobs') {
+    if (itemPath === '/premium-hr-recruiter/jobs') {
       return (
-        location.pathname === '/recruiter-manage-hiring/jobs' ||
-        location.pathname.startsWith('/recruiter-manage-hiring/jobs/') ||
-        location.pathname === '/recruiter-manage-hiring/internships' ||
-        location.pathname.startsWith('/recruiter-manage-hiring/internships/')
+        location.pathname === '/premium-hr-recruiter/jobs' ||
+        location.pathname.startsWith('/premium-hr-recruiter/jobs/') ||
+        location.pathname === '/premium-hr-recruiter/internships' ||
+        location.pathname.startsWith('/premium-hr-recruiter/internships/')
       );
     }
     return location.pathname === itemPath;

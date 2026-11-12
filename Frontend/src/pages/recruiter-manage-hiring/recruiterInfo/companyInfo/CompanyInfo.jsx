@@ -17,11 +17,11 @@ const CompanyInfo = () => {
 
   const handleSuccess = (data) => {
     setSubmittedData(data);
-    navigate("/recruiter-manage-hiring/dashboard");
+    navigate("/premium-hr-recruiter/dashboard");
   };
 
   const handleCancel = () => {
-    navigate("/recruiter-manage-hiring/info");
+    navigate("/premium-hr-recruiter/info");
   };
 
   const handleAsideWheel = (e) => {
@@ -67,7 +67,7 @@ const CompanyInfo = () => {
                 {/* Step 1: Completed */}
                 <button
                   type="button"
-                  onClick={() => navigate("/recruiter-manage-hiring/info")}
+                  onClick={() => navigate("/premium-hr-recruiter/info")}
                   className="flex items-start gap-3 text-left w-full cursor-pointer group"
                 >
                   <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">

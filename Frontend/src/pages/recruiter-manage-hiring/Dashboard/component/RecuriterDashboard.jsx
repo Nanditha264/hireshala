@@ -233,17 +233,17 @@ const RecuriterDashboard = () => {
     fetchDashboardData(false);
   }, [fetchDashboardData]);
 
-  // Handlers - navigates within /recruiter-manage-hiring
+  // Handlers - navigates within /premium-hr-recruiter
   const handleApplicationsClick = useCallback(
     (item) => {
       if (item.title) {
         navigate(
-          `/recruiter-manage-hiring/applications?job=${encodeURIComponent(
+          `/premium-hr-recruiter/applications?job=${encodeURIComponent(
             item.title
           )}`
         );
       } else {
-        navigate("/recruiter-manage-hiring/applications");
+        navigate("/premium-hr-recruiter/applications");
       }
     },
     [navigate]
@@ -267,11 +267,11 @@ const RecuriterDashboard = () => {
     if (type === "edit") {
       setActiveModal(null);
       if (item.isInternship) {
-        navigate("/recruiter-manage-hiring/internship-post", {
+        navigate("/premium-hr-recruiter/internship-post", {
           state: { editItem: rawData },
         });
       } else {
-        navigate("/recruiter-manage-hiring/job-post", {
+        navigate("/premium-hr-recruiter/job-post", {
           state: { editItem: rawData },
         });
       }
