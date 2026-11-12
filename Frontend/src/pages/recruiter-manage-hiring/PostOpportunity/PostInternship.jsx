@@ -131,7 +131,7 @@ const getInitialFormData = (editItem) => {
   };
 };
 
-const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'free') => {
+const buildPayload = (stateData, statusType = 'ACTIVE', postingPlan = 'free') => {
   const { formData, workMode, department, skills, perks } = stateData;
   let mode = 'REMOTE';
   if (workMode === 'On-site' || workMode === 'ONSITE') mode = 'ONSITE';
@@ -411,7 +411,7 @@ export default function PostInternship() {
     setPostingPlan(chosenPlan);
     const payload = buildPayload(
       { formData, workMode, department, skills, perks },
-      'UNDER_REVIEW',
+      'ACTIVE',
       chosenPlan
     );
     setSubmitting(true);
