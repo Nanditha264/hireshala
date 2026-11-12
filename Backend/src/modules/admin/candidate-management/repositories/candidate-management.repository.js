@@ -6,32 +6,57 @@ import CareerGuidance from "../../../career-guidance/models/career-guidance.mode
 import getDateRange from "../../../../utils/dateRange.util.js";
 
 /* ACCOUNT STATISTICS */
-const getAccountStats = async (dateFilter) => {
-  const {
-    startDate: todayStart,
-    endDate: todayEnd,
-  } = getDateRange();
+const getAccountStats = async (dateFilter = {}) => {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const todayEnd = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    23,
+    59,
+    59,
+    999,
+  );
 
-  const todayFilter = {
-    createdAt: {
-      $gte: todayStart,
-      $lte: todayEnd,
-    },
-  };
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0,
+    23,
+    59,
+    59,
+    999,
+  );
+
+  const yearStart = new Date(now.getFullYear(), 0, 1);
+  const yearEnd = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
 
   const [
     totalAccounts,
+    accountsCreatedToday,
+    accountsCreatedThisMonth,
+    accountsCreatedThisYear,
+    completeProfile,
+    incompleteProfile,
     internshipProgram,
     corporateLaunchpad,
     careerGuidance,
-    completeProfile,
-    incompleteProfile,
-    newCandidates,
   ] = await Promise.all([
     Candidate.countDocuments(dateFilter),
-    InternshipProgram.countDocuments(dateFilter),
-    CorporateLaunchpad.countDocuments(dateFilter),
-    CareerGuidance.countDocuments(dateFilter),
+    Candidate.countDocuments({
+      ...dateFilter,
+      createdAt: { $gte: todayStart, $lte: todayEnd },
+    }),
+    Candidate.countDocuments({
+      ...dateFilter,
+      createdAt: { $gte: monthStart, $lte: monthEnd },
+    }),
+    Candidate.countDocuments({
+      ...dateFilter,
+      createdAt: { $gte: yearStart, $lte: yearEnd },
+    }),
     Candidate.countDocuments({
       ...dateFilter,
       profileCompleted: true,
@@ -40,17 +65,22 @@ const getAccountStats = async (dateFilter) => {
       ...dateFilter,
       profileCompleted: false,
     }),
-    Candidate.countDocuments(todayFilter),
+    InternshipProgram.countDocuments(dateFilter),
+    CorporateLaunchpad.countDocuments(dateFilter),
+    CareerGuidance.countDocuments(dateFilter),
   ]);
 
   return {
     totalAccounts,
+    accountsCreatedToday,
+    accountsCreatedThisMonth,
+    accountsCreatedThisYear,
+    newCandidates: accountsCreatedToday, // backwards compatibility
+    completeProfile,
+    incompleteProfile,
     internshipProgram,
     corporateLaunchpad,
     careerGuidance,
-    completeProfile,
-    incompleteProfile,
-    newCandidates,
   };
 };
 
@@ -62,6 +92,16 @@ const buildStudentMatch = ({
   passingYear,
   lookingFor,
   profileStatus,
+  currentState,
+  birthplaceState,
+  collegeState,
+  degree,
+  tenthPercentage,
+  twelfthPercentage,
+  totalExp,
+  internshipExp,
+  fullTimeExp,
+  openToWork
 }) => {
   const match = {
     ...dateFilter,
@@ -87,6 +127,30 @@ const buildStudentMatch = ({
           $options: "i",
         },
       },
+      {
+        "personal.contactNumber": {
+          $regex: search,
+          $options: "i",
+        },
+      },
+      {
+        "academics.higherEducation.collegeName": {
+          $regex: search,
+          $options: "i",
+        },
+      },
+      {
+        "personal.currentAddress.city": {
+          $regex: search,
+          $options: "i",
+        },
+      },
+      {
+        "academics.higherEducation.degree": {
+          $regex: search,
+          $options: "i",
+        },
+      },
     ];
   }
 
@@ -108,6 +172,40 @@ const buildStudentMatch = ({
     match.profileCompleted = profileStatus;
   }
 
+  if (currentState) {
+    match["personal.currentAddress.state"] = { $regex: currentState, $options: "i" };
+  }
+
+  if (birthplaceState) {
+    match["personal.permanentAddress.address.state"] = { $regex: birthplaceState, $options: "i" };
+  }
+
+  if (collegeState) {
+    match["academics.higherEducation.collegeState"] = { $regex: collegeState, $options: "i" };
+  }
+
+  if (degree) {
+    match["academics.higherEducation.degree"] = { $regex: degree, $options: "i" };
+  }
+
+  if (tenthPercentage) {
+    match["academics.schoolEducation.tenth.percentageRange"] = tenthPercentage;
+  }
+
+  if (twelfthPercentage) {
+    match["academics.schoolEducation.twelfthOrDiploma.percentageRange"] = twelfthPercentage;
+  }
+
+  if (totalExp === "true" || totalExp === true) {
+    match["experience.hasExperience"] = true;
+  } else if (totalExp === "false" || totalExp === false) {
+    match["experience.hasExperience"] = false;
+  }
+
+  if (openToWork !== undefined) {
+    match["preferences.openToWork"] = openToWork === "true" || openToWork === true;
+  }
+
   return match;
 };
 
@@ -120,6 +218,16 @@ const buildStudentPipeline = ({
   lookingFor,
   profileStatus,
   program,
+  currentState,
+  birthplaceState,
+  collegeState,
+  degree,
+  tenthPercentage,
+  twelfthPercentage,
+  totalExp,
+  internshipExp,
+  fullTimeExp,
+  openToWork
 }) => {
   const rawMatch = buildStudentMatch({
     dateFilter,
@@ -128,6 +236,16 @@ const buildStudentPipeline = ({
     passingYear,
     lookingFor,
     profileStatus,
+    currentState,
+    birthplaceState,
+    collegeState,
+    degree,
+    tenthPercentage,
+    twelfthPercentage,
+    totalExp,
+    internshipExp,
+    fullTimeExp,
+    openToWork
   });
 
   const safeMatch = mongoose.sanitizeFilter(rawMatch);
@@ -207,43 +325,84 @@ const buildStudentPipeline = ({
         $toString: "$_id",
       },
 
+      id: {
+        $toString: "$_id",
+      },
+
+      userId: {
+        $toString: "$userId",
+      },
+
       uniqueId: 1,
       firstName: 1,
       lastName: 1,
+      name: { $concat: ["$firstName", " ", "$lastName"] },
 
       email: "$user.email",
+      isActive: { $ifNull: ["$user.isActive", true] },
+      isBlocked: {
+        $cond: [{ $eq: ["$user.isActive", false] }, true, false],
+      },
+      status: {
+        $cond: {
+          if: { $eq: ["$user.isActive", false] },
+          then: "Blocked",
+          else: {
+            $cond: {
+              if: { $eq: ["$profileCompleted", true] },
+              then: "Complete Profile",
+              else: "Incomplete Profile",
+            },
+          },
+        },
+      },
 
       gender: "$personal.gender",
 
-      contactNumber:
-        "$personal.contactNumber",
+      contactNumber: "$personal.contactNumber",
+      mobileNo: { $ifNull: ["$personal.contactNumber", "N/A"] },
 
-      tenthPercentage:
-        "$academics.schoolEducation.tenth.percentageRange",
+      tenthPercentage: "$academics.schoolEducation.tenth.percentageRange",
+      twelfthPercentage: "$academics.schoolEducation.twelfthOrDiploma.percentageRange",
 
-      twelfthPercentage:
-        "$academics.schoolEducation.twelfthOrDiploma.percentageRange",
+      currentState: { $ifNull: ["$personal.currentAddress.state", "N/A"] },
+      currentCity: { $ifNull: ["$personal.currentAddress.city", "N/A"] },
+      birthplaceState: { $ifNull: ["$personal.permanentAddress.address.state", "N/A"] },
+      birthplace: "$personal.currentAddress.city",
 
-      birthplace:
-        "$personal.currentAddress.city",
+      collegeState: {
+        $ifNull: [
+          "$academics.higherEducation.collegeState",
+          { $ifNull: ["$academics.higherEducation.collegeLocation", "N/A"] }
+        ],
+      },
+      collegeLocation: "$academics.higherEducation.collegeLocation",
 
-      course:
-        "$academics.higherEducation.degree",
+      course: "$academics.higherEducation.degree",
+      degree: { $ifNull: ["$academics.higherEducation.degree", "N/A"] },
 
-      college:
-        "$academics.higherEducation.collegeName",
+      college: "$academics.higherEducation.collegeName",
+      collegeName: { $ifNull: ["$academics.higherEducation.collegeName", "N/A"] },
 
-      collegeLocation:
-        "$academics.higherEducation.collegeLocation",
+      passingYear: "$academics.higherEducation.passingYear",
 
-      passingYear:
-        "$academics.higherEducation.passingYear",
+      internshipExp: {
+        $cond: [{ $eq: ["$experience.hasExperience", true] }, "Yes", "No"],
+      },
+      fullTimeExp: {
+        $cond: [{ $eq: ["$experience.hasExperience", true] }, "Yes", "No"],
+      },
+      totalExp: {
+        $cond: [{ $eq: ["$experience.hasExperience", true] }, "1+ yrs", "0-1 yrs"],
+      },
 
-      lookingFor:
-        "$preferences.preferredJobTypes",
+      lookingFor: "$preferences.preferredJobTypes",
+      preferredProfile: "$preferences.preferredJobTypes",
+      whichRoleLookingFor: "$preferences.preferredJobTypes",
+      opportunities: "$preferences.preferredJobTypes",
+      openToWork: { $ifNull: ["$preferences.openToWork", true] },
 
       profileCompleted: 1,
-
       createdAt: 1,
     },
   });
@@ -260,6 +419,16 @@ const getStudents = async ({
   lookingFor,
   profileStatus,
   program,
+  currentState,
+  birthplaceState,
+  collegeState,
+  degree,
+  tenthPercentage,
+  twelfthPercentage,
+  totalExp,
+  internshipExp,
+  fullTimeExp,
+  openToWork,
   page = 1,
   limit = 10,
 }) => {
@@ -273,6 +442,16 @@ const getStudents = async ({
     lookingFor,
     profileStatus,
     program,
+    currentState,
+    birthplaceState,
+    collegeState,
+    degree,
+    tenthPercentage,
+    twelfthPercentage,
+    totalExp,
+    internshipExp,
+    fullTimeExp,
+    openToWork
   });
 
   pipeline.push({
@@ -320,6 +499,16 @@ const getStudentsForExport = async ({
   lookingFor,
   profileStatus,
   program,
+  currentState,
+  birthplaceState,
+  collegeState,
+  degree,
+  tenthPercentage,
+  twelfthPercentage,
+  totalExp,
+  internshipExp,
+  fullTimeExp,
+  openToWork
 }) => {
   const pipeline = buildStudentPipeline({
     dateFilter,
@@ -329,6 +518,16 @@ const getStudentsForExport = async ({
     lookingFor,
     profileStatus,
     program,
+    currentState,
+    birthplaceState,
+    collegeState,
+    degree,
+    tenthPercentage,
+    twelfthPercentage,
+    totalExp,
+    internshipExp,
+    fullTimeExp,
+    openToWork
   });
 
   return Candidate.aggregate(pipeline);

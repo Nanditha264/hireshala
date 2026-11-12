@@ -84,6 +84,27 @@ router.use(
   requireAdminModulePermission("student-account-status"),
   candidateManagementRoutes);
 
+router.use(
+  "/user-management",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
+router.use(
+  "/student-accounts",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
+router.use(
+  "/student-management",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
 router.use("/dashboard", 
   authMiddleware,
   requireAdminModulePermission("dashboard"), 
