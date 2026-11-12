@@ -1,6 +1,6 @@
 
 
-import PremiumOpportunityBanner from "../../../cards/OpportunityCard/PremiumOpportunityBanner";
+
 
 const renderHtmlOrList = (content) => {
   if (!content) return null;
@@ -47,8 +47,7 @@ export default function DescriptionSection({
 }) {
   return (
     <div className="mt-10 space-y-8 text-slate-700 leading-relaxed text-[15px]">
-      {/* Mini Premium Banner (Above About the Role) */}
-      <PremiumOpportunityBanner variant="mini" />
+
 
       {/* About the Role */}
       {description && (

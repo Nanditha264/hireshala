@@ -26,7 +26,7 @@ const UnderReviewModal = ({ isOpen, onClose, title, type = 'Internship' }) => {
 
   const handleViewPublishedPosting = () => {
     if (onClose) onClose();
-    navigate('/premium-hr-recruiter/dashboard');
+    navigate(type === 'Job' ? '/premium-hr-recruiter/jobs' : '/premium-hr-recruiter/internships');
   };
 
   return (
@@ -36,14 +36,14 @@ const UnderReviewModal = ({ isOpen, onClose, title, type = 'Internship' }) => {
         <div className="mb-3">
           <img
             src={blueTick}
-            alt="Under Review"
+            alt="Published Successfully"
             className="w-[140px] h-[135px] sm:w-[170px] sm:h-[165px] object-contain"
           />
         </div>
 
         {/* Heading */}
         <h2 className="text-xl sm:text-[26px] font-bold text-gray-900 tracking-tight">
-          {type} Under Review
+          {type} Published Successfully
         </h2>
 
         {/* Blue Accent Line under Title */}
@@ -55,8 +55,7 @@ const UnderReviewModal = ({ isOpen, onClose, title, type = 'Internship' }) => {
           <span className="text-[#005DF6] font-semibold">
             &lsquo;{displayTitle}&rsquo;
           </span>{' '}
-          listing has been submitted. We will review and publish it within{' '}
-          <span className="text-[#005DF6] font-semibold">48-72 hours .</span>
+          listing has been published successfully and is now live.
         </p>
 
         {/* Action Buttons */}

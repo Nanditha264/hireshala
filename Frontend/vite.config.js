@@ -12,6 +12,9 @@ export default defineConfig({
   // Allow Cloudflare Tunnel URLs for testing
   server: {
     allowedHosts: true,
+    headers: {
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    },
   },
 
   build: {
