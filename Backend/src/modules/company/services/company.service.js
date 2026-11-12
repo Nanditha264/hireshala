@@ -15,6 +15,8 @@ import {
   updateCompany,
   deleteCompany,
   getAllCompanyLogos,
+  getHomepageLogos,
+  updateCompanyHomepageVisibility,
 
   /* ------------------------------------------------------------------------ */
   /* Admin Repository Functions                                                */
@@ -332,6 +334,50 @@ export const getAllCompanyLogosService = async () => {
     return await getAllCompanyLogos();
   } catch (error) {
     logger.error("Failed to fetch company logos", {
+      message: error.message,
+    });
+
+    throw error;
+  }
+};
+
+/*
+ * Public Homepage logos API.
+ * Returns only companies marked as showOnWebsite: true with valid logos.
+ */
+export const getHomepageLogosService = async () => {
+  try {
+    return await getHomepageLogos();
+  } catch (error) {
+    logger.error("Failed to fetch homepage company logos", {
+      message: error.message,
+    });
+
+    throw error;
+  }
+};
+
+/*
+ * Admin Homepage Visibility update service.
+ * Updates showOnWebsite boolean flag for a company.
+ */
+export const updateCompanyHomepageVisibilityService = async (
+  companyId,
+  showOnWebsite,
+) => {
+  try {
+    await getCompanyOrThrow(companyId);
+
+    const updatedCompany = await updateCompanyHomepageVisibility(
+      companyId,
+      showOnWebsite,
+    );
+
+    return updatedCompany;
+  } catch (error) {
+    logger.error("Failed to update company homepage visibility", {
+      companyId,
+      showOnWebsite,
       message: error.message,
     });
 

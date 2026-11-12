@@ -43,6 +43,7 @@ router.use("/career-guidance",
 
 router.use(
   "/jobs",
+  authMiddleware,
   requireAdminModulePermission("job-posted-list"),
   JobManagementRouter,
 );
@@ -68,6 +69,7 @@ router.use(
 
 router.use(
   "/premium-management",
+  authMiddleware,
   requireAdminModulePermission("premium-internship-program"),
   premiumManagementRoutes
 );
@@ -81,6 +83,27 @@ router.use(
   "/candidate-management", authMiddleware, 
   requireAdminModulePermission("student-account-status"),
   candidateManagementRoutes);
+
+router.use(
+  "/user-management",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
+router.use(
+  "/student-accounts",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
+router.use(
+  "/student-management",
+  authMiddleware,
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
 
 router.use("/dashboard", 
   authMiddleware,

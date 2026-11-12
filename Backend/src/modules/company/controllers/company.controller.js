@@ -10,6 +10,8 @@ import {
   getMyCompanyService,
   getCompanyByIdService,
   getAllCompanyLogosService,
+  getHomepageLogosService,
+  updateCompanyHomepageVisibilityService,
   updateCompanyService,
   uploadCompanyLogoService,
   verifyCompanyService,
@@ -182,6 +184,55 @@ export const getAllCompanyLogosController = asyncHandler(async (req, res) => {
       new ApiResponse(200, companies, "Company logos fetched successfully."),
     );
 });
+
+/* -------------------------------------------------------------------------- */
+/*                     Get Homepage Visible Company Logos                     */
+/* -------------------------------------------------------------------------- */
+
+export const getHomepageLogosController = asyncHandler(async (req, res) => {
+  const companies = await getHomepageLogosService();
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        companies,
+        "Homepage company logos fetched successfully.",
+      ),
+    );
+});
+
+/* -------------------------------------------------------------------------- */
+/*                 Update Company Homepage Visibility (Admin)                 */
+/* -------------------------------------------------------------------------- */
+
+export const updateCompanyHomepageVisibilityController = asyncHandler(
+  async (req, res) => {
+    const companyId =
+      req.validatedParams?.id ||
+      req.validatedParams?.companyId ||
+      req.params.id ||
+      req.params.companyId;
+
+    const { showOnWebsite } = req.validatedBody;
+
+    const company = await updateCompanyHomepageVisibilityService(
+      companyId,
+      showOnWebsite,
+    );
+
+    return res
+      .status(200)
+      .json(
+        new ApiResponse(
+          200,
+          company,
+          "Company homepage visibility updated successfully.",
+        ),
+      );
+  },
+);
 
 /* ========================================================================== */
 /*                           ADMIN CONTROLLERS                                */

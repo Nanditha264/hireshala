@@ -14,6 +14,8 @@ import {
   updateMyCompanyController,
   getCompanyByIdController,
   getAllCompanyLogosController,
+  getHomepageLogosController,
+  updateCompanyHomepageVisibilityController,
   updateCompanyController,
   uploadCompanyLogoController,
   verifyCompanyController,
@@ -56,6 +58,8 @@ import {
   validateAdminCreateCompany,
   validateCompanyQuery,
   validateExportCompanyQuery,
+  validateUpdateHomepageVisibilityParams,
+  validateUpdateHomepageVisibilityBody,
 } from "../validations/company.validation.js";
 
 const router = express.Router();
@@ -436,6 +440,22 @@ router.post(
 router.get("/logos", getAllCompanyLogosController);
 
 /* -------------------------------------------------------------------------- */
+/*                     7.1 Get Homepage Visible Company Logos                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @swagger
+ * /api/v1/companies/homepage-logos:
+ *   get:
+ *     summary: Get company logos enabled for public homepage display
+ *     tags: [Company]
+ *     responses:
+ *       200:
+ *         description: Homepage company logos fetched successfully
+ */
+router.get("/homepage-logos", getHomepageLogosController);
+
+/* -------------------------------------------------------------------------- */
 /*                           7.5 Get Current Recruiter Company                */
 /* -------------------------------------------------------------------------- */
 
@@ -644,6 +664,66 @@ router.patch(
   adminMiddleware,
   validateCompanyParams,
   verifyCompanyController,
+);
+
+/* -------------------------------------------------------------------------- */
+/*                 11.5 Update Company Homepage Visibility (Admin)            */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @swagger
+ * /api/v1/companies/{id}/homepage-visibility:
+ *   patch:
+ *     summary: Update company homepage logo visibility (Admin)
+ *     tags: [Company]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - showOnWebsite
+ *             properties:
+ *               showOnWebsite:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Company homepage visibility updated successfully
+ *       400:
+ *         description: Invalid company ID or invalid request body
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden - Only admin can perform this action
+ *       404:
+ *         description: Company not found
+ */
+
+router.patch(
+  "/:id/homepage-visibility",
+  authMiddleware,
+  adminMiddleware,
+  validateUpdateHomepageVisibilityParams,
+  validateUpdateHomepageVisibilityBody,
+  updateCompanyHomepageVisibilityController,
+);
+
+router.patch(
+  "/:id/website-visibility",
+  authMiddleware,
+  adminMiddleware,
+  validateUpdateHomepageVisibilityParams,
+  validateUpdateHomepageVisibilityBody,
+  updateCompanyHomepageVisibilityController,
 );
 
 /* -------------------------------------------------------------------------- */

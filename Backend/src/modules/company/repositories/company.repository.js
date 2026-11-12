@@ -173,6 +173,43 @@ export const getAllCompanyLogos = async () => {
     .lean();
 };
 
+/*
+ * Public Homepage logos API.
+ * Returns only companies with showOnWebsite: true and valid logo.
+ */
+export const getHomepageLogos = async (limit = 30) => {
+  return await Company.find({
+    showOnWebsite: true,
+    logo: { $exists: true, $ne: "" },
+  })
+    .select("organizationName logo website industry")
+    .limit(limit)
+    .lean();
+};
+
+/*
+ * Update company homepage logo visibility (Admin).
+ */
+export const updateCompanyHomepageVisibility = async (
+  companyId,
+  showOnWebsite,
+) => {
+  return await Company.findByIdAndUpdate(
+    companyId,
+    {
+      $set: {
+        showOnWebsite: Boolean(showOnWebsite),
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    },
+  )
+    .select("_id organizationName showOnWebsite updatedAt")
+    .lean();
+};
+
 /* ========================================================================== */
 /*                         ADMIN COMPANY APIs                                 */
 /* ========================================================================== */
@@ -270,6 +307,18 @@ export const getAdminCompanies = async ({
 
         logo: {
           $first: "$logo",
+        },
+
+        website: {
+          $first: "$website",
+        },
+
+        showOnWebsite: {
+          $first: "$showOnWebsite",
+        },
+
+        createdAt: {
+          $first: "$createdAt",
         },
 
         verificationStatus: {
@@ -425,13 +474,19 @@ export const getAdminCompanies = async ({
 
     {
       $project: {
-        _id: 0,
+        _id: { $arrayElemAt: ["$companyIds", 0] },
+
+        id: { $arrayElemAt: ["$companyIds", 0] },
 
         organizationName: 1,
 
         industry: 1,
 
         logo: 1,
+
+        website: 1,
+
+        showOnWebsite: { $ifNull: ["$showOnWebsite", false] },
 
         recruiterCount: 1,
 
@@ -442,6 +497,8 @@ export const getAdminCompanies = async ({
         verificationStatus: 1,
 
         lastActivity: 1,
+
+        createdAt: 1,
       },
     },
   ]);

@@ -47,6 +47,16 @@ const getStudents = async (req, res, next) => {
       program,
       page,
       limit,
+      currentState,
+      birthplaceState,
+      collegeState,
+      degree,
+      tenthPercentage,
+      twelfthPercentage,
+      totalExp,
+      internshipExp,
+      fullTimeExp,
+      openToWork
     } = req.query;
 
     const result =
@@ -62,6 +72,16 @@ const getStudents = async (req, res, next) => {
         program,
         page,
         limit,
+        currentState,
+        birthplaceState,
+        collegeState,
+        degree,
+        tenthPercentage,
+        twelfthPercentage,
+        totalExp,
+        internshipExp,
+        fullTimeExp,
+        openToWork
       });
 
     return res.status(200).json({
@@ -95,6 +115,16 @@ const getStudentsForExport = async (
       lookingFor,
       profileStatus,
       program,
+      currentState,
+      birthplaceState,
+      collegeState,
+      degree,
+      tenthPercentage,
+      twelfthPercentage,
+      totalExp,
+      internshipExp,
+      fullTimeExp,
+      openToWork
     } = req.query;
 
     const students =
@@ -108,12 +138,109 @@ const getStudentsForExport = async (
         lookingFor,
         profileStatus,
         program,
+        currentState,
+        birthplaceState,
+        collegeState,
+        degree,
+        tenthPercentage,
+        twelfthPercentage,
+        totalExp,
+        internshipExp,
+        fullTimeExp,
+        openToWork
       });
 
     return res.status(200).json({
       success: true,
       message: "Students export data fetched successfully",
       data: students,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         GET STUDENT FULL PROFILE                           */
+/* -------------------------------------------------------------------------- */
+
+const getStudentById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const student =
+      await candidateManagementService.getStudentFullProfile(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student profile fetched successfully",
+      data: student,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                    TOGGLE STUDENT STATUS (BLOCK / UNBLOCK)                 */
+/* -------------------------------------------------------------------------- */
+
+const toggleStudentStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { isBlocked, reason } = req.body;
+
+    const result =
+      await candidateManagementService.toggleStudentStatus(id, {
+        isBlocked,
+        reason,
+        adminId: req.user?._id || req.user?.id,
+      });
+
+    return res.status(200).json({
+      success: true,
+      message: `Student account ${result.isBlocked ? "blocked" : "unblocked"} successfully`,
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                          DELETE STUDENT ACCOUNT                            */
+/* -------------------------------------------------------------------------- */
+
+const deleteStudent = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const result =
+      await candidateManagementService.deleteStudentAccount(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student account deleted successfully",
+      data: result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         MANUALLY CREATE STUDENT                            */
+/* -------------------------------------------------------------------------- */
+
+const createStudent = async (req, res, next) => {
+  try {
+    const newStudent =
+      await candidateManagementService.createStudentManually(req.body);
+
+    return res.status(201).json({
+      success: true,
+      message: "Student account created successfully",
+      data: newStudent,
     });
   } catch (error) {
     return next(error);
@@ -128,4 +255,8 @@ export default {
   getAccountStats,
   getStudents,
   getStudentsForExport,
+  getStudentById,
+  toggleStudentStatus,
+  deleteStudent,
+  createStudent
 };

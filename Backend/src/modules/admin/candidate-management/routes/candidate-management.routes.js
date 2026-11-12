@@ -426,4 +426,154 @@ router.get(
   candidateManagementController.getStudentsForExport,
 );
 
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}:
+ *   get:
+ *     summary: Get single candidate full profile dossier
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID or Unique ID
+ *     responses:
+ *       200:
+ *         description: Student profile fetched successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students/:id",
+  candidateManagementController.getStudentById,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}/status:
+ *   patch:
+ *     summary: Block or unblock a candidate account
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - isBlocked
+ *             properties:
+ *               isBlocked:
+ *                 type: boolean
+ *                 example: true
+ *               reason:
+ *                 type: string
+ *                 example: Violation of platform policy
+ *     responses:
+ *       200:
+ *         description: Student account status updated successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.patch(
+  "/students/:id/status",
+  candidateManagementController.toggleStudentStatus,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}:
+ *   delete:
+ *     summary: Soft-delete or archive a student account
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID
+ *     responses:
+ *       200:
+ *         description: Student account deleted successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.delete(
+  "/students/:id",
+  candidateManagementController.deleteStudent,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students:
+ *   post:
+ *     summary: Manually create a new candidate account from admin portal
+ *     tags:
+ *       - Candidate Management
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - firstName
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: student@example.com
+ *               firstName:
+ *                 type: string
+ *                 example: John
+ *               lastName:
+ *                 type: string
+ *                 example: Doe
+ *               mobileNo:
+ *                 type: string
+ *                 example: "9876543210"
+ *               gender:
+ *                 type: string
+ *                 example: Male
+ *               passingYear:
+ *                 type: integer
+ *                 example: 2025
+ *               college:
+ *                 type: string
+ *                 example: IIT Bombay
+ *               degree:
+ *                 type: string
+ *                 example: B.Tech
+ *     responses:
+ *       201:
+ *         description: Student account created successfully
+ *       400:
+ *         description: Email or mobile number already registered
+ *       500:
+ *         description: Internal server error
+ */
+router.post(
+  "/students",
+  candidateManagementController.createStudent,
+);
+
 export default router;

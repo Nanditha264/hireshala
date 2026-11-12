@@ -64,6 +64,21 @@ const applyForOpportunity = async (
     }
   }
 
+  // Jobs: only a published, active listing before its deadline can be applied to.
+  if (data.applicationType === "JOB") {
+    const openJob = data.jobId
+      ? await JobRepository.findPublicJobById(data.jobId)
+      : null;
+
+    if (!openJob) {
+      throw new ApiError(
+        400,
+        "This job is not accepting applications.",
+        "JOB_NOT_OPEN"
+      );
+    }
+  }
+
   const existing =
     await applicationRepository
       .findExistingApplication({
