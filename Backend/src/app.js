@@ -99,7 +99,12 @@ const app = express();
 // );
 app.use(cors(corsSecurityOptions));
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(compression());
 
 app.use(express.json({ limit: "10mb" }));
