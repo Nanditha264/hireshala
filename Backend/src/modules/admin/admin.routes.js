@@ -43,6 +43,7 @@ router.use("/career-guidance",
 
 router.use(
   "/jobs",
+  authMiddleware,
   requireAdminModulePermission("job-posted-list"),
   JobManagementRouter,
 );
@@ -68,6 +69,7 @@ router.use(
 
 router.use(
   "/premium-management",
+  authMiddleware,
   requireAdminModulePermission("premium-internship-program"),
   premiumManagementRoutes
 );

@@ -77,7 +77,13 @@ const verifyPayment = async (payload) => {
     .update(body)
     .digest("hex");
 
-  if (expectedSignature !== razorpay_signature) {
+  const expectedBuffer = Buffer.from(expectedSignature, "utf-8");
+  const actualBuffer = Buffer.from(razorpay_signature, "utf-8");
+
+  if (
+    expectedBuffer.length !== actualBuffer.length ||
+    !crypto.timingSafeEqual(expectedBuffer, actualBuffer)
+  ) {
     // Optionally update status to FAILED in the database
     await paymentRepository.updatePaymentStatus(razorpay_order_id, {
       paymentStatus: PAYMENT_STATUSES.FAILED,
