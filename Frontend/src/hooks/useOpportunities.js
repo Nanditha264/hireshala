@@ -184,14 +184,7 @@ function resolveCompanyDetails(j) {
     j.recruiterId?.companyName ||
     j.organizationName ||
     "Hireshala";
-  const compStr = typeof company === "string" ? company.toLowerCase() : "";
-  const isManaged =
-    j.postedByType === "MANAGED_BY_Hireshala" ||
-    j.badge === "Managed by Hireshala" ||
-    j.badge === "MANAGED" ||
-    j.isManaged === true ||
-    j.postedBy === "Hireshala" ||
-    compStr.includes("Hireshala");
+  const isManaged = isManagedOpportunity(j);
   const badge = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
   return { company, isManaged, badge };
 }

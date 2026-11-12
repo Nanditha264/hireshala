@@ -25,7 +25,10 @@ export default function InternshipListPanel({ items = [], selectedId, onSelect }
             <InternshipCard
               key={item.id || item._id}
               item={item}
-              active={item.id === selectedId || item._id === selectedId}
+              active={
+                String(item.id || item._id || "") === String(selectedId || "") ||
+                (Boolean(item.slug) && String(item.slug) === String(selectedId || ""))
+              }
               onClick={() => handleSelect(item.id || item._id)}
             />
           ))

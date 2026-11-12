@@ -12,7 +12,10 @@ export default function FilterTabs({
       {tabs.map((mode) => {
         const isActive = (mode === "All" && activeTab === "All") || (activeTab.toLowerCase() === mode.toLowerCase());
         let displayMode = mode;
-        if (mode === "All") {
+        const hasSpecificAll = tabs.some(
+          (t) => t === "All Internships" || t === "All Jobs" || t === "All Opportunities"
+        );
+        if (mode === "All" && !hasSpecificAll) {
           displayMode = type === "job" ? "All Jobs" : "All Internships";
         }
         return (

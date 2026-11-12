@@ -196,9 +196,9 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   }, [path]);
 
   const isDashboardActive = path === "/student/dashboard" || path === "/student" || path === "/student/";
-  const isInternshipsActive = path.includes("/internships") || path.includes("/internship");
-  const isJobsActive = path.includes("/job-openings") || (path.includes("/job") && !path.includes("/internship"));
   const isManagedHiring = path.includes("/premium-opportunities");
+  const isInternshipsActive = !isManagedHiring && (path.includes("/internships") || path.includes("/internship"));
+  const isJobsActive = !isManagedHiring && (path.includes("/job-openings") || (path.includes("/job") && !path.includes("/internship")));
   const isCareerGuidanceActive = path.includes("/career-support") || path.includes("/career-guidance");
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");

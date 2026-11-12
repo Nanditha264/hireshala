@@ -1,16 +1,14 @@
 import React from "react";
 import { MapPin } from "lucide-react";
 import LogoAvatar from "./LogoAvatar";
+import { isManagedOpportunity } from "../../../../../utils/helper/opportunityFormatter";
 
 export default function InternshipCard({ item, active = false, onClick }) {
   if (!item) {
     return null;
   }
 
-  const isManaged =
-    item.badge === "MANAGED" ||
-    item.isManaged ||
-    String(item.badge || "").toLowerCase().includes("managed");
+  const isManaged = isManagedOpportunity(item);
 
   return (
     <button
