@@ -27,7 +27,7 @@ export const updateInterview = asyncHandler(async (req, res) => {
 export const getInterviewById = asyncHandler(async (req, res) => {
   const interview = await interviewService.getInterviewById(
     req.params.interviewId,
-    req.user.id,
+    req.user,
   );
 
   res.json(new ApiResponse(200, interview, "Interview fetched successfully."));

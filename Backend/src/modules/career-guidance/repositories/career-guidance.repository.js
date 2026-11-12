@@ -14,8 +14,8 @@ const createConsultationDetails = async (payload) => {
   return await CareerGuidance.create(payload);
 };
 
-const getConsultationDetailsById = async (id) => {
-  return await CareerGuidance.findById(id);
+const getConsultationDetailsById = async (id, candidateId) => {
+  return await CareerGuidance.findOne({ _id: id, candidateId });
 };
 
 const getCareerGuidancePlans = async () => {
@@ -38,14 +38,14 @@ const getConsultationById = async (consultationId) => {
   return await CareerGuidance.findById(consultationId);
 };
 
-const getBookingStatus = async (consultationId) => {
-  return await CareerGuidance.findById(consultationId).select(
+const getBookingStatus = async (consultationId, candidateId) => {
+  return await CareerGuidance.findOne({ _id: consultationId, candidateId }).select(
     "fullName paymentStatus bookingStatus paymentDate razorpayOrderId razorpayPaymentId"
   );
 };
 
-const getBookingTimeline = async (consultationId) => {
-  return await CareerGuidance.findById(consultationId);
+const getBookingTimeline = async (consultationId, candidateId) => {
+  return await CareerGuidance.findOne({ _id: consultationId, candidateId });
 };
 
 const updateBookingStatus = async (

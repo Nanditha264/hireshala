@@ -163,7 +163,6 @@ router.get(
 router.get(
   "/:interviewId",
   authMiddleware,
-  requireRecruiter,
   interviewIdValidation,
   interviewController.getInterviewById,
 );

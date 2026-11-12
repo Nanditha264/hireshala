@@ -6,6 +6,10 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import errorHandler from "./middlewares/errorHandler.middleware.js";
 import notFound from "./middlewares/notFound.middleware.js";
+import {
+  corsSecurityOptions,
+  protectCookieAuthenticatedRequests,
+} from "./middlewares/cors-security.middleware.js";
 
 import authRouter from "./modules/auth/index.js";
 import jobRouter from "./modules/job/index.js";
@@ -93,12 +97,7 @@ const app = express();
 //     credentials: true,
 //   })
 // );
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-  })
-);
+app.use(cors(corsSecurityOptions));
 
 app.use(helmet());
 app.use(compression());
@@ -112,6 +111,7 @@ app.use(
 );
 
 app.use(cookieParser());
+app.use(protectCookieAuthenticatedRequests);
 app.use(morgan("dev"));
 
 /* ===========================

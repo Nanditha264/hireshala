@@ -1,23 +1,46 @@
 import careerGuidanceRepository from "../repositories/career-guidance.repository.js";
 import { BOOKING_STATUSES, PAYMENT_STATUSES } from "../models/career-guidance.model.js";
 import paymentService from "../../payment/services/payment.service.js";
+import paymentRepository from "../../payment/repositories/payment.repository.js";
+import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
+import ApiError from "../../../utils/apiError.util.js";
 
-const createConsultationDetails = async (payload) => {
-  return await careerGuidanceRepository.createConsultationDetails(payload);
+const getCandidateProfile = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+  if (!candidate) throw new ApiError(404, "Candidate profile not found.");
+  return candidate;
 };
 
-const getConsultationDetailsById = async (id) => {
-  return await careerGuidanceRepository.getConsultationDetailsById(id);
+const createConsultationDetails = async (userId, payload) => {
+  const candidate = await getCandidateProfile(userId);
+  return await careerGuidanceRepository.createConsultationDetails({
+    ...payload,
+    candidateId: candidate._id,
+  });
+};
+
+const getConsultationDetailsById = async (id, userId) => {
+  const candidate = await getCandidateProfile(userId);
+  const consultation = await careerGuidanceRepository.getConsultationDetailsById(
+    id,
+    candidate._id,
+  );
+  if (!consultation) throw new ApiError(404, "Consultation details not found.");
+  return consultation;
 };
 
 const getCareerGuidancePlans = async () => {
   return await careerGuidanceRepository.getCareerGuidancePlans();
 };
 
-const createPaymentOrder = async (consultationId, planId, userId = null) => {
-  const consultation = await careerGuidanceRepository.getConsultationDetailsById(consultationId);
+const createPaymentOrder = async (consultationId, planId, userId) => {
+  const candidate = await getCandidateProfile(userId);
+  const consultation = await careerGuidanceRepository.getConsultationDetailsById(
+    consultationId,
+    candidate._id,
+  );
   if (!consultation) {
-    throw new Error("Consultation details not found.");
+    throw new ApiError(404, "Consultation details not found.");
   }
 
   const plans = await careerGuidanceRepository.getCareerGuidancePlans();
@@ -27,7 +50,7 @@ const createPaymentOrder = async (consultationId, planId, userId = null) => {
   );
 
   if (!selectedPlan) {
-    throw new Error("Selected plan not found.");
+    throw new ApiError(404, "Selected plan not found.");
   }
 
   return await paymentService.createPaymentOrder({
@@ -39,30 +62,16 @@ const createPaymentOrder = async (consultationId, planId, userId = null) => {
   });
 };
 
-const verifyPayment = async (payload) => {
-  // Delegate validation and payment table recording to Centralized Payment Module
-  const payment = await paymentService.verifyPayment(payload);
-
-  // Update CareerGuidance status on success
-  return await careerGuidanceRepository.updatePaymentStatus(
-    payment.referenceId,
-    {
-      paymentStatus: PAYMENT_STATUSES.SUCCESS,
-      razorpayOrderId: payment.razorpayOrderId,
-      razorpayPaymentId: payment.razorpayPaymentId,
-      paymentDate: payment.paymentDate,
-    }
-  );
-};
-
-const getBookingStatus = async (consultationId) => {
+const getBookingStatus = async (consultationId, userId) => {
+  const candidate = await getCandidateProfile(userId);
   const booking =
     await careerGuidanceRepository.getBookingStatus(
-      consultationId
+      consultationId,
+      candidate._id,
     );
 
   if (!booking) {
-    throw new Error("Booking not found.");
+    throw new ApiError(404, "Booking not found.");
   }
 
   return booking;
@@ -92,14 +101,16 @@ const TIMELINE_STATUS_MAP = {
   [BOOKING_STATUSES.COMPLETED]: ["COMPLETED", "COMPLETED", "COMPLETED"],
 };
 
-const getBookingTimeline = async (consultationId) => {
+const getBookingTimeline = async (consultationId, userId) => {
+  const candidate = await getCandidateProfile(userId);
   const booking =
     await careerGuidanceRepository.getBookingTimeline(
-      consultationId
+      consultationId,
+      candidate._id,
     );
 
   if (!booking) {
-    throw new Error("Booking not found.");
+    throw new ApiError(404, "Booking not found.");
   }
 
   const { bookingStatus } = booking;
@@ -143,6 +154,35 @@ const updateBookingStatus = async (
   }
 
   return booking;
+};
+
+const verifyPayment = async (payload, userId) => {
+  const candidate = await getCandidateProfile(userId);
+  const paymentRecord = await paymentRepository.findPaymentByOrderId(
+    payload.razorpay_order_id,
+  );
+
+  if (
+    !paymentRecord ||
+    String(paymentRecord.userId) !== String(userId) ||
+    paymentRecord.moduleType !== "CareerGuidance"
+  ) {
+    throw new ApiError(404, "Payment not found.");
+  }
+
+  const consultation = await careerGuidanceRepository.getConsultationDetailsById(
+    paymentRecord.referenceId,
+    candidate._id,
+  );
+  if (!consultation) throw new ApiError(404, "Consultation details not found.");
+
+  const payment = await paymentService.verifyPayment(payload);
+  return await careerGuidanceRepository.updatePaymentStatus(payment.referenceId, {
+    paymentStatus: PAYMENT_STATUSES.SUCCESS,
+    razorpayOrderId: payment.razorpayOrderId,
+    razorpayPaymentId: payment.razorpayPaymentId,
+    paymentDate: payment.paymentDate,
+  });
 };
 
 const getDashboardStatistics = async () => {

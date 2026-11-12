@@ -1,5 +1,15 @@
 import express from "express";
 import careerGuidanceController from "../controllers/career-guidance.controller.js";
+import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import { requireAdminModulePermission } from "../../../middlewares/admin.middleware.js";
+import { requireGuidanceCandidate } from "../permissions/career-guidance.permissions.js";
+import {
+  validateBookingStatus,
+  validateConsultationId,
+  validateCreateConsultation,
+  validatePaymentOrder,
+  validatePaymentVerification,
+} from "../validations/career-guidance.validation.js";
 
 const router = express.Router();
 
@@ -17,6 +27,8 @@ const router = express.Router();
  *   post:
  *     summary: Create consultation details
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -38,6 +50,9 @@ const router = express.Router();
  */
 router.post(
   "/consultation-details",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validateCreateConsultation,
   careerGuidanceController.createConsultationDetails
 );
 
@@ -48,6 +63,8 @@ router.post(
  *   get:
  *     summary: Get consultation details by ID
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -60,6 +77,9 @@ router.post(
  */
 router.get(
   "/consultation-details/:id",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validateConsultationId,
   careerGuidanceController.getConsultationDetailsById
 );
 
@@ -86,6 +106,8 @@ router.get(
  *   post:
  *     summary: Create Razorpay payment order
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -103,6 +125,9 @@ router.get(
  */
 router.post(
   "/payment/order",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validatePaymentOrder,
   careerGuidanceController.createPaymentOrder
 );
 
@@ -113,6 +138,8 @@ router.post(
  *   post:
  *     summary: Verify Razorpay payment
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -134,6 +161,9 @@ router.post(
  */
 router.post(
   "/payment/verify",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validatePaymentVerification,
   careerGuidanceController.verifyPayment
 );
 
@@ -144,6 +174,8 @@ router.post(
  *   get:
  *     summary: Get booking status
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: consultationId
@@ -156,6 +188,9 @@ router.post(
  */
 router.get(
   "/booking-status/:consultationId",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validateConsultationId,
   careerGuidanceController.getBookingStatus
 );
 
@@ -166,6 +201,8 @@ router.get(
  *   get:
  *     summary: Get booking timeline
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: consultationId
@@ -178,6 +215,9 @@ router.get(
  */
 router.get(
   "/booking-timeline/:consultationId",
+  authMiddleware,
+  requireGuidanceCandidate,
+  validateConsultationId,
   careerGuidanceController.getBookingTimeline
 );
 
@@ -188,6 +228,8 @@ router.get(
  *   patch:
  *     summary: Update booking status
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - in: path
  *         name: consultationId
@@ -209,6 +251,10 @@ router.get(
  */
 router.patch(
   "/booking-status/:consultationId",
+  authMiddleware,
+  requireAdminModulePermission("career-guidance"),
+  validateConsultationId,
+  validateBookingStatus,
   careerGuidanceController.updateBookingStatus
 );
 
@@ -219,12 +265,16 @@ router.patch(
  *   get:
  *     summary: Get dashboard statistics
  *     tags: [Career Guidance]
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       200:
  *         description: Dashboard statistics fetched successfully
  */
 router.get(
   "/dashboard/statistics",
+  authMiddleware,
+  requireAdminModulePermission("career-guidance"),
   careerGuidanceController.getDashboardStatistics
 );
 
