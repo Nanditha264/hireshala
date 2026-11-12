@@ -201,6 +201,17 @@ const jobSchema = new mongoose.Schema(
       index: true,
     },
 
+    isManaged: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    badge: {
+      type: String,
+      default: "",
+    },
+
     publishedAt: {
       type: Date,
       default: null,

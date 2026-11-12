@@ -16,6 +16,8 @@ const CandidateJobBaseSelect = `
   companyId
   recruiterId
   postedByType
+  isManaged
+  badge
   workMode
   experience
   location
@@ -48,6 +50,8 @@ const RecruiterJobBaseSelect = `
   companyId
   recruiterId
   postedByType
+  isManaged
+  badge
   workMode
   experience
   location

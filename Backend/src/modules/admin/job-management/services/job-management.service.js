@@ -95,10 +95,18 @@ export const updateJobStatusService = async (jobId, status) => {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Update job status                                                        */
+  /* Update job status & synchronize active state                             */
   /* ------------------------------------------------------------------------ */
 
-  const updatedJob = await jobRepository.updateJob(jobId, { status });
+  const updatePayload = { status };
+  if (status === JOB_STATUS.PUBLISHED) {
+    updatePayload.publishedAt = new Date();
+    updatePayload.isActive = true;
+  } else if (status === JOB_STATUS.REJECTED || status === JOB_STATUS.CLOSED) {
+    updatePayload.isActive = false;
+  }
+
+  const updatedJob = await jobRepository.updateJob(jobId, updatePayload);
 
   if (!updatedJob) {
     throw new Error("Failed to update job status");

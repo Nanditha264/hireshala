@@ -49,7 +49,7 @@ const buildPagination = (page, limit, total) => ({
 });
 
 const findRecruiterByUserId = async (userId) => {
-  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged");
+  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged personalEmail");
 
   if (!recruiter) {
     throw new ApiError(
@@ -150,7 +150,10 @@ export const createInternshipService = async (
 
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
     // queue — their internships go straight to PUBLISHED immediately.
-    const isAdminManaged = recruiter.isAdminManaged === true;
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
     const resolvedStatus =
       internshipData.status === INTERNSHIP_STATUS.DRAFT
@@ -166,12 +169,16 @@ export const createInternshipService = async (
       companyId: company._id,
       recruiterId: recruiter._id,
       status: resolvedStatus,
-      postedByType: INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
+      postedByType: isAdminManaged
+        ? INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA
+        : INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
+      isManaged: isAdminManaged,
+      badge: isAdminManaged ? "Managed by Hireshala" : "Posted Directly by Company",
       plan: "FREE",
       postingPlan: "FREE",
       views: 0,
       applicationCount: 0,
-      isActive: true,
+      isActive: resolvedStatus === INTERNSHIP_STATUS.PUBLISHED,
       publishedAt: isAdminManaged && resolvedStatus === INTERNSHIP_STATUS.PUBLISHED ? new Date() : null,
     };
 
@@ -263,7 +270,15 @@ export const updateInternshipService = async (
       );
     }
 
-    if (!RECRUITER_EDITABLE_STATUSES.includes(internship.status)) {
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
+
+    if (
+      !isAdminManaged &&
+      !RECRUITER_EDITABLE_STATUSES.includes(internship.status) &&
+      internshipData.status !== INTERNSHIP_STATUS.CLOSED
+    ) {
       throw new ApiError(
         400,
         "Only draft or rejected internships can be modified.",
@@ -275,12 +290,18 @@ export const updateInternshipService = async (
 
     // A recruiter can only keep it as a draft or send it for review.
     // PUBLISHED, REJECTED, CLOSED and ON_HOLD are admin decisions.
-    if (newStatus !== undefined && !RECRUITER_SETTABLE_STATUSES.includes(newStatus)) {
+    if (!isAdminManaged && newStatus !== undefined && !RECRUITER_SETTABLE_STATUSES.includes(newStatus)) {
       throw new ApiError(
         403,
         "Only admin can set this status.",
         CODES.STATUS_NOT_ALLOWED,
       );
+    }
+
+    if (isAdminManaged) {
+      internship.isManaged = true;
+      internship.badge = "Managed by Hireshala";
+      internship.postedByType = INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     }
 
     internship.set(fields);
