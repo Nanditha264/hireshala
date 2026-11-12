@@ -1,1 +1,2 @@
-// TODO: Export module routes/services
+import industryPartnerRouter from "./routes/industry-partner-management.routes.js";
+export default industryPartnerRouter;

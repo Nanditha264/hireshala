@@ -2,7 +2,9 @@ import {
   getPaymentStats,
   findPayments,
   findPaymentsCursor,
-  findPaymentById
+  findPaymentById,
+  getPaymentTrends,
+  getPaymentSummary
 } from "../repositories/payment-management.repository.js";
 import ApiError from "../../../../utils/apiError.util.js";
 
@@ -67,14 +69,24 @@ export const getStatsService = async () => {
   return await getPaymentStats();
 };
 
+export const getPaymentSummaryService = async () => {
+  return await getPaymentSummary();
+};
+
+export const getPaymentTrendsService = async (months = 6) => {
+  return await getPaymentTrends(months);
+};
+
 /**
  * Get paginated list of payments
  */
-export const getPaymentsService = async ({ search, status, moduleType, page, limit }) => {
+export const getPaymentsService = async ({ search, status, moduleType, startDate, endDate, page = 1, limit = 10 }) => {
   const { payments, totalRecords } = await findPayments({
     search,
     status,
     moduleType,
+    startDate,
+    endDate,
     page,
     limit
   });
@@ -110,8 +122,8 @@ export const getPaymentByIdService = async (id) => {
 /**
  * Export payment list matching search query and filters as a CSV directly written to a response stream
  */
-export const exportPaymentsCsvService = async ({ search, status, moduleType, writable }) => {
-  const cursor = findPaymentsCursor({ search, status, moduleType });
+export const exportPaymentsCsvService = async ({ search, status, moduleType, startDate, endDate, writable }) => {
+  const cursor = findPaymentsCursor({ search, status, moduleType, startDate, endDate });
   
   const headers = [
     "S.No",

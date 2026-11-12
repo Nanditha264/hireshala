@@ -35,19 +35,19 @@ export const buildJobQuery = (query) => {
 
 export const convertToCSV = (jobs) => {
     const data = jobs.map((job) => ({
-      JobTitle: job.title,
-      Company: job.companyId?.name || "",
-      Mode: job.mode,
-      Experience: job.experience,
-      Package: job.package,
-      PostedDate: job.createdAt,
-      Status: job.status,
-      Applications: job.applicationCount || 0,
+      JobTitle: job.title || job.jobTitle || "",
+      Company: job.company || job.companyId?.organizationName || job.companyId?.name || "",
+      Mode: job.workMode || job.mode || "",
+      Experience: job.experience || "",
+      Package: job.package || "",
+      PostedDate: job.createdAt ? new Date(job.createdAt).toISOString().split('T')[0] : "",
+      Status: job.status || "",
+      Applications: job.applicationCount ?? job.application ?? 0,
     }));
 
     const parser = new Parser();
 
     const csv = parser.parse(data);
 
-    return csv
-}
+    return csv;
+};

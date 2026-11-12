@@ -109,3 +109,4 @@ interviewSchema.pre("save", function () {
 });
 
 export const Interview = mongoose.model("Interview", interviewSchema);
+export default Interview;

@@ -1,6 +1,8 @@
 import express from "express";
 import {
   getStats,
+  getPaymentSummaryController,
+  getPaymentTrendsController,
   getPaymentsController,
   getPaymentByIdController,
   exportPaymentsController,
@@ -42,6 +44,8 @@ const router = express.Router();
  *         description: Internal Server Error
  */
 router.get("/stats", authMiddleware, adminMiddleware, getStats);
+router.get("/summary", authMiddleware, adminMiddleware, getPaymentSummaryController);
+router.get("/trends", authMiddleware, adminMiddleware, getPaymentTrendsController);
 
 /**
  * @swagger

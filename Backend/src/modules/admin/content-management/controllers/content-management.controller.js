@@ -216,6 +216,27 @@ export const getAllPricingModelsController = asyncHandler(async (req, res) => {
   );
 });
 
+export const getPricingModelByIdController = asyncHandler(async (req, res) => {
+  const { pricingId } = req.validatedParams || req.params;
+  const pricingModel = await PricingModel.findById(pricingId);
+
+  if (!pricingModel) {
+    throw new ApiError(404, "Pricing model not found");
+  }
+
+  return res.status(200).json(
+    new ApiResponse(200, pricingModel, "Pricing model details fetched successfully.")
+  );
+});
+
+export const createPricingModelController = asyncHandler(async (req, res) => {
+  const newPricingModel = await PricingModel.create(req.body);
+
+  return res.status(201).json(
+    new ApiResponse(201, newPricingModel, "Pricing model created successfully.")
+  );
+});
+
 export const updatePricingModelController = asyncHandler(async (req, res) => {
   const { pricingId } = req.validatedParams;
   const updatedPricing = await PricingModel.findByIdAndUpdate(

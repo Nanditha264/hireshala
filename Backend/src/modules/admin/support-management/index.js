@@ -1,1 +1,2 @@
-// TODO: Export module routes/services
+import supportManagementRouter from "./routes/support-management.routes.js";
+export default supportManagementRouter;

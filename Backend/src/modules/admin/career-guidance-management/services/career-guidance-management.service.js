@@ -81,3 +81,12 @@ export const updateGuidanceStatusService = async (id, bookingStatus) => {
 
   return updatedRequest;
 };
+
+export const createGuidanceRequestService = async (data) => {
+  const newRequest = await CareerGuidance.create({
+    ...data,
+    paymentStatus: data.paymentStatus || PAYMENT_STATUSES.SUCCESS,
+    bookingStatus: data.bookingStatus || BOOKING_STATUSES.PENDING,
+  });
+  return newRequest;
+};

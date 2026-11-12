@@ -589,7 +589,10 @@ export const incrementViews = async (jobId) => {
 /* -------------------------------------------------------------------------- */
 
 export const getAllJobs = async (query) => {
-  return await Job.find(query);
+  return await Job.find(query)
+    .populate("companyId")
+    .populate("recruiterId")
+    .sort({ createdAt: -1 });
 };
 
 /* -------------------------------------------------------------------------- */

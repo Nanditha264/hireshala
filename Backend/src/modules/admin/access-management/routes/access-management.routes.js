@@ -2,10 +2,6 @@ import express from "express";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
 import * as controller from "../controllers/access-management.controller.js";
-import { createRequire } from 'module';
-
-var require = createRequire(import.meta.url);
-var module = { exports: {} };
 
 const router = express.Router();
 
@@ -245,4 +241,4 @@ router.route("/sub-admins/:subAdminId").get(controller.getSubAdmin).patch(contro
  */
 router.patch("/sub-admins/:subAdminId/status", controller.updateSubAdminStatus);
 
-export default router; 
+export default router;

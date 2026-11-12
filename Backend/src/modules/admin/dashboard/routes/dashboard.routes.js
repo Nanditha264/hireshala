@@ -46,6 +46,7 @@ router.use("/employers", employerRouter);
  *         description: Internal server error.
  */
 router.get("/overview", getOverviewStatsController);
+router.get("/stats", getOverviewStatsController);
 
 /**
  * @swagger
