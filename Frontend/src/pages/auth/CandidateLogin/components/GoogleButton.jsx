@@ -93,19 +93,21 @@ export default function GoogleButton({
         </div>
 
         {/* Real Google Login Iframe Overlay (opacity-[0.001] receives mouse click and issues valid ID Token JWT) */}
-        <div className="absolute inset-0 z-10 opacity-[0.001] cursor-pointer overflow-hidden [&>div]:w-full [&>div]:h-full [&>div>iframe]:!w-full [&>div>iframe]:!h-full [&>div>iframe]:!scale-150 [&>div>iframe]:cursor-pointer">
-          <GoogleLogin
-            onSuccess={handleSuccess}
-            onError={() => {
-              toast.error("Google login failed");
-            }}
-            theme="outline"
-            size="large"
-            shape="pill"
-            width="100%"
-            text="continue_with"
-            logo_alignment="center"
-          />
+        <div className="absolute inset-0 z-10 opacity-[0.001] cursor-pointer overflow-hidden flex items-center justify-center">
+          <div className="w-[400px] shrink-0 flex items-center justify-center scale-x-[1.75] scale-y-[1.5] origin-center cursor-pointer">
+            <GoogleLogin
+              onSuccess={handleSuccess}
+              onError={() => {
+                toast.error("Google login failed");
+              }}
+              theme="outline"
+              size="large"
+              shape="pill"
+              width={400}
+              text="continue_with"
+              logo_alignment="center"
+            />
+          </div>
         </div>
 
       </div>

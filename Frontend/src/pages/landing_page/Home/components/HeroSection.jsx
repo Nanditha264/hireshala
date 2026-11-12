@@ -26,51 +26,51 @@ const features = [
 const HeroSection = () => {
   const navigate = useNavigate();
 
-const handleGoogleSuccess = async (credentialResponse) => {
-  try {
-    const idToken = credentialResponse?.credential;
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      const idToken = credentialResponse?.credential;
 
-    if (!idToken) {
-      toast.error("Failed to get Google token");
-      return;
-    }
-
-    const response = await googleLoginHandler(idToken);
-
-    if (response.success) {
-      const user = response.data?.data?.user;
-      const accessToken = response.data?.data?.accessToken;
-
-      if (accessToken) {
-        tokenStorage.setToken(accessToken);
+      if (!idToken) {
+        toast.error("Failed to get Google token");
+        return;
       }
 
-      if (user) {
-        safeSetItem(
-          "user",
-          JSON.stringify({
-            name: user.email?.split("@")[0] || "User",
-            role: user.role || "candidate",
-            type: user.provider || "GOOGLE",
-            email: user.email,
-            id: user.id,
-          })
-        );
+      const response = await googleLoginHandler(idToken);
 
-        safeSetItem("userRole", user.role || "candidate");
-        safeSetItem("userType", user.provider || "GOOGLE");
+      if (response.success) {
+        const user = response.data?.data?.user;
+        const accessToken = response.data?.data?.accessToken;
+
+        if (accessToken) {
+          tokenStorage.setToken(accessToken);
+        }
+
+        if (user) {
+          safeSetItem(
+            "user",
+            JSON.stringify({
+              name: user.email?.split("@")[0] || "User",
+              role: user.role || "candidate",
+              type: user.provider || "GOOGLE",
+              email: user.email,
+              id: user.id,
+            })
+          );
+
+          safeSetItem("userRole", user.role || "candidate");
+          safeSetItem("userType", user.provider || "GOOGLE");
+        }
+
+        toast.success("Login successful!");
+        await handleCandidateLoginRedirect(navigate, response);
+      } else {
+        toast.error(response.message || "Google login failed");
       }
-
-      toast.success("Login successful!");
-      await handleCandidateLoginRedirect(navigate, response);
-    } else {
-      toast.error(response.message || "Google login failed");
+    } catch (error) {
+      console.error("Google login error:", error);
+      toast.error("An error occurred during Google login");
     }
-  } catch (error) {
-    console.error("Google login error:", error);
-    toast.error("An error occurred during Google login");
-  }
-};
+  };
 
   const handleExploreClick = () => {
     const element = document.getElementById('internships-section');
@@ -117,39 +117,42 @@ const handleGoogleSuccess = async (credentialResponse) => {
 
           {/* ── CTA Buttons - Inter, Semibold, 16px, #012C95 with white background ── */}
           <div className="w-full mt-6 sm:mt-8 lg:mt-10 xl:mt-12 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-4 sm:gap-8 px-0 relative z-30">
-    <button
-      onClick={handleExploreClick}
-      className="group inline-flex w-full sm:w-[240px] h-[48px] whitespace-nowrap cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-transparent bg-gradient-to-t from-[#BFDBFE] to-white px-4 py-3 font-inter text-base font-semibold text-[#012C95] shadow-md transition-all duration-200 hover:border-white hover:bg-none hover:bg-[#013895] hover:text-white hover:shadow-[0px_3px_6px_0px_#FFFFFF] active:scale-[0.98]"
-    >
-      <span>Explore Internships</span>
-      <ArrowRight
-        size={18}
-        className="text-[#012C95] transition-colors duration-200 group-hover:text-white"
-      />
-    </button>
+            <button
+              onClick={handleExploreClick}
+              className="group inline-flex w-full sm:w-[240px] h-[48px] whitespace-nowrap cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-transparent bg-gradient-to-t from-[#BFDBFE] to-white px-4 py-3 font-inter text-base font-semibold text-[#012C95] shadow-md transition-all duration-200 hover:border-white hover:bg-none hover:bg-[#013895] hover:text-white hover:shadow-[0px_3px_6px_0px_#FFFFFF] active:scale-[0.98]"
+            >
+              <span>Explore Internships</span>
+              <ArrowRight
+                size={18}
+                className="text-[#012C95] transition-colors duration-200 group-hover:text-white"
+              />
+            </button>
 
-    <div className="group relative w-full sm:w-[240px] h-[48px]">
+            <div className="group relative w-full sm:w-[240px] h-[48px]">
 
-  {/* YOUR UI */}
-  <button
-    type="button"
-    className="inline-flex w-full sm:w-[240px] h-[48px] whitespace-nowrap cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b71e8] sm:border-2 sm:border-transparent bg-[#052b82] sm:bg-gradient-to-t sm:from-[#BFDBFE] sm:to-white px-4 py-3 font-inter text-base font-semibold text-white sm:text-[#012C95] shadow-md transition-all duration-200 group-hover:border-white group-hover:bg-[#013895] sm:group-hover:bg-none sm:group-hover:bg-[#013895] group-hover:text-white group-hover:shadow-[0px_3px_6px_0px_#FFFFFF] group-hover:scale-[1.02] active:scale-[0.98]"
-  >
-    <span>Candidate Sign Up</span>
-    <Google />
-  </button>
+              {/* YOUR UI */}
+              <button
+                type="button"
+                className="inline-flex w-full sm:w-[240px] h-[48px] whitespace-nowrap cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b71e8] sm:border-2 sm:border-transparent bg-[#052b82] sm:bg-gradient-to-t sm:from-[#BFDBFE] sm:to-white px-4 py-3 font-inter text-base font-semibold text-white sm:text-[#012C95] shadow-md transition-all duration-200 group-hover:border-white group-hover:bg-[#013895] sm:group-hover:bg-none sm:group-hover:bg-[#013895] group-hover:text-white group-hover:shadow-[0px_3px_6px_0px_#FFFFFF] group-hover:scale-[1.02] active:scale-[0.98]"
+              >
+                <span>Candidate Sign Up</span>
+                <Google />
+              </button>
 
-  {/* Google click layer */}
-  <div className="absolute inset-0 z-50 opacity-0">
-    <GoogleLogin
-      onSuccess={handleGoogleSuccess}
-      onError={() => toast.error("Google login failed")}
-      width="240"
-    />
-  </div>
+              {/* Google click layer */}
+              <div className="absolute inset-0 z-50 opacity-[0.001] cursor-pointer overflow-hidden rounded-xl flex items-center justify-center">
+                <div className="w-[400px] shrink-0 flex items-center justify-center scale-x-[1.75] scale-y-[1.5] origin-center cursor-pointer">
+                  <GoogleLogin
+                    onSuccess={handleGoogleSuccess}
+                    onError={() => toast.error("Google login failed")}
+                    size="large"
+                    width={400}
+                  />
+                </div>
+              </div>
 
-</div>
-</div>
+            </div>
+          </div>
 
         </div>
       </div>

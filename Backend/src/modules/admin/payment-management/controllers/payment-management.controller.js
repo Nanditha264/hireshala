@@ -4,6 +4,8 @@ import ApiResponse from "../../../../utils/apiResponse.util.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import {
   getStatsService,
+  getPaymentSummaryService,
+  getPaymentTrendsService,
   getPaymentsService,
   getPaymentByIdService,
   exportPaymentsCsvService,
@@ -22,11 +24,34 @@ export const getStats = asyncHandler(async (req, res) => {
 });
 
 /**
+ * GET /api/v1/admin/payments/summary
+ * Fetch summary KPI metrics
+ */
+export const getPaymentSummaryController = asyncHandler(async (req, res) => {
+  const summary = await getPaymentSummaryService();
+  return res.status(200).json(
+    new ApiResponse(200, summary, "Payment summary fetched successfully.")
+  );
+});
+
+/**
+ * GET /api/v1/admin/payments/trends
+ * Fetch revenue trends aggregated by month
+ */
+export const getPaymentTrendsController = asyncHandler(async (req, res) => {
+  const months = req.query.months ? Number(req.query.months) : 6;
+  const trends = await getPaymentTrendsService(months);
+  return res.status(200).json(
+    new ApiResponse(200, trends, "Payment trends fetched successfully.")
+  );
+});
+
+/**
  * GET /api/v1/admin/payments
  * Query paginated list of transactions
  */
 export const getPaymentsController = asyncHandler(async (req, res) => {
-  let { search, status, moduleType, page = 1, limit = 10 } = req.query;
+  let { search, status, moduleType, startDate, endDate, page = 1, limit = 10 } = req.query;
 
   page = Number(page);
   limit = Number(limit);
@@ -51,6 +76,8 @@ export const getPaymentsController = asyncHandler(async (req, res) => {
     search: search?.trim(),
     status: status?.trim(),
     moduleType: moduleType?.trim(),
+    startDate: startDate?.trim(),
+    endDate: endDate?.trim(),
     page,
     limit
   });
@@ -86,7 +113,7 @@ export const getPaymentByIdController = asyncHandler(async (req, res) => {
  * Export filtered transactions as CSV attachment
  */
 export const exportPaymentsController = asyncHandler(async (req, res) => {
-  const { search, status, moduleType } = req.query;
+  const { search, status, moduleType, startDate, endDate } = req.query;
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(
@@ -98,6 +125,8 @@ export const exportPaymentsController = asyncHandler(async (req, res) => {
     search: search?.trim(),
     status: status?.trim(),
     moduleType: moduleType?.trim(),
+    startDate: startDate?.trim(),
+    endDate: endDate?.trim(),
     writable: res
   });
 

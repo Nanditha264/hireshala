@@ -16,6 +16,8 @@ const CandidateJobBaseSelect = `
   companyId
   recruiterId
   postedByType
+  isManaged
+  badge
   workMode
   experience
   location
@@ -48,6 +50,8 @@ const RecruiterJobBaseSelect = `
   companyId
   recruiterId
   postedByType
+  isManaged
+  badge
   workMode
   experience
   location
@@ -589,7 +593,10 @@ export const incrementViews = async (jobId) => {
 /* -------------------------------------------------------------------------- */
 
 export const getAllJobs = async (query) => {
-  return await Job.find(query);
+  return await Job.find(query)
+    .populate("companyId")
+    .populate("recruiterId")
+    .sort({ createdAt: -1 });
 };
 
 /* -------------------------------------------------------------------------- */

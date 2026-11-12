@@ -10,7 +10,7 @@ import enrollmentManagementRoutes from "./enrollment-management/index.js";
 import { signupAdminController } from "./controllers/signup.controller.js";
 import { adminSignupSchema } from "./validations/signup.validation.js";
 import { validate } from "../../middlewares/validate.middleware.js";
-import { requireAdminModulePermission } from "../../middlewares/admin.middleware.js";
+import { requireAdminModulePermission, adminMiddleware } from "../../middlewares/admin.middleware.js";
 import CareerGuidanceManagementRouter from "./career-guidance-management/routes/career-guidance-management.routes.js";
 import JobManagementRouter from "./job-management/routes/job-management.routes.js";
 import ContentManagementRouter from "./content-management/routes/content-management.routes.js";
@@ -20,69 +20,121 @@ import candidateManagementRoutes from "./candidate-management/index.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
 import dashboardRouter from "./dashboard/routes/dashboard.routes.js";
 
+// Newly implemented modules
+import auditLogsRouter from "./audit-logs/index.js";
+import reportsRouter from "./reports/index.js";
+import supportManagementRouter from "./support-management/index.js";
+import interviewManagementRouter from "./interview-management/index.js";
+import industryPartnerRouter from "./industry-partner-management/index.js";
+import subscriptionManagementRouter from "./subscription-management/index.js";
+
 const router = express.Router();
 
-router.use("/recruiters", recruiterRoutes);
-router.use("/payments", paymentManagementRoutes);
-router.use("/access-management", accessManagementRoutes);
+/* =========================================================================
+   PUBLIC ADMIN ROUTES
+   ========================================================================= */
+
 router.post("/signup", 
   validate(adminSignupSchema), 
-  signupAdminController);
+  signupAdminController
+);
+
+/* =========================================================================
+   AUTHENTICATED & SECURED ADMIN ROUTES
+   ========================================================================= */
+
+router.use("/profile", 
+  authMiddleware, 
+  profileRouter
+);
+
+router.use("/access-management", 
+  authMiddleware, 
+  adminMiddleware, 
+  accessManagementRoutes
+);
 
 router.use("/settings", 
   authMiddleware,
   requireAdminModulePermission("settings"), 
-  settingsRouter);
+  settingsRouter
+);
 
-router.use("/profile", authMiddleware, profileRouter);
+router.use("/dashboard", 
+  authMiddleware,
+  requireAdminModulePermission("dashboard"), 
+  dashboardRouter
+);
+
+router.use("/jobs",
+  authMiddleware,
+  requireAdminModulePermission("job-posted-list"),
+  JobManagementRouter
+);
+
+router.use("/internship-list",
+  authMiddleware,
+  requireAdminModulePermission("internship-posted-list"),
+  internshipListRoutes
+);
+
+router.use("/recruiters", 
+  authMiddleware,
+  requireAdminModulePermission("recruiter-account-status"),
+  recruiterRoutes
+);
+
+router.use("/recruiter-management",
+  authMiddleware,
+  requireAdminModulePermission("recruiter-account-management"),
+  recruiterManagementRoutes
+);
+
+router.use("/candidate-management", 
+  authMiddleware, 
+  requireAdminModulePermission("student-account-status"),
+  candidateManagementRoutes
+);
+
+router.use("/payments", 
+  authMiddleware,
+  requireAdminModulePermission("payment-management"),
+  paymentManagementRoutes
+);
 
 router.use("/career-guidance",
   authMiddleware,
   requireAdminModulePermission("career-guidance"),
-  CareerGuidanceManagementRouter);
-
-router.use(
-  "/jobs",
-  authMiddleware,
-  requireAdminModulePermission("job-posted-list"),
-  JobManagementRouter,
+  CareerGuidanceManagementRouter
 );
 
-router.use(
-  "/recruiter-management",
-  recruiterManagementRoutes
-);
-
-router.use(
-  "/content-management",
+router.use("/content-management",
   authMiddleware,
   requireAdminModulePermission("content-management"),
-  ContentManagementRouter,
+  ContentManagementRouter
 );
 
-router.use(
-  "/internship-list",
+router.use("/content",
   authMiddleware,
-  requireAdminModulePermission("internship-posted-list"),
-  internshipListRoutes,
+  requireAdminModulePermission("content-management"),
+  ContentManagementRouter
 );
 
-router.use(
-  "/premium-management",
+router.use("/premium-management",
   authMiddleware,
   requireAdminModulePermission("premium-internship-program"),
   premiumManagementRoutes
 );
 
-router.use(
-  "/enrollment-management",
+router.use("/enrollment-management",
+  authMiddleware,
+  requireAdminModulePermission("enroll-internship-program"),
   enrollmentManagementRoutes
 );
 
-router.use(
-  "/candidate-management", authMiddleware, 
-  requireAdminModulePermission("student-account-status"),
-  candidateManagementRoutes);
+/* =========================================================================
+   NEWLY IMPLEMENTED ADMIN MODULES
+   ========================================================================= */
 
 router.use(
   "/user-management",
@@ -105,9 +157,76 @@ router.use(
   candidateManagementRoutes
 );
 
-router.use("/dashboard", 
+router.use("/audit-logs",
   authMiddleware,
-  requireAdminModulePermission("dashboard"), 
-  dashboardRouter);
-  
+  requireAdminModulePermission("audit-logs"),
+  auditLogsRouter
+);
+
+router.use("/reports",
+  authMiddleware,
+  requireAdminModulePermission("reports"),
+  reportsRouter
+);
+
+router.use("/support",
+  authMiddleware,
+  requireAdminModulePermission("support-management"),
+  supportManagementRouter
+);
+
+router.use("/support-management",
+  authMiddleware,
+  requireAdminModulePermission("support-management"),
+  supportManagementRouter
+);
+
+router.use("/interviews",
+  authMiddleware,
+  requireAdminModulePermission("interview-management"),
+  interviewManagementRouter
+);
+
+router.use("/interview-management",
+  authMiddleware,
+  requireAdminModulePermission("interview-management"),
+  interviewManagementRouter
+);
+
+router.use("/industry-partners",
+  authMiddleware,
+  requireAdminModulePermission("industry-partner-management"),
+  industryPartnerRouter
+);
+
+router.use("/industry-partner-management",
+  authMiddleware,
+  requireAdminModulePermission("industry-partner-management"),
+  industryPartnerRouter
+);
+
+router.use("/partner-companies",
+  authMiddleware,
+  requireAdminModulePermission("industry-partner-management"),
+  industryPartnerRouter
+);
+
+router.use("/company-logos",
+  authMiddleware,
+  requireAdminModulePermission("industry-partner-management"),
+  industryPartnerRouter
+);
+
+router.use("/subscriptions",
+  authMiddleware,
+  requireAdminModulePermission("subscription-management"),
+  subscriptionManagementRouter
+);
+
+router.use("/subscription-management",
+  authMiddleware,
+  requireAdminModulePermission("subscription-management"),
+  subscriptionManagementRouter
+);
+
 export default router;

@@ -59,6 +59,17 @@ const internshipSchema = new mongoose.Schema(
       index: true,
     },
 
+    isManaged: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    badge: {
+      type: String,
+      default: "",
+    },
+
     workMode: {
       type: String,
       enum: Object.values(INTERNSHIP_WORK_MODES),

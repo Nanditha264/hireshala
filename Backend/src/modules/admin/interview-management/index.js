@@ -1,1 +1,2 @@
-// TODO: Export module routes/services
+import interviewManagementRouter from "./routes/interview-management.routes.js";
+export default interviewManagementRouter;

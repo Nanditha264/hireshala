@@ -217,7 +217,7 @@ export default function UnderReviewListings({ listType = "jobs" }) {
       <div className="hidden md:block">
         <button 
           type="button"
-          onClick={() => navigate(listType === "internships" ? "/recruiter-manage-hiring/internships" : "/recruiter-manage-hiring/jobs")} 
+          onClick={() => navigate(listType === "internships" ? "/premium-hr-recruiter/internships" : "/premium-hr-recruiter/jobs")} 
           className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
         >
           <img src={blueLeftArrow} alt="Back" className="w-3.5 h-3.5 object-contain" />
@@ -269,9 +269,9 @@ export default function UnderReviewListings({ listType = "jobs" }) {
                     isActiveMenu={activeMenuId === item.id}
                     onToggleMenu={() => setActiveMenuId(activeMenuId === item.id ? null : item.id)}
                     onCloseMenu={() => setActiveMenuId(null)}
-                    onEditRequest={(editItem) => navigate(listType === "internships" ? "/recruiter-manage-hiring/internship-post" : "/recruiter-manage-hiring/job-post", { state: { editItem: editItem.rawJob || editItem } })}
+                    onEditRequest={(editItem) => navigate(listType === "internships" ? "/premium-hr-recruiter/internship-post" : "/premium-hr-recruiter/job-post", { state: { editItem: editItem.rawJob || editItem } })}
                     onDeleteRequest={(targetItem) => setDeleteModalItem(targetItem)}
-                    onClick={() => navigate(listType === "internships" ? "/recruiter-manage-hiring/internships/details" : "/recruiter-manage-hiring/jobs/details", { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
+                    onClick={() => navigate(listType === "internships" ? "/premium-hr-recruiter/internships/details" : "/premium-hr-recruiter/jobs/details", { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
                   />
                 ))
               ) : (

@@ -5,6 +5,7 @@ import {
   getAllGuidanceRequestsService,
   getGuidanceRequestByIdService,
   updateGuidanceStatusService,
+  createGuidanceRequestService,
 } from "../services/career-guidance-management.service.js";
 import { convertToCSV } from "../utils/career-guidance-management.utils.js";
 
@@ -14,7 +15,7 @@ export const getAdminStatsController = asyncHandler(async (req, res) => {
 });
 
 export const getAllGuidanceRequestsController = asyncHandler(async (req, res) => {
-  const query = req.validatedQuery;
+  const query = req.validatedQuery || req.query;
   const result = await getAllGuidanceRequestsService(query);
   res.json(new ApiResponse(200, result, "Guidance requests fetched successfully"));
 });
@@ -23,6 +24,11 @@ export const getGuidanceRequestByIdController = asyncHandler(async (req, res) =>
   const { id } = req.validatedParams;
   const request = await getGuidanceRequestByIdService(id);
   res.json(new ApiResponse(200, request, "Guidance request details fetched successfully"));
+});
+
+export const createGuidanceRequestController = asyncHandler(async (req, res) => {
+  const request = await createGuidanceRequestService(req.body);
+  res.status(201).json(new ApiResponse(201, request, "Guidance request created successfully"));
 });
 
 export const updateGuidanceStatusController = asyncHandler(async (req, res) => {

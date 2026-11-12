@@ -21,12 +21,12 @@ const UnderReviewModal = ({ isOpen, onClose, title, type = 'Internship' }) => {
 
   const handleGoToDashboard = () => {
     if (onClose) onClose();
-    navigate('/recruiter-manage-hiring/dashboard');
+    navigate('/premium-hr-recruiter/dashboard');
   };
 
   const handleViewPublishedPosting = () => {
     if (onClose) onClose();
-    navigate('/recruiter-manage-hiring/dashboard');
+    navigate('/premium-hr-recruiter/dashboard');
   };
 
   return (

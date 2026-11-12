@@ -295,7 +295,7 @@ const JobDetails = ({ jobDetails }) => {
     if (window.history.length > 1) {
       navigate(-1);
     } else {
-      navigate(isIntern ? "/recruiter-manage-hiring/internships" : "/recruiter-manage-hiring/jobs");
+      navigate(isIntern ? "/premium-hr-recruiter/internships" : "/premium-hr-recruiter/jobs");
     }
   };
 
@@ -319,7 +319,7 @@ const JobDetails = ({ jobDetails }) => {
       setShowDeleteModal(false);
       if (res?.success) {
         toast.success("Listing deleted successfully!");
-        navigate(isInternshipItem ? "/recruiter-manage-hiring/internships" : "/recruiter-manage-hiring/jobs");
+        navigate(isInternshipItem ? "/premium-hr-recruiter/internships" : "/premium-hr-recruiter/jobs");
       } else {
         toast.error(res?.message || "Failed to delete item.");
       }
@@ -366,33 +366,33 @@ const JobDetails = ({ jobDetails }) => {
     }
   };
 
-  // Applications navigation handlers pointing to /recruiter-manage-hiring
+  // Applications navigation handlers pointing to /premium-hr-recruiter
   const handleViewAll = () => {
-    navigate("/recruiter-manage-hiring/applications", {
+    navigate("/premium-hr-recruiter/applications", {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewPending = () => {
-    navigate("/recruiter-manage-hiring/applications", {
+    navigate("/premium-hr-recruiter/applications", {
       state: { filterStatus: "Pending", jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewShortlisted = () => {
-    navigate("/recruiter-manage-hiring/shortlisted", {
+    navigate("/premium-hr-recruiter/shortlisted", {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewSelected = () => {
-    navigate("/recruiter-manage-hiring/selected", {
+    navigate("/premium-hr-recruiter/selected", {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewRejected = () => {
-    navigate("/recruiter-manage-hiring/applications", {
+    navigate("/premium-hr-recruiter/applications", {
       state: { filterStatus: "Rejected", jobId: targetJobId, role: data.title },
     });
   };

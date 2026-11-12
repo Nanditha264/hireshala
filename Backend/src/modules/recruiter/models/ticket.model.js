@@ -113,6 +113,30 @@ activityLogs: [
   },
 ],
 // ==========================================
+// TICKET REPLIES
+// ==========================================
+replies: [
+  {
+    sender: {
+      type: mongoose.Schema.Types.ObjectId,
+    },
+    senderRole: {
+      type: String,
+      enum: ["ADMIN", "RECRUITER", "USER"],
+      default: "ADMIN",
+    },
+    message: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+],
+// ==========================================
 // LAST UPDATED BY
 // ==========================================
 lastUpdatedBy: {

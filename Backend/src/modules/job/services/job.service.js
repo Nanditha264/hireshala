@@ -93,6 +93,8 @@ export const createJobService = async (jobData, user) => {
     jobData.companyId = company._id;
 
     jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
+    jobData.isManaged = true;
+    jobData.badge = "Managed by Hireshala";
 
     jobData.status = JOB_STATUS.PUBLISHED;
     jobData.publishedAt = new Date();
@@ -100,7 +102,7 @@ export const createJobService = async (jobData, user) => {
     // Recruiter profile
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id isAdminManaged");
+    }).select("_id isAdminManaged personalEmail");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
@@ -109,11 +111,22 @@ export const createJobService = async (jobData, user) => {
     jobData.companyId = company._id;
     jobData.recruiterId = recruiter._id;
 
-    jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
+    // Admin-managed recruiters (HireShala-managed portal) bypass review
+    // and are posted as MANAGED_BY_HIRESHALA so they display on /premium-opportunities.
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
-    // Admin-managed recruiters (HireShala-managed portal) bypass the review
-    // queue and go straight to PUBLISHED so their jobs are live immediately.
-    const isAdminManaged = recruiter.isAdminManaged === true;
+    if (isAdminManaged) {
+      jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
+      jobData.isManaged = true;
+      jobData.badge = "Managed by Hireshala";
+    } else {
+      jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
+      jobData.isManaged = false;
+      jobData.badge = "Posted Directly by Company";
+    }
 
     if (jobData.status === JOB_STATUS.DRAFT) {
       jobData.status = JOB_STATUS.DRAFT;
@@ -136,7 +149,7 @@ export const updateJobService = async (jobId, updateData, user) => {
   try {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id");
+    }).select("_id isAdminManaged personalEmail");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
@@ -155,9 +168,18 @@ export const updateJobService = async (jobId, updateData, user) => {
       throw new ApiError(403, "You are not authorized to update this job.");
     }
 
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
+
     const currentStatus = job.status;
 
-    if (![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED].includes(currentStatus)) {
+    if (
+      !isAdminManaged &&
+      ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED].includes(currentStatus) &&
+      updateData.status !== JOB_STATUS.CLOSED
+    ) {
       throw new ApiError(400, "Only draft or rejected jobs can be modified.");
     }
 
@@ -175,11 +197,18 @@ export const updateJobService = async (jobId, updateData, user) => {
       }
 
       if (
-        newStatus === JOB_STATUS.PUBLISHED ||
-        newStatus === JOB_STATUS.REJECTED
+        !isAdminManaged &&
+        (newStatus === JOB_STATUS.PUBLISHED ||
+          newStatus === JOB_STATUS.REJECTED)
       ) {
         throw new ApiError(403, "Only admin can update this status.");
       }
+    }
+
+    if (isAdminManaged) {
+      updateData.isManaged = true;
+      updateData.badge = "Managed by Hireshala";
+      updateData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     }
 
     return await updateJob(jobId, updateData);

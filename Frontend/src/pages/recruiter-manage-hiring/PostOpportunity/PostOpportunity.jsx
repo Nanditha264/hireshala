@@ -245,13 +245,13 @@ const PostOpportunity = ({ listType = "all" }) => {
         onRefresh={fetchJobs}
         newOpportunityPath={
           listType === "internships"
-            ? "/recruiter-manage-hiring/internship-post"
-            : "/recruiter-manage-hiring/job-post"
+            ? "/premium-hr-recruiter/internship-post"
+            : "/premium-hr-recruiter/job-post"
         }
         listingDetailsPath={
           listType === "internships"
-            ? "/recruiter-manage-hiring/internships/details"
-            : "/recruiter-manage-hiring/jobs/details"
+            ? "/premium-hr-recruiter/internships/details"
+            : "/premium-hr-recruiter/jobs/details"
         }
       />
     </div>

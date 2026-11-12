@@ -118,18 +118,25 @@ export const updateInterview = async ({
   return interviewRepository.update(interviewId, payload);
 };
 
-export const getInterviewById = async (interviewId, recruiterId) => {
+export const getInterviewById = async (interviewId, user) => {
   const interview = await interviewRepository.findById(interviewId);
 
   if (!interview) {
     throw new ApiError(404, "Interview not found.");
   }
 
-  if (String(interview.recruiterId) !== String(recruiterId)) {
-    throw new ApiError(403, "You are not authorized to view this interview.");
+  if (user.role === "recruiter" && String(interview.recruiterId) === String(user.id)) {
+    return interview;
   }
 
-  return interview;
+  if (user.role === "candidate") {
+    const application = await applicationRepsitory.getApplicationById(
+      interview.applicationId,
+    );
+    if (application && String(application.candidateId) === String(user.id)) return interview;
+  }
+
+  throw new ApiError(403, "You are not authorized to view this interview.");
 };
 
 export const getRecruiterInterviews = async (recruiterId, query) => {

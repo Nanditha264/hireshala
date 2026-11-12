@@ -14,6 +14,8 @@ import {
   updateCommunicationController,
   deleteCommunicationController,
   getAllPricingModelsController,
+  getPricingModelByIdController,
+  createPricingModelController,
   updatePricingModelController,
 } from "../controllers/content-management.controller.js";
 import {
@@ -219,6 +221,7 @@ router.post("/banners", validateCreateBanner, createBannerController);
  *         description: Banner not found.
  */
 router.patch("/banners/:bannerId", validateBannerParams, validateUpdateBanner, updateBannerController);
+router.put("/banners/:bannerId", validateBannerParams, validateUpdateBanner, updateBannerController);
 
 /**
  * @swagger
@@ -401,6 +404,7 @@ router.post("/communications", validateCreateComm, createCommunicationController
  *         description: Communication not found.
  */
 router.patch("/communications/:commId", validateCommParams, validateUpdateComm, updateCommunicationController);
+router.put("/communications/:commId", validateCommParams, validateUpdateComm, updateCommunicationController);
 
 /**
  * @swagger
@@ -442,41 +446,23 @@ router.delete("/communications/:commId", validateCommParams, deleteCommunication
  *         description: Pricing models fetched successfully.
  */
 router.get("/pricing-models", getAllPricingModelsController);
-
-/**
- * @swagger
- * /api/v1/admin/content-management/pricing-models/{pricingId}:
- *   patch:
- *     summary: Update a pricing model's price or status
- *     tags: [Admin Content Management]
- *     security:
- *       - bearerAuth: []
- *     parameters:
- *       - in: path
- *         name: pricingId
- *         required: true
- *         schema:
- *           type: string
- *         description: The ID of the pricing model
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               price:
- *                 type: number
- *               isActive:
- *                 type: boolean
- *               description:
- *                 type: string
- *     responses:
- *       200:
- *         description: Pricing model updated successfully.
- *       404:
- *         description: Pricing model not found.
- */
+router.post("/pricing-models", createPricingModelController);
+router.get("/pricing-models/:pricingId", validatePricingParams, getPricingModelByIdController);
 router.patch("/pricing-models/:pricingId", validatePricingParams, validateUpdatePricing, updatePricingModelController);
+router.put("/pricing-models/:pricingId", validatePricingParams, validateUpdatePricing, updatePricingModelController);
+
+// Aliases for /pricing and /platform-communication
+router.get("/pricing", getAllPricingModelsController);
+router.post("/pricing", createPricingModelController);
+router.get("/pricing/:pricingId", validatePricingParams, getPricingModelByIdController);
+router.patch("/pricing/:pricingId", validatePricingParams, validateUpdatePricing, updatePricingModelController);
+router.put("/pricing/:pricingId", validatePricingParams, validateUpdatePricing, updatePricingModelController);
+
+router.get("/platform-communication", validateCommQuery, getAllCommunicationsController);
+router.post("/platform-communication", validateCreateComm, createCommunicationController);
+router.get("/platform-communication/:commId", validateCommParams, getCommunicationByIdController);
+router.patch("/platform-communication/:commId", validateCommParams, validateUpdateComm, updateCommunicationController);
+router.put("/platform-communication/:commId", validateCommParams, validateUpdateComm, updateCommunicationController);
+router.delete("/platform-communication/:commId", validateCommParams, deleteCommunicationController);
 
 export default router;

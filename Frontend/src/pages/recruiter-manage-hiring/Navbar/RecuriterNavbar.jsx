@@ -47,7 +47,7 @@ export default function RecuriterNavbar({ toggleSidebar, isSidebarCollapsed = fa
 
       {/* Brand Logo - links to manage hiring dashboard */}
       <Link
-        to="/recruiter-manage-hiring/dashboard"
+        to="/premium-hr-recruiter/dashboard"
         className="absolute left-1/2 -translate-x-1/2 -ml-10 md:static md:translate-x-0 shrink-0"
       >
         <img

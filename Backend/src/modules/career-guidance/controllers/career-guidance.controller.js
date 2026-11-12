@@ -1,9 +1,15 @@
 import careerGuidanceService from "../services/career-guidance.service.js";
 
+const sendError = (res, error, fallbackStatus) =>
+  res.status(error.statusCode || fallbackStatus).json({
+    success: false,
+    message: error.message,
+  });
+
 const createConsultationDetails = async (req, res) => {
   try {
     const result =
-      await careerGuidanceService.createConsultationDetails(req.body);
+      await careerGuidanceService.createConsultationDetails(req.user.id, req.body);
 
     return res.status(201).json({
       success: true,
@@ -11,17 +17,15 @@ const createConsultationDetails = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 500);
   }
 };
 
 const getConsultationDetailsById = async (req, res) => {
   try {
     const result = await careerGuidanceService.getConsultationDetailsById(
-      req.params.id
+      req.params.id,
+      req.user.id,
     );
 
     if (!result) {
@@ -37,10 +41,7 @@ const getConsultationDetailsById = async (req, res) => {
       data: result,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 500);
   }
 };
 
@@ -64,7 +65,7 @@ const getCareerGuidancePlans = async (req, res) => {
 const createPaymentOrder = async (req, res) => {
   try {
     const { consultationId, planId } = req.body;
-    const userId = req.user ? req.user.id : null;
+    const userId = req.user.id;
 
     if (!consultationId || !planId) {
       return res.status(400).json({
@@ -82,10 +83,7 @@ const createPaymentOrder = async (req, res) => {
       data: order,
     });
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 500);
   }
 };
 
@@ -93,7 +91,7 @@ const createPaymentOrder = async (req, res) => {
 const verifyPayment = async (req, res) => {
   try {
     const payment =
-      await careerGuidanceService.verifyPayment(req.body);
+      await careerGuidanceService.verifyPayment(req.body, req.user.id);
 
     return res.status(200).json({
       success: true,
@@ -101,10 +99,7 @@ const verifyPayment = async (req, res) => {
       data: payment,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 400);
   }
 };
 
@@ -114,7 +109,8 @@ const getBookingStatus = async (req, res) => {
 
     const booking =
       await careerGuidanceService.getBookingStatus(
-        consultationId
+        consultationId,
+        req.user.id,
       );
 
     return res.status(200).json({
@@ -123,10 +119,7 @@ const getBookingStatus = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 404);
   }
 };
 
@@ -137,7 +130,8 @@ const getBookingTimeline = async (req, res) => {
 
     const timeline =
       await careerGuidanceService.getBookingTimeline(
-        consultationId
+        consultationId,
+        req.user.id,
       );
 
     return res.status(200).json({
@@ -146,10 +140,7 @@ const getBookingTimeline = async (req, res) => {
       data: timeline,
     });
   } catch (error) {
-    return res.status(404).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 404);
   }
 };
 
@@ -170,10 +161,7 @@ const updateBookingStatus = async (req, res) => {
       data: booking,
     });
   } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
+    return sendError(res, error, 400);
   }
 };
 

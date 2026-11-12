@@ -3,9 +3,9 @@ import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 /**
- * BackButton — navigates to recruiter-manage-hiring jobs or custom target.
+ * BackButton — navigates to premium-hr-recruiter jobs or custom target.
  */
-const BackButton = ({ className = '', to = '/recruiter-manage-hiring/jobs', onClick }) => {
+const BackButton = ({ className = '', to = '/premium-hr-recruiter/jobs', onClick }) => {
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -14,7 +14,7 @@ const BackButton = ({ className = '', to = '/recruiter-manage-hiring/jobs', onCl
     } else if (to) {
       navigate(to);
     } else {
-      navigate('/recruiter-manage-hiring/jobs');
+      navigate('/premium-hr-recruiter/jobs');
     }
   };
 

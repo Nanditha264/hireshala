@@ -102,12 +102,12 @@ export const getRoleDashboard = (role) => {
     activeRole === "managed-hiring" ||
     activeRole === "managed_recruiter"
   ) {
-    return "/recruiter-manage-hiring/dashboard";
+    return "/premium-hr-recruiter/dashboard";
   }
   if (activeRole === "recruiter" || activeRole === "employer" || activeRole === "company") {
     const portalMode = localStorage.getItem("recruiterPortalMode");
     if (portalMode === "managed_hiring") {
-      return "/recruiter-manage-hiring/dashboard";
+      return "/premium-hr-recruiter/dashboard";
     }
     return "/recruiter/dashboard";
   }

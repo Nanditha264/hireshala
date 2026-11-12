@@ -82,7 +82,7 @@ const escapeRegex = (string) => {
 /**
  * Build payment filter query based on parameters
  */
-const buildPaymentQuery = ({ search, status, moduleType }) => {
+const buildPaymentQuery = ({ search, status, moduleType, startDate, endDate }) => {
   const query = {};
 
   if (search) {
@@ -104,6 +104,18 @@ const buildPaymentQuery = ({ search, status, moduleType }) => {
     query.moduleType = moduleType;
   }
 
+  if (startDate || endDate) {
+    query.paymentDate = {};
+    if (startDate) {
+      query.paymentDate.$gte = new Date(startDate);
+    }
+    if (endDate) {
+      const end = new Date(endDate);
+      end.setHours(23, 59, 59, 999);
+      query.paymentDate.$lte = end;
+    }
+  }
+
   return query;
 };
 
@@ -114,11 +126,13 @@ export const findPayments = async ({
   search,
   status,
   moduleType,
+  startDate,
+  endDate,
   page = 1,
   limit = 10,
 }) => {
   const skip = (page - 1) * limit;
-  const query = buildPaymentQuery({ search, status, moduleType });
+  const query = buildPaymentQuery({ search, status, moduleType, startDate, endDate });
 
   const [payments, totalRecords] = await Promise.all([
     Payment.find(query)
@@ -142,8 +156,10 @@ export const findPaymentsCursor = ({
   search,
   status,
   moduleType,
+  startDate,
+  endDate,
 }) => {
-  const query = buildPaymentQuery({ search, status, moduleType });
+  const query = buildPaymentQuery({ search, status, moduleType, startDate, endDate });
   return Payment.find(query).sort({ createdAt: -1 }).cursor();
 };
 
@@ -152,4 +168,47 @@ export const findPaymentsCursor = ({
  */
 export const findPaymentById = async (id) => {
   return await Payment.findById(id).lean();
+};
+
+/**
+ * Get monthly revenue trends for dashboard visualization
+ */
+export const getPaymentTrends = async (months = 6) => {
+  const startDate = new Date();
+  startDate.setMonth(startDate.getMonth() - months);
+
+  const trends = await Payment.aggregate([
+    {
+      $match: {
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        createdAt: { $gte: startDate },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          year: { $year: "$createdAt" },
+          month: { $month: "$createdAt" },
+        },
+        revenue: { $sum: "$amount" },
+        transactions: { $sum: 1 },
+      },
+    },
+    {
+      $sort: { "_id.year": 1, "_id.month": 1 },
+    },
+  ]);
+
+  return trends.map((t) => ({
+    month: `${t._id.year}-${String(t._id.month).padStart(2, "0")}`,
+    revenue: t.revenue,
+    transactions: t.transactions,
+  }));
+};
+
+/**
+ * Get payment summary breakdown
+ */
+export const getPaymentSummary = async () => {
+  return await getPaymentStats();
 };

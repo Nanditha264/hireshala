@@ -16,7 +16,10 @@ const optionalText = (fieldName, max = 120) => z.preprocess(
 const normalizeEnum = (value) => {
   if (typeof value === "string") {
     const trimmed = value.trim();
-    return trimmed === "" ? undefined : trimmed.replace(/[\s-]+/g, "_").toUpperCase();
+    if (!trimmed) return undefined;
+    const upper = trimmed.replace(/[\s-]+/g, "_").toUpperCase();
+    if (upper === "APPROVED" || upper === "LIVE") return JOB_STATUS.PUBLISHED;
+    return upper;
   }
 
   return value;

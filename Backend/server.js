@@ -5,6 +5,7 @@ import connectDB from "./src/config/db.config.js";
 import env from "./src/config/env.config.js";
 import logger from "./src/config/logger.config.js";
 import { connectRedis, disconnectRedis } from "./src/config/redis.config.js";
+import { syncManagedOpportunities } from "./src/modules/recruiter/services/managedSync.service.js";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 dns.setDefaultResultOrder("ipv4first");
@@ -15,6 +16,7 @@ const startServer = async () => {
       logger.warn("Skipping MongoDB connection because SKIP_DB_CONNECTION=true");
     } else {
       await connectDB();
+      await syncManagedOpportunities();
     }
 
     await connectRedis();

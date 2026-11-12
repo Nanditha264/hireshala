@@ -77,7 +77,7 @@ const DashboardStats = ({ stats, loading = false }) => {
       iconBorder: "border-purple-100",
       badgeBg: "bg-purple-50",
       accentGradient: "from-[#7C3AED] to-purple-500",
-      onClick: () => navigate("/recruiter-manage-hiring/applications"),
+      onClick: () => navigate("/premium-hr-recruiter/applications"),
     },
     {
       label: "Shortlisted",
@@ -89,7 +89,7 @@ const DashboardStats = ({ stats, loading = false }) => {
       iconBorder: "border-amber-100",
       badgeBg: "bg-amber-50",
       accentGradient: "from-[#EA580C] to-amber-500",
-      onClick: () => navigate("/recruiter-manage-hiring/shortlisted"),
+      onClick: () => navigate("/premium-hr-recruiter/shortlisted"),
     },
     {
       label: "Selected",
@@ -101,7 +101,7 @@ const DashboardStats = ({ stats, loading = false }) => {
       iconBorder: "border-emerald-100",
       badgeBg: "bg-emerald-50",
       accentGradient: "from-[#059669] to-emerald-400",
-      onClick: () => navigate("/recruiter-manage-hiring/applications?status=Selected"),
+      onClick: () => navigate("/premium-hr-recruiter/applications?status=Selected"),
     },
   ];
 

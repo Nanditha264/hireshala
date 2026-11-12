@@ -1,6 +1,6 @@
 import asyncHandler from "../../../../utils/asyncHandler.util.js";
 import ApiResponse from "../../../../utils/apiResponse.util.js";
-import { getAllJobsService , getJobByIdService , getAdminStatsService , updateJobStatusService  } from "../services/job-management.service.js";
+import { getAllJobsService , getJobByIdService , getAdminStatsService , updateJobStatusService, publishJobService  } from "../services/job-management.service.js";
 import {convertToCSV} from "../utils/job-management.utils.js";
 
 export const getAllJobsController = asyncHandler( async (req,res)=>{
@@ -40,6 +40,14 @@ export const updateJobStatusController = asyncHandler( async (req,res)=>{
     res.json(new ApiResponse(200, updatedJob, "Job status updated successfully"));
 })
 
+export const publishJobController = asyncHandler( async (req,res)=>{
+    const jobId = req.validatedParams.jobId;
+
+    const updatedJob = await publishJobService(jobId);
+
+    res.json(new ApiResponse(200, updatedJob, "Job published successfully"));
+})
+
 export const exportJobDataController = asyncHandler(async(req, res)=>{
     const query = req.query;
     console.log("query: " , query);
@@ -59,5 +67,6 @@ export default {
     getJobByIdController,
     getAdminStatsController,
     updateJobStatusController,
+    publishJobController,
     exportJobDataController
 }

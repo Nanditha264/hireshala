@@ -22,18 +22,38 @@ export const getAllJobsService = async (query) => {
 
   const countsMap = new Map(counts.map((c) => [String(c._id), c.count]));
 
-  const result = jobs.map((job) => ({
-    ...job.toObject(),
-    applicationCount: countsMap.get(String(job._id)) || 0,
-  }));
+  const result = jobs.map((job) => {
+    const jobObj = job.toObject ? job.toObject() : job;
+    const companyName =
+      jobObj.companyId?.organizationName ||
+      jobObj.companyId?.name ||
+      jobObj.company ||
+      "";
+    return {
+      ...jobObj,
+      job_id: String(jobObj._id),
+      jobTitle: jobObj.title,
+      company: companyName,
+      mode: jobObj.workMode,
+      postedDate: jobObj.createdAt
+        ? new Date(jobObj.createdAt).toISOString().split("T")[0]
+        : "",
+      application: countsMap.get(String(jobObj._id)) || 0,
+      applicationCount: countsMap.get(String(jobObj._id)) || 0,
+    };
+  });
 
   return result;
 };
 
 export const getJobByIdService = async (jobId) => {
-  const job = await jobRepository.findJobById(jobId, ["recruiterId"]);
+  const job = await jobRepository.findJobById(jobId, ["recruiterId", "companyId"]);
 
   return job;
+};
+
+export const publishJobService = async (jobId) => {
+  return await updateJobStatusService(jobId, JOB_STATUS.PUBLISHED);
 };
 
 export const getAdminStatsService = async () => {
@@ -75,10 +95,18 @@ export const updateJobStatusService = async (jobId, status) => {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Update job status                                                        */
+  /* Update job status & synchronize active state                             */
   /* ------------------------------------------------------------------------ */
 
-  const updatedJob = await jobRepository.updateJob(jobId, { status });
+  const updatePayload = { status };
+  if (status === JOB_STATUS.PUBLISHED) {
+    updatePayload.publishedAt = new Date();
+    updatePayload.isActive = true;
+  } else if (status === JOB_STATUS.REJECTED || status === JOB_STATUS.CLOSED) {
+    updatePayload.isActive = false;
+  }
+
+  const updatedJob = await jobRepository.updateJob(jobId, updatePayload);
 
   if (!updatedJob) {
     throw new Error("Failed to update job status");

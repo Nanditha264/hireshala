@@ -3,6 +3,7 @@ import {
   getAdminStatsController,
   getAllGuidanceRequestsController,
   getGuidanceRequestByIdController,
+  createGuidanceRequestController,
   updateGuidanceStatusController,
   exportGuidanceRequestsController,
 } from "../controllers/career-guidance-management.controller.js";
@@ -102,6 +103,22 @@ router.get(
   "/",
   validateGuidanceQuery,
   getAllGuidanceRequestsController
+);
+
+router.get(
+  "/enrollments",
+  validateGuidanceQuery,
+  getAllGuidanceRequestsController
+);
+
+router.post(
+  "/",
+  createGuidanceRequestController
+);
+
+router.post(
+  "/enrollments",
+  createGuidanceRequestController
 );
 
 /**

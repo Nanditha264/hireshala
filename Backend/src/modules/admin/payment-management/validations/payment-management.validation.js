@@ -22,6 +22,8 @@ export const getPaymentsQuerySchema = z.object({
   search: z.string().optional(),
   status: z.enum(["SUCCESS", "FAILED", "PENDING", "success", "failed", "pending"]).optional(),
   moduleType: z.enum(["CareerGuidance", "CorporateLaunchpad", "InternshipProgram", "RecruiterPosting"]).optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
   page: z.union([
     z.number().int().positive(),
     z.string().regex(/^\d+$/).transform(Number)

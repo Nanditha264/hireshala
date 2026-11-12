@@ -402,10 +402,16 @@ export const updateAdminInternshipStatus = async (internshipId, status) => {
     updateData.publishedAt = null;
   }
 
+  // Synchronize isActive with status
+  if (status === INTERNSHIP_STATUS.PUBLISHED) {
+    updateData.isActive = true;
+  } else if (status === INTERNSHIP_STATUS.REJECTED || status === INTERNSHIP_STATUS.CLOSED) {
+    updateData.isActive = false;
+  }
+
   return await Internship.findOneAndUpdate(
     {
       _id: internshipId,
-      isActive: true,
     },
     {
       $set: updateData,
