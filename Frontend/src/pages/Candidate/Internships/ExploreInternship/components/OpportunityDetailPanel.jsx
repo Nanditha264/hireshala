@@ -25,14 +25,17 @@ import {
   CheckCircle2,
   TrendingUp,
   Zap,
+  Crown,
+  ShieldCheck,
+  Loader2,
 } from "lucide-react";
 import LogoAvatar from "./LogoAvatar";
 import ShareApplyModal from "../../../../../components/Common_ui/Modal/ShareApplyModal";
 import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal/ConfirmManagedHiringModal";
 import PremiumOpportunityBanner from "../../../../../components/cards/OpportunityCard/PremiumOpportunityBanner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
-import { isDeadlineExpired, formatLocation } from "../../../../../utils/helper/opportunityFormatter";
+import { isDeadlineExpired, formatLocation, isManagedOpportunity } from "../../../../../utils/helper/opportunityFormatter";
 
 const loadAppliedIdsFromStorage = () => {
   try {
@@ -178,6 +181,7 @@ const getBenefitsList = (item) => {
 export default function OpportunityDetailPanel({ item, type = "internship", onBack }) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
   const [appliedIds, setAppliedIds] = useState(loadAppliedIdsFromStorage);
 
@@ -204,14 +208,12 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   if (!item) {
     return (
       <div className="h-[calc(100vh-140px)] lg:h-full min-h-0 w-full min-w-0 flex flex-col items-center justify-center bg-white rounded-2xl border border-slate-200/80 p-8 text-center shadow-xs">
-        <div className="w-16 h-16 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-center justify-center text-[#0046BD] mb-3 shadow-inner">
-          <Briefcase className="w-8 h-8 text-[#0046BD] stroke-[1.6]" />
-        </div>
-        <h3 className="text-base font-bold text-slate-900 mb-1">
-          {type === "job" ? "No job selected" : "No internship selected"}
+        <Loader2 className="w-8 h-8 text-[#0046BD] animate-spin mb-3 stroke-[2.2]" />
+        <h3 className="text-base font-bold text-slate-800 mb-1">
+          {type === "job" ? "Loading Job Details..." : "Loading Internship Details..."}
         </h3>
         <p className="text-xs sm:text-sm text-slate-500 max-w-xs leading-relaxed">
-          Select an opportunity from the list on the left to view complete details, perks, and application options.
+          Please wait while we retrieve the opportunity details and specifications.
         </p>
       </div>
     );
@@ -219,19 +221,26 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
 
   const workModeStr = String(item?.workMode || item?.mode || "").toLowerCase();
   const isManagedHiring =
+    isManagedOpportunity(item) ||
     workModeStr.includes("managed") ||
     Boolean(item?.isManaged) ||
     String(item?.badge || "").toLowerCase().includes("managed");
 
+  const isPremiumRoute =
+    location?.pathname?.includes("premium-opportunities") ||
+    location?.pathname?.includes("managed");
+  const isManagedRole = isManagedHiring || isPremiumRoute;
+
   const isJob = type === "job" || item?.opportunityType === "JOB";
   const currentId = String(item._id || item.id || item.slug || "");
-  const applyPath = isJob
-    ? currentId
-      ? `/student/opportunities/job/apply/${currentId}`
-      : `/student/opportunities/job/apply`
-    : currentId
-      ? `/student/opportunities/internship/apply/${currentId}`
-      : `/student/opportunities/internship/apply`;
+  const targetRouteType = isJob ? "job" : "internship";
+  const baseSection = isManagedRole
+    ? "/student/premium-opportunities"
+    : "/student/opportunities";
+
+  const applyPath = currentId
+    ? `${baseSection}/${targetRouteType}/apply/${currentId}`
+    : `${baseSection}/${targetRouteType}/apply`;
   const shareLabel = isJob ? "Share job" : "Share internship";
 
   const isApplied = Boolean(
@@ -306,7 +315,15 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const highlights = parseListItems(item.hiringHighlights);
 
   return (
-    <div className="h-[calc(100vh-140px)] lg:h-full overflow-hidden w-full min-w-0 bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_24px_rgba(15,23,42,0.04)] font-sans flex flex-col">
+    <div className={`h-[calc(100vh-140px)] lg:h-full overflow-hidden w-full min-w-0 bg-white rounded-2xl border font-sans flex flex-col ${isManagedRole
+      ? "border-blue-200/90 shadow-[0_8px_30px_rgba(0,70,189,0.08)] ring-1 ring-blue-500/10"
+      : "border-slate-200/90 shadow-[0_4px_24px_rgba(15,23,42,0.04)]"
+      }`}>
+      {/* Subtle Top Accent Line for Premium Role */}
+      {isManagedRole && (
+        <div className="h-1 bg-gradient-to-r from-[#0046BD] via-indigo-600 to-amber-400 shrink-0" />
+      )}
+
       {/* ================= FIXED HEADER SECTION (UNIFIED BRAND BLUE + CLEAN NEUTRALS) ================= */}
       <div className="shrink-0 p-4 sm:p-6 pb-4 sm:pb-5 border-b border-slate-200/80 bg-white z-10 flex flex-col gap-3.5">
         {onBack && (
@@ -323,12 +340,11 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5 sm:gap-4.5 min-w-0">
             <div className="relative shrink-0">
-              <LogoAvatar item={item} size={54} className="md:!w-[58px] md:!h-[58px] shadow-xs border-slate-200" />
-              {isManagedHiring && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4" title="Premium Opportunities by Hireshala">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-4 w-4 bg-[#0046BD] items-center justify-center text-[9px] text-white font-black">
-                    ⚡
+              <LogoAvatar item={item} size={54} className={`md:!w-[58px] md:!h-[58px] shadow-xs ${isManagedRole ? "border-amber-300 ring-2 ring-amber-100" : "border-slate-200"}`} />
+              {isManagedRole && (
+                <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5" title="Premium Opportunity by Hireshala">
+                  <span className="relative inline-flex rounded-full h-4.5 w-4.5 bg-gradient-to-br from-amber-400 to-amber-500 items-center justify-center text-[10px] text-white font-black shadow-xs">
+                    <Crown className="w-2.5 h-2.5 fill-white text-white" />
                   </span>
                 </span>
               )}
@@ -339,10 +355,10 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <h2 className="font-bold text-base sm:text-lg text-slate-800 leading-snug break-words capitalize">
                   {item.company || "Company"}
                 </h2>
-                {isManagedHiring && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0046BD] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">
-                    <Zap className="w-3 h-3 fill-current text-[#0046BD]" />
-                    <span>Premium Opportunities</span>
+                {isManagedRole && (
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900 bg-amber-50/90 border border-amber-300/80 px-2.5 py-0.5 rounded-full shadow-2xs">
+                    <Crown className="w-3 h-3 text-amber-600 fill-amber-500" />
+                    <span>HireShala Verified</span>
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">
@@ -414,15 +430,16 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <Check className="w-4 h-4 text-emerald-600 stroke-[2.5]" />
                 <span>Applied</span>
               </button>
-            ) : isManagedHiring ? (
-              <button
-                type="button"
-                onClick={() => setIsConfirmManagedOpen(true)}
-                className="flex-1 sm:w-full bg-[#0046BD] hover:bg-[#003796] active:scale-[0.99] text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-[0_2px_8px_rgba(0,70,189,0.22)] hover:shadow-[0_4px_12px_rgba(0,70,189,0.32)] transition-all cursor-pointer"
+            ) : isManagedRole ? (
+              <Link
+                to={applyPath}
+                state={{ selectedSlug: item.slug || item._id || item.id, jobData: item, internshipData: item }}
+                className="flex-1 sm:w-full bg-[#0046BD] hover:bg-[#003796] active:scale-[0.99] text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-[0_4px_14px_rgba(0,70,189,0.25)] hover:shadow-[0_6px_20px_rgba(0,70,189,0.35)] transition-all cursor-pointer border border-blue-400/30"
               >
-                <span>Apply Now</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
+                <Crown className="w-3.5 h-3.5 text-amber-300 fill-amber-300 shrink-0" />
+                <span>Apply for Premium</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+              </Link>
             ) : (
               <Link
                 to={applyPath}
@@ -450,8 +467,13 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
       {/* ================= SCROLLABLE BODY ================= */}
       <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-7 space-y-6">
 
-        {/* ================= KEY SPECIFICATIONS STRIP (INTERNSHALA / LINKEDIN STYLE) ================= */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs">
+        {/* HireShala Managed Highlights Card (Clean, High-Trust, Professional) */}
+
+
+
+
+        {/* ================= KEY SPECIFICATIONS STRIP ================= */}
+        <div className="bg-white border border-slate-200/85 rounded-2xl p-4 sm:p-5 shadow-2xs">
           <div className="grid grid-cols-2 gap-y-4 gap-x-4 sm:grid-cols-3 sm:gap-y-5 sm:gap-x-6">
 
             {/* 1. Department */}
@@ -502,8 +524,8 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             {/* 4. Apply By / Deadline */}
             <div className="flex items-center gap-3">
               <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${isExpired
-                  ? "bg-red-50 text-red-600 border-red-200"
-                  : "bg-amber-50 text-amber-600 border-amber-100/80"
+                ? "bg-red-50 text-red-600 border-red-200"
+                : "bg-amber-50 text-amber-600 border-amber-100/80"
                 }`}>
                 <CalendarDays className="h-4 w-4" strokeWidth={1.8} />
               </div>
@@ -553,8 +575,9 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           </div>
         </div>
 
-
-        <PremiumOpportunityBanner variant="mini" />
+        {!isManagedRole && (
+          <PremiumOpportunityBanner variant="mini" />
+        )}
 
         {/* ================= ABOUT THE ROLE ================= */}
         <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
@@ -837,15 +860,19 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
       </div >
 
       {/* Modals */}
-      < ShareApplyModal
-        title={item?.title}
-        company={item?.company}
-        logo={item?.logo}
-        badge={item?.badge}
-        shareUrl={typeof window !== "undefined" ? window.location.href : ""}
-        isOpen={isShareModalOpen}
-        onClose={() => setIsShareModalOpen(false)
+      <ShareApplyModal
+        item={item}
+        title={positionTitle}
+        company={item?.company || item?.companyId?.companyName || item?.companyName}
+        logo={item?.logo || item?.companyLogo}
+        badge={isManagedRole ? "Managed by HireShala" : (item?.badge || "Posted Directly by Company")}
+        shareUrl={
+          typeof window !== "undefined" && currentId
+            ? `${window.location.origin}${baseSection}/${targetRouteType}/${currentId}`
+            : (typeof window !== "undefined" ? window.location.href : "")
         }
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
       />
 
       < ConfirmManagedHiringModal

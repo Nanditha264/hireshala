@@ -382,11 +382,16 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
 
       <Suspense fallback={null}>
         <ShareApplyModal
+          item={opportunity}
           title={title}
           company={company}
-          logo={opportunity.logo}
+          logo={opportunity?.logo || opportunity?.companyLogo}
           badge={badge}
-          shareUrl={window.location.href}
+          shareUrl={
+            typeof window !== "undefined" && (opportunity?._id || opportunity?.id)
+              ? `${window.location.origin}/student/opportunities/${type === "job" ? "job" : "internship"}/${opportunity._id || opportunity.id}`
+              : (typeof window !== "undefined" ? window.location.href : "")
+          }
           isOpen={isShareApplyModalOpen}
           onClose={() => setIsShareApplyModalOpen(false)}
         />

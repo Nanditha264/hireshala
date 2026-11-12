@@ -336,7 +336,7 @@ const JobDetails = ({ jobDetails }) => {
   const handleToggleClose = async () => {
     if (!targetJobId) return;
     setIsUpdatingStatus(true);
-    const newStatus = jobStatus === "CLOSED" ? "ACTIVE" : "CLOSED";
+    const newStatus = jobStatus === "CLOSED" ? "PUBLISHED" : "CLOSED";
 
     let res = isIntern
       ? await updateInternship(targetJobId, { status: newStatus })

@@ -137,6 +137,9 @@ const StudentInternshipList = lazy(
 const ManagedHiring = lazy(
   () => import("../pages/Candidate/managedhiring/ManagedHiring"),
 );
+const PremiumOpportunitiesBrowse = lazy(
+  () => import("../pages/Candidate/managedhiring/PremiumOpportunitiesBrowse"),
+);
 const CorporateLaunchpad = lazy(
   () =>
     import("../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpad"),
@@ -176,13 +179,14 @@ const Application = lazy(
 const ExploreOpportunityRedirect = () => {
   const { slug, id } = useParams();
   const [searchParams] = useSearchParams();
-  const target = id || slug || searchParams.get("id") || searchParams.get("slug");
+  const location = useLocation();
+  const target = id || slug || searchParams.get("id") || searchParams.get("slug") || location.state?.selectedSlug;
 
   return (
     <Navigate
       to={target ? `/student/opportunities/internship/${target}` : "/student/opportunities/internship"}
       replace
-      state={{ selectedSlug: target }}
+      state={{ selectedSlug: target, ...(location.state || {}) }}
     />
   );
 };
@@ -190,13 +194,14 @@ const ExploreOpportunityRedirect = () => {
 const ExploreJobRedirect = () => {
   const { slug, id } = useParams();
   const [searchParams] = useSearchParams();
-  const target = id || slug || searchParams.get("id") || searchParams.get("slug");
+  const location = useLocation();
+  const target = id || slug || searchParams.get("id") || searchParams.get("slug") || location.state?.selectedSlug;
 
   return (
     <Navigate
       to={target ? `/student/opportunities/job/${target}` : "/student/opportunities/job"}
       replace
-      state={{ selectedSlug: target }}
+      state={{ selectedSlug: target, ...(location.state || {}) }}
     />
   );
 };
@@ -370,6 +375,50 @@ const PublicRoute = () => {
             <Route
               path="/student/premium-opportunities"
               element={<ManagedHiring />}
+            />
+            <Route
+              path="/student/premium-opportunities/:id"
+              element={<PremiumOpportunitiesBrowse />}
+            />
+            <Route
+              path="/student/premium-opportunities/:type/:id"
+              element={<PremiumOpportunitiesBrowse />}
+            />
+
+            {/* Student Premium Opportunities Application Pages */}
+            <Route
+              path="/student/premium-opportunities/internship/:id/apply"
+              element={<ApplyInternship />}
+            />
+            <Route
+              path="/student/premium-opportunities/internship/apply"
+              element={<ApplyInternship />}
+            />
+            <Route
+              path="/student/premium-opportunities/internship/apply/:id"
+              element={<ApplyInternship />}
+            />
+
+            <Route
+              path="/student/premium-opportunities/job/:id/apply"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/student/premium-opportunities/job/apply"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/student/premium-opportunities/job/apply/:id"
+              element={<ApplyJobs />}
+            />
+
+            <Route
+              path="/student/premium-opportunities/apply/:id"
+              element={<ApplyJobs />}
+            />
+            <Route
+              path="/student/premium-opportunities/:id/apply"
+              element={<ApplyJobs />}
             />
             {/* ========================================================
                 STUDENT OPPORTUNITIES (Canonical Production Routes)

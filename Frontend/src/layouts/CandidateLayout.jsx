@@ -28,6 +28,7 @@ export default function CandidateLayout() {
 
   const getHeaderTitle = () => {
     const p = location.pathname;
+    if (p.includes("premium-opportunities")) return "Premium Opportunities";
     if (p.includes("internship-program")) return "Premium Internship Program";
     if (p.includes("corporate-launchpad")) return "Corporate Launchpad";
     if (p.includes("career-support")) return "Career Support";

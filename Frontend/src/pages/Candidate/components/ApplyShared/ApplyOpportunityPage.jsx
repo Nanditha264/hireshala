@@ -138,11 +138,15 @@ const ApplyOpportunityPage = ({
   const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
 
   const workModeStr = String(data?.workMode || infoCard?.mode || infoCard?.workMode || "").toLowerCase();
+  const postedByTypeUpper = String(data?.postedByType || "").toUpperCase();
   const isManagedHiring =
-    workModeStr.includes("managed") ||
+    postedByTypeUpper === "MANAGED_BY_HIRESHALA" ||
+    postedByTypeUpper.includes("MANAGED") ||
     Boolean(data?.isManaged) ||
     String(data?.badge || "").toLowerCase().includes("managed") ||
-    String(type || "").toLowerCase().includes("managed");
+    String(data?.managedBy || "").toLowerCase().includes("managed") ||
+    String(type || "").toLowerCase().includes("managed") ||
+    workModeStr.includes("managed");
 
   const executeApplicationSubmission = async () => {
     setIsSubmitting(true);
@@ -160,8 +164,19 @@ const ApplyOpportunityPage = ({
         const payload = buildApplicationPayload(targetId, type, uploadResult.data);
         const res = await createApplication(payload);
         if (!res.success) {
-          const msg = res.message || res.error || "Failed to submit application. Please check details or try again.";
-          setErrorMessage(msg);
+          const errCode = res.code || res.data?.code;
+          const status = res.status || res.statusCode;
+          const msg = res.message || res.error || "";
+          if (
+            errCode === "PAYMENT_REQUIRED" ||
+            status === 402 ||
+            msg.toLowerCase().includes("payment is required") ||
+            msg.toLowerCase().includes("payment required")
+          ) {
+            setIsConfirmManagedOpen(true);
+            return;
+          }
+          setErrorMessage(msg || "Failed to submit application. Please check details or try again.");
           return;
         }
       }

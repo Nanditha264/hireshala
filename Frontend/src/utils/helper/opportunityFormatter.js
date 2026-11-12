@@ -52,21 +52,19 @@ export const formatWorkMode = (mode) => {
 
 export const isManagedOpportunity = (item) => {
   if (!item) return false;
-  const comp = typeof item.company === "string" ? item.company.toLowerCase() : "";
   const badgeLower = typeof item.badge === "string" ? item.badge.toLowerCase() : "";
-  const postedByLower = typeof item.postedBy === "string" ? item.postedBy.toLowerCase() : "";
   const postedByTypeLower = typeof item.postedByType === "string" ? item.postedByType.toLowerCase() : "";
   const rawPostedByTypeLower = typeof item.rawJob?.postedByType === "string" ? item.rawJob.postedByType.toLowerCase() : "";
+  const managedByLower = typeof item.managedBy === "string" ? item.managedBy.toLowerCase() : "";
 
   return (
     item.isManaged === true ||
     item.badge === "Managed by Hireshala" ||
     item.badge === "MANAGED" ||
     badgeLower.includes("managed") ||
-    postedByLower === "Hireshala" ||
+    managedByLower.includes("managed") ||
     postedByTypeLower === "managed_by_hireshala" ||
-    rawPostedByTypeLower === "managed_by_hireshala" ||
-    comp.includes("Hireshala")
+    rawPostedByTypeLower === "managed_by_hireshala"
   );
 };
 

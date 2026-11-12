@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { workModeBucket } from "../data/Internships";
 import SearchFilter from "./SearchFilter";
@@ -6,13 +6,38 @@ import InternshipListPanel from "./InternshipListPanel";
 import OpportunityDetailPanel from "./OpportunityDetailPanel";
 import { getPublicJobById } from "../../../../../services/jobs/publicJobService"
 import { getPublicInternshipById } from "../../../../../services/internship/publicInternshipService";
-import { formatLocation, formatStipendOrSalary, isDeadlineExpired } from "../../../../../utils/helper/opportunityFormatter";
+import { formatLocation, formatStipendOrSalary, isDeadlineExpired, isManagedOpportunity } from "../../../../../utils/helper/opportunityFormatter";
 
 // --- HELPER UTILITIES ---
 const matchesSearchFilter = (entry, filter, search, searchFields = []) => {
   if (!entry) return false;
   if (isDeadlineExpired(entry)) return false;
-  const matchesFilter = filter === "all" || workModeBucket(entry?.workMode) === filter;
+
+  let matchesFilter = true;
+  if (filter && filter !== "all") {
+    const fLower = String(filter).toLowerCase();
+    if (fLower === "internship" || fLower === "all internships") {
+      const isJob =
+        entry.opportunityType === "JOB" ||
+        String(entry.type || "").toLowerCase() === "job" ||
+        Boolean(entry.package || entry.experience);
+      matchesFilter = !isJob;
+    } else if (fLower === "job" || fLower === "all jobs") {
+      const isJob =
+        entry.opportunityType === "JOB" ||
+        String(entry.type || "").toLowerCase() === "job" ||
+        Boolean(entry.package || entry.experience);
+      matchesFilter = isJob;
+    } else {
+      const bucket = workModeBucket(entry?.workMode);
+      const modeStr = String(entry?.workMode || "").toLowerCase();
+      matchesFilter =
+        bucket.toLowerCase() === fLower ||
+        modeStr === fLower ||
+        modeStr.includes(fLower);
+    }
+  }
+
   const rawQuery = (search || "").trim().toLowerCase();
   if (!rawQuery) return matchesFilter;
 
@@ -139,7 +164,7 @@ const buildDetailedJobItem = (j, selected) => {
     j.organizationName ||
     (selected?.company !== "Hireshala Partner" ? selected?.company : null) ||
     "Hireshala";
-  const isManaged = j.postedByType === "MANAGED_BY_Hireshala";
+  const isManaged = isManagedOpportunity(j) || isManagedOpportunity(selected);
   const badgeText = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
 
   const resp = resolveArrayField(j.roleResponsibilities, selected?.roleResponsibilities, DEFAULT_JOB_DEFAULTS.responsibilities);
@@ -209,7 +234,7 @@ const buildDetailedInternshipItem = (item, selected) => {
   const stipendStr = formatStipendString(item?.stipend);
   const loc = formatLocationStr(item?.location, selected?.location);
   const compName = item?.companyId?.companyName || item?.companyName || selected?.company || "Hireshala Partner";
-  const isManaged = item?.postedByType === "MANAGED_BY_Hireshala";
+  const isManaged = isManagedOpportunity(item) || isManagedOpportunity(selected);
   const badgeText = isManaged ? "Managed by Hireshala" : "Posted Directly by Company";
 
   const resp = item.rolesAndResponsibilities
@@ -295,32 +320,23 @@ export default function OpportunityBrowse({
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
-  const [detailedItem, setDetailedItem] = useState(null);
+  const [detailedItem, setDetailedItem] = useState(() => {
+    if (location.state?.opportunity) {
+      const opp = location.state.opportunity;
+      const isJobOpp =
+        opp.opportunityType === "JOB" ||
+        Boolean(opp.package || opp.experience || opp.salary) ||
+        type === "job";
+      return isJobOpp
+        ? buildDetailedJobItem(opp, opp)
+        : buildDetailedInternshipItem(opp, opp);
+    }
+    return null;
+  });
 
   const { id: paramId, slug: paramSlug } = useParams();
   const urlId = paramId || paramSlug || searchParams.get("id") || searchParams.get("slug");
   const selectedSlug = urlId || location.state?.selectedSlug;
-
-  const filtered = useMemo(() => {
-    return (items || []).filter((entry) =>
-      matchesSearchFilter(entry, filter, search, searchFields)
-    );
-  }, [items, search, filter, searchFields]);
-
-  // If detailedItem was fetched for this ID and is not in filtered, include it so the list card displays
-  const displayItems = useMemo(() => {
-    if (!detailedItem) return filtered;
-    const itemMatchId = String(detailedItem.id || detailedItem._id || "");
-    const exists = filtered.some((e) => String(e?.id || e?._id || "") === itemMatchId);
-    if (!exists && itemMatchId) {
-      return [detailedItem, ...filtered];
-    }
-    return filtered;
-  }, [filtered, detailedItem]);
-
-  const selected = useMemo(() => {
-    return findSelectedEntry(displayItems, selectedSlug);
-  }, [displayItems, selectedSlug]);
 
   // Helper to determine if an opportunity is a Job
   const checkIsJob = (entry) => {
@@ -331,6 +347,69 @@ export default function OpportunityBrowse({
     if (entry.internshipType) return false;
     return Boolean(entry.package || entry.experience || entry.salary);
   };
+
+  const isPremiumSection =
+    location.pathname.includes("premium-opportunities") ||
+    Boolean(navigatePath && navigatePath.includes("premium-opportunities"));
+
+  const getBasePath = (entry) => {
+    const isJobItem = entry ? checkIsJob(entry) : type === "job";
+    if (isPremiumSection) {
+      return `/student/premium-opportunities/${isJobItem ? "job" : "internship"}`;
+    }
+    return isJobItem ? "/student/opportunities/job" : "/student/opportunities/internship";
+  };
+
+  const filtered = useMemo(() => {
+    return (items || []).filter((entry) =>
+      matchesSearchFilter(entry, filter, search, searchFields)
+    );
+  }, [items, search, filter, searchFields]);
+
+  // If detailedItem was fetched for this ID and is not in filtered, include it so the list card displays
+  const displayItems = useMemo(() => {
+    if (!detailedItem || filter !== "all" || (search && search.trim())) return filtered;
+    if (isPremiumSection && !isManagedOpportunity(detailedItem)) return filtered;
+    const itemMatchId = String(detailedItem.id || detailedItem._id || "");
+    const exists = filtered.some((e) => String(e?.id || e?._id || "") === itemMatchId);
+    if (!exists && itemMatchId) {
+      return [detailedItem, ...filtered];
+    }
+    return filtered;
+  }, [filtered, detailedItem, filter, search, isPremiumSection]);
+
+  const selected = useMemo(() => {
+    return findSelectedEntry(displayItems, selectedSlug);
+  }, [displayItems, selectedSlug]);
+
+  // When filter or search changes, update selected item if current selectedSlug is filtered out
+  const isFilterMounted = useRef(false);
+  useEffect(() => {
+    if (!isFilterMounted.current) {
+      isFilterMounted.current = true;
+      return;
+    }
+    if (!filtered || filtered.length === 0) return;
+    const currentId = String(urlId || selectedSlug || "");
+    const isCurrentInFiltered = filtered.some(
+      (e) => String(e?._id || e?.id || e?.slug) === currentId
+    );
+    if (!isCurrentInFiltered && filtered[0]) {
+      const firstItem = filtered[0];
+      const targetId = firstItem._id || firstItem.id || firstItem.slug;
+      const isJobItem = checkIsJob(firstItem);
+      const basePath = getBasePath(firstItem);
+      navigate(`${basePath}/${targetId}`, {
+        replace: true,
+        state: { selectedSlug: targetId, opportunity: firstItem },
+      });
+      setDetailedItem(
+        isJobItem
+          ? buildDetailedJobItem(firstItem, firstItem)
+          : buildDetailedInternshipItem(firstItem, firstItem)
+      );
+    }
+  }, [filter, search]);
 
   // 1. Cross-type auto-detection & detail fetching:
   // Query primary service first to avoid 500 "Job opportunity not found" / "Internship not found" errors
@@ -344,6 +423,30 @@ export default function OpportunityBrowse({
 
     if (inCurrentItems) {
       const isJobItem = checkIsJob(inCurrentItems);
+      const isManaged = isManagedOpportunity(inCurrentItems);
+
+      if (isPremiumSection) {
+        if (!isManaged) {
+          navigate(`/student/opportunities/${isJobItem ? "job" : "internship"}/${idStr}`, { replace: true });
+          return;
+        }
+        const targetType = isJobItem ? "job" : "internship";
+        setDetailedItem(
+          isJobItem
+            ? buildDetailedJobItem(inCurrentItems, inCurrentItems)
+            : buildDetailedInternshipItem(inCurrentItems, inCurrentItems)
+        );
+        if (!location.pathname.includes(`/premium-opportunities/${targetType}/${idStr}`)) {
+          navigate(`/student/premium-opportunities/${targetType}/${idStr}`, { replace: true });
+        }
+        return;
+      }
+
+      if (isManaged) {
+        navigate(`/student/premium-opportunities/${isJobItem ? "job" : "internship"}/${idStr}`, { replace: true });
+        return;
+      }
+
       if (type === "internship" && isJobItem) {
         navigate(`/student/opportunities/job/${idStr}`, { replace: true });
         return;
@@ -352,6 +455,13 @@ export default function OpportunityBrowse({
         navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
         return;
       }
+
+      setDetailedItem(
+        isJobItem
+          ? buildDetailedJobItem(inCurrentItems, inCurrentItems)
+          : buildDetailedInternshipItem(inCurrentItems, inCurrentItems)
+      );
+      return;
     }
 
     const isHexId = /^[0-9a-fA-F]{24}$/.test(idStr);
@@ -359,88 +469,66 @@ export default function OpportunityBrowse({
 
     let isMounted = true;
 
-    if (type === "internship") {
-      // First check Internship service!
-      getPublicInternshipById(idStr)
-        .then((res) => {
-          if (!isMounted) return;
-          const item =
-            res.data?.data?.internship ||
-            res.data?.data?.data ||
-            res.data?.data ||
-            res.data;
+    const handleResolvedItem = (item, isJob) => {
+      if (!isMounted) return;
+      const isManaged = isManagedOpportunity(item);
 
-          if (res.success && item && String(item._id || item.id || "") === idStr) {
-            if (checkIsJob(item)) {
-              navigate(`/student/opportunities/job/${idStr}`, { replace: true });
-            } else {
-              setDetailedItem(buildDetailedInternshipItem(item, inCurrentItems || selected));
-            }
-          } else {
-            // Not an internship -> ONLY THEN check Job service
-            getPublicJobById(idStr)
-              .then((jobRes) => {
-                if (!isMounted) return;
-                const j =
-                  jobRes.data?.data?.job ||
-                  jobRes.data?.data?.data ||
-                  jobRes.data?.data ||
-                  jobRes.data;
-                if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
-                  navigate(`/student/opportunities/job/${idStr}`, { replace: true });
-                }
-              })
-              .catch(() => { });
-          }
-        })
-        .catch(() => {
-          if (!isMounted) return;
-          getPublicJobById(idStr)
-            .then((jobRes) => {
-              if (!isMounted) return;
-              const j =
-                jobRes.data?.data?.job ||
-                jobRes.data?.data?.data ||
-                jobRes.data?.data ||
-                jobRes.data;
-              if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
-                navigate(`/student/opportunities/job/${idStr}`, { replace: true });
-              }
-            })
-            .catch(() => { });
-        });
-    } else if (type === "job") {
-      // First check Job service!
+      if (isPremiumSection) {
+        if (!isManaged) {
+          navigate(`/student/opportunities/${isJob ? "job" : "internship"}/${idStr}`, { replace: true });
+          return;
+        }
+        const targetType = isJob ? "job" : "internship";
+        setDetailedItem(
+          isJob
+            ? buildDetailedJobItem(item, inCurrentItems || selected)
+            : buildDetailedInternshipItem(item, inCurrentItems || selected)
+        );
+        if (!location.pathname.includes(`/premium-opportunities/${targetType}/${idStr}`)) {
+          navigate(`/student/premium-opportunities/${targetType}/${idStr}`, { replace: true });
+        }
+        return;
+      }
+
+      if (isManaged) {
+        navigate(`/student/premium-opportunities/${isJob ? "job" : "internship"}/${idStr}`, { replace: true });
+        return;
+      }
+
+      if (type === "internship" && isJob) {
+        navigate(`/student/opportunities/job/${idStr}`, { replace: true });
+        return;
+      }
+      if (type === "job" && !isJob) {
+        navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+        return;
+      }
+
+      setDetailedItem(
+        isJob
+          ? buildDetailedJobItem(item, inCurrentItems || selected)
+          : buildDetailedInternshipItem(item, inCurrentItems || selected)
+      );
+    };
+
+    const preferJobQuery = type === "job" || location.pathname.includes("/job");
+    if (preferJobQuery) {
       getPublicJobById(idStr)
         .then((res) => {
           if (!isMounted) return;
-          const j =
-            res.data?.data?.job ||
-            res.data?.data?.data ||
-            res.data?.data ||
-            res.data;
-
+          const j = res.data?.data?.job || res.data?.data?.data || res.data?.data || res.data;
           if (res.success && j && String(j._id || j.id || "") === idStr) {
-            if (!checkIsJob(j)) {
-              navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
-            } else {
-              setDetailedItem(buildDetailedJobItem(j, inCurrentItems || selected));
-            }
+            handleResolvedItem(j, true);
           } else {
-            // Not a job -> ONLY THEN check Internship service
             getPublicInternshipById(idStr)
               .then((internRes) => {
                 if (!isMounted) return;
-                const item =
-                  internRes.data?.data?.internship ||
-                  internRes.data?.data?.data ||
-                  internRes.data?.data ||
-                  internRes.data;
+                const item = internRes.data?.data?.internship || internRes.data?.data?.data || internRes.data?.data || internRes.data;
                 if (internRes.success && item && String(item._id || item.id || "") === idStr) {
-                  navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+                  handleResolvedItem(item, false);
                 }
               })
-              .catch(() => { });
+              .catch(() => {});
           }
         })
         .catch(() => {
@@ -448,43 +536,70 @@ export default function OpportunityBrowse({
           getPublicInternshipById(idStr)
             .then((internRes) => {
               if (!isMounted) return;
-              const item =
-                internRes.data?.data?.internship ||
-                internRes.data?.data?.data ||
-                internRes.data?.data ||
-                internRes.data;
+              const item = internRes.data?.data?.internship || internRes.data?.data?.data || internRes.data?.data || internRes.data;
               if (internRes.success && item && String(item._id || item.id || "") === idStr) {
-                navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
+                handleResolvedItem(item, false);
               }
             })
-            .catch(() => { });
+            .catch(() => {});
+        });
+    } else {
+      getPublicInternshipById(idStr)
+        .then((res) => {
+          if (!isMounted) return;
+          const item = res.data?.data?.internship || res.data?.data?.data || res.data?.data || res.data;
+          if (res.success && item && String(item._id || item.id || "") === idStr) {
+            handleResolvedItem(item, false);
+          } else {
+            getPublicJobById(idStr)
+              .then((jobRes) => {
+                if (!isMounted) return;
+                const j = jobRes.data?.data?.job || jobRes.data?.data?.data || jobRes.data?.data || jobRes.data;
+                if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
+                  handleResolvedItem(j, true);
+                }
+              })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          getPublicJobById(idStr)
+            .then((jobRes) => {
+              if (!isMounted) return;
+              const j = jobRes.data?.data?.job || jobRes.data?.data?.data || jobRes.data?.data || jobRes.data;
+              if (jobRes.success && j && String(j._id || j.id || "") === idStr) {
+                handleResolvedItem(j, true);
+              }
+            })
+            .catch(() => {});
         });
     }
 
     return () => {
       isMounted = false;
     };
-  }, [urlId, type, items, navigate]);
+  }, [urlId, type, items, navigate, location.pathname, isPremiumSection]);
 
   // 2. Normalize query params (?id=...) to path params (/job/:id or /internship/:id)
   useEffect(() => {
     const queryId = searchParams.get("id") || searchParams.get("slug");
     if (queryId && !paramId) {
-      const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
+      const basePath = getBasePath(selected);
       navigate(`${basePath}/${queryId}`, { replace: true });
     }
-  }, [searchParams, paramId, type, navigate]);
+  }, [searchParams, paramId, type, navigate, selected, isPremiumSection]);
 
   // 3. Set path param if none provided and selected item is ready
   useEffect(() => {
     if (!paramId && selected) {
       const targetId = selected?._id || selected?.id || selected?.slug;
       if (targetId) {
-        const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
+        const basePath = getBasePath(selected);
         navigate(`${basePath}/${targetId}`, { replace: true, state: { selectedSlug: targetId } });
       }
     }
-  }, [paramId, selected, type, navigate]);
+  }, [paramId, selected, type, navigate, isPremiumSection]);
 
   // 4. Fallback detail loader when no urlId is set yet
   useEffect(() => {
@@ -498,7 +613,8 @@ export default function OpportunityBrowse({
     }
 
     let isMounted = true;
-    if (type === "job") {
+    const preferJobQuery = type === "job" || location.pathname.includes("/job");
+    if (preferJobQuery) {
       getPublicJobById(targetId)
         .then((res) => {
           if (!isMounted) return;
@@ -543,17 +659,17 @@ export default function OpportunityBrowse({
     if (!nextSelected) return;
     const targetId = nextSelected._id || nextSelected.id || nextSelected.slug;
 
-    const basePath = type === "job" ? "/student/opportunities/job" : "/student/opportunities/internship";
-    navigate(`${basePath}/${targetId}`, { replace: false, state: { selectedSlug: targetId } });
+    const basePath = getBasePath(nextSelected);
+    navigate(`${basePath}/${targetId}`, { replace: false, state: { selectedSlug: targetId, opportunity: nextSelected } });
     setMobileTab("detail");
   };
 
-  const currentActiveId = String(urlId || selected?.id || selected?._id || selected?.slug || "");
+  const currentActiveId = String(urlId || selected?._id || selected?.id || selected?.slug || "");
+  const detailedId = String(detailedItem?._id || detailedItem?.id || detailedItem?.slug || "");
   const isDetailedMatching = Boolean(
     detailedItem &&
     currentActiveId &&
-    (String(detailedItem.id || detailedItem._id) === currentActiveId ||
-      String(detailedItem.slug) === currentActiveId)
+    detailedId === currentActiveId
   );
   const itemToDisplay = isDetailedMatching ? detailedItem : (selected || detailedItem);
 
@@ -576,7 +692,7 @@ export default function OpportunityBrowse({
             <InternshipListPanel
               type={type}
               items={displayItems}
-              selectedId={selected?.id || detailedItem?.id || detailedItem?._id}
+              selectedId={selected?._id || selected?.id || detailedItem?._id || detailedItem?.id}
               onSelect={handleSelect}
             />
           </div>
@@ -584,8 +700,14 @@ export default function OpportunityBrowse({
           <div className={`lg:h-full lg:min-h-0 ${mobileTab === "list" ? "hidden lg:block" : "block"}`}>
             <OpportunityDetailPanel
               item={itemToDisplay}
-              type={type}
-              onBack={() => setMobileTab("list")}
+              type={checkIsJob(itemToDisplay) ? "job" : "internship"}
+              onBack={() => {
+                if (window.innerWidth >= 1024 && navigatePath) {
+                  navigate(navigatePath);
+                } else {
+                  setMobileTab("list");
+                }
+              }}
             />
           </div>
         </div>

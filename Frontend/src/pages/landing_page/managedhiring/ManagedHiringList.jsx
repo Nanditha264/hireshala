@@ -9,14 +9,14 @@ import ManagedHiringBanner from "../../Candidate/managedhiring/ManagedHiringBann
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
 import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 
-const MANAGED_TABS = ["All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];
+const MANAGED_TABS = ["All", "All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];
 
 export default function ManagedHiringList() {
   const { allJobs, isLoading: jobsLoading } = useJobs({ excludeManaged: false });
   const { allInternships, isLoading: intLoading } = useInternships({ excludeManaged: false });
 
   const [searchVal, setSearchVal] = useState("");
-  const [workMode, setWorkMode] = useState("All Internships");
+  const [workMode, setWorkMode] = useState("All");
   const [visibleCount, setVisibleCount] = useState(8);
 
   // Dynamic SEO Integration

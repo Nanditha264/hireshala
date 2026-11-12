@@ -10,8 +10,14 @@ import {
   CreditCard,
   Info,
   Loader2,
+  Lock,
+  MapPin,
+  Sparkles,
+  ArrowRight,
+  CheckCircle2,
 } from "lucide-react";
 import toast from "react-hot-toast";
+import LogoAvatar from "../../../pages/Candidate/Internships/ExploreInternship/components/LogoAvatar";
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";
 import {
   getManagedPaymentQuote,
@@ -115,7 +121,6 @@ export default function ConfirmManagedHiringModal({
   useEffect(() => {
     if (!isOpen) return undefined;
     let cancelled = false;
-    // Start on the next tick so state is not set synchronously inside the effect body
     Promise.resolve().then(() => {
       if (!cancelled) loadQuote({ reset: true });
     });
@@ -143,7 +148,6 @@ export default function ConfirmManagedHiringModal({
         return;
       }
 
-      // Check localStorage first
       const storedName =
         localStorage.getItem("candidateName") ||
         localStorage.getItem("userName");
@@ -188,9 +192,20 @@ export default function ConfirmManagedHiringModal({
             }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
   }, [userName, isOpen]);
+
+  // Lock background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow;
+      };
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -205,6 +220,15 @@ export default function ConfirmManagedHiringModal({
     opportunity?.designation ||
     "Premium Opportunity";
 
+  const companyName =
+    opportunity?.company ||
+    opportunity?.companyName ||
+    opportunity?.companyId?.companyName ||
+    opportunity?.companyId?.name ||
+    opportunity?.companyDetails?.companyName ||
+    opportunity?.recruiterId?.companyName ||
+    "Hireshala Partner";
+
   const isInternship =
     String(opportunity?.opportunityType || opportunity?.type || opportunity?.category || "")
       .toLowerCase()
@@ -214,25 +238,40 @@ export default function ConfirmManagedHiringModal({
       .includes("intern");
 
   const opportunityBadge = isInternship
-    ? "Premium Internship Opportunity"
-    : "Premium Job Opportunity";
+    ? "Premium Internship"
+    : "Premium Job";
 
-  const workType =
+  const rawWorkMode =
     opportunity?.workMode ||
+    opportunity?.mode ||
     opportunity?.workType ||
     opportunity?.jobType ||
     opportunity?.employmentType ||
-    opportunity?.timing ||
-    "Not Provided";
+    "On-site";
 
-  const experienceText =
-    opportunity?.experience ||
-    opportunity?.experienceRequired ||
-    opportunity?.experienceLevel ||
-    "Not Provided";
+  const formatMode = (m) => {
+    const s = String(m || "").toUpperCase();
+    if (s === "REMOTE") return "Remote";
+    if (s === "HYBRID") return "Hybrid";
+    return "On-site";
+  };
+  const workType = formatMode(rawWorkMode);
+
+  const rawLocation =
+    (typeof opportunity?.location === "string" ? opportunity.location : opportunity?.location?.city) ||
+    "India";
+  const cleanLocation = rawLocation
+    .replace(/^location:\s*/i, "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)[0] || "India";
+
+  const durationOrExp = isInternship
+    ? opportunity?.duration || opportunity?.internshipDuration || "3 Months"
+    : opportunity?.experience || opportunity?.experienceRequired || "0-1 Years";
 
   const handleClose = () => {
-    if (isBusyRef.current) return; // do not close while a payment is being processed
+    if (isBusyRef.current) return;
     onClose?.();
   };
 
@@ -254,11 +293,10 @@ export default function ConfirmManagedHiringModal({
     setIsVerifying(false);
 
     if (!result.success) {
-      // Money may already be taken: keep the details so the candidate can retry verification
       setPendingVerification(checkoutResult);
       toast.error(
         result?.message ||
-          "We could not confirm your payment yet. Please retry. Your payment is safe.",
+        "We could not confirm your payment yet. Please retry. Your payment is safe.",
         { duration: 6000 }
       );
       return;
@@ -281,13 +319,11 @@ export default function ConfirmManagedHiringModal({
   const handleContinueAndPay = async () => {
     if (isBusyRef.current) return;
 
-    // Retry a verification that failed after the candidate already paid
     if (pendingVerification) {
       await verifyCheckoutResult(pendingVerification);
       return;
     }
 
-    // Nothing to pay: fee already paid earlier, or this opportunity is not a paid one
     if (quote?.alreadyApplied) {
       toast.success("You have already applied for this opportunity.");
       onClose?.();
@@ -315,13 +351,11 @@ export default function ConfirmManagedHiringModal({
 
       if (!orderResult.success || !order?.id) {
         toast.error(orderResult?.message || "Could not start the payment. Please try again.");
-        // The state may have changed (already paid, already applied), so refresh the quote
         loadQuote();
         setIsSubmitting(false);
         return;
       }
 
-      // The backend sends its public key id with the order; the env value is only a fallback
       const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
       if (!razorpayKey) {
         toast.error("Online payment is not available right now. Please try again later.");
@@ -339,7 +373,6 @@ export default function ConfirmManagedHiringModal({
         prefill: { name: dynamicUserName || undefined },
         theme: { color: "#0047BA" },
         handler: (checkoutResult) => {
-          // Razorpay closes its window; from here the backend decides if the payment is valid
           setIsSubmitting(false);
           verifyCheckoutResult(checkoutResult);
         },
@@ -376,7 +409,7 @@ export default function ConfirmManagedHiringModal({
   const canPay = quoteStatus === "ready";
 
   const payButtonLabel = pendingVerification
-    ? "Retry payment confirmation"
+    ? "Retry Confirmation"
     : quote?.alreadyApplied
       ? "Already applied"
       : quote?.alreadyPaid || quote?.paymentRequired === false
@@ -391,42 +424,39 @@ export default function ConfirmManagedHiringModal({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto overscroll-contain"
       onClick={handleClose}
     >
       {/* Modal Card */}
       <div
-        className="relative w-full max-w-[480px] bg-white rounded-[22px] shadow-2xl overflow-hidden transform transition-all animate-in zoom-in-95 duration-200 font-inter"
+        className="relative w-full max-w-[480px] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in zoom-in-95 duration-200 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header - Deep Royal Blue with ambient curve glow */}
-        <div className="relative bg-[#0047BA] px-6 py-5 text-white overflow-hidden">
-          {/* Background curved glow decoration */}
+        {/* Header - Royal Brand Blue Gradient with clean accents */}
+        <div className="relative bg-gradient-to-r from-[#003896] via-[#0047BA] to-[#0A58CA] px-5 sm:px-6 py-4 text-white overflow-hidden">
+          {/* Subtle Ambient Glow */}
           <div
-            className="absolute -top-16 -right-16 w-56 h-56 rounded-full pointer-events-none opacity-20"
-            style={{
-              background: "radial-gradient(circle, #60A5FA 0%, transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute bottom-0 right-10 w-40 h-24 rounded-full pointer-events-none opacity-15"
+            className="absolute -top-12 -right-12 w-40 h-40 rounded-full pointer-events-none opacity-25"
             style={{
               background: "radial-gradient(circle, #93C5FD 0%, transparent 70%)",
             }}
           />
 
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <ShieldCheck
-                className="w-10 h-10 text-white shrink-0 stroke-[2.2]"
-              />
+          <div className="relative z-10 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center text-white shrink-0 shadow-inner">
+                <ShieldCheck className="w-5 h-5 text-white stroke-[2.2]" />
+              </div>
               <div className="min-w-0">
-                <h3 className="text-[19px] sm:text-[21px] font-bold text-white tracking-tight leading-snug truncate">
+                <h3 className="text-base sm:text-[17px] font-bold text-white tracking-tight leading-snug truncate">
                   Confirm Your Application
                 </h3>
-                <p className="text-[13px] sm:text-[14px] text-blue-100/90 font-normal mt-0.5 truncate">
-                  Hireshala Premium Opportunities
-                </p>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+                  <p className="text-xs text-blue-100/90 font-medium leading-tight truncate">
+                    HireShala Verified Managed Hiring
+                  </p>
+                </div>
               </div>
             </div>
 
@@ -434,185 +464,204 @@ export default function ConfirmManagedHiringModal({
               type="button"
               onClick={handleClose}
               disabled={isBusy}
-              className="text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10 transition cursor-pointer shrink-0 mt-0.5"
+              className="text-white/80 hover:text-white p-1.5 rounded-full hover:bg-white/15 transition cursor-pointer shrink-0"
               aria-label="Close modal"
             >
-              <X size={20} strokeWidth={2.2} />
+              <X size={18} strokeWidth={2.2} />
             </button>
           </div>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 pt-5 bg-white space-y-4">
-          {/* Role Header & Metadata */}
-          <div>
-            <h4 className="text-[19px] sm:text-[20px] font-bold text-[#0F172A] leading-snug">
-              {roleTitle}
-            </h4>
+        <div className="p-4 sm:p-5.5 bg-white space-y-3.5">
+          {/* Opportunity Snapshot Card */}
+          <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 flex items-start gap-3.5 transition-all">
+            <LogoAvatar
+              item={opportunity}
+              size={48}
+              className="rounded-xl flex-shrink-0 border border-slate-200/90 shadow-2xs bg-white"
+            />
 
-            <div className="flex flex-wrap items-center gap-2 mt-2 text-[12px] sm:text-[13px] text-[#334155] font-medium">
-              <div className="flex items-center gap-1.5">
-                <Briefcase className="w-4 h-4 text-[#0047BA]" strokeWidth={2} />
-                <span>{opportunityBadge}</span>
+            <div className="flex flex-col flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider truncate">
+                  {companyName}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/80 px-2 py-0.5 rounded-full shrink-0">
+                  <Sparkles className="w-2.5 h-2.5 text-amber-500 fill-amber-500" />
+                  Managed
+                </span>
               </div>
-              <span className="text-slate-300">|</span>
-              <div className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#0047BA]" strokeWidth={2} />
-                <span>{workType}</span>
-              </div>
-              <span className="text-slate-300">|</span>
-              <div className="flex items-center gap-1.5">
-                {/* 3-bar experience indicator */}
-                <svg
-                  className="w-3.5 h-3.5 text-[#0047BA]"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                >
-                  <rect x="2" y="9" width="2.5" height="5" rx="1" />
-                  <rect x="6.75" y="6" width="2.5" height="8" rx="1" />
-                  <rect x="11.5" y="3" width="2.5" height="11" rx="1" />
-                </svg>
-                <span>{experienceText}</span>
+
+              <h4 className="text-[15px] sm:text-base font-bold text-slate-900 leading-snug mt-0.5 truncate">
+                {roleTitle}
+              </h4>
+
+              {/* Badges / Specifications Row */}
+              <div className="flex items-center gap-2 mt-2 flex-wrap text-[11px]">
+                <span className="inline-flex items-center gap-1 font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-md">
+                  <Briefcase className="w-3 h-3 text-blue-600" />
+                  {opportunityBadge}
+                </span>
+
+                <span className="inline-flex items-center gap-1 text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md font-medium">
+                  <Clock className="w-3 h-3 text-slate-400" />
+                  {workType}
+                </span>
+
+                <span className="inline-flex items-center gap-1 text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md font-medium">
+                  <MapPin className="w-3 h-3 text-slate-400" />
+                  {cleanLocation}
+                </span>
+
+                {durationOrExp && (
+                  <span className="text-slate-500 text-[11px] font-medium hidden sm:inline-block">
+                    • {durationOrExp}
+                  </span>
+                )}
               </div>
             </div>
-
-            <p className="text-[13px] text-slate-500 mt-2 font-normal">
-              Review your application benefits and fee before continuing.
-            </p>
           </div>
 
-          {/* Divider */}
-          <div className="h-px bg-slate-100" />
-
-          {/* Your Premium Benefits */}
-          <div>
-            <h5 className="text-[15px] font-bold text-[#0F172A] mb-3">
-              Your Premium Benefits
+          {/* Value Inclusions Strip */}
+          <div className="bg-white rounded-xl border border-slate-100 p-3.5 space-y-2.5">
+            <h5 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+              <span>What's Included in Your Application</span>
             </h5>
 
-            <div className="space-y-3.5">
-              {/* Benefit 1 */}
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
-                  <ShieldCheck className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
+            <div className="space-y-2 text-left">
+              {/* Point 1 */}
+              <div className="flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 stroke-[2.2]" />
                 </div>
-                <div>
-                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
-                    100% Interview Guarantee
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 leading-snug">
+                    100% Interview Evaluation
                   </p>
-                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
-                    A guaranteed interview opportunity under the applicable program terms.
-                  </p>
-                </div>
-              </div>
-
-              {/* Benefit 2 */}
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
-                  <Bell className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
-                </div>
-                <div>
-                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
-                    Selection & Rejection Updates
-                  </p>
-                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
-                    Receive updates on your application status.
+                  <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                    Profile evaluated directly by the hiring team under program terms.
                   </p>
                 </div>
               </div>
 
-              {/* Benefit 3 */}
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-[#EBF7F2] text-[#00875A] flex items-center justify-center shrink-0 mt-0.5">
-                  <Handshake className="w-5 h-5 text-[#00875A]" strokeWidth={2.2} />
+              {/* Point 2 */}
+              <div className="flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-100 text-[#0047BA] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <Bell className="w-3.5 h-3.5 text-[#0047BA] stroke-[2.2]" />
                 </div>
-                <div>
-                  <p className="text-[14px] font-bold text-[#0F172A] leading-tight">
-                    Onboarding Support
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 leading-snug">
+                    Transparent Status Updates
                   </p>
-                  <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5 leading-normal">
-                    Get guidance through the onboarding process if you are selected.
+                  <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                    Track your shortlisting, feedback, and interview schedules live.
+                  </p>
+                </div>
+              </div>
+
+              {/* Point 3 */}
+              <div className="flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                  <Handshake className="w-3.5 h-3.5 text-indigo-600 stroke-[2.2]" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-slate-900 leading-snug">
+                    End-to-End Onboarding Support
+                  </p>
+                  <p className="text-[11px] text-slate-500 leading-tight mt-0.5">
+                    Dedicated HireShala coordinator guidance through the interview cycle.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Application Fee Box */}
-          <div className="bg-[#EFF6FF] rounded-[16px] p-4 flex items-center justify-between border border-[#DBEAFE]/60">
+          {/* Application Fee Summary Box */}
+          <div className="bg-gradient-to-br from-blue-50/70 via-indigo-50/30 to-white rounded-2xl p-4 flex items-center justify-between border border-blue-200/70 shadow-2xs">
             <div>
-              <span className="text-[12px] sm:text-[13px] text-[#475569] font-medium block">
-                Application fee
+              <span className="text-[11px] text-slate-600 font-semibold uppercase tracking-wider block leading-tight">
+                Application Fee
               </span>
-              <div className="text-[26px] sm:text-[28px] font-bold text-[#0047BA] leading-tight my-0.5">
+              <div className="text-2xl sm:text-[26px] font-extrabold text-[#0047BA] leading-tight my-0.5 tracking-tight">
                 {feeLabel}
               </div>
-              <span className="text-[11px] sm:text-[12px] text-slate-500 font-normal">
-                One opportunity · One application
+              <span className="text-[11px] text-slate-500 font-normal leading-tight flex items-center gap-1 mt-0.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                One opportunity · Single application
               </span>
             </div>
-            <div className="text-[#0047BA] pr-1 shrink-0">
-              <CreditCard className="w-10 h-10 stroke-[1.8]" />
+
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <div className="flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-white/90 border border-slate-200/90 rounded-lg px-2.5 py-1.5 shadow-2xs">
+                <Lock className="w-3.5 h-3.5 text-emerald-600 stroke-[2.2]" />
+                <span>Secure Checkout</span>
+              </div>
+              <span className="text-[9.5px] font-medium text-slate-400">
+                Razorpay Verified
+              </span>
             </div>
           </div>
 
-          {/* Payment status messages */}
+          {/* Payment Status Messages */}
           {quoteStatus === "login" && (
-            <p className="text-[12px] sm:text-[13px] text-slate-600 -mt-3" role="status">
-              Please log in as a candidate to apply and pay the application fee.
-            </p>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2" role="status">
+              <Info className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Please log in as a candidate to apply and process the application fee.</span>
+            </div>
           )}
+
           {quoteStatus === "error" && (
-            <div className="-mt-3 flex items-center justify-between gap-3 text-[12px] sm:text-[13px] text-red-600" role="alert">
+            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center justify-between gap-3" role="alert">
               <span>{quoteError}</span>
               <button
                 type="button"
                 onClick={loadQuote}
-                className="shrink-0 font-semibold text-[#0047BA] hover:underline cursor-pointer"
+                className="font-bold text-[#0047BA] hover:underline cursor-pointer shrink-0"
               >
                 Retry
               </button>
             </div>
           )}
+
           {pendingVerification && (
-            <p className="text-[12px] sm:text-[13px] text-amber-700 -mt-3" role="alert">
-              Your payment went through but we could not confirm it yet. Tap the button below to
-              confirm it. You will not be charged again. Reference: {pendingVerification.razorpay_payment_id}
-            </p>
-          )}
-          {quote?.alreadyPaid && !quote?.alreadyApplied && !pendingVerification && (
-            <p className="text-[12px] sm:text-[13px] text-green-700 -mt-3" role="status">
-              You have already paid the fee for this opportunity. Continue to complete your application.
-            </p>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs" role="alert">
+              Payment received. Click below to verify reference: <strong className="font-mono">{pendingVerification.razorpay_payment_id}</strong>
+            </div>
           )}
 
-          {/* Terms & Refund Disclaimer */}
-          <div className="flex items-start gap-2.5 pt-1">
-            <Info className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" strokeWidth={2} />
-            <div className="text-[11px] sm:text-[12px] text-slate-600 leading-normal">
+          {quote?.alreadyPaid && !quote?.alreadyApplied && !pendingVerification && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2" role="status">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Fee already paid for this opportunity. Proceed to complete your application.</span>
+            </div>
+          )}
+
+          {/* Transparency & Refund Policy Note */}
+          <div className="flex items-start gap-2 pt-0.5 text-[11px] text-slate-500 leading-normal">
+            <Info className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" strokeWidth={2} />
+            <div>
               <span>
-                The fee covers your application to this opportunity only. It does not guarantee selection or a job offer. Please review the guarantee and refund terms before payment.
-              </span>
-              <div>
-                <button
-                  type="button"
-                  onClick={handlePolicyClick}
-                  className="text-[#0047BA] font-semibold hover:underline inline-flex items-center gap-1 mt-1 text-[11px] sm:text-[12px] cursor-pointer"
-                >
-                  <span>View Guarantee & Refund Policy</span>
-                  <span>→</span>
-                </button>
-              </div>
+                Fee covers priority screening & review for this role. Does not guarantee selection.
+              </span>{" "}
+              <button
+                type="button"
+                onClick={handlePolicyClick}
+                className="text-[#0047BA] font-semibold hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+              >
+                <span>View Refund Policy</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex items-center gap-3 pt-1">
             <button
               type="button"
               onClick={handleClose}
               disabled={isBusy}
-              className="w-1/2 h-[46px] rounded-[10px] border border-[#0047BA] text-[#0047BA] font-semibold text-[14px] hover:bg-blue-50/50 transition cursor-pointer flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-1/3 h-11 rounded-xl border border-slate-200 text-slate-700 font-semibold text-sm hover:bg-slate-100/70 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
@@ -624,24 +673,28 @@ export default function ConfirmManagedHiringModal({
                   onClose?.();
                   navigate("/candidate-login");
                 }}
-                className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#0047BA] to-[#0052CC] hover:from-[#003896] hover:to-[#0047BA] text-white font-semibold text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
               >
-                <span>Log in to continue</span>
+                <span>Log in to Continue</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
                 type="button"
                 disabled={isBusy || !canPay || Boolean(quote?.alreadyApplied && !pendingVerification)}
                 onClick={handleContinueAndPay}
-                className="w-1/2 h-[46px] rounded-[10px] bg-[#0047BA] hover:bg-[#003896] text-white font-semibold text-[14px] transition shadow-xs active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#0047BA] to-[#0052CC] hover:from-[#003896] hover:to-[#0047BA] text-white font-semibold text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isBusy ? (
                   <span className="flex items-center gap-2">
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>{isVerifying ? "Confirming payment..." : "Processing..."}</span>
+                    <span>{isVerifying ? "Confirming..." : "Processing..."}</span>
                   </span>
                 ) : (
-                  <span>{payButtonLabel}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span>{payButtonLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
                 )}
               </button>
             )}

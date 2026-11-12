@@ -9,7 +9,9 @@ import { Calendar, MapPin, Banknote, Building2 } from "lucide-react";
 import {
   formatLocation,
   formatStipendOrSalary,
+  isManagedOpportunity,
 } from "../../../../utils/helper/opportunityFormatter";
+import Loader from "../../../../components/Common_ui/Loader/Loader";
 
 const extractUrl = (val) => {
   if (!val) return null;
@@ -50,10 +52,18 @@ const transformJobData = (j) => {
   else if (upperMode === "HYBRID") displayMode = "Hybrid";
   else if (upperMode === "ONSITE" || upperMode === "WORK_FROM_OFFICE" || upperMode.includes("OFFICE") || upperMode.includes("SITE")) displayMode = "On-Site";
 
+  const isManaged = Boolean(
+    j?.isManaged ||
+    String(j?.postedByType || "").toUpperCase().includes("MANAGED") ||
+    String(j?.badge || "").toLowerCase().includes("managed") ||
+    (typeof window !== "undefined" && window.location.pathname.includes("premium-opportunities"))
+  );
+
   return {
-    id: j._id,
-    _id: j._id,
-    title: j.title,
+    ...j,
+    id: j._id || j.id,
+    _id: j._id || j.id,
+    title: j.title || j.roleTitle || j.jobTitle || "Job Opportunity",
     company: companyName,
     logo,
     companyLogo: logo,
@@ -62,12 +72,15 @@ const transformJobData = (j) => {
     salary: sal,
     package: sal,
     experience: j.experience || "0-1 Years",
-    openings: j.numberOfOpenings || 1,
+    openings: j.numberOfOpenings || j.openings || 1,
     mode: displayMode,
     workMode: rawMode,
     postedByType: j.postedByType,
-    managedBy: j.postedByType === "MANAGED_BY_Hireshala" ? "Managed by Hireshala" : "Direct Employer",
+    isManaged,
+    badge: isManaged ? "Managed by Hireshala" : "Posted Directly by Company",
+    managedBy: isManaged ? "Managed by Hireshala" : "Direct Employer",
     type: "Job",
+    opportunityType: "JOB",
     rawJob: j,
   };
 };
@@ -82,8 +95,8 @@ const checkIsInternship = (item) => {
   const oppType = String(item.opportunityType || item.type || "").toUpperCase();
   if (oppType === "INTERNSHIP") return true;
   if (oppType === "JOB") return false;
-  if (item.internshipType) return true;
-  return !item.package && !item.experience && Boolean(item.stipend);
+  if (item.internshipType || item.internshipDuration || (item.stipend && !item.package)) return true;
+  return false;
 };
 
 const ApplyJobs = () => {
@@ -91,25 +104,45 @@ const ApplyJobs = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const [activeJob, setActiveJob] = useState(location.state?.jobData || null);
 
   const queryId = searchParams.get("id") || searchParams.get("slug");
   const selectedSlug = id || queryId || getSelectedSlug(location.state);
 
+  const [activeJob, setActiveJob] = useState(() => {
+    const s = location.state?.jobData || location.state?.internshipData;
+    if (s && String(s._id || s.id || s.slug) === String(selectedSlug || "")) {
+      return transformJobData(s);
+    }
+    return null;
+  });
+
+  const [isLoading, setIsLoading] = useState(!activeJob && Boolean(selectedSlug));
+
   useEffect(() => {
     const isValidId = Boolean(selectedSlug && /^[0-9a-fA-F]{24}$/.test(String(selectedSlug)));
-    if (!isValidId) return;
+    if (!isValidId) {
+      setIsLoading(false);
+      return;
+    }
 
-    // Check if state data is actually an internship
-    if (activeJob) {
+    const isPremium = location.pathname.includes("premium-opportunities");
+    const internshipApplyBase = isPremium
+      ? "/student/premium-opportunities/internship/apply"
+      : "/student/opportunities/internship/apply";
+
+    // Check if state data already matches and is valid
+    if (activeJob && String(activeJob._id || activeJob.id) === String(selectedSlug)) {
       if (checkIsInternship(activeJob)) {
-        navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true, state: location.state });
+        navigate(`${internshipApplyBase}/${selectedSlug}`, { replace: true, state: location.state });
         return;
       }
+      setIsLoading(false);
       return;
     }
 
     let isMounted = true;
+    setIsLoading(true);
+
     getPublicJobById(selectedSlug)
       .then((res) => {
         if (!isMounted) return;
@@ -118,9 +151,9 @@ const ApplyJobs = () => {
           res?.data?.data?.data ||
           res?.data?.data ||
           res?.data;
-        if (res?.success && j) {
+        if (res?.success && j && (j._id || j.title)) {
           if (checkIsInternship(j)) {
-            navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+            navigate(`${internshipApplyBase}/${selectedSlug}`, { replace: true });
           } else {
             setActiveJob(transformJobData(j));
           }
@@ -134,8 +167,8 @@ const ApplyJobs = () => {
                 internRes?.data?.data?.data ||
                 internRes?.data?.data ||
                 internRes?.data;
-              if (internRes?.success && item) {
-                navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+              if (internRes?.success && item && (item._id || item.title)) {
+                navigate(`${internshipApplyBase}/${selectedSlug}`, { replace: true });
               }
             })
             .catch(() => {});
@@ -151,17 +184,30 @@ const ApplyJobs = () => {
               internRes?.data?.data?.data ||
               internRes?.data?.data ||
               internRes?.data;
-            if (internRes?.success && item) {
-              navigate(`/student/opportunities/internship/apply/${selectedSlug}`, { replace: true });
+            if (internRes?.success && item && (item._id || item.title)) {
+              navigate(`${internshipApplyBase}/${selectedSlug}`, { replace: true });
             }
           })
           .catch(() => {});
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       });
 
     return () => {
       isMounted = false;
     };
-  }, [selectedSlug, activeJob, navigate, location.state]);
+  }, [selectedSlug, navigate, location.state, location.pathname]);
+
+  if (isLoading && !activeJob) {
+    return (
+      <div className="p-3 sm:p-6 lg:p-8 flex justify-center items-center w-full bg-[#F4F6FB] min-h-screen">
+        <Loader />
+      </div>
+    );
+  }
 
   const targetData = activeJob || fallbackJobData;
 
@@ -172,19 +218,23 @@ const ApplyJobs = () => {
     { icon: Building2, label: "OPENINGS", value: targetData.openings || targetData.numberOfOpenings || 1 },
   ];
 
-  const returnPath = selectedSlug
-    ? `/student/opportunities/job/${selectedSlug}`
-    : "/student/opportunities/job";
+  const isManaged =
+    isManagedOpportunity(targetData) ||
+    location.pathname.includes("premium-opportunities");
+
+  const returnPath = isManaged
+    ? (selectedSlug ? `/student/premium-opportunities/job/${selectedSlug}` : "/student/premium-opportunities")
+    : (selectedSlug ? `/student/opportunities/job/${selectedSlug}` : "/student/opportunities/job");
 
   return (
     <ApplyOpportunityPage
-      headerTitle="Job Openings"
+      headerTitle={isManaged ? "Premium Opportunities" : "Job Openings"}
       infoCard={<SharedJobInfoCard data={targetData} metrics={metrics} />}
       data={targetData}
       type="Job"
       cancelPath={returnPath}
       continuePath={returnPath}
-      continueButtonText="Continue Browsing Jobs"
+      continueButtonText={isManaged ? "Continue Browsing Premium Opportunities" : "Continue Browsing Jobs"}
     />
   );
 };

@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import OpportunityCard from "./OpportunityCard";
 import SkeletonCard from "../InternshipCard/SkeletonCard";
 import PremiumOpportunityBanner from "./PremiumOpportunityBanner";
@@ -78,8 +79,15 @@ export default function OpportunityGrid({
   cardFix = "",
   onCardClick,
   emptyTitle = "No opportunities found",
-  searchVal = ""
+  searchVal = "",
+  showBanner: showBannerProp = true,
 }) {
+  const location = useLocation();
+  const isPremiumPage =
+    location?.pathname?.includes("premium-opportunities") ||
+    location?.pathname?.includes("managed");
+
+  const allowBanner = showBannerProp && !isPremiumPage;
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 sm:py-16 sm:px-6 lg:py-20 bg-white border border-[#E9F2FF] rounded-2xl text-center">
@@ -126,7 +134,7 @@ export default function OpportunityGrid({
                 ))}
               </HorizontalScrollRow>
 
-              {((items.length >= 8 && idx === 1) || (items.length < 8 && idx === rows.length - 1)) && (
+              {allowBanner && ((items.length >= 8 && idx === 1) || (items.length < 8 && idx === rows.length - 1)) && (
                 <div className="w-full px-1 my-2">
                   <PremiumOpportunityBanner />
                 </div>
@@ -150,8 +158,9 @@ export default function OpportunityGrid({
       <div className={`hidden sm:grid ${gridCols} justify-items-center ${gridGap} ${cardFix}`}>
         {items.map((item, index) => {
           const showBanner =
-            (items.length >= 8 && (index + 1) % 8 === 0) ||
-            (items.length < 8 && index === items.length - 1);
+            allowBanner &&
+            ((items.length >= 8 && (index + 1) % 8 === 0) ||
+              (items.length < 8 && index === items.length - 1));
 
           return (
             <React.Fragment key={item.id || item._id || index}>

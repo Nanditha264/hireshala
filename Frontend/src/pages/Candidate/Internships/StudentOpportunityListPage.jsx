@@ -30,6 +30,7 @@ export default function StudentOpportunityListPage({
   onCardClick,
   emptyTitle,
   tabs,
+  showBanner = true,
 }) {
   const context = useOutletContext();
   const isSidebarOpen = context?.isSidebarOpen ?? true;
@@ -83,6 +84,7 @@ export default function StudentOpportunityListPage({
                 onCardClick={onCardClick}
                 emptyTitle={emptyTitle}
                 searchVal={searchVal}
+                showBanner={showBanner}
               />
 
               {hasMore && (

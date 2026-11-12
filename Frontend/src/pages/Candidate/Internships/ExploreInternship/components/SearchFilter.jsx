@@ -38,14 +38,15 @@ export default function SearchFilter({
         {filters && filters.length > 0 && (
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0 py-0.5">
             {filters.map((f) => {
-              const isActive = activeFilter === f.key;
-              const label = f.key === "all" ? "All" : f.label;
+              const filterKey = f.key ?? f.value ?? f.id;
+              const isActive = activeFilter === filterKey;
+              const label = f.label || (filterKey === "all" ? "All" : filterKey);
 
               return (
                 <button
-                  key={f.key}
+                  key={filterKey}
                   type="button"
-                  onClick={() => onFilterChange?.(f.key)}
+                  onClick={() => onFilterChange?.(filterKey)}
                   className={`h-10 sm:h-11 px-4 sm:px-6 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shrink-0 ${
                     isActive
                       ? "bg-[#0046BD] text-white shadow-xs"

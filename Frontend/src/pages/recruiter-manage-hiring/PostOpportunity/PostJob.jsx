@@ -278,7 +278,7 @@ export default function PostJob() {
     return await createJob(payload);
   };
 
-  const buildJobPayload = (status = "ACTIVE", planOverride = postingPlan) => {
+  const buildJobPayload = (status = "PUBLISHED", planOverride = postingPlan) => {
     const empType =
       formData.employmentType === "Contract"
         ? "CONTRACT"
@@ -413,7 +413,7 @@ export default function PostJob() {
   const handlePublishWithPlan = async (chosenPlan) => {
     setPostingPlan(chosenPlan);
     setIsSubmitting(true);
-    const payload = buildJobPayload("ACTIVE", chosenPlan);
+    const payload = buildJobPayload("PUBLISHED", chosenPlan);
 
     try {
       const res = await saveJobOpportunity(editingJobId, payload);

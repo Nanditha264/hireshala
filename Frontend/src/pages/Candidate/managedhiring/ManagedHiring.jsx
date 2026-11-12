@@ -12,14 +12,14 @@ const MANAGED_HIRING_SEO = {
   keywords: "Premium Opportunities, student portal, internships, jobs, opportunities, Hireshala",
 };
 
-const MANAGED_TABS = ["All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];
+const MANAGED_TABS = ["All", "All Internships", "All Jobs", "Remote", "Hybrid", "Onsite"];
 
 export default function ManagedHiring() {
   const navigate = useNavigate();
   const { allJobs } = useJobs({ excludeManaged: false });
   const { allInternships } = useInternships({ excludeManaged: false });
   const [searchVal, setSearchVal] = useState("");
-  const [activeTab, setActiveTab] = useState("All Internships");
+  const [activeTab, setActiveTab] = useState("All");
   const [visibleCount, setVisibleCount] = useState(8);
 
   const activeManagedData = useMemo(() => {
@@ -115,17 +115,20 @@ export default function ManagedHiring() {
       loadMore={loadMore}
       tabs={MANAGED_TABS}
       emptyTitle="No managed opportunities found"
+      showBanner={false}
       onCardClick={(opportunity) => {
+        const oppId = opportunity?._id || opportunity?.id || opportunity?.slug;
         const isJob =
           opportunity?.opportunityType === "JOB" ||
           Boolean(opportunity?.package || opportunity?.experience);
+        const oppType = isJob ? "job" : "internship";
 
         navigate(
-          isJob
-            ? "/student/opportunities/explore-job"
-            : "/student/opportunities/explore-opprtunity",
+          oppId
+            ? `/student/premium-opportunities/${oppType}/${oppId}`
+            : `/student/premium-opportunities`,
           {
-            state: { selectedSlug: opportunity?.slug },
+            state: { selectedSlug: oppId, opportunity },
           }
         );
       }}
