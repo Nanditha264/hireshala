@@ -164,7 +164,7 @@ function CandidateLogin() {
 
   return (
     <div
-      className="flex h-screen max-h-screen w-full flex-col bg-white lg:flex-row overflow-hidden"
+      className="flex min-h-dvh min-h-screen lg:h-screen lg:max-h-screen w-full flex-col bg-white lg:flex-row overflow-x-hidden lg:overflow-hidden"
       style={{
         fontFamily:
           "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
@@ -184,13 +184,13 @@ function CandidateLogin() {
         </div>
       </LeftPanel>
 
-      <main className="relative z-10 flex h-full w-full items-center justify-center bg-white px-5 py-6 lg:w-1/2 lg:px-12 lg:py-6 rounded-t-[24px] lg:rounded-none -mt-[40px] lg:mt-0 border-t-[3px] border-t-[#0070FF] lg:border-t-0 shadow-[0_-8px_20px_rgba(0,0,0,0.1)] lg:shadow-none overflow-hidden">
+      <main className="relative z-10 flex w-full justify-center bg-white px-5 py-7 sm:py-8 lg:w-1/2 lg:px-12 lg:py-8 xl:py-10 lg:h-screen lg:overflow-y-auto rounded-t-[24px] lg:rounded-none -mt-[40px] lg:mt-0 border-t-[3px] border-t-[#0070FF] lg:border-t-0 shadow-[0_-8px_20px_rgba(0,0,0,0.1)] lg:shadow-none">
         <BackButton
           onClick={() => navigate("/")}
-          className="left-5 top-5 lg:left-12 lg:top-6"
+          className="left-5 top-5 lg:left-12 lg:top-8"
         />
 
-        <div className="w-full max-w-lg xl:max-w-[520px] mt-2 lg:mt-4 xl:mt-6">
+        <div className="w-full max-w-lg xl:max-w-[520px] mt-10 sm:mt-12 lg:mt-12 xl:mt-16">
           <h2 className="mb-1 text-2xl font-semibold text-slate-900 lg:text-3xl xl:text-4xl lg:mb-2">
             Welcome Candidate
           </h2>
