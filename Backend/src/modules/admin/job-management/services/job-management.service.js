@@ -2,6 +2,18 @@ import { buildJobQuery } from "../utils/job-management.utils.js";
 import * as jobRepository from "../../../job/repositories/job.repository.js";
 import applicationRepository from "../../../application/repositories/application.repository.js";
 import { JOB_STATUS } from "../../../job/models/job.model.js";
+import ApiError from "../../../../utils/apiError.util.js";
+import Recruiter from "../../../recruiter/models/recruiter.model.js";
+
+const ALLOWED_JOB_TRANSITIONS = {
+  [JOB_STATUS.DRAFT]: [JOB_STATUS.UNDER_REVIEW, JOB_STATUS.PUBLISHED, JOB_STATUS.REJECTED],
+  [JOB_STATUS.UNDER_REVIEW]: [JOB_STATUS.PUBLISHED, JOB_STATUS.REJECTED, JOB_STATUS.ON_HOLD],
+  [JOB_STATUS.ON_HOLD]: [JOB_STATUS.PUBLISHED, JOB_STATUS.REJECTED, JOB_STATUS.CLOSED],
+  [JOB_STATUS.PUBLISHED]: [JOB_STATUS.CLOSED, JOB_STATUS.ON_HOLD],
+  [JOB_STATUS.CLOSED]: [JOB_STATUS.PUBLISHED, JOB_STATUS.UNDER_REVIEW],
+  [JOB_STATUS.REJECTED]: [JOB_STATUS.UNDER_REVIEW],
+  [JOB_STATUS.EXPIRED]: [JOB_STATUS.UNDER_REVIEW, JOB_STATUS.CLOSED],
+};
 
 import { EMAIL_PREFERENCE_CATEGORIES } from "../../../email-preferences/email-preference.constants.js";
 
@@ -84,15 +96,37 @@ export const getAdminStatsService = async () => {
 /* -------------------------------------------------------------------------- */
 
 export const updateJobStatusService = async (jobId, status) => {
-  /* ------------------------------------------------------------------------ */
-  /* Check whether job exists                                                 */
-  /* ------------------------------------------------------------------------ */
-
   const job = await jobRepository.findJobById(jobId);
 
   if (!job) {
-    throw new Error("Job not found");
+    throw new ApiError(404, "Job not found");
   }
+
+  // Validate state transitions
+  if (job.status !== status) {
+    const allowed = ALLOWED_JOB_TRANSITIONS[job.status] || [];
+    if (!allowed.includes(status)) {
+      throw new ApiError(
+        400,
+        `Invalid status transition from '${job.status}' to '${status}'. Allowed: ${allowed.join(", ") || "none"}`
+      );
+    }
+  }
+
+  // Enforce recruiter account status check before publishing
+  if (status === JOB_STATUS.PUBLISHED) {
+    if (job.recruiterId) {
+      const recruiter = await Recruiter.findById(job.recruiterId);
+      if (recruiter && recruiter.accountStatus !== "approved") {
+        throw new ApiError(
+          400,
+          `Cannot publish job: Recruiter account status is '${recruiter.accountStatus}'. Recruiter must be approved first.`
+        );
+      }
+    }
+  }
+
+  const isFirstPublish = status === JOB_STATUS.PUBLISHED && job.status !== JOB_STATUS.PUBLISHED;
 
   /* ------------------------------------------------------------------------ */
   /* Update job status & synchronize active state                             */
@@ -109,32 +143,18 @@ export const updateJobStatusService = async (jobId, status) => {
   const updatedJob = await jobRepository.updateJob(jobId, updatePayload);
 
   if (!updatedJob) {
-    throw new Error("Failed to update job status");
+    throw new ApiError(500, "Failed to update job status");
   }
 
-  /* ------------------------------------------------------------------------ */
-  /* Send emails ONLY when Admin publishes the job                           */
-  /* ------------------------------------------------------------------------ */
-
-  if (status === JOB_STATUS.PUBLISHED) {
+  if (isFirstPublish) {
     try {
-      /* -------------------------------------------------------------------- */
-      /* Find candidates who enabled Jobs & Internships emails               */
-      /* -------------------------------------------------------------------- */
-
       const users = await jobRepository.getUsersForJobNotifications();
-
-      /* -------------------------------------------------------------------- */
-      /* Send emails without blocking job status update                      */
-      /* -------------------------------------------------------------------- */
 
       await Promise.allSettled(
         users.map((user) => {
           const template = opportunityPublishedTemplate(
             {
               ...updatedJob.toObject(),
-
-              // Tell generic template this is a Job
               opportunityType: "job",
             },
             user.firstName || "there",
@@ -142,9 +162,7 @@ export const updateJobStatusService = async (jobId, status) => {
 
           return sendPreferenceEmail({
             userId: user._id,
-
             category: EMAIL_PREFERENCE_CATEGORIES.JOBS_AND_INTERNSHIPS,
-
             email: {
               to: user.email,
               ...template,
@@ -158,10 +176,6 @@ export const updateJobStatusService = async (jobId, status) => {
         recipientCount: users.length,
       });
     } catch (emailError) {
-      /* -------------------------------------------------------------------- */
-      /* Email failure should NOT fail job publication                        */
-      /* -------------------------------------------------------------------- */
-
       logger.error("Failed to send job publication emails", {
         jobId,
         message: emailError.message,

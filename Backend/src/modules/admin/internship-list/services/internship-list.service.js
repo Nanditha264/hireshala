@@ -18,6 +18,15 @@ import { sendPreferenceEmail } from "../../../email-preferences/services/prefere
 
 import opportunityPublishedTemplate from "../../../../templates/emails/opportunity-published.template.js";
 
+const ALLOWED_INTERNSHIP_TRANSITIONS = {
+  [INTERNSHIP_STATUS.DRAFT]: [INTERNSHIP_STATUS.UNDER_REVIEW, INTERNSHIP_STATUS.PUBLISHED, INTERNSHIP_STATUS.REJECTED],
+  [INTERNSHIP_STATUS.UNDER_REVIEW]: [INTERNSHIP_STATUS.PUBLISHED, INTERNSHIP_STATUS.REJECTED, INTERNSHIP_STATUS.ON_HOLD],
+  [INTERNSHIP_STATUS.ON_HOLD]: [INTERNSHIP_STATUS.PUBLISHED, INTERNSHIP_STATUS.REJECTED, INTERNSHIP_STATUS.CLOSED],
+  [INTERNSHIP_STATUS.PUBLISHED]: [INTERNSHIP_STATUS.CLOSED, INTERNSHIP_STATUS.ON_HOLD],
+  [INTERNSHIP_STATUS.CLOSED]: [INTERNSHIP_STATUS.PUBLISHED, INTERNSHIP_STATUS.UNDER_REVIEW],
+  [INTERNSHIP_STATUS.REJECTED]: [INTERNSHIP_STATUS.UNDER_REVIEW],
+};
+
 /* -------------------------------------------------------------------------- */
 /*                       Get Admin Internship List                            */
 /* -------------------------------------------------------------------------- */
@@ -146,6 +155,33 @@ export const updateAdminInternshipStatusService = async (
       throw new ApiError(404, "Internship not found.");
     }
 
+    // Validate state transitions
+    if (existingInternship.status !== status) {
+      const allowed = ALLOWED_INTERNSHIP_TRANSITIONS[existingInternship.status] || [];
+      if (!allowed.includes(status)) {
+        throw new ApiError(
+          400,
+          `Invalid status transition from '${existingInternship.status}' to '${status}'. Allowed: ${allowed.join(", ") || "none"}`
+        );
+      }
+    }
+
+    // Enforce recruiter account status check before publishing
+    if (status === INTERNSHIP_STATUS.PUBLISHED) {
+      if (existingInternship.recruiterId) {
+        const Recruiter = (await import("../../../recruiter/models/recruiter.model.js")).default;
+        const recruiter = await Recruiter.findById(existingInternship.recruiterId);
+        if (recruiter && recruiter.accountStatus !== "approved") {
+          throw new ApiError(
+            400,
+            `Cannot publish internship: Recruiter account status is '${recruiter.accountStatus}'. Recruiter must be approved first.`
+          );
+        }
+      }
+    }
+
+    const isFirstPublish = status === INTERNSHIP_STATUS.PUBLISHED && existingInternship.status !== INTERNSHIP_STATUS.PUBLISHED;
+
     /* ---------------------------------------------------------------------- */
     /* Update status                                                           */
     /* ---------------------------------------------------------------------- */
@@ -163,7 +199,7 @@ export const updateAdminInternshipStatusService = async (
     /* Send email only when Admin publishes internship                       */
     /* ---------------------------------------------------------------------- */
 
-    if (status === INTERNSHIP_STATUS.PUBLISHED) {
+    if (isFirstPublish) {
       try {
         /* ------------------------------------------------------------------ */
         /* Get users who enabled Jobs & Internships emails                    */

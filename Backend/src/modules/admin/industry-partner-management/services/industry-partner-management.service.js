@@ -71,9 +71,17 @@ export const createPartnerService = async (data) => {
 };
 
 export const updatePartnerService = async (id, data) => {
+  const allowedFields = ["name", "website", "logo", "industry", "companyType", "location", "visible", "category"];
+  const sanitized = {};
+  for (const field of allowedFields) {
+    if (data[field] !== undefined) {
+      sanitized[field] = data[field];
+    }
+  }
+
   const partner = await IndustryPartner.findByIdAndUpdate(
     id,
-    { $set: data },
+    { $set: sanitized },
     { new: true, runValidators: true }
   );
 

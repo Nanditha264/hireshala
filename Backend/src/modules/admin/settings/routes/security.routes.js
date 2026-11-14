@@ -1,10 +1,19 @@
 import express from "express";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
+import { ROLES } from "../../../../constants/roles.constant.js";
+import ApiError from "../../../../utils/apiError.util.js";
 import {
     getSubAdminSessionsController,
     revokeSubAdminSessionController
 }
     from "../controllers/security.controller.js";
+
+const requireSuperAdmin = (req, _res, next) => {
+    if (req.user?.role !== ROLES.ADMIN) {
+        throw new ApiError(403, "Super Admin access required to manage sub-admin sessions");
+    }
+    next();
+};
 
 const securityRouter = express.Router();
 
@@ -131,7 +140,7 @@ const securityRouter = express.Router();
 securityRouter.get(
     "/sub-admin-sessions",
     authMiddleware,
-    //authorize("ADMIN"), 
+    requireSuperAdmin, 
     getSubAdminSessionsController
 );
 
@@ -168,7 +177,7 @@ securityRouter.get(
 securityRouter.delete(
     "/sub-admin-sessions/:sessionId",
     authMiddleware,
-    //authorize("ADMIN"),
+    requireSuperAdmin,
     revokeSubAdminSessionController
 );
 

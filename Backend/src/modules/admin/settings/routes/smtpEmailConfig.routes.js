@@ -1,11 +1,19 @@
 import express from "express";
-import { authMiddleware } from "../../../../middlewares/auth.middleware.js"; // adjust path
-//import { authorize } from "../../../auth/authorize.middleware.js"; // adjust path
+import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
+import { ROLES } from "../../../../constants/roles.constant.js";
+import ApiError from "../../../../utils/apiError.util.js";
 import {
     getEmailSettingsController,
     revealApiKeyController,
     sendTestMailController,
 } from "../controllers/smtpEmailConfig.controller.js";
+
+const requireSuperAdmin = (req, _res, next) => {
+    if (req.user?.role !== ROLES.ADMIN) {
+        throw new ApiError(403, "Super Admin access required to reveal sensitive email keys");
+    }
+    next();
+};
 
 const router = express.Router();
 
@@ -151,7 +159,7 @@ router.get("/",
  */
 router.post("/reveal-key", 
     authMiddleware, 
-    // authorize("ADMIN"), 
+    requireSuperAdmin, 
     revealApiKeyController
 );
 

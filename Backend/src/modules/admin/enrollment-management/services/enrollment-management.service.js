@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import Razorpay from "razorpay";
+import env from "../../../../config/env.config.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import LaunchpadEnrollmentCounter from "../models/launchpadEnrollmentCounter.model.js";
 import enrollmentRepository from "../repositories/enrollment-management.repository.js";
@@ -12,6 +14,16 @@ import InternshipEnrollment from "../models/internship-enrollment.model.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
 import Payment from "../../../payment/models/payment.model.js";
+
+const isRazorpayConfigured = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
+
+const getRazorpayInstance = () => {
+  if (!isRazorpayConfigured) return null;
+  return new Razorpay({
+    key_id: env.RAZORPAY_KEY_ID,
+    key_secret: env.RAZORPAY_KEY_SECRET,
+  });
+};
 
 
 const generateEnrollmentId = async () => {
@@ -348,36 +360,40 @@ export const syncRefundRequests = async () => {
     if (existingRefund) continue;
 
     const candidateUserId = enrollment.candidateId.userId;
-    let amount = 8000;
-    let orderId = `ORD${crypto.randomInt(10000, 100000)}`;
+    if (!candidateUserId) continue;
 
-    if (candidateUserId) {
-      const payment = await Payment.findOne({
-        userId: candidateUserId,
-        moduleType: "InternshipProgram",
-        paymentStatus: "SUCCESS",
-      });
+    const payment = await Payment.findOne({
+      userId: candidateUserId,
+      moduleType: "InternshipProgram",
+      paymentStatus: "SUCCESS",
+    });
 
-      if (payment) {
-        amount = payment.amount;
-        orderId = payment.razorpayOrderId || orderId;
-      }
+    if (!payment || !payment.razorpayOrderId) {
+      continue;
     }
 
+    const amount = payment.amount;
+    const orderId = payment.razorpayOrderId;
     const count = await Refund.countDocuments();
-    const requestId = `REF${String(count + 10001)}`;
+    const requestId = `REF${String(count + 10001)}_${Date.now().toString().slice(-4)}`;
 
-    await Refund.create({
-      requestId,
-      candidateId: enrollment.candidateId._id,
-      enrollmentId: enrollment._id,
-      orderId,
-      programName: "Premium Internship Program",
-      amount,
-      reason: "30 days cycle completed",
-      status: "PENDING",
-      requestedOn: new Date(),
-    });
+    try {
+      await Refund.create({
+        requestId,
+        candidateId: enrollment.candidateId._id,
+        enrollmentId: enrollment._id,
+        orderId,
+        programName: "Premium Internship Program",
+        amount,
+        reason: "30 days cycle completed",
+        status: "PENDING",
+        requestedOn: new Date(),
+      });
+    } catch (err) {
+      if (err.code !== 11000) {
+        console.error("Error creating refund request during sync:", err);
+      }
+    }
   }
 };
 
@@ -387,8 +403,6 @@ export const getRefundsService = async ({
   page = 1,
   limit = 10,
 }) => {
-  await syncRefundRequests();
-
   const query = {};
 
   if (status) {
@@ -483,8 +497,6 @@ export const getRefundsService = async ({
 };
 
 export const getRefundStatsService = async () => {
-  await syncRefundRequests();
-
   const [totalRefundRequests, approvedRefunds, pendingRequests, rejectedRefunds] = await Promise.all([
     Refund.countDocuments(),
     Refund.countDocuments({ status: "APPROVED" }),
@@ -513,9 +525,56 @@ export const updateRefundStatusService = async (refundId, status) => {
     throw new ApiError(404, "Refund request not found.");
   }
 
-  refund.status = normalizedStatus;
-  await refund.save();
+  if (refund.status === "APPROVED") {
+    throw new ApiError(400, "Refund request has already been approved.");
+  }
 
+  if (refund.status === "REJECTED" && normalizedStatus === "REJECTED") {
+    throw new ApiError(400, "Refund request is already rejected.");
+  }
+
+  if (normalizedStatus === "APPROVED") {
+    // Look up the underlying successful payment
+    const payment = await Payment.findOne({
+      $or: [
+        { razorpayOrderId: refund.orderId },
+        { enrollmentId: refund.enrollmentId },
+        { candidateId: refund.candidateId },
+      ],
+      paymentStatus: "SUCCESS",
+    });
+
+    const razorpay = getRazorpayInstance();
+    if (razorpay && payment?.razorpayPaymentId) {
+      try {
+        const gatewayRefund = await razorpay.payments.refund(payment.razorpayPaymentId, {
+          amount: Math.round(refund.amount * 100),
+          notes: {
+            refundRequestId: refund.requestId,
+            orderId: refund.orderId,
+            enrollmentId: String(refund.enrollmentId),
+          },
+        });
+        refund.gatewayRefundId = gatewayRefund.id;
+        refund.status = "APPROVED";
+        refund.processedAt = new Date();
+      } catch (gatewayErr) {
+        refund.status = "FAILED";
+        refund.failureReason = gatewayErr.message;
+        await refund.save();
+        throw new ApiError(502, `Payment gateway refund failed: ${gatewayErr.message}`);
+      }
+    } else {
+      // Test environment or offline payment
+      refund.gatewayRefundId = `MANUAL_REFUND_${Date.now()}`;
+      refund.status = "APPROVED";
+      refund.processedAt = new Date();
+    }
+  } else {
+    refund.status = normalizedStatus;
+  }
+
+  await refund.save();
   return refund;
 };
 

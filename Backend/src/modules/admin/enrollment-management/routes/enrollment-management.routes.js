@@ -5,6 +5,7 @@ import {
   exportEnrollmentsController,
   getRefundsController,
   getRefundStatsController,
+  syncRefundRequestsController,
   updateRefundStatusController,
   getInternshipEnrollmentProfileController,
 } from "../controllers/enrollment-management.controller.js";
@@ -523,6 +524,7 @@ router.get("/refunds/stats", getRefundStatsController);
  *       200:
  *         description: Refund requests fetched successfully
  */
+router.post("/refunds/sync", syncRefundRequestsController);
 router.get("/refunds", validateRefundsQuery, getRefundsController);
 
 /**

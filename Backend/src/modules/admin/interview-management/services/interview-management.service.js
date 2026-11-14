@@ -85,7 +85,26 @@ export const updateInterviewService = async (id, updateData) => {
     interview.status = InterviewStatus.RESCHEDULED;
   }
 
-  Object.assign(interview, updateData);
+  const allowedFields = [
+    "scheduledAt",
+    "interviewType",
+    "durationMinutes",
+    "meetingLink",
+    "location",
+    "notes",
+    "timezone",
+  ];
+
+  for (const field of allowedFields) {
+    if (updateData[field] !== undefined) {
+      interview[field] = updateData[field];
+    }
+  }
+
+  if (updateData.status && (!updateData.scheduledAt || interview.status !== InterviewStatus.RESCHEDULED)) {
+    interview.status = updateData.status;
+  }
+
   await interview.save();
 
   return interview;
