@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import ApiError from "../../../../../utils/apiError.util.js";
 
 const adminProfileSchema = new mongoose.Schema(
   {
@@ -100,7 +101,7 @@ adminProfileSchema.pre("save", async function () {
   if (this.isNew) {
     const count = await this.constructor.countDocuments();
     if (count >= 1) {
-      throw new Error("An admin profile already exists. Only one admin is allowed.");
+      throw new ApiError(500, "An admin profile already exists. Only one admin is allowed.");
     }
   }
 });

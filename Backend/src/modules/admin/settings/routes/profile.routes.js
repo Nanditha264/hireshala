@@ -1,6 +1,7 @@
 import express from "express";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
-//import { authorize } from "../../auth/authorize.middleware.js";
+import { ROLES } from "../../../../constants/roles.constant.js";
+import ApiError from "../../../../utils/apiError.util.js";
 import {
     getAdminProfileController,
     updateAdminProfileController,
@@ -8,7 +9,15 @@ import {
     toggleTwoFactorController,
 } from "../controllers/profile.controller.js";
 
+const requireAdmin = (req, _res, next) => {
+    if (req.user?.role !== ROLES.ADMIN) {
+        throw new ApiError(403, "Super Admin access required for profile settings");
+    }
+    next();
+};
+
 const profileRouter = express.Router();
+profileRouter.use(authMiddleware, requireAdmin);
 /**
  * @swagger
  * components:

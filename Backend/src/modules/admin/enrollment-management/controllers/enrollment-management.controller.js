@@ -7,6 +7,7 @@ import {
   exportEnrollmentsCsvService,
   getRefundsService,
   getRefundStatsService,
+  syncRefundRequests,
   updateRefundStatusService,
   getInternshipEnrollmentProfileService,
 } from "../services/enrollment-management.service.js";
@@ -176,6 +177,13 @@ export const getRefundStatsController = asyncHandler(async (req, res) => {
   );
 });
 
+export const syncRefundRequestsController = asyncHandler(async (req, res) => {
+  await syncRefundRequests();
+  return res.status(200).json(
+    new ApiResponse(200, null, "Refund requests synchronized successfully.")
+  );
+});
+
 export const updateRefundStatusController = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
@@ -221,6 +229,7 @@ export default {
   getLaunchpadEnrollmentProfile,
   getRefundsController,
   getRefundStatsController,
+  syncRefundRequestsController,
   updateRefundStatusController,
   getInternshipEnrollmentProfileController,
 };

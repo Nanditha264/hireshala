@@ -59,6 +59,12 @@ export const updateRefundStatusSchema = z.object({
 export const validateRefundsQuery = parseRequestPart(getRefundsQuerySchema, "query");
 export const validateRefundStatusUpdate = parseRequestPart(updateRefundStatusSchema, "body");
 
+// New schemas for enrollment create / update (generic placeholders)
+const createEnrollmentSchema = z.object({}).passthrough();
+const updateEnrollmentSchema = z.object({}).passthrough();
+export const validateCreateEnrollment = parseRequestPart(createEnrollmentSchema, "body");
+export const validateUpdateEnrollment = parseRequestPart(updateEnrollmentSchema, "body");
+
 export {
   reviewApplicationSchema,
 };

@@ -88,9 +88,21 @@ export const createSubscriptionService = async (data) => {
 };
 
 export const updateSubscriptionService = async (id, data) => {
+  const allowedFields = [
+    "userName", "userEmail", "userMobile", "planName", "planDuration",
+    "price", "currency", "startDate", "expiryDate", "status",
+    "assignedMentor", "goals", "college", "branch", "degree", "yearOfPassing",
+  ];
+  const sanitized = {};
+  for (const field of allowedFields) {
+    if (data[field] !== undefined) {
+      sanitized[field] = data[field];
+    }
+  }
+
   const subscription = await Subscription.findByIdAndUpdate(
     id,
-    { $set: data },
+    { $set: sanitized },
     { new: true, runValidators: true }
   );
 
