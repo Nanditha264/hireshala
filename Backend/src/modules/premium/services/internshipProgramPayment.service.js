@@ -1,0 +1,287 @@
+import env from "../../../config/env.config.js";
+import paymentService from "../../payment/services/payment.service.js";
+import paymentRepository from "../../payment/repositories/payment.repository.js";
+import {
+  PAYMENT_MODULES,
+  PAYMENT_STATUSES,
+} from "../../payment/models/payment.model.js";
+import PricingModel, {
+  PRICING_KEYS,
+} from "../../admin/content-management/models/pricing-model.model.js";
+import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
+import ApiError from "../../../utils/apiError.util.js";
+
+/**
+ * Get the Internship Program price from admin-managed pricing.
+ *
+ * The frontend never decides the payment amount.
+ */
+const getInternshipProgramFee = async () => {
+  try {
+    const pricing = await PricingModel.findOne({
+      key: PRICING_KEYS.INTERNSHIP_PROGRAM,
+      isActive: true,
+    }).lean();
+
+    if (pricing && Number(pricing.price) >= 0) {
+      return {
+        amount: Number(pricing.price),
+        currency: pricing.currency || "INR",
+      };
+    }
+  } catch (error) {
+    // Fall through to the default amount.
+  }
+
+  /*
+   * Fallback used only if the pricing record is unavailable.
+   * This matches the seeded Internship Program price.
+   */
+  return {
+    amount: 10000,
+    currency: "INR",
+  };
+};
+
+/**
+ * Find a successful Internship Program payment made by this user.
+ */
+const findSuccessfulPayment = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+
+  if (!candidate) {
+    return null;
+  }
+
+  return paymentRepository.findSuccessfulPayment({
+    userId,
+    moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+    referenceId: candidate._id,
+  });
+};
+
+/**
+ * Get payment information before starting checkout.
+ */
+const getPaymentQuote = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+
+  if (!candidate) {
+    throw new ApiError(
+      404,
+      "Candidate profile not found."
+    );
+  }
+
+  const { amount, currency } =
+    await getInternshipProgramFee();
+
+  const existingPayment =
+    await paymentRepository.findSuccessfulPayment({
+      userId,
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      referenceId: candidate._id,
+    });
+
+  return {
+    paymentRequired: !existingPayment,
+    alreadyPaid: Boolean(existingPayment),
+    amount,
+    currency,
+  };
+};
+
+/**
+ * Create Razorpay order for Internship Program enrollment.
+ */
+const createOrder = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+
+  if (!candidate) {
+    throw new ApiError(
+      404,
+      "Candidate profile not found."
+    );
+  }
+
+  /*
+   * Prevent paying twice for the same Internship Program.
+   */
+  const existingPayment =
+    await paymentRepository.findSuccessfulPayment({
+      userId,
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      referenceId: candidate._id,
+    });
+
+  if (existingPayment) {
+    throw new ApiError(
+      409,
+      "You have already completed the Internship Program payment.",
+      "ALREADY_PAID"
+    );
+  }
+
+  const { amount, currency } =
+    await getInternshipProgramFee();
+
+  if (amount <= 0) {
+    throw new ApiError(
+      400,
+      "Internship Program payment amount is invalid."
+    );
+  }
+
+  let order;
+
+  try {
+    order = await paymentService.createPaymentOrder({
+      userId,
+      amount,
+      currency,
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      referenceId: candidate._id,
+    });
+  } catch (error) {
+    const message =
+      error?.message ||
+      "Could not create payment order.";
+
+    const status = /not configured/i.test(message)
+      ? 503
+      : 502;
+
+    throw new ApiError(
+      status,
+      /not configured/i.test(message)
+        ? "Online payments are not available right now. Please try again later."
+        : "Could not start the payment. Please try again."
+    );
+  }
+
+  return {
+    id: order.id,
+    amount: order.amount,
+    currency: order.currency,
+    amountInRupees: amount,
+
+    /*
+     * Razorpay public key.
+     * This is safe to expose to the frontend.
+     */
+    keyId: env.RAZORPAY_KEY_ID,
+  };
+};
+
+/**
+ * Verify Internship Program Razorpay payment.
+ */
+const verifyPayment = async (
+  userId,
+  payload
+) => {
+  const existing =
+    await paymentRepository.findPaymentByOrderId(
+      payload.razorpay_order_id
+    );
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      "Payment record not found."
+    );
+  }
+
+  /*
+   * Make sure this order belongs to the Internship Program.
+   */
+  if (
+    existing.moduleType !==
+    PAYMENT_MODULES.INTERNSHIP_PROGRAM
+  ) {
+    throw new ApiError(
+      400,
+      "This payment does not belong to the Internship Program."
+    );
+  }
+
+  /*
+   * Make sure the payment belongs to the logged-in user.
+   */
+  if (
+    !existing.userId ||
+    String(existing.userId) !== String(userId)
+  ) {
+    throw new ApiError(
+      403,
+      "This payment does not belong to your account."
+    );
+  }
+
+  /*
+   * Make verification idempotent.
+   *
+   * If the frontend retries the same successful verification,
+   * don't create/update another payment.
+   */
+  if (
+    existing.paymentStatus ===
+    PAYMENT_STATUSES.SUCCESS
+  ) {
+    if (
+      existing.razorpayPaymentId ===
+      payload.razorpay_payment_id
+    ) {
+      return {
+        paymentStatus: existing.paymentStatus,
+        razorpayOrderId:
+          existing.razorpayOrderId,
+        razorpayPaymentId:
+          existing.razorpayPaymentId,
+        amount: existing.amount,
+        currency: existing.currency,
+      };
+    }
+
+    throw new ApiError(
+      409,
+      "This order has already been paid with a different payment."
+    );
+  }
+
+  let payment;
+
+  try {
+    payment =
+      await paymentService.verifyPayment(payload);
+  } catch (error) {
+    const message =
+      error?.message ||
+      "Payment verification failed.";
+
+    const status = /not configured/i.test(message)
+      ? 503
+      : 400;
+
+    throw new ApiError(
+      status,
+      message,
+      "PAYMENT_VERIFICATION_FAILED"
+    );
+  }
+
+  return {
+    paymentStatus: payment.paymentStatus,
+    razorpayOrderId: payment.razorpayOrderId,
+    razorpayPaymentId: payment.razorpayPaymentId,
+    amount: payment.amount,
+    currency: payment.currency,
+  };
+};
+
+export default {
+  getPaymentQuote,
+  createOrder,
+  verifyPayment,
+  findSuccessfulPayment,
+};

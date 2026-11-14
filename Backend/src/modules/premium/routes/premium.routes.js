@@ -1,5 +1,9 @@
 import express from "express";
+import internshipProgramPaymentController from "../controllers/internshipProgramPayment.controller.js";
 import premiumController from "../controllers/premium.controller.js";
+import premiumPaymentController from "../controllers/premiumPayment.controller.js";
+
+
 import { validate } from "../../../middlewares/validate.middleware.js";
 import {
   createNeedHelpSchema, premiumApplicationSchema
@@ -220,10 +224,34 @@ router.post(
  *         description: Internal server error.
  */
 
-router.get(
+router.post(
   "/application",
   authMiddleware,
-  premiumController.getPremiumApplication,
+  premiumController.updatePremiumApplication
+);
+
+/*
+ * --------------------------------------------------------------------------
+ * Internship Program Razorpay Payment
+ * --------------------------------------------------------------------------
+ */
+
+router.get(
+  "/internship-program/payment/quote",
+  authMiddleware,
+  internshipProgramPaymentController.getQuote
+);
+
+router.post(
+  "/internship-program/payment/order",
+  authMiddleware,
+  internshipProgramPaymentController.createOrder
+);
+
+router.post(
+  "/internship-program/payment/verify",
+  authMiddleware,
+  internshipProgramPaymentController.verifyPayment
 );
 
 
