@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
-import ApiError from "../../../../../utils/apiError.util.js";
-
+import ApiError from "../../../../utils/apiError.util.js";
 const adminProfileSchema = new mongoose.Schema(
   {
     userId: {

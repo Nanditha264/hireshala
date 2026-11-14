@@ -9,6 +9,7 @@ export const PAYMENT_MODULES = Object.freeze({
   // The value is the Mongoose model name, so refPath can populate referenceId.
   JOB: "Job",
   INTERNSHIP: "Internship",
+  PREMIUM_OPPORTUNITY: "PremiumOpportunity",
 });
 
 export const PAYMENT_STATUSES = Object.freeze({
