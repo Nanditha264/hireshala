@@ -1,28 +1,66 @@
-const RAZORPAY_SCRIPT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+const RAZORPAY_SCRIPT_SRC =
+  "https://checkout.razorpay.com/v1/checkout.js";
 
 let loadingPromise = null;
 
 /**
- * Loads Razorpay Checkout once and resolves `true` when `window.Razorpay` is ready.
- * Resolves `false` if the script could not be loaded (offline, blocked, and so on).
+ * Loads Razorpay Checkout SDK.
+ *
+ * Returns:
+ *   true  -> Razorpay is available
+ *   false -> SDK could not be loaded
+ *
+ * The failed promise is cleared so the user can retry.
  */
-export function loadRazorpay() {
-  if (typeof window === "undefined") return Promise.resolve(false);
-  if (window.Razorpay) return Promise.resolve(true);
-  if (loadingPromise) return loadingPromise;
+export const loadRazorpay = () => {
+  if (typeof window === "undefined") {
+    return Promise.resolve(false);
+  }
+
+  if (window.Razorpay) {
+    return Promise.resolve(true);
+  }
+
+  if (loadingPromise) {
+    return loadingPromise;
+  }
 
   loadingPromise = new Promise((resolve) => {
+    const existingScript = document.querySelector(
+      `script[src="${RAZORPAY_SCRIPT_SRC}"]`
+    );
+
+    if (existingScript) {
+      existingScript.addEventListener("load", () => {
+        resolve(Boolean(window.Razorpay));
+      });
+
+      existingScript.addEventListener("error", () => {
+        loadingPromise = null;
+        existingScript.remove();
+        resolve(false);
+      });
+
+      return;
+    }
+
     const script = document.createElement("script");
+
     script.src = RAZORPAY_SCRIPT_SRC;
     script.async = true;
-    script.onload = () => resolve(Boolean(window.Razorpay));
+
+    script.onload = () => {
+      resolve(Boolean(window.Razorpay));
+    };
+
     script.onerror = () => {
+      loadingPromise = null;
       script.remove();
-      loadingPromise = null; // allow a retry on the next click
       resolve(false);
     };
+
     document.body.appendChild(script);
   });
 
   return loadingPromise;
-}
+};

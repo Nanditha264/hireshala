@@ -1,6 +1,6 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { getPremiumApplication, getCandidateEmail, updateCandidateEmail, updateCandidatePersonal, addPremiumApplication, uploadCandidateResume } from "../../../../services/candidate/candidateServices";
+import {getCandidateEmail, getCandidateProfile,
+ updateCandidateEmail, updateCandidatePersonal, addPremiumApplication, uploadCandidateResume } from "../../../../services/candidate/candidateServices";
 import { ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { PersonalInformationSection } from "./components/PersonalInformationSection";
@@ -18,7 +18,7 @@ const DOMAIN_SKILLS = {
   "Software Development": { names: ["Java", "C++", "Data Structures", "OOP", "Git"], placeholders: LEVEL_PATTERN_A },
   "Web Development": { names: ["HTML", "CSS", "JavaScript", "React", "Node.js"], placeholders: LEVEL_PATTERN_A },
   "Mobile App Development": { names: ["Java", "Kotlin", "Swift", "Flutter", "React Native"], placeholders: LEVEL_PATTERN_A },
-  "Artificial Intelligence (Al)": { names: ["Python", "TensorFlow", "PyTorch", "NLP", "Neural Networks"], placeholders: LEVEL_PATTERN_A },
+  "Artificial Intelligence (AI)": { names: ["Python", "TensorFlow", "PyTorch", "NLP", "Neural Networks"], placeholders: LEVEL_PATTERN_A },
   "Machine Learning": { names: ["Python", "Scikit-learn", "Pandas", "Statistics", "Model Evaluation"], placeholders: LEVEL_PATTERN_A },
   "Data Science": { names: ["Python", "SQL", "Pandas", "Data Visualization", "Statistics"], placeholders: LEVEL_PATTERN_A },
   "Data Analytics": { names: ["Excel", "SQL", "Tableau", "Power BI", "Python"], placeholders: LEVEL_PATTERN_A },
@@ -47,14 +47,11 @@ const DOMAIN_SKILLS = {
 };
 
 const getDomainSkills = (domain) => DOMAIN_SKILLS[domain] || DOMAIN_SKILLS[DEFAULT_DOMAIN];
-const ACCEPTED_RESUME_TYPES = ".pdf,.doc,.docx";
-const ACCEPTED_RESUME_EXTS = new Set([".pdf", ".doc", ".docx"]);
-const MAX_RESUME_SIZE_MB = 3;
 const OPTIONS = {
   domain: [
     "Web Development",
     "Mobile App Development",
-    "Artificial Intelligence (Al)",
+    "Artificial Intelligence (AI)",
     "Machine Learning",
     "Data Analytics",
     "Cloud Computing",
@@ -112,14 +109,12 @@ const validateEmail = (v) => {
 
 const validateMobile = (v) => {
   if (!v) return "Mobile number is required";
-  if (v === "N/A") return "Please click 'Edit Profile' to add your mobile number";
   if (v.length !== 10 || !/^\d{10}$/.test(v)) return "Mobile number must be exactly 10 digits";
   return "";
 };
 
 const validateGradYear = (v) => {
   if (!v) return "Graduation year is required";
-  if (v === "N/A") return ""; // Auto-fetched as N/A, allow it
   if (!/^\d{4}$/.test(v)) return "Enter a valid 4-digit year";
   const y = Number.parseInt(v, 10);
   return y < 2020 || y > 2032 ? "Enter a realistic graduation year" : "";
@@ -174,12 +169,21 @@ const REVERSE_WORKMODE_MAP = {
 };
 
 const extractContactInfo = (emailRes) => {
-  return (emailRes.success && emailRes.data?.data?.email) ? emailRes.data.data.email : "N/A";
+  return (emailRes.success && emailRes.data?.data?.email)
+    ? emailRes.data.data.email
+    : "";
 };
 
 const extractLocation = (loc) => {
-  if (Array.isArray(loc)) return loc.length > 0 ? loc.join(", ") : "N/A";
-  return loc || "N/A";
+  if (Array.isArray(loc)) return loc.filter(Boolean).join(", ");
+
+  if (loc && typeof loc === "object") {
+    return [loc.city, loc.state, loc.country]
+      .filter(Boolean)
+      .join(", ");
+  }
+
+  return loc || "";
 };
 
 const parseRoleReadiness = (readiness, fields) => {
@@ -203,28 +207,82 @@ const parseSkillsData = (skillProficiencies) => {
   return fetchedSkills;
 };
 
-const parsePersonalInfo = (info, fetchedEmail) => {
-  if (!info) {
-    return {
-      contact: { email: fetchedEmail, mobile: "N/A" },
-      values: { fullName: "N/A", mobile: "N/A", college: "N/A", gradYear: "N/A", degree: "N/A", location: "N/A", email: fetchedEmail }
+
+const unwrapCandidateProfile = (response) => {
+  let profile = response?.data ?? response;
+
+  if (profile?.data) {
+    profile = profile.data;
+  }
+
+  if (profile?.candidate) {
+    profile = profile.candidate;
+  }
+
+  if (profile?.profile) {
+    profile = profile.profile;
+  }
+
+  if (profile?.user && !profile.firstName && !profile.lastName) {
+    profile = {
+      ...profile.user,
+      ...profile,
     };
   }
 
-  const email = info.email || fetchedEmail;
-  const mobile = info.contactNumber || "N/A";
-  
+  return profile || {};
+};
+
+
+const parsePersonalInfo = (info, fetchedEmail) => {
+  const personalInfo = info?.personalInformation || info || {};
+
+  const firstName =
+    personalInfo.firstName || personalInfo.first_name || "";
+
+  const lastName =
+    personalInfo.lastName || personalInfo.last_name || "";
+
+  const fullName =
+    personalInfo.fullName ||
+    personalInfo.name ||
+    `${firstName} ${lastName}`.trim();
+
+  const email = personalInfo.email || fetchedEmail || "";
+
+  const mobile =
+    personalInfo.contactNumber ||
+    personalInfo.mobile ||
+    personalInfo.phone ||
+    "";
+
   return {
-    contact: { email, mobile },
-    values: {
-      fullName: `${info.firstName || ""} ${info.lastName || ""}`.trim() || "N/A",
-      mobile,
-      college: info.college || "N/A",
-      gradYear: info.graduationYear || "N/A",
-      degree: info.degree || "N/A",
-      location: extractLocation(info.preferredLocation),
+    contact: {
       email,
-    }
+      mobile: String(mobile).replace(/\D/g, "").slice(-10),
+    },
+    values: {
+      fullName,
+      email,
+      mobile: String(mobile).replace(/\D/g, "").slice(-10),
+      college:
+        personalInfo.college ||
+        personalInfo.collegeName ||
+        personalInfo.university ||
+        "",
+      gradYear: personalInfo.graduationYear
+        ? String(personalInfo.graduationYear)
+        : personalInfo.gradYear
+          ? String(personalInfo.gradYear)
+          : "",
+      degree:
+        personalInfo.degree ||
+        personalInfo.education ||
+        "",
+      location: extractLocation(
+        personalInfo.preferredLocation || personalInfo.location
+      ),
+    },
   };
 };
 
@@ -234,7 +292,7 @@ const validateApplication = (values, domain, joining, workMode, currentSkills, s
   const joinErr = joining ? "" : "Please select joining availability";
   const workErr = workMode ? "" : "Please select work mode";
   const skErrors = Object.fromEntries(currentSkills.names.map((s) => [s, skills[s] ? "" : "Required"]));
-  const allConsented = consents.every(Boolean);
+  const allConsented = consents.length === 3 && consents.every(Boolean);
 
   const hasError = Object.values(fieldErrors).some(Boolean) || !!domErr || !!joinErr || !!workErr || Object.values(skErrors).some(Boolean) || !allConsented;
 
@@ -271,14 +329,12 @@ const buildApplicationPayloads = (domain, joining, workMode, currentSkills, skil
         informationAccurate: consents[0],
         agreeToTermsAndConditions: consents[1],
         consentToPrivacyPolicy: consents[2],
-        acknowledgeRefundPolicy: consents[3],
       }
     }
   };
 };
 
 export default function PremiumInternshipApplicationForm() {
-  const navigate = useNavigate();
   const handleSaveAsDraft = async () => {
     const draftData = {
       values,
@@ -296,8 +352,8 @@ export default function PremiumInternshipApplicationForm() {
     if (values.mobile !== originalContact.mobile && values.mobile && !errors.mobile) {
       otherPromises.push(updateCandidatePersonal({ contactNumber: values.mobile }));
     }
-    if (resumeFile) {
-      otherPromises.push(uploadCandidateResume(resumeFile));
+    if (resumeLink) {
+      otherPromises.push(uploadCandidateResume(resumeLink));
     }
 
     setIsSavingDraft(true);
@@ -308,8 +364,7 @@ export default function PremiumInternshipApplicationForm() {
         await Promise.all(otherPromises);
       }
 
-      toast.success("Draft saved successfully!");
-      navigate("/student/go-premium/internship-program");
+      toast.success("Draft saved successfully. You can continue completing the application.");
     } catch (error) {
       console.error("Draft Submission Error:", error);
       toast.error("An error occurred while saving your draft.");
@@ -318,50 +373,111 @@ export default function PremiumInternshipApplicationForm() {
     }
   };
 
-  React.useEffect(() => {
-    window.scrollTo(0, 0);
 
-    const fetchApplication = async () => {
-      try {
-        const [appRes, emailRes] = await Promise.all([
-          getPremiumApplication(),
-          getCandidateEmail()
-        ]);
+React.useEffect(() => {
+  window.scrollTo(0, 0);
 
-        const fetchedEmail = extractContactInfo(emailRes);
-        const payloadData = appRes.success ? appRes.data?.data : null;
+  const fetchApplication = async () => {
+    try {
+      const [profileRes, emailRes] = await Promise.all([
+        getCandidateProfile(),
+        getCandidateEmail(),
+      ]);
 
-        // Always populate base personal information (candidate profile info)
-        const { contact, values: baseValues } = parsePersonalInfo(payloadData?.personalInformation, fetchedEmail);
-        setOriginalContact(contact);
-        setValues(prev => ({ ...prev, ...baseValues }));
+      const profile = unwrapCandidateProfile(profileRes);
 
-        // Only load form details (domain, skills, etc) if they exist in the local draft
-        const draftStr = localStorage.getItem("premiumInternshipDraft");
-        if (draftStr) {
-          try {
-            const draft = JSON.parse(draftStr);
-            if (draft.values) setValues(prev => ({ ...prev, ...draft.values }));
+      const fetchedEmail =
+        extractContactInfo(emailRes) ||
+        profile.email ||
+        profile.user?.email ||
+        "";
+
+      const { contact, values: baseValues } = parsePersonalInfo(
+        profile,
+        fetchedEmail
+      );
+
+      setOriginalContact(contact);
+      setValues((prev) => ({ ...prev, ...baseValues }));
+
+      const currentCandidateId =
+        profile._id || profile.id || profile.candidateId || "";
+
+      const currentEmail = (baseValues.email || fetchedEmail)
+        .trim()
+        .toLowerCase();
+
+      const draftStr = localStorage.getItem("premiumInternshipDraft");
+
+      if (draftStr) {
+        try {
+          const draft = JSON.parse(draftStr);
+
+          const draftEmail = (
+            draft.values?.email ||
+            draft.email ||
+            ""
+          )
+            .trim()
+            .toLowerCase();
+
+          const sameCandidate =
+            Boolean(currentCandidateId) &&
+            Boolean(draft.candidateId) &&
+            String(currentCandidateId) === String(draft.candidateId);
+
+          const sameEmail =
+            Boolean(currentEmail) &&
+            Boolean(draftEmail) &&
+            currentEmail === draftEmail;
+
+          if (sameCandidate || sameEmail) {
+            if (draft.values) {
+              const normalizedDraftValues = Object.fromEntries(
+                Object.entries(draft.values).map(([key, value]) => [
+                  key,
+                  typeof value === "string" &&
+                  value.trim().toUpperCase() === "N/A"
+                    ? ""
+                    : value,
+                ])
+              );
+
+              setValues((prev) => ({
+                ...prev,
+                ...normalizedDraftValues,
+              }));
+            }
+
             if (draft.domain) setDomain(draft.domain);
             if (draft.joining) setJoining(draft.joining);
             if (draft.workMode) setWorkMode(draft.workMode);
-            if (draft.skills) setSkills(prev => ({ ...prev, ...draft.skills }));
-            if (draft.consents) setConsents(draft.consents);
-          } catch(e) {
-            console.error("Failed to parse draft", e);
+            if (draft.skills) {
+              setSkills((prev) => ({ ...prev, ...draft.skills }));
+            }
+            if (Array.isArray(draft.consents)) {
+              setConsents(draft.consents.slice(0, 3));
+            }
           }
+        } catch (error) {
+          console.error("Failed to parse application draft:", error);
         }
-
-      } catch (error) {
-        console.error("Failed to fetch application:", error);
       }
-    };
-    fetchApplication();
-  }, []);
+    } catch (error) {
+      console.error("Failed to fetch candidate profile:", error);
+      toast.error(
+        "Could not fetch your profile. Please check your connection and refresh."
+      );
+    }
+  };
+
+  fetchApplication();
+}, []);
+
 
   const [isEditingContact, setIsEditingContact] = React.useState(false);
   const [originalContact, setOriginalContact] = React.useState({ email: "", mobile: "" });
-  const [resumeFile, setResumeFile] = React.useState(null);
+  const [resumeLink, setResumeLink] = React.useState("");
 
   const handleEmailUpdate = async () => {
     if (values.email === originalContact.email || errors.email || !values.email) return false;
@@ -441,14 +557,15 @@ export default function PremiumInternshipApplicationForm() {
 
 
 
-  const [consents, setConsents] = React.useState([false, false, false, false]);
+  const [consents, setConsents] = React.useState([false, false, false]);
   const [consentError, setConsentError] = React.useState("");
   const toggleConsent = (i) => { setConsents((p) => p.map((c, idx) => (idx === i ? !c : c))); if (consentError) setConsentError(""); };
 
 
 
   const [isSavingDraft, setIsSavingDraft] = React.useState(false);
-  const [isProceedingToPayment, setIsProceedingToPayment] = React.useState(false);
+  const [isSubmittingApplication, setIsProceedingToPayment] = React.useState(false);
+  const [isApplicationSubmitted, setIsApplicationSubmitted] = React.useState(false);
 
   const handleSaveAndContinue = async () => {
     const valRes = validateApplication(values, domain, joining, workMode, currentSkills, skills, consents, FIELDS);
@@ -479,29 +596,34 @@ export default function PremiumInternshipApplicationForm() {
     if (values.mobile !== originalContact.mobile) {
       otherPromises.push(updateCandidatePersonal({ contactNumber: values.mobile }));
     }
-    if (resumeFile) {
-      otherPromises.push(uploadCandidateResume(resumeFile));
+    if (resumeLink) {
+      otherPromises.push(uploadCandidateResume(resumeLink));
     }
 
     setIsProceedingToPayment(true);
     try {
-      const res = await addPremiumApplication(collectivePayload);
-      if (!res.success) throw new Error(res.message || "Failed to save application");
-
-      // Other updates can run in parallel
+      // Persist profile/contact/resume changes first. Do not submit the
+      // application if one of these required profile updates fails.
       if (otherPromises.length > 0) {
         const results = await Promise.all(otherPromises);
-        const failedResult = results.find(res => res && res.success === false);
+        const failedResult = results.find((result) => result && result.success === false);
         if (failedResult) {
-          throw new Error(failedResult.message || "Failed to update profile information");
+          throw new Error(
+            failedResult.message || "Failed to update profile information",
+          );
         }
       }
-      
-      // Clear local draft upon successful submission
-      localStorage.removeItem("premiumInternshipDraft");
 
-      toast.success("Application submitted successfully! Redirecting to payment...");
-      navigate("/student/go-premium/internship-program");
+      // Payment is completed in EnrollmentModal. This request submits only
+      // the complete application sections required by the backend.
+      const res = await addPremiumApplication(collectivePayload);
+      if (!res.success) {
+        throw new Error(res.message || "Failed to submit application");
+      }
+
+      localStorage.removeItem("premiumInternshipDraft");
+      setIsApplicationSubmitted(true);
+      toast.success("Internship application submitted successfully!");
     } catch (error) {
       console.error("Submission Error:", error);
       toast.error("An error occurred while submitting your application.");
@@ -535,7 +657,7 @@ export default function PremiumInternshipApplicationForm() {
           values={values} errors={errors}
           handleChange={handleChange} handleBlur={handleBlur}
           isEditingContact={isEditingContact} handleEditProfileToggle={handleEditProfileToggle}
-          onResumeSelect={setResumeFile}
+          onResumeSelect={setResumeLink}
         />
 
         <InternshipProgramSection
@@ -556,20 +678,22 @@ export default function PremiumInternshipApplicationForm() {
         />
 
         <div className="flex flex-row flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-4 pt-2">
-          <button type="button" onClick={handleSaveAsDraft} disabled={isSavingDraft || isProceedingToPayment} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl border-2 border-[#003EA8] cursor-pointer whitespace-nowrap hover:bg-gray-50 disabled:opacity-50">
+          <button type="button" onClick={handleSaveAsDraft} disabled={isSavingDraft || isSubmittingApplication || isApplicationSubmitted} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl border-2 border-[#003EA8] cursor-pointer whitespace-nowrap hover:bg-gray-50 disabled:opacity-50">
             {isSavingDraft && <Loader2 size={18} className="animate-spin text-[#003EA8]" />}
             <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-[#003EA8]">{isSavingDraft ? "Saving..." : "Save as Draft"}</span>
           </button>
-          <button type="button" onClick={handleSaveAndContinue} disabled={isSavingDraft || isProceedingToPayment} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl bg-gradient-to-b from-[#003996] to-[#005DF6] hover:from-[#002e7a] hover:to-[#004bb5] cursor-pointer whitespace-nowrap disabled:opacity-50">
-            {isProceedingToPayment ? (
+          <button type="button" onClick={handleSaveAndContinue} disabled={isSavingDraft || isSubmittingApplication || isApplicationSubmitted} className="flex items-center justify-center gap-2 px-5 sm:px-6 h-[46px] sm:h-[53px] rounded-xl bg-gradient-to-b from-[#003996] to-[#005DF6] hover:from-[#002e7a] hover:to-[#004bb5] cursor-pointer whitespace-nowrap disabled:opacity-50">
+            {isSubmittingApplication ? (
               <>
                 <Loader2 size={18} className="animate-spin text-white" />
                 <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">Processing...</span>
               </>
             ) : (
               <>
-                <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">Proceed to Payment</span>
-                <ArrowRight size={16} className="text-white sm:w-[18px] sm:h-[18px]" />
+                <span className="font-inter font-semibold text-[14px] sm:text-[18px] text-white">
+                  {isApplicationSubmitted ? "Application Submitted" : "Submit Application"}
+                </span>
+                {!isApplicationSubmitted && <ArrowRight size={16} className="text-white sm:w-[18px] sm:h-[18px]" />}
               </>
             )}
           </button>
@@ -578,3 +702,4 @@ export default function PremiumInternshipApplicationForm() {
     </div>
   );
 }
+

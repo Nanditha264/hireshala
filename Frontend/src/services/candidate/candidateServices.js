@@ -201,10 +201,7 @@ async function getPremiumApplication() {
 
 async function addPremiumApplication(data) {
   try {
-    const response = await PrivateApi.patch(
-      "/premium/application",
-      data,
-    );
+    const response = await PrivateApi.post("/premium/application", data);
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);

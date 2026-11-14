@@ -1,176 +1,160 @@
-import React, { useState, useEffect } from "react";
-import { X, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
-import toast from "react-hot-toast";
-import Select from "../../../../../components/Common_ui/Select/Select";
-import { getCandidateEmail, addPremiumApplication } from "../../../../../services/candidate/candidateServices";
 
-const DOMAINS = [
-  "Web Development",
-  "Mobile App Development",
-  "Artificial Intelligence (Al)",
-  "Machine Learning",
-  "Data Analytics",
-  "Cloud Computing",
-  "Cyber Security",
-  "Site Reliability Engineering (SRE)",
-  "Full Stack Development",
-  "Data Administration",
-  "Product Management",
-  "Finance",
-  "Sales",
-  "Human Resource",
-  "Business Development",
-  "Graphic Design",
-  "ERP & SAP",
-  "Oracle Technologies",
-  "CRM Management",
-  "Game Development",
-  "Animation & VFX",
-  "Media & Entertainment",
-  "Automotive Engineering",
-  "Intellectual Property (IP)",
-  "Software Development",
-  "Data Science",
-  "UI/UX Design",
-  "Digital Marketing",
-  "Others"
-];
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { X, ArrowRight, Loader2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { loadRazorpay } from "../../../../../utils/helper/loadRazorpay";
+import {
+  createInternshipProgramPaymentOrder,
+  verifyInternshipProgramPayment,
+} from "../../../../../services/student/internshipProgramPayment.service";
 
 export default function EnrollmentModal({ isOpen, onClose }) {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    whatsapp: "",
-    domain: "",
-  });
-
-  const [errors, setErrors] = useState({});
+  const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Close on Escape key
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen) {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && isOpen && !isSubmitting) {
         onClose();
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
-  // Pre-fill user information if available
   useEffect(() => {
     if (!isOpen) return;
 
-    // Check localStorage user
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        const u = JSON.parse(storedUser);
-        setFormData((prev) => ({
-          ...prev,
-          fullName: prev.fullName || u.full_name || u.name || `${u.first_name || ""} ${u.last_name || ""}`.trim(),
-          email: prev.email || u.email || "",
-          whatsapp: prev.whatsapp || u.contactNumber || u.phone || u.mobile || "",
-        }));
-      }
-    } catch {
-      // Ignore
-    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
-    // Try fetching from auth/me
-    const fetchMe = async () => {
-      try {
-        const res = await getCandidateEmail();
-        if (res?.success && res.data) {
-          const user = res.data.user || res.data;
-          setFormData((prev) => ({
-            ...prev,
-            fullName: prev.fullName || user.full_name || user.name || `${user.first_name || ""} ${user.last_name || ""}`.trim(),
-            email: prev.email || user.email || "",
-            whatsapp: prev.whatsapp || user.contactNumber || user.phone || user.mobile || "",
-          }));
-        }
-      } catch {
-        // Ignore
-      }
+    return () => {
+      document.body.style.overflow = previousOverflow;
     };
-    fetchMe();
-  }, [isOpen]);
-
-  // Lock body scroll when modal is open to prevent page scroll
-  useEffect(() => {
-    if (isOpen) {
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
-    }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
-
-  const validate = () => {
-    const errs = {};
-    if (!formData.fullName.trim()) {
-      errs.fullName = "Please enter your full name";
-    }
-    if (!formData.email.trim()) {
-      errs.email = "Please enter your email address";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      errs.email = "Please enter a valid email address";
-    }
-    if (!formData.whatsapp.trim()) {
-      errs.whatsapp = "Please enter your WhatsApp number";
-    } else if (!/^\d{10}$/.test(formData.whatsapp.trim().replace(/\D/g, ""))) {
-      errs.whatsapp = "Please enter a valid 10-digit WhatsApp number";
-    }
-    if (!formData.domain) {
-      errs.domain = "Please select a preferred domain";
-    }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
+  const handlePayment = async () => {
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
+
     try {
-      try {
-        await addPremiumApplication({
-          personalInformation: {
-            fullName: formData.fullName,
-            email: formData.email,
-            contactNumber: formData.whatsapp,
-          },
-          domain: formData.domain,
-          programType: "Internship Program",
-          serviceCharge: 10000,
-        });
-      } catch (saveErr) {
-        console.warn("Could not sync application backend:", saveErr);
+      const sdkLoaded = await loadRazorpay();
+
+      if (!sdkLoaded) {
+        throw new Error(
+          "Could not load the payment window. Check your internet connection and try again."
+        );
       }
 
-      toast.success("Enrollment details submitted! Processing payment...");
-      setTimeout(() => {
+      // Backend determines the payment amount.
+      const paymentResp = await createInternshipProgramPaymentOrder();
+      const order = paymentResp?.data?.data;
+
+      if (!paymentResp?.data?.success || !order?.id) {
+        throw new Error(
+          paymentResp?.data?.message ||
+            "Could not start the payment. Please try again."
+        );
+      }
+
+      const razorpayKey =
+        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+      if (!razorpayKey) {
+        throw new Error(
+          "Online payment is not configured. Please contact support."
+        );
+      }
+
+      const razorpay = new window.Razorpay({
+        key: razorpayKey,
+        amount: order.amount,
+        currency: order.currency || "INR",
+        name: "Hireshala",
+        description: "Premium Internship Program Enrollment",
+        order_id: order.id,
+        theme: {
+          color: "#0052CC",
+        },
+
+        modal: {
+          ondismiss: () => {
+            setIsSubmitting(false);
+            toast("Payment cancelled. You have not been charged.");
+          },
+        },
+
+        handler: async (razorpayResponse) => {
+          try {
+            const verifyResp =
+              await verifyInternshipProgramPayment({
+                razorpay_order_id:
+                  razorpayResponse.razorpay_order_id,
+                razorpay_payment_id:
+                  razorpayResponse.razorpay_payment_id,
+                razorpay_signature:
+                  razorpayResponse.razorpay_signature,
+              });
+
+            if (!verifyResp?.data?.success) {
+              throw new Error(
+                verifyResp?.data?.message ||
+                  "Payment verification failed."
+              );
+            }
+
+            toast.success(
+              "Payment successful! Complete your internship application.",
+              { duration: 5000 }
+            );
+
+            onClose();
+            navigate(
+              "/candidate/premium/internship-program/apply",
+              { replace: true }
+            );
+          } catch (error) {
+            console.error(
+              "Internship program payment verification error:",
+              error
+            );
+
+            toast.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Payment verification failed. If your account was charged, please contact support.",
+              { duration: 6000 }
+            );
+          } finally {
+            setIsSubmitting(false);
+          }
+        },
+      });
+
+      razorpay.on("payment.failed", (response) => {
         setIsSubmitting(false);
-        onClose();
-        toast.success("Ready for payment gateway integration (₹10,000)");
-      }, 1000);
-    } catch (err) {
-      console.error(err);
-      toast.error("An error occurred. Please try again.");
+
+        toast.error(
+          response?.error?.description ||
+            "Razorpay payment failed. Please try again."
+        );
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error("Internship program payment error:", error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "An error occurred while starting the payment."
+      );
+
       setIsSubmitting(false);
     }
   };
@@ -178,18 +162,22 @@ export default function EnrollmentModal({ isOpen, onClose }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onClick={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          !isSubmitting
+        ) {
+          onClose();
+        }
       }}
     >
-      {/* Modal Dialog */}
       <div
-        className="relative w-full max-w-[700px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70 transition-all animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-[520px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70"
         role="dialog"
         aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
+        aria-labelledby="enrollment-title"
+        onClick={(event) => event.stopPropagation()}
       >
-        {/* Top Bar: Badge & Close */}
         <div className="flex items-center justify-between gap-3">
           <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EEF4FF] border border-blue-100 text-[#0052CC] font-bold text-[11px] tracking-wider uppercase">
             INTERNSHIP PROGRAM
@@ -198,134 +186,56 @@ export default function EnrollmentModal({ isOpen, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] active:scale-95 text-[#64748B] hover:text-[#0F172A] flex items-center justify-center transition-all cursor-pointer"
+            disabled={isSubmitting}
+            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center disabled:opacity-50"
             aria-label="Close modal"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
-        {/* Title */}
-        <h2 className="font-black text-2xl sm:text-[28px] text-[#0F172A] tracking-[-0.025em] leading-tight mt-4">
+        <h2
+          id="enrollment-title"
+          className="font-black text-2xl sm:text-[28px] text-[#0F172A] tracking-[-0.025em] leading-tight mt-5"
+        >
           Complete Your Enrollment
         </h2>
 
-        {/* Info Paragraphs */}
-        <div className="mt-2.5 space-y-2">
-          <p className="text-[13px] sm:text-[13.5px] text-[#475569] leading-relaxed font-normal">
-            Pay <strong className="font-extrabold text-[#0052CC]">₹10,000</strong> to complete your enrollment. After successful payment, your profile will be added to the enrolled candidate list.
-          </p>
+        <p className="mt-3 text-sm text-[#475569] leading-relaxed">
+          Pay{" "}
+          <strong className="font-extrabold text-[#0052CC]">
+            ₹10,000
+          </strong>{" "}
+          to enroll in the Premium Internship Program.
+        </p>
 
-          <p className="text-[12.5px] sm:text-[13px] text-[#475569] leading-relaxed font-normal">
-            <strong className="font-bold text-[#0052CC]">30-day internship selection assurance.</strong> If not selected within 30 days, the 100% refund policy applies according to program terms.
-          </p>
-        </div>
+        <p className="mt-3 text-sm text-[#64748B] leading-relaxed">
+          After successful payment, you'll be redirected to
+          your internship application. Your available profile
+          information will be filled automatically, and you
+          can complete any missing details there.
+        </p>
 
-        {/* Enrollment Form */}
-        <form onSubmit={handleSubmit} className="mt-5 sm:mt-6 space-y-3.5 sm:space-y-4">
-          {/* Full Name */}
-          <div>
-            <label className="block text-[13px] font-bold text-[#0F172A] mb-1.5 tracking-tight">
-              Full Name *
-            </label>
-            <input
-              type="text"
-              name="fullName"
-              value={formData.fullName}
-              onChange={handleChange}
-              placeholder="Enter your full name"
-              className={`w-full h-12 rounded-xl border px-4 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] hover:border-slate-300 focus:outline-none focus:border-[#0052CC] focus:ring-4 focus:ring-[#0052CC]/10 transition-all ${errors.fullName ? "border-red-400 bg-red-50/20" : "border-[#E2E8F0] bg-white"
-                }`}
-            />
-            {errors.fullName && (
-              <p className="text-[11.5px] text-red-500 font-medium mt-1">{errors.fullName}</p>
-            )}
-          </div>
-
-          {/* Email Address */}
-          <div>
-            <label className="block text-[13px] font-bold text-[#0F172A] mb-1.5 tracking-tight">
-              Email Address *
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="Enter your email"
-              className={`w-full h-12 rounded-xl border px-4 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] hover:border-slate-300 focus:outline-none focus:border-[#0052CC] focus:ring-4 focus:ring-[#0052CC]/10 transition-all ${errors.email ? "border-red-400 bg-red-50/20" : "border-[#E2E8F0] bg-white"
-                }`}
-            />
-            {errors.email && (
-              <p className="text-[11.5px] text-red-500 font-medium mt-1">{errors.email}</p>
-            )}
-          </div>
-
-          {/* WhatsApp Number */}
-          <div>
-            <label className="block text-[13px] font-bold text-[#0F172A] mb-1.5 tracking-tight">
-              WhatsApp Number *
-            </label>
-            <input
-              type="tel"
-              name="whatsapp"
-              value={formData.whatsapp}
-              onChange={handleChange}
-              placeholder="Enter WhatsApp number"
-              maxLength={15}
-              className={`w-full h-12 rounded-xl border px-4 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] hover:border-slate-300 focus:outline-none focus:border-[#0052CC] focus:ring-4 focus:ring-[#0052CC]/10 transition-all ${errors.whatsapp ? "border-red-400 bg-red-50/20" : "border-[#E2E8F0] bg-white"
-                }`}
-            />
-            {errors.whatsapp && (
-              <p className="text-[11.5px] text-red-500 font-medium mt-1">{errors.whatsapp}</p>
-            )}
-          </div>
-
-          {/* Preferred Domain */}
-          <Select
-            label="Preferred Domain"
-            required
-            value={formData.domain}
-            onChange={(val) => {
-              setFormData((prev) => ({ ...prev, domain: val }));
-              if (errors.domain) {
-                setErrors((prev) => ({ ...prev, domain: "" }));
-              }
-            }}
-            options={DOMAINS}
-            placeholder="Select domain"
-            error={errors.domain}
-            searchable
-          />
-
-          {/* Proceed to Payment Button */}
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full h-12 sm:h-[50px] inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] disabled:opacity-75 text-white font-bold text-[14.5px] sm:text-[15.5px] rounded-xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_12px_28px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Processing Payment...</span>
-                </>
-              ) : (
-                <>
-                  <span>Proceed to Payment — ₹10,000</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Micro trust note */}
-          <div className="pt-1 flex items-center justify-center gap-1.5 text-slate-400 text-[11px] font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>256-bit encrypted • 100% money-back assurance</span>
-          </div>
-        </form>
+        <button
+          type="button"
+          onClick={handlePayment}
+          disabled={isSubmitting}
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="animate-spin" size={19} />
+              Processing...
+            </>
+          ) : (
+            <>
+              Proceed to Pay
+              <ArrowRight size={17} />
+            </>
+          )}
+        </button>
       </div>
     </div>
   );
 }
+
