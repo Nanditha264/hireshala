@@ -11,7 +11,10 @@ import FaqSection from "./components/FaqSection";
 import EnrollmentModal from "./components/EnrollmentModal";
 import InternshipEnquiryModal from "./components/InternshipEnquiryModal";
 
+
+
 export default function StudentInternshipProgram() {
+
   const [helpOpen, setHelpOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
 
@@ -30,7 +33,7 @@ export default function StudentInternshipProgram() {
 
   return (
     <main className="min-h-screen bg-[#F8FAFC] pb-16 pt-3 sm:pt-5">
-      <div className=" mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
+      <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         <HeroBanner onEnroll={handleOpenEnrollment} onHowItWorks={handleHowItWorks} />
         <ProgramOverview />
         <div id="how-it-works-section">
@@ -53,10 +56,7 @@ export default function StudentInternshipProgram() {
         </button>
       </div>
 
-      <InternshipEnquiryModal
-        isOpen={helpOpen}
-        onClose={handleCloseHelp}
-      />
+      <InternshipEnquiryModal isOpen={helpOpen} onClose={handleCloseHelp} />
 
       <EnrollmentModal
         isOpen={enrollmentOpen}
