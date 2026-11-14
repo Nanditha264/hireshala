@@ -137,16 +137,28 @@ const ApplyOpportunityPage = ({
 
   const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
 
-  const workModeStr = String(data?.workMode || infoCard?.mode || infoCard?.workMode || "").toLowerCase();
-  const postedByTypeUpper = String(data?.postedByType || "").toUpperCase();
-  const isManagedHiring =
-    postedByTypeUpper === "MANAGED_BY_HIRESHALA" ||
-    postedByTypeUpper.includes("MANAGED") ||
-    Boolean(data?.isManaged) ||
-    String(data?.badge || "").toLowerCase().includes("managed") ||
-    String(data?.managedBy || "").toLowerCase().includes("managed") ||
-    String(type || "").toLowerCase().includes("managed") ||
-    workModeStr.includes("managed");
+  const workModeStr = String(
+  data?.workMode || infoCard?.mode || infoCard?.workMode || ""
+).toLowerCase();
+
+const postedByType = String(
+  data?.postedByType ||
+  data?.rawJob?.postedByType ||
+  infoCard?.postedByType ||
+  ""
+).toUpperCase();
+
+const managedBy = String(
+  data?.managedBy || data?.rawJob?.managedBy || ""
+).toLowerCase();
+
+const isManagedHiring =
+  postedByType.includes("MANAGED") ||
+  managedBy.includes("managed by hireshala") ||
+  workModeStr.includes("managed") ||
+  Boolean(data?.isManaged || data?.rawJob?.isManaged) ||
+  String(data?.badge || "").toLowerCase().includes("managed") ||
+  String(type || "").toLowerCase().includes("managed");
 
   const executeApplicationSubmission = async () => {
     setIsSubmitting(true);
