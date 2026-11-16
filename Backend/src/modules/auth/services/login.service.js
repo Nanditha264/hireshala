@@ -13,6 +13,8 @@ import { UAParser } from "ua-parser-js";
 import Session from "../../admin/settings/models/session.model.js";
 import crypto from "node:crypto";
 import ROLES from "../../../constants/roles.constant.js";
+import Recruiter from "../../recruiter/models/recruiter.model.js";
+import { isManagedHiringRecruiter } from "../../recruiter/services/managedHiringLimits.service.js";
 
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
 
@@ -233,23 +235,46 @@ export const loginUser = async (data, requestMeta = {}) => {
   // Return Login Response
   // ==========================================
 
+  const userResponse = {
+    id: user._id,
+    email: user.email,
+    role: user.role,
+    isEmailVerified: user.isEmailVerified,
+    isActive: user.isActive,
+  };
+
+  if (user.role === ROLES.RECRUITER) {
+    const recruiter = await Recruiter.findOne({
+      $or: [{ userId: user._id }, { personalEmail: normalizedEmail }],
+    }).lean();
+
+    const isManaged = isManagedHiringRecruiter(recruiter, normalizedEmail);
+
+    if (isManaged) {
+      if (recruiter?.accountStatus === "rejected") {
+        throw new ApiError(403, "Account is disabled. Please contact the administrator.");
+      }
+      if (recruiter?.portalExpiry) {
+        const expiryDate = new Date(recruiter.portalExpiry);
+        if (!Number.isNaN(expiryDate.getTime()) && expiryDate <= new Date()) {
+          throw new ApiError(
+            403,
+            "Managed Hiring portal access has expired. Please contact the administrator."
+          );
+        }
+      }
+
+      userResponse.isManagedHiring = true;
+      userResponse.isAdminManaged = true;
+      userResponse.portalMode = "managed_hiring";
+      userResponse.managedHiringHrId = recruiter?.managedHiringHrId;
+      userResponse.jobPostingLimit = recruiter?.jobPostingLimit ?? 25;
+    }
+  }
+
   return {
-    user: {
-      id: user._id,
-
-      email: user.email,
-
-      role: user.role,
-
-      isEmailVerified:
-        user.isEmailVerified,
-
-      isActive:
-        user.isActive,
-    },
-
+    user: userResponse,
     accessToken,
-
     refreshToken,
   };
 };

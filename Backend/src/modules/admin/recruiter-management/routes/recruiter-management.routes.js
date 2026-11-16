@@ -8,11 +8,32 @@ import {
   provisionManagedRecruiterController,
 } from "../controllers/recruiter-management.controller.js";
 
+import {
+  getManagedHrAccountsController,
+  getManagedHrAccountByIdController,
+  createManagedHrAccountController,
+  updateManagedHrAccountController,
+  disableManagedHrAccountController,
+  getManagedHrOverviewController,
+} from "../controllers/managed-hr-management.controller.js";
+
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
 
 const router = express.Router();
-router.use(authMiddleware, adminMiddleware);
+
+/* =========================================================================
+   MANAGED HIRING HR PORTAL ENDPOINTS
+   ========================================================================= */
+
+router.get("/managed-hr/accounts", getManagedHrAccountsController);
+router.get("/managed-hr/overview", getManagedHrOverviewController);
+router.get("/managed-hr/accounts/:recruiterId", getManagedHrAccountByIdController);
+router.post("/managed-hr/accounts", createManagedHrAccountController);
+router.put("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
+router.patch("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
+router.delete("/managed-hr/accounts/:recruiterId", disableManagedHrAccountController);
+
 
 /**
  * @swagger

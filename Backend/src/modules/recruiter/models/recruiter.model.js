@@ -177,6 +177,27 @@ const recruiterSchema = new mongoose.Schema(
       index: true,
     },
 
+    isManagedHiringHr: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    managedHiringHrId: {
+      type: String,
+      trim: true,
+    },
+
+    jobPostingLimit: {
+      type: Number,
+      default: 25,
+    },
+
+    portalExpiry: {
+      type: Date,
+      default: null,
+    },
+
     isCompanyVerified: {
       type: Boolean,
       default: false,
