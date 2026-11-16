@@ -15,15 +15,21 @@ const companySchema = new mongoose.Schema(
     },
     industry: {
       type: String,
-      required: [true, "Industry is required"],
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
       trim: true,
       maxlength: 100,
+      default: "Technology",
     },
     officialEmail: {
       type: String,
-      required: [true, "Official email is required"],
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
       lowercase: true,
       trim: true,
+      default: "",
     },
     isEmailVerified: {
       type: Boolean,
@@ -36,8 +42,11 @@ const companySchema = new mongoose.Schema(
     },
     contactNumber: {
       type: String,
-      required: [true, "Contact number is required"],
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
       trim: true,
+      default: "",
     },
     whatsappNumber: {
       type: String,
@@ -46,8 +55,11 @@ const companySchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      required: [true, "Location is required"],
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
       trim: true,
+      default: "Global",
     },
     headquartersLocation: {
       type: String,
@@ -126,13 +138,19 @@ const companySchema = new mongoose.Schema(
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      required: true,
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
       refPath: "createdByModel",
+      default: null,
     },
     createdByModel: {
       type: String,
       enum: ["Recruiter", "Admin"],
-      required: true,
+      required: function () {
+        return !this.isWebsiteLogo;
+      },
+      default: "Admin",
     },
     recruiterId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -143,6 +161,16 @@ const companySchema = new mongoose.Schema(
     showOnWebsite: {
       type: Boolean,
       default: false,
+    },
+    isWebsiteLogo: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    logoKey: {
+      type: String,
+      trim: true,
+      default: "",
     },
   },
   {
@@ -164,6 +192,10 @@ companySchema.index({
   verificationStatus: 1,
 });
 companySchema.index({
+  showOnWebsite: 1,
+});
+companySchema.index({
+  isWebsiteLogo: 1,
   showOnWebsite: 1,
 });
 const Company = mongoose.model("Company", companySchema);

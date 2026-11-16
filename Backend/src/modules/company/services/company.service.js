@@ -18,6 +18,11 @@ import {
   getAllCompanyLogos,
   getHomepageLogos,
   updateCompanyHomepageVisibility,
+  getAdminWebsiteLogos,
+  createWebsiteLogoRepo,
+  updateWebsiteLogoRepo,
+  deleteWebsiteLogoRepo,
+  updateWebsiteLogoVisibilityRepo,
   getDirectoryCompanies,
   getDirectoryCompaniesCount,
   getNotListedCompanies,
@@ -969,6 +974,81 @@ export const updateCompanyHomepageVisibilityService = async (
       message: error.message,
     });
 
+    throw error;
+  }
+};
+
+/*
+ * Get all Website Logos for Admin Tab
+ */
+export const getWebsiteLogosService = async () => {
+  try {
+    return await getAdminWebsiteLogos();
+  } catch (error) {
+    logger.error("Failed to fetch admin website logos", { message: error.message });
+    throw error;
+  }
+};
+
+/*
+ * Create Website Logo (Admin)
+ */
+export const createWebsiteLogoService = async (data, adminId) => {
+  try {
+    if (!data.name && !data.organizationName) {
+      throw new ApiError(400, "Company name is required.");
+    }
+    return await createWebsiteLogoRepo(data, adminId);
+  } catch (error) {
+    logger.error("Failed to create website logo", { message: error.message });
+    throw error;
+  }
+};
+
+/*
+ * Update Website Logo (Admin)
+ */
+export const updateWebsiteLogoService = async (id, data) => {
+  try {
+    const updated = await updateWebsiteLogoRepo(id, data);
+    if (!updated) {
+      throw new ApiError(404, "Website logo record not found.");
+    }
+    return updated;
+  } catch (error) {
+    logger.error("Failed to update website logo", { id, message: error.message });
+    throw error;
+  }
+};
+
+/*
+ * Delete Website Logo (Admin)
+ */
+export const deleteWebsiteLogoService = async (id) => {
+  try {
+    const deleted = await deleteWebsiteLogoRepo(id);
+    if (!deleted) {
+      throw new ApiError(404, "Website logo record not found.");
+    }
+    return deleted;
+  } catch (error) {
+    logger.error("Failed to delete website logo", { id, message: error.message });
+    throw error;
+  }
+};
+
+/*
+ * Update Website Logo Visibility (Admin)
+ */
+export const updateWebsiteLogoVisibilityService = async (id, showOnWebsite) => {
+  try {
+    const updated = await updateWebsiteLogoVisibilityRepo(id, showOnWebsite);
+    if (!updated) {
+      throw new ApiError(404, "Website logo record not found.");
+    }
+    return updated;
+  } catch (error) {
+    logger.error("Failed to update website logo visibility", { id, showOnWebsite, message: error.message });
     throw error;
   }
 };

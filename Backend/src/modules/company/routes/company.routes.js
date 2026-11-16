@@ -16,6 +16,11 @@ import {
   getAllCompanyLogosController,
   getHomepageLogosController,
   updateCompanyHomepageVisibilityController,
+  getWebsiteLogosController,
+  createWebsiteLogoController,
+  updateWebsiteLogoController,
+  deleteWebsiteLogoController,
+  updateWebsiteLogoVisibilityController,
   updateCompanyController,
   uploadCompanyLogoController,
   verifyCompanyController,
@@ -460,6 +465,16 @@ router.get("/logos", getAllCompanyLogosController);
  *         description: Homepage company logos fetched successfully
  */
 router.get("/homepage-logos", getHomepageLogosController);
+
+/* -------------------------------------------------------------------------- */
+/*                     Website Logos CRUD (Admin & Public)                    */
+/* -------------------------------------------------------------------------- */
+
+router.get("/website-logos", getWebsiteLogosController);
+router.post("/website-logos", authMiddleware, adminMiddleware, createWebsiteLogoController);
+router.put("/website-logos/:id", authMiddleware, adminMiddleware, updateWebsiteLogoController);
+router.patch("/website-logos/:id/visibility", authMiddleware, adminMiddleware, updateWebsiteLogoVisibilityController);
+router.delete("/website-logos/:id", authMiddleware, adminMiddleware, deleteWebsiteLogoController);
 
 /* -------------------------------------------------------------------------- */
 /*                           7.5 Get Current Recruiter Company                */
