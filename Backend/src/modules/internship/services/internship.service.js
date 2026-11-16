@@ -5,6 +5,10 @@ import {
 } from "../models/internship.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import {
+  isManagedHiringRecruiter,
+  enforceManagedHiringHrAccess,
+} from "../../recruiter/services/managedHiringLimits.service.js";
+import {
   INTERNSHIP_ERROR_CODES as CODES,
   logUnexpected,
   toClientError,
@@ -49,7 +53,9 @@ const buildPagination = (page, limit, total) => ({
 });
 
 const findRecruiterByUserId = async (userId) => {
-  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged personalEmail");
+  const recruiter = await Recruiter.findOne({ userId }).select(
+    "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail"
+  );
 
   if (!recruiter) {
     throw new ApiError(
@@ -148,12 +154,12 @@ export const createInternshipService = async (
 
     const recruiter = await findRecruiterByUserId(user.id);
 
+    // Enforce limits and expiry for managed hiring HR
+    await enforceManagedHiringHrAccess(recruiter, user.email);
+
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
     // queue — their internships go straight to PUBLISHED immediately.
-    const isAdminManaged =
-      recruiter.isAdminManaged === true ||
-      user.email === "recruiter@hireshala.com" ||
-      recruiter.personalEmail === "recruiter@hireshala.com";
+    const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
     const resolvedStatus =
       internshipData.status === INTERNSHIP_STATUS.DRAFT
@@ -270,9 +276,7 @@ export const updateInternshipService = async (
       );
     }
 
-    const isAdminManaged =
-      recruiter.isAdminManaged === true ||
-      recruiter.personalEmail === "recruiter@hireshala.com";
+    const isAdminManaged = isManagedHiringRecruiter(recruiter, user?.email);
 
     if (
       !isAdminManaged &&
@@ -367,33 +371,38 @@ export const deleteInternshipService = async (internshipId, user) => {
 
     const internship = await findInternshipById(internshipId);
 
+    if (!internship) {
+      throw new ApiError(404, "Internship not found.", CODES.NOT_FOUND);
+    }
+
     if (!isAdmin) {
       const recruiter = await findRecruiterByUserId(user.id);
 
-      if (
-        internship &&
-        internship.recruiterId.toString() !== recruiter._id.toString()
-      ) {
+      const isManagedHr =
+        recruiter?.isAdminManaged ||
+        recruiter?.isManagedHiringHr ||
+        isManagedHiringRecruiter(recruiter, user?.email);
+
+      const internRecruiterId = internship?.recruiterId ? internship.recruiterId.toString() : null;
+      const isOwner = recruiter && internRecruiterId && internRecruiterId === recruiter._id.toString();
+
+      if (!isOwner && !isManagedHr) {
         throw new ApiError(
           403,
           "You are not authorized to delete this internship.",
           CODES.NOT_OWNER,
         );
       }
-    }
 
-    if (!internship) {
-      throw new ApiError(404, "Internship not found.", CODES.NOT_FOUND);
-    }
+      const applications = await countInternshipApplications(internship._id);
 
-    const applications = await countInternshipApplications(internship._id);
-
-    if (applications > 0) {
-      throw new ApiError(
-        409,
-        "This internship already has applications and cannot be deleted.",
-        CODES.HAS_APPLICATIONS,
-      );
+      if (applications > 0 && !isManagedHr) {
+        throw new ApiError(
+          409,
+          "This internship already has applications and cannot be deleted.",
+          CODES.HAS_APPLICATIONS,
+        );
+      }
     }
 
     return await deleteInternship(internshipId);

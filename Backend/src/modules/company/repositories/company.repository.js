@@ -126,9 +126,59 @@ export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
     orConditions.push({ officialEmail: recruiterEmail.toLowerCase() });
   }
 
-  return await Company.findOne({
+  let company = await Company.findOne({
     $or: orConditions,
   });
+
+  if (!company) {
+    try {
+      const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
+      const isValidObjId = mongoose.Types.ObjectId.isValid(recruiterIdOrUserId);
+      const rec = await Recruiter.findOne({
+        $or: [
+          { userId: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId },
+          { _id: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : null },
+        ],
+      });
+
+      const { isManagedHiringRecruiter } = await import(
+        "../../recruiter/services/managedHiringLimits.service.js"
+      );
+
+      if (
+        rec &&
+        (rec.isAdminManaged ||
+          rec.isManagedHiringHr ||
+          isManagedHiringRecruiter(rec, rec.personalEmail || rec.companyEmail))
+      ) {
+        company = await Company.findOne({
+          $or: [
+            { organizationName: "HireShala Managed Hiring" },
+            { organizationName: "HireShala" },
+            { officialEmail: "recruiter@hireshala.com" },
+          ],
+        });
+
+        if (!company) {
+          company = await Company.create({
+            organizationName: rec.companyName || "HireShala Managed Hiring",
+            industry: "Human Resources / Staffing",
+            officialEmail: rec.personalEmail || "recruiter@hireshala.com",
+            contactNumber: rec.contactNumber || "9876543210",
+            location: "India",
+            verificationStatus: "VERIFIED",
+            createdBy: rec._id,
+            createdByModel: "Recruiter",
+            recruiterId: rec._id,
+          });
+        }
+      }
+    } catch (autoErr) {
+      console.warn("Auto-company lookup fallback error:", autoErr?.message);
+    }
+  }
+
+  return company;
 };
 
 /* -------------------------------------------------------------------------- */

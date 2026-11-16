@@ -89,8 +89,21 @@ router.use("/recruiters",
 );
 
 router.use("/recruiter-management",
-  authMiddleware,
-  requireAdminModulePermission("recruiter-account-management"),
+  (req, res, next) => {
+    const isManagedHr =
+      req.path.startsWith("/managed-hr") ||
+      req.url.startsWith("/managed-hr") ||
+      req.originalUrl?.includes("/managed-hr");
+
+    if (isManagedHr) {
+      return next();
+    }
+
+    return authMiddleware(req, res, () => {
+      if (req.user?.role === "admin" || req.user?.role === ROLES.ADMIN) return next();
+      return requireAdminModulePermission("recruiter-account-management")(req, res, next);
+    });
+  },
   recruiterManagementRoutes
 );
 
