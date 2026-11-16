@@ -1,4 +1,5 @@
- import User from "../../auth/models/user.model.js";
+ import mongoose from "mongoose";
+import User from "../../auth/models/user.model.js";
 
 import {
     createRecruiter
@@ -49,6 +50,29 @@ export const registerRecruiter = async(data)=>{
 
     // });
 
+    // If companyId is provided, validate it first before creating user
+    let selectedCompany = null;
+    if (data.companyId !== undefined && data.companyId !== null && data.companyId !== "") {
+      if (!mongoose.Types.ObjectId.isValid(data.companyId)) {
+        throw new ApiError(400, "Invalid Company Id");
+      }
+      const Company = (await import("../../company/models/company.model.js")).default;
+      const { COMPANY_VERIFICATION_STATUS } = await import("../../company/models/company.model.js");
+      selectedCompany = await Company.findById(data.companyId);
+      if (!selectedCompany) {
+        throw new ApiError(404, "Company not found");
+      }
+      if (selectedCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
+        throw new ApiError(400, "Selected company is pending verification. Only verified companies can be selected.");
+      }
+      if (selectedCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.REJECTED) {
+        throw new ApiError(400, "Selected company is rejected. Only verified companies can be selected.");
+      }
+      if (selectedCompany.verificationStatus !== COMPANY_VERIFICATION_STATUS.VERIFIED) {
+        throw new ApiError(400, "Selected company is not verified. Only verified companies can be selected.");
+      }
+    }
+
     console.log("Data Received:", data);
     const createdUser = await User.create({
     email,
@@ -60,17 +84,63 @@ export const registerRecruiter = async(data)=>{
 
 
     // Create Recruiter Profile
- const recruiter = await createRecruiter({
+    const recruiterPayload = {
+      userId: createdUser._id,
+      firstName,
+      lastName,
+      companyName: selectedCompany ? selectedCompany.organizationName : companyName,
+    };
 
-        userId: createdUser._id,
+    if (selectedCompany) {
+      recruiterPayload.companyId = selectedCompany._id;
+    }
 
-        firstName,
+    const recruiter = await createRecruiter(recruiterPayload);
 
-        lastName,
+    // If company was unlisted, create PENDING company document so it appears in Admin Not Listed
+    if (!selectedCompany && companyName && typeof companyName === "string" && companyName.trim()) {
+      try {
+        const Company = (await import("../../company/models/company.model.js")).default;
+        const { COMPANY_VERIFICATION_STATUS } = await import("../../company/models/company.model.js");
+        const { normalizeCompanyName } = await import("../../company/services/company.service.js");
 
-        companyName
+        const unlistedTrimmed = companyName.trim();
+        const norm = normalizeCompanyName(unlistedTrimmed);
+        const escaped = (norm || unlistedTrimmed).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const nameRegex = new RegExp(`^${escaped}$`, "i");
 
- });
+        let existingComp = await Company.findOne({
+          organizationName: { $regex: nameRegex },
+        });
+
+        if (!existingComp) {
+          existingComp = await Company.create({
+            organizationName: unlistedTrimmed,
+            industry: "Technology",
+            officialEmail: email.toLowerCase().trim(),
+            contactNumber: "0000000000",
+            location: "India",
+            verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+            createdBy: recruiter._id,
+            createdByModel: "Recruiter",
+            recruiterId: recruiter._id,
+            showOnWebsite: false,
+          });
+        }
+
+        const Recruiter = (await import("../models/recruiter.model.js")).default;
+        await Recruiter.findByIdAndUpdate(recruiter._id, {
+          $set: {
+            companyId: existingComp._id,
+            companyName: existingComp.organizationName,
+          },
+        });
+        recruiter.companyId = existingComp._id;
+        recruiter.companyName = existingComp.organizationName;
+      } catch (compErr) {
+        console.error("Failed to auto-create pending company on signup:", compErr);
+      }
+    }
  await createWelcomeNotification(createdUser, { source: "recruiter-signup" });
  console.log("Recruiter Created:", recruiter);
 

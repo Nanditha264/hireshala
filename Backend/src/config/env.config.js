@@ -89,4 +89,3 @@ if (!env.JWT_SECRET) {
 }
 
 export default env;
-

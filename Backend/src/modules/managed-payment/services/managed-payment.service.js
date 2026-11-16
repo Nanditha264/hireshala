@@ -67,21 +67,40 @@ const loadOpportunity = async (opportunityType, opportunityId) => {
 };
 
 /** The fee comes from the admin-managed pricing record, with a default fallback if unseeded. */
+
+
 const getApplicationFee = async () => {
+  let pricing;
+
   try {
-    const pricing = await PricingModel.findOne({
+    pricing = await PricingModel.findOne({
       key: PRICING_KEYS.PREMIUM_OPPORTUNITY,
       isActive: true,
     }).lean();
-
-    if (pricing && Number(pricing.price) > 0) {
-      return { amount: Number(pricing.price), currency: pricing.currency || "INR" };
-    }
   } catch (error) {
-    // Database query fallback
+    throw new ApiError(
+      503,
+      "Premium opportunity pricing is temporarily unavailable.",
+      "PRICING_UNAVAILABLE"
+    );
   }
 
-  return { amount: 199, currency: "INR" };
+  if (
+    !pricing ||
+    !Number.isFinite(Number(pricing.price)) ||
+    Number(pricing.price) <= 0
+  ) {
+    throw new ApiError(
+      503,
+      "Premium opportunity pricing is not configured.",
+      "PRICING_NOT_CONFIGURED"
+    );
+  }
+
+  return {
+    amount: Number(pricing.price),
+    currency: pricing.currency || "INR",
+  };
 };
 
 const findExistingApplication = (userId, opportunityType, opportunityId) =>

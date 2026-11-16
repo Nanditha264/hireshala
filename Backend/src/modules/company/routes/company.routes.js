@@ -20,6 +20,9 @@ import {
   uploadCompanyLogoController,
   verifyCompanyController,
   deleteCompanyController,
+  getDirectoryCompaniesController,
+  getNotListedCompaniesController,
+  promoteCompanyController,
 
   /* ---------------------------------------------------------------------- */
   /* Admin Controllers                                                       */
@@ -60,6 +63,9 @@ import {
   validateExportCompanyQuery,
   validateUpdateHomepageVisibilityParams,
   validateUpdateHomepageVisibilityBody,
+  validateDirectoryQuery,
+  validateNotListedQuery,
+  validatePromoteCompany,
 } from "../validations/company.validation.js";
 
 const router = express.Router();
@@ -462,6 +468,28 @@ router.get("/homepage-logos", getHomepageLogosController);
 router.get("/my", authMiddleware, getMyCompanyController);
 
 /* -------------------------------------------------------------------------- */
+/*                           7.6 Get Company Directory                        */
+/* -------------------------------------------------------------------------- */
+
+router.get(
+  "/directory",
+  validateDirectoryQuery,
+  getDirectoryCompaniesController,
+);
+
+/* -------------------------------------------------------------------------- */
+/*                           7.7 Get Not Listed Companies (Admin)             */
+/* -------------------------------------------------------------------------- */
+
+router.get(
+  "/not-listed",
+  authMiddleware,
+  adminMiddleware,
+  validateNotListedQuery,
+  getNotListedCompaniesController,
+);
+
+/* -------------------------------------------------------------------------- */
 /*                           8. Get Company By Id                             */
 /* -------------------------------------------------------------------------- */
 
@@ -503,7 +531,7 @@ router.get(
   "/:id",
   authMiddleware,
   validateCompanyParams,
-  companyOwnerMiddleware,
+  adminOrCompanyOwnerMiddleware,
   getCompanyByIdController,
 );
 
@@ -663,7 +691,50 @@ router.patch(
   authMiddleware,
   adminMiddleware,
   validateCompanyParams,
+  validatePromoteCompany,
   verifyCompanyController,
+);
+
+/* -------------------------------------------------------------------------- */
+/*                       11.4 Promote Company (Admin)                         */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * @swagger
+ * /api/v1/companies/{id}/promote:
+ *   patch:
+ *     summary: Promote pending company to directory (Admin)
+ *     tags: [Company]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Company promoted to directory successfully
+ *       400:
+ *         description: Invalid company id
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: Company not found
+ *       409:
+ *         description: Conflict
+ */
+
+router.patch(
+  "/:id/promote",
+  authMiddleware,
+  adminMiddleware,
+  validateCompanyParams,
+  validatePromoteCompany,
+  promoteCompanyController,
 );
 
 /* -------------------------------------------------------------------------- */
@@ -714,6 +785,9 @@ router.patch(
   adminMiddleware,
   validateUpdateHomepageVisibilityParams,
   validateUpdateHomepageVisibilityBody,
+  validateDirectoryQuery,
+  validateNotListedQuery,
+  validatePromoteCompany,
   updateCompanyHomepageVisibilityController,
 );
 
@@ -723,6 +797,9 @@ router.patch(
   adminMiddleware,
   validateUpdateHomepageVisibilityParams,
   validateUpdateHomepageVisibilityBody,
+  validateDirectoryQuery,
+  validateNotListedQuery,
+  validatePromoteCompany,
   updateCompanyHomepageVisibilityController,
 );
 
@@ -766,8 +843,8 @@ router.patch(
 router.delete(
   "/:id",
   authMiddleware,
+  adminMiddleware,
   validateCompanyParams,
-  adminOrCompanyOwnerMiddleware,
   deleteCompanyController,
 );
 

@@ -18,7 +18,7 @@ import internshipListRoutes from "./internship-list/index.js";
 import premiumManagementRoutes from "./premium-management/index.js";
 import candidateManagementRoutes from "./candidate-management/index.js";
 import { authMiddleware } from "../../middlewares/auth.middleware.js";
-import { autoAuditLogMiddleware } from "../../middlewares/audit-log.middleware.js";
+// import { autoAuditLogMiddleware } from "../../middlewares/audit-log.middleware.js";
 import dashboardRouter from "./dashboard/routes/dashboard.routes.js";
 
 // Newly implemented modules
@@ -45,7 +45,7 @@ router.post("/signup",
    ========================================================================= */
 
 // Auto-record audit logs for all successful mutating admin requests
-router.use(autoAuditLogMiddleware);
+// router.use(autoAuditLogMiddleware);
 
 router.use("/profile", 
   authMiddleware, 
