@@ -4,6 +4,7 @@ import logger from "../../../config/logger.config.js";
 import { ROLES } from "../../../constants/roles.constant.js";
 
 import Company, { COMPANY_VERIFICATION_STATUS } from "../models/company.model.js";
+import { validateWebsiteLogoPayload } from "../utils/websiteLogo.validation.js";
 
 import {
   /* ------------------------------------------------------------------------ */
@@ -995,6 +996,7 @@ export const getWebsiteLogosService = async () => {
  */
 export const createWebsiteLogoService = async (data, adminId) => {
   try {
+    validateWebsiteLogoPayload(data);
     if (!data.name && !data.organizationName) {
       throw new ApiError(400, "Company name is required.");
     }
@@ -1010,6 +1012,7 @@ export const createWebsiteLogoService = async (data, adminId) => {
  */
 export const updateWebsiteLogoService = async (id, data) => {
   try {
+    validateWebsiteLogoPayload(data);
     const updated = await updateWebsiteLogoRepo(id, data);
     if (!updated) {
       throw new ApiError(404, "Website logo record not found.");
