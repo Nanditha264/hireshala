@@ -3,7 +3,6 @@ import { getRedisClient } from "../config/redis.config.js";
 import env from "../config/env.config.js";
 
 const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // 7 days
-const memoryTokens = new Map();
 
 /**
  * Generate Redis key for a user's refresh token.
@@ -16,7 +15,10 @@ const getRefreshTokenKey = (userId) => {
 };
 
 /**
- * Store refresh token in Redis with in-memory fallback.
+ * Store refresh token in Redis.
+ *
+ * The actual refresh token is stored as-is here
+ * to preserve the current application's behavior.
  */
 export const storeRefreshToken = async (
   userId,
@@ -28,20 +30,19 @@ export const storeRefreshToken = async (
     if (!env.REDIS_ENABLED) {
       return true;
     }
-    memoryTokens.set(userId, { token: refreshToken, expiresAt: Date.now() + REFRESH_TOKEN_TTL * 1000 });
-    return true;
+    throw new ApiError(
+      503,
+      "Redis service is unavailable",
+    );
   }
 
-  try {
-    const key = getRefreshTokenKey(userId);
-    await redis.set(key, refreshToken, {
-      EX: REFRESH_TOKEN_TTL,
-    });
-    return true;
-  } catch (err) {
-    memoryTokens.set(userId, { token: refreshToken, expiresAt: Date.now() + REFRESH_TOKEN_TTL * 1000 });
-    return true;
-  }
+  const key = getRefreshTokenKey(userId);
+
+  await redis.set(key, refreshToken, {
+    EX: REFRESH_TOKEN_TTL,
+  });
+
+  return true;
 };
 
 /**
@@ -54,43 +55,37 @@ export const getRefreshToken = async (userId) => {
     if (!env.REDIS_ENABLED) {
       return null;
     }
-    const record = memoryTokens.get(userId);
-    if (!record || record.expiresAt < Date.now()) {
-      memoryTokens.delete(userId);
-      return null;
-    }
-    return record.token;
+    throw new ApiError(
+      503,
+      "Redis service is unavailable",
+    );
   }
 
-  try {
-    const key = getRefreshTokenKey(userId);
-    return await redis.get(key);
-  } catch (err) {
-    const record = memoryTokens.get(userId);
-    return record ? record.token : null;
-  }
+  const key = getRefreshTokenKey(userId);
+
+  return await redis.get(key);
 };
 
 /**
  * Delete refresh token from Redis.
  */
 export const deleteRefreshToken = async (userId) => {
-  memoryTokens.delete(userId);
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
     if (!env.REDIS_ENABLED) {
       return true;
     }
-    return true;
+    throw new ApiError(
+      503,
+      "Redis service is unavailable",
+    );
   }
 
-  try {
-    const key = getRefreshTokenKey(userId);
-    await redis.del(key);
-  } catch (err) {
-    // Ignore error
-  }
+  const key = getRefreshTokenKey(userId);
+
+  await redis.del(key);
+
   return true;
 };
 

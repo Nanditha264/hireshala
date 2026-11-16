@@ -22,10 +22,6 @@ import ApiError from "../../../utils/apiError.util.js";
 import { ROLES } from "../../../constants/roles.constant.js";
 
 import { JOB_POSTED_BY_TYPES, JOB_STATUS } from "../models/job.model.js";
-import {
-  isManagedHiringRecruiter,
-  enforceManagedHiringHrAccess,
-} from "../../recruiter/services/managedHiringLimits.service.js";
 
 import { findCompanyByRecruiterId } from "../../company/repositories/company.repository.js";
 
@@ -106,23 +102,21 @@ export const createJobService = async (jobData, user) => {
     // Recruiter profile
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select(
-      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail"
-    );
+    }).select("_id isAdminManaged personalEmail");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
     }
-
-    // Enforce limits and expiry for managed hiring HR
-    await enforceManagedHiringHrAccess(recruiter, user.email);
 
     jobData.companyId = company._id;
     jobData.recruiterId = recruiter._id;
 
     // Admin-managed recruiters (HireShala-managed portal) bypass review
     // and are posted as MANAGED_BY_HIRESHALA so they display on /premium-opportunities.
-    const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
     if (isAdminManaged) {
       jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
@@ -174,7 +168,10 @@ export const updateJobService = async (jobId, updateData, user) => {
       throw new ApiError(403, "You are not authorized to update this job.");
     }
 
-    const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
     const currentStatus = job.status;
 
@@ -229,7 +226,7 @@ export const updateJobService = async (jobId, updateData, user) => {
 export const deleteJobService = async (jobId, userId) => {
   const recruiter = await Recruiter.findOne({
     userId,
-  }).select("_id personalEmail companyEmail isAdminManaged isManagedHiringHr");
+  }).select("_id");
 
   if (!recruiter) {
     throw new ApiError(404, "Recruiter profile not found.");
@@ -241,16 +238,8 @@ export const deleteJobService = async (jobId, userId) => {
     throw new ApiError(404, "Job not found");
   }
 
-  const isManagedHr =
-    recruiter.isAdminManaged ||
-    recruiter.isManagedHiringHr ||
-    isManagedHiringRecruiter(recruiter, recruiter.personalEmail || recruiter.companyEmail);
-
   // Check recruiter owns the job
-  const jobRecruiterId = job.recruiterId ? job.recruiterId.toString() : null;
-  const isOwner = jobRecruiterId && jobRecruiterId === recruiter._id.toString();
-
-  if (!isOwner && !isManagedHr) {
+  if (job.recruiterId.toString() !== recruiter._id.toString()) {
     throw new ApiError(403, "You are not the owner of this job");
   }
 

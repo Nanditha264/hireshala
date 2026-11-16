@@ -20,7 +20,6 @@
 
   import ApiResponse from "../../../utils/apiResponse.util.js";
   import asyncHandler from "../../../utils/asyncHandler.util.js";
-  import { isManagedHiringRecruiter } from "../services/managedHiringLimits.service.js";
 
   /*
   ==================================================
@@ -61,11 +60,10 @@
     const recruiter = await getRecruiterProfile(req.user.id);
     const profileObj = recruiter?.toObject ? recruiter.toObject() : { ...recruiter };
 
-    const isManaged = isManagedHiringRecruiter(profileObj, req.user?.email);
+    const isManaged = profileObj.isAdminManaged === true;
 
     if (isManaged) {
       profileObj.isManagedHiring = true;
-      profileObj.isManagedHiringHr = true;
       profileObj.isAdminManaged = true;
       profileObj.portalMode = "managed_hiring";
     }
