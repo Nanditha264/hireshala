@@ -76,11 +76,15 @@ const companyBaseSchema = z
       emptyStringToUndefined,
       z.string().trim().max(100).optional().default("Technology"),
     ),
-    officialEmail: z
-      .string()
-      .trim()
-      .email("Invalid email format")
-      .transform((email) => email.toLowerCase()),
+    officialEmail: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .email("Invalid email format")
+        .transform((email) => email.toLowerCase())
+        .optional(),
+    ),
 
     companyDescription: z.preprocess(
       emptyStringToUndefined,
@@ -136,6 +140,51 @@ const companyBaseSchema = z
       z.string().trim().max(50).optional(),
     ),
 
+    companyType: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+
+    companyName: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+
+    companyWebsite: optionalUrlSchema,
+
+    companyIcon: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().optional(),
+    ),
+
+    contactEmail: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email("Invalid email format").optional(),
+    ),
+
+    workEmail: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email("Invalid email format").optional(),
+    ),
+
+    establishedYear: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.string().trim().max(50).optional(),
+    ),
+
+    companyId: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .refine(
+          (val) => !val || mongoose.Types.ObjectId.isValid(val),
+          "Invalid Company Id",
+        )
+        .optional()
+        .nullable(),
+    ),
+
     linkedin: optionalUrlSchema,
 
     instagram: optionalUrlSchema,
@@ -154,8 +203,18 @@ const companyBaseSchema = z
 /*                         Recruiter Create Schema                            */
 /* -------------------------------------------------------------------------- */
 
-// Recruiter creates their company.
-export const createCompanySchema = companyBaseSchema;
+// Recruiter selects existing verified company from directory by companyId
+export const companySelectionSchema = z
+  .object({
+    companyId: objectIdSchema,
+  })
+  .passthrough();
+
+// Recruiter creates their company or selects existing company.
+export const createCompanySchema = z.union([
+  companySelectionSchema,
+  companyBaseSchema,
+]);
 
 /* -------------------------------------------------------------------------- */
 /*                           Admin Create Schema                              */
@@ -187,7 +246,7 @@ export const companyQuerySchema = z
 
     limit: z.preprocess(
       emptyStringToUndefined,
-      z.coerce.number().int().min(1).max(50).default(10),
+      z.coerce.number().int().min(1).max(100).default(10),
     ),
 
     search: optionalFilterSchema("Search"),
@@ -342,4 +401,116 @@ export const validateUpdateHomepageVisibilityBody = parseRequestPart(
 export const validateUpdateHomepageVisibilityParams = parseRequestPart(
   companyVisibilityParamSchema,
   "params",
+);
+
+/* -------------------------------------------------------------------------- */
+/*                     Directory & Not Listed Schemas                         */
+/* -------------------------------------------------------------------------- */
+
+export const directoryQuerySchema = z
+  .object({
+    page: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().int().min(1).default(1),
+    ),
+    limit: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().int().min(1).max(100).default(10),
+    ),
+    search: optionalFilterSchema("Search"),
+    companyType: optionalFilterSchema("Company Type"),
+    industry: optionalFilterSchema("Industry"),
+  })
+  .transform((query) =>
+    Object.fromEntries(
+      Object.entries(query).filter(([, value]) => value !== undefined),
+    ),
+  );
+
+export const notListedQuerySchema = z
+  .object({
+    page: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().int().min(1).default(1),
+    ),
+    limit: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().int().min(1).max(100).default(10),
+    ),
+    search: optionalFilterSchema("Search"),
+  })
+  .transform((query) =>
+    Object.fromEntries(
+      Object.entries(query).filter(([, value]) => value !== undefined),
+    ),
+  );
+
+export const promoteCompanySchema = z
+  .object({
+    organizationName: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().min(2, "Company name must be at least 2 characters").max(100).optional(),
+    ),
+    companyName: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().min(2, "Company name must be at least 2 characters").max(100).optional(),
+    ),
+    companyType: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+    industry: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(100).optional(),
+    ),
+    website: optionalUrlSchema,
+    companyWebsite: optionalUrlSchema,
+    location: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(200).optional(),
+    ),
+    logo: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().optional(),
+    ),
+    companyIcon: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().optional(),
+    ),
+    officialEmail: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email("Invalid email format").optional(),
+    ),
+    contactEmail: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email("Invalid email format").optional(),
+    ),
+    fullAddress: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().max(500).optional(),
+    ),
+    yearFounded: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.string().trim().max(50).optional(),
+    ),
+    establishedYear: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.string().trim().max(50).optional(),
+    ),
+  })
+  .passthrough();
+
+export const validateDirectoryQuery = parseRequestPart(
+  directoryQuerySchema,
+  "query",
+);
+
+export const validateNotListedQuery = parseRequestPart(
+  notListedQuerySchema,
+  "query",
+);
+
+export const validatePromoteCompany = parseRequestPart(
+  promoteCompanySchema,
+  "body",
 );

@@ -17,6 +17,9 @@ import {
   verifyCompanyService,
   deleteCompanyService,
   getAdminCompanyByIdService,
+  getDirectoryCompaniesService,
+  getNotListedCompaniesService,
+  promoteCompanyService,
 
   /* ---------------------------------------------------------------------- */
   /* Admin Company Services                                                 */
@@ -65,7 +68,10 @@ import {
 
 export const createCompanyController = asyncHandler(async (req, res) => {
   const data = req.validatedBody || req.body;
-  const company = await createCompanyService(data, req.user.id);
+  const isAdmin = String(req.user?.role || "").toLowerCase() === "admin";
+  const company = isAdmin
+    ? await createAdminCompanyService(data, req.user.id)
+    : await createCompanyService(data, req.user.id);
 
   return res
     .status(201)
@@ -101,10 +107,10 @@ export const updateMyCompanyController = asyncHandler(async (req, res) => {
 /* -------------------------------------------------------------------------- */
 
 export const getCompanyByIdController = asyncHandler(async (req, res) => {
-  const company = await getCompanyByIdService(
-    req.validatedParams.id,
-    req.user.id,
-  );
+  const isAdmin = String(req.user?.role || "").toLowerCase() === "admin";
+  const company = isAdmin
+    ? await getAdminCompanyByIdService(req.validatedParams.id)
+    : await getCompanyByIdService(req.validatedParams.id, req.user.id);
 
   return res
     .status(200)
@@ -152,7 +158,8 @@ export const uploadCompanyLogoController = asyncHandler(async (req, res) => {
 /* -------------------------------------------------------------------------- */
 
 export const verifyCompanyController = asyncHandler(async (req, res) => {
-  const company = await verifyCompanyService(req.validatedParams.id);
+  const data = req.validatedBody || req.body || {};
+  const company = await verifyCompanyService(req.validatedParams.id, req.user?.id, data);
 
   return res
     .status(200)
@@ -160,15 +167,54 @@ export const verifyCompanyController = asyncHandler(async (req, res) => {
 });
 
 /* -------------------------------------------------------------------------- */
+/*                             Promote Company                                */
+/* -------------------------------------------------------------------------- */
+
+export const promoteCompanyController = asyncHandler(async (req, res) => {
+  const data = req.validatedBody || req.body || {};
+  const company = await promoteCompanyService(req.validatedParams.id, data, req.user?.id);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, company, "Company promoted to directory successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
 /*                             Delete Company                                 */
 /* -------------------------------------------------------------------------- */
 
 export const deleteCompanyController = asyncHandler(async (req, res) => {
-  await deleteCompanyService(req.validatedParams.id, req.user.id);
+  const result = await deleteCompanyService(req.validatedParams.id, req.user);
 
   return res
     .status(200)
-    .json(new ApiResponse(200, null, "Company deleted successfully."));
+    .json(new ApiResponse(200, result, "Company deleted successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                       Get Directory Companies                              */
+/* -------------------------------------------------------------------------- */
+
+export const getDirectoryCompaniesController = asyncHandler(async (req, res) => {
+  const query = req.validatedQuery || req.query;
+  const result = await getDirectoryCompaniesService(query);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Directory companies fetched successfully."));
+});
+
+/* -------------------------------------------------------------------------- */
+/*                       Get Not Listed Companies                             */
+/* -------------------------------------------------------------------------- */
+
+export const getNotListedCompaniesController = asyncHandler(async (req, res) => {
+  const query = req.validatedQuery || req.query;
+  const result = await getNotListedCompaniesService(query);
+
+  return res
+    .status(200)
+    .json(new ApiResponse(200, result, "Not listed companies fetched successfully."));
 });
 
 /* -------------------------------------------------------------------------- */

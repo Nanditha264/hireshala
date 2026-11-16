@@ -125,6 +125,13 @@ const recruiterSchema = new mongoose.Schema(
     // ==========================================
     // COMPANY DETAILS
     // ==========================================
+    companyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Company",
+      default: null,
+      index: true,
+    },
+
     accountType: {
       type: String,
       enum: ["corporate", "individual"],

@@ -60,10 +60,7 @@
     const recruiter = await getRecruiterProfile(req.user.id);
     const profileObj = recruiter?.toObject ? recruiter.toObject() : { ...recruiter };
 
-    const isManaged =
-      profileObj.isAdminManaged === true ||
-      req.user?.email === "recruiter@hireshala.com" ||
-      profileObj.personalEmail === "recruiter@hireshala.com";
+    const isManaged = profileObj.isAdminManaged === true;
 
     if (isManaged) {
       profileObj.isManagedHiring = true;
@@ -224,7 +221,7 @@ export const getPlans = asyncHandler(async (req, res) => {
     ? await Recruiter.findOne({ userId: req.user.id }).select("isAdminManaged")
     : null;
 
-  const isManaged = recruiter?.isAdminManaged === true || req.user?.email === 'recruiter@hireshala.com';
+  const isManaged = recruiter?.isAdminManaged === true;
   if (isManaged) {
     const managedPlans = [
       {
@@ -325,7 +322,7 @@ export const getQuota = asyncHandler(async (req, res) => {
     usedCount = jobsThisMonth + internshipsThisMonth;
   }
 
-  const isManaged = recruiter?.isAdminManaged === true || req.user?.email === 'recruiter@hireshala.com';
+  const isManaged = recruiter?.isAdminManaged === true;
   if (isManaged) {
     const managedQuota = {
       isAdminManaged: true,

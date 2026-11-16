@@ -1,9 +1,13 @@
+import mongoose from "mongoose";
 import {
   findRecruiterByUserId,
   updateRecruiterByUserId,
 } from "../repositories/recruiter.repository.js";
 
 import ApiError from "../../../utils/apiError.util.js";
+import Company, {
+  COMPANY_VERIFICATION_STATUS,
+} from "../../company/models/company.model.js";
 
 
 /**
@@ -51,6 +55,75 @@ export const updateRecruiterProfile = async (
     idProofType: profileData.idProofType || profileData.governmentIdType,
     profileCompleted: true,
   };
+
+  if (profileData.companyId !== undefined && profileData.companyId !== null && profileData.companyId !== "") {
+    if (!mongoose.Types.ObjectId.isValid(profileData.companyId)) {
+      throw new ApiError(400, "Invalid Company Id");
+    }
+
+    const company = await Company.findById(profileData.companyId);
+    if (!company) {
+      throw new ApiError(404, "Company not found");
+    }
+
+    if (company.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
+      throw new ApiError(
+        400,
+        "Selected company is pending verification. Only verified companies can be selected."
+      );
+    }
+
+    if (company.verificationStatus === COMPANY_VERIFICATION_STATUS.REJECTED) {
+      throw new ApiError(
+        400,
+        "Selected company is rejected. Only verified companies can be selected."
+      );
+    }
+
+    if (company.verificationStatus !== COMPANY_VERIFICATION_STATUS.VERIFIED) {
+      throw new ApiError(
+        400,
+        "Selected company is not verified. Only verified companies can be selected."
+      );
+    }
+
+    normalizedData.companyId = company._id;
+    normalizedData.companyName = company.organizationName;
+  } else if (profileData.companyId === null) {
+    normalizedData.companyId = null;
+  } else if (profileData.companyName && typeof profileData.companyName === "string" && profileData.companyName.trim()) {
+    try {
+      const unlistedName = profileData.companyName.trim();
+      const { normalizeCompanyName } = await import("../../company/services/company.service.js");
+      const norm = normalizeCompanyName(unlistedName);
+      const escaped = (norm || unlistedName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const nameRegex = new RegExp(`^${escaped}$`, "i");
+
+      let existingComp = await Company.findOne({
+        organizationName: { $regex: nameRegex },
+      });
+
+      if (!existingComp) {
+        existingComp = await Company.create({
+          organizationName: unlistedName,
+          industry: profileData.industry || "Technology",
+          officialEmail: profileData.officialEmail || recruiter.personalEmail || recruiter.corporateEmail || "contact@company.com",
+          contactNumber: profileData.contactNumber || recruiter.contactNumber || "0000000000",
+          location: profileData.location || "India",
+          verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+          createdBy: recruiter._id,
+          createdByModel: "Recruiter",
+          recruiterId: recruiter._id,
+          showOnWebsite: false,
+        });
+      }
+
+      normalizedData.companyId = existingComp._id;
+      normalizedData.companyName = existingComp.organizationName;
+    } catch (compErr) {
+      console.error("Failed to auto-create pending company on profile update:", compErr);
+    }
+  }
 
   const mergedProfile = {
   ...recruiter.toObject(),

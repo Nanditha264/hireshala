@@ -85,14 +85,25 @@ export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
   try {
     const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
     const isValidObjId = mongoose.Types.ObjectId.isValid(recruiterIdOrUserId);
-    const rec = await Recruiter.findOne({
-      $or: [
-        { userId: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId },
-        { _id: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : null },
-      ],
-    }).select("_id personalEmail");
+
+    // Deterministic lookup: First resolve by the authenticated userId
+    let rec = await Recruiter.findOne({
+      userId: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId,
+    }).select("_id personalEmail companyId");
+
+    // Fall back to recruiter _id only if not found by userId
+    if (!rec && isValidObjId) {
+      rec = await Recruiter.findById(recruiterIdOrUserId).select("_id personalEmail companyId");
+    }
 
     if (rec) {
+      if (rec.companyId) {
+        const linkedCompany = await Company.findById(rec.companyId);
+        if (linkedCompany) {
+          return linkedCompany;
+        }
+      }
+
       recruiterId = rec._id;
       recruiterEmail = rec.personalEmail;
     }
@@ -480,11 +491,21 @@ export const getAdminCompanies = async ({
 
         organizationName: 1,
 
+        companyName: "$organizationName",
+
+        name: "$organizationName",
+
         industry: 1,
 
         logo: 1,
 
+        logoUrl: "$logo",
+
+        companyIcon: "$logo",
+
         website: 1,
+
+        companyWebsite: "$website",
 
         showOnWebsite: { $ifNull: ["$showOnWebsite", false] },
 
@@ -987,4 +1008,400 @@ export const importCompanies = async (companies) => {
   return await Company.insertMany(companies, {
     ordered: false,
   });
+};
+
+/* ========================================================================== */
+/*                    DIRECTORY & NOT LISTED REPOSITORY APIS                  */
+/* ========================================================================== */
+
+/* -------------------------------------------------------------------------- */
+/* Get Directory Companies                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const getDirectoryCompanies = async ({
+  page = 1,
+  limit = 10,
+  search,
+  companyType,
+  industry,
+} = {}) => {
+  const matchStage = {
+    verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+  };
+
+  if (search && search.trim()) {
+    matchStage.organizationName = {
+      $regex: search.trim(),
+      $options: "i",
+    };
+  }
+
+  if (companyType && companyType.trim() && companyType.toLowerCase() !== "all") {
+    matchStage.companyType = {
+      $regex: `^${companyType.trim()}$`,
+      $options: "i",
+    };
+  }
+
+  if (industry && industry.trim() && industry.toLowerCase() !== "all") {
+    matchStage.industry = {
+      $regex: `^${industry.trim()}$`,
+      $options: "i",
+    };
+  }
+
+  const pipeline = [
+    { $match: matchStage },
+
+    // Calculate totalRecruiters
+    {
+      $lookup: {
+        from: "recruiters",
+        let: {
+          compId: "$_id",
+          creatorId: "$createdBy",
+          creatorModel: "$createdByModel",
+        },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $or: [
+                  { $eq: ["$companyId", "$$compId"] },
+                  {
+                    $and: [
+                      { $eq: ["$_id", "$$creatorId"] },
+                      { $eq: ["$$creatorModel", "Recruiter"] },
+                      { $in: ["$companyId", [null, "$$compId"]] },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+          { $count: "count" },
+        ],
+        as: "recruitersLookup",
+      },
+    },
+
+    // Lookup jobs (active/published posts only)
+    {
+      $lookup: {
+        from: "jobs",
+        let: { compId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$companyId", "$$compId"] },
+                  { $ne: ["$status", "DRAFT"] },
+                  { $ne: ["$status", "REJECTED"] },
+                ],
+              },
+            },
+          },
+        ],
+        as: "jobsList",
+      },
+    },
+
+    // Lookup internships (active/published posts only)
+    {
+      $lookup: {
+        from: "internships",
+        let: { compId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $and: [
+                  { $eq: ["$companyId", "$$compId"] },
+                  { $ne: ["$status", "DRAFT"] },
+                  { $ne: ["$status", "REJECTED"] },
+                ],
+              },
+            },
+          },
+        ],
+        as: "internshipsList",
+      },
+    },
+
+    // Lookup applications for totalSelections
+    {
+      $lookup: {
+        from: "applications",
+        let: { jobIds: "$jobsList._id", internIds: "$internshipsList._id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $or: [
+                  { $in: ["$jobId", { $ifNull: ["$$jobIds", []] }] },
+                  { $in: ["$internshipId", { $ifNull: ["$$internIds", []] }] },
+                ],
+              },
+            },
+          },
+          { $count: "count" },
+        ],
+        as: "applicationsLookup",
+      },
+    },
+
+    // Compute metrics
+    {
+      $set: {
+        totalRecruiters: {
+          $ifNull: [{ $arrayElemAt: ["$recruitersLookup.count", 0] }, 0],
+        },
+        totalPost: {
+          $add: [
+            { $size: { $ifNull: ["$jobsList", []] } },
+            { $size: { $ifNull: ["$internshipsList", []] } },
+          ],
+        },
+        totalSelections: {
+          $ifNull: [{ $arrayElemAt: ["$applicationsLookup.count", 0] }, 0],
+        },
+      },
+    },
+
+    { $sort: { organizationName: 1 } },
+    { $skip: (page - 1) * limit },
+    { $limit: limit },
+
+    // Project public fields
+    {
+      $project: {
+        _id: 1,
+        id: "$_id",
+        organizationName: 1,
+        companyName: "$organizationName",
+        logo: { $ifNull: ["$logo", ""] },
+        companyIcon: { $ifNull: ["$logo", ""] },
+        website: { $ifNull: ["$website", ""] },
+        companyWebsite: { $ifNull: ["$website", ""] },
+        officialEmail: { $ifNull: ["$officialEmail", ""] },
+        contactEmail: { $ifNull: ["$officialEmail", ""] },
+        yearFounded: { $ifNull: ["$yearFounded", ""] },
+        establishedYear: { $ifNull: ["$yearFounded", ""] },
+        fullAddress: { $ifNull: ["$fullAddress", ""] },
+        industry: { $ifNull: ["$industry", "Technology"] },
+        companyType: { $ifNull: ["$companyType", ""] },
+        location: { $ifNull: ["$location", ""] },
+        verificationStatus: 1,
+        totalRecruiters: 1,
+        totalPost: 1,
+        totalSelections: 1,
+        createdAt: 1,
+      },
+    },
+  ];
+
+  return await Company.aggregate(pipeline);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Get Directory Companies Count                                              */
+/* -------------------------------------------------------------------------- */
+
+export const getDirectoryCompaniesCount = async ({
+  search,
+  companyType,
+  industry,
+} = {}) => {
+  const matchStage = {
+    verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+  };
+
+  if (search && search.trim()) {
+    matchStage.organizationName = {
+      $regex: search.trim(),
+      $options: "i",
+    };
+  }
+
+  if (companyType && companyType.trim() && companyType.toLowerCase() !== "all") {
+    matchStage.companyType = {
+      $regex: `^${companyType.trim()}$`,
+      $options: "i",
+    };
+  }
+
+  if (industry && industry.trim() && industry.toLowerCase() !== "all") {
+    matchStage.industry = {
+      $regex: `^${industry.trim()}$`,
+      $options: "i",
+    };
+  }
+
+  return await Company.countDocuments(matchStage);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Get Not Listed Companies                                                   */
+/* -------------------------------------------------------------------------- */
+
+export const getNotListedCompanies = async ({
+  page = 1,
+  limit = 10,
+  search,
+} = {}) => {
+  const matchStage = {
+    verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+  };
+
+  if (search && search.trim()) {
+    matchStage.organizationName = {
+      $regex: search.trim(),
+      $options: "i",
+    };
+  }
+
+  const pipeline = [
+    { $match: matchStage },
+
+    // Lookup recruiter submitter
+    {
+      $lookup: {
+        from: "recruiters",
+        let: { compId: "$_id", creatorId: "$createdBy", recId: "$recruiterId" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $or: [
+                  { $eq: ["$_id", "$$creatorId"] },
+                  { $eq: ["$_id", "$$recId"] },
+                  { $eq: ["$companyId", "$$compId"] },
+                ],
+              },
+            },
+          },
+          { $limit: 1 },
+        ],
+        as: "recruiterDoc",
+      },
+    },
+
+    {
+      $set: {
+        recruiter: { $arrayElemAt: ["$recruiterDoc", 0] },
+      },
+    },
+
+    { $sort: { createdAt: -1 } },
+    { $skip: (page - 1) * limit },
+    { $limit: limit },
+
+    {
+      $project: {
+        _id: 1,
+        id: "$_id",
+        organizationName: 1,
+        companyName: "$organizationName",
+        recruiterName: {
+          $ifNull: [
+            {
+              $concat: [
+                { $ifNull: ["$recruiter.firstName", ""] },
+                " ",
+                { $ifNull: ["$recruiter.lastName", ""] },
+              ],
+            },
+            "Not Available",
+          ],
+        },
+        workEmail: {
+          $ifNull: [
+            "$recruiter.companyEmail",
+            { $ifNull: ["$recruiter.personalEmail", { $ifNull: ["$officialEmail", ""] }] },
+          ],
+        },
+        contactEmail: {
+          $ifNull: [
+            "$recruiter.companyEmail",
+            { $ifNull: ["$recruiter.personalEmail", { $ifNull: ["$officialEmail", ""] }] },
+          ],
+        },
+        mobileNo: {
+          $ifNull: [
+            "$recruiter.contactNumber",
+            { $ifNull: ["$recruiter.contactNo", { $ifNull: ["$contactNumber", ""] }] },
+          ],
+        },
+        website: { $ifNull: ["$website", ""] },
+        companyWebsite: { $ifNull: ["$website", ""] },
+        companyType: { $ifNull: ["$companyType", ""] },
+        location: { $ifNull: ["$location", ""] },
+        industry: { $ifNull: ["$industry", ""] },
+        logo: { $ifNull: ["$logo", ""] },
+        companyIcon: { $ifNull: ["$logo", ""] },
+        status: { $literal: "Pending Approval" },
+        verificationStatus: 1,
+        requestedAt: "$createdAt",
+        createdAt: 1,
+        totalRecruiters: { $literal: 1 },
+        totalPost: { $literal: 0 },
+        totalSelections: { $literal: 0 },
+      },
+    },
+  ];
+
+  return await Company.aggregate(pipeline);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Get Not Listed Companies Count                                             */
+/* -------------------------------------------------------------------------- */
+
+export const getNotListedCompaniesCount = async ({ search } = {}) => {
+  const matchStage = {
+    verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+  };
+
+  if (search && search.trim()) {
+    matchStage.organizationName = {
+      $regex: search.trim(),
+      $options: "i",
+    };
+  }
+
+  return await Company.countDocuments(matchStage);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Find Company By Normalized Name                                            */
+/* -------------------------------------------------------------------------- */
+
+export const findCompanyByNormalizedName = async (name, status = null) => {
+  if (!name || typeof name !== "string") return null;
+  const normalized = name.trim().replace(/\s+/g, " ");
+  const escaped = normalized.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const query = {
+    organizationName: { $regex: new RegExp(`^${escaped}$`, "i") },
+  };
+  if (status) {
+    query.verificationStatus = status;
+  }
+  return await Company.findOne(query);
+};
+
+/* -------------------------------------------------------------------------- */
+/* Count Protected Records for Company                                         */
+/* -------------------------------------------------------------------------- */
+
+export const countProtectedRecordsForCompany = async (companyId) => {
+  const [jobCount, internshipCount] = await Promise.all([
+    Job.countDocuments({ companyId }),
+    Internship.countDocuments({ companyId }),
+  ]);
+  return {
+    jobCount,
+    internshipCount,
+    total: jobCount + internshipCount,
+  };
 };

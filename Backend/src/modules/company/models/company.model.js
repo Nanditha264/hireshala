@@ -79,6 +79,11 @@ const companySchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    companyType: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     linkedin: {
       type: String,
       trim: true,

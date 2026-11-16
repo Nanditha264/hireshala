@@ -1,5 +1,6 @@
 import ApiError from "./apiError.util.js";
 import { getRedisClient } from "../config/redis.config.js";
+import env from "../config/env.config.js";
 
 const REFRESH_TOKEN_TTL = 7 * 24 * 60 * 60; // 7 days
 
@@ -26,6 +27,9 @@ export const storeRefreshToken = async (
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
+    if (!env.REDIS_ENABLED) {
+      return true;
+    }
     throw new ApiError(
       503,
       "Redis service is unavailable",
@@ -48,6 +52,9 @@ export const getRefreshToken = async (userId) => {
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
+    if (!env.REDIS_ENABLED) {
+      return null;
+    }
     throw new ApiError(
       503,
       "Redis service is unavailable",
@@ -66,6 +73,9 @@ export const deleteRefreshToken = async (userId) => {
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
+    if (!env.REDIS_ENABLED) {
+      return true;
+    }
     throw new ApiError(
       503,
       "Redis service is unavailable",
@@ -103,6 +113,9 @@ export const getRefreshTokenTtl = async (userId) => {
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
+    if (!env.REDIS_ENABLED) {
+      return true;
+    }
     throw new ApiError(
       503,
       "Redis service is unavailable",

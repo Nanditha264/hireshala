@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { z } from "zod";
 
 const emptyStringToUndefined = (value) => {
@@ -22,6 +23,19 @@ export const updateRecruiterProfileSchema = z
     companyName: z.preprocess(
       emptyStringToUndefined,
       z.string().trim().min(2, "Company name must be at least 2 characters").max(100).optional(),
+    ),
+
+    companyId: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .refine(
+          (val) => !val || mongoose.Types.ObjectId.isValid(val),
+          "Invalid Company Id",
+        )
+        .optional()
+        .nullable(),
     ),
 
     companyEmail: z.preprocess(

@@ -1,5 +1,13 @@
 // TODO: Implement
+import mongoose from "mongoose";
 import { z } from "zod";
+
+const emptyStringToUndefined = (value) => {
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+};
 
 export const recruiterSignupSchema = z
   .object({
@@ -16,6 +24,19 @@ export const recruiterSignupSchema = z
       .trim(),
 
     companyName: z.string().min(2, "Company name is required").max(100).trim(),
+
+    companyId: z.preprocess(
+      emptyStringToUndefined,
+      z
+        .string()
+        .trim()
+        .refine(
+          (val) => !val || mongoose.Types.ObjectId.isValid(val),
+          "Invalid Company Id"
+        )
+        .optional()
+        .nullable(),
+    ),
 
     email: z
       .string()
