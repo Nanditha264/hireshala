@@ -1,5 +1,8 @@
 import asyncHandler from "../../../utils/asyncHandler.util.js";
-import { createCollegeEnquiryService } from "../services/collegeEnquiry.service.js";
+import { 
+   createCollegeEnquiryService ,
+   getAllCollegeEnquiriesService
+ } from "../services/collegeEnquiry.service.js";
 
 export const createCollegeEnquiryController = asyncHandler(async (req, res) => {
   const enquiry = await createCollegeEnquiryService(req.validatedBody);
@@ -9,3 +12,19 @@ export const createCollegeEnquiryController = asyncHandler(async (req, res) => {
     data: { enquiryId: enquiry._id },
   });
 });
+
+export const getAllCollegeEnquiriesController = asyncHandler(
+  async (req, res) => {
+    const enquiries = await getAllCollegeEnquiriesService();
+
+    res.status(200).json({
+      success: true,
+      message: "College enquiries fetched successfully.",
+      data: {
+        enquiries,
+        total: enquiries.length,
+      },
+    });
+  }
+);
+

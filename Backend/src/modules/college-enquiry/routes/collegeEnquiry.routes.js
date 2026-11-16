@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { createCollegeEnquiryController } from "../controllers/collegeEnquiry.controller.js";
+import {
+   createCollegeEnquiryController , 
+   getAllCollegeEnquiriesController
+ } from "../controllers/collegeEnquiry.controller.js";
 import { validateCreateCollegeEnquiry } from "../validations/collegeEnquiry.validation.js";
 
 const router = Router();
@@ -126,5 +129,122 @@ const router = Router();
  *         description: Validation failed
  */
 router.post("/", validateCreateCollegeEnquiry, createCollegeEnquiryController);
+
+// admin fetching enquiry lists of colleges and TPO/placement teams.
+/**
+ * @swagger
+ * /api/v1/college-enquiries:
+ *   get:
+ *     summary: Fetch all college enquiries
+ *     description: Allows authenticated admin users to retrieve all submitted college partnership enquiries.
+ *     tags: [College Enquiry]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: College enquiries fetched successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: College enquiries fetched successfully.
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     enquiries:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           _id:
+ *                             type: string
+ *                             example: 673a12345678901234567890
+ *                           collegeName:
+ *                             type: string
+ *                             example: Indian Institute of Technology
+ *                           state:
+ *                             type: string
+ *                             example: Madhya Pradesh
+ *                           city:
+ *                             type: string
+ *                             example: Bhopal
+ *                           coursesOffered:
+ *                             type: array
+ *                             items:
+ *                               type: string
+ *                             example: [B.Tech, MBA]
+ *                           collegeEmail:
+ *                             type: string
+ *                             example: info@college.edu
+ *                           collegeContactNumber:
+ *                             type: string
+ *                             example: "9876543210"
+ *                           tpoName:
+ *                             type: string
+ *                             example: Rajesh Kumar
+ *                           tpoEmail:
+ *                             type: string
+ *                             example: tpo@college.edu
+ *                           tpoContactNumber:
+ *                             type: string
+ *                             example: "9876543210"
+ *                           coordinatorName:
+ *                             type: string
+ *                             example: Anita Sharma
+ *                           coordinatorEmail:
+ *                             type: string
+ *                             example: coordinator@college.edu
+ *                           coordinatorContactNumber:
+ *                             type: string
+ *                             example: "9876543210"
+ *                           studentsReadyForPlacement:
+ *                             type: integer
+ *                             example: 250
+ *                           studentsReadyForInternship:
+ *                             type: integer
+ *                             example: 180
+ *                           requirements:
+ *                             type: array
+ *                             items:
+ *                               type: string
+ *                             example: [Campus Placement, Internship]
+ *                           additionalRequirements:
+ *                             type: string
+ *                             example: We need a hiring drive for final-year engineering students.
+ *                           status:
+ *                             type: string
+ *                             enum:
+ *                               - NEW
+ *                               - CONTACTED
+ *                               - IN_PROGRESS
+ *                               - COMPLETED
+ *                               - CLOSED
+ *                             example: NEW
+ *                           createdAt:
+ *                             type: string
+ *                             format: date-time
+ *                           updatedAt:
+ *                             type: string
+ *                             format: date-time
+ *                     total:
+ *                       type: integer
+ *                       example: 25
+ *       401:
+ *         description: Authentication token missing, invalid, or expired.
+ *       403:
+ *         description: Admin access required or account disabled.
+ *       500:
+ *         description: Internal server error.
+ */
+
+// TODO: add authMiddleware and adminMiddleware at the route after complete admin portal development
+
+router.get("/" ,   getAllCollegeEnquiriesController);
 
 export default router;
