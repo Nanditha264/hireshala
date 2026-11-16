@@ -1,5 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import ConfirmationModal from "../Dashboard/component/ConfirmationModal";
@@ -37,13 +37,17 @@ const ListingsTable = ({
   onDeleteJob,
   onToggleCloseJob,
   onRefresh,
-  newOpportunityPath = "/premium-hr-recruiter/job-post",
+newOpportunityPath = "/premium-hr-recruiter/job-post",
   listingDetailsPath = "/premium-hr-recruiter/jobs/details",
   position: propPosition,
   onPositionChange: propOnPositionChange,
   positionOptions: propPositionOptions,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
 
   // Local states
   const [searchTerm, setSearchTerm] = useState("");
@@ -151,8 +155,8 @@ const ListingsTable = ({
 
   const handleViewListing = (item) => {
     const targetPath = item.isInternship
-      ? "/premium-hr-recruiter/internships/details"
-      : "/premium-hr-recruiter/jobs/details";
+? `${basePath}/internships/details`
+      : `${basePath}/jobs/details`;
 
     navigate(targetPath, {
       state: {
@@ -184,8 +188,8 @@ const ListingsTable = ({
     if (type === "edit") {
       const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
       const targetPath = isIntern
-        ? "/premium-hr-recruiter/internship-post"
-        : "/premium-hr-recruiter/job-post";
+? `${basePath}/internship-post`
+        : `${basePath}/job-post`;
 
       navigate(targetPath, {
         state: {
@@ -472,7 +476,7 @@ const ListingsTable = ({
                         <div>
                           <div
                             onClick={() =>
-                              navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
+navigate(`${basePath}/candidates?jobId=${item.id || item._id}`)
                             }
                             className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer capitalize"
                           >
@@ -511,7 +515,7 @@ const ListingsTable = ({
                         <button
                           type="button"
                           onClick={() =>
-                            navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
+navigate(`${basePath}/candidates?jobId=${item.id || item._id}`)
                           }
                           className="h-6 px-2 bg-blue-50 hover:bg-blue-100/80 text-blue-700 font-medium text-xs rounded-md inline-flex items-center border border-blue-200/60 transition-colors cursor-pointer"
                           title="View candidates"
@@ -554,7 +558,7 @@ const ListingsTable = ({
                           <button
                             type="button"
                             onClick={() =>
-                              navigate(`/premium-hr-recruiter/candidates?jobId=${item.id || item._id}`)
+navigate(`${basePath}/candidates?jobId=${item.id || item._id}`)
                             }
                             className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center transition-colors cursor-pointer"
                             title="View candidates"

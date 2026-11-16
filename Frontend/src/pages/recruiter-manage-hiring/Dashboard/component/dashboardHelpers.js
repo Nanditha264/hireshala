@@ -113,31 +113,4 @@ export const formatTimeAgo = (dateInput) => {
   return `${Math.floor(diffDays / 30)}mo ago`;
 };
 
-export const DEFAULT_OPPORTUNITIES = [
-  {
-    id: "default-1",
-    _id: "default-1",
-    title: "frontend Intern",
-    type: "Internship",
-    status: "Active",
-    department: "Marketing",
-    location: "Mumbai/Hybrid",
-    workMode: "HYBRID",
-    applicationsCount: 0,
-    isInternship: true,
-    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000).toISOString(),
-  },
-  {
-    id: "default-2",
-    _id: "default-2",
-    title: "frontend developer",
-    type: "Job",
-    status: "Active",
-    department: "Engineering",
-    location: "patna, Bihar",
-    workMode: "REMOTE",
-    applicationsCount: 0,
-    isInternship: false,
-    createdAt: new Date(Date.now() - 4 * 24 * 3600 * 1000 - 60000).toISOString(),
-  },
-];
+export const DEFAULT_OPPORTUNITIES = [];

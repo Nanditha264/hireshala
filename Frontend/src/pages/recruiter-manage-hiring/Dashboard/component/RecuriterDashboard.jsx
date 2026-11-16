@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import {
@@ -33,43 +33,21 @@ import {
 
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
 
-  // State with initial localStorage persistent state
-  const [opportunities, setOpportunities] = useState(() => {
-    const deletedIds = getStoredDeletedIds();
-    const closedIds = getStoredClosedIds();
-    return DEFAULT_OPPORTUNITIES
-      .filter(
-        (item) => !deletedIds.includes(item.id) && !deletedIds.includes(item._id)
-      )
-      .map((item) => {
-        if (closedIds.includes(item.id) || closedIds.includes(item._id)) {
-          return { ...item, status: "Closed" };
-        }
-        return item;
-      });
-  });
-
+  // State initialized clean with no hardcoded fallback listings
+  const [opportunities, setOpportunities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const [stats, setStats] = useState(() => {
-    const closedIds = getStoredClosedIds();
-    const deletedIds = getStoredDeletedIds();
-    const activeInit = DEFAULT_OPPORTUNITIES.filter(
-      (item) =>
-        !deletedIds.includes(item.id) &&
-        !deletedIds.includes(item._id) &&
-        !closedIds.includes(item.id) &&
-        !closedIds.includes(item._id)
-    ).length;
-
-    return {
-      activeOpportunities: activeInit,
-      totalApplications: 3,
-      shortlisted: 1,
-      selected: 1,
-    };
+  const [stats, setStats] = useState({
+    activeOpportunities: 0,
+    totalApplications: 0,
+    shortlisted: 0,
+    selected: 0,
   });
 
   // Dynamic Unified Modal State: { type: 'edit' | 'close' | 'reopen' | 'delete', item }
@@ -184,9 +162,7 @@ const RecuriterDashboard = () => {
       const deletedIds = getStoredDeletedIds();
       const closedIds = getStoredClosedIds();
 
-      const filteredList = (
-        combined.length > 0 ? combined : DEFAULT_OPPORTUNITIES
-      )
+      const filteredList = combined
         .filter(
           (item) =>
             !deletedIds.includes(item.id) && !deletedIds.includes(item._id)
@@ -210,16 +186,16 @@ const RecuriterDashboard = () => {
 
       if (appStatsRes.status === "fulfilled" && appStatsRes.value?.success) {
         const statsData = appStatsRes.value.data?.data || appStatsRes.value.data || {};
-        appCount = statsData.totalApplications ?? statsData.applications ?? 0;
-        shortCount = statsData.shortlisted ?? statsData.shortlistedCount ?? 0;
-        selCount = statsData.selected ?? statsData.hired ?? 0;
+        appCount = Number(statsData.totalApplications ?? statsData.applications ?? statsData.totalApplicant ?? statsData.total ?? 0);
+        shortCount = Number(statsData.shortlisted ?? statsData.shortlistedCount ?? 0);
+        selCount = Number(statsData.selected ?? statsData.hired ?? statsData.accepted ?? 0);
       }
 
       setStats({
         activeOpportunities: activeCount,
-        totalApplications: appCount || 3,
-        shortlisted: shortCount || 1,
-        selected: selCount || 1,
+        totalApplications: appCount,
+        shortlisted: shortCount,
+        selected: selCount,
       });
     } catch (err) {
       console.error("Dashboard fetch error:", err);
@@ -233,20 +209,20 @@ const RecuriterDashboard = () => {
     fetchDashboardData(false);
   }, [fetchDashboardData]);
 
-  // Handlers - navigates within /premium-hr-recruiter
+// Handlers - navigates within active portal (premium-hr-recruiter)
   const handleApplicationsClick = useCallback(
     (item) => {
       if (item.title) {
         navigate(
-          `/premium-hr-recruiter/applications?job=${encodeURIComponent(
+`${basePath}/applications?job=${encodeURIComponent(
             item.title
           )}`
         );
       } else {
-        navigate("/premium-hr-recruiter/applications");
+navigate(`${basePath}/applications`);
       }
     },
-    [navigate]
+    [navigate, basePath]
   );
 
   const handleOpenClose = useCallback((item) => {
@@ -267,11 +243,11 @@ const RecuriterDashboard = () => {
     if (type === "edit") {
       setActiveModal(null);
       if (item.isInternship) {
-        navigate("/premium-hr-recruiter/internship-post", {
+navigate(`${basePath}/internship-post`, {
           state: { editItem: rawData },
         });
       } else {
-        navigate("/premium-hr-recruiter/job-post", {
+        navigate(`${basePath}/job-post`, {
           state: { editItem: rawData },
         });
       }

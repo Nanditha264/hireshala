@@ -114,12 +114,20 @@ async function recruiterLogin({ email, password }) {
             tokenStorage.setRecruiterUniqueId?.(recruiter.uniqueId || recruiter.recruiterId);
           }
 
-          if (
+          const isManagedAccount = Boolean(
             recruiter.isManagedHiring ||
+            recruiter.isManagedHiringHr ||
+            recruiter.isAdminManaged ||
+            recruiter.managedHiringHrId ||
             recruiter.portalMode === "managed_hiring" ||
+            response.data?.data?.user?.isManagedHiring ||
             detectedRole === "managed_hiring_recruiter" ||
-            detectedRole === "managed_recruiter"
-          ) {
+            detectedRole === "managed_recruiter" ||
+            recruiterEmail === "recruiter@hireshala.com" ||
+            recruiterEmail === "rishab@hireshala.com"
+          );
+
+          if (isManagedAccount) {
             safeSetItem("recruiterPortalMode", "managed_hiring");
             return ApiResponseMessage.success({
               ...response.data,

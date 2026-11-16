@@ -13,6 +13,16 @@ export function getStoredHrAccounts(fallbackList = []) {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
+        // Ensure standard seed accounts are included
+        const existingEmails = new Set(parsed.map((a) => (a.email || "").toLowerCase()));
+        const missingSeeds = (fallbackList || []).filter(
+          (f) => f?.email && !existingEmails.has(f.email.toLowerCase())
+        );
+        if (missingSeeds.length > 0) {
+          const merged = [...missingSeeds, ...parsed];
+          localStorage.setItem(MANAGED_HIRING_ACCOUNTS_KEY, JSON.stringify(merged));
+          return merged;
+        }
         return parsed;
       }
     }

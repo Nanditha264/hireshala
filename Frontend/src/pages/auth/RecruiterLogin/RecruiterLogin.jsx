@@ -105,18 +105,35 @@ export default function RecruiterLogin() {
         const defaultDest = isManagedHiring
           ? "/premium-hr-recruiter/dashboard"
           : "/recruiter/dashboard";
-        const fromPath =
+        const rawFrom =
           location.state?.from?.pathname ||
           (typeof location.state?.from === "string" ? location.state.from : null);
 
-        const isValidFrom =
-          fromPath &&
-          (isManagedHiring
-            ? fromPath.startsWith("/premium-hr-recruiter")
-            : fromPath.startsWith("/recruiter") &&
-              !fromPath.startsWith("/premium-hr-recruiter"));
+        let targetDest = defaultDest;
 
-        navigate(isValidFrom ? fromPath : defaultDest, { replace: true });
+        if (rawFrom) {
+          if (isManagedHiring) {
+            if (rawFrom.startsWith("/recruiter-manage-hiring")) {
+              targetDest = rawFrom.replace(/^\/recruiter-manage-hiring/, "/premium-hr-recruiter");
+            } else if (rawFrom.startsWith("/premium-hr-recruiter")) {
+              targetDest = rawFrom;
+            }
+          } else {
+            if (
+              rawFrom.startsWith("/recruiter") &&
+              !rawFrom.startsWith("/recruiter-manage-hiring") &&
+              !rawFrom.startsWith("/premium-hr-recruiter")
+            ) {
+              targetDest = rawFrom;
+            }
+          }
+        }
+
+        if (targetDest === "/premium-hr-recruiter" || targetDest === "/premium-hr-recruiter/") {
+          targetDest = "/premium-hr-recruiter/dashboard";
+        }
+
+        navigate(targetDest, { replace: true });
       } else {
         console.error("❌ [RECRUITER LOGIN] Login failed:", result.message);
         toast.error(result.message || "Login failed. Please check your credentials.");

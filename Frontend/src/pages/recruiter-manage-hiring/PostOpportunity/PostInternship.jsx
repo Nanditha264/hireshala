@@ -183,6 +183,9 @@ const saveInternshipOpportunity = async (editItem, isEditing, payload) => {
 export default function PostInternship() {
   const navigate = useNavigate();
   const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
   const editItem = location.state?.editItem || null;
   const isEditing = Boolean(editItem);
 
@@ -230,7 +233,7 @@ export default function PostInternship() {
       const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
-        navigate("/premium-hr-recruiter/internships", { replace: true });
+navigate(`${basePath}/internships`, { replace: true });
         return;
       }
       if (editItem.postingPlan || editItem.plan) {
@@ -329,7 +332,7 @@ export default function PostInternship() {
 
   const handleTabChange = (tab) => {
     if (tab === 'jobs' || tab === 'job') {
-      navigate('/premium-hr-recruiter/job-post');
+navigate(`${basePath}/job-post`);
     } else {
       setActiveTab('internship');
     }
@@ -347,7 +350,7 @@ export default function PostInternship() {
       const res = await saveInternshipOpportunity(editItem, isEditing, payload);
       if (res.success) {
         toast.success('Internship draft saved successfully!');
-        navigate('/premium-hr-recruiter/internships');
+navigate(`${basePath}/internships`);
       } else {
         toast.error(res.message || 'Failed to save draft.');
       }
@@ -431,7 +434,7 @@ export default function PostInternship() {
       <RecuriterNavbar toggleSidebar={() => { }} />
 
       <div className="w-full">
-        <BackButton to="/premium-hr-recruiter/internships" />
+<BackButton to={`${basePath}/internships`} />
 
         <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
@@ -882,7 +885,7 @@ export default function PostInternship() {
               opportunityType="Internship"
               postingPlan={postingPlan}
               onSaveDraft={handleSaveDraft}
-              onCancel={() => navigate('/premium-hr-recruiter/internships')}
+onCancel={() => navigate(`${basePath}/internships`)}
               isSavingDraft={isSavingDraft}
               isSubmitting={submitting}
               showSummary={false}

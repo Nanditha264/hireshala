@@ -1,3 +1,4 @@
+import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutGrid,
@@ -9,30 +10,33 @@ import {
   PanelLeftOpen,
 } from 'lucide-react';
 
-const RecruiterManageHiringSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse }) => {
+const RecruiterManageHiringSidebar = ({ isCollapsed, onToggleCollapse, closeSidebar }) => {
   const location = useLocation();
+  const basePath = location.pathname.startsWith('/premium-hr-recruiter')
+    ? '/premium-hr-recruiter'
+    : '/recruiter-manage-hiring';
 
   const menuItems = [
-    { name: 'Dashboard', path: '/premium-hr-recruiter/dashboard', icon: LayoutGrid },
-    { name: 'Jobs & Internships', path: '/premium-hr-recruiter/jobs', icon: FileText },
-    { name: 'Applications', path: '/premium-hr-recruiter/applications', icon: List },
-    { name: 'Shortlisted', path: '/premium-hr-recruiter/shortlisted', icon: Star },
-    { name: 'Selected', path: '/premium-hr-recruiter/selected', icon: Check },
+    { name: 'Dashboard', path: `${basePath}/dashboard`, icon: LayoutGrid },
+    { name: 'Jobs & Internships', path: `${basePath}/jobs`, icon: FileText },
+    { name: 'Applications', path: `${basePath}/applications`, icon: List },
+    { name: 'Shortlisted', path: `${basePath}/shortlisted`, icon: Star },
+    { name: 'Selected', path: `${basePath}/selected`, icon: Check },
   ];
 
   const checkIsActive = (itemPath) => {
-    if (itemPath === '/premium-hr-recruiter/shortlisted') {
+    if (itemPath === `${basePath}/shortlisted`) {
       return (
-        location.pathname === '/premium-hr-recruiter/shortlisted' ||
-        location.pathname === '/premium-hr-recruiter/candidates'
+        location.pathname === `${basePath}/shortlisted` ||
+        location.pathname === `${basePath}/candidates`
       );
     }
-    if (itemPath === '/premium-hr-recruiter/jobs') {
+    if (itemPath === `${basePath}/jobs`) {
       return (
-        location.pathname === '/premium-hr-recruiter/jobs' ||
-        location.pathname.startsWith('/premium-hr-recruiter/jobs/') ||
-        location.pathname === '/premium-hr-recruiter/internships' ||
-        location.pathname.startsWith('/premium-hr-recruiter/internships/')
+        location.pathname === `${basePath}/jobs` ||
+        location.pathname.startsWith(`${basePath}/jobs/`) ||
+        location.pathname === `${basePath}/internships` ||
+        location.pathname.startsWith(`${basePath}/internships/`)
       );
     }
     return location.pathname === itemPath;

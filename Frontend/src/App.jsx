@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicRoute from "./routes/PublicRoute";
 import { Toaster } from "react-hot-toast";
 import RecuriterRoute from "./routes/RecuriterRoute";
@@ -10,6 +10,13 @@ import HrManagerRoute from "./routes/HrManager";
 
 const AdminRouter = lazy(() => import("./routes/AdminRoute"));
 
+function RecruiterManageHiringRedirect() {
+  const location = useLocation();
+  const subPath = location.pathname.replace(/^\/recruiter-manage-hiring\/?/, "");
+  const targetPath = subPath ? `/premium-hr-recruiter/${subPath}` : "/premium-hr-recruiter/dashboard";
+  return <Navigate to={`${targetPath}${location.search}${location.hash}`} replace />;
+}
+
 // apps
 function App() {
   return (
@@ -18,6 +25,7 @@ function App() {
 
       <Routes>
         <Route path="/recruiter/*" element={<RecuriterRoute />} />
+        <Route path="/recruiter-manage-hiring/*" element={<RecruiterManageHiringRedirect />} />
         <Route path="/premium-hr-recruiter/*" element={<RecruiterManageHiringRoute />} />
         <Route path="/hr-manager/*" element={<HrManagerRoute />} />
         <Route
@@ -33,10 +41,16 @@ function App() {
 
       <Toaster
         position="top-right"
-        reverseOrder={false}
-        containerStyle={{ zIndex: 9999999 }}
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: "#333",
+            color: "#fff",
+          },
+        }}
       />
     </>
   );
 }
+
 export default App;

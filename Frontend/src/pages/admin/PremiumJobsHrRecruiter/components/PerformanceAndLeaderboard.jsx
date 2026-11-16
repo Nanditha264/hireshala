@@ -1,124 +1,9 @@
 import { memo, useState, useMemo } from "react";
 import { Star, Info } from "lucide-react";
 
-// Period-specific dynamic metrics ensuring all cards update smoothly
-const PERIOD_DATA = {
-  Today: {
-    badge: "TODAY",
-    periodLabel: "today",
-    rankingTitle: "Today's HR Ranking",
-    rankingSubtitle: "Ranked by paid applications today.",
-    summary: {
-      paidApplications: 6,
-      paymentAmount: "1,794",
-      avgPerActiveHr: "1.2",
-      interviewCompleted: 4,
-      interviewPending: 2,
-    },
-    leaderboardHrs: [
-      { id: "hr_1", name: "Ananya Mehta", status: "Active", apps: 2, amount: 598 },
-      { id: "hr_5", name: "Neha Gupta", status: "Active", apps: 2, amount: 598 },
-      { id: "hr_3", name: "Priya Sharma", status: "Active", apps: 1, amount: 299 },
-      { id: "hr_2", name: "Rahul Verma", status: "Active", apps: 1, amount: 299 },
-      { id: "hr_6", name: "Arjun Patel", status: "Active", apps: 0, amount: 0 },
-      { id: "hr_4", name: "Karan Singh", status: "Inactive", apps: 0, amount: 0 },
-    ],
-    categories: [
-      { id: "internships", name: "Internships", count: 3, percentage: 50, amount: "₹897" },
-      { id: "freshers", name: "Fresher jobs", count: 2, percentage: 33, amount: "₹598" },
-      { id: "experienced", name: "Experienced jobs", count: 1, percentage: 17, amount: "₹299" },
-    ],
-    topAlert: "Ananya Mehta is leading today with 2 paid applications (₹598).",
-    categoryAlert: "Internship is the most common category for today: 3 of 6 paid applications.",
-  },
-  "This month": {
-    badge: "THIS MONTH",
-    periodLabel: "this month",
-    rankingTitle: "Monthly HR Ranking",
-    rankingSubtitle: "Ranked by paid applications this month.",
-    summary: {
-      paidApplications: 14,
-      paymentAmount: "4,186",
-      avgPerActiveHr: "2.8",
-      interviewCompleted: 7,
-      interviewPending: 7,
-    },
-    leaderboardHrs: [
-      { id: "hr_1", name: "Ananya Mehta", status: "Active", apps: 3, amount: 897 },
-      { id: "hr_3", name: "Priya Sharma", status: "Active", apps: 3, amount: 897 },
-      { id: "hr_5", name: "Neha Gupta", status: "Active", apps: 3, amount: 897 },
-      { id: "hr_2", name: "Rahul Verma", status: "Active", apps: 2, amount: 598 },
-      { id: "hr_6", name: "Arjun Patel", status: "Active", apps: 2, amount: 598 },
-      { id: "hr_4", name: "Karan Singh", status: "Inactive", apps: 1, amount: 299 },
-    ],
-    categories: [
-      { id: "internships", name: "Internships", count: 5, percentage: 36, amount: "₹1,495" },
-      { id: "freshers", name: "Fresher jobs", count: 5, percentage: 36, amount: "₹1,495" },
-      { id: "experienced", name: "Experienced jobs", count: 4, percentage: 29, amount: "₹1,196" },
-    ],
-    topAlert: "Ananya Mehta is leading this month with 3 paid applications (₹897).",
-    categoryAlert: "Internship is the most common category for this month: 5 of 14 paid applications.",
-  },
-  "This year": {
-    badge: "THIS YEAR",
-    periodLabel: "this year",
-    rankingTitle: "Yearly HR Ranking",
-    rankingSubtitle: "Ranked by paid applications this year.",
-    summary: {
-      paidApplications: 168,
-      paymentAmount: "50,232",
-      avgPerActiveHr: "33.6",
-      interviewCompleted: 98,
-      interviewPending: 70,
-    },
-    leaderboardHrs: [
-      { id: "hr_1", name: "Ananya Mehta", status: "Active", apps: 42, amount: 12558 },
-      { id: "hr_3", name: "Priya Sharma", status: "Active", apps: 36, amount: 10764 },
-      { id: "hr_5", name: "Neha Gupta", status: "Active", apps: 33, amount: 9867 },
-      { id: "hr_2", name: "Rahul Verma", status: "Active", apps: 28, amount: 8372 },
-      { id: "hr_6", name: "Arjun Patel", status: "Active", apps: 21, amount: 6279 },
-      { id: "hr_4", name: "Karan Singh", status: "Inactive", apps: 8, amount: 2392 },
-    ],
-    categories: [
-      { id: "internships", name: "Internships", count: 68, percentage: 40, amount: "₹20,332" },
-      { id: "freshers", name: "Fresher jobs", count: 58, percentage: 35, amount: "₹17,342" },
-      { id: "experienced", name: "Experienced jobs", count: 42, percentage: 25, amount: "₹12,558" },
-    ],
-    topAlert: "Ananya Mehta is leading this year with 42 paid applications (₹12,558).",
-    categoryAlert: "Internship is the most common category for this year: 68 of 168 paid applications.",
-  },
-  "All time": {
-    badge: "ALL TIME",
-    periodLabel: "all time",
-    rankingTitle: "All-Time HR Ranking",
-    rankingSubtitle: "Ranked by paid applications all time.",
-    summary: {
-      paidApplications: 320,
-      paymentAmount: "95,680",
-      avgPerActiveHr: "64.0",
-      interviewCompleted: 192,
-      interviewPending: 128,
-    },
-    leaderboardHrs: [
-      { id: "hr_1", name: "Ananya Mehta", status: "Active", apps: 82, amount: 24518 },
-      { id: "hr_3", name: "Priya Sharma", status: "Active", apps: 70, amount: 20930 },
-      { id: "hr_5", name: "Neha Gupta", status: "Active", apps: 62, amount: 18538 },
-      { id: "hr_2", name: "Rahul Verma", status: "Active", apps: 54, amount: 16146 },
-      { id: "hr_6", name: "Arjun Patel", status: "Active", apps: 38, amount: 11362 },
-      { id: "hr_4", name: "Karan Singh", status: "Inactive", apps: 14, amount: 4186 },
-    ],
-    categories: [
-      { id: "internships", name: "Internships", count: 134, percentage: 42, amount: "₹40,066" },
-      { id: "freshers", name: "Fresher jobs", count: 110, percentage: 34, amount: "₹32,890" },
-      { id: "experienced", name: "Experienced jobs", count: 76, percentage: 24, amount: "₹22,724" },
-    ],
-    topAlert: "Ananya Mehta is leading all time with 82 paid applications (₹24,518).",
-    categoryAlert: "Internship is the most common category for all time: 134 of 320 paid applications.",
-  },
-};
-
 const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
   hrAccounts = [],
+  paidActivity = [],
 }) {
   // Independent period states for each card
   const [leaderboardPeriod, setLeaderboardPeriod] = useState("This month");
@@ -126,30 +11,136 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
   const [categoryPeriod, setCategoryPeriod] = useState("This month");
   const [rankingPeriod, setRankingPeriod] = useState("All time");
 
-  // Helper to merge live HR data
+  // Dynamic helper to compute metrics from real hrAccounts and paidActivity
   const getPeriodData = useMemo(() => {
     return (period) => {
-      const periodConf = PERIOD_DATA[period] || PERIOD_DATA["This month"];
-      const mergedHrs = periodConf.leaderboardHrs.map((hrItem) => {
-        const liveHr = hrAccounts.find(
-          (h) => h.id === hrItem.id || h.name === hrItem.name
-        );
-        if (liveHr) {
-          return {
-            ...hrItem,
-            name: liveHr.name || hrItem.name,
-            status: liveHr.status || hrItem.status,
-          };
-        }
-        return hrItem;
+      const pLower = String(period || "").toLowerCase();
+      const badge =
+        period === "This month"
+          ? "THIS MONTH"
+          : period === "This year"
+          ? "THIS YEAR"
+          : period === "Today"
+          ? "TODAY"
+          : "ALL TIME";
+
+      const rankingTitle =
+        period === "Today"
+          ? "Today's HR Ranking"
+          : period === "This month"
+          ? "Monthly HR Ranking"
+          : period === "This year"
+          ? "Yearly HR Ranking"
+          : "All-Time HR Ranking";
+
+      // Map HR accounts to period-specific metrics
+      const mappedHrs = hrAccounts.map((hr, idx) => {
+        let apps = 0;
+        if (pLower === "today") apps = Number(hr.today) || 0;
+        else if (pLower === "this month") apps = Number(hr.thisMonth) || 0;
+        else if (pLower === "this year") apps = Number(hr.thisYear) || 0;
+        else apps = Number(hr.allTime) || 0;
+
+        return {
+          id: hr.id || hr.recruiterId || hr.hrId || `hr_${idx}`,
+          name: hr.name || "HR Recruiter",
+          status: hr.status || "Active",
+          apps,
+          amount: apps * 299,
+        };
       });
 
+      // Sort descending by apps
+      const sortedHrs = [...mappedHrs].sort((a, b) => b.apps - a.apps);
+
+      // Summary totals
+      const totalPaidApps = sortedHrs.reduce((sum, h) => sum + h.apps, 0);
+      const activeHrs = sortedHrs.filter((h) => h.status === "Active");
+      const activeHrCount = activeHrs.length || sortedHrs.length || 1;
+      const avgPerActiveHr = activeHrCount > 0 ? (totalPaidApps / activeHrCount).toFixed(1) : "0.0";
+
+      // Calculate interview metrics from paidActivity
+      const interviewCompleted = Array.isArray(paidActivity)
+        ? paidActivity.filter((a) => String(a.interviewStatus || "").toLowerCase() === "completed").length
+        : 0;
+      const interviewPending = Array.isArray(paidActivity)
+        ? paidActivity.filter((a) => String(a.interviewStatus || "").toLowerCase() === "pending").length
+        : 0;
+
+      // Category breakdown from real postings across hrAccounts
+      let internshipsCount = 0;
+      let fresherCount = 0;
+      let experiencedCount = 0;
+
+      hrAccounts.forEach((hr) => {
+        const jobs = Array.isArray(hr.postedJobs) ? hr.postedJobs : [];
+        jobs.forEach((j) => {
+          const cat = String(j.category || j.title || "").toLowerCase();
+          if (cat.includes("intern")) internshipsCount++;
+          else if (cat.includes("fresh")) fresherCount++;
+          else experiencedCount++;
+        });
+      });
+
+      const totalCatItems = internshipsCount + fresherCount + experiencedCount;
+      const calcPct = (count) =>
+        totalCatItems > 0 ? Math.round((count / totalCatItems) * 100) : 0;
+
+      const categories = [
+        {
+          id: "internships",
+          name: "Internships",
+          count: internshipsCount,
+          percentage: calcPct(internshipsCount),
+          amount: `₹${(internshipsCount * 299).toLocaleString("en-IN")}`,
+        },
+        {
+          id: "freshers",
+          name: "Fresher jobs",
+          count: fresherCount,
+          percentage: calcPct(fresherCount),
+          amount: `₹${(fresherCount * 299).toLocaleString("en-IN")}`,
+        },
+        {
+          id: "experienced",
+          name: "Experienced jobs",
+          count: experiencedCount,
+          percentage: calcPct(experiencedCount),
+          amount: `₹${(experiencedCount * 299).toLocaleString("en-IN")}`,
+        },
+      ];
+
+      const topHr = sortedHrs[0];
+      const topAlert =
+        topHr && topHr.apps > 0
+          ? `${topHr.name} is leading ${pLower} with ${topHr.apps} paid applications (₹${topHr.amount.toLocaleString("en-IN")}).`
+          : `No paid applications recorded for ${pLower} yet.`;
+
+      const leadingCategory = [...categories].sort((a, b) => b.count - a.count)[0];
+      const categoryAlert =
+        leadingCategory && leadingCategory.count > 0
+          ? `${leadingCategory.name} is the most common category for ${pLower}: ${leadingCategory.count} of ${totalCatItems} opportunities.`
+          : `No opportunities posted for ${pLower} yet.`;
+
       return {
-        ...periodConf,
-        leaderboardHrs: mergedHrs,
+        badge,
+        periodLabel: pLower,
+        rankingTitle,
+        rankingSubtitle: `Ranked by paid applications ${pLower}.`,
+        summary: {
+          paidApplications: totalPaidApps,
+          paymentAmount: (totalPaidApps * 299).toLocaleString("en-IN"),
+          avgPerActiveHr,
+          interviewCompleted,
+          interviewPending,
+        },
+        leaderboardHrs: sortedHrs,
+        categories,
+        topAlert,
+        categoryAlert,
       };
     };
-  }, [hrAccounts]);
+  }, [hrAccounts, paidActivity]);
 
   const leaderboardData = useMemo(() => getPeriodData(leaderboardPeriod), [getPeriodData, leaderboardPeriod]);
   const summaryData = useMemo(() => getPeriodData(summaryPeriod), [getPeriodData, summaryPeriod]);
