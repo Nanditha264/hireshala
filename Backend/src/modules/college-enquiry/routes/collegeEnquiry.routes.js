@@ -1,9 +1,10 @@
 import { Router } from "express";
 import {
    createCollegeEnquiryController , 
-   getAllCollegeEnquiriesController
+   getAllCollegeEnquiriesController , 
+   updateCollegeEnquiryController ,
  } from "../controllers/collegeEnquiry.controller.js";
-import { validateCreateCollegeEnquiry } from "../validations/collegeEnquiry.validation.js";
+import { validateCreateCollegeEnquiry, validateUpdateCollegeEnquiry } from "../validations/collegeEnquiry.validation.js";
 
 const router = Router();
 
@@ -246,5 +247,163 @@ router.post("/", validateCreateCollegeEnquiry, createCollegeEnquiryController);
 // TODO: add authMiddleware and adminMiddleware at the route after complete admin portal development
 
 router.get("/" ,   getAllCollegeEnquiriesController);
+
+// admin udates the status and internal notes of the college enquiry
+/**
+ * @swagger
+ * /api/v1/college-enquiries/{id}:
+ *   patch:
+ *     summary: Update college enquiry status and internal notes
+ *     description: Updates the status and/or internal notes of an existing college enquiry.
+ *     tags: [College Enquiry]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *           example: 6afa3d4db83671545a2d0f10
+ *         description: MongoDB ObjectId of the college enquiry.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             minProperties: 1
+ *             additionalProperties: false
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum:
+ *                   - NEW
+ *                   - CONTACTED
+ *                   - IN_PROGRESS
+ *                   - COMPLETED
+ *                   - CLOSED
+ *                 example: IN_PROGRESS
+ *                 description: Updated enquiry status.
+ *               internalNotes:
+ *                 type: string
+ *                 maxLength: 2000
+ *                 example: Interested in organizing an on-campus placement drive for CS and IT batch 2026.
+ *                 description: Internal notes added by the admin team.
+ *           examples:
+ *             updateBoth:
+ *               summary: Update status and internal notes
+ *               value:
+ *                 status: IN_PROGRESS
+ *                 internalNotes: Interested in organizing an on-campus placement drive.
+ *             updateStatus:
+ *               summary: Update only status
+ *               value:
+ *                 status: CONTACTED
+ *             updateNotes:
+ *               summary: Update only internal notes
+ *               value:
+ *                 internalNotes: Follow-up scheduled for next week.
+ *     responses:
+ *       200:
+ *         description: College enquiry updated successfully.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: College enquiry updated successfully.
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     enquiry:
+ *                       type: object
+ *                       properties:
+ *                         _id:
+ *                           type: string
+ *                           example: 6afa3d4db83671545a2d0f10
+ *                         collegeName:
+ *                           type: string
+ *                           example: Akgec
+ *                         state:
+ *                           type: string
+ *                           example: Uttar Pradesh
+ *                         city:
+ *                           type: string
+ *                           example: ghaziabad
+ *                         coursesOffered:
+ *                           type: array
+ *                           items:
+ *                             type: string
+ *                           example: [B.Tech]
+ *                         collegeEmail:
+ *                           type: string
+ *                           example: shrot23786@akgec.ac.in
+ *                         collegeContactNumber:
+ *                           type: string
+ *                           example: "9876543456"
+ *                         tpoName:
+ *                           type: string
+ *                           example: rahu
+ *                         tpoEmail:
+ *                           type: string
+ *                           example: shrot23786@akgec.ac.in
+ *                         tpoContactNumber:
+ *                           type: string
+ *                           example: "9876543213"
+ *                         coordinatorName:
+ *                           type: string
+ *                           example: Anni
+ *                         coordinatorEmail:
+ *                           type: string
+ *                           example: shrot23786@akgec.ac.in
+ *                         coordinatorContactNumber:
+ *                           type: string
+ *                           example: "7687985467"
+ *                         studentsReadyForPlacement:
+ *                           type: integer
+ *                           example: 300
+ *                         studentsReadyForInternship:
+ *                           type: integer
+ *                           example: 600
+ *                         requirements:
+ *                           type: array
+ *                           items:
+ *                             type: string
+ *                           example: [Campus Placement]
+ *                         additionalRequirements:
+ *                           type: string
+ *                           example: no
+ *                         status:
+ *                           type: string
+ *                           enum: [NEW, CONTACTED, IN_PROGRESS, COMPLETED, CLOSED]
+ *                           example: IN_PROGRESS
+ *                         internalNotes:
+ *                           type: string
+ *                           example: Interested in organizing an on-campus placement drive.
+ *                         createdAt:
+ *                           type: string
+ *                           format: date-time
+ *                         updatedAt:
+ *                           type: string
+ *                           format: date-time
+ *       400:
+ *         description: Invalid enquiry ID or request validation failed.
+ *       401:
+ *         description: Authentication token missing, invalid, or expired.
+ *       403:
+ *         description: Admin access required or account disabled.
+ *       404:
+ *         description: College enquiry not found.
+ *       500:
+ *         description: Internal server error.
+ */
+
+router.patch("/:id", validateUpdateCollegeEnquiry, updateCollegeEnquiryController);
 
 export default router;

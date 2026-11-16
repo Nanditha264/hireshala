@@ -12,3 +12,14 @@ export const findAllCollegeEnquiries = async () => {
     .sort({ createdAt: -1 })
     .lean();
 };
+
+export const updateCollegeEnquiry =async (id , data)=>{
+  return await CollegeEnquiry.findByIdAndUpdate(
+    id,
+    {$set:data},
+    {
+        returnDocument: "after",
+        runValidators:true,
+    }
+  ).lean();
+};

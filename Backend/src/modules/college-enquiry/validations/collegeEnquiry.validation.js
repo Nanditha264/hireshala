@@ -39,6 +39,42 @@ export const createCollegeEnquirySchema = z
   })
   .strict();
 
+export const updateCollegeEnquirySchema = z
+  .object({
+    status: z
+      .enum(["NEW", "CONTACTED", "IN_PROGRESS", "COMPLETED", "CLOSED"])
+      .optional(),
+
+    internalNotes: z
+      .string()
+      .trim()
+      .max(2000, "Internal notes cannot exceed 2000 characters")
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (data) => Object.keys(data).length > 0,
+    "At least one field is required for update",
+  );
+
+export const validateUpdateCollegeEnquiry = (req, res, next) => {
+  const result = updateCollegeEnquirySchema.safeParse(req.body);
+
+  if (!result.success) {
+    return next(
+      new ApiError(
+        400,
+        "Validation failed",
+        result.error.issues.map((issue) => issue.message),
+      ),
+    );
+  }
+
+  req.validatedBody = result.data;
+  next();
+};
+
+
 export const validateCreateCollegeEnquiry = (req, res, next) => {
   const result = createCollegeEnquirySchema.safeParse(req.body);
 

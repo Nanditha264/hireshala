@@ -161,6 +161,13 @@ const collegeEnquirySchema = new mongoose.Schema(
       },
       default: "NEW",
     },
+    //internal notes
+    internalNotes: {
+       type: String,
+       trim: true,
+       maxlength: [500, "Internal notes cannot exceed 500 characters"],
+       default: "",
+    },
   },
   {
     timestamps: true,

@@ -1,7 +1,8 @@
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import { 
    createCollegeEnquiryService ,
-   getAllCollegeEnquiriesService
+   getAllCollegeEnquiriesService,
+   updateCollegeEnquiryService,
  } from "../services/collegeEnquiry.service.js";
 
 export const createCollegeEnquiryController = asyncHandler(async (req, res) => {
@@ -28,3 +29,20 @@ export const getAllCollegeEnquiriesController = asyncHandler(
   }
 );
 
+export const updateCollegeEnquiryController = asyncHandler(
+  async (req,res)=>{
+    const {id}=req.params;
+    const enquiry = await updateCollegeEnquiryService(
+      id,
+      req.validatedBody
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "College enquiry updated successfully.",
+      data: {
+        enquiry,
+      },
+    });
+  }
+)
