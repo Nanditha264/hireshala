@@ -1,3 +1,4 @@
+
 name: Deploy HireShala to AWS EC2
 
 on:
@@ -29,6 +30,22 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+
+      # NEW: Verify AWS Identity and ECR Access
+      - name: Verify AWS Identity and ECR Access
+        run: |
+          echo "Checking AWS identity..."
+          aws sts get-caller-identity
+
+          echo "Checking ECR repository..."
+          aws ecr describe-repositories \
+            --repository-names "$ECR_REPOSITORY" \
+            --region "$AWS_REGION"
+
+          echo "Checking repository policy..."
+          aws ecr get-repository-policy \
+            --repository-name "$ECR_REPOSITORY" \
+            --region "$AWS_REGION" || true
 
       - name: Login to Amazon ECR
         id: login-ecr
@@ -66,7 +83,7 @@ jobs:
           set -euo pipefail
           cd /home/ubuntu/hs-202
 
-          # Protect the existing production configuration
+          # Protect existing production configuration
           test -f docker-compose.yml
           test -f Caddyfile
           test -f Backend/.env
@@ -76,18 +93,18 @@ jobs:
             docker login --username AWS --password-stdin \
             160900808102.dkr.ecr.us-east-1.amazonaws.com
 
-          # Validate the existing complete Compose configuration
+          # Validate Compose configuration
           docker compose config --quiet
 
           # Update ONLY backend and frontend
           docker compose pull backend frontend
           docker compose up -d backend frontend
 
-          # Verify Caddy and Redis were preserved
+          # Verify Caddy and Redis
           test "$(docker inspect -f '{{.State.Status}}' hs-caddy)" = "running"
           test "$(docker inspect -f '{{.State.Health.Status}}' hs-redis)" = "healthy"
 
-          # Verify the website over HTTPS
+          # Verify HTTPS
           sleep 10
           curl -fsS --max-time 30 -o /dev/null https://hireshala.duckdns.org/
 
