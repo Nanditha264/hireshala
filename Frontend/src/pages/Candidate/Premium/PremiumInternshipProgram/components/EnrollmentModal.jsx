@@ -9,9 +9,16 @@ import {
   verifyInternshipProgramPayment,
 } from "../../../../../services/student/internshipProgramPayment.service";
 
-export default function EnrollmentModal({ isOpen, onClose }) {
+export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const formattedPrice =
+    programData?.price != null
+      ? `₹${Number(programData.price).toLocaleString("en-IN")}`
+      : "₹10,000";
+
+  const programName = programData?.name || "Premium Internship Program";
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -204,9 +211,9 @@ export default function EnrollmentModal({ isOpen, onClose }) {
         <p className="mt-3 text-sm text-[#475569] leading-relaxed">
           Pay{" "}
           <strong className="font-extrabold text-[#0052CC]">
-            ₹10,000
+            {formattedPrice}
           </strong>{" "}
-          to enroll in the Premium Internship Program.
+          to enroll in the {programName}.
         </p>
 
         <p className="mt-3 text-sm text-[#64748B] leading-relaxed">

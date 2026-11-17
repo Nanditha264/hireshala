@@ -1,11 +1,15 @@
 import React from "react";
 
-export default function TwelveMonthJourney() {
+export default function TwelveMonthJourney({ programData }) {
+  const registrationCharge = programData?.registrationCharge ?? 1000;
+  const deploymentCommitment = programData?.deploymentCommitment ?? 60;
+  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
+
   const steps = [
     {
       step: "STEP 01",
       title: "Complete Registration",
-      desc: "Submit your details and pay the ₹1,000 registration fee.",
+      desc: `Submit your details and pay the ${formattedReg} registration fee.`,
       tag: "Start here",
     },
     {
@@ -18,13 +22,13 @@ export default function TwelveMonthJourney() {
       step: "STEP 03",
       title: "Partner Company Process",
       desc: "Follow the required coordination, documentation and company process.",
-      tag: "Within 60 days",
+      tag: `Within ${deploymentCommitment} days`,
     },
     {
       step: "STEP 04",
       title: "Deployment Outcome",
-      desc: "Deployment is completed, or the applicable refund policy is followed if the 60-day commitment is not met.",
-      tag: "60-day commitment",
+      desc: `Deployment is completed, or the applicable refund policy is followed if the ${deploymentCommitment}-day commitment is not met.`,
+      tag: `${deploymentCommitment}-day commitment`,
     },
   ];
 
