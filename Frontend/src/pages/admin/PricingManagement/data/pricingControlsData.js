@@ -1,3 +1,4 @@
+
 export const SECTION_FIELD_CONFIG = {
   freeJobPost: [
     { key: "jobPostsPerMonth", label: "Job posts per month", type: "number", suffix: "posts" },
@@ -14,14 +15,16 @@ export const SECTION_FIELD_CONFIG = {
     { key: "programAmount", label: "Program amount", type: "currency", prefix: "₹" },
     { key: "selectionTimeline", label: "Selection timeline", type: "number", suffix: "days" },
     { key: "programName", label: "Program name", type: "text", fullWidth: true },
+    { key: "description", label: "Program details", type: "textarea", fullWidth: true },
   ],
   corporateLaunchpad: [
-    { key: "totalAmount", label: "Total amount", type: "currency", prefix: "₹" },
-    { key: "programDuration", label: "Program duration", type: "number", suffix: "months" },
-    { key: "registrationCharge", label: "Registration charge", type: "currency", prefix: "₹" },
-    { key: "candidateWaitlist", label: "Candidate waitlist", type: "number", suffix: "candidates" },
-    { key: "deploymentCommitment", label: "Deployment commitment", type: "number", suffix: "days" },
-    { key: "programName", label: "Program name", type: "text", fullWidth: true },
+  { key: "totalAmount", label: "Total amount", type: "currency", prefix: "₹" },
+  { key: "programDuration", label: "Program duration", type: "number", suffix: "months" },
+  { key: "registrationCharge", label: "Registration charge", type: "currency", prefix: "₹" },
+  { key: "candidateWaitlist", label: "Candidate waitlist", type: "number", suffix: "candidates" },
+  { key: "deploymentCommitment", label: "Deployment commitment", type: "number", suffix: "days" },
+  { key: "programName", label: "Program name", type: "text", fullWidth: true },
+  { key: "description", label: "Program details", type: "textarea", fullWidth: true },
   ],
   careerSupport: [],
   premiumOpportunities: [
@@ -30,7 +33,6 @@ export const SECTION_FIELD_CONFIG = {
 };
 
 export const initialPricingData = {
-  // Recruiter pricing
   freeJobPost: {
     id: "freeJobPost",
     title: "Free Job Post",
@@ -57,7 +59,6 @@ export const initialPricingData = {
     disabledDescription: "Paid job posts are temporarily disabled while we upgrade our recruiter payment portal.",
   },
 
-  // Candidate programs & services
   internshipProgram: {
     id: "internshipProgram",
     title: "Internship Program",
@@ -65,25 +66,27 @@ export const initialPricingData = {
     iconType: "internship",
     section: "candidate",
     isAvailable: true,
-    programAmount: 10000,
-    selectionTimeline: 30,
-    programName: "Hireshala Internship Success Program",
+    programAmount: "",
+    selectionTimeline: "",
+    programName: "Internship Program",
+    description: "",
     disabledDescription: "Internship program applications are currently closed. New batches will open soon.",
   },
   corporateLaunchpad: {
-    id: "corporateLaunchpad",
-    title: "Corporate Launchpad",
-    subtitle: "Program fees and student commitments.",
-    iconType: "launchpad",
-    section: "candidate",
-    isAvailable: true,
-    totalAmount: 120000,
-    programDuration: 12,
-    registrationCharge: 0,
-    candidateWaitlist: 500,
-    deploymentCommitment: 60,
-    programName: "Corporate Launchpad",
-    disabledDescription: "Corporate Launchpad registrations are currently paused for this cohort.",
+  id: "corporateLaunchpad",
+  title: "Corporate Launchpad",
+  subtitle: "Program fee and duration.",
+  iconType: "launchpad",
+  section: "candidate",
+  isAvailable: true,
+  totalAmount: "",
+  programDuration: "",
+  registrationCharge: 0,
+  candidateWaitlist: 500,
+  deploymentCommitment: 60,
+  programName: "Corporate Launchpad",
+  description: "",
+  disabledDescription: "Corporate Launchpad registrations are currently paused for this cohort.",
   },
   careerSupport: {
     id: "careerSupport",

@@ -24,14 +24,20 @@ const DOMAIN_OPTIONS = [
   "Other",
 ];
 
-const TERMS_OPTIONS = [
-  {
-    label: "I understand the ₹1,000 registration fee is part of the ₹1,20,000 total program fee.",
-    value: "confirmed",
-  },
-];
+export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
+  const totalAmount = programData?.price ?? 120000;
+  const registrationCharge = programData?.registrationCharge ?? 1000;
 
-export default function CorporateRegistrationModal({ isOpen, onClose }) {
+  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
+  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
+
+  const termsOptions = [
+    {
+      label: `I understand the ${formattedReg} registration fee is part of the ${formattedTotal} total program fee.`,
+      value: "confirmed",
+    },
+  ];
+
   const [formData, setFormData] = useState({
     fullName: "",
     mobileNumber: "",
@@ -288,7 +294,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose }) {
                 setFormData((prev) => ({ ...prev, termsConfirmed: val }));
                 if (errors.termsConfirmed) setErrors((prev) => ({ ...prev, termsConfirmed: "" }));
               }}
-              options={TERMS_OPTIONS}
+              options={termsOptions}
               placeholder="Please confirm"
               error={errors.termsConfirmed}
               dropdownPosition="top"

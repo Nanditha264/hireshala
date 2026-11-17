@@ -1,14 +1,31 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 
-export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) {
+export default function CorporateHeroBanner({
+  onExplore,
+  onQuestion,
+  onApply,
+  programData,
+}) {
+  const totalAmount = programData?.price ?? 120000;
+  const registrationCharge = programData?.registrationCharge ?? 1000;
+  const remainingFee = Math.max(0, totalAmount - registrationCharge);
+  const programDuration = programData?.programDuration ?? 12;
+  const candidateWaitlist = programData?.candidateWaitlist ?? 500;
+  const programName = programData?.name || "Corporate Launchpad";
+  const isAvailable = programData ? programData.isActive !== false : true;
+
+  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
+  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
+  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
+
   return (
     <div className="w-full">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold mb-3.5 sm:mb-4 text-slate-500">
         <span className="hover:text-slate-700 transition-colors cursor-pointer">Go Premium</span>
         <span className="text-slate-300">/</span>
-        <span className="text-[#0052CC] font-bold">Corporate Launchpad</span>
+        <span className="text-[#0052CC] font-bold">{programName}</span>
       </div>
 
       {/* Main Royal Blue Hero Banner Card */}
@@ -22,19 +39,20 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
           <div className="flex-1 w-full max-w-xl text-left">
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-4 sm:mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-              <span>Hireshala · CORPORATE LAUNCHPAD</span>
+              <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? "bg-blue-400" : "bg-amber-400"} animate-pulse`} />
+              <span>Hireshala · {programName.toUpperCase()}</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px]  leading-[1.14] tracking-tight text-white">
+            <h1 className="font-bold text-2xl sm:text-4xl lg:text-[46px] leading-[1.14] tracking-tight text-white">
               Move From Fresher To <br className="hidden lg:inline" />
               Work-Ready Professional.
             </h1>
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-blue-50/90 leading-relaxed font-normal max-w-xl">
-              A structured 12-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a Hireshala partner company.
+              {programData?.description ||
+                `A structured ${programDuration}-month program for freshers who want practical skills, real project experience, professional guidance and deployment to a Hireshala partner company.`}
             </p>
 
             {/* Registration Waiting List Badge (from 2nd image) */}
@@ -51,20 +69,20 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                   +
                 </div>
                 <div className="w-8 h-8 sm:w-9 sm:h-9 -ml-2.5 rounded-full bg-[#E2EDFD] border-2 border-white flex items-center justify-center text-[10px] sm:text-xs font-bold text-[#0052CC] shadow-xs relative z-10 px-0.5">
-                  500
+                  {candidateWaitlist}
                 </div>
               </div>
 
               {/* Text Information */}
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span className={`w-2 h-2 rounded-full ${isAvailable ? "bg-emerald-500" : "bg-amber-500"} shrink-0`} />
                   <span className="font-bold text-xs sm:text-[14px] text-[#002B66] tracking-tight leading-snug">
-                    500+ Candidates on the Registration Waiting List
+                    {candidateWaitlist}+ Candidates on the Registration Waiting List
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] sm:text-xs text-slate-500 font-normal">
-                  Register today to start your Corporate Launchpad journey.
+                  Register today to start your {programName} journey.
                 </p>
               </div>
             </div>
@@ -76,7 +94,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                 onClick={onApply}
                 className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-bold text-sm sm:text-base px-6 sm:px-7 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
               >
-                <span>Register Now</span>
+                <span>{isAvailable ? "Register Now" : "View Notice"}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
 
@@ -99,12 +117,12 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
 
             {/* Price */}
             <div className="mt-1.5 font-semibold text-3xl sm:text-4xl lg:text-[40px] text-slate-950 tracking-tight leading-none">
-              ₹1,20,000
+              {formattedTotal}
             </div>
 
             {/* Subtitle */}
             <p className="mt-1.5 text-xs text-slate-400 font-medium">
-              Complete 12-month program
+              Complete {programDuration}-month program
             </p>
 
             {/* Divider */}
@@ -118,7 +136,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </span>
-                <span>Register first for ₹1,000</span>
+                <span>Register first for {formattedReg}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
@@ -126,7 +144,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </span>
-                <span>₹1,000 deducted from the total fee</span>
+                <span>{formattedReg} deducted from the total fee</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
@@ -134,7 +152,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
                 </span>
-                <span>Remaining program fee: ₹1,19,000</span>
+                <span>Remaining program fee: {formattedRemaining}</span>
               </div>
             </div>
 
@@ -144,7 +162,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
                 START YOUR REGISTRATION
               </span>
               <div className="mt-1 font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
-                ₹1,000
+                {formattedReg}
               </div>
               <p className="mt-0.5 text-[11px] text-slate-500 font-normal">
                 Paid first · Adjusted against the total program fee
@@ -157,7 +175,7 @@ export default function CorporateHeroBanner({ onExplore, onQuestion, onApply }) 
               onClick={onApply}
               className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
             >
-              <span>Begin Registration</span>
+              <span>{isAvailable ? "Begin Registration" : "View Registration Notice"}</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
