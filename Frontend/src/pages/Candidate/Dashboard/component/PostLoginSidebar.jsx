@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Logo from "../../../../assets/images/Hireshala_Logo.svg";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 
 /* --- PURE STYLE HELPERS --- */
 function getItemClass(open, isPremiumTheme, isActive) {
@@ -167,8 +168,14 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     path.includes("/candidate/premium/internship-program/apply") ||
     path.includes("/student/go-premium/corporate-launchpad");
 
-  const [isGoPremiumOpen, setIsGoPremiumOpen] = React.useState(false);
+  const [disabledModalState, setDisabledModalState] = React.useState({
+    isOpen: false,
+    programName: '',
+    message: ''
+  });
+
   const [internalOpen, setInternalOpen] = React.useState(false);
+  const [isGoPremiumOpen, setIsGoPremiumOpen] = React.useState(false);
 
   const toggle = React.useCallback(() => {
     if (onToggle) {
@@ -313,6 +320,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
               isPremiumTheme={isPremiumTheme}
               handleNavClick={handleNavClick}
               pathname={path}
+    
             />
           </nav>
         </div>
@@ -364,6 +372,15 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
           )}
         </div>
       </aside>
+
+      <ProgramDisabledModal
+        isOpen={disabledModalState.isOpen}
+        onClose={() =>
+          setDisabledModalState((prev) => ({ ...prev, isOpen: false }))
+        }
+        programName={disabledModalState.programName}
+        message={disabledModalState.message}
+      />
     </>
   );
 }

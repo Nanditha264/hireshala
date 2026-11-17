@@ -1,5 +1,8 @@
 
+import { useState } from "react";
 import BannerCTA from "./BannerCTA";
+import useProgramPricing from "../../../../hooks/useProgramPricing";
+import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 
 // Banner 2 Assets
 import groupIcon from "../../../../assets/icons/Group.svg";
@@ -25,6 +28,16 @@ const HIGHLIGHT_SECTIONS = [
  * Banner2 Component - Internship Program
  */
 const Banner2 = () => {
+  const { internshipProgram } = useProgramPricing();
+  const [disabledModalOpen, setDisabledModalOpen] = useState(false);
+  const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
+
+  const handleCtaClick = () => {
+    if (!isAvailable) {
+      setDisabledModalOpen(true);
+    }
+  };
+
   return (
     <div
       className="relative w-full h-[269px] md:h-[315px] rounded-[16px] overflow-hidden cursor-default shadow-xl font-inter shrink-0 select-none p-3.5 sm:p-4 md:p-0"
@@ -79,7 +92,8 @@ const Banner2 = () => {
         {/* Explore Program CTA Button */}
         <BannerCTA
           to="/student/go-premium/internship-program"
-          label="Explore Program"
+          onClick={!isAvailable ? handleCtaClick : undefined}
+          label={isAvailable ? "Explore Program" : "Program Notice"}
           className="flex items-center justify-between absolute top-[239px] left-[35px] w-[195px] h-[46px] bg-white rounded-[27px] px-[10px] pl-[24px] transition-transform hover:scale-105 active:scale-95 group shrink-0 shadow-lg"
           textClassName="font-inter font-bold text-[14px] leading-[20px] text-[#1E3A8A] whitespace-nowrap"
           iconBgClassName="w-7 h-7 rounded-full bg-[#1E3A8A] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shrink-0"
@@ -178,7 +192,8 @@ const Banner2 = () => {
         <div>
           <BannerCTA
             to="/student/go-premium/internship-program"
-            label="Explore Program"
+            onClick={!isAvailable ? handleCtaClick : undefined}
+            label={isAvailable ? "Explore Program" : "Program Notice"}
             className="inline-flex items-center justify-between w-[170px] h-[34px] bg-white rounded-full px-3.5 transition-transform active:scale-95 group shadow-md shrink-0"
             textClassName="font-inter font-bold text-[14px] leading-[20px] text-[#1E3A8A] whitespace-nowrap"
             iconBgClassName="w-5.5 h-5.5 rounded-full bg-[#1E3A8A] flex items-center justify-center shrink-0 ml-1.5"
@@ -198,6 +213,16 @@ const Banner2 = () => {
           ))}
         </div>
       </div>
+
+      <ProgramDisabledModal
+        isOpen={disabledModalOpen}
+        onClose={() => setDisabledModalOpen(false)}
+        programName={internshipProgram?.name || "Internship Program"}
+        message={
+          internshipProgram?.disabledDescription ||
+          "Internship program applications are currently closed. New batches will open soon."
+        }
+      />
     </div>
   );
 };

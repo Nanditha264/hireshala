@@ -21,6 +21,105 @@ const ICONS_MAP = {
   star: Star,
 };
 
+const INPUT_CLASS =
+  "w-full px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white";
+
+// Keeps empty string as-is so the input can be cleared, otherwise converts to Number
+const parseNumberInput = (raw) => (raw === "" ? "" : Number(raw));
+
+function HelpText({ text }) {
+  if (!text) return null;
+  return (
+    <span className="text-[11px] text-slate-400 font-light mt-1 block">
+      {text}
+    </span>
+  );
+}
+
+// One form field. Early returns replace the old nested ternary chain.
+function PricingField({ field, formData, onChange }) {
+  const disabled = !formData.isAvailable;
+
+  if (field.type === "textarea") {
+    return (
+      <div>
+        <textarea
+          rows={4}
+          disabled={disabled}
+          value={formData[field.key] ?? ""}
+          onChange={(e) => onChange(field.key, e.target.value)}
+          placeholder={
+            field.placeholder || `Enter ${field.label.toLowerCase()}...`
+          }
+          className="w-full px-3 py-2 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white resize-y"
+        />
+        <HelpText text={field.helpText} />
+      </div>
+    );
+  }
+
+  if (field.type === "select") {
+    return (
+      <div className="relative">
+        <select
+          disabled={disabled}
+          value={formData[field.key] || ""}
+          onChange={(e) => onChange(field.key, e.target.value)}
+          className="w-full appearance-none px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white pr-7"
+        >
+          {(field.options || []).map((opt) => (
+            <option key={opt} value={opt}>
+              {opt}
+            </option>
+          ))}
+        </select>
+
+        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      </div>
+    );
+  }
+
+  if (field.type === "currency") {
+    return (
+      <div className="relative">
+        <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
+          {field.prefix || "₹"}
+        </span>
+
+        <input
+          type="number"
+          min="0"
+          disabled={disabled}
+          value={formData[field.key] ?? ""}
+          onChange={(e) =>
+            onChange(field.key, parseNumberInput(e.target.value))
+          }
+          className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+        />
+      </div>
+    );
+  }
+
+  const isNumber = field.type === "number";
+  const handleInputChange = (e) => {
+    const raw = e.target.value;
+    onChange(field.key, isNumber ? parseNumberInput(raw) : raw);
+  };
+
+  return (
+    <div>
+      <input
+        type={isNumber ? "number" : "text"}
+        disabled={disabled}
+        value={formData[field.key] ?? ""}
+        onChange={handleInputChange}
+        className={INPUT_CLASS}
+      />
+      <HelpText text={field.helpText} />
+    </div>
+  );
+}
+
 function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
   const [prevSection, setPrevSection] = useState(section);
   const [formData, setFormData] = useState(() =>
@@ -36,6 +135,17 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
 
   const fields = SECTION_FIELD_CONFIG[formData.id] || [];
   const IconComponent = ICONS_MAP[formData.iconType] || IndianRupee;
+  const isStarIcon = formData.iconType === "star";
+  const fieldsWrapperClass = formData.isAvailable
+    ? "space-y-3.5 transition-opacity"
+    : "space-y-3.5 transition-opacity opacity-50 pointer-events-none";
+  const toggleTrackClass = formData.isAvailable ? "bg-[#005DF6]" : "bg-slate-300";
+  const toggleKnobClass = formData.isAvailable
+    ? "translate-x-5"
+    : "translate-x-0";
+  const availabilityMessage = formData.isAvailable
+    ? "Service is active and visible across portals."
+    : "Service is disabled and hidden from users.";
 
   const handleChange = (field, value) => {
     setFormData((prev) => ({
@@ -64,8 +174,8 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
     }));
   };
 
-  const handleSave = () => {
-    onSave(formData);
+  const handleSave = async () => {
+    await onSave(formData);
     onClose();
   };
 
@@ -78,6 +188,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
       >
         Cancel
       </button>
+
       <button
         type="button"
         onClick={handleSave}
@@ -98,7 +209,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
       icon={
         <IconComponent
           className="w-4 h-4"
-          fill={formData.iconType === "star" ? "currentColor" : "none"}
+          fill={isStarIcon ? "currentColor" : "none"}
         />
       }
       footer={footer}
@@ -109,122 +220,61 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
           <span className="text-xs font-medium text-slate-700 block">
             Service Availability
           </span>
+
           <p className="text-[11px] text-slate-400 font-light">
-            {formData.isAvailable
-              ? "Service is active and visible across portals."
-              : "Service is disabled and hidden from users."}
+            {availabilityMessage}
           </p>
         </div>
+
         <button
           type="button"
           role="switch"
           aria-checked={formData.isAvailable}
           onClick={handleToggleAvailability}
-          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            formData.isAvailable ? "bg-[#005DF6]" : "bg-slate-300"
-          }`}
+          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${toggleTrackClass}`}
         >
           <span
-            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-              formData.isAvailable ? "translate-x-5" : "translate-x-0"
-            }`}
+            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${toggleKnobClass}`}
           />
         </button>
       </div>
 
       {/* Dynamic Regular Form Fields */}
       {fields.length > 0 && (
-        <div
-          className={`space-y-3.5 transition-opacity ${
-            !formData.isAvailable ? "opacity-50 pointer-events-none" : ""
-          }`}
-        >
+        <div className={fieldsWrapperClass}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {fields.map((f) => {
-              const isSelect = f.type === "select";
-              const isCurrency = f.type === "currency";
-              const isNumber = f.type === "number";
+            {fields.map((f) => (
+              <div key={f.key} className={f.fullWidth ? "sm:col-span-2" : ""}>
+                <label className="block text-xs font-normal text-slate-600 mb-1">
+                  {f.label} {f.prefix ? `(${f.prefix})` : ""}
+                </label>
 
-              return (
-                <div key={f.key} className={f.fullWidth ? "sm:col-span-2" : ""}>
-                  <label className="block text-xs font-normal text-slate-600 mb-1">
-                    {f.label} {f.prefix ? `(${f.prefix})` : ""}
-                  </label>
-
-                  {isSelect ? (
-                    <div className="relative">
-                      <select
-                        disabled={!formData.isAvailable}
-                        value={formData[f.key] || ""}
-                        onChange={(e) => handleChange(f.key, e.target.value)}
-                        className="w-full appearance-none px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white pr-7"
-                      >
-                        {(f.options || []).map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  ) : isCurrency ? (
-                    <div className="relative">
-                      <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
-                        {f.prefix || "₹"}
-                      </span>
-                      <input
-                        type="number"
-                        disabled={!formData.isAvailable}
-                        value={formData[f.key] ?? ""}
-                        onChange={(e) => handleChange(f.key, Number(e.target.value))}
-                        className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <input
-                        type={isNumber ? "number" : "text"}
-                        disabled={!formData.isAvailable}
-                        value={formData[f.key] ?? ""}
-                        onChange={(e) =>
-                          handleChange(
-                            f.key,
-                            isNumber ? Number(e.target.value) : e.target.value
-                          )
-                        }
-                        className="w-full px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
-                      />
-                      {f.helpText && (
-                        <span className="text-[11px] text-slate-400 font-light mt-1 block">
-                          {f.helpText}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                <PricingField
+                  field={f}
+                  formData={formData}
+                  onChange={handleChange}
+                />
+              </div>
+            ))}
           </div>
         </div>
       )}
 
       {/* Specialized: Career Support Multi-Plan Inputs */}
       {formData.id === "careerSupport" && formData.plans && (
-        <div
-          className={`space-y-3.5 transition-opacity ${
-            !formData.isAvailable ? "opacity-50 pointer-events-none" : ""
-          }`}
-        >
+        <div className={fieldsWrapperClass}>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {Object.entries(formData.plans).map(([key, plan]) => (
               <div key={key}>
                 <label className="block text-xs font-normal text-slate-600 mb-1">
                   {plan.label} (₹)
                 </label>
+
                 <div className="relative">
                   <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
                     ₹
                   </span>
+
                   <input
                     type="number"
                     disabled={!formData.isAvailable}
@@ -245,6 +295,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
           <label className="block text-xs font-medium text-amber-900">
             Disabled message (shown to users)
           </label>
+
           <textarea
             rows={3}
             value={formData.disabledDescription || ""}

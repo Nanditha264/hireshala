@@ -1,7 +1,9 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 
-export default function CorporateCtaBar({ onRegister, onTalk }) {
+export default function CorporateCtaBar({ onRegister, onTalk, programData }) {
+  const isAvailable = programData ? programData.isActive !== false : true;
+
   return (
     <div className="w-full">
       <div className="relative rounded-2xl sm:rounded-3xl bg-[#0F2D6B] p-5 sm:p-7 lg:p-8 text-white shadow-md overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -10,7 +12,7 @@ export default function CorporateCtaBar({ onRegister, onTalk }) {
             Ready to take your next career step?
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-blue-100/90 font-normal leading-relaxed">
-            Register for Corporate Launchpad or speak with the Hireshala team first.
+            Register for {programData?.name || "Corporate Launchpad"} or speak with the Hireshala team first.
           </p>
         </div>
 
@@ -20,7 +22,7 @@ export default function CorporateCtaBar({ onRegister, onTalk }) {
             onClick={onRegister}
             className="h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0F2D6B] font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer select-none whitespace-nowrap"
           >
-            <span>Register Now</span>
+            <span>{isAvailable ? "Register Now" : "View Notice"}</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
           </button>
 

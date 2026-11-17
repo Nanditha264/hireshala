@@ -1,27 +1,36 @@
 import React, { useState } from "react";
 import { Plus, X } from "lucide-react";
 
-export default function CorporateFaqSection() {
+export default function CorporateFaqSection({ programData }) {
+  const totalAmount = programData?.price ?? 120000;
+  const registrationCharge = programData?.registrationCharge ?? 1000;
+  const remainingFee = Math.max(0, totalAmount - registrationCharge);
+  const deploymentCommitment = programData?.deploymentCommitment ?? 60;
+
+  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
+  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
+  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
+
   const faqs = [
     {
       id: 1,
       q: "What do I pay first?",
-      a: "You pay ₹1,000 at registration. This amount is adjusted against the total program fee of ₹1,20,000, leaving ₹1,19,000. Confirm the written payment schedule before paying the remaining amount.",
+      a: `You pay ${formattedReg} at registration. This amount is adjusted against the total program fee of ${formattedTotal}, leaving ${formattedRemaining}. Confirm the written payment schedule before paying the remaining amount.`,
     },
     {
       id: 2,
-      q: "What does the 60-day deployment commitment mean?",
-      a: "Hireshala commits to deploying eligible registered candidates to a partner company within 60 days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.",
+      q: `What does the ${deploymentCommitment}-day deployment commitment mean?`,
+      a: `Hireshala commits to deploying eligible registered candidates to a partner company within ${deploymentCommitment} days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.`,
     },
     {
       id: 3,
-      q: "What happens if deployment does not happen within 60 days?",
-      a: "If deployment does not happen within 60 days of the defined registration start date, the published refund policy applies in accordance with the written program terms.",
+      q: `What happens if deployment does not happen within ${deploymentCommitment} days?`,
+      a: `If deployment does not happen within ${deploymentCommitment} days of the defined registration start date, the published refund policy applies in accordance with the written program terms.`,
     },
     {
       id: 4,
-      q: "Is the ₹1,000 registration fee extra?",
-      a: "No, the ₹1,000 registration fee is part of the total program fee, not an extra charge. It is deducted from the ₹1,20,000 total fee, leaving ₹1,19,000.",
+      q: `Is the ${formattedReg} registration fee extra?`,
+      a: `No, the ${formattedReg} registration fee is part of the total program fee, not an extra charge. It is deducted from the ${formattedTotal} total fee, leaving ${formattedRemaining}.`,
     },
     {
       id: 5,

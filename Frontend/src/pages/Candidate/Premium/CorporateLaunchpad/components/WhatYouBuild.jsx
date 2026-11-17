@@ -1,6 +1,8 @@
 import React from "react";
 
-export default function WhatYouBuild() {
+export default function WhatYouBuild({ programData }) {
+  const deploymentCommitment = programData?.deploymentCommitment ?? 60;
+
   const benefits = [
     {
       num: "01",
@@ -45,10 +47,10 @@ export default function WhatYouBuild() {
         </span>
         <div>
           <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
-            60-Day Deployment Commitment
+            {deploymentCommitment}-Day Deployment Commitment
           </h4>
           <p className="mt-0.5 text-xs text-slate-600 leading-relaxed font-normal">
-            Hireshala commits to deploying eligible registered candidates to a partner company within 60 days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.
+            Hireshala commits to deploying eligible registered candidates to a partner company within {deploymentCommitment} days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.
           </p>
         </div>
       </div>

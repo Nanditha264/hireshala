@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { HelpCircle } from "lucide-react";
+import useProgramPricing from "../../../../hooks/useProgramPricing";
+import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 
 /* Page sections */
 import HeroBanner from "./components/HeroBanner";
@@ -11,17 +13,24 @@ import FaqSection from "./components/FaqSection";
 import EnrollmentModal from "./components/EnrollmentModal";
 import InternshipEnquiryModal from "./components/InternshipEnquiryModal";
 
-
-
 export default function StudentInternshipProgram() {
-
+  const { internshipProgram } = useProgramPricing();
   const [helpOpen, setHelpOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
+  const [disabledModalOpen, setDisabledModalOpen] = useState(false);
+
+  const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
 
   const handleOpenHelp = () => setHelpOpen(true);
   const handleCloseHelp = () => setHelpOpen(false);
 
-  const handleOpenEnrollment = () => setEnrollmentOpen(true);
+  const handleOpenEnrollment = () => {
+    if (!isAvailable) {
+      setDisabledModalOpen(true);
+      return;
+    }
+    setEnrollmentOpen(true);
+  };
   const handleCloseEnrollment = () => setEnrollmentOpen(false);
 
   const handleHowItWorks = () => {
@@ -34,14 +43,18 @@ export default function StudentInternshipProgram() {
   return (
     <main className="min-h-screen bg-[#F8FAFC] pb-16 pt-3 sm:pt-5">
       <div className="mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
-        <HeroBanner onEnroll={handleOpenEnrollment} onHowItWorks={handleHowItWorks} />
-        <ProgramOverview />
+        <HeroBanner
+          onEnroll={handleOpenEnrollment}
+          onHowItWorks={handleHowItWorks}
+          programData={internshipProgram}
+        />
+        <ProgramOverview programData={internshipProgram} />
         <div id="how-it-works-section">
-          <HowItWorks />
+          <HowItWorks programData={internshipProgram} />
         </div>
-        <AssuranceBanner />
-        <EnrollmentBar onEnroll={handleOpenEnrollment} />
-        <FaqSection />
+        <AssuranceBanner programData={internshipProgram} />
+        <EnrollmentBar onEnroll={handleOpenEnrollment} programData={internshipProgram} />
+        <FaqSection programData={internshipProgram} />
       </div>
 
       {/* Floating Action Button: NEED HELP */}
@@ -61,6 +74,17 @@ export default function StudentInternshipProgram() {
       <EnrollmentModal
         isOpen={enrollmentOpen}
         onClose={handleCloseEnrollment}
+        programData={internshipProgram}
+      />
+
+      <ProgramDisabledModal
+        isOpen={disabledModalOpen}
+        onClose={() => setDisabledModalOpen(false)}
+        programName={internshipProgram?.name || "Internship Program"}
+        message={
+          internshipProgram?.disabledDescription ||
+          "Internship program applications are currently closed. New batches will open soon."
+        }
       />
     </main>
   );
