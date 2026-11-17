@@ -139,6 +139,9 @@ const getInitialJobData = (editItem) => {
 export default function PostJob() {
   const navigate = useNavigate();
   const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
 
   // Page & API States
   const [editingJobId, setEditingJobId] = useState(null);
@@ -193,7 +196,7 @@ export default function PostJob() {
       const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
-        navigate("/premium-hr-recruiter/jobs", { replace: true });
+navigate(`${basePath}/jobs`, { replace: true });
         return;
       }
     }
@@ -267,7 +270,7 @@ export default function PostJob() {
 
   const handleTabChange = (tab) => {
     if (tab === "internship" || tab === "internships") {
-      navigate("/premium-hr-recruiter/internship-post");
+navigate(`${basePath}/internship-post`);
     }
   };
 
@@ -348,7 +351,7 @@ export default function PostJob() {
       const res = await saveJobOpportunity(editingJobId, payload);
       if (res.success) {
         toast.success("Job draft saved successfully!");
-        navigate("/premium-hr-recruiter/jobs");
+navigate(`${basePath}/jobs`);
       } else {
         toast.error(res.message || res.error?.message || "Failed to save draft.");
       }
@@ -434,7 +437,7 @@ export default function PostJob() {
       <RecuriterNavbar toggleSidebar={() => {}} />
 
       <div className="w-full">
-        <BackButton to="/premium-hr-recruiter/jobs" />
+<BackButton to={`${basePath}/jobs`} />
 
         <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
@@ -899,7 +902,7 @@ export default function PostJob() {
               opportunityType="Job"
               postingPlan={postingPlan}
               onSaveDraft={handleSaveDraft}
-              onCancel={() => navigate("/premium-hr-recruiter/jobs")}
+onCancel={() => navigate(`${basePath}/jobs`)}
               isSavingDraft={isSavingDraft}
               isSubmitting={isSubmitting}
               showSummary={false}
@@ -912,7 +915,7 @@ export default function PostJob() {
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
-          navigate("/premium-hr-recruiter/jobs");
+navigate(`${basePath}/jobs`);
         }}
         title={formData.jobTitle}
         type="Job"

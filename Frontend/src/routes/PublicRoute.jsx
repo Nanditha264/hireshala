@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Route, Routes, Navigate, useParams, useSearchParams, useLocation } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
@@ -174,6 +174,9 @@ const ApplyJobs = lazy(
 const Application = lazy(
   () => import("../pages/Candidate/Applications/Application"),
 );
+const ApplicationDetail = lazy(
+  () => import("../pages/Candidate/Applications/ApplicationDetail"),
+);
 
 // Helper Redirect Components with query and parameter support
 const ExploreOpportunityRedirect = () => {
@@ -329,6 +332,7 @@ const PublicRoute = () => {
             />
             <Route path="/student/career-support" element={<CareerGuidance />} />
             <Route path="/student/applications" element={<Application />} />
+            <Route path="/student/applications/:id" element={<ApplicationDetail />} />
             <Route path="/student/profile" element={<MyProfile />} />
             <Route path="/student/notifications" element={<NotificationPage />} />
 

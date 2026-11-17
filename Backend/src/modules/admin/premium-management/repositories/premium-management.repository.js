@@ -1,5 +1,6 @@
 import PremiumEnquiry from "../../../premium/models/premiumEnquiry.model.js";
 import PremiumApplication from "../../../premium/models/premiumApplication.model.js";
+import LaunchpadHelpEnquiry from "../../../premium/models/launchpadHelpEnquiry.model.js";
 
 const populatePremiumApplicationCandidate = (query) =>
   query.populate({
@@ -164,6 +165,22 @@ const findAllEnquiriesForExport = async (program) => {
     .lean();
 };
 
+const findCorporateLaunchpadHelpEnquiries = async ({ page, limit }) => {
+  const skip = (page - 1) * limit;
+
+  const [enquiries, total] = await Promise.all([
+    LaunchpadHelpEnquiry.find()
+      .select("fullName mobileNumber email topic question status createdAt")
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    LaunchpadHelpEnquiry.countDocuments(),
+  ]);
+
+  return { enquiries, total };
+};
+
 export default {
   findPremiumApplications,
   findPremiumApplicationById,
@@ -173,4 +190,5 @@ export default {
   findEnquiryById,
   updateEnquiryStatus,
   findAllEnquiriesForExport,
+  findCorporateLaunchpadHelpEnquiries,
 };

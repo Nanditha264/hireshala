@@ -1,3 +1,4 @@
+
 import env from "../../../config/env.config.js";
 import paymentService from "../../payment/services/payment.service.js";
 import paymentRepository from "../../payment/repositories/payment.repository.js";
@@ -15,31 +16,38 @@ import ApiError from "../../../utils/apiError.util.js";
  * Get the Internship Program price from admin-managed pricing.
  *
  * The frontend never decides the payment amount.
+ * No hardcoded fallback price is allowed.
  */
 const getInternshipProgramFee = async () => {
-  try {
-    const pricing = await PricingModel.findOne({
-      key: PRICING_KEYS.INTERNSHIP_PROGRAM,
-      isActive: true,
-    }).lean();
+  let pricing;
 
-    if (pricing && Number(pricing.price) >= 0) {
-      return {
-        amount: Number(pricing.price),
-        currency: pricing.currency || "INR",
-      };
-    }
+  try {
+    pricing = await PricingModel.findOne({
+      key: PRICING_KEYS.INTERNSHIP_PROGRAM,
+    }).lean();
   } catch (error) {
-    // Fall through to the default amount.
+    throw new ApiError(
+      503,
+      "Internship Program pricing is temporarily unavailable.",
+      "PRICING_UNAVAILABLE"
+    );
   }
 
-  /*
-   * Fallback used only if the pricing record is unavailable.
-   * This matches the seeded Internship Program price.
-   */
+  if (
+    !pricing ||
+    !Number.isFinite(Number(pricing.price)) ||
+    Number(pricing.price) <= 0
+  ) {
+    throw new ApiError(
+      503,
+      "Internship Program pricing has not been configured by the admin.",
+      "PRICING_NOT_CONFIGURED"
+    );
+  }
+
   return {
-    amount: 10000,
-    currency: "INR",
+    amount: Number(pricing.price),
+    currency: pricing.currency || "INR",
   };
 };
 
@@ -124,13 +132,6 @@ const createOrder = async (userId) => {
 
   const { amount, currency } =
     await getInternshipProgramFee();
-
-  if (amount <= 0) {
-    throw new ApiError(
-      400,
-      "Internship Program payment amount is invalid."
-    );
-  }
 
   let order;
 

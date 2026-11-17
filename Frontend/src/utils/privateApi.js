@@ -16,11 +16,22 @@ const getLoginRedirectPath = () => {
     return null;
   }
 
-  if (path.startsWith("/recruiter") || role === "recruiter" || role === "employer") {
+  if (path.startsWith("/admin")) {
+    return null;
+  }
+
+  if (
+    path.startsWith("/recruiter") ||
+    path.startsWith("/premium-hr-recruiter") ||
+    path.startsWith("/recruiter-manage-hiring") ||
+    role === "recruiter" ||
+    role === "employer" ||
+    role === "managed_hiring_recruiter" ||
+    role === "managed_recruiter"
+  ) {
     return "/recruiter-login";
   }
   if (
-    path.startsWith("/admin") ||
     path.startsWith("/student") ||
     path.startsWith("/candidate") ||
     role === "candidate" ||

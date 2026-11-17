@@ -2,15 +2,26 @@ import express from "express";
 
 // ======================= controllers ======================= //
 
-import { submitManagedHiringRequestController } from "../controllers/managed-hiring.controller.js";
+import {
+  submitManagedHiringRequestController,
+  getManagedHiringRequestsController,
+  getManagedHiringRequestByIdController,
+  updateManagedHiringStatusController,
+} from "../controllers/managed-hiring.controller.js";
 
 // ======================= validations ======================= //
 
-import { validateCreateManagedHiring } from "../validations/managed-hiring.validation.js";
+import {
+  validateCreateManagedHiring,
+  validateManagedHiringQuery,
+  validateManagedHiringParams,
+  validateManagedHiringStatus,
+} from "../validations/managed-hiring.validation.js";
 
 // ======================= middlewares ======================= //
 
-// No auth middleware because this is a public managed hiring form.
+import { authMiddleware } from "../../../middlewares/auth.middleware.js";
+import { adminMiddleware } from "../../../middlewares/admin.middleware.js";
 
 const router = express.Router();
 
@@ -20,7 +31,6 @@ const router = express.Router();
  *   name: Managed Hiring
  *   description: Managed Hiring APIs
  */
-
 
 /**
  * @swagger
@@ -33,17 +43,16 @@ const router = express.Router();
  *       The request status is assigned by the backend.
  *     tags:
  *       - Managed Hiring
- *
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             additionalProperties: false
  *             required:
  *               - companyName
  *               - contactPersonName
+ *               - designation
  *               - workEmail
  *               - phoneNumber
  *               - companyWebsite
@@ -54,164 +63,194 @@ const router = express.Router();
  *               - candidateType
  *               - numberOfOpenings
  *               - jobLocation
- *               - experienceRequired    
+ *               - experienceRequired
  *               - salaryRange
  *               - expectedHiringTimeline
  *               - hiringRequirement
  *             properties:
  *               companyName:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 100
- *                 example: "Tech Solutions Pvt Ltd"
- *
  *               contactPersonName:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 100
- *                 example: "Rahul Sharma"
- *
+ *               designation:
+ *                 type: string
+ *               personDesignation:
+ *                 type: string
+ *                 description: Accepted alias for designation (backward compatibility).
  *               workEmail:
  *                 type: string
  *                 format: email
- *                 maxLength: 150
- *                 example: "rahul@techsolutions.com"
- *
  *               phoneNumber:
  *                 type: string
- *                 minLength: 10
- *                 maxLength: 15
- *                 example: "9876543210"
- *
  *               companyWebsite:
  *                 type: string
- *                 format: uri
- *                 example: "https://www.techsolutions.com"
- *
  *               companyAddress:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 300
- *                 example: "Sector 62, Noida, Uttar Pradesh"
- *
  *               country:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 100
- *                 example: "India"
- *
  *               jobRole:
  *                 type: string
- *                 minLength: 2
- *                 maxLength: 150
- *                 example: "MERN Stack Developer"
- *
  *               hiringType:
- *                 type: string
- *                 enum:
- *                   - FULL_TIME
- *                   - INTERNSHIP
- *                   - CONTRACT
- *                   - PART_TIME
- *                 example: "FULL_TIME"
- *
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   enum: [FULL_TIME, INTERNSHIP, CONTRACT, PART_TIME]
  *               candidateType:
- *                 type: string
- *                 enum:
- *                   - FRESHER
- *                   - EXPERIENCED
- *                   - BOTH
- *                 example: "EXPERIENCED"
- *
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   enum: [FRESHER, EXPERIENCED, BOTH]
  *               numberOfOpenings:
  *                 oneOf:
  *                   - type: integer
- *                     minimum: 1
  *                   - type: string
- *                     pattern: '^[1-9]\d*$'
- *                 example: 5
- *
  *               jobLocation:
- *                 type: string
- *                 enum:
- *                   - ONSITE
- *                   - HYBRID
- *                   - REMOTE
- *                 example: "HYBRID"
- *
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   enum: [ONSITE, HYBRID, REMOTE]
  *               experienceRequired:
  *                 type: string
- *                 enum:
- *                   - FRESHER
- *                   - 1-2_YEARS
- *                   - 2-5_YEARS
- *                   - 5_PLUS_YEARS
- *                 example: "1-2_YEARS"
- *
+ *                 enum: [FRESHER, "1-2_YEARS", "2-5_YEARS", "5_PLUS_YEARS"]
  *               salaryRange:
  *                 type: string
- *                 minLength: 1
- *                 maxLength: 100
- *                 example: "6-10 LPA"
- *
  *               expectedHiringTimeline:
  *                 type: string
- *                 enum:
- *                   - WITHIN_7_DAYS
- *                   - WITHIN_15_DAYS
- *                   - WITHIN_30_DAYS
- *                   - MORE_THAN_30_DAYS
- *                 example: "WITHIN_30_DAYS"
- *
+ *                 enum: [WITHIN_7_DAYS, WITHIN_15_DAYS, WITHIN_30_DAYS, MORE_THAN_30_DAYS]
  *               hiringRequirement:
  *                 type: string
- *                 minLength: 20
- *                 maxLength: 5000
- *                 example: >
- *                   We are looking for MERN Stack Developers with good
- *                   knowledge of React, Node.js and MongoDB.
- *
  *     responses:
- *       '201':
+ *       201:
  *         description: Managed hiring request submitted successfully
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 success:
- *                   type: boolean
- *                   example: true
- *                 message:
- *                   type: string
- *                   example: Managed hiring request submitted successfully
- *                 data:
- *                   type: object
- *                   properties:
- *                     id:
- *                       type: string
- *                       example: "671234567890abcdef123456"
- *                     status:
- *                       type: string
- *                       enum:
- *                         - NEW
- *                         - CONTACTED
- *                         - IN_PROGRESS
- *                         - COMPLETED
- *                         - CANCELLED
- *                       example: "NEW"
- *                     createdAt:
- *                       type: string
- *                       format: date-time
- *
- *       '400':
+ *       400:
  *         description: Validation error
- *
- *       '500':
- *         description: Internal server error
  */
-// ===================== create managed hiring ===================== //
-
+// Public: submit managed hiring request
 router.post("/", validateCreateManagedHiring, submitManagedHiringRequestController);
+
+/**
+ * @swagger
+ * /api/v1/managed-hiring:
+ *   get:
+ *     summary: Get all managed hiring enquiries (admin)
+ *     tags:
+ *       - Managed Hiring
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *           enum: [NEW, CONTACTED, IN_PROGRESS, COMPLETED, CANCELLED]
+ *     responses:
+ *       200:
+ *         description: Managed hiring enquiries fetched successfully
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ */
+// Admin: list enquiries
+router.get(
+  "/",
+  authMiddleware,
+  adminMiddleware,
+  validateManagedHiringQuery,
+  getManagedHiringRequestsController,
+);
+
+/**
+ * @swagger
+ * /api/v1/managed-hiring/{id}:
+ *   get:
+ *     summary: Get managed hiring enquiry by ID (admin)
+ *     tags:
+ *       - Managed Hiring
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Managed hiring enquiry fetched successfully
+ *       400:
+ *         description: Invalid ID
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Not found
+ */
+router.get(
+  "/:id",
+  authMiddleware,
+  adminMiddleware,
+  validateManagedHiringParams,
+  getManagedHiringRequestByIdController,
+);
+
+/**
+ * @swagger
+ * /api/v1/managed-hiring/{id}/status:
+ *   patch:
+ *     summary: Update managed hiring enquiry status (admin)
+ *     tags:
+ *       - Managed Hiring
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [NEW, CONTACTED, IN_PROGRESS, COMPLETED, CANCELLED]
+ *     responses:
+ *       200:
+ *         description: Managed hiring enquiry status updated successfully
+ *       400:
+ *         description: Invalid ID or status
+ *       401:
+ *         description: Unauthorized
+ *       404:
+ *         description: Not found
+ */
+router.patch(
+  "/:id/status",
+  authMiddleware,
+  adminMiddleware,
+  validateManagedHiringParams,
+  validateManagedHiringStatus,
+  updateManagedHiringStatusController,
+);
 
 export default router;

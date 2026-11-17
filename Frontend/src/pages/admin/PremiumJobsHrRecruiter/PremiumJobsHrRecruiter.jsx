@@ -18,6 +18,8 @@ import {
   saveStoredHrAccounts,
 } from "../../../utils/helper/managedHiringAccounts";
 import { exportToCsv } from "../../../components/admin/common";
+import API from "../../../utils/api";
+import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
 export default function ManagedHiring() {
   const [hrAccounts, setHrAccounts] = useState(() =>
@@ -28,6 +30,27 @@ export default function ManagedHiring() {
   useEffect(() => {
     saveStoredHrAccounts(hrAccounts);
   }, [hrAccounts]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAccounts = async () => {
+      try {
+        const token = tokenStorage.getToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await API.get("/admin/recruiter-management/managed-hr/accounts", { headers });
+        if (isMounted && res.data?.success && Array.isArray(res.data?.data)) {
+          setHrAccounts(res.data.data);
+          saveStoredHrAccounts(res.data.data);
+        }
+      } catch (err) {
+        console.warn("Backend managed-hr accounts fetch error, using stored accounts:", err.message);
+      }
+    };
+    fetchAccounts();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // View mode: 'list' (main dashboard) or 'create' (Create HR Account page, Screenshot 5)
   const [viewMode, setViewMode] = useState("list");
@@ -42,13 +65,13 @@ export default function ManagedHiring() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingHr, setDeletingHr] = useState(null);
 
-  // KPI card metrics matching screenshot reference (Total HR, Active HR, Today, This Month, This Year)
+  // KPI card metrics matching real live HR accounts data
   const kpiMetrics = useMemo(() => {
-    const total = hrAccounts.length || 4;
-    const active = hrAccounts.filter((h) => h.status === "Active").length || 4;
-    const today = hrAccounts.reduce((acc, h) => acc + (h.today || 0), 0) || 42;
-    const month = hrAccounts.reduce((acc, h) => acc + (h.thisMonth || 0), 0) || 684;
-    const year = hrAccounts.reduce((acc, h) => acc + (h.thisYear || 0), 0) || 4812;
+    const total = hrAccounts.length;
+    const active = hrAccounts.filter((h) => h.status === "Active").length;
+    const today = hrAccounts.reduce((acc, h) => acc + (Number(h.today) || 0), 0);
+    const month = hrAccounts.reduce((acc, h) => acc + (Number(h.thisMonth) || 0), 0);
+    const year = hrAccounts.reduce((acc, h) => acc + (Number(h.thisYear) || 0), 0);
     const monthAmount = (month * 299).toLocaleString("en-IN");
     const yearAmount = (year * 299).toLocaleString("en-IN");
 
@@ -93,28 +116,81 @@ export default function ManagedHiring() {
   }, []);
 
   // Save (Create or Update) HR
-  const handleSaveHr = useCallback((savedRecord) => {
+  const handleSaveHr = useCallback(async (savedRecord) => {
     setHrAccounts((prev) => {
-      const exists = prev.some((h) => h.id === savedRecord.id);
+      const exists = prev.some(
+        (h) => h.id === savedRecord.id || (savedRecord.recruiterId && h.recruiterId === savedRecord.recruiterId)
+      );
       const next = exists
-        ? prev.map((h) => (h.id === savedRecord.id ? savedRecord : h))
+        ? prev.map((h) =>
+            h.id === savedRecord.id || (savedRecord.recruiterId && h.recruiterId === savedRecord.recruiterId)
+              ? savedRecord
+              : h
+          )
         : [savedRecord, ...prev];
       saveStoredHrAccounts(next);
       return next;
     });
+
+    try {
+      const token = tokenStorage.getToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const targetId = savedRecord.recruiterId || (savedRecord.id && !savedRecord.id.startsWith("hr_") ? savedRecord.id : null);
+
+      if (targetId) {
+        const res = await API.put(`/admin/recruiter-management/managed-hr/accounts/${targetId}`, savedRecord, { headers });
+        if (res.data?.success && res.data?.data) {
+          setHrAccounts((prev) => {
+            const next = prev.map((h) =>
+              h.id === savedRecord.id || h.recruiterId === targetId ? res.data.data : h
+            );
+            saveStoredHrAccounts(next);
+            return next;
+          });
+        }
+      } else {
+        const res = await API.post("/admin/recruiter-management/managed-hr/accounts", savedRecord, { headers });
+        if (res.data?.success && res.data?.data) {
+          setHrAccounts((prev) => {
+            const next = [
+              res.data.data,
+              ...prev.filter((h) => h.id !== savedRecord.id && h.email !== savedRecord.email),
+            ];
+            saveStoredHrAccounts(next);
+            return next;
+          });
+        }
+      }
+    } catch (err) {
+      console.warn("Managed HR save API error (persisted locally):", err.message);
+    }
   }, []);
 
   // Delete HR (supports single id or array of ids)
-  const handleDeleteHr = useCallback((target) => {
+  const handleDeleteHr = useCallback(async (target) => {
     const idsToDelete = Array.isArray(target)
-      ? target.map((item) => (typeof item === "object" ? item.id : item))
-      : [typeof target === "object" ? target.id : target];
+      ? target.map((item) => (typeof item === "object" ? item.recruiterId || item.id : item))
+      : [typeof target === "object" ? target.recruiterId || target.id : target];
 
     setHrAccounts((prev) => {
-      const next = prev.filter((h) => !idsToDelete.includes(h.id));
+      const next = prev.filter(
+        (h) => !idsToDelete.includes(h.id) && !idsToDelete.includes(h.recruiterId)
+      );
       saveStoredHrAccounts(next);
       return next;
     });
+
+    try {
+      const token = tokenStorage.getToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      for (const id of idsToDelete) {
+        if (id) {
+          await API.delete(`/admin/recruiter-management/managed-hr/accounts/${id}`, { headers });
+        }
+      }
+    } catch (err) {
+      console.warn("Managed HR delete API error (persisted locally):", err.message);
+    }
   }, []);
 
   // Export HR Accounts list as CSV

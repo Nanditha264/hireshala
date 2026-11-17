@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowUpRight,
   Briefcase,
@@ -15,6 +15,10 @@ const RecentOpportunities = ({
   onDelete,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
 
   const filteredList = opportunities.slice(0, 10);
 
@@ -32,7 +36,7 @@ const RecentOpportunities = ({
         <div className="shrink-0">
           <button
             type="button"
-            onClick={() => navigate("/premium-hr-recruiter/jobs")}
+onClick={() => navigate(`${basePath}/jobs`)}
             className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-blue-600 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <span>View All Listings</span>
@@ -77,7 +81,7 @@ const RecentOpportunities = ({
             <div className="flex items-center gap-2 mt-1">
               <button
                 type="button"
-                onClick={() => navigate("/premium-hr-recruiter/job-post")}
+onClick={() => navigate(`${basePath}/job-post`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-xs transition-colors cursor-pointer active:scale-95"
               >
                 <Plus size={14} />
@@ -85,7 +89,7 @@ const RecentOpportunities = ({
               </button>
               <button
                 type="button"
-                onClick={() => navigate("/premium-hr-recruiter/internship-post")}
+onClick={() => navigate(`${basePath}/internship-post`)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium shadow-2xs transition-colors cursor-pointer active:scale-95"
               >
                 <Plus size={14} />

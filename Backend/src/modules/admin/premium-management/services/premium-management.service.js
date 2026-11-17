@@ -230,11 +230,21 @@ const getCorporateLaunchpadEnquiries = async (
   page = 1,
   limit = 10
 ) => {
-  return getEnquiries(
-    PROGRAMS.CORPORATE_LAUNCHPAD,
-    page,
-    limit
-  );
+  const { enquiries, total } =
+    await premiumManagementRepository.findCorporateLaunchpadHelpEnquiries({
+      page,
+      limit,
+    });
+
+  return {
+    enquiries,
+    pagination: {
+      page,
+      limit,
+      totalRecords: total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 };
 
 const getCorporateLaunchpadEnquiryById = async (

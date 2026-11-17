@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import ListingsTable from "./ListingsTable";
 import {
@@ -15,6 +16,7 @@ import {
 } from "../../../services/recuriter/recruiter-internship";
 
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import { addStoredDeletedId } from "../Dashboard/component/dashboardHelpers";
 
 const STATUS_FILTER_MAP = {
   "Under Review": "UNDER_REVIEW",
@@ -96,6 +98,10 @@ const formatListingItem = (item, isInternship) => {
 };
 
 const PostOpportunity = ({ listType = "all" }) => {
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("All");
@@ -185,6 +191,7 @@ const PostOpportunity = ({ listType = "all" }) => {
 
   const handleDeleteJob = async (id, isInternship) => {
     try {
+      addStoredDeletedId(id);
       let res;
       if (isInternship) {
         res = await deleteInternship(id);
@@ -245,13 +252,13 @@ const PostOpportunity = ({ listType = "all" }) => {
         onRefresh={fetchJobs}
         newOpportunityPath={
           listType === "internships"
-            ? "/premium-hr-recruiter/internship-post"
-            : "/premium-hr-recruiter/job-post"
+? `${basePath}/internship-post`
+            : `${basePath}/job-post`
         }
         listingDetailsPath={
           listType === "internships"
-            ? "/premium-hr-recruiter/internships/details"
-            : "/premium-hr-recruiter/jobs/details"
+            ? `${basePath}/internships/details`
+            : `${basePath}/jobs/details`
         }
       />
     </div>

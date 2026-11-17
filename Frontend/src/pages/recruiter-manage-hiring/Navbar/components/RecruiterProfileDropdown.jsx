@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ChevronDown, LogOut } from "lucide-react";
 
 import profileImg from "../../../../assets/images/male avatar.svg";
@@ -23,6 +23,10 @@ export default function RecruiterProfileDropdown({
   onSignOutClick,
   menuItems = DEFAULT_MENU_ITEMS,
 }) {
+  const location = useLocation();
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
   const [isOpen, setIsOpen] = useState(false);
   const [coords, setCoords] = useState({ top: 0, right: 0 });
   const triggerRef = useRef(null);
@@ -149,28 +153,34 @@ export default function RecruiterProfileDropdown({
 
               {/* Menu Items (NO Pricing!) */}
               <div className="p-2 flex flex-col gap-1">
-                {menuItems.map((item) => (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={handleClose}
-                    className="group flex items-center gap-3.5 w-full px-4 py-2.5 rounded-lg hover:bg-[#EEF4FF] transition-all duration-200"
-                  >
-                    {item.icon && (
-                      <img
-                        src={item.icon}
-                        alt=""
-                        className="w-4 h-4 object-contain shrink-0"
-                      />
-                    )}
-                    {item.iconLucide && (
-                      <item.iconLucide size={16} className="text-[#003996] shrink-0" />
-                    )}
-                    <span className="text-sm text-[#121C28] font-normal group-hover:font-semibold transition-all">
-                      {item.label}
-                    </span>
-                  </Link>
-                ))}
+                {menuItems.map((item) => {
+                  const resolvedPath = item.path.replace(
+                    /^\/(?:recruiter-manage-hiring|premium-hr-recruiter)/,
+                    basePath
+                  );
+                  return (
+                    <Link
+                      key={item.path}
+                      to={resolvedPath}
+                      onClick={handleClose}
+                      className="group flex items-center gap-3.5 w-full px-4 py-2.5 rounded-lg hover:bg-[#EEF4FF] transition-all duration-200"
+                    >
+                      {item.icon && (
+                        <img
+                          src={item.icon}
+                          alt=""
+                          className="w-4 h-4 object-contain shrink-0"
+                        />
+                      )}
+                      {item.iconLucide && (
+                        <item.iconLucide size={16} className="text-[#003996] shrink-0" />
+                      )}
+                      <span className="text-sm text-[#121C28] font-normal group-hover:font-semibold transition-all">
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
 
               {/* Logout Button */}

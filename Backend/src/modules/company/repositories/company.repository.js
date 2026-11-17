@@ -126,9 +126,59 @@ export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
     orConditions.push({ officialEmail: recruiterEmail.toLowerCase() });
   }
 
-  return await Company.findOne({
+  let company = await Company.findOne({
     $or: orConditions,
   });
+
+  if (!company) {
+    try {
+      const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
+      const isValidObjId = mongoose.Types.ObjectId.isValid(recruiterIdOrUserId);
+      const rec = await Recruiter.findOne({
+        $or: [
+          { userId: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId },
+          { _id: isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : null },
+        ],
+      });
+
+      const { isManagedHiringRecruiter } = await import(
+        "../../recruiter/services/managedHiringLimits.service.js"
+      );
+
+      if (
+        rec &&
+        (rec.isAdminManaged ||
+          rec.isManagedHiringHr ||
+          isManagedHiringRecruiter(rec, rec.personalEmail || rec.companyEmail))
+      ) {
+        company = await Company.findOne({
+          $or: [
+            { organizationName: "HireShala Managed Hiring" },
+            { organizationName: "HireShala" },
+            { officialEmail: "recruiter@hireshala.com" },
+          ],
+        });
+
+        if (!company) {
+          company = await Company.create({
+            organizationName: rec.companyName || "HireShala Managed Hiring",
+            industry: "Human Resources / Staffing",
+            officialEmail: rec.personalEmail || "recruiter@hireshala.com",
+            contactNumber: rec.contactNumber || "9876543210",
+            location: "India",
+            verificationStatus: "VERIFIED",
+            createdBy: rec._id,
+            createdByModel: "Recruiter",
+            recruiterId: rec._id,
+          });
+        }
+      }
+    } catch (autoErr) {
+      console.warn("Auto-company lookup fallback error:", autoErr?.message);
+    }
+  }
+
+  return company;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -186,16 +236,88 @@ export const getAllCompanyLogos = async () => {
 
 /*
  * Public Homepage logos API.
- * Returns only companies with showOnWebsite: true and valid logo.
+ * Returns ONLY companies that belong to the Website Logo section (isWebsiteLogo: true)
+ * and have showOnWebsite: true with a valid logo or logoKey.
  */
 export const getHomepageLogos = async (limit = 30) => {
   return await Company.find({
+    isWebsiteLogo: true,
     showOnWebsite: true,
-    logo: { $exists: true, $ne: "" },
+    $or: [
+      { logo: { $exists: true, $ne: "" } },
+      { logoKey: { $exists: true, $ne: "" } },
+    ],
   })
-    .select("organizationName logo website industry")
+    .select("organizationName logo website industry logoKey showOnWebsite")
     .limit(limit)
     .lean();
+};
+
+/*
+ * Get all Website Logo section records for Admin (both Visible and Hidden).
+ */
+export const getAdminWebsiteLogos = async () => {
+  return await Company.find({ isWebsiteLogo: true })
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+/*
+ * Create new Website Logo record.
+ */
+export const createWebsiteLogoRepo = async (data, adminId = null) => {
+  return await Company.create({
+    organizationName: data.name || data.organizationName,
+    website: data.website || "",
+    logo: data.logoUrl || data.logo || "",
+    logoKey: data.logoKey || (data.name ? data.name.toLowerCase().trim() : ""),
+    showOnWebsite: data.visible !== undefined ? Boolean(data.visible) : (data.showOnWebsite !== undefined ? Boolean(data.showOnWebsite) : true),
+    isWebsiteLogo: true,
+    verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+    createdBy: adminId || null,
+    createdByModel: "Admin",
+    industry: data.industry || "Technology",
+    location: data.location || "Global",
+  });
+};
+
+/*
+ * Update existing Website Logo record.
+ */
+export const updateWebsiteLogoRepo = async (id, data) => {
+  const update = {};
+  if (data.name !== undefined) update.organizationName = data.name.trim();
+  if (data.organizationName !== undefined) update.organizationName = data.organizationName.trim();
+  if (data.website !== undefined) update.website = data.website.trim();
+  if (data.logoUrl !== undefined) update.logo = data.logoUrl.trim();
+  if (data.logo !== undefined) update.logo = data.logo.trim();
+  if (data.logoKey !== undefined) update.logoKey = data.logoKey.trim();
+  if (data.visible !== undefined) update.showOnWebsite = Boolean(data.visible);
+  if (data.showOnWebsite !== undefined) update.showOnWebsite = Boolean(data.showOnWebsite);
+
+  return await Company.findOneAndUpdate(
+    { _id: id, isWebsiteLogo: true },
+    { $set: update },
+    { new: true, runValidators: true }
+  ).lean();
+};
+
+/*
+ * Delete Website Logo record.
+ */
+export const deleteWebsiteLogoRepo = async (id) => {
+  return await Company.findOneAndDelete({ _id: id, isWebsiteLogo: true }).lean();
+};
+
+/*
+ * Update Website Logo visibility.
+ */
+export const updateWebsiteLogoVisibilityRepo = async (id, showOnWebsite) => {
+  return await Company.findOneAndUpdate(
+    { _id: id, isWebsiteLogo: true },
+    { $set: { showOnWebsite: Boolean(showOnWebsite) } },
+    { new: true, runValidators: true }
+  ).lean();
 };
 
 /*

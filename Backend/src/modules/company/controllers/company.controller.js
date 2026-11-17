@@ -12,6 +12,11 @@ import {
   getAllCompanyLogosService,
   getHomepageLogosService,
   updateCompanyHomepageVisibilityService,
+  getWebsiteLogosService,
+  createWebsiteLogoService,
+  updateWebsiteLogoService,
+  deleteWebsiteLogoService,
+  updateWebsiteLogoVisibilityService,
   updateCompanyService,
   uploadCompanyLogoService,
   verifyCompanyService,
@@ -279,6 +284,50 @@ export const updateCompanyHomepageVisibilityController = asyncHandler(
       );
   },
 );
+
+/* -------------------------------------------------------------------------- */
+/*                 Website Logo Management Controllers (Admin)                 */
+/* -------------------------------------------------------------------------- */
+
+export const getWebsiteLogosController = asyncHandler(async (req, res) => {
+  const companies = await getWebsiteLogosService();
+  return res.status(200).json(
+    new ApiResponse(200, companies, "Website logos fetched successfully.")
+  );
+});
+
+export const createWebsiteLogoController = asyncHandler(async (req, res) => {
+  const adminId = req.user?.id || req.user?._id || null;
+  const company = await createWebsiteLogoService(req.body, adminId);
+  return res.status(201).json(
+    new ApiResponse(201, company, "Website logo created successfully.")
+  );
+});
+
+export const updateWebsiteLogoController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const company = await updateWebsiteLogoService(id, req.body);
+  return res.status(200).json(
+    new ApiResponse(200, company, "Website logo updated successfully.")
+  );
+});
+
+export const deleteWebsiteLogoController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  await deleteWebsiteLogoService(id);
+  return res.status(200).json(
+    new ApiResponse(200, null, "Website logo deleted successfully.")
+  );
+});
+
+export const updateWebsiteLogoVisibilityController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const showOnWebsite = req.body.showOnWebsite !== undefined ? req.body.showOnWebsite : req.body.visible;
+  const company = await updateWebsiteLogoVisibilityService(id, showOnWebsite);
+  return res.status(200).json(
+    new ApiResponse(200, company, "Website logo visibility updated successfully.")
+  );
+});
 
 /* ========================================================================== */
 /*                           ADMIN CONTROLLERS                                */

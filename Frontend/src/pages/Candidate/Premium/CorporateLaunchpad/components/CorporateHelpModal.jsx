@@ -1,29 +1,57 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { submitNeedHelp } from "../../../../../services/candidate/candidate-needhelp";
+import PrivateApi from "../../../../../utils/privateApi";
 import Select from "../../../../../components/Common_ui/Select/Select";
 
 import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
 
-const TOPIC_OPTIONS = [
-  "₹1,000 registration fee",
-  "Total program fee and payment schedule",
-  "60-day deployment commitment",
-  "Refund policy",
-  "Eligibility and preferred domain",
-  "Program details",
-  "Other question",
+// Display label -> API enum value
+const TOPICS = [
+  { label: "₹1,000 registration fee", value: "REGISTRATION_FEE" },
+  { label: "Total program fee and payment schedule", value: "PROGRAM_FEE_AND_PAYMENT" },
+  { label: "60-day deployment commitment", value: "DEPLOYMENT_COMMITMENT" },
+  { label: "Refund policy", value: "REFUND_POLICY" },
+  { label: "Eligibility and preferred domain", value: "ELIGIBILITY_AND_PREFERRED_DOMAIN" },
+  { label: "Program details", value: "PROGRAM_DETAILS" },
+  { label: "Other question", value: "PROGRAM_DETAILS" },
 ];
 
+const TOPIC_OPTIONS = TOPICS.map((t) => t.label);
+
+const EMPTY_FORM = {
+  fullName: "",
+  mobileNumber: "",
+  email: "",
+  topic: "",
+  question: "",
+};
+
+const LABEL_CLASS = "block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5";
+
+const fieldClass = (hasError, sizing) =>
+  `${sizing} text-xs sm:text-sm rounded-xl border ${hasError ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
+  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`;
+
+function FormField({ label, error, multiline = false, ...inputProps }) {
+  return (
+    <div>
+      <label className={LABEL_CLASS}>{label}</label>
+      {multiline ? (
+        <textarea
+          {...inputProps}
+          className={`${fieldClass(error, "w-full p-3.5")} resize-none`}
+        />
+      ) : (
+        <input {...inputProps} className={fieldClass(error, "w-full h-11 px-3.5")} />
+      )}
+      {error && <p className="mt-1 text-[11px] text-red-500 font-medium">{error}</p>}
+    </div>
+  );
+}
+
 export default function CorporateHelpModal({ isOpen, onClose }) {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    mobileNumber: "",
-    email: "",
-    topic: "",
-    question: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -78,33 +106,32 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
 
     setLoading(true);
     try {
+      const topic = TOPICS.find((t) => t.label === formData.topic)?.value;
+      if (!topic) {
+        setErrors((prev) => ({ ...prev, topic: "Please select a valid topic" }));
+        return;
+      }
+
       const payload = {
-        name: formData.fullName.trim(),
         fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.mobileNumber.trim(),
         mobileNumber: formData.mobileNumber.trim(),
-        program: "Corporate Launchpad",
-        topic: formData.topic,
-        subject: formData.topic,
+        email: formData.email.trim(),
+        topic,
         question: formData.question.trim(),
-        message: formData.question.trim(),
       };
 
-      const res = await submitNeedHelp(payload);
+      const response = await PrivateApi.post(
+        "/premium/corporate-launchpad/help-enquiries",
+        payload,
+      );
+      const res = response.data;
 
       if (res && res.success !== false) {
         toast.success(
           "Your enquiry has been submitted! Our team will contact you shortly."
         );
         onClose();
-        setFormData({
-          fullName: "",
-          mobileNumber: "",
-          email: "",
-          topic: "",
-          question: "",
-        });
+        setFormData(EMPTY_FORM);
       } else {
         toast.error(res?.message || "Failed to submit enquiry. Please try again.");
       }
@@ -144,63 +171,35 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 sm:p-7 pt-5 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full Name */}
-            <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="Your name"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.fullName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
-              />
-              {errors.fullName && (
-                <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.fullName}</p>
-              )}
-            </div>
-
-            {/* Mobile Number */}
-            <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-                Mobile Number *
-              </label>
-              <input
-                type="tel"
-                name="mobileNumber"
-                value={formData.mobileNumber}
-                onChange={handleChange}
-                placeholder="Your mobile number"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.mobileNumber ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
-              />
-              {errors.mobileNumber && (
-                <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.mobileNumber}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Email Address */}
-          <div>
-            <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-              Email Address *
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
+            <FormField
+              label="Full Name *"
+              type="text"
+              name="fullName"
+              value={formData.fullName}
               onChange={handleChange}
-              placeholder="you@example.com"
-              className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.email ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
+              placeholder="Your name"
+              error={errors.fullName}
             />
-            {errors.email && (
-              <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.email}</p>
-            )}
+            <FormField
+              label="Mobile Number *"
+              type="tel"
+              name="mobileNumber"
+              value={formData.mobileNumber}
+              onChange={handleChange}
+              placeholder="Your mobile number"
+              error={errors.mobileNumber}
+            />
           </div>
+
+          <FormField
+            label="Email Address *"
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            error={errors.email}
+          />
 
           {/* Topic Select */}
           <div>
@@ -218,24 +217,16 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
             />
           </div>
 
-          {/* Question Textarea */}
-          <div>
-            <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-              Your Question *
-            </label>
-            <textarea
-              name="question"
-              rows={4}
-              value={formData.question}
-              onChange={handleChange}
-              placeholder="Write your question here..."
-              className={`w-full p-3.5 text-xs sm:text-sm rounded-xl border ${errors.question ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors resize-none`}
-            />
-            {errors.question && (
-              <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.question}</p>
-            )}
-          </div>
+          <FormField
+            multiline
+            label="Your Question *"
+            name="question"
+            rows={4}
+            value={formData.question}
+            onChange={handleChange}
+            placeholder="Write your question here..."
+            error={errors.question}
+          />
 
           {/* Footer Actions */}
           <div className="pt-3 flex items-center justify-end gap-3">

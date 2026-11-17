@@ -109,6 +109,15 @@ export const getRoleDashboard = (role) => {
     if (portalMode === "managed_hiring") {
       return "/premium-hr-recruiter/dashboard";
     }
+    try {
+      const userStr = localStorage.getItem("user");
+      if (userStr) {
+        const u = JSON.parse(userStr);
+        if (u?.isManagedHiring || u?.isAdminManaged || u?.portalMode === "managed_hiring") {
+          return "/premium-hr-recruiter/dashboard";
+        }
+      }
+    } catch {}
     return "/recruiter/dashboard";
   }
   if (activeRole === "candidate" || activeRole === "student") {

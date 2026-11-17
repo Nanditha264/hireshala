@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import ApiError from "../../../utils/apiError.util.js";
+import { parseRequestPart as sharedParseRequestPart, objectIdSchema, normalizeEnum, emptyStringToUndefined } from "../../../utils/validation.util.js";
 
 import { MANAGED_HIRING_STATUS } from "../models/managed-hiring.model.js";
 
@@ -41,145 +42,169 @@ export const MANAGED_HIRING_TIMELINE = {
 /*                           Common Schemas                                   */
 /* -------------------------------------------------------------------------- */
 
-const emptyStringToUndefined = (value) => {
-  if (typeof value === "string" && value.trim() === "") {
-    return undefined;
-  }
-
-  return value;
-};
-
 /* -------------------------------------------------------------------------- */
 /*                            Base Schema                                     */
 /* -------------------------------------------------------------------------- */
 
-const managedHiringBaseSchema = z
-  .object({
-    /* -------------------------- Company Details -------------------------- */
+const managedHiringShape = {
+  /* -------------------------- Company Details -------------------------- */
 
-    companyName: z
-      .string()
-      .trim()
-      .min(2, "Company name must be at least 2 characters")
-      .max(100, "Company name cannot exceed 100 characters"),
+  companyName: z
+    .string()
+    .trim()
+    .min(2, "Company name must be at least 2 characters")
+    .max(100, "Company name cannot exceed 100 characters"),
 
-    contactPersonName: z
-      .string()
-      .trim()
-      .min(2, "Contact person name must be at least 2 characters")
-      .max(100, "Contact person name cannot exceed 100 characters"),
+  contactPersonName: z
+    .string()
+    .trim()
+    .min(2, "Contact person name must be at least 2 characters")
+    .max(100, "Contact person name cannot exceed 100 characters"),
 
-    designation: z
-      .string()
-      .trim()
-      .min(2, "Designation must be at least 2 characters")
-      .max(100, "Designation cannot exceed 100 characters"),
-      
-    workEmail: z
-      .string()
-      .trim()
-      .email("Invalid work email")
-      .max(150, "Work email cannot exceed 150 characters")
-      .transform((value) => value.toLowerCase()),
+  designation: z
+    .string()
+    .trim()
+    .min(2, "Designation must be at least 2 characters")
+    .max(100, "Designation cannot exceed 100 characters")
+    .optional(),
 
-    phoneNumber: z
-      .string()
-      .trim()
-      .min(10, "Invalid phone number")
-      .max(15, "Invalid phone number"),
+  personDesignation: z
+    .string()
+    .trim()
+    .min(2, "Designation must be at least 2 characters")
+    .max(100, "Designation cannot exceed 100 characters")
+    .optional(),
 
-    companyWebsite: z
-      .string()
-      .trim()
-      .url("Invalid company website"),
+  workEmail: z
+    .string()
+    .trim()
+    .email("Invalid work email")
+    .max(150, "Work email cannot exceed 150 characters")
+    .transform((value) => value.toLowerCase()),
 
-    companyAddress: z
-      .string()
-      .trim()
-      .min(2, "Company address is required")
-      .max(300, "Company address cannot exceed 300 characters"),
+  phoneNumber: z
+    .string()
+    .trim()
+    .min(10, "Invalid phone number")
+    .max(15, "Invalid phone number"),
 
-    country: z
-      .string()
-      .trim()
-      .min(2, "Country is required")
-      .max(100, "Country cannot exceed 100 characters"),
+  companyWebsite: z
+    .string()
+    .trim()
+    .url("Invalid company website"),
 
-    /* ------------------------ Hiring Requirements ------------------------ */
+  companyAddress: z
+    .string()
+    .trim()
+    .min(2, "Company address is required")
+    .max(300, "Company address cannot exceed 300 characters"),
 
-    jobRole: z
-      .string()
-      .trim()
-      .min(2, "Job role is required")
-      .max(150, "Job role cannot exceed 150 characters"),
-      
-    hiringType: z
-      .array(
-        z.enum(Object.values(MANAGED_HIRING_TYPE), {
-          error: "Please select a valid hiring type",
-        }),
-      )
-      .min(1, "Select at least one hiring type"),
+  country: z
+    .string()
+    .trim()
+    .min(2, "Country is required")
+    .max(100, "Country cannot exceed 100 characters"),
 
-    candidateType: z
-      .array(
-        z.enum(Object.values(MANAGED_CANDIDATE_TYPE), {
-          error: "Please select a valid candidate type",
-        }),
-      )
-      .min(1, "Select at least one candidate type"),
+  /* ------------------------ Hiring Requirements ------------------------ */
 
-    jobLocation: z
-      .array(
-        z.enum(Object.values(MANAGED_JOB_LOCATION), {
-          error: "Please select a valid job location",
-        }),
-      )
-      .min(1, "Select at least one job location"),
+  jobRole: z
+    .string()
+    .trim()
+    .min(2, "Job role is required")
+    .max(150, "Job role cannot exceed 150 characters"),
 
-    numberOfOpenings: z
-      .union([
-        z.number(),
-        z.string().trim().regex(/^[1-9]\d*$/, {
-          error: "Enter a valid number of openings",
-        }).transform(Number),
-      ])
-      .pipe(
-        z.number()
-          .int("Number of openings must be a whole number")
-          .min(1, "At least one opening is required"),
-      ),
+  hiringType: z
+    .array(
+      z.enum(Object.values(MANAGED_HIRING_TYPE), {
+        error: "Please select a valid hiring type",
+      }),
+    )
+    .min(1, "Select at least one hiring type"),
 
-    experienceRequired: z.preprocess(
-      emptyStringToUndefined,
-      z.enum(
-        Object.values(MANAGED_EXPERIENCE),
-        { error: "Please select a valid experience range" },
-      ),
+  candidateType: z
+    .array(
+      z.enum(Object.values(MANAGED_CANDIDATE_TYPE), {
+        error: "Please select a valid candidate type",
+      }),
+    )
+    .min(1, "Select at least one candidate type"),
+
+  jobLocation: z
+    .array(
+      z.enum(Object.values(MANAGED_JOB_LOCATION), {
+        error: "Please select a valid job location",
+      }),
+    )
+    .min(1, "Select at least one job location"),
+
+  numberOfOpenings: z
+    .union([
+      z.number(),
+      z.string().trim().regex(/^[1-9]\d*$/, {
+        error: "Enter a valid number of openings",
+      }).transform(Number),
+    ])
+    .pipe(
+      z.number()
+        .int("Number of openings must be a whole number")
+        .min(1, "At least one opening is required"),
     ),
 
-    salaryRange: z
-      .string()
-      .trim()
-      .min(1, "Salary / stipend range is required")
-      .max(100, "Salary / stipend range cannot exceed 100 characters"),
-
-    expectedHiringTimeline: z.enum(
-      Object.values(MANAGED_HIRING_TIMELINE),
-      { error: "Please select a valid expected hiring timeline" },
+  experienceRequired: z.preprocess(
+    emptyStringToUndefined,
+    z.enum(
+      Object.values(MANAGED_EXPERIENCE),
+      { error: "Please select a valid experience range" },
     ),
+  ),
 
-    hiringRequirement: z
-      .string()
-      .trim()
-      .min(
-        20,
-        "Hiring requirement / job details must be at least 20 characters",
-      )
-      .max(5000, "Hiring requirement cannot exceed 5000 characters"),
-  })
-  .strict();
+  salaryRange: z
+    .string()
+    .trim()
+    .min(1, "Salary / stipend range is required")
+    .max(100, "Salary / stipend range cannot exceed 100 characters"),
 
+  expectedHiringTimeline: z.enum(
+    Object.values(MANAGED_HIRING_TIMELINE),
+    { error: "Please select a valid expected hiring timeline" },
+  ),
+
+  hiringRequirement: z
+    .string()
+    .trim()
+    .min(
+      20,
+      "Hiring requirement / job details must be at least 20 characters",
+    )
+    .max(5000, "Hiring requirement cannot exceed 5000 characters"),
+};
+
+const refineDesignation = (data, ctx) => {
+  if (!data.designation && !data.personDesignation) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["designation"],
+      message: "Designation is required",
+    });
+  }
+};
+
+const normalizeDesignation = (data) => {
+  const { personDesignation, ...rest } = data;
+  return {
+    ...rest,
+    designation: (data.designation || personDesignation || "").trim(),
+  };
+};
+
+const buildManagedHiringSchema = (extraShape = {}) =>
+  z
+    .object({ ...managedHiringShape, ...extraShape })
+    .strict()
+    .superRefine(refineDesignation)
+    .transform(normalizeDesignation);
+
+const managedHiringBaseSchema = buildManagedHiringSchema();
 
 /* -------------------------------------------------------------------------- */
 /*                              Create Schema                                 */
@@ -197,12 +222,9 @@ export const createManagedHiringSchema = z.preprocess(
 
     return data;
   },
-
-  managedHiringBaseSchema
-    .extend({
-      status: z.literal(MANAGED_HIRING_STATUS.NEW),
-    })
-    .strict(),
+  buildManagedHiringSchema({
+    status: z.literal(MANAGED_HIRING_STATUS.NEW),
+  }),
 );
 
 /* -------------------------------------------------------------------------- */
@@ -238,11 +260,58 @@ const parseRequestPart = (schema, key) => (req, res, next) => {
   next();
 };
 
+const managedHiringQuerySchema = z.object({
+  page: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).default(1),
+  ),
+  limit: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).max(100).default(10),
+  ),
+  search: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().min(1).max(100).optional(),
+  ),
+  status: z.preprocess(
+    (value) => (value === undefined ? undefined : normalizeEnum(value)),
+    z.enum(Object.values(MANAGED_HIRING_STATUS)).optional(),
+  ),
+});
+
+const managedHiringIdParamsSchema = z.object({
+  id: objectIdSchema,
+});
+
+const managedHiringStatusSchema = z.object({
+  status: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(MANAGED_HIRING_STATUS), {
+      error: "Please select a valid status",
+    }),
+  ),
+});
+
 /* -------------------------------------------------------------------------- */
 /*                           Export Middleware                                */
 /* -------------------------------------------------------------------------- */
 
 export const validateCreateManagedHiring = parseRequestPart(
   createManagedHiringSchema,
+  "body",
+);
+
+export const validateManagedHiringQuery = sharedParseRequestPart(
+  managedHiringQuerySchema,
+  "query",
+);
+
+export const validateManagedHiringParams = sharedParseRequestPart(
+  managedHiringIdParamsSchema,
+  "params",
+);
+
+export const validateManagedHiringStatus = sharedParseRequestPart(
+  managedHiringStatusSchema,
   "body",
 );

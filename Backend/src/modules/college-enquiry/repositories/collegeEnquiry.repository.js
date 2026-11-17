@@ -5,3 +5,21 @@ export const createCollegeEnquiry = async (data) => {
 
   return enquiry;
 };
+
+
+export const findAllCollegeEnquiries = async () => {
+  return await CollegeEnquiry.find()
+    .sort({ createdAt: -1 })
+    .lean();
+};
+
+export const updateCollegeEnquiry =async (id , data)=>{
+  return await CollegeEnquiry.findByIdAndUpdate(
+    id,
+    {$set:data},
+    {
+        returnDocument: "after",
+        runValidators:true,
+    }
+  ).lean();
+};
