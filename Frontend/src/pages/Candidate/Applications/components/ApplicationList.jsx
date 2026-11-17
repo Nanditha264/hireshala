@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import ApplicationCard from "./ApplicationCard";
+import ApplicationTable from "./ApplicationTable";
 import { FolderSearch, ArrowRight } from "lucide-react";
 
 const ApplicationList = ({ applications = [], activeTab = "all" }) => {
@@ -64,17 +64,7 @@ const ApplicationList = ({ applications = [], activeTab = "all" }) => {
     );
   }
 
-  return (
-    <div className="flex w-full flex-col gap-4">
-      {applications.map((application, index) => (
-        <ApplicationCard
-          key={`${application.id}-${index}`}
-          application={application}
-          isFirstCard={index === 0}
-        />
-      ))}
-    </div>
-  );
+  return <ApplicationTable applications={applications} />;
 };
 
 export default ApplicationList;

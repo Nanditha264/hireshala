@@ -28,7 +28,10 @@ vi.mock("../../../../features/internships/components/CompanyLogo", () => ({
 vi.mock("../../../../utils/helper/detailsDataHelper", () => ({
   extractCompanyName: () => "Acme Inc",
   extractLogoUrl: () => "https://example.com/logo.png",
-  formatArrayText: (value) => (value ? ["First line", "Second line"] : []),
+  formatArrayText: (value) => {
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
+  },
   formatLocationStr: () => "Bengaluru",
   formatPackageStr: () => "₹10,00,000",
   formatPrettyDate: (value) => (value ? "01 Jan 2026" : "N/A"),
@@ -41,7 +44,8 @@ const baseApplication = {
   createdAt: "2026-01-01T00:00:00.000Z",
   jobId: {
     title: "Frontend Engineer",
-    description: "<p>First line</p><p>Second line</p>",
+    aboutTheRole: "First line",
+    roleResponsibilities: ["Second line"],
   },
   statusHistory: [
     { status: "APPLIED", changedAt: "2026-01-01T00:00:00.000Z" },
@@ -123,10 +127,54 @@ describe("ApplicationDetail", () => {
     expect((await screen.findAllByText("Internship")).length).toBeGreaterThan(0);
     expect(screen.getByText("Internship Application")).toBeDefined();
     expect(screen.getByText("Unknown status")).toBeDefined();
-    expect(
-      screen.getByText("The detailed description for this opportunity is currently unavailable.")
-    ).toBeDefined();
+    expect(screen.getByText("No description provided for this role.")).toBeDefined();
     expect(screen.queryByText("Status Timeline")).toBeNull();
+  });
+
+  it("renders JD from internship aboutRole and responsibilities", async () => {
+    h.getApplicationById.mockReturnValue(
+      respond({
+        _id: "app-3",
+        applicationType: "INTERNSHIP",
+        status: "APPLIED",
+        internshipId: {
+          title: "Intern",
+          aboutRole: "Internship about text",
+          rolesAndResponsibilities: ["Internship duty text"],
+        },
+      })
+    );
+    render(<ApplicationDetail />);
+
+    expect(await screen.findByText("Internship about text")).toBeDefined();
+    expect(screen.getByText("Role Responsibilities")).toBeDefined();
+    expect(screen.getByText("Internship duty text")).toBeDefined();
+  });
+
+  it("renders HTML stored in aboutTheRole like the public job page", async () => {
+    h.getApplicationById.mockReturnValue(
+      respond({
+        _id: "app-4",
+        applicationType: "JOB",
+        status: "APPLIED",
+        jobId: {
+          title: "HTML Role",
+          aboutTheRole: "<p>Line one</p><ul><li>Line two</li></ul>",
+          roleResponsibilities: ["Own the UI"],
+          requirements: ["React"],
+          preferredQualifications: ["TypeScript"],
+          eligibility: ["2026 batch"],
+        },
+      })
+    );
+    const { container } = render(<ApplicationDetail />);
+
+    expect(await screen.findByText("About the Role")).toBeDefined();
+    expect(container.querySelector("ul li")?.textContent).toBe("Line two");
+    expect(screen.getByText("Role Responsibilities")).toBeDefined();
+    expect(screen.getByText("Requirements & Qualifications")).toBeDefined();
+    expect(screen.getByText("Preferred Qualifications")).toBeDefined();
+    expect(screen.getByText("Eligibility")).toBeDefined();
   });
 
   it("ignores state updates after unmount", async () => {

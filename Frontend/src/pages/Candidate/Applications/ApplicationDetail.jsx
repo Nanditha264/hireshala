@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
+  BadgeCheck,
   BriefcaseBusiness,
   Building2,
   CalendarDays,
@@ -21,6 +22,20 @@ import {
   formatPrettyDate,
 } from "../../../utils/helper/detailsDataHelper";
 import getApplicationStatus from "./utils/applicationStatus";
+
+const DetailList = ({ title, items }) => (
+  <section className="rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] sm:px-7">
+    <h2 className="font-hanken text-base font-bold text-[#0F172A] sm:text-lg">{title}</h2>
+    <div className="mt-4 space-y-2.5">
+      {items.map((item) => (
+        <div key={item.key} className="flex items-start gap-3 rounded-xl p-2 hover:bg-slate-50">
+          <BadgeCheck className="mt-0.5 size-4 shrink-0 text-[#0052CC]" />
+          <span className="font-hanken text-sm leading-relaxed text-[#475569]">{item.text}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+);
 
 /**
  * Shows the JD (job/internship description) a candidate applied to, together
@@ -88,13 +103,37 @@ const ApplicationDetail = () => {
     const isJob = application?.applicationType === "JOB" || Boolean(application?.jobId);
     const opportunity = application?.jobId || application?.internshipId || {};
 
-    // Give repeated description lines distinct, stable keys (no array index).
-    const lineCounts = new Map();
-    const descriptionLines = formatArrayText(opportunity?.description).map((text) => {
-      const occurrence = lineCounts.get(text) ?? 0;
-      lineCounts.set(text, occurrence + 1);
-      return { key: `${text}#${occurrence}`, text };
-    });
+    // Same fields the public opportunity detail page uses. "about" is stored as HTML.
+    const aboutText =
+      opportunity?.about ||
+      opportunity?.aboutTheRole ||
+      opportunity?.aboutRole ||
+      opportunity?.description ||
+      "";
+    const responsibilities = formatArrayText(
+      opportunity?.roleResponsibilities ||
+        opportunity?.rolesAndResponsibilities ||
+        opportunity?.keyResponsibilities ||
+        []
+    );
+    const requirements = formatArrayText(opportunity?.requirements || []);
+    const preferred = formatArrayText(
+      opportunity?.preferred ||
+        opportunity?.preferredQualifications ||
+        opportunity?.preferredQualification ||
+        []
+    );
+    const eligibility = formatArrayText(opportunity?.eligibility || []);
+
+    // Stable keys for repeated lines (no array index).
+    const toItems = (lines) => {
+      const counts = new Map();
+      return lines.map((text) => {
+        const occurrence = counts.get(text) ?? 0;
+        counts.set(text, occurrence + 1);
+        return { key: `${text}#${occurrence}`, text };
+      });
+    };
 
     const statusHistory = Array.isArray(application?.statusHistory)
       ? application.statusHistory
@@ -115,7 +154,11 @@ const ApplicationDetail = () => {
       logo: extractLogoUrl(opportunity, application),
       location: formatLocationStr(opportunity?.location) || "India",
       salary: formatPackageStr(opportunity?.package, opportunity?.stipend, opportunity?.internshipType),
-      descriptionLines,
+      aboutText,
+      responsibilityItems: toItems(responsibilities),
+      requirementItems: toItems(requirements),
+      preferredItems: toItems(preferred),
+      eligibilityItems: toItems(eligibility),
       statusItems,
       appliedOn: formatPrettyDate(application?.createdAt || application?.appliedAt),
     };
@@ -227,25 +270,41 @@ const ApplicationDetail = () => {
           </div>
         </section>
 
-        {/* Job description */}
+        {/* About the role — same sections and HTML handling as the public opportunity page */}
         <section className="rounded-2xl border border-slate-200 bg-white px-5 py-6 shadow-[0_2px_10px_rgba(15,23,42,0.04)] sm:px-7">
           <h2 className="font-hanken text-base font-bold text-[#0F172A] sm:text-lg">
-            Job Description
+            About the Role
           </h2>
-          <div className="mt-4 space-y-3">
-            {details.descriptionLines.length > 0 ? (
-              details.descriptionLines.map((line) => (
-                <p key={line.key} className="font-hanken text-sm leading-relaxed text-[#475569]">
-                  {line.text}
-                </p>
-              ))
+          <div className="mt-4 text-sm leading-relaxed text-[#475569] whitespace-pre-line">
+            {details.aboutText ? (
+              /<[a-z][\s\S]*>/i.test(details.aboutText) ? (
+                <div
+                  className="[&_p]:mb-2.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5"
+                  dangerouslySetInnerHTML={{ __html: details.aboutText }}
+                />
+              ) : (
+                details.aboutText
+              )
             ) : (
-              <p className="font-hanken text-sm text-slate-400">
-                The detailed description for this opportunity is currently unavailable.
+              <p className="font-hanken text-slate-400">
+                No description provided for this role.
               </p>
             )}
           </div>
         </section>
+
+        {details.responsibilityItems.length > 0 && (
+          <DetailList title="Role Responsibilities" items={details.responsibilityItems} />
+        )}
+        {details.requirementItems.length > 0 && (
+          <DetailList title="Requirements & Qualifications" items={details.requirementItems} />
+        )}
+        {details.preferredItems.length > 0 && (
+          <DetailList title="Preferred Qualifications" items={details.preferredItems} />
+        )}
+        {details.eligibilityItems.length > 0 && (
+          <DetailList title="Eligibility" items={details.eligibilityItems} />
+        )}
 
         {/* Status timeline */}
         {details.statusItems.length > 0 && (

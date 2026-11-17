@@ -21,6 +21,14 @@ const ApplicationCard = ({ application = {} }) => {
   const isSelected =
     typeof status === "string" && status.trim().toLowerCase() === "selected";
   const statusMeta = getApplicationStatus(status);
+  const statusBadge = (
+    <span
+      className={`pointer-events-none inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 font-hanken text-[10px] font-semibold sm:text-[11px] ${statusMeta.className}`}
+    >
+      <span className={`size-1.5 rounded-full ${statusMeta.dotClassName}`} />
+      {statusMeta.label}
+    </span>
+  );
 
   // Application details (JD + status) live on this dedicated route.
   const targetPath = `/student/applications/${application?._id || application?.id}`;
@@ -89,13 +97,6 @@ const ApplicationCard = ({ application = {} }) => {
 
         {/* BOTTOM / RIGHT SECTION: ACTIONS & DATE */}
         <div className="relative z-10 flex shrink-0 flex-col max-sm:ml-0 max-sm:w-full max-sm:gap-2.5 sm:ml-3 sm:items-end sm:justify-center sm:gap-1.5 lg:ml-6 lg:gap-2">
-          {/* Current application status */}
-          <span
-            className={`pointer-events-none inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 font-hanken text-[10px] font-semibold sm:text-[11px] ${statusMeta.className}`}
-          >
-            <span className={`size-1.5 rounded-full ${statusMeta.dotClassName}`} />
-            {statusMeta.label}
-          </span>
           {isSelected ? (
             <>
               {/* Action Buttons */}
@@ -127,11 +128,12 @@ const ApplicationCard = ({ application = {} }) => {
                 </button>
               </div>
 
-              {/* Applied Date / Timestamp */}
-              <div className="flex w-full justify-end sm:w-auto sm:pr-1">
+              {/* Applied Date / Timestamp + status */}
+              <div className="flex w-full items-center justify-end gap-2 sm:w-auto sm:gap-2.5 sm:pr-1">
                 <span className="font-hanken text-xs font-bold text-[#0F172A]">
                   {appliedDate}
                 </span>
+                {statusBadge}
               </div>
             </>
           ) : (
@@ -139,9 +141,12 @@ const ApplicationCard = ({ application = {} }) => {
               <span className="font-hanken text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 APPLIED ON
               </span>
-              <span className="mt-1 font-hanken text-xs font-bold text-[#0F172A]">
-                {appliedDate}
-              </span>
+              <div className="mt-1 flex items-center gap-2 sm:gap-2.5">
+                <span className="font-hanken text-xs font-bold text-[#0F172A]">
+                  {appliedDate}
+                </span>
+                {statusBadge}
+              </div>
             </div>
           )}
         </div>
