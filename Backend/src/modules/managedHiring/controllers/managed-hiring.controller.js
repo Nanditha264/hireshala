@@ -1,14 +1,20 @@
 import ApiResponse from "../../../utils/apiResponse.util.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
-import { submitManagedHiringRequestService } from "../services/managed-hiring.service.js";
+import {
+  submitManagedHiringRequestService,
+  getManagedHiringRequestsService,
+  getManagedHiringRequestByIdService,
+  updateManagedHiringStatusService,
+} from "../services/managed-hiring.service.js";
 
 export const submitManagedHiringRequestController = asyncHandler(async (req, res) => {
-  const managedHiringRequest = await submitManagedHiringRequestService(req.body);
+  const payload = req.validatedBody || req.body;
+  const managedHiringRequest = await submitManagedHiringRequestService(payload);
 
   const data = {
     id: managedHiringRequest._id,
     status: managedHiringRequest.status,
-    createdAt: managedHiringRequest.createdAt
+    createdAt: managedHiringRequest.createdAt,
   };
 
   return res
@@ -20,4 +26,32 @@ export const submitManagedHiringRequestController = asyncHandler(async (req, res
         "Managed hiring request submitted successfully.",
       ),
     );
+});
+
+export const getManagedHiringRequestsController = asyncHandler(async (req, res) => {
+  const result = await getManagedHiringRequestsService(req.validatedQuery || req.query);
+
+  return res.status(200).json(
+    new ApiResponse(200, result, "Managed hiring enquiries fetched successfully."),
+  );
+});
+
+export const getManagedHiringRequestByIdController = asyncHandler(async (req, res) => {
+  const { id } = req.validatedParams || req.params;
+  const enquiry = await getManagedHiringRequestByIdService(id);
+
+  return res.status(200).json(
+    new ApiResponse(200, enquiry, "Managed hiring enquiry fetched successfully."),
+  );
+});
+
+export const updateManagedHiringStatusController = asyncHandler(async (req, res) => {
+  const { id } = req.validatedParams || req.params;
+  const { status } = req.validatedBody || req.body;
+
+  const enquiry = await updateManagedHiringStatusService(id, status);
+
+  return res.status(200).json(
+    new ApiResponse(200, enquiry, "Managed hiring enquiry status updated successfully."),
+  );
 });
