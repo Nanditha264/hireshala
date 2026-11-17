@@ -1,9 +1,7 @@
 import React from "react";
 import { Check, IndianRupee } from "lucide-react";
 
-export default function AssuranceBanner({ programData }) {
-  const selectionTimeline = programData?.selectionTimeline || 30;
-
+export default function AssuranceBanner() {
   return (
     <div className="relative rounded-[24px] sm:rounded-3xl bg-[#00143D] sm:bg-[#001744] bg-[radial-gradient(circle_at_90%_10%,#3B82F6_0%,#1D4ED8_28%,#001F5C_62%,#000E2E_100%)] p-6 sm:p-8 lg:p-10 text-white shadow-[0_16px_45px_rgba(0,14,46,0.3)] overflow-hidden">
       {/* Ambient background decoration */}
@@ -11,11 +9,11 @@ export default function AssuranceBanner({ programData }) {
 
       <div className="relative z-10">
         <h2 className="font-hanken font-bold text-xl sm:text-2xl lg:text-[28px] text-white tracking-tight">
-          Your {selectionTimeline}-Day Internship Assurance
+          Your 30-Day Internship Assurance
         </h2>
         <p className="font-hanken mt-2 text-xs sm:text-sm text-blue-50/90 leading-relaxed max-w-3xl font-normal">
           We provide a structured internship selection process designed to help enrolled
-          candidates secure an internship opportunity within {selectionTimeline} days.
+          candidates secure an internship opportunity within 30 days.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mt-6 sm:mt-7">
@@ -26,7 +24,7 @@ export default function AssuranceBanner({ programData }) {
                 <Check className="w-5 h-5 stroke-[2.8]" />
               </div>
               <h3 className="font-hanken font-bold text-sm sm:text-base text-white">
-                Selected Within {selectionTimeline} Days
+                Selected Within 30 Days
               </h3>
             </div>
             <p className="font-hanken mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
@@ -45,7 +43,7 @@ export default function AssuranceBanner({ programData }) {
               </h3>
             </div>
             <p className="font-hanken mt-3 text-xs sm:text-[13px] text-blue-100/90 leading-relaxed font-normal">
-              If you are not selected within {selectionTimeline} days, you are eligible for a 100% refund of the program service charge, subject to the applicable program terms.
+              If you are not selected within 30 days, you are eligible for a 100% refund of the program service charge, subject to the applicable program terms.
             </p>
           </div>
         </div>

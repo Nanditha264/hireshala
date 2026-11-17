@@ -1,22 +1,14 @@
 import React from "react";
 import { ArrowRight, Users, Check, CircleDot, Building2, User } from "lucide-react";
 
-export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
-  const formattedPrice =
-    programData?.price != null
-      ? `₹${Number(programData.price).toLocaleString("en-IN")}`
-      : "₹10,000";
-
-  const programName = programData?.name || "Internship Program";
-  const selectionTimeline = programData?.selectionTimeline || 30;
-  const isAvailable = programData ? programData.isActive !== false : true;
+export default function HeroBanner({ onEnroll, onHowItWorks }) {
   return (
     <div className="w-full">
       {/* Breadcrumb */}
       <div className="flex items-center gap-1.5 text-xs sm:text-sm font-semibold mb-3.5 sm:mb-4 text-slate-500">
         <span>Go Premium</span>
         <span>/</span>
-        <span className="text-[#0052CC] font-bold">{programName}</span>
+        <span className="text-[#0052CC] font-bold">Internship Program</span>
       </div>
 
       {/* Main Royal Blue Hero Card */}
@@ -30,8 +22,8 @@ export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
           <div className="flex-1 w-full max-w-2xl text-left">
             {/* Pill Badge */}
             <div className="inline-flex items-center gap-2 bg-white/15 border border-white/25 backdrop-blur-md rounded-full px-3.5 py-1 text-[11px] sm:text-xs font-bold text-white tracking-wider uppercase mb-4 sm:mb-5">
-              <span className={`w-2 h-2 rounded-full ${isAvailable ? "bg-emerald-400" : "bg-amber-400"} animate-pulse`} />
-              <span>PREMIUM {programName.toUpperCase()}</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>PREMIUM INTERNSHIP PROGRAM</span>
             </div>
 
             {/* Main Headline */}
@@ -43,8 +35,8 @@ export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
 
             {/* Description */}
             <p className="mt-3.5 sm:mt-4 text-sm sm:text-base text-blue-50/90 leading-relaxed font-normal max-w-xl">
-              {programData?.description ||
-                "Get practical industry exposure, work with partner companies and receive dedicated support throughout your internship selection journey."}
+              Get practical industry exposure, work with partner companies and receive dedicated
+              support throughout your internship selection journey.
             </p>
 
             {/* Action Buttons */}
@@ -75,15 +67,15 @@ export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
               <span className=" text-[7px] md:text-[10px] font-bold tracking-wider uppercase text-slate-400">
                 PROGRAM SERVICE CHARGE
               </span>
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full ${isAvailable ? "bg-emerald-50 border-emerald-200/80 text-emerald-700" : "bg-amber-50 border-amber-200 text-amber-700"} border font-bold`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${isAvailable ? "bg-emerald-500" : "bg-amber-500"} animate-pulse`} />
-                <span className="text-[7px] md:text-[10px]">{isAvailable ? "ENROLLMENT OPEN" : "BATCH FULL"}</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 ] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[7px] md:text-[10px">ENROLLMENT OPEN</span>
               </span>
             </div>
 
             {/* Price */}
             <div className="mt-2 font-semibold text-3xl sm:text-4xl lg:text-[40px] text-slate-950 tracking-tight">
-              {formattedPrice}
+              ₹10,000
             </div>
             <p className="mt-0.5 text-xs text-slate-400 font-medium">
               One-time program service charge
@@ -115,17 +107,17 @@ export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
               </div>
             </div>
 
-            {/* Selection Guarantee Box */}
+            {/* 30-Day Guarantee Box */}
             <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3 mt-3.5 flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                 <Check className="w-3.5 h-3.5 stroke-[3]" />
               </div>
               <div className="min-w-0">
                 <p className="font-bold text-xs text-emerald-950 leading-tight">
-                  {selectionTimeline}-Day Selection Guarantee
+                  30-Day Selection Guarantee
                 </p>
                 <p className="text-[11px] text-emerald-700 leading-tight mt-0.5">
-                  100% refund if not selected within {selectionTimeline} days*
+                  100% refund if not selected within 30 days*
                 </p>
               </div>
             </div>
@@ -136,7 +128,7 @@ export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {
               onClick={onEnroll}
               className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
             >
-              <span>{isAvailable ? "Complete Enrollment" : "View Enrollment Notice"}</span>
+              <span>Complete Enrollment</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>

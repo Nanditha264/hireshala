@@ -1,87 +1,41 @@
-import { useState } from "react";
-import { Link} from "react-router-dom";
+import React from "react";
+import { Link } from "react-router-dom";
 import { User, Briefcase, Building2, ArrowRight } from "lucide-react";
-import useProgramPricing from "../../../../hooks/useProgramPricing";
-import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
+
+const services = [
+  {
+    id: "career-support",
+    title: "Career Support",
+    description: "Get personalized support to help you find the right job or internship and grow your career.",
+    badge: "Not Enrolled",
+    priceText: "Starting at just 349",
+    buttonText: "Enroll Now",
+    link: "/student/career-support",
+    Icon: User,
+  },
+  {
+    id: "internship-program",
+    title: "Internship Program",
+    description: "Build practical experience with internship selection and support.",
+    badge: "Not Enrolled",
+    priceText: "₹10,000 Program Service Charge",
+    buttonText: "Explore",
+    link: "/student/go-premium/internship-program",
+    Icon: Briefcase,
+  },
+  {
+    id: "corporate-launchpad",
+    title: "Corporate Launchpad",
+    description: "12-month program for practical skills, projects and corporate exposure.",
+    badge: "Not Enrolled",
+    priceText: "₹1,20,000 · 12 Months",
+    buttonText: "Explore",
+    link: "/student/go-premium/corporate-launchpad",
+    Icon: Building2,
+  },
+];
 
 export default function HireshalaServices() {
-  const { internshipProgram, corporateLaunchpad } = useProgramPricing();
-
-  const [disabledModal, setDisabledModal] = useState({
-    isOpen: false,
-    programName: "",
-    message: "",
-  });
-
-  const internshipPrice =
-    internshipProgram?.price != null
-      ? `₹${Number(internshipProgram.price).toLocaleString("en-IN")} Program Service Charge`
-      : "₹10,000 Program Service Charge";
-
-  const launchpadPrice =
-    corporateLaunchpad?.price != null
-      ? `₹${Number(corporateLaunchpad.price).toLocaleString("en-IN")} · ${corporateLaunchpad.programDuration || 12} Months`
-      : "₹1,20,000 · 12 Months";
-
-  const services = [
-    {
-      id: "career-support",
-      key: "CAREER_SUPPORT",
-      title: "Career Support",
-      description: "Get personalized support to help you find the right job or internship and grow your career.",
-      badge: "Not Enrolled",
-      priceText: "Starting at just 349",
-      buttonText: "Enroll Now",
-      link: "/student/career-support",
-      Icon: User,
-      isAvailable: true,
-    },
-    {
-      id: "internship-program",
-      key: "INTERNSHIP_PROGRAM",
-      title: internshipProgram?.name || "Internship Program",
-      description: internshipProgram?.description || "Build practical experience with internship selection and support.",
-      badge: "Not Enrolled",
-      priceText: internshipPrice,
-      buttonText: "Explore",
-      link: "/student/go-premium/internship-program",
-      Icon: Briefcase,
-      isAvailable: internshipProgram ? internshipProgram.isActive !== false : true,
-      disabledDescription:
-        internshipProgram?.disabledDescription ||
-        "Internship program applications are currently closed. New batches will open soon.",
-    },
-    {
-      id: "corporate-launchpad",
-      key: "CAREER_LAUNCHPAD",
-      title: corporateLaunchpad?.name || "Corporate Launchpad",
-      description:
-        corporateLaunchpad?.description ||
-        "12-month program for practical skills, projects and corporate exposure.",
-      badge: "Not Enrolled",
-      priceText: launchpadPrice,
-      buttonText: "Explore",
-      link: "/student/go-premium/corporate-launchpad",
-      Icon: Building2,
-      isAvailable: corporateLaunchpad ? corporateLaunchpad.isActive !== false : true,
-      disabledDescription:
-        corporateLaunchpad?.disabledDescription ||
-        "Corporate Launchpad registrations are currently paused for this cohort.",
-    },
-  ];
-
-  const handleActionClick = (e, service) => {
-    if (!service.isAvailable) {
-      e.preventDefault();
-      setDisabledModal({
-        isOpen: true,
-        programName: service.title,
-        message: service.disabledDescription,
-      });
-      
-    }
-  };
-
   return (
     <section className="w-full">
       {/* ======================================================
@@ -123,10 +77,10 @@ export default function HireshalaServices() {
                 </div>
 
                 {/* Title & Description */}
-                <h3 className="font-bold block truncate text-sm font-semibold tracking-wide text-slate-800 mt-4 tracking-tight">
+                <h3 className="font-bold  block truncate text-sm font-semibold  tracking-wide text-slate-800  mt-4 tracking-tight">
                   {service.title}
                 </h3>
-                <p className="text-[11px] leading-tight text-slate-500 font-normal mt-1.5 leading-relaxed min-h-[42px]">
+                <p className=" text-[11px] leading-tight text-slate-500 text-[#64748B] font-normal mt-1.5 leading-relaxed min-h-[42px]">
                   {service.description}
                 </p>
               </div>
@@ -134,17 +88,16 @@ export default function HireshalaServices() {
               {/* Card Bottom: Price Text & Solid Blue Action Button with Arrow Icon */}
               <div className="border-t border-[#F1F5F9] pt-2 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="block text-[11px] font-medium text-[#64748B] truncate">
+                  <span className="block   text-[11px] font-medium text-[#64748B] truncate">
                     {service.priceText}
                   </span>
                 </div>
 
                 <Link
                   to={service.link}
-                  onClick={(e) => handleActionClick(e, service)}
                   className="h-8 px-4 rounded-lg text-[10px] font-semibold bg-[#0052CC] hover:bg-[#0047B3] text-white shadow-2xs hover:shadow-xs active:scale-98 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <span>{service.isAvailable ? (service.buttonText || "Explore") : "Notice"}</span>
+                  <span>{service.buttonText || "Explore"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -152,13 +105,6 @@ export default function HireshalaServices() {
           );
         })}
       </div>
-
-      <ProgramDisabledModal
-        isOpen={disabledModal.isOpen}
-        onClose={() => setDisabledModal((prev) => ({ ...prev, isOpen: false }))}
-        programName={disabledModal.programName}
-        message={disabledModal.message}
-      />
     </section>
   );
 }
