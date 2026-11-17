@@ -145,8 +145,11 @@ export default function ContactSupport({ isOpen, onClose }) {
       newErrors.email = "Enter a valid email address";
     }
 
+    const cleanPhone = form.contactNumber.replace(/\D/g, "").slice(-10);
     if (!form.contactNumber.trim()) {
       newErrors.contactNumber = "Contact number is required";
+    } else if (cleanPhone.length !== 10 || !/^[6-9]\d{9}$/.test(cleanPhone)) {
+      newErrors.contactNumber = "Please enter a valid 10-digit mobile number";
     }
 
     if (!form.subject) {
@@ -159,8 +162,8 @@ export default function ContactSupport({ isOpen, onClose }) {
 
     if (!form.message.trim()) {
       newErrors.message = "Message / Description is required";
-    } else if (form.message.trim().length < 10) {
-      newErrors.message = "Description must be at least 10 characters";
+    } else if (form.message.trim().length < 5) {
+      newErrors.message = "Description must be at least 5 characters";
     }
 
     setErrors(newErrors);
@@ -173,12 +176,19 @@ export default function ContactSupport({ isOpen, onClose }) {
     setLoading(true);
 
     try {
+      const cleanPhone = form.contactNumber.replace(/\D/g, "").slice(-10);
+
       const payload = {
-        fullName: form.fullName,
-        email: form.email,
-        whatsappNumber: form.contactNumber,
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        whatsappNumber: cleanPhone,
+        supportSubject: form.subject,
         subject: form.subject,
-        summary: form.summary,
+        querySummary: form.summary.trim(),
+        summary: form.summary.trim(),
+        messageDescription: form.message.trim(),
+        message: form.message.trim(),
+        program: "GENERAL",
         interest: `${form.subject} - ${form.summary}: ${form.message}`,
       };
 
