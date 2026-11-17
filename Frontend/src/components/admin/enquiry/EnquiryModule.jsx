@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import EnquiryStats from './EnquiryStats.jsx';
 import EnquiryToolbar from './EnquiryToolbar.jsx';
 import EnquiryTable from './EnquiryTable.jsx';
@@ -12,8 +12,13 @@ export default function EnquiryModule({
   categoryColumn = { key: 'internshipProfile', label: 'Internship Profile' },
   exportFilename = 'enquiries',
   searchPlaceholder = 'Search by name, ID, email or mobile...',
+  onStatusChange,
 }) {
   const [enquiries, setEnquiries] = useState(initialData);
+
+  useEffect(() => {
+    setEnquiries(initialData);
+  }, [initialData]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusValue, setStatusValue] = useState('All');
   const [fromDate, setFromDate] = useState('');
@@ -153,13 +158,20 @@ export default function EnquiryModule({
     );
   };
 
-  const handleStatusUpdate = (id, newStatus) => {
+  const handleStatusUpdate = async (id, newStatus) => {
     setEnquiries((prev) =>
       prev.map((e) => (e.id === id ? { ...e, status: newStatus } : e))
     );
     setSelectedEnquiry((prev) =>
       prev && prev.id === id ? { ...prev, status: newStatus } : prev
     );
+    if (onStatusChange) {
+      try {
+        await onStatusChange(id, newStatus);
+      } catch (err) {
+        console.error("Status update error in EnquiryModule:", err);
+      }
+    }
   };
 
   return (
