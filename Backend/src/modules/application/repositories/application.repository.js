@@ -122,8 +122,16 @@ const getApplicationById = async (applicationId) => {
   return await Application.findOne({
     _id: applicationId
   })
-    .populate("jobId", "title companyName location description")
-    .populate("internshipId", "title companyName location description")
+    .populate({
+      path: "jobId",
+      select: "title companyName companyId location package stipend aboutTheRole roleResponsibilities requirements preferredQualifications",
+      populate: { path: "companyId", select: "organizationName logo" },
+    })
+    .populate({
+      path: "internshipId",
+      select: "title companyName companyId location stipend aboutRole rolesAndResponsibilities requirements preferredQualification",
+      populate: { path: "companyId", select: "organizationName logo" },
+    })
     .lean();
 };
 
