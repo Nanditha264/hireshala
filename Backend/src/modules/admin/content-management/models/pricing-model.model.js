@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 export const PRICING_KEYS = Object.freeze({
@@ -17,30 +18,95 @@ const pricingModelSchema = new mongoose.Schema(
       unique: true,
       index: true,
     },
+
     name: {
       type: String,
       required: [true, "Pricing model name is required"],
       trim: true,
     },
+
     description: {
       type: String,
       required: [true, "Pricing model description is required"],
       trim: true,
     },
+
+    // Price must be configured by the admin.
     price: {
       type: Number,
-      required: [true, "Price is required"],
+      default: null,
       min: 0,
     },
+
     currency: {
       type: String,
       default: "INR",
       trim: true,
     },
+
+    selectionTimeline: {
+      type: Number,
+      min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "Selection timeline must be a whole number",
+      },
+    },
+
+    programDuration: {
+      type: Number,
+      min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "Program duration must be a whole number",
+      },
+    },
+    registrationCharge: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    candidateWaitlist: {
+      type: Number,
+      default: 500,
+      min: 0,
+      validate: {
+        validator: Number.isInteger,
+        message: "Candidate waitlist must be a whole number",
+      },
+    },
+
+    deploymentCommitment: {
+      type: Number,
+      default: 60,
+      min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: "Deployment commitment must be a whole number",
+      },
+    },
+
+    features: {
+      type: [
+        {
+          type: String,
+          trim: true,
+        },
+      ],
+      default: [],
+    },
+
     isActive: {
       type: Boolean,
       default: true,
       index: true,
+    },
+
+    disabledDescription: {
+      type: String,
+      trim: true,
+      default: "",
     },
   },
   {

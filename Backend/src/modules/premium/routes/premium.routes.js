@@ -13,6 +13,9 @@ import { authMiddleware } from "../../../middlewares/auth.middleware.js";
 import corporateLaunchpadController from "../controllers/corporateLaunchpad.controller.js";
 import { internshipProgramQuerySchema } from "../validations/internshipProgramQuery.validation.js"
 import { createInternshipProgramQuery } from "../controllers/internshipProgramQuery.controller.js";
+import {
+  getProgramPricingController,
+} from "../controllers/programPricing.controller.js";
 
 import {
   createHelpEnquiryController,
@@ -24,7 +27,16 @@ import {
 
 const router = express.Router();
 
+/*
+ * --------------------------------------------------------------------------
+ * Public Career Program Pricing
+ * --------------------------------------------------------------------------
+ */
 
+router.get(
+  "/program-pricing",
+  getProgramPricingController
+);
 
 /**
  * @swagger

@@ -1,6 +1,11 @@
+
 import { z } from "zod";
 import { PORTALS, BANNER_TYPES, BANNER_STATUS } from "../models/banner.model.js";
-import { COMMUNICATION_TYPES, AUDIENCE_TYPES, COMMUNICATION_STATUS } from "../models/platform-communication.model.js";
+import {
+  COMMUNICATION_TYPES,
+  AUDIENCE_TYPES,
+  COMMUNICATION_STATUS,
+} from "../models/platform-communication.model.js";
 import {
   emptyStringToUndefined,
   optionalText,
@@ -15,9 +20,18 @@ import {
    ========================================================================= */
 
 const bannerQuerySchema = z.object({
-  page: z.preprocess(emptyStringToUndefined, z.coerce.number().int().min(1).default(1)),
-  limit: z.preprocess(emptyStringToUndefined, z.coerce.number().int().min(1).max(100).default(10)),
-  portal: z.preprocess(normalizeEnum, z.enum(Object.values(PORTALS)).optional()),
+  page: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).default(1)
+  ),
+  limit: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).max(100).default(10)
+  ),
+  portal: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(PORTALS)).optional()
+  ),
 });
 
 const bannerParamsSchema = z.object({
@@ -26,39 +40,94 @@ const bannerParamsSchema = z.object({
 
 const createBannerSchema = z.object({
   title: requiredText("Banner title", 120),
-  portal: z.preprocess(normalizeEnum, z.enum(Object.values(PORTALS), { required_error: "Portal is required" })),
-  type: z.preprocess(normalizeEnum, z.enum(Object.values(BANNER_TYPES)).optional().default(BANNER_TYPES.SINGLE_BANNER)),
-  status: z.preprocess(normalizeEnum, z.enum(Object.values(BANNER_STATUS)).optional().default(BANNER_STATUS.ACTIVE)),
+  portal: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(PORTALS), {
+      required_error: "Portal is required",
+    })
+  ),
+  type: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(BANNER_TYPES))
+      .optional()
+      .default(BANNER_TYPES.SINGLE_BANNER)
+  ),
+  status: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(BANNER_STATUS))
+      .optional()
+      .default(BANNER_STATUS.ACTIVE)
+  ),
   description: optionalText("Description", 500),
   heading: optionalText("Heading", 200),
   subHeading: optionalText("Sub Heading", 500),
   ctaText: optionalText("CTA Text", 100),
-  ctaUrl: z.preprocess(emptyStringToUndefined, z.string().trim().max(1000).optional()),
-  imageUrl: z.preprocess(emptyStringToUndefined, z.string().url("Invalid image URL").optional()),
-  linkUrl: z.preprocess(emptyStringToUndefined, z.string().trim().max(1000).optional()),
-  order: z.preprocess(emptyStringToUndefined, z.coerce.number().int().optional().default(0)),
-  // Optional scheduling fields. Neither date is required and they are not
-  // validated against each other.
-  startDate: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
-  endDate: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
+  ctaUrl: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().max(1000).optional()
+  ),
+  imageUrl: z.preprocess(
+    emptyStringToUndefined,
+    z.string().url("Invalid image URL").optional()
+  ),
+  linkUrl: z.preprocess(
+    emptyStringToUndefined,
+    z.string().trim().max(1000).optional()
+  ),
+  order: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().optional().default(0)
+  ),
+  startDate: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.date().optional()
+  ),
+  endDate: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.date().optional()
+  ),
 });
 
 const updateBannerSchema = createBannerSchema.partial();
 
-export const validateBannerQuery = parseRequestPart(bannerQuerySchema, "query");
-export const validateBannerParams = parseRequestPart(bannerParamsSchema, "params");
-export const validateCreateBanner = parseRequestPart(createBannerSchema, "body");
-export const validateUpdateBanner = parseRequestPart(updateBannerSchema, "body");
+export const validateBannerQuery = parseRequestPart(
+  bannerQuerySchema,
+  "query"
+);
+export const validateBannerParams = parseRequestPart(
+  bannerParamsSchema,
+  "params"
+);
+export const validateCreateBanner = parseRequestPart(
+  createBannerSchema,
+  "body"
+);
+export const validateUpdateBanner = parseRequestPart(
+  updateBannerSchema,
+  "body"
+);
 
 /* =========================================================================
    PLATFORM COMMUNICATIONS VALIDATIONS
    ========================================================================= */
 
 const commQuerySchema = z.object({
-  page: z.preprocess(emptyStringToUndefined, z.coerce.number().int().min(1).default(1)),
-  limit: z.preprocess(emptyStringToUndefined, z.coerce.number().int().min(1).max(100).default(10)),
-  type: z.preprocess(normalizeEnum, z.enum(Object.values(COMMUNICATION_TYPES)).optional()),
-  status: z.preprocess(normalizeEnum, z.enum(Object.values(COMMUNICATION_STATUS)).optional()),
+  page: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).default(1)
+  ),
+  limit: z.preprocess(
+    emptyStringToUndefined,
+    z.coerce.number().int().min(1).max(100).default(10)
+  ),
+  type: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(COMMUNICATION_TYPES)).optional()
+  ),
+  status: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(COMMUNICATION_STATUS)).optional()
+  ),
 });
 
 const commParamsSchema = z.object({
@@ -68,19 +137,49 @@ const commParamsSchema = z.object({
 const createCommSchema = z.object({
   title: requiredText("Title", 100),
   message: requiredText("Message", 2000),
-  type: z.preprocess(normalizeEnum, z.enum(Object.values(COMMUNICATION_TYPES), { required_error: "Type is required" })),
-  audience: z.preprocess(normalizeEnum, z.enum(Object.values(AUDIENCE_TYPES), { required_error: "Audience is required" })),
+  type: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(COMMUNICATION_TYPES), {
+      required_error: "Type is required",
+    })
+  ),
+  audience: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(AUDIENCE_TYPES), {
+      required_error: "Audience is required",
+    })
+  ),
   category: optionalText("Category", 100),
-  attachmentUrl: z.preprocess(emptyStringToUndefined, z.string().url("Invalid attachment URL").optional()),
-  status: z.preprocess(normalizeEnum, z.enum(Object.values(COMMUNICATION_STATUS)).optional().default(COMMUNICATION_STATUS.PUBLISHED)),
+  attachmentUrl: z.preprocess(
+    emptyStringToUndefined,
+    z.string().url("Invalid attachment URL").optional()
+  ),
+  status: z.preprocess(
+    normalizeEnum,
+    z.enum(Object.values(COMMUNICATION_STATUS))
+      .optional()
+      .default(COMMUNICATION_STATUS.PUBLISHED)
+  ),
 });
 
 const updateCommSchema = createCommSchema.partial();
 
-export const validateCommQuery = parseRequestPart(commQuerySchema, "query");
-export const validateCommParams = parseRequestPart(commParamsSchema, "params");
-export const validateCreateComm = parseRequestPart(createCommSchema, "body");
-export const validateUpdateComm = parseRequestPart(updateCommSchema, "body");
+export const validateCommQuery = parseRequestPart(
+  commQuerySchema,
+  "query"
+);
+export const validateCommParams = parseRequestPart(
+  commParamsSchema,
+  "params"
+);
+export const validateCreateComm = parseRequestPart(
+  createCommSchema,
+  "body"
+);
+export const validateUpdateComm = parseRequestPart(
+  updateCommSchema,
+  "body"
+);
 
 /* =========================================================================
    PRICING MODELS VALIDATIONS
@@ -91,10 +190,58 @@ const pricingParamsSchema = z.object({
 });
 
 const updatePricingSchema = z.object({
-  price: z.number().min(0, "Price cannot be negative").optional(),
-  isActive: z.boolean().optional(),
+  name: optionalText("Program name", 150),
+
   description: optionalText("Description", 1000),
+
+  price: z.number().min(0, "Price cannot be negative").optional(),
+
+  currency: optionalText("Currency", 10),
+
+  selectionTimeline: z.number()
+    .int("Selection timeline must be a whole number")
+    .min(1, "Selection timeline must be at least 1 day")
+    .optional(),
+
+  programDuration: z.number()
+    .int("Program duration must be a whole number")
+    .min(1, "Program duration must be at least 1 month")
+    .optional(),
+    
+  registrationCharge: z.number()
+  .min(0, "Registration charge cannot be negative")
+  .optional(),
+
+  candidateWaitlist: z.number()
+  .int("Candidate waitlist must be a whole number")
+  .min(0, "Candidate waitlist cannot be negative")
+  .optional(),
+
+  deploymentCommitment: z.number()
+  .int("Deployment commitment must be a whole number")
+  .min(1, "Deployment commitment must be at least 1 day")
+  .optional(),
+
+  features: z.array(
+    z.string()
+      .trim()
+      .min(1, "Feature cannot be empty")
+      .max(200, "Feature cannot exceed 200 characters")
+  )
+    .max(20, "Maximum 20 features are allowed")
+    .optional(),
+
+  isActive: z.boolean().optional(),
+
+  disabledDescription: optionalText("Disabled description", 500),
 });
 
-export const validatePricingParams = parseRequestPart(pricingParamsSchema, "params");
-export const validateUpdatePricing = parseRequestPart(updatePricingSchema, "body");
+export const validatePricingParams = parseRequestPart(
+  pricingParamsSchema,
+  "params"
+);
+
+export const validateUpdatePricing = parseRequestPart(
+  updatePricingSchema,
+  "body"
+);
