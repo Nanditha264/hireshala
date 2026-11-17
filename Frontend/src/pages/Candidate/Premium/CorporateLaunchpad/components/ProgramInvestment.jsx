@@ -1,27 +1,17 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
 
-export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
-  const totalAmount = programData?.price ?? 120000;
-  const registrationCharge = programData?.registrationCharge ?? 1000;
-  const remainingFee = Math.max(0, totalAmount - registrationCharge);
-  const deploymentCommitment = programData?.deploymentCommitment ?? 60;
-  const isAvailable = programData ? programData.isActive !== false : true;
-
-  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
-  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
-
+export default function ProgramInvestment({ onEnroll, onAsk }) {
   const steps = [
     {
       num: "1",
-      title: `Pay ${formattedReg} to register`,
+      title: "Pay ₹1,000 to register",
       desc: "This starts your registration process under the published terms.",
     },
     {
       num: "2",
-      title: `${formattedRemaining} remaining`,
-      desc: `The ${formattedReg} registration fee is deducted from the ${formattedTotal} total program fee.`,
+      title: "₹1,19,000 remaining",
+      desc: "The ₹1,000 registration fee is deducted from the ₹1,20,000 total program fee.",
     },
     {
       num: "3",
@@ -75,15 +65,15 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
             <div className="mt-4 space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
               <div className="flex items-center justify-between">
                 <span>Total program fee</span>
-                <span className="font-bold text-slate-900">{formattedTotal}</span>
+                <span className="font-bold text-slate-900">₹1,20,000</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Pay at registration</span>
-                <span className="font-bold text-slate-900">{formattedReg}</span>
+                <span className="font-bold text-slate-900">₹1,000</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>Registration fee adjustment</span>
-                <span className="font-bold text-emerald-700">− {formattedReg}</span>
+                <span className="font-bold text-emerald-700">− ₹1,000</span>
               </div>
             </div>
 
@@ -94,13 +84,13 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
                 Remaining fee
               </span>
               <span className="font-semibold text-xl sm:text-2xl text-slate-900 tracking-tight">
-                {formattedRemaining}
+                ₹1,19,000
               </span>
             </div>
 
             {/* Refund Commitment Note */}
             <div className="mt-4 rounded-lg bg-white border border-slate-200/60 p-3 text-[11px] text-slate-500 leading-relaxed font-normal">
-              <strong className="font-bold text-slate-800">Refund commitment:</strong> If deployment is not completed within {deploymentCommitment} days, the applicable refund will be processed under the written program policy.
+              <strong className="font-bold text-slate-800">Refund commitment:</strong> If deployment is not completed within 60 days, the applicable refund will be processed under the written program policy.
             </div>
 
             {/* Actions */}
@@ -110,7 +100,7 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
                 onClick={onEnroll}
                 className="w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-5 rounded-xl shadow-[0_4px_12px_rgba(0,82,204,0.2)] hover:shadow-[0_6px_16px_rgba(0,82,204,0.3)] transition-all cursor-pointer"
               >
-                <span>{isAvailable ? `Register for ${formattedReg}` : "View Notice"}</span>
+                <span>Register for ₹1,000</span>
                 <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
               </button>
 

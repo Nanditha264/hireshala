@@ -1,13 +1,6 @@
 import React from "react";
 
-export default function HowItWorks({ programData }) {
-  const formattedPrice =
-    programData?.price != null
-      ? `₹${Number(programData.price).toLocaleString("en-IN")}`
-      : "₹10,000";
-
-  const selectionTimeline = programData?.selectionTimeline || 30;
-
+export default function HowItWorks() {
   const steps = [
     {
       number: "01",
@@ -17,7 +10,7 @@ export default function HowItWorks({ programData }) {
     {
       number: "02",
       title: "Complete Payment",
-      desc: `Pay the ${formattedPrice} program service charge to complete your enrollment.`,
+      desc: "Pay the ₹10,000 program service charge to complete your enrollment.",
     },
     {
       number: "03",
@@ -26,8 +19,8 @@ export default function HowItWorks({ programData }) {
     },
     {
       number: "04",
-      title: `Selection Within ${selectionTimeline} Days`,
-      desc: `Hireshala provides internship selection support within ${selectionTimeline} days. If not selected, 100% refund applies as per program terms.`,
+      title: "Selection Within 30 Days",
+      desc: "Hireshala provides internship selection support within 30 days. If not selected, 100% refund applies as per program terms.",
     },
   ];
 

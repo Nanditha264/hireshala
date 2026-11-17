@@ -1,8 +1,5 @@
 
-import { useState } from "react";
 import BannerCTA from "./BannerCTA";
-import useProgramPricing from "../../../../hooks/useProgramPricing";
-import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 
 import banner1Effect from "../../../../assets/icons/banner_1_effect.svg";
 import rectangle62 from "../../../../assets/icons/Rectangle 62.svg";
@@ -18,16 +15,6 @@ import chartBarIcon from "../../../../assets/icons/ChartBar.svg";
  * Banner1 Component - Corporate Launchpad
  */
 const Banner1 = () => {
-  const { corporateLaunchpad } = useProgramPricing();
-  const [disabledModalOpen, setDisabledModalOpen] = useState(false);
-  const isAvailable = corporateLaunchpad ? corporateLaunchpad.isActive !== false : true;
-
-  const handleCtaClick = () => {
-    if (!isAvailable) {
-      setDisabledModalOpen(true);
-    }
-  };
-
   return (
     <div className="relative w-full h-[269px] md:h-[315px] rounded-[16px] overflow-hidden cursor-default shadow-xl font-inter shrink-0 select-none bg-[#010B26]">
       {/* Large Blue Gradient Shape (Rectangle 63) */}
@@ -99,8 +86,7 @@ const Banner1 = () => {
           <div className="mt-3.5 md:mt-4">
             <BannerCTA
               to="/student/go-premium/corporate-launchpad"
-              onClick={!isAvailable ? handleCtaClick : undefined}
-              label={isAvailable ? "START YOUR JOURNEY" : "PROGRAM NOTICE"}
+              label="START YOUR JOURNEY"
               className="inline-flex items-center justify-between w-[171px] md:w-[205px] h-[32px] md:h-[30px] px-4 md:px-[12px] py-2 md:py-[4px] bg-white rounded-full md:rounded-[25px] gap-2 md:gap-[10px] shadow-md md:shadow-[0px_0px_4px_4px_#EAB30840] hover:bg-slate-50 transition-all hover:scale-[1.02] active:scale-[0.98] group/btn shrink-0"
               textClassName="font-inter font-bold md:font-extrabold text-[10px] md:text-[13px] leading-[15px] md:leading-none text-[#1E3A8A] md:text-[#FF9900] uppercase text-center tracking-normal whitespace-nowrap"
               iconBgClassName="w-4 h-4 md:w-5 md:h-5 rounded-full bg-transparent md:bg-[#FF9900] flex items-center justify-center group-hover/btn:translate-x-0.5 transition-transform shrink-0"
@@ -166,16 +152,6 @@ const Banner1 = () => {
         </div>
 
       </div>
-
-      <ProgramDisabledModal
-        isOpen={disabledModalOpen}
-        onClose={() => setDisabledModalOpen(false)}
-        programName={corporateLaunchpad?.name || "Corporate Launchpad"}
-        message={
-          corporateLaunchpad?.disabledDescription ||
-          "Corporate Launchpad registrations are currently paused for this cohort."
-        }
-      />
     </div>
   );
 };

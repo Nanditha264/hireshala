@@ -1,7 +1,5 @@
 import React, { useState } from "react";
 import { HelpCircle } from "lucide-react";
-import useProgramPricing from "../../../../hooks/useProgramPricing";
-import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 
 /* Modal components matching exact preview screenshots */
 import CorporateHelpModal from "./components/CorporateHelpModal";
@@ -16,23 +14,13 @@ import CorporateCtaBar from "./components/CorporateCtaBar";
 import CorporateFaqSection from "./components/CorporateFaqSection";
 
 export default function CorporateLaunchpad() {
-  const { corporateLaunchpad } = useProgramPricing();
   const [helpOpen, setHelpOpen] = useState(false);
   const [regOpen, setRegOpen] = useState(false);
-  const [disabledModalOpen, setDisabledModalOpen] = useState(false);
-
-  const isAvailable = corporateLaunchpad ? corporateLaunchpad.isActive !== false : true;
 
   const handleOpenHelp = () => setHelpOpen(true);
   const handleCloseHelp = () => setHelpOpen(false);
 
-  const handleOpenReg = () => {
-    if (!isAvailable) {
-      setDisabledModalOpen(true);
-      return;
-    }
-    setRegOpen(true);
-  };
+  const handleOpenReg = () => setRegOpen(true);
   const handleCloseReg = () => setRegOpen(false);
 
   const handleScrollToExplore = () => {
@@ -50,34 +38,31 @@ export default function CorporateLaunchpad() {
           onExplore={handleScrollToExplore}
           onQuestion={handleOpenHelp}
           onApply={handleOpenReg}
-          programData={corporateLaunchpad}
         />
 
-        {/* 2. Deployment Commitment & Program Benefits */}
+        {/* 2. 60-Day Deployment Commitment & Program Benefits */}
         <div id="program-benefits" className="scroll-mt-6">
-          <WhatYouBuild programData={corporateLaunchpad} />
+          <WhatYouBuild />
         </div>
 
         {/* 3. After You Register - 4 Steps */}
         <div id="next-steps-section" className="scroll-mt-6">
-          <TwelveMonthJourney programData={corporateLaunchpad} />
+          <TwelveMonthJourney />
         </div>
 
         {/* 4. Transparent Pricing & Fee Summary */}
         <ProgramInvestment
           onEnroll={handleOpenReg}
           onAsk={handleOpenHelp}
-          programData={corporateLaunchpad}
         />
 
         {/* 5. Frequently Asked Questions */}
-        <CorporateFaqSection programData={corporateLaunchpad} />
+        <CorporateFaqSection />
 
         {/* 6. Ready to Take Your Next Career Step CTA & Disclaimer */}
         <CorporateCtaBar
           onRegister={handleOpenReg}
           onTalk={handleOpenHelp}
-          programData={corporateLaunchpad}
         />
       </div>
 
@@ -97,24 +82,12 @@ export default function CorporateLaunchpad() {
       <CorporateRegistrationModal
         isOpen={regOpen}
         onClose={handleCloseReg}
-        programData={corporateLaunchpad}
       />
 
       {/* Help & Enquiry Modal */}
       <CorporateHelpModal
         isOpen={helpOpen}
         onClose={handleCloseHelp}
-      />
-
-      {/* Disabled Notification Modal */}
-      <ProgramDisabledModal
-        isOpen={disabledModalOpen}
-        onClose={() => setDisabledModalOpen(false)}
-        programName={corporateLaunchpad?.name || "Corporate Launchpad"}
-        message={
-          corporateLaunchpad?.disabledDescription ||
-          "Corporate Launchpad registrations are currently paused for this cohort."
-        }
       />
     </main>
   );
