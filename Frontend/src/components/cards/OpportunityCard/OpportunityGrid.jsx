@@ -133,7 +133,6 @@ export default function OpportunityGrid({
                   </div>
                 ))}
               </HorizontalScrollRow>
-
               {allowBanner && ((items.length >= 8 && idx === 1) || (items.length < 8 && idx === rows.length - 1)) && (
                 <div className="w-full px-1 my-2">
                   <PremiumOpportunityBanner />

@@ -16,39 +16,76 @@ import {
 } from "../../../utils/helper/detailsDataHelper";
 
 
+// ================================
+// Utility Function:
+// Converts raw application data into
+// UI-friendly application objects.
+// ================================
 const formatAppRecord = (item, idx, oppMap) => {
-  const isJob = item?.applicationType === "JOB" || Boolean(item?.jobId);
-  const oppRef = item?.jobId || item?.internshipId || {};
-  const oppId = typeof oppRef === "string" ? oppRef : oppRef?._id;
-  const fullOpp = (oppId && oppMap.get(String(oppId))) || (typeof oppRef === "object" ? oppRef : {});
-  const targetOpp = { ...oppRef, ...fullOpp };
 
+  // Get the related opportunity reference
+  const oppRef =
+    item?.jobId ||
+    item?.internshipId ||
+    {};
+
+  // Extract Opportunity ID
+  const oppId =
+    typeof oppRef === "string"
+      ? oppRef
+      : oppRef?._id;
+
+  // Find full opportunity details
+  // from jobs/internships map
+  const fullOpp =
+    (oppId && oppMap.get(String(oppId))) ||
+    (typeof oppRef === "object" ? oppRef : {});
+
+  // Merge opportunity references
+  // with full opportunity details
+  const targetOpp = {
+    ...oppRef,
+    ...fullOpp,
+  };
+
+  // Extract display data for UI
   const logo = extractLogoUrl(targetOpp, item);
   const compName = extractCompanyName(targetOpp, item);
-  const sal = formatPackageStr(targetOpp?.package, targetOpp?.stipend, targetOpp?.internshipType);
-  const loc = formatLocationStr(targetOpp?.location) || "India";
+  const sal = formatPackageStr(
+    targetOpp?.package,
+    targetOpp?.stipend,
+    targetOpp?.internshipType
+  );
+  const loc =
+    formatLocationStr(targetOpp?.location) ||
+    "India";
 
+  // Return formatted object
+  // which ApplicationTabs can display
   return {
     id: item?._id || idx + 1,
-    _id: item?._id,
-    slug: targetOpp?._id || item?._id,
     logo,
     companyName: compName,
-    jobTitle: targetOpp?.title || (isJob ? "Job Opening" : "Internship"),
+    jobTitle: targetOpp?.title,
     location: loc,
     salary: sal,
-    employmentType: isJob ? "Full-Time" : "Internship",
-    appliedDate: item?.createdAt ? new Date(item.createdAt).toLocaleDateString() : "Recently",
-    status: item?.status ? item.status.toLowerCase() : "pending",
-    type: isJob ? "job" : "internship",
-    rawApplication: item,
-    companyId: targetOpp?.companyId || item?.companyId,
+    status: item?.status?.toLowerCase(),
   };
 };
 
+// ====================================
+// Builds a lookup map of all Jobs and
+// Internships using Opportunity ID.
+// ====================================
 const buildOppMap = (resJobs, resInternships) => {
+  
+  // Extract Jobs API data
   const rawJobs = resJobs?.data?.data?.jobs || resJobs?.data?.jobs || (Array.isArray(resJobs?.data?.data) ? resJobs.data.data : []);
+
+  // Extract Internships API data
+
   const rawInternships = resInternships?.data?.data?.internships || resInternships?.data?.internships || (Array.isArray(resInternships?.data?.data) ? resInternships.data.data : []);
+  // Store opportunities in Map
 
   const oppMap = new Map();
   [...rawJobs, ...rawInternships].forEach((opp) => {
@@ -60,14 +97,18 @@ const buildOppMap = (resJobs, resInternships) => {
 };
 
 const Application = () => {
+  
   const [searchParams, setSearchParams] = useSearchParams();
+
+    // Search value from URL params
+
   const searchValue = searchParams.get("search") || "";
   const [activeTab, setActiveTab] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
   const [applicationsList, setApplicationsList] = useState([]);
 
   useEffect(() => {
-    setIsLoading(true);
+    //For 3 Independet api's we use Promise.all , a general api 
     Promise.all([
       getCandidateApplications(),
       getPublicJobs({ limit: 50 }),
@@ -102,7 +143,9 @@ const Application = () => {
     }
     setSearchParams(nextSearchParams, { replace: true });
   };
+  
 
+  //First useMemo will render -> is we have a specific application then filters it or gives list of applications or gives empty list
   const filteredApplications = useMemo(() => {
     const query = searchValue.trim().toLowerCase();
     if (!query) {

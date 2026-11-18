@@ -1,18 +1,17 @@
-import  { useMemo } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import StudentOpportunityListPage from "./StudentOpportunityListPage";
 import { INTERNSHIPS_SEO } from "./opportunitySeo";
-
 import { isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 
 export default function StudentInternshipList() {
   const navigate = useNavigate();
   const { visibleInternships, ...rest } = useInternships();
-
-  const nonManagedInternships = useMemo(() => {
-    return (visibleInternships || []).filter((item) => !isManagedOpportunity(item));
-  }, [visibleInternships]);
+  const nonManagedInternships = useMemo(
+    () => (visibleInternships || []).filter((item) => !isManagedOpportunity(item)),
+    [visibleInternships],
+  );
 
   return (
     <StudentOpportunityListPage

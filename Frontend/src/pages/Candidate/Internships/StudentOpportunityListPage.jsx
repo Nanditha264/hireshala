@@ -44,12 +44,9 @@ export default function StudentOpportunityListPage({
 
   return (
     <div className="flex items-start min-h-screen bg-[#F5F9FD] relative">
-
       {/* min-w-0 stops a wide grid from pushing the layout sideways */}
       <div className="flex flex-col grow min-w-0 self-stretch">
-
         <main className="grow px-3 py-3 sm:px-5 sm:py-4 lg:px-6 lg:py-6 2xl:px-6">
-
           {/* THE BOX — capped on very wide screens so it doesn't sprawl */}
           <div className="w-full 2xl:max-w-[1600px] 2xl:mx-auto bg-white border border-[#E3EAF5] rounded-xl lg:rounded-2xl overflow-hidden shadow-sm">
 
@@ -86,7 +83,6 @@ export default function StudentOpportunityListPage({
                 searchVal={searchVal}
                 showBanner={showBanner}
               />
-
               {hasMore && (
                 <div ref={sentryRef} className="h-10 w-full mt-6 sm:mt-8 pointer-events-none"></div>
               )}

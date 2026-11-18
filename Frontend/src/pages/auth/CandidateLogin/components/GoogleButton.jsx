@@ -18,7 +18,7 @@ export default function GoogleButton({
 }) {
   const navigate = useNavigate();
 
-
+// credentialResponse is passed automatically from google not from our any components.
   const handleSuccess = async (credentialResponse) => {
     try {
       const idToken = credentialResponse?.credential;

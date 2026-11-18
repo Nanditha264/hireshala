@@ -180,8 +180,10 @@ async function candidateLogin({ email, password }) {
   }
 }
 
+// no bugs
 async function googleLoginHandler(tokenInput) {
   try {
+    // Google authentication libraries don't always return the token in the same property name.
     const tokenVal =
       typeof tokenInput === "string"
         ? tokenInput
@@ -190,7 +192,7 @@ async function googleLoginHandler(tokenInput) {
           tokenInput?.access_token ||
           tokenInput?.token ||
           "";
-
+    // api call to backend sending as 'body'
     const response = await API.post("/auth/google", {
       token: tokenVal,
       idToken: tokenVal,

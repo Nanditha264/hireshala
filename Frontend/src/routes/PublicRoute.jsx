@@ -1,5 +1,12 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes, Navigate, useParams, useSearchParams, useLocation } from "react-router-dom";
+import {
+  Route,
+  Routes,
+  Navigate,
+  useParams,
+  useSearchParams,
+  useLocation,
+} from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
