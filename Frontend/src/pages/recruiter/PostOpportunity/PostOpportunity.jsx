@@ -14,6 +14,10 @@ import {
 } from "../../../services/recuriter/recruiter-internship";
 
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
+import {
+  parseLocationString,
+  parseFieldString,
+} from "../Dashboard/component/dashboardHelpers";
 
 const STATUS_FILTER_MAP = {
   "Under Review": "UNDER_REVIEW",
@@ -55,51 +59,22 @@ const formatListingItem = (item, isInternship) => {
 
   const statusKey = isClosedStatus ? "EXPIRED" : (rawStatusUpper || "UNDER_REVIEW");
 
-  const openings =
-    item.numberOfOpenings ||
-    item.openings ||
-    item.vacancies ||
-    item.noOfPost ||
-    item.positions ||
-    (isInternship ? 2 : 3);
+  const openings = item.numberOfOpenings ?? null;
 
-  const formatLocationSafe = (loc, isRemote) => {
-    if (isRemote) return "Remote";
-    if (!loc) return "Bengaluru";
-    if (typeof loc === "string") return loc;
-    if (typeof loc === "object") {
-      const parts = [];
-      if (loc.city) parts.push(loc.city);
-      if (loc.state) parts.push(loc.state);
-      if (parts.length > 0) return parts.join(", ");
-      if (loc.country) return loc.country;
-      if (loc.name) return loc.name;
-      return "Bengaluru";
-    }
-    return String(loc);
-  };
-
-  const formatFieldSafe = (val, fallback = "") => {
-    if (!val) return fallback;
-    if (typeof val === "string") return val;
-    if (typeof val === "object") return val.name || val.title || val.label || fallback;
-    return String(val);
-  };
+  const formatFieldSafe = parseFieldString;
 
   const department = formatFieldSafe(
     item.department ||
     item.category ||
     item.domain ||
     item.industry,
-    isInternship ? "Marketing" : "Engineering"
+    "—"
   );
 
-  const location = formatLocationSafe(
-    item.location ||
-    item.city ||
-    item.workLocation,
-    item.isRemote
-  );
+  const rawLocation = item.location || item.city || item.workLocation;
+  let location = "—";
+  if (item.isRemote) location = "Remote";
+  else if (rawLocation) location = parseLocationString(rawLocation);
 
   const locStrLower = typeof location === "string" ? location.toLowerCase() : "";
   const mode = formatFieldSafe(
@@ -111,12 +86,11 @@ const formatListingItem = (item, isInternship) => {
   );
 
   const applicationsCount =
+    item.applicationCount ??
     item.applicationsCount ??
     item.applicantsCount ??
     item.totalApplications ??
-    item.applications?.length ??
-    item.applicants?.length ??
-    (isInternship ? 1 : 2);
+    0;
 
   return {
     id: item._id || item.id,
@@ -300,7 +274,11 @@ const PostOpportunity = ({ listType = "all" }) => {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      <VerificationPending />
+      <VerificationPending
+        underReviewCount={
+          listings.filter((item) => item.status === "Under Review").length
+        }
+      />
       <ListingsTable
         listings={listings}
         loading={loading}

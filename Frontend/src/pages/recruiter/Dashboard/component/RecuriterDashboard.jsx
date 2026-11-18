@@ -95,61 +95,45 @@ const RecuriterDashboard = () => {
         return "Active";
       };
 
-      const mappedJobs = jobsList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.jobTitle,
-            "Untitled Opportunity"
-          ),
-          type: "Job",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            ""
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
-          isInternship: false,
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
+      const mapOpportunity = (item, { isInternship, titleKeys, defaultMode }) => ({
+        id: item._id || item.id,
+        _id: item._id || item.id,
+        title: parseFieldString(
+          titleKeys.map((key) => item[key]).find(Boolean),
+          "Untitled Opportunity"
+        ),
+        type: isInternship ? "Internship" : "Job",
+        status: getOpportunityStatus(item),
+        rawStatus: String(item.status || "").toUpperCase(),
+        department: parseFieldString(item.department || item.category, ""),
+        location: parseLocationString(item.location),
+        workMode: parseFieldString(item.workMode || item.mode, defaultMode),
+        applicationsCount:
+          item.applicationCount ??
+          item.applicationsCount ??
+          item.applicantsCount ??
+          item.totalApplicants ??
+          0,
+        isInternship,
+        rawItem: item,
+        createdAt: item.createdAt || item.datePosted || item.updatedAt,
       });
 
-      const mappedInternships = internList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.roleTitle,
-            "Untitled Opportunity"
-          ),
-          type: "Internship",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            ""
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Remote"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
+      const mappedJobs = jobsList.map((item) =>
+        mapOpportunity(item, {
+          isInternship: false,
+          titleKeys: ["title", "jobTitle"],
+          defaultMode: "Hybrid",
+        })
+      );
+
+      const mappedInternships = internList.map((item) =>
+        mapOpportunity(item, {
           isInternship: true,
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
-      });
+          titleKeys: ["title", "roleTitle"],
+          defaultMode: "Remote",
+        })
+      );
 
       const combined = [...mappedJobs, ...mappedInternships].sort(
         (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
@@ -225,8 +209,8 @@ const RecuriterDashboard = () => {
   // Handlers
   const handleApplicationsClick = useCallback(
     (item) => {
-      if (item.title) {
-        navigate(`/recruiter/applications?job=${encodeURIComponent(item.title)}`);
+      if (item.id || item._id) {
+        void navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
       } else {
         navigate("/recruiter/applications");
       }
