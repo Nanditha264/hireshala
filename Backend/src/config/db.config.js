@@ -8,7 +8,7 @@ mongoose.set("strictQuery", true);
 const connectDB = async () => {
   try {
     const connection = await mongoose.connect(env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 30000,
     });
 
     logger.info(`✅ MongoDB Connected: ${connection.connection.host}`);

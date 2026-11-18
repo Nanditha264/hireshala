@@ -82,11 +82,17 @@ export default function ProfileCompletionCard({
   const navigate = useNavigate();
   const [completionPercentage, setCompletionPercentage] = useState(propPercentage ?? 0);
   const [profileCompleted, setProfileCompleted] = useState(false);
-  const [incompleteSections, setIncompleteSections] = useState(["experience", "resume"]);
+  const [incompleteSections, setIncompleteSections] = useState([
+    "personal",
+    "academics",
+    "preferences",
+    "experience",
+    "resume",
+  ]);
   const [badges, setBadges] = useState([
-    { key: "personal", label: "Personal Info", completed: true },
-    { key: "academics", label: "Education", completed: true },
-    { key: "preferences", label: "Preferences", completed: true },
+    { key: "personal", label: "Personal Info", completed: false },
+    { key: "academics", label: "Education", completed: false },
+    { key: "preferences", label: "Preferences", completed: false },
     { key: "experience", label: "Work Experience", completed: false },
     { key: "resume", label: "Resume", completed: false },
   ]);

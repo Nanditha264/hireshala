@@ -3,6 +3,7 @@ import premiumManagementController from "../controllers/premium-management.contr
 import {
   reviewPremiumApplicationSchema,
   updateCorporateLaunchpadEnquiryStatusSchema,
+  updateEnquiryStatusSchema,
 } from "../validations/premium-management.validation.js";
 import { validate } from "../../../../middlewares/validate.middleware.js";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
@@ -750,6 +751,141 @@ router.patch(
   premiumManagementController.updateCorporateLaunchpadEnquiryStatus
 );
 
+/* =========================================================================
+   CONTACT US (STUDENT ENQUIRIES - GENERAL PROGRAM)
+   ========================================================================= */
 
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/enquiries/contact-us/stats:
+ *   get:
+ *     summary: Get Contact Us enquiry statistics
+ *     description: Get total, pending, and resolved enquiry counts for general Contact Us student enquiries.
+ *     tags:
+ *       - Admin - Contact Us Management
+ *     responses:
+ *       200:
+ *         description: Contact Us enquiry stats fetched successfully.
+ */
+router.get(
+  "/enquiries/contact-us/stats",
+  premiumManagementController.getContactUsEnquiryStats
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/enquiries/contact-us:
+ *   get:
+ *     summary: Get Contact Us enquiries
+ *     description: Fetch paginated Contact Us enquiries for the Admin Portal.
+ *     tags:
+ *       - Admin - Contact Us Management
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: status
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Contact Us enquiries fetched successfully.
+ */
+router.get(
+  "/enquiries/contact-us",
+  premiumManagementController.getContactUsEnquiries
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/enquiries/contact-us/export:
+ *   get:
+ *     summary: Export Contact Us enquiries as CSV
+ *     description: Download all Contact Us enquiries as a CSV file.
+ *     tags:
+ *       - Admin - Contact Us Management
+ *     responses:
+ *       200:
+ *         description: CSV file containing Contact Us enquiries.
+ */
+router.get(
+  "/enquiries/contact-us/export",
+  premiumManagementController.exportContactUsEnquiries
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/enquiries/contact-us/{enquiryId}:
+ *   get:
+ *     summary: Get Contact Us enquiry details
+ *     tags:
+ *       - Admin - Contact Us Management
+ *     parameters:
+ *       - in: path
+ *         name: enquiryId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Contact Us enquiry fetched successfully.
+ *       404:
+ *         description: Contact Us enquiry not found.
+ */
+router.get(
+  "/enquiries/contact-us/:enquiryId",
+  premiumManagementController.getContactUsEnquiryById
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/premium-management/enquiries/contact-us/{enquiryId}/status:
+ *   patch:
+ *     summary: Update Contact Us enquiry status
+ *     tags:
+ *       - Admin - Contact Us Management
+ *     parameters:
+ *       - in: path
+ *         name: enquiryId
+ *         required: true
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum:
+ *                   - PENDING
+ *                   - IN_PROGRESS
+ *                   - RESOLVED
+ *                   - CLOSED
+ *     responses:
+ *       200:
+ *         description: Contact Us enquiry status updated successfully.
+ */
+router.patch(
+  "/enquiries/contact-us/:enquiryId/status",
+  validate(updateEnquiryStatusSchema),
+  premiumManagementController.updateContactUsEnquiryStatus
+);
 
 export default router;

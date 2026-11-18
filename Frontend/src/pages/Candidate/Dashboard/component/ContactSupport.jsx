@@ -18,8 +18,6 @@ import {
   getCandidateEmail,
 } from "../../../../services/candidate/candidateServices";
 
-const ALLOWED_TLDS = ["com", "in"];
-
 const CONFETTI = [
   "left-[40px] top-[6px] w-0 h-0 border-l-[6px] border-r-[6px] border-b-[10px] border-l-transparent border-r-transparent border-b-[#22C55E]",
   "left-[14px] top-[40px] w-[10px] h-[10px] rotate-45 bg-[#3B82F6]",

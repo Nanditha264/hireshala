@@ -37,3 +37,12 @@ export const updateCorporateLaunchpadEnquiryStatusSchema = z.object({
       "CLOSED",
     ]),
   });
+
+export const updateEnquiryStatusSchema = z.object({
+  status: z.enum([
+    "PENDING",
+    "IN_PROGRESS",
+    "RESOLVED",
+    "CLOSED",
+  ]),
+});

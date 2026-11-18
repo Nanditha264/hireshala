@@ -250,6 +250,69 @@ const exportCorporateLaunchpadEnquiries =
     "corporate-launchpad-enquiries.csv"
   );
 
+/* Contact Us (Student Enquiries - GENERAL) */
+
+const getContactUsEnquiryStats =
+  getEnquiryStats(
+    () =>
+      premiumManagementService.getContactUsEnquiryStats(),
+    "Contact Us enquiry stats fetched successfully"
+  );
+
+const getContactUsEnquiries =
+  asyncHandler(async (req, res) => {
+    const page = Math.max(
+      Number.parseInt(req.query.page, 10) || 1,
+      1
+    );
+
+    const limit = Math.min(
+      Math.max(
+        Number.parseInt(req.query.limit, 10) || 10,
+        1
+      ),
+      1000
+    );
+
+    const { search, status, fromDate, toDate } = req.query;
+
+    const result = await premiumManagementService.getContactUsEnquiries(
+      page,
+      limit,
+      { search, status, fromDate, toDate }
+    );
+
+    return res.status(200).json(
+      new ApiResponse(200, result, "Contact Us enquiries fetched successfully")
+    );
+  });
+
+const getContactUsEnquiryById =
+  getEnquiryById(
+    (enquiryId) =>
+      premiumManagementService.getContactUsEnquiryById(
+        enquiryId
+      ),
+    "Contact Us enquiry fetched successfully"
+  );
+
+const updateContactUsEnquiryStatus =
+  updateEnquiryStatus(
+    (enquiryId, status) =>
+      premiumManagementService.updateContactUsEnquiryStatus(
+        enquiryId,
+        status
+      ),
+    "Contact Us enquiry status updated successfully"
+  );
+
+const exportContactUsEnquiries =
+  exportEnquiries(
+    () =>
+      premiumManagementService.exportContactUsEnquiries(),
+    "contact-us-enquiries.csv"
+  );
+
 export default {
   getPremiumInternshipApplications,
   getPremiumInternshipApplicationById,
@@ -265,4 +328,10 @@ export default {
   getCorporateLaunchpadEnquiryById,
   updateCorporateLaunchpadEnquiryStatus,
   exportCorporateLaunchpadEnquiries,
+
+  getContactUsEnquiryStats,
+  getContactUsEnquiries,
+  getContactUsEnquiryById,
+  updateContactUsEnquiryStatus,
+  exportContactUsEnquiries,
 };

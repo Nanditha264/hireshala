@@ -11,7 +11,7 @@ export const CAREER_SUPPORT_PLANS = [
     accessDesc: "Ongoing support for 1 month.",
     supportDuration: "1 Month",
     bannerText: "Get 1 month of Career Support for just ₹349.",
-    planId: "6a991a366ac8d7b93845ae2b",
+    planId: "6afaf6a93258c33cc217cd77",
   },
   {
     id: "3-months",
@@ -23,7 +23,7 @@ export const CAREER_SUPPORT_PLANS = [
     accessDesc: "Ongoing support for 3 months.",
     supportDuration: "3 Months",
     bannerText: "Get 3 months of Career Support for just ₹599.",
-    planId: "6a991a366ac8d7b93845ae2b",
+    planId: "6afaf6a93258c33cc217cd78",
   },
   {
     id: "6-months",
@@ -35,7 +35,7 @@ export const CAREER_SUPPORT_PLANS = [
     accessDesc: "Ongoing support for 6 months.",
     supportDuration: "6 Months",
     bannerText: "Get 6 months of Career Support for just ₹749.",
-    planId: "6a991a366ac8d7b93845ae2b",
+    planId: "6afaf6a93258c33cc217cd79",
   },
   {
     id: "1-year",
@@ -47,14 +47,14 @@ export const CAREER_SUPPORT_PLANS = [
     accessDesc: "Ongoing support for 12 months.",
     supportDuration: "12 Months",
     bannerText: "Get 1 year of Career Support for just ₹999.",
-    planId: "6a991a366ac8d7b93845ae2b",
+    planId: "6afaf6a93258c33cc217cd7a",
   },
 ];
 
-const CareerSupportPlanCards = ({ selectedPlan, onSelectPlan }) => {
+const CareerSupportPlanCards = ({ plans = CAREER_SUPPORT_PLANS, selectedPlan, onSelectPlan }) => {
   return (
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-      {CAREER_SUPPORT_PLANS.map((plan) => {
+      {plans.map((plan) => {
         const isSelected = selectedPlan?.id === plan.id;
 
         return (

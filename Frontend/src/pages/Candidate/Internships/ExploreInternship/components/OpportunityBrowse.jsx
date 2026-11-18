@@ -132,20 +132,13 @@ const formatEmploymentTypeDisplay = (empType, fallbackType) => {
 };
 
 const DEFAULT_JOB_DEFAULTS = {
-  skills: ["React.js", "JavaScript", "Node.js", "AWS"],
-  responsibilities: [
-    "Design, develop, and maintain scalable web applications.",
-    "Collaborate with cross-functional teams to define and ship new features.",
-    "Write clean, maintainable code and participate in code reviews.",
-  ],
-  requirements: [
-    "Bachelor's degree in Computer Science or related field.",
-    "Familiarity with JavaScript, React and Node.js.",
-  ],
-  preferred: ["Internship or project experience building web apps."],
-  eligibility: ["Open to freshers and early-career engineers."],
-  benefits: ["Health Insurance", "Flexible Work Hours", "Certificate"],
-  gains: ["Full-time product development experience", "Mentorship and growth opportunities"],
+  skills: [],
+  responsibilities: [],
+  requirements: [],
+  preferred: [],
+  eligibility: [],
+  benefits: [],
+  gains: [],
 };
 
 const buildDetailedJobItem = (j, selected) => {
@@ -179,7 +172,7 @@ const buildDetailedJobItem = (j, selected) => {
   const postDate = formatFormattedDate(j.publishedAt || j.createdAt, selected?.postDate || "Recently");
   const deadline = formatFormattedDate(j.applicationEndDate, selected?.deadline || "N/A");
   const displayType = formatEmploymentTypeDisplay(j.employmentType, selected?.type);
-  const aboutText = j.aboutTheRole || selected?.aboutTheRole || selected?.about || selected?.description || "Join our team to build scalable, high-quality software products.";
+  const aboutText = j.aboutTheRole || j.aboutRole || selected?.aboutTheRole || selected?.aboutRole || selected?.about || selected?.description || "";
 
   return {
     ...selected,
@@ -431,37 +424,36 @@ export default function OpportunityBrowse({
           return;
         }
         const targetType = isJobItem ? "job" : "internship";
-        setDetailedItem(
-          isJobItem
+        setDetailedItem((prev) => {
+          if (prev && String(prev._id || prev.id) === idStr && (prev.aboutTheRole || prev.skills?.length > 0)) {
+            return prev;
+          }
+          return isJobItem
             ? buildDetailedJobItem(inCurrentItems, inCurrentItems)
-            : buildDetailedInternshipItem(inCurrentItems, inCurrentItems)
-        );
+            : buildDetailedInternshipItem(inCurrentItems, inCurrentItems);
+        });
         if (!location.pathname.includes(`/premium-opportunities/${targetType}/${idStr}`)) {
           navigate(`/student/premium-opportunities/${targetType}/${idStr}`, { replace: true });
         }
-        return;
-      }
-
-      if (isManaged) {
+      } else if (isManaged) {
         navigate(`/student/premium-opportunities/${isJobItem ? "job" : "internship"}/${idStr}`, { replace: true });
         return;
-      }
-
-      if (type === "internship" && isJobItem) {
+      } else if (type === "internship" && isJobItem) {
         navigate(`/student/opportunities/job/${idStr}`, { replace: true });
         return;
-      }
-      if (type === "job" && !isJobItem) {
+      } else if (type === "job" && !isJobItem) {
         navigate(`/student/opportunities/internship/${idStr}`, { replace: true });
         return;
+      } else {
+        setDetailedItem((prev) => {
+          if (prev && String(prev._id || prev.id) === idStr && (prev.aboutTheRole || prev.skills?.length > 0)) {
+            return prev;
+          }
+          return isJobItem
+            ? buildDetailedJobItem(inCurrentItems, inCurrentItems)
+            : buildDetailedInternshipItem(inCurrentItems, inCurrentItems);
+        });
       }
-
-      setDetailedItem(
-        isJobItem
-          ? buildDetailedJobItem(inCurrentItems, inCurrentItems)
-          : buildDetailedInternshipItem(inCurrentItems, inCurrentItems)
-      );
-      return;
     }
 
     const isHexId = /^[0-9a-fA-F]{24}$/.test(idStr);
@@ -511,7 +503,10 @@ export default function OpportunityBrowse({
       );
     };
 
-    const preferJobQuery = type === "job" || location.pathname.includes("/job");
+    const preferJobQuery =
+      type === "job" ||
+      location.pathname.includes("/job") ||
+      Boolean(inCurrentItems && checkIsJob(inCurrentItems));
     if (preferJobQuery) {
       getPublicJobById(idStr)
         .then((res) => {
@@ -613,7 +608,10 @@ export default function OpportunityBrowse({
     }
 
     let isMounted = true;
-    const preferJobQuery = type === "job" || location.pathname.includes("/job");
+    const preferJobQuery =
+      type === "job" ||
+      location.pathname.includes("/job") ||
+      Boolean(inCurrentItems && checkIsJob(inCurrentItems));
     if (preferJobQuery) {
       getPublicJobById(targetId)
         .then((res) => {

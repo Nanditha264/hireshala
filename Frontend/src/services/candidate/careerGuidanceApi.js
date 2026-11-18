@@ -15,7 +15,16 @@ async function createConsultationDetails(data) {
 }
 
 
-async function createPaymentOrder(consultationId,planId="6a991a366ac8d7b93845ae2b") {
+async function getCareerGuidancePlans() {
+  try {
+    const response = await PrivateApi.get("/career-guidance/plans");
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
+async function createPaymentOrder(consultationId, planId) {
   try {
     const response = await PrivateApi.post("/career-guidance/payment/order", {
       consultationId,
@@ -52,6 +61,7 @@ async function getBookingTimeline(consultationId) {
   }
 }
 export {
+  getCareerGuidancePlans,
   createConsultationDetails,
   createPaymentOrder,
   verifyPayment,

@@ -1,17 +1,54 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import MentorshipSpotlight from "./Components/MentorshipSpotlight";
 import CareerSupportPlanCards, {
   CAREER_SUPPORT_PLANS,
 } from "./Components/CareerSupportPlanCards";
 import CareerSupportDetails from "./Components/CareerSupportDetails";
 import CareerSupportEnrollBanner from "./Components/CareerSupportEnrollBanner";
+import { getCareerGuidancePlans } from "../../../services/candidate/careerGuidanceApi";
 
 const CareerGuidance = () => {
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const candidateId = user?.id;
 
+  const [plansList, setPlansList] = useState(CAREER_SUPPORT_PLANS);
   // Default to 1 Year Plan (index 3) as shown in target designs
   const [selectedPlan, setSelectedPlan] = useState(CAREER_SUPPORT_PLANS[3]);
+
+  useEffect(() => {
+    let isMounted = true;
+    getCareerGuidancePlans()
+      .then((res) => {
+        if (!isMounted) return;
+        const apiPlans = res?.data?.data || res?.data || [];
+        if (Array.isArray(apiPlans) && apiPlans.length > 0) {
+          const merged = CAREER_SUPPORT_PLANS.map((clientPlan) => {
+            const match = apiPlans.find(
+              (p) =>
+                p.planName?.toLowerCase().includes(clientPlan.id.split("-")[0]) ||
+                String(p.price) === String(clientPlan.price.replace(/[^\d]/g, ""))
+            );
+            return match
+              ? {
+                  ...clientPlan,
+                  planId: match._id,
+                  _id: match._id,
+                  price: `₹${match.price}`,
+                }
+              : clientPlan;
+          });
+          setPlansList(merged);
+          setSelectedPlan(merged[3] || merged[0]);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch career guidance plans:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
     <div className="flex min-h-screen w-full bg-[#F8FAFD]">
@@ -23,6 +60,7 @@ const CareerGuidance = () => {
 
           {/* 4 PLAN CARDS */}
           <CareerSupportPlanCards
+            plans={plansList}
             selectedPlan={selectedPlan}
             onSelectPlan={setSelectedPlan}
           />

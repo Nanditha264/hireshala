@@ -12,6 +12,7 @@ import "./redis.config.test.js";
 import "./content-management.test.js";
 import "./access-management.test.js";
 import "./internship-management.test.js";
+import "./contact-us-enquiries.test.js";
 
 
 import "./managed-payment.test.js";

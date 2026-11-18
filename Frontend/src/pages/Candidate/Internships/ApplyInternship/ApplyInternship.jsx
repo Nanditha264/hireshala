@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Calendar, MapPin, Banknote, Building2 } from "lucide-react";
 import ApplyOpportunityPage from "../../components/ApplyShared/ApplyOpportunityPage";
 import SharedJobInfoCard from "../../components/ApplyShared/JobInfoCard";
-import fallbackInternshipData from "./internshipData";
 import { getPublicInternshipById } from "../../../../services/internship/publicInternshipService";
 import { getPublicJobById } from "../../../../services/jobs/publicJobService";
 import { formatLocation, formatStipendOrSalary, isManagedOpportunity } from "../../../../utils/helper/opportunityFormatter";
@@ -235,7 +234,24 @@ const ApplyInternship = () => {
     );
   }
 
-  const targetData = activeInternship || fallbackInternshipData;
+  if (!activeInternship) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F6FB] px-4 text-center">
+        <h2 className="text-xl font-bold text-slate-800">Internship Opportunity Not Found</h2>
+        <p className="mt-2 text-sm text-slate-500 max-w-md">
+          The internship you are looking for does not exist or may have been closed by the recruiter.
+        </p>
+        <button
+          onClick={() => navigate("/student/opportunities/internship")}
+          className="mt-6 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700 transition"
+        >
+          Explore Other Internships
+        </button>
+      </div>
+    );
+  }
+
+  const targetData = activeInternship;
 
   const metrics = [
     { icon: Calendar, label: "DURATION", value: targetData.duration || targetData.internshipDuration || "3 Months" },
