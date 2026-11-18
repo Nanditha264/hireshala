@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Plus, X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
+import CommonPagination from "../../../components/admin/common/CommonPagination";
 import {
   getCareerDashboardData,
   createSupportTicket,
@@ -19,12 +20,36 @@ export default function CareerSupportDashboard() {
   const storedPlan = JSON.parse(
     localStorage.getItem("careerSupportPlan") || "null"
   );
+  const initialType =
+    state?.selectedPlan?.name ||
+    state?.selectedPlan?.supportDuration ||
+    storedPlan?.name ||
+    storedPlan?.supportDuration ||
+    "3 Months";
+
+  const rawPrice =
+    state?.selectedPlan?.price ||
+    storedPlan?.price ||
+    storedPlan?.amountPaid ||
+    "₹599";
+  const initialAmount = String(rawPrice).startsWith("₹")
+    ? String(rawPrice)
+    : `₹${rawPrice}`;
+
   const [plan, setPlan] = useState({
-    type: state?.selectedPlan?.name || storedPlan?.name || "3 Months",
-    amount: state?.selectedPlan?.price || storedPlan?.price || "₹599",
-    enrollmentDate: "01 Nov 2026",
-    expiryDate: "31 Jan 2027",
-    totalSessions: 5,
+    type: initialType,
+    amount: initialAmount,
+    enrollmentDate: storedPlan?.enrollmentDate || "01 Nov 2026",
+    expiryDate: storedPlan?.expiryDate || "31 Jan 2027",
+    totalSessions:
+      storedPlan?.totalSessions ||
+      (initialType.includes("1 Month")
+        ? 2
+        : initialType.includes("6 Month")
+        ? 10
+        : initialType.includes("1 Year")
+        ? 20
+        : 5),
   });
 
   // Active Ticket state
@@ -55,6 +80,24 @@ export default function CareerSupportDashboard() {
     },
   ]);
 
+  // Session History Pagination state
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyRowsPerPage, setHistoryRowsPerPage] = useState(5);
+
+  useEffect(() => {
+    setHistoryPage(1);
+  }, [sessionHistory]);
+
+  const totalHistoryItems = sessionHistory.length;
+  const totalHistoryPages = Math.ceil(totalHistoryItems / historyRowsPerPage) || 0;
+  const safeHistoryPage =
+    totalHistoryPages > 0 ? Math.min(historyPage, totalHistoryPages) : 1;
+
+  const paginatedSessionHistory = useMemo(() => {
+    const startIndex = (safeHistoryPage - 1) * historyRowsPerPage;
+    return sessionHistory.slice(startIndex, startIndex + historyRowsPerPage);
+  }, [sessionHistory, safeHistoryPage, historyRowsPerPage]);
+
   // Modal State for Raising a New Ticket
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const defaultName =
@@ -84,7 +127,17 @@ export default function CareerSupportDashboard() {
       const data = res?.data?.data || res?.data;
 
       if (data && data.plan) {
-        setPlan(data.plan);
+        setPlan({
+          type: data.plan.type || initialType,
+          amount: data.plan.amount
+            ? String(data.plan.amount).startsWith("₹")
+              ? data.plan.amount
+              : `₹${data.plan.amount}`
+            : initialAmount,
+          enrollmentDate: data.plan.enrollmentDate || "01 Nov 2026",
+          expiryDate: data.plan.expiryDate || "31 Jan 2027",
+          totalSessions: data.plan.totalSessions || 5,
+        });
 
         if (data.activeTicket) {
           setActiveTicket(data.activeTicket);
@@ -432,7 +485,7 @@ export default function CareerSupportDashboard() {
                   onClick={handleMarkCompleted}
                   className="cursor-pointer rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 shadow-2xs transition-all hover:bg-amber-50 active:scale-95"
                 >
-                  Mark as Completed (Demo)
+                  Mark as Completed 
                 </button>
               </div>
             </div>
@@ -449,7 +502,7 @@ export default function CareerSupportDashboard() {
         {/* ========================================================
             ROW 3: SESSION HISTORY
         ======================================================== */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">
               Session History
@@ -460,8 +513,8 @@ export default function CareerSupportDashboard() {
           </div>
 
           <div className="mt-4 divide-y divide-slate-100">
-            {sessionHistory.length > 0 ? (
-              sessionHistory.map((item) => (
+            {paginatedSessionHistory.length > 0 ? (
+              paginatedSessionHistory.map((item) => (
                 <div
                   key={item.id}
                   className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
@@ -507,6 +560,23 @@ export default function CareerSupportDashboard() {
               </p>
             )}
           </div>
+
+          {totalHistoryItems > 0 && (
+            <div className="mt-4 -mx-5 -mb-5 sm:-mx-6 sm:-mb-6">
+              <CommonPagination
+                currentPage={safeHistoryPage}
+                totalPages={totalHistoryPages}
+                totalItems={totalHistoryItems}
+                rowsPerPage={historyRowsPerPage}
+                onPageChange={setHistoryPage}
+                onRowsPerPageChange={(newSize) => {
+                  setHistoryRowsPerPage(newSize);
+                  setHistoryPage(1);
+                }}
+                pageSizeOptions={[3, 5, 10, 20]}
+              />
+            </div>
+          )}
         </div>
       </div>
 
