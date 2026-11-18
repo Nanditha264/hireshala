@@ -17,7 +17,7 @@ const getLoginRedirectPath = () => {
   }
 
   if (path.startsWith("/admin")) {
-    return null;
+    return import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login";
   }
 
   if (

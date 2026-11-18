@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import AdminLayout from "../layouts/AdminLayout";
+import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
 
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
@@ -38,53 +39,63 @@ const withSuspense = (element) => (
 const AdminRouter = () => {
   return (
     <Routes>
-      {/* Admin Layout (Pathless layout to avoid remounting on route transitions) */}
-      <Route element={<AdminLayout />}>
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={withSuspense(<Dashboard />)} />
-        <Route path="dashboard/refunds" element={withSuspense(<Refund />)} />
+      {/* Protected Admin Routes (admin / sub-admin / super-admin roles only) */}
+      <Route
+        element={
+          <ProtectedRoute
+            redirectTo={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
+            allowedRoles={["admin", "sub-admin", "super-admin"]}
+          />
+        }
+      >
+        {/* Admin Layout (Pathless layout to avoid remounting on route transitions) */}
+        <Route element={<AdminLayout />}>
+          <Route index element={<Navigate to="dashboard" replace />} />
+          <Route path="dashboard" element={withSuspense(<Dashboard />)} />
+          <Route path="dashboard/refunds" element={withSuspense(<Refund />)} />
 
-        {/* Student Management */}
-        <Route path="student-accounts" element={withSuspense(<StudentAccounts />)} />
-        <Route path="career-support-enrollments" element={withSuspense(<CareerSupportEnrollments />)} />
-        <Route path="selected-students" element={withSuspense(<SelectedStudents />)} />
+          {/* Student Management */}
+          <Route path="student-accounts" element={withSuspense(<StudentAccounts />)} />
+          <Route path="career-support-enrollments" element={withSuspense(<CareerSupportEnrollments />)} />
+          <Route path="selected-students" element={withSuspense(<SelectedStudents />)} />
 
-        {/* Enquiries */}
-        <Route path="student-enquiries" element={withSuspense(<StudentEnquiries />)} />
-        <Route path="college-tpo-enquiries" element={withSuspense(<CollegeTpoEnquiries />)} />
-        <Route path="managed-hiring-enquiries" element={withSuspense(<ManagedHiringEnquiries />)} />
+          {/* Enquiries */}
+          <Route path="student-enquiries" element={withSuspense(<StudentEnquiries />)} />
+          <Route path="college-tpo-enquiries" element={withSuspense(<CollegeTpoEnquiries />)} />
+          <Route path="managed-hiring-enquiries" element={withSuspense(<ManagedHiringEnquiries />)} />
 
-        {/* Internship Program */}
-        <Route path="internship-program-enquiries" element={withSuspense(<InternshipProgramEnquiries />)} />
-        <Route path="internship-program-enrollments" element={withSuspense(<InternshipProgramEnrollments />)} />
+          {/* Internship Program */}
+          <Route path="internship-program-enquiries" element={withSuspense(<InternshipProgramEnquiries />)} />
+          <Route path="internship-program-enrollments" element={withSuspense(<InternshipProgramEnrollments />)} />
 
-        {/* Corporate Launchpad */}
-        <Route path="corporate-launchpad-enquiries" element={withSuspense(<CorporateLaunchpadEnquiries />)} />
-        <Route path="corporate-launchpad-enrollments" element={withSuspense(<CorporateLaunchpadEnrollments />)} />
+          {/* Corporate Launchpad */}
+          <Route path="corporate-launchpad-enquiries" element={withSuspense(<CorporateLaunchpadEnquiries />)} />
+          <Route path="corporate-launchpad-enrollments" element={withSuspense(<CorporateLaunchpadEnrollments />)} />
 
-        {/* Premium Jobs Controls */}
-        <Route path="premium-jobs-hr-recruiter" element={withSuspense(<PremiumJobsHrRecruiter />)} />
-        <Route path="premium-job-manager-management" element={withSuspense(<PremiumJobManagerManagement />)} />
+          {/* Premium Jobs Controls */}
+          <Route path="premium-jobs-hr-recruiter" element={withSuspense(<PremiumJobsHrRecruiter />)} />
+          <Route path="premium-job-manager-management" element={withSuspense(<PremiumJobManagerManagement />)} />
 
-        {/* Recruiter Management */}
-        <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
-        <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
-        <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
+          {/* Recruiter Management */}
+          <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
+          <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
+          <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
 
-        {/* Platform Management */}
-        <Route path="partner-companies" element={withSuspense(<PartnerCompanies />)} />
-        <Route path="payment-management" element={withSuspense(<PaymentManagement />)} />
-        <Route path="pricing-management" element={withSuspense(<PricingManagement />)} />
-        <Route path="sub-admin-management" element={withSuspense(<SubAdminManagement />)} />
+          {/* Platform Management */}
+          <Route path="partner-companies" element={withSuspense(<PartnerCompanies />)} />
+          <Route path="payment-management" element={withSuspense(<PaymentManagement />)} />
+          <Route path="pricing-management" element={withSuspense(<PricingManagement />)} />
+          <Route path="sub-admin-management" element={withSuspense(<SubAdminManagement />)} />
 
-        {/* Settings & Secondary Admin Routes */}
-        <Route path="settings" element={withSuspense(<Settings />)} />
-        <Route path="profile" element={withSuspense(<MyProfile />)} />
-        <Route path="recruiter-account-management" element={withSuspense(<RecruiterManagement />)} />
-        <Route path="hr-manager" element={withSuspense(<ManagerDashboard />)} />
+          {/* Settings & Secondary Admin Routes */}
+          <Route path="settings" element={withSuspense(<Settings />)} />
+          <Route path="profile" element={withSuspense(<MyProfile />)} />
+          <Route path="recruiter-account-management" element={withSuspense(<RecruiterManagement />)} />
+          <Route path="hr-manager" element={withSuspense(<ManagerDashboard />)} />
 
-        {/* Legacy Route Redirects */}
-        <Route path="total-sub-admin" element={<Navigate to="/admin/sub-admin-management" replace />} />
+          {/* Legacy Route Redirects */}
+          <Route path="total-sub-admin" element={<Navigate to="/admin/sub-admin-management" replace />} />
+        </Route>
       </Route>
       <Route path="*" element={withSuspense(<NotFound />)} />
     </Routes>

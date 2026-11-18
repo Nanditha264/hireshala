@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import toast from "react-hot-toast";
 import { INITIAL_COMPANIES } from "./data/mockCompanyLogos";
 import {
-  INITIAL_COMPANY_DIRECTORY,
-  INITIAL_NOT_LISTED_COMPANIES,
-} from "./data/mockCompanyDirectoryData";
+  getDirectoryCompanies as fetchDirectoryCompaniesApi,
+  getNotListedCompanies as fetchNotListedCompaniesApi,
+  promoteCompany as promoteCompanyApi,
+  deleteCompany as deleteCompanyApi,
+} from "../../../services/admin/admin-company";
 import CompanyLogoTabs from "./components/CompanyLogoTabs";
 import CompanyLogoStatsCards from "./components/CompanyLogoStatsCards";
 import CompanyLogoTable from "./components/CompanyLogoTable";
@@ -30,13 +33,11 @@ export default function CompanyLogoManagement() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deletingCompany, setDeletingCompany] = useState(null);
 
-  // Company Directory List & Not Listed state
-  const [directoryCompanies, setDirectoryCompanies] = useState(
-    INITIAL_COMPANY_DIRECTORY
-  );
-  const [notListedCompanies, setNotListedCompanies] = useState(
-    INITIAL_NOT_LISTED_COMPANIES
-  );
+  // Live Company Directory List & Not Listed state
+  const [directoryCompanies, setDirectoryCompanies] = useState([]);
+  const [notListedCompanies, setNotListedCompanies] = useState([]);
+  const [isLoadingDirectory, setIsLoadingDirectory] = useState(false);
+  const [isLoadingNotListed, setIsLoadingNotListed] = useState(false);
 
   // Directory Search, Filter & Add Modal state
   const [dirSearchTerm, setDirSearchTerm] = useState("");
@@ -46,6 +47,72 @@ export default function CompanyLogoManagement() {
   // Common View Details modal state
   const [viewingCompany, setViewingCompany] = useState(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+
+  // Fetch Directory Companies from Backend
+  const loadDirectoryCompanies = useCallback(async () => {
+    try {
+      setIsLoadingDirectory(true);
+      const params = { limit: 100 };
+      if (dirSearchTerm.trim()) params.search = dirSearchTerm.trim();
+      if (dirCompanyTypeFilter !== "all") params.companyType = dirCompanyTypeFilter;
+      const response = await fetchDirectoryCompaniesApi(params);
+      if (response.success && response.data) {
+        const payload = response.data.data || response.data;
+        const list = payload.companies || (Array.isArray(payload) ? payload : []);
+        setDirectoryCompanies(list);
+      } else {
+        setDirectoryCompanies([]);
+      }
+    } catch (err) {
+      console.error("Failed to load directory companies:", err);
+      setDirectoryCompanies([]);
+    } finally {
+      setIsLoadingDirectory(false);
+    }
+  }, [dirSearchTerm, dirCompanyTypeFilter]);
+
+  // Fetch Not Listed (Pending) Companies from Backend
+  const loadNotListedCompanies = useCallback(async () => {
+    try {
+      setIsLoadingNotListed(true);
+      const response = await fetchNotListedCompaniesApi({ limit: 100 });
+      if (response.success && response.data) {
+        const payload = response.data.data || response.data;
+        const list = payload.companies || (Array.isArray(payload) ? payload : []);
+        setNotListedCompanies(list);
+      } else {
+        setNotListedCompanies([]);
+        if (
+          response.error?.status === 403 ||
+          response.error?.code === 403 ||
+          String(response.error?.message).toLowerCase().includes("admin only")
+        ) {
+          toast.error("Admin credentials required to view pending company submissions.", {
+            id: "not-listed-auth-error",
+          });
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load not listed companies:", err);
+      setNotListedCompanies([]);
+    } finally {
+      setIsLoadingNotListed(false);
+    }
+  }, []);
+
+  // Fetch data on initial mount and when switching active tabs
+  useEffect(() => {
+    loadDirectoryCompanies();
+    loadNotListedCompanies();
+  }, [loadDirectoryCompanies, loadNotListedCompanies]);
+
+  useEffect(() => {
+    if (activeTab === "company-list") {
+      loadDirectoryCompanies();
+    } else if (activeTab === "not-list") {
+      loadNotListedCompanies();
+    }
+  }, [activeTab, loadDirectoryCompanies, loadNotListedCompanies]);
 
   // Stats calculation for Website Logo
   const totalCompanies = companies.length;
@@ -136,8 +203,20 @@ export default function CompanyLogoManagement() {
   const [selectedNotListedForAdd, setSelectedNotListedForAdd] = useState(null);
   const [editingDirectoryCompany, setEditingDirectoryCompany] = useState(null);
 
-  const handleDeleteNotListed = (company) => {
-    setNotListedCompanies((prev) => prev.filter((item) => item.id !== company.id));
+  const handleDeleteNotListed = async (company) => {
+    const compId = company._id || company.id;
+    if (!compId) return;
+    try {
+      const res = await deleteCompanyApi(compId);
+      if (res.success) {
+        toast.success("Pending company deleted successfully");
+        await loadNotListedCompanies();
+      } else {
+        toast.error(res.message || res.error?.message || "Failed to delete company");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to delete company");
+    }
   };
 
   // Open modal when "Add to List" is clicked in Not Listed table (opens Add Directory modal prefilled)
@@ -171,51 +250,75 @@ export default function CompanyLogoManagement() {
   };
 
   // Confirm adding to directory list with uploaded icon and updated details
-  const handleConfirmAddToList = (companyData) => {
-    // 1. Remove from Not Listed
-    setNotListedCompanies((prev) =>
-      prev.filter((item) => item.id !== companyData.id)
-    );
+  const handleConfirmAddToList = async (companyData) => {
+    const compId = companyData._id || companyData.id;
+    if (!compId) {
+      toast.error("Company identifier missing");
+      return;
+    }
 
-    // 2. Add to Directory List
-    const newDirectoryItem = {
-      id: `dir-${Date.now()}`,
-      sNo: directoryCompanies.length + 1,
-      companyName: companyData.companyName,
-      companyIcon: companyData.companyIcon || null,
-      companyWebsite: companyData.website || companyData.companyWebsite,
-      companyType: companyData.companyType || "Enterprise",
-      totalRecruiters: companyData.totalRecruiters || 1,
-      totalPost: companyData.totalPost || 1,
-      totalSelections: companyData.totalSelections || 0,
-      location: companyData.location || "",
-      contactEmail: companyData.workEmail || companyData.contactEmail || "",
+    const promotionPayload = {
+      organizationName: companyData.companyName || companyData.organizationName,
+      website: companyData.website || companyData.companyWebsite,
+      companyIcon: companyData.companyIcon || companyData.logo,
+      companyType: companyData.companyType,
+      location: companyData.location,
+      industry: companyData.industry,
+      officialEmail: companyData.workEmail || companyData.contactEmail || companyData.officialEmail,
+      contactEmail: companyData.workEmail || companyData.contactEmail || companyData.officialEmail,
+      fullAddress: companyData.fullAddress,
+      yearFounded: companyData.yearFounded || companyData.establishedYear,
     };
 
-    setDirectoryCompanies((prev) => [newDirectoryItem, ...prev]);
-    setIsViewModalOpen(false);
-    setViewingCompany(null);
-    setIsModalFromNotListed(false);
+    Object.keys(promotionPayload).forEach((k) => {
+      if (promotionPayload[k] === undefined || promotionPayload[k] === "") {
+        delete promotionPayload[k];
+      }
+    });
+
+    try {
+      const res = await promoteCompanyApi(compId, promotionPayload);
+      if (res.success) {
+        toast.success("Company promoted to directory successfully!");
+        await Promise.all([loadNotListedCompanies(), loadDirectoryCompanies()]);
+        setIsViewModalOpen(false);
+        setViewingCompany(null);
+        setIsModalFromNotListed(false);
+      } else {
+        toast.error(res.message || res.error?.message || "Failed to promote company");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to promote company");
+    }
   };
 
   // Delete company from inside the modal
-  const handleDeleteFromModal = (companyData) => {
-    setNotListedCompanies((prev) =>
-      prev.filter((item) => item.id !== companyData.id)
-    );
-    setDirectoryCompanies((prev) =>
-      prev.filter((item) => item.id !== companyData.id)
-    );
-    setIsViewModalOpen(false);
-    setViewingCompany(null);
-    setIsModalFromNotListed(false);
+  const handleDeleteFromModal = async (companyData) => {
+    const compId = companyData._id || companyData.id;
+    if (!compId) return;
+    try {
+      const res = await deleteCompanyApi(compId);
+      if (res.success) {
+        toast.success("Company deleted successfully");
+        await Promise.all([loadNotListedCompanies(), loadDirectoryCompanies()]);
+        setIsViewModalOpen(false);
+        setViewingCompany(null);
+        setIsModalFromNotListed(false);
+      } else {
+        toast.error(res.message || res.error?.message || "Failed to delete company");
+      }
+    } catch (err) {
+      toast.error(err.message || "Failed to delete company");
+    }
   };
 
   // Save edits made to pending company
   const handleSaveNotListedCompany = (companyData) => {
     setNotListedCompanies((prev) =>
       prev.map((item) =>
-        item.id === companyData.id ? { ...item, ...companyData } : item
+        (item._id === companyData.id || item.id === companyData.id)
+          ? { ...item, ...companyData }
+          : item
       )
     );
     setViewingCompany(companyData);
@@ -227,8 +330,8 @@ export default function CompanyLogoManagement() {
       // Search Filter
       if (dirSearchTerm.trim()) {
         const q = dirSearchTerm.toLowerCase().trim();
-        const matchName = company.companyName?.toLowerCase().includes(q);
-        const matchWebsite = company.companyWebsite?.toLowerCase().includes(q);
+        const matchName = (company.companyName || company.organizationName)?.toLowerCase().includes(q);
+        const matchWebsite = (company.companyWebsite || company.website)?.toLowerCase().includes(q);
         const matchLocation = company.location?.toLowerCase().includes(q);
         const matchIndustry = company.industry?.toLowerCase().includes(q);
         if (!matchName && !matchWebsite && !matchLocation && !matchIndustry) {
@@ -249,22 +352,23 @@ export default function CompanyLogoManagement() {
   }, [directoryCompanies, dirSearchTerm, dirCompanyTypeFilter]);
 
   // Handler to Add New Company to Directory, Edit existing, or Add from Not Listed
-  const handleSaveDirectoryCompany = (newCompany) => {
+  const handleSaveDirectoryCompany = async (newCompany) => {
     // 1. If editing existing directory company
     if (editingDirectoryCompany) {
+      const compId = editingDirectoryCompany._id || editingDirectoryCompany.id;
       setDirectoryCompanies((prev) =>
         prev.map((item) =>
-          item.id === editingDirectoryCompany.id
+          (item._id === compId || item.id === compId)
             ? {
-              ...item,
-              ...newCompany,
-              id: item.id,
-              totalRecruiters:
-                item.totalRecruiters ?? newCompany.totalRecruiters ?? 1,
-              totalPost: item.totalPost ?? newCompany.totalPost ?? 1,
-              totalSelections:
-                item.totalSelections ?? newCompany.totalSelections ?? 0,
-            }
+                ...item,
+                ...newCompany,
+                id: item.id || item._id,
+                totalRecruiters:
+                  item.totalRecruiters ?? newCompany.totalRecruiters ?? 1,
+                totalPost: item.totalPost ?? newCompany.totalPost ?? 1,
+                totalSelections:
+                  item.totalSelections ?? newCompany.totalSelections ?? 0,
+              }
             : item
         )
       );
@@ -273,28 +377,51 @@ export default function CompanyLogoManagement() {
       return;
     }
 
-    // 2. If adding a company from Not Listed, remove it from Not Listed
-    const notListedId = selectedNotListedForAdd?.id || newCompany.originalId;
-    if (notListedId) {
-      setNotListedCompanies((prev) =>
-        prev.filter((item) => item.id !== notListedId)
-      );
-      setSelectedNotListedForAdd(null);
+    // 2. If adding a company from Not Listed, call backend promote endpoint
+    const notListedId =
+      selectedNotListedForAdd?._id ||
+      selectedNotListedForAdd?.id ||
+      newCompany.originalId ||
+      newCompany._id ||
+      newCompany.id;
+
+    if (notListedId && String(notListedId).length === 24) {
+      const promotionPayload = {
+        organizationName: newCompany.companyName,
+        website: newCompany.companyWebsite || newCompany.website,
+        companyIcon: newCompany.companyIcon || newCompany.logo,
+        companyType: newCompany.companyType,
+        location: newCompany.location,
+        industry: newCompany.industry,
+        officialEmail: newCompany.contactEmail || newCompany.workEmail,
+      };
+
+      Object.keys(promotionPayload).forEach((k) => {
+        if (promotionPayload[k] === undefined || promotionPayload[k] === "") {
+          delete promotionPayload[k];
+        }
+      });
+
+      try {
+        const res = await promoteCompanyApi(notListedId, promotionPayload);
+        if (res.success) {
+          toast.success("Company promoted to directory successfully!");
+          setSelectedNotListedForAdd(null);
+          setIsAddDirectoryModalOpen(false);
+          await Promise.all([loadNotListedCompanies(), loadDirectoryCompanies()]);
+          return;
+        } else {
+          toast.error(res.message || res.error?.message || "Failed to promote company");
+        }
+      } catch (err) {
+        toast.error(err.message || "Failed to promote company");
+      }
     }
 
-    // 3. Add to Directory List
-    setDirectoryCompanies((prev) => [
-      {
-        ...newCompany,
-        sNo: prev.length + 1,
-        totalRecruiters: newCompany.totalRecruiters ?? 1,
-        totalPost: newCompany.totalPost ?? 1,
-        totalSelections: newCompany.totalSelections ?? 0,
-      },
-      ...prev,
-    ]);
-
+    // Fallback refresh
+    setSelectedNotListedForAdd(null);
     setIsAddDirectoryModalOpen(false);
+    await loadDirectoryCompanies();
   };
 
   return (
@@ -341,6 +468,7 @@ export default function CompanyLogoManagement() {
         <CompanyDirectoryListTable
           companies={filteredDirectoryCompanies}
           totalCount={filteredDirectoryCompanies.length}
+          isLoading={isLoadingDirectory}
           searchTerm={dirSearchTerm}
           onSearchChange={setDirSearchTerm}
           companyTypeFilter={dirCompanyTypeFilter}
@@ -358,6 +486,7 @@ export default function CompanyLogoManagement() {
       {activeTab === "not-list" && (
         <NotListedCompaniesTable
           companies={notListedCompanies}
+          isLoading={isLoadingNotListed}
           onDeleteCompany={handleDeleteNotListed}
           onAddToList={handleOpenAddToListModal}
           onViewCompany={handleOpenViewNotListedModal}
