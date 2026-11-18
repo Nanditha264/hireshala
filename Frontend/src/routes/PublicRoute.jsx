@@ -1,5 +1,12 @@
 import { Suspense, lazy } from "react";
-import { Route, Routes, Navigate, useParams, useSearchParams, useLocation } from "react-router-dom";
+import {
+  Route,
+  Routes,
+  Navigate,
+  useParams,
+  useSearchParams,
+  useLocation,
+} from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import CandidateLayout from "../layouts/CandidateLayout";
@@ -126,6 +133,9 @@ const CareerGuidance = lazy(
 );
 const BookingTimeline = lazy(
   () => import("../pages/Candidate/CareerGuidance/BookingTimeline"),
+);
+const CareerSupportDashboard = lazy(
+  () => import("../pages/Candidate/CareerGuidance/CareerSupportDashboard"),
 );
 
 const PlaceholderBlankPage = lazy(
@@ -541,7 +551,11 @@ const PublicRoute = () => {
           <Route path="/career-preferences" element={<CareerPreferences />} />
           <Route
             path="/student/career-support/booking"
-            element={<BookingTimeline />}
+            element={<CareerSupportDashboard />}
+          />
+          <Route
+            path="/student/career-support/dashboard"
+            element={<CareerSupportDashboard />}
           />
         </Route>
         {/* ================= SECTION 4: 404 NOT FOUND ROUTE ================= */}

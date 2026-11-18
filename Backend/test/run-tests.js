@@ -16,3 +16,4 @@ import "./contact-us-enquiries.test.js";
 
 
 import "./managed-payment.test.js";
+import "./recruiter-listing-counts.test.js";

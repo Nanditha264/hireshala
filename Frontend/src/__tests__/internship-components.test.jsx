@@ -336,39 +336,48 @@ describe("EnrollmentModal", () => {
   });
 
   it("handles missing Razorpay key", async () => {
-    loadRazorpay.mockResolvedValueOnce(true);
+    const originalKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    delete import.meta.env.VITE_RAZORPAY_KEY_ID;
 
-    createInternshipProgramPaymentOrder.mockResolvedValueOnce({
-      data: {
-        success: true,
+    try {
+      loadRazorpay.mockResolvedValueOnce(true);
+
+      createInternshipProgramPaymentOrder.mockResolvedValueOnce({
         data: {
-          id: "order_no_key",
-          amount: 1000,
-          currency: "INR",
+          success: true,
+          data: {
+            id: "order_no_key",
+            amount: 1000,
+            currency: "INR",
+          },
         },
-      },
-    });
+      });
 
-    renderEnrollmentModal({
-      isOpen: true,
-      onClose: vi.fn(),
-      programData: paymentProgram,
-    });
+      renderEnrollmentModal({
+        isOpen: true,
+        onClose: vi.fn(),
+        programData: paymentProgram,
+      });
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /proceed to pay/i,
-      })
-    );
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: /proceed to pay/i,
+        })
+      );
 
-    await waitFor(() => {
-      expect(
-        createInternshipProgramPaymentOrder
-      ).toHaveBeenCalled();
-    });
+      await waitFor(() => {
+        expect(
+          createInternshipProgramPaymentOrder
+        ).toHaveBeenCalled();
+      });
 
-    expect(openMock).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalled();
+      expect(openMock).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenCalled();
+    } finally {
+      if (originalKey !== undefined) {
+        import.meta.env.VITE_RAZORPAY_KEY_ID = originalKey;
+      }
+    }
   });
 
   it("opens Razorpay and verifies successful payment", async () => {

@@ -23,7 +23,7 @@ async function changePassword({
     return ApiResponseMessage.err(err);
   }
 }
-
+// clear not bugs
 async function sendEmailOtp({ email, purpose }) {
   try {
     const response = await privateApi.post("/auth/send-otp", {
@@ -37,7 +37,7 @@ async function sendEmailOtp({ email, purpose }) {
     return ApiResponseMessage.err(err);
   }
 }
-
+// no bugs
 async function verifyEmailOtp({ email, otp, purpose }) {
   try {
     const response = await privateApi.post("/auth/verify-otp", {
@@ -56,7 +56,7 @@ async function verifyEmailOtp({ email, otp, purpose }) {
     return ApiResponseMessage.err(err);
   }
 }
-
+// for candidates change Email is doesn't work.
 async function changeEmail(newEmail) {
   try {
     const response = await privateApi.patch("/auth/change-email", {

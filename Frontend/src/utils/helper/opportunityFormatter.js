@@ -57,14 +57,31 @@ export const isManagedOpportunity = (item) => {
   const rawPostedByTypeLower = typeof item.rawJob?.postedByType === "string" ? item.rawJob.postedByType.toLowerCase() : "";
   const managedByLower = typeof item.managedBy === "string" ? item.managedBy.toLowerCase() : "";
 
-  return (
-    item.isManaged === true ||
-    item.badge === "Managed by Hireshala" ||
-    item.badge === "MANAGED" ||
-    badgeLower.includes("managed") ||
-    managedByLower.includes("managed") ||
+  if (badgeLower.includes("posted directly by company")) {
+    return false;
+  }
+
+  if (badgeLower.includes("managed")) {
+    return true;
+  }
+
+  if (
     postedByTypeLower === "managed_by_hireshala" ||
     rawPostedByTypeLower === "managed_by_hireshala"
+  ) {
+    return true;
+  }
+
+  if (
+    postedByTypeLower === "posted_directly_by_company" ||
+    rawPostedByTypeLower === "posted_directly_by_company"
+  ) {
+    return false;
+  }
+
+  return (
+    item.isManaged === true ||
+    managedByLower.includes("managed")
   );
 };
 

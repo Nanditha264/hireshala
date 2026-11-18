@@ -18,7 +18,7 @@ export const publicInternshipBaseSelect =
   "title companyId department category postedByType isManaged badge workMode location internshipType internshipDuration skills stipend numberOfOpenings applicationDeadline status createdAt";
 
 // The owner's own views also carry the recruiter reference.
-const recruiterInternshipBaseSelect = `${publicInternshipBaseSelect} recruiterId`;
+const recruiterInternshipBaseSelect = `${publicInternshipBaseSelect} recruiterId views`;
 
 const detailFields = `
   aboutRole
@@ -311,13 +311,29 @@ export const getRecruiterInternships = async (
     workMode,
   });
 
-  return await populateInternshipRelations(
+  const internships = await populateInternshipRelations(
     Internship.find(query)
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select(recruiterInternshipBaseSelect),
   ).lean();
+
+  // Applications are the source of truth for the per-listing count.
+  const counts = internships.length
+    ? await Application.aggregate([
+        { $match: { internshipId: { $in: internships.map((item) => item._id) } } },
+        { $group: { _id: "$internshipId", count: { $sum: 1 } } },
+      ])
+    : [];
+  const countByInternship = new Map(
+    counts.map((row) => [String(row._id), row.count]),
+  );
+
+  return internships.map((item) => ({
+    ...item,
+    applicationCount: countByInternship.get(String(item._id)) ?? 0,
+  }));
 };
 
 /* -------------------------------------------------------------------------- */

@@ -65,4 +65,35 @@ describe("ApplicationTable", () => {
     fireEvent.click(screen.getByRole("button", { name: /view application/i }));
     expect(h.navigate).toHaveBeenCalledWith("/student/applications/undefined");
   });
+
+  it("renders pagination controls and paginates items", () => {
+    const manyApplications = Array.from({ length: 15 }, (_, i) => ({
+      _id: `app-${i + 1}`,
+      jobTitle: `Job Position ${i + 1}`,
+      companyName: `Company ${i + 1}`,
+      appliedDate: "10 Nov 2026",
+      status: "APPLIED",
+      type: "job",
+      employmentType: "Full-Time",
+    }));
+
+    render(<ApplicationTable applications={manyApplications} />);
+
+    // First page shows 1-10
+    expect(screen.getByText("Job Position 1")).toBeDefined();
+    expect(screen.getByText("Job Position 10")).toBeDefined();
+    expect(screen.queryByText("Job Position 11")).toBeNull();
+
+    // Showing 1–10 of 15 results
+    expect(screen.getByText(/1–10/)).toBeDefined();
+
+    // Click next page button
+    const nextBtn = screen.getByRole("button", { name: /next page/i });
+    fireEvent.click(nextBtn);
+
+    // Second page shows 11-15
+    expect(screen.getByText("Job Position 11")).toBeDefined();
+    expect(screen.getByText("Job Position 15")).toBeDefined();
+    expect(screen.queryByText("Job Position 1")).toBeNull();
+  });
 });

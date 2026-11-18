@@ -41,4 +41,14 @@ describe("HireShalaServices", () => {
     fireEvent.click(screen.getByRole("button", { name: "close" }));
     expect(screen.queryByTestId("disabled-modal")).not.toBeInTheDocument();
   });
+
+  it("shows Enrolled badge and Active Plan when candidate is enrolled in Career Support", () => {
+    localStorage.setItem("careerSupportEnrolled", "true");
+    hookMock.mockReturnValue({ internshipProgram: null, corporateLaunchpad: null });
+    renderPage();
+    expect(screen.getByText("Enrolled")).toBeInTheDocument();
+    expect(screen.getByText(/Active Plan/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
+    localStorage.removeItem("careerSupportEnrolled");
+  });
 });

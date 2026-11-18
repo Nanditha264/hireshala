@@ -24,6 +24,13 @@ import {
 
 const ITEMS_PER_PAGE = 10;
 
+// Shows a dash when the API does not return the number of openings.
+const getOpeningsLabel = (openings) => {
+  if (openings == null) return "Openings: —";
+  const noun = Number(openings) === 1 ? "Opening" : "Openings";
+  return `${openings} ${noun}`;
+};
+
 const filterOptions = [
   { value: "All", label: "All Opportunities" },
   { value: "Jobs", label: "Jobs" },
@@ -164,10 +171,9 @@ const ListingsTable = ({
     }
   };
 
+  // The Applications page filters by jobId (it matches jobs and internships).
   const handleViewApplications = (item) => {
-    navigate("/recruiter/candidates", {
-      state: { jobId: item.id, jobTitle: item.jobTitle },
-    });
+    void navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
   };
 
   const [activeConfirmModal, setActiveConfirmModal] = useState(null);
@@ -472,19 +478,21 @@ const ListingsTable = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? (
+              {loading && (
                 <tr>
                   <td colSpan="9" className="py-10 text-center text-slate-400">
                     <Loader size="medium" text="Loading opportunities..." />
                   </td>
                 </tr>
-              ) : paginatedListings.length === 0 ? (
+              )}
+              {!loading && paginatedListings.length === 0 && (
                 <tr>
                   <td colSpan="9" className="py-10 text-center text-slate-400 text-xs font-medium">
                     No posted opportunities found.
                   </td>
                 </tr>
-              ) : (
+              )}
+              {!loading && paginatedListings.length > 0 &&
                 paginatedListings.map((item, index) => {
                   const sno = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
                   const rawStatusNormalized = String(
@@ -509,17 +517,15 @@ const ListingsTable = ({
                       {/* POSITION */}
                       <td className="py-2.5 px-4 whitespace-nowrap text-left">
                         <div>
-                          <div
-                            onClick={() =>
-                              navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                            }
-                            className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer capitalize"
+                          <button
+                            type="button"
+                            onClick={() => handleViewApplications(item)}
+                            className="block text-left font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer capitalize"
                           >
                             {item.jobTitle}
-                          </div>
+                          </button>
                           <div className="text-[11px] text-slate-400 font-normal mt-0.5">
-                            {item.openings || 1}{" "}
-                            {Number(item.openings) === 1 ? "Opening" : "Openings"}
+                            {getOpeningsLabel(item.openings)}
                           </div>
                         </div>
                       </td>
@@ -554,11 +560,9 @@ const ListingsTable = ({
                       <td className="py-2.5 px-4 whitespace-nowrap text-center">
                         <button
                           type="button"
-                          onClick={() =>
-                            navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                          }
+                          onClick={() => handleViewApplications(item)}
                           className="h-6 px-2 bg-blue-50 hover:bg-blue-100/80 text-blue-700 font-medium text-xs rounded-md inline-flex items-center border border-blue-200/60 transition-colors cursor-pointer"
-                          title="View candidates"
+                          title="View applications"
                         >
                           <span>{item.applicationsCount || 0}</span>
                         </button>
@@ -599,11 +603,9 @@ const ListingsTable = ({
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
-                            onClick={() =>
-                              navigate(`/recruiter/candidates?jobId=${item.id || item._id}`)
-                            }
+                            onClick={() => handleViewApplications(item)}
                             className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 text-xs font-medium inline-flex items-center transition-colors cursor-pointer"
-                            title="View candidates"
+                            title="View applications"
                           >
                             <span>Applications</span>
                           </button>
@@ -690,8 +692,7 @@ const ListingsTable = ({
                       </td>
                     </tr>
                   );
-                })
-              )}
+                })}
             </tbody>
           </table>
         </div>

@@ -5,15 +5,43 @@ import CareerSupportPlanCards, {
 } from "./Components/CareerSupportPlanCards";
 import CareerSupportDetails from "./Components/CareerSupportDetails";
 import CareerSupportEnrollBanner from "./Components/CareerSupportEnrollBanner";
-import { getCareerGuidancePlans } from "../../../services/candidate/careerGuidanceApi";
+import CareerSupportDashboard from "./CareerSupportDashboard";
+import { getCareerGuidancePlans, getMyBooking } from "../../../services/candidate/careerGuidanceApi";
 
 const CareerGuidance = () => {
+  const [isEnrolled, setIsEnrolled] = useState(() => {
+    return localStorage.getItem("careerSupportEnrolled") === "true";
+  });
+
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const candidateId = user?.id;
 
   const [plansList, setPlansList] = useState(CAREER_SUPPORT_PLANS);
   // Default to 1 Year Plan (index 3) as shown in target designs
   const [selectedPlan, setSelectedPlan] = useState(CAREER_SUPPORT_PLANS[3]);
+
+  // Check backend if student already has a booking/plan
+  useEffect(() => {
+    let isMounted = true;
+    getMyBooking()
+      .then((res) => {
+        if (!isMounted) return;
+        const booking = res?.data?.data || res?.data;
+        if (booking && (booking.paymentStatus === "SUCCESS" || booking.bookingStatus || booking._id)) {
+          localStorage.setItem("careerSupportEnrolled", "true");
+          setIsEnrolled(true);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (isEnrolled) {
+    return <CareerSupportDashboard />;
+  }
 
   useEffect(() => {
     let isMounted = true;

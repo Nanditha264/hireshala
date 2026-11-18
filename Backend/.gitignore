@@ -40,3 +40,6 @@ init
 .scannerwork/
 sonar-project.properties
 src/logs/*.log
+
+# Test coverage output
+coverage/

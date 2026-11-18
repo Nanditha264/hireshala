@@ -286,7 +286,7 @@ export default function Settings() {
             console.log("Forgot password clicked");
           }}
         />
-
+        {/* update email popup*/}
         <UpdateEmail
           isOpen={isEmailModalOpen}
           onClose={() => setIsEmailModalOpen(false)}
@@ -311,11 +311,12 @@ export default function Settings() {
             }
             return true;
           }}
+          // in onSubmit -> after verifing form Update.jsx file
           onSubmit={async ({ currentEmail, newEmail }) => {
-            const response = await sendEmailOtp({
+            const response = await sendEmailOtp({ 
               email: newEmail,
               purpose: "CHANGE_EMAIL",
-            });
+            });// we are sending email and purpose to backend form here.
             if (!response.success) {
               throw new Error(response.message);
             }

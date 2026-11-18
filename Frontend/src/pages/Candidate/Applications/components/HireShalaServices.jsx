@@ -1,11 +1,49 @@
-import { useState } from "react";
-import { Link} from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { User, Briefcase, Building2, ArrowRight } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
+import { getMyBooking } from "../../../../services/candidate/careerGuidanceApi";
 
 export default function HireshalaServices() {
   const { internshipProgram, corporateLaunchpad } = useProgramPricing();
+
+  const [isCareerSupportEnrolled, setIsCareerSupportEnrolled] = useState(() => {
+    try {
+      return (
+        localStorage.getItem("careerSupportEnrolled") === "true" ||
+        Boolean(localStorage.getItem("careerSupportPlan"))
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    if (typeof getMyBooking === "function") {
+      getMyBooking()
+        .then((res) => {
+          if (!isMounted) return;
+          const booking = res?.data?.data || res?.data;
+          if (
+            booking &&
+            (booking.paymentStatus === "SUCCESS" ||
+              booking.bookingStatus ||
+              booking._id)
+          ) {
+            try {
+              localStorage.setItem("careerSupportEnrolled", "true");
+            } catch {}
+            setIsCareerSupportEnrolled(true);
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const [disabledModal, setDisabledModal] = useState({
     isOpen: false,
@@ -23,15 +61,33 @@ export default function HireshalaServices() {
       ? `₹${Number(corporateLaunchpad.price).toLocaleString("en-IN")} · ${corporateLaunchpad.programDuration || 12} Months`
       : "₹1,20,000 · 12 Months";
 
+  const storedPlan = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("careerSupportPlan") || "null");
+    } catch {
+      return null;
+    }
+  })();
+
+  const careerSupportPriceText = isCareerSupportEnrolled
+    ? storedPlan?.price
+      ? `${storedPlan.price} · Active Plan`
+      : "Active Plan"
+    : "Starting at just 349";
+
   const services = [
     {
       id: "career-support",
       key: "CAREER_SUPPORT",
       title: "Career Support",
-      description: "Get personalized support to help you find the right job or internship and grow your career.",
-      badge: "Not Enrolled",
-      priceText: "Starting at just 349",
-      buttonText: "Enroll Now",
+      description:
+        "Get personalized support to help you find the right job or internship and grow your career.",
+      badge: isCareerSupportEnrolled ? "Enrolled" : "Not Enrolled",
+      badgeColor: isCareerSupportEnrolled
+        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
+        : "bg-[#F1F5F9] text-[#64748B]",
+      priceText: careerSupportPriceText,
+      buttonText: isCareerSupportEnrolled ? "Dashboard" : "Enroll Now",
       link: "/student/career-support",
       Icon: User,
       isAvailable: true,
@@ -117,7 +173,11 @@ export default function HireshalaServices() {
                   <div className="w-8 h-8 rounded-xl bg-[#EEF4FF] text-[#0052CC] flex items-center justify-center shrink-0 border border-[#DCE8FE]">
                     <Icon className="w-4 h-4 stroke-[2]" />
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#F1F5F9] text-[#64748B] text-[9px] font-medium">
+                  <span
+                    className={`px-3 py-1 rounded-full text-[9px] font-medium transition-colors ${
+                      service.badgeColor || "bg-[#F1F5F9] text-[#64748B]"
+                    }`}
+                  >
                     {service.badge}
                   </span>
                 </div>

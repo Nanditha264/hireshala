@@ -2,7 +2,9 @@
 import { ShieldAlert } from "lucide-react";
 
 // Reusable verification status banner for recruiter pages.
-const VerificationPending = () => {
+const VerificationPending = ({ underReviewCount = 0 }) => {
+  if (underReviewCount <= 0) return null;
+
   return (
     <section
       className="flex min-h-[5.5rem] w-full items-center gap-3.5 rounded-xl border border-amber-200/80 bg-amber-50/50 px-4 py-3.5 sm:gap-4 sm:px-6 shadow-2xs"
@@ -19,8 +21,7 @@ const VerificationPending = () => {
         </h2>
         <p className="text-xs font-normal leading-relaxed text-amber-800/80 sm:text-sm">
         New jobs and internships are reviewed by the Hireshala team before becoming visible to candidates.
-2 opportunities awaiting review
-View Jobs →
+{underReviewCount} {underReviewCount === 1 ? "opportunity" : "opportunities"} awaiting review
         </p>
       </div>
     </section>
