@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import EnquiryModule from '../../../components/admin/enquiry/EnquiryModule';
 import { INITIAL_CONTACT_ENQUIRIES } from './data/contactUsData';
@@ -50,33 +50,42 @@ const mapBackendToEnquiry = (item, index) => {
 export default function ContactUsEnquiries() {
   const [data, setData] = useState(INITIAL_CONTACT_ENQUIRIES);
 
-  const fetchEnquiries = useCallback(async () => {
-    try {
-      const res = await getContactUsEnquiries({ limit: 100 });
-      if (!res?.success) {
-        setData(INITIAL_CONTACT_ENQUIRIES);
-        return;
-      }
-      const enquiriesList = res?.data?.data?.enquiries || res?.data?.enquiries;
-
-      if (Array.isArray(enquiriesList) && enquiriesList.length > 0) {
-        const formatted = enquiriesList.map((item, index) =>
-          mapBackendToEnquiry(item, index)
-        );
-        setData(formatted);
-      } else {
-        // Fallback to initial mock data if database is empty
-        setData(INITIAL_CONTACT_ENQUIRIES);
-      }
-    } catch (err) {
-      console.warn('Could not fetch contact us enquiries from API, using fallback data:', err);
-      setData(INITIAL_CONTACT_ENQUIRIES);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchEnquiries();
-  }, [fetchEnquiries]);
+    let isMounted = true;
+
+    const loadEnquiries = async () => {
+      try {
+        const res = await getContactUsEnquiries({ limit: 100 });
+        if (!isMounted) return;
+
+        if (!res?.success) {
+          setData(INITIAL_CONTACT_ENQUIRIES);
+          return;
+        }
+        const enquiriesList = res?.data?.data?.enquiries || res?.data?.enquiries;
+
+        if (Array.isArray(enquiriesList) && enquiriesList.length > 0) {
+          const formatted = enquiriesList.map((item, index) =>
+            mapBackendToEnquiry(item, index)
+          );
+          setData(formatted);
+        } else {
+          // Fallback to initial mock data if database is empty
+          setData(INITIAL_CONTACT_ENQUIRIES);
+        }
+      } catch (err) {
+        console.warn('Could not fetch contact us enquiries from API, using fallback data:', err);
+        if (isMounted) {
+          setData(INITIAL_CONTACT_ENQUIRIES);
+        }
+      }
+    };
+
+    void loadEnquiries();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const handleStatusChange = async (id, newStatus) => {
     const item = data.find((e) => e.id === id);
@@ -94,8 +103,14 @@ export default function ContactUsEnquiries() {
     }
   };
 
+  const moduleKey = useMemo(
+    () => data.map((item) => item.id).join(',') || 'empty',
+    [data]
+  );
+
   return (
     <EnquiryModule
+      key={moduleKey}
       initialData={data}
       categoryColumn={{ key: 'subject', label: 'Subject' }}
       exportFilename="contact_us_enquiries"
