@@ -3,10 +3,12 @@ import { useNavigate, Link } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import RecruiterLeftHero from "../components/RecruiterLeftHero";
-import { sendOtpHandler } from "../../../services/recuriter/recruiter-auth";
+import {
+  getCompanyDirectory,
+  sendOtpHandler,
+} from "../../../services/recuriter/recruiter-auth";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import BackButton from "../CandidateLogin/components/BackButton";
-import { INITIAL_COMPANY_DIRECTORY } from "../../admin/PartnerCompanies/data/mockCompanyDirectoryData";
 
 import {
   Mail,
@@ -27,7 +29,7 @@ import {
 } from "../utils/authValidators";
 
 const NAME_MAX = 50;
-const COMPANY_MAX = 200;
+const COMPANY_MAX = 100;
 const EMAIL_MAX = 100;
 const PASSWORD_MAX = 50;
 
@@ -39,6 +41,8 @@ export default function RecruiterSignup() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [company, setCompany] = useState("");
+  const [companyId, setCompanyId] = useState(null);
+  const [directoryCompanies, setDirectoryCompanies] = useState([]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -49,17 +53,46 @@ export default function RecruiterSignup() {
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const companyDropdownRef = useRef(null);
 
-  const filteredCompanies = useMemo(() => {
-    const q = (company || "").trim().toLowerCase();
-    if (!q) return INITIAL_COMPANY_DIRECTORY;
-    return INITIAL_COMPANY_DIRECTORY.filter((c) =>
-      c.companyName.toLowerCase().includes(q)
-    );
-  }, [company]);
+  useEffect(() => {
+    if (!isCompanyDropdownOpen) return undefined;
+
+    let isActive = true;
+    const timer = setTimeout(async () => {
+      const result = await getCompanyDirectory({
+        search: company.trim(),
+        limit: 20,
+      });
+      if (!isActive || !result?.success) return;
+
+      const companies = result.data?.data?.companies || result.data?.companies || [];
+      setDirectoryCompanies(
+        companies.map((item) => ({
+          id: item._id,
+          companyName: item.organizationName,
+          companyType: item.companyType,
+          companyIcon:
+            typeof item.logo === "string"
+              ? item.logo
+              : item.logo?.url || item.logo?.secureUrl,
+        }))
+      );
+    }, 200);
+
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+    };
+  }, [company, isCompanyDropdownOpen]);
+
+  const filteredCompanies = useMemo(
+    () => directoryCompanies.filter((c) => c.companyName),
+    [directoryCompanies]
+  );
 
   const handleSelectCompany = (comp) => {
     const selectedName = comp.companyName;
     setCompany(selectedName);
+    setCompanyId(comp.id || null);
     localStorage.setItem("recruiterSelectedCompany", selectedName);
     localStorage.setItem("recruiter-company", selectedName);
     if (comp.companyWebsite) {
@@ -210,6 +243,7 @@ export default function RecruiterSignup() {
           firstName,
           lastName,
           companyName: company,
+          companyId,
           email,
           password,
           confirmPassword,
@@ -496,6 +530,7 @@ export default function RecruiterSignup() {
                       const val = e.target.value.slice(0, COMPANY_MAX);
 
                       setCompany(val);
+                      setCompanyId(null);
                       localStorage.setItem("recruiterSelectedCompany", val);
                       localStorage.setItem("recruiter-company", val);
                       if (!isCompanyDropdownOpen) setIsCompanyDropdownOpen(true);

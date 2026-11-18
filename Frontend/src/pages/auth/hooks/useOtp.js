@@ -4,11 +4,10 @@ export function useOtp({
   length = 6,
   initialExpiry = 300,
   initialResend = 60,
-  onVerify,
 } = {}) {
   const [otp, setOtp] = useState(Array(length).fill(""));
   const [otpExpiry, setOtpExpiry] = useState(initialExpiry);
-  const [resendCountdown, setResendCountdown] = useState(0);
+  const [resendCountdown, setResendCountdown] = useState(initialResend);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const inputRefs = useRef([]);
 

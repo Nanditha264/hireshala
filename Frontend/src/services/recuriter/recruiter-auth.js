@@ -11,6 +11,7 @@ async function recruiterSignup({
   firstName,
   lastName,
   companyName,
+  companyId,
   email,
   password,
   confirmPassword,
@@ -20,6 +21,7 @@ async function recruiterSignup({
       firstName,
       lastName,
       companyName,
+      ...(companyId ? { companyId } : {}),
       email,
       password,
       confirmPassword,
@@ -265,7 +267,20 @@ async function changeEmailHandler(newEmail) {
   }
 }
 
+/**
+ * Public directory of verified companies for the signup autocomplete.
+ */
+async function getCompanyDirectory(params = {}) {
+  try {
+    const response = await API.get("/companies/directory", { params });
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    return ApiResponseMessage.err(error);
+  }
+}
+
 export {
+  getCompanyDirectory,
   recruiterSignup,
   recruiterLogin,
   changeEmailHandler,
