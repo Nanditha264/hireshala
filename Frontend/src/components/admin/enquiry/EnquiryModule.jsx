@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import EnquiryStats from './EnquiryStats.jsx';
 import EnquiryToolbar from './EnquiryToolbar.jsx';
 import EnquiryTable from './EnquiryTable.jsx';
@@ -15,6 +15,10 @@ export default function EnquiryModule({
   onStatusChange,
 }) {
   const [enquiries, setEnquiries] = useState(initialData);
+
+  useEffect(() => {
+    setEnquiries(initialData);
+  }, [initialData]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusValue, setStatusValue] = useState('All');
   const [fromDate, setFromDate] = useState('');
