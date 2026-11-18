@@ -5,6 +5,7 @@ import { convertToCsv } from "../../reports/exporters/csv.exporter.js";
 const PROGRAMS = Object.freeze({
   PREMIUM_INTERNSHIP: "PREMIUM_INTERNSHIP",
   CORPORATE_LAUNCHPAD: "CORPORATE_LAUNCHPAD",
+  GENERAL: "GENERAL",
 });
 
 const getPremiumInternshipApplications = async ({
@@ -70,11 +71,12 @@ const getEnquiryStats = async (program) => {
   return premiumManagementRepository.getEnquiryStats(program);
 };
 
-const getEnquiries = async (program, page = 1, limit = 10) => {
+const getEnquiries = async (program, page = 1, limit = 10, filters = {}) => {
   const { enquiries, total } =
     await premiumManagementRepository.findEnquiries(program, {
       page,
       limit,
+      ...filters,
     });
 
   return {
@@ -230,21 +232,11 @@ const getCorporateLaunchpadEnquiries = async (
   page = 1,
   limit = 10
 ) => {
-  const { enquiries, total } =
-    await premiumManagementRepository.findCorporateLaunchpadHelpEnquiries({
-      page,
-      limit,
-    });
-
-  return {
-    enquiries,
-    pagination: {
-      page,
-      limit,
-      totalRecords: total,
-      totalPages: Math.ceil(total / limit),
-    },
-  };
+  return getEnquiries(
+    PROGRAMS.CORPORATE_LAUNCHPAD,
+    page,
+    limit
+  );
 };
 
 const getCorporateLaunchpadEnquiryById = async (
@@ -273,6 +265,49 @@ const exportCorporateLaunchpadEnquiries = async () => {
   return exportEnquiries(PROGRAMS.CORPORATE_LAUNCHPAD);
 };
 
+/* Contact Us (Student Enquiries - GENERAL) */
+
+const getContactUsEnquiryStats = async () => {
+  return getEnquiryStats(PROGRAMS.GENERAL);
+};
+
+const getContactUsEnquiries = async (
+  page = 1,
+  limit = 10,
+  filters = {}
+) => {
+  return getEnquiries(
+    PROGRAMS.GENERAL,
+    page,
+    limit,
+    filters
+  );
+};
+
+const getContactUsEnquiryById = async (enquiryId) => {
+  return getEnquiryById(
+    PROGRAMS.GENERAL,
+    enquiryId,
+    "Contact Us"
+  );
+};
+
+const updateContactUsEnquiryStatus = async (
+  enquiryId,
+  status
+) => {
+  return updateEnquiryStatus(
+    PROGRAMS.GENERAL,
+    enquiryId,
+    status,
+    "Contact Us"
+  );
+};
+
+const exportContactUsEnquiries = async () => {
+  return exportEnquiries(PROGRAMS.GENERAL);
+};
+
 export default {
   getPremiumInternshipApplications,
   getPremiumInternshipApplicationById,
@@ -288,4 +323,10 @@ export default {
   getCorporateLaunchpadEnquiryById,
   updateCorporateLaunchpadEnquiryStatus,
   exportCorporateLaunchpadEnquiries,
+
+  getContactUsEnquiryStats,
+  getContactUsEnquiries,
+  getContactUsEnquiryById,
+  updateContactUsEnquiryStatus,
+  exportContactUsEnquiries,
 };

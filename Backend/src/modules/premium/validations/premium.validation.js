@@ -6,7 +6,7 @@ export const createNeedHelpSchema = z.object({
     "PREMIUM_INTERNSHIP",
     "CORPORATE_LAUNCHPAD",
     "GENERAL",
-  ]).optional(),
+  ]).optional().default("GENERAL"),
 
   fullName: z
     .string()
@@ -17,40 +17,77 @@ export const createNeedHelpSchema = z.object({
   email: z
     .string()
     .trim()
-    .email({message: "Invalid email format"})
+    .email({ message: "Invalid email format" })
     .transform((value) => value.toLowerCase()),
 
   whatsappNumber: z
     .string()
     .trim()
-    .regex(
-      /^[6-9]\d{9}$/,
-      {message: "WhatsApp number must be a valid 10-digit Indian mobile number"}
+    .transform((val) => val.replace(/\D/g, "").slice(-10))
+    .refine(
+      (val) => /^[6-9]\d{9}$/.test(val),
+      { message: "WhatsApp number must be a valid 10-digit Indian mobile number" }
     ),
 
   supportSubject: z
     .string()
     .trim()
-    .min(5, "Support subject must be at least 5 characters")
-    .max(100, "Support subject cannot exceed 100 characters"),
+    .min(2, "Support subject must be at least 2 characters")
+    .max(100, "Support subject cannot exceed 100 characters")
+    .optional(),
+
+  subject: z
+    .string()
+    .trim()
+    .min(2, "Subject must be at least 2 characters")
+    .max(100, "Subject cannot exceed 100 characters")
+    .optional(),
 
   querySummary: z
     .string()
     .trim()
-    .min(10, "Query summary must be at least 10 characters")
-    .max(500, "Query summary cannot exceed 500 characters"),
+    .min(3, "Query summary must be at least 3 characters")
+    .max(500, "Query summary cannot exceed 500 characters")
+    .optional(),
+
+  summary: z
+    .string()
+    .trim()
+    .min(3, "Summary must be at least 3 characters")
+    .max(500, "Summary cannot exceed 500 characters")
+    .optional(),
 
   messageDescription: z
     .string()
     .trim()
-    .min(20, "Message description must be at least 20 characters")
-    .max(2000, "Message description cannot exceed 2000 characters"),
+    .min(5, "Message description must be at least 5 characters")
+    .max(2000, "Message description cannot exceed 2000 characters")
+    .optional(),
 
-    program: z.enum([
-      "PREMIUM_INTERNSHIP",
-      "CORPORATE_LAUNCHPAD",
-      "GENERAL"
-    ]).optional()  
+  message: z
+    .string()
+    .trim()
+    .min(5, "Message must be at least 5 characters")
+    .max(2000, "Message cannot exceed 2000 characters")
+    .optional(),
+
+  interest: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional(),
+}).transform((data) => {
+  const supportSubject = data.supportSubject || data.subject || "General Inquiry";
+  const querySummary = data.querySummary || data.summary || "General Query";
+  const messageDescription = data.messageDescription || data.message || data.interest || querySummary;
+
+  return {
+    ...data,
+    program: data.program || "GENERAL",
+    supportSubject,
+    querySummary,
+    messageDescription,
+  };
 });
 
 

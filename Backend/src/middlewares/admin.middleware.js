@@ -55,16 +55,18 @@ export const adminMiddleware = asyncHandler(
       );
     }
 
-    if (req.user.role === ROLES.SUB_ADMIN) {
+    const normalizedRole = String(req.user.role || "").toLowerCase().replace(/[-_]/g, "");
+
+    if (normalizedRole === "subadmin") {
       const segment = req.baseUrl.split("/").findLast(Boolean);
       const module = MODULE_ALIASES[segment];
       if (module) return requireAccessPermission(module, actionForMethod(req.method))(req, res, next);
     }
 
-    if (req.user.role !== ROLES.ADMIN) {
+    if (normalizedRole !== "admin" && normalizedRole !== "superadmin") {
       throw new ApiError(
         403,
-        "Admin access required"
+        "Admin access required. Please log in with an administrator account."
       );
     }
 

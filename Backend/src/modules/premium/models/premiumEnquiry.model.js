@@ -32,16 +32,9 @@ const premiumEnquirySchema = new mongoose.Schema(
 
     supportSubject: {
       type: String,
-      enum: [ "Job / Internship",
-        "Application Status",
-        "Managed Hiring",
-        "Career Support",
-        "Profile / Account",
-        "Payment / Refund",
-        "Technical Issue",
-        "Other"
-      ],
       required: [true, "Support subject is required"],
+      trim: true,
+      maxlength: 200,
     },
 
     querySummary: {

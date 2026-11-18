@@ -1,6 +1,5 @@
 import PremiumEnquiry from "../../../premium/models/premiumEnquiry.model.js";
 import PremiumApplication from "../../../premium/models/premiumApplication.model.js";
-import LaunchpadHelpEnquiry from "../../../premium/models/launchpadHelpEnquiry.model.js";
 
 const populatePremiumApplicationCandidate = (query) =>
   query.populate({
@@ -99,17 +98,43 @@ const getEnquiryStats = async (program) => {
   );
 };
 
-const findEnquiries = async (program, { page, limit }) => {
+const findEnquiries = async (program, { page = 1, limit = 10, search, status, fromDate, toDate } = {}) => {
   const skip = (page - 1) * limit;
 
   const filter = {
     program,
   };
 
+  if (status && status !== "All") {
+    filter.status = status.toUpperCase();
+  }
+
+  if (search?.trim()) {
+    const escaped = search.trim().replace(/[-[\]{}()*+?.,\\^$|#\s]/g, String.raw`\$&`);
+    filter.$or = [
+      { enquiryId: { $regex: escaped, $options: "i" } },
+      { fullName: { $regex: escaped, $options: "i" } },
+      { email: { $regex: escaped, $options: "i" } },
+      { whatsappNumber: { $regex: escaped, $options: "i" } },
+      { supportSubject: { $regex: escaped, $options: "i" } },
+      { querySummary: { $regex: escaped, $options: "i" } },
+    ];
+  }
+
+  if (fromDate || toDate) {
+    filter.createdAt = {};
+    if (fromDate) filter.createdAt.$gte = new Date(fromDate);
+    if (toDate) {
+      const endOfDay = new Date(toDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      filter.createdAt.$lte = endOfDay;
+    }
+  }
+
   const [enquiries, total] = await Promise.all([
     PremiumEnquiry.find(filter)
       .select(
-        "enquiryId fullName email whatsappNumber status createdAt"
+        "enquiryId fullName email whatsappNumber supportSubject querySummary messageDescription status createdAt"
       )
       .sort({ createdAt: -1 })
       .skip(skip)
@@ -165,22 +190,6 @@ const findAllEnquiriesForExport = async (program) => {
     .lean();
 };
 
-const findCorporateLaunchpadHelpEnquiries = async ({ page, limit }) => {
-  const skip = (page - 1) * limit;
-
-  const [enquiries, total] = await Promise.all([
-    LaunchpadHelpEnquiry.find()
-      .select("fullName mobileNumber email topic question status createdAt")
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .lean(),
-    LaunchpadHelpEnquiry.countDocuments(),
-  ]);
-
-  return { enquiries, total };
-};
-
 export default {
   findPremiumApplications,
   findPremiumApplicationById,
@@ -190,5 +199,4 @@ export default {
   findEnquiryById,
   updateEnquiryStatus,
   findAllEnquiriesForExport,
-  findCorporateLaunchpadHelpEnquiries,
 };
