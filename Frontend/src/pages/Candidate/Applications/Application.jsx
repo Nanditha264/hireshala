@@ -5,7 +5,6 @@ import TrackerHeader from "./components/TrackerHeader";
 import NoteBanner from "./components/NoteBanner";
 import ApplicationTabs from "./components/ApplicationTabs";
 import HireshalaServices from "./components/HireShalaServices";
-import { applications as defaultApplications } from "./data/applicationData";
 import { getCandidateApplications } from "../../../services/candidate/applicationServices";
 import { getPublicJobs } from "../../../services/jobs/publicJobService";
 import { getPublicInternships } from "../../../services/internship/publicInternshipService";

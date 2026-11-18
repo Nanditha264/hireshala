@@ -2,7 +2,6 @@ import { useLocation, useParams, useNavigate, useSearchParams } from "react-rout
 import { useEffect, useState } from "react";
 import ApplyOpportunityPage from "../../components/ApplyShared/ApplyOpportunityPage";
 import SharedJobInfoCard from "../../components/ApplyShared/JobInfoCard";
-import fallbackJobData from "./jobData";
 import { getPublicJobById } from "../../../../services/jobs/publicJobService";
 import { getPublicInternshipById } from "../../../../services/internship/publicInternshipService";
 import { Calendar, MapPin, Banknote, Building2 } from "lucide-react";
@@ -209,7 +208,24 @@ const ApplyJobs = () => {
     );
   }
 
-  const targetData = activeJob || fallbackJobData;
+  if (!activeJob) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F4F6FB] px-4 text-center">
+        <h2 className="text-xl font-bold text-slate-800">Job Opportunity Not Found</h2>
+        <p className="mt-2 text-sm text-slate-500 max-w-md">
+          The job you are looking for does not exist or may have been closed by the recruiter.
+        </p>
+        <button
+          onClick={() => navigate("/student/opportunities/job")}
+          className="mt-6 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700 transition"
+        >
+          Explore Other Jobs
+        </button>
+      </div>
+    );
+  }
+
+  const targetData = activeJob;
 
   const metrics = [
     { icon: Calendar, label: "EXPERIENCE", value: targetData.experience || "0-1 Years" },

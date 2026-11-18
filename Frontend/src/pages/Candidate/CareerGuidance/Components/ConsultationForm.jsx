@@ -180,7 +180,7 @@ const handlePayment = async () => {
     // Create Razorpay order
     const paymentResponse = await createPaymentOrder(
       consultationId,
-      selectedPlan?.planId || "6a991a366ac8d7b93845ae2b"
+      selectedPlan?.planId || selectedPlan?._id
     );
 
     console.log("Payment Order Response:", paymentResponse);

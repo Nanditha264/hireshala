@@ -1,16 +1,2 @@
-import companyLogo from "../../../../assets/images/company_logo.svg";
-
-const jobData = {
-  company: "Hireshala",
-  managedBy: "MANAGED BY Hireshala",
-  title: "Software Engineering Engineer",
-  experience: "0-1 Year",
-  location: "Bangaluru, Karnataka",
-  salary: "₹6.0 - 9.0 LPA",
-  openings: "21",
-  mode: "HYBRID",
-  type: "Full Time",
-  logo: companyLogo,
-};
-
+const jobData = null;
 export default jobData;

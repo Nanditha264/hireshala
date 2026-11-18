@@ -35,7 +35,7 @@ import ConfirmManagedHiringModal from "../../../../../components/Common_ui/Modal
 import PremiumOpportunityBanner from "../../../../../components/cards/OpportunityCard/PremiumOpportunityBanner";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { getCandidateApplications } from "../../../../../services/candidate/applicationServices";
-import { isDeadlineExpired, formatLocation, isManagedOpportunity } from "../../../../../utils/helper/opportunityFormatter";
+import { isDeadlineExpired, formatLocation, isManagedOpportunity, formatStipendOrSalary } from "../../../../../utils/helper/opportunityFormatter";
 
 const loadAppliedIdsFromStorage = () => {
   try {
@@ -147,9 +147,9 @@ const parseListItems = (val) => {
 };
 
 const cleanLocStr = (val) => {
-  if (!val || val === "-") return "Mumbai";
+  if (!val || val === "-") return "India";
   const formatted = formatLocation(val);
-  return formatted && formatted !== "India" ? formatted : "Mumbai";
+  return formatted || "India";
 };
 
 const perkNamesMap = {
@@ -261,15 +261,10 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
     (isJob ? item.experience || "Full-Time" : "3 Months");
 
   // Format Stipend cleanly
-  let rawStipend = String(
-    item.stipend ||
-    item.compensation ||
-    item.salary ||
-    item.package ||
-    "Competitive"
+  const stipendDisplay = formatStipendOrSalary(
+    item.stipend || item.compensation || item.salary || item.package,
+    isJob ? "" : "mo"
   );
-  rawStipend = rawStipend.replace(/\/month/i, "/mo");
-  const stipendDisplay = rawStipend;
 
   let internshipTypeDisplay = "Paid";
   if (isJob) {
@@ -353,7 +348,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-bold text-base sm:text-lg text-slate-800 leading-snug break-words capitalize">
-                  {item.company || "Company"}
+                  {item.company || item.companyId?.organizationName || item.companyId?.companyName || item.recruiterId?.companyName || "HireShala"}
                 </h2>
                 {isManagedRole && (
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-900 bg-amber-50/90 border border-amber-300/80 px-2.5 py-0.5 rounded-full shadow-2xs">
