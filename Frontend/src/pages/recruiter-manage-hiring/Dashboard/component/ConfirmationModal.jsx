@@ -1,1 +1,1 @@
-export { default } from "../../common/ConfirmationModal";
+export { default } from "../../../recruiter/Dashboard/component/ConfirmationModal";

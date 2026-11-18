@@ -134,6 +134,9 @@ const CareerGuidance = lazy(
 const BookingTimeline = lazy(
   () => import("../pages/Candidate/CareerGuidance/BookingTimeline"),
 );
+const CareerSupportDashboard = lazy(
+  () => import("../pages/Candidate/CareerGuidance/CareerSupportDashboard"),
+);
 
 const PlaceholderBlankPage = lazy(
   () => import("../pages/Candidate/Dashboard/component/PlaceholderBlankPage"),
@@ -548,7 +551,11 @@ const PublicRoute = () => {
           <Route path="/career-preferences" element={<CareerPreferences />} />
           <Route
             path="/student/career-support/booking"
-            element={<BookingTimeline />}
+            element={<CareerSupportDashboard />}
+          />
+          <Route
+            path="/student/career-support/dashboard"
+            element={<CareerSupportDashboard />}
           />
         </Route>
         {/* ================= SECTION 4: 404 NOT FOUND ROUTE ================= */}

@@ -199,9 +199,17 @@ const handlePayment = async () => {
       return;
     }
 
+    const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || order?.keyId || order?.key;
+
+    if (!razorpayKey) {
+      console.error("Razorpay Key ID is missing");
+      setIsProcessingPayment(false);
+      return;
+    }
+
     // Open Razorpay
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      key: razorpayKey,
       amount: order.amount,
       currency: order.currency,
       name: "Hireshala",
@@ -238,6 +246,10 @@ const handlePayment = async () => {
         }
 
         console.log("✅ Payment verified successfully");
+        localStorage.setItem("careerSupportEnrolled", "true");
+        if (selectedPlan) {
+          localStorage.setItem("careerSupportPlan", JSON.stringify(selectedPlan));
+        }
 
         // Show confirmation popup
         setShowPopup(true);
@@ -245,11 +257,12 @@ const handlePayment = async () => {
         setTimeout(() => {
           setShowPopup(false);
 
-          navigate("/student/career-support/booking", {
+          navigate("/student/career-support/dashboard", {
             state: {
               bookedAt: new Date().toISOString(),
               formData,
               consultationId,
+              selectedPlan,
             },
           });
         }, 2000);

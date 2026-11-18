@@ -60,10 +60,53 @@ async function getBookingTimeline(consultationId) {
     return ApiResponseMessage.err(err);
   }
 }
+
+async function getMyBooking() {
+  try {
+    const response = await PrivateApi.get("/career-guidance/my-booking");
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
+async function getCareerDashboardData() {
+  try {
+    const response = await PrivateApi.get("/career-guidance/dashboard-data");
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
+async function createSupportTicket(data) {
+  try {
+    const response = await PrivateApi.post("/career-guidance/tickets", data);
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
+async function completeSupportTicket(ticketId) {
+  try {
+    const response = await PrivateApi.patch(
+      `/career-guidance/tickets/${ticketId}/complete`
+    );
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
 export {
   getCareerGuidancePlans,
   createConsultationDetails,
   createPaymentOrder,
   verifyPayment,
   getBookingTimeline,
+  getMyBooking,
+  getCareerDashboardData,
+  createSupportTicket,
+  completeSupportTicket,
 };
