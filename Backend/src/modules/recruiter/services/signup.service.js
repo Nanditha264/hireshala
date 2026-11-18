@@ -7,6 +7,29 @@ import {
 
 import ApiError from "../../../utils/apiError.util.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
+import { OTP_PURPOSE } from "../../../constants/otp.constant.js";
+import { getOtp, deleteOtp } from "../../../utils/otpRedis.util.js";
+
+export const isRegistrationVerified = (otpRecord) =>
+  Boolean(otpRecord?.isVerified);
+
+/**
+ * Registration OTP is preserved after verification because no user exists yet.
+ * Consume it here so signup cannot be completed without passing OTP verification.
+ */
+export const assertRegistrationVerified = async (email) => {
+  const otpRecord = await getOtp(email, OTP_PURPOSE.REGISTER);
+
+  if (!isRegistrationVerified(otpRecord)) {
+    throw new ApiError(
+      400,
+      "Please verify your email address before creating an account.",
+      "EMAIL_NOT_VERIFIED",
+    );
+  }
+
+  return otpRecord;
+};
 
 
 export const registerRecruiter = async(data)=>{
@@ -36,6 +59,8 @@ export const registerRecruiter = async(data)=>{
         );
 
     }
+
+    await assertRegistrationVerified(email);
 
 
 
@@ -73,7 +98,6 @@ export const registerRecruiter = async(data)=>{
       }
     }
 
-    console.log("Data Received:", data);
     const createdUser = await User.create({
     email,
     password,
@@ -142,7 +166,9 @@ export const registerRecruiter = async(data)=>{
       }
     }
  await createWelcomeNotification(createdUser, { source: "recruiter-signup" });
- console.log("Recruiter Created:", recruiter);
+
+ // Verification is single-use; consuming the key prevents replaying signup.
+ await deleteOtp(email, OTP_PURPOSE.REGISTER);
 
 
     return {

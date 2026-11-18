@@ -16,7 +16,7 @@ import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import { Clock, ChevronLeft } from "lucide-react";
 
 const OTP_LENGTH = 6;
-const OTP_EXPIRY_SECONDS = 4 * 60 + 37;
+const OTP_EXPIRY_SECONDS = 5 * 60;
 const RESEND_SECONDS = 60;
 
 export default function RecruiterEmailVerification() {
@@ -176,21 +176,10 @@ export default function RecruiterEmailVerification() {
             }, 2000);
           }
         } else {
-          // No pending signup data found - this is a resend verification scenario
-          console.log("⚠️ [EMAIL VERIFICATION] No pending signup data - user already exists");
-          toast.success("Email verified successfully! You can now login.");
-          
+          // Registration data is gone (refresh/new tab), so no account was created.
+          toast.error("Your signup session expired. Please start again.");
           tokenStorage.clearRecruiterSignupInfo?.();
-          
-          setTimeout(() => {
-            navigate("/recruiter-login", { 
-              state: { 
-                email,
-                verified: true,
-                message: "Your email has been verified. Please login to continue." 
-              } 
-            });
-          }, 1500);
+          navigate("/recruiter-signup");
         }
       } else {
         console.error(

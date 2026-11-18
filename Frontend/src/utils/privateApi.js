@@ -177,7 +177,9 @@ PrivateApi.interceptors.response.use(
     }
 
     // Use global error handler for all other errors
-    const isSkipToast = isAuthError(error) && originalConfig._retry;
+    const isSkipToast =
+      (isAuthError(error) && originalConfig._retry) ||
+      Boolean(originalConfig.skipToast);
 
     handleApiError(error, {
       showToast: !isSkipToast,
