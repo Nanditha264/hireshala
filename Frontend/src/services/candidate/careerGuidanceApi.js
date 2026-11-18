@@ -63,7 +63,9 @@ async function getBookingTimeline(consultationId) {
 
 async function getMyBooking() {
   try {
-    const response = await PrivateApi.get("/career-guidance/my-booking");
+    const response = await PrivateApi.get("/career-guidance/my-booking", {
+      skipToast: true,
+    });
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);
@@ -72,7 +74,9 @@ async function getMyBooking() {
 
 async function getCareerDashboardData() {
   try {
-    const response = await PrivateApi.get("/career-guidance/dashboard-data");
+    const response = await PrivateApi.get("/career-guidance/dashboard-data", {
+      skipToast: true,
+    });
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);
@@ -81,7 +85,9 @@ async function getCareerDashboardData() {
 
 async function createSupportTicket(data) {
   try {
-    const response = await PrivateApi.post("/career-guidance/tickets", data);
+    const response = await PrivateApi.post("/career-guidance/tickets", data, {
+      skipToast: true,
+    });
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);
@@ -91,7 +97,9 @@ async function createSupportTicket(data) {
 async function completeSupportTicket(ticketId) {
   try {
     const response = await PrivateApi.patch(
-      `/career-guidance/tickets/${ticketId}/complete`
+      `/career-guidance/tickets/${ticketId}/complete`,
+      {},
+      { skipToast: true }
     );
     return ApiResponseMessage.success(response.data);
   } catch (err) {
