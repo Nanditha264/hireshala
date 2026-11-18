@@ -1,0 +1,138 @@
+
+name: Deploy HireShala to AWS EC2
+
+on:
+  push:
+    branches:
+      - deployement
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: hs
+  EC2_INSTANCE_ID: i-02fff86b3fb725bbc
+
+jobs:
+  build-and-deploy:
+    name: Build, Push and Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # NEW: Verify AWS Identity and ECR Access
+      - name: Verify AWS Identity and ECR Access
+        run: |
+          echo "Checking AWS identity..."
+          aws sts get-caller-identity
+          echo "Checking ECR repository..."
+          aws ecr describe-repositories \
+            --repository-names "$ECR_REPOSITORY" \
+            --region "$AWS_REGION"
+          echo "Checking repository policy..."
+          aws ecr get-repository-policy \
+            --repository-name "$ECR_REPOSITORY" \
+            --region "$AWS_REGION" || true
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build Backend Image
+        run: |
+          docker build \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-latest \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-${GITHUB_SHA} \
+            ./Backend
+      - name: Build Frontend Image
+        run: |
+          docker build \
+            --build-arg VITE_GOOGLE_CLIENT_ID="${{ secrets.VITE_GOOGLE_CLIENT_ID }}" \
+            --build-arg VITE_RAZORPAY_KEY_ID="${{ secrets.VITE_RAZORPAY_KEY_ID }}" \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-latest \
+            -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-${GITHUB_SHA} \
+            ./Frontend
+      - name: Push Docker Images to ECR
+        run: |
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:backend-${GITHUB_SHA}
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-latest
+          docker push ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:frontend-${GITHUB_SHA}
+      - name: Deploy to EC2 using SSM
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMANDS=$(cat <<'SCRIPT'
+          set -euo pipefail
+          cd /home/ubuntu/hs-202
+          # Protect existing production configuration
+          test -f docker-compose.yml
+          test -f Caddyfile
+          test -f Backend/.env
+          # Login to ECR
+          aws ecr get-login-password --region us-east-1 | \
+            docker login --username AWS --password-stdin \
+            160900808102.dkr.ecr.us-east-1.amazonaws.com
+          # Validate Compose configuration
+          docker compose config --quiet
+          # Update ONLY backend and frontend
+          docker compose pull backend frontend
+          docker compose up -d backend frontend
+          # Verify Caddy and Redis
+          test "$(docker inspect -f '{{.State.Status}}' hs-caddy)" = "running"
+          test "$(docker inspect -f '{{.State.Health.Status}}' hs-redis)" = "healthy"
+          # Verify HTTPS
+          sleep 10
+          curl -fsS --max-time 30 -o /dev/null https://hireshala.duckdns.org/
+          docker compose ps
+          echo "DEPLOYMENT AND HTTPS CHECK PASSED"
+          SCRIPT
+          )
+          PARAMETERS=$(jq -n --arg command "$COMMANDS" '{commands: [$command]}')
+          COMMAND_ID=$(aws ssm send-command \
+            --region "$AWS_REGION" \
+            --instance-ids "$EC2_INSTANCE_ID" \
+            --document-name "AWS-RunShellScript" \
+            --comment "Deploy HireShala ${GITHUB_SHA}" \
+            --parameters "$PARAMETERS" \
+            --query 'Command.CommandId' \
+            --output text)
+          echo "SSM Command ID: $COMMAND_ID"
+          STATUS="Pending"
+          for attempt in {1..60}; do
+            STATUS=$(aws ssm get-command-invocation \
+              --region "$AWS_REGION" \
+              --command-id "$COMMAND_ID" \
+              --instance-id "$EC2_INSTANCE_ID" \
+              --query 'Status' \
+              --output text 2>/dev/null || echo "Pending")
+            echo "Deployment status: $STATUS"
+            case "$STATUS" in
+              Success)
+                break
+                ;;
+              Failed|Cancelled|TimedOut|Cancelling)
+                break
+                ;;
+            esac
+            sleep 5
+          done
+          aws ssm get-command-invocation \
+            --region "$AWS_REGION" \
+            --command-id "$COMMAND_ID" \
+            --instance-id "$EC2_INSTANCE_ID" \
+            --output json
+          if [ "$STATUS" != "Success" ]; then
+            echo "Deployment failed or timed out."
+            exit 1
+          fi
