@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import Job, { JOB_STATUS } from "../models/job.model.js";
+import Application from "../../application/models/application.model.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -56,6 +57,7 @@ const RecruiterJobBaseSelect = `
   experience
   location
   package
+  numberOfOpenings
   status
   views
   createdAt
@@ -529,13 +531,27 @@ export const findRecruiterPostedJobs = async (
     recruiterId,
   });
 
-  return await populateJobRelations(
+  const jobs = await populateJobRelations(
     Job.find(query)
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select(RecruiterJobBaseSelect),
   ).lean();
+
+  // Applications are the source of truth for the per-listing count.
+  const counts = jobs.length
+    ? await Application.aggregate([
+        { $match: { jobId: { $in: jobs.map((job) => job._id) } } },
+        { $group: { _id: "$jobId", count: { $sum: 1 } } },
+      ])
+    : [];
+  const countByJob = new Map(counts.map((row) => [String(row._id), row.count]));
+
+  return jobs.map((job) => ({
+    ...job,
+    applicationCount: countByJob.get(String(job._id)) ?? 0,
+  }));
 };
 
 /* -------------------------------------------------------------------------- */
