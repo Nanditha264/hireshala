@@ -1,9 +1,13 @@
 import ApiError from "../../../utils/apiError.util.js";
-import {
+import Internship, {
   INTERNSHIP_STATUS,
   INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
+import {
+  isManagedHiringRecruiter,
+  enforceManagedHiringHrAccess,
+} from "../../recruiter/services/managedHiringLimits.service.js";
 import {
   INTERNSHIP_ERROR_CODES as CODES,
   logUnexpected,
@@ -163,6 +167,9 @@ export const createInternshipService = async (
     }
 
     const recruiter = await findRecruiterByUserId(user.id);
+
+    // Enforce limits and expiry for managed hiring HR
+    await enforceManagedHiringHrAccess(recruiter, user.email);
 
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
     // queue — their internships go straight to PUBLISHED immediately.
