@@ -49,6 +49,7 @@ let header;
 let stats;
 let recent;
 let modal;
+let freePlanUsage;
 vi.mock("../DashboardHeader", () => ({
   default: (props) => {
     header = props;
@@ -56,7 +57,12 @@ vi.mock("../DashboardHeader", () => ({
   },
 }));
 vi.mock("../VerificationBanner", () => ({ default: () => null }));
-vi.mock("../FreePlanUsageCard", () => ({ default: () => null }));
+vi.mock("../FreePlanUsageCard", () => ({
+  default: (props) => {
+    freePlanUsage = props;
+    return null;
+  },
+}));
 vi.mock("../DashboardStats", () => ({
   default: (props) => {
     stats = props;
@@ -232,6 +238,14 @@ describe("RecuriterDashboard", () => {
       await renderDashboard();
       recent.onApplications({ title: "No id" });
       expect(navigate).toHaveBeenCalledWith("/recruiter/applications");
+    });
+
+    it("navigates to post-job with starter plan when paid post clicked in FreePlanUsageCard", async () => {
+      await renderDashboard();
+      freePlanUsage.onPaidPostClick();
+      expect(navigate).toHaveBeenCalledWith("/recruiter/post-job", {
+        state: { plan: "starter" },
+      });
     });
   });
 

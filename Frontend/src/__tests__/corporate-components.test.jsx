@@ -9,6 +9,12 @@ import {
   cleanup,
 } from "@testing-library/react";
 
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => vi.fn(),
+  useLocation: () => ({ pathname: "/" }),
+  useParams: () => ({}),
+}));
+
 vi.mock("../components/Common_ui/Select/Select", () => ({
   default: ({ label, value, onChange, options = [], error }) => (
     <label>
@@ -219,6 +225,21 @@ describe("Corporate presentational components", () => {
   });
 });
 
+vi.mock("../utils/helper/loadRazorpay", () => ({
+  loadRazorpay: vi.fn(),
+}));
+
+vi.mock("../services/student/corporateLaunchpadPayment.service", () => ({
+  createCareerLaunchpadOrder: vi.fn(),
+  verifyCareerLaunchpadPayment: vi.fn(),
+}));
+
+import { loadRazorpay } from "../utils/helper/loadRazorpay";
+import {
+  createCareerLaunchpadOrder,
+  verifyCareerLaunchpadPayment,
+} from "../services/student/corporateLaunchpadPayment.service";
+
 describe("CorporateRegistrationModal", () => {
   beforeEach(() => {
     cleanup();
@@ -237,192 +258,50 @@ describe("CorporateRegistrationModal", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("prefills user data and validates every required field", async () => {
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        email: "user@example.com",
-        firstName: "Nitin",
-        lastName: "Yadav",
-      })
+  it("renders pricing details and handles close actions", async () => {
+    const onClose = vi.fn();
+    render(
+      <CorporateRegistrationModal
+        isOpen
+        onClose={onClose}
+        programData={{
+          name: "Corporate Launchpad Pro",
+          price: 150000,
+          registrationCharge: 2000,
+        }}
+      />
     );
+
+    expect(screen.getByText("Complete Your Registration")).toBeInTheDocument();
+    expect(screen.getByText("₹1,50,000")).toBeInTheDocument();
+    expect(screen.getByText("₹2,000")).toBeInTheDocument();
+    expect(screen.getByText("₹1,52,000")).toBeInTheDocument();
+
+    const closeBtn = screen.getByRole("button", { name: /close modal/i });
+    fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("handles payment initiation when clicking Proceed to Pay", async () => {
+    loadRazorpay.mockResolvedValueOnce(false);
 
     render(
       <CorporateRegistrationModal
         isOpen
         onClose={vi.fn()}
+        programData={{ price: 100000, registrationCharge: 1000 }}
       />
     );
 
-    expect(
-      screen.getByDisplayValue("user@example.com")
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByDisplayValue("Nitin Yadav")
-    ).toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /continue registration/i,
-      })
-    );
+    const payBtn = screen.getByRole("button", { name: /proceed to pay/i });
+    fireEvent.click(payBtn);
 
     await waitFor(() => {
-      expect(
-        screen.getByText("Mobile number is required")
-      ).toBeInTheDocument();
+      expect(loadRazorpay).toHaveBeenCalled();
     });
-
-    expect(
-      screen.getByText("Please select your education")
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText("Please select your preferred domain")
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText(
-        "Please confirm the payment and program terms"
-      )
-    ).toBeInTheDocument();
-  });
-
-  it("validates invalid mobile/email and accepts a valid form", async () => {
-    const onClose = vi.fn();
-
-    const { container } = render(
-      <CorporateRegistrationModal
-        isOpen
-        onClose={onClose}
-      />
-    );
-
-    // Let React's custom validation run instead of browser-native validation.
-    container.querySelector("form").noValidate = true;
-
-    fireEvent.change(
-      screen.getByPlaceholderText("Enter your full name"),
-      {
-        target: {
-          name: "fullName",
-          value: "Nitin",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByPlaceholderText("Enter mobile number"),
-      {
-        target: {
-          name: "mobileNumber",
-          value: "123",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByPlaceholderText("you@example.com"),
-      {
-        target: {
-          name: "email",
-          value: "bad",
-        },
-      }
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /continue registration/i,
-      })
-    );
-
-    expect(
-      screen.getByText(/valid 10-digit mobile/i)
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByText(/valid email address/i)
-    ).toBeInTheDocument();
-
-    fireEvent.change(
-      screen.getByPlaceholderText("Enter mobile number"),
-      {
-        target: {
-          name: "mobileNumber",
-          value: "9876543210",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByPlaceholderText("you@example.com"),
-      {
-        target: {
-          name: "email",
-          value: "nitin@example.com",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByRole("combobox", { name: "Education" }),
-      {
-        target: {
-          value: "B.Tech / B.E.",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByRole("combobox", {
-        name: "Preferred Domain",
-      }),
-      {
-        target: {
-          value: "Full Stack Development",
-        },
-      }
-    );
-
-    fireEvent.change(
-      screen.getByRole("combobox", {
-        name: /Payment and program terms/i,
-      }),
-      {
-        target: {
-          value: "confirmed",
-        },
-      }
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /continue registration/i,
-      })
-    );
-
-    await waitFor(() => {
-      expect(onClose).toHaveBeenCalled();
-    });
-
-    const savedDraft = localStorage.getItem(
-  "corporateLaunchpad_draft_nitin@example.com"
-);
-
-expect(savedDraft).not.toBeNull();
-
-expect(JSON.parse(savedDraft)).toEqual(
-  expect.objectContaining({
-    fullName: "Nitin",
-    mobileNumber: "9876543210",
-    email: "nitin@example.com",
-    education: "B.Tech / B.E.",
-    careerDomain: "Full Stack Development",
-    termsAccepted: true,
-  })
-);
   });
 });
 

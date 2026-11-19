@@ -16,11 +16,16 @@ Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn() }, c
 describe("PostLoginSidebar", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     window.innerWidth = 1024;
   });
 
   it("renders navigation, active state, premium section and student id", () => {
-    render(<MemoryRouter initialEntries={["/student/go-premium/internship-program"]}><PostLoginSidebar isOpen /></MemoryRouter>);
+    render(
+      <MemoryRouter initialEntries={["/student/go-premium/internship-program"]}>
+        <PostLoginSidebar isOpen />
+      </MemoryRouter>
+    );
     expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /premium opportunities/i })).toBeInTheDocument();
     expect(screen.getByText("Premium Program")).toBeInTheDocument();
@@ -34,33 +39,49 @@ describe("PostLoginSidebar", () => {
     expect(internshipsLink.className).not.toContain("bg-white/20");
   });
 
-  
-it("supports internal toggle, custom toggle event and clipboard copy", () => {
-  render(
-    <MemoryRouter initialEntries={["/student/dashboard"]}>
-      <PostLoginSidebar />
-    </MemoryRouter>
-  );
-
-  // Initially collapsed.
-  expect(screen.queryByText("Premium Program")).not.toBeInTheDocument();
-
-  // Trigger the custom sidebar toggle inside act().
-  act(() => {
-    window.dispatchEvent(new Event("toggle-sidebar"));
+  it("checks internshipEnrollment fallback from localStorage", () => {
+    localStorage.removeItem("internshipProgramEnrolled");
+    localStorage.setItem("internshipEnrollment", "true");
+    render(
+      <MemoryRouter initialEntries={["/student/go-premium/internship-program"]}>
+        <PostLoginSidebar isOpen />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("link", { name: /internship program/i })).toHaveAttribute(
+      "href",
+      "/student/go-premium/internship-program/enrolled"
+    );
   });
 
-  // Copy Student ID from the expanded sidebar.
-  fireEvent.click(screen.getByTitle("Copy Student ID"));
+  it("supports internal toggle, custom toggle event and clipboard copy", () => {
+    render(
+      <MemoryRouter initialEntries={["/student/dashboard"]}>
+        <PostLoginSidebar />
+      </MemoryRouter>
+    );
 
-  expect(navigator.clipboard.writeText).toHaveBeenCalledWith("HS-123");
-});
+    // Initially collapsed.
+    expect(screen.queryByText("Premium Program")).not.toBeInTheDocument();
 
+    // Trigger the custom sidebar toggle inside act().
+    act(() => {
+      window.dispatchEvent(new Event("toggle-sidebar"));
+    });
+
+    // Copy Student ID from the expanded sidebar.
+    fireEvent.click(screen.getByTitle("Copy Student ID"));
+
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith("HS-123");
+  });
 
   it("calls the provided onToggle callback and closes on mobile nav click", () => {
     const onToggle = vi.fn();
     window.innerWidth = 500;
-    render(<MemoryRouter initialEntries={["/student/applications"]}><PostLoginSidebar isOpen onToggle={onToggle} /></MemoryRouter>);
+    render(
+      <MemoryRouter initialEntries={["/student/applications"]}>
+        <PostLoginSidebar isOpen onToggle={onToggle} />
+      </MemoryRouter>
+    );
     fireEvent.click(screen.getByRole("link", { name: /applications/i }));
     expect(onToggle).toHaveBeenCalled();
   });

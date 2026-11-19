@@ -1,151 +1,193 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Check, ArrowRight, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getRecruiterPlans, getRecruiterQuota } from "../../../services/recuriter/recruiter-profile";
-
-const FREE_FEATURES = [
-  "5 job or internship posts per month",
-  "30-day visibility per post",
-  "Up to 50 applications per post",
-  "Candidate profiles and applications",
-  "Shortlisting and candidate status management",
-  "Standard support",
-];
-
-const STARTER_FEATURES = [
-  { text: "Unlimited applications per job posting", boldPart: "Unlimited applications" },
-  { text: "Job promotion included to improve visibility", boldPart: "Job promotion included" },
-  { text: "30-day job post visibility", boldPart: "" },
-  { text: "Candidate profile and resume access", boldPart: "" },
-  { text: "Featured job visibility", boldPart: "" },
-  { text: "Shortlisting and candidate status management", boldPart: "" },
-  { text: "Priority support", boldPart: "" },
-];
-
-const COMPARISON_ROWS = [
-  {
-    feature: "Price",
-    free: "₹0/month",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "₹2,999/job",
-    starterType: "text",
-    starterClass: "text-slate-900 font-bold",
-  },
-  {
-    feature: "Job & internship posts",
-    free: "5 per month",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "Per paid posting",
-    starterType: "text",
-    starterClass: "text-slate-600 font-normal",
-  },
-  {
-    feature: "Job visibility",
-    free: "30 days",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "30 days",
-    starterType: "text",
-    starterClass: "text-slate-600 font-normal",
-  },
-  {
-    feature: "Application limit",
-    free: "Up to 50 per post",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "Unlimited",
-    starterType: "text",
-    starterClass: "text-slate-900 font-bold",
-  },
-  {
-    feature: "Job promotion",
-    free: "Not included",
-    freeType: "text",
-    freeClass: "text-slate-400 font-normal",
-    starter: "Included",
-    starterType: "check",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-  {
-    feature: "Candidate profiles",
-    free: "Included",
-    freeType: "check",
-    freeClass: "text-emerald-600 font-semibold",
-    starter: "Included",
-    starterType: "check",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-  {
-    feature: "Resume access",
-    free: "According to Free access rules",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "Included",
-    starterType: "check",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-  {
-    feature: "Featured job visibility",
-    free: "Included",
-    freeType: "check",
-    freeClass: "text-emerald-600 font-semibold",
-    starter: "Included",
-    starterType: "check",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-  {
-    feature: "Shortlisting & status management",
-    free: "Included",
-    freeType: "check",
-    freeClass: "text-emerald-600 font-semibold",
-    starter: "Included",
-    starterType: "check",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-  {
-    feature: "Support",
-    free: "Standard",
-    freeType: "text",
-    freeClass: "text-slate-600 font-normal",
-    starter: "Priority",
-    starterType: "text",
-    starterClass: "text-emerald-600 font-semibold",
-  },
-];
-
-const FAQS = [
-  {
-    question: "Is Starter a monthly subscription?",
-    answer:
-      "No. Starter costs ₹2,999 for each job posting, as a one-time payment. It is not a monthly subscription.",
-  },
-  {
-    question: "How long will my job stay visible?",
-    answer: "Both Free and Starter job posts remain visible for 30 days.",
-  },
-  {
-    question: "What does unlimited applications mean?",
-    answer:
-      "Starter has no plan-based cap on applications per job. Actual applications depend on candidate interest.",
-  },
-  {
-    question: "Can I continue using the Free plan?",
-    answer:
-      "Yes. You can continue posting within your Free plan allowance without purchasing Starter.",
-  },
-];
+import useProgramPricing from "../../../hooks/useProgramPricing";
 
 export default function Pricing() {
   const navigate = useNavigate();
   const [currentPlan, setCurrentPlan] = useState("Free");
   const [quota, setQuota] = useState(null);
+  const [serverPlans, setServerPlans] = useState([]);
+  const { freeJobPost, paidJobPost } = useProgramPricing();
+
+  const freeServerPlan = serverPlans.find((p) => p.id === "free" || p.name?.toLowerCase() === "free");
+  const starterServerPlan = serverPlans.find((p) => p.id === "starter" || p.name?.toLowerCase() === "starter");
+
+  const freePostsCount = freeJobPost?.jobPostsPerMonth ?? freeServerPlan?.postsPerMonth ?? 5;
+  const freeDuration = freeJobPost?.postLiveDuration ?? freeServerPlan?.visibilityDays ?? 30;
+  const freeAppsCount = freeJobPost?.applicationsPerJob ?? freeServerPlan?.applicationsPerPost ?? 50;
+
+  let starterPrice = 2999;
+  if (paidJobPost?.price != null) {
+    starterPrice = Number(paidJobPost.price);
+  } else if (starterServerPlan?.price != null) {
+    starterPrice = Number(starterServerPlan.price);
+  }
+  const formattedStarterPrice = `₹${starterPrice.toLocaleString("en-IN")}`;
+  const starterDuration = paidJobPost?.visibilityDuration ?? starterServerPlan?.visibilityDays ?? 30;
+  const starterApps = String(paidJobPost?.applicationsPerJob ?? starterServerPlan?.applicationsPerPost ?? "Unlimited");
+
+  const freeFeatures = useMemo(
+    () => [
+      `${freePostsCount} job or internship posts per month`,
+      `${freeDuration}-day visibility per post`,
+      `Up to ${freeAppsCount} applications per post`,
+      "Candidate profiles and applications",
+      "Shortlisting and candidate status management",
+      "Standard support",
+    ],
+    [freePostsCount, freeDuration, freeAppsCount]
+  );
+
+  const starterFeatures = useMemo(
+    () => [
+      {
+        text: starterApps.toLowerCase().includes("unlimited")
+          ? "Unlimited applications per job posting"
+          : `Up to ${starterApps} applications per job posting`,
+        boldPart: starterApps.toLowerCase().includes("unlimited") ? "Unlimited applications" : "",
+      },
+      { text: "Job promotion included to improve visibility", boldPart: "Job promotion included" },
+      { text: `${starterDuration}-day job post visibility`, boldPart: "" },
+      { text: "Candidate profile and resume access", boldPart: "" },
+      { text: "Featured job visibility", boldPart: "" },
+      { text: "Shortlisting and candidate status management", boldPart: "" },
+      { text: "Priority support", boldPart: "" },
+    ],
+    [starterApps, starterDuration]
+  );
+
+  const comparisonRows = useMemo(
+    () => [
+      {
+        feature: "Price",
+        free: "₹0/month",
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: `${formattedStarterPrice}/job`,
+        starterType: "text",
+        starterClass: "text-slate-900 font-bold",
+      },
+      {
+        feature: "Job & internship posts",
+        free: `${freePostsCount} per month`,
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: "Per paid posting",
+        starterType: "text",
+        starterClass: "text-slate-600 font-normal",
+      },
+      {
+        feature: "Job visibility",
+        free: `${freeDuration} days`,
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: `${starterDuration} days`,
+        starterType: "text",
+        starterClass: "text-slate-600 font-normal",
+      },
+      {
+        feature: "Application limit",
+        free: `Up to ${freeAppsCount} per post`,
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: starterApps,
+        starterType: "text",
+        starterClass: "text-slate-900 font-bold",
+      },
+      {
+        feature: "Job promotion",
+        free: "Not included",
+        freeType: "text",
+        freeClass: "text-slate-400 font-normal",
+        starter: "Included",
+        starterType: "check",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+      {
+        feature: "Candidate profiles",
+        free: "Included",
+        freeType: "check",
+        freeClass: "text-emerald-600 font-semibold",
+        starter: "Included",
+        starterType: "check",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+      {
+        feature: "Resume access",
+        free: "According to Free access rules",
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: "Included",
+        starterType: "check",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+      {
+        feature: "Featured job visibility",
+        free: "Included",
+        freeType: "check",
+        freeClass: "text-emerald-600 font-semibold",
+        starter: "Included",
+        starterType: "check",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+      {
+        feature: "Shortlisting & status management",
+        free: "Included",
+        freeType: "check",
+        freeClass: "text-emerald-600 font-semibold",
+        starter: "Included",
+        starterType: "check",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+      {
+        feature: "Support",
+        free: "Standard",
+        freeType: "text",
+        freeClass: "text-slate-600 font-normal",
+        starter: "Priority",
+        starterType: "text",
+        starterClass: "text-emerald-600 font-semibold",
+      },
+    ],
+    [formattedStarterPrice, freePostsCount, freeDuration, starterDuration, freeAppsCount, starterApps]
+  );
+
+  const faqs = useMemo(
+    () => [
+      {
+        question: "Is Starter a monthly subscription?",
+        answer: `No. Starter costs ${formattedStarterPrice} for each job posting, as a one-time payment. It is not a monthly subscription.`,
+      },
+      {
+        question: "How long will my job stay visible?",
+        answer: `Free job posts remain visible for ${freeDuration} days, and Starter posts remain visible for ${starterDuration} days.`,
+      },
+      {
+        question: "What does unlimited applications mean?",
+        answer:
+          "Starter has no plan-based cap on applications per job. Actual applications depend on candidate interest.",
+      },
+      {
+        question: "Can I continue using the Free plan?",
+        answer:
+          "Yes. You can continue posting within your Free plan allowance without purchasing Starter.",
+      },
+    ],
+    [formattedStarterPrice, freeDuration, starterDuration]
+  );
 
   useEffect(() => {
     let isMounted = true;
-    Promise.allSettled([getRecruiterPlans(), getRecruiterQuota()]).then(([plansRes, quotaRes]) => {
+    void Promise.allSettled([getRecruiterPlans(), getRecruiterQuota()]).then(([plansRes, quotaRes]) => {
       if (!isMounted) return;
+      if (plansRes.status === "fulfilled" && plansRes.value?.success) {
+        const rawPlans = plansRes.value.data?.data || plansRes.value.data;
+        if (Array.isArray(rawPlans)) {
+          setServerPlans(rawPlans);
+        }
+      }
       if (quotaRes.status === "fulfilled" && quotaRes.value?.success) {
         const q = quotaRes.value.data?.data || quotaRes.value.data;
         if (q) {
@@ -175,7 +217,7 @@ export default function Pricing() {
           Current Plan: <span className="font-bold text-slate-900">{currentPlan}</span>
           {quota && quota.remaining !== undefined && (
             <span className="text-slate-500 font-normal ml-1.5">
-              ({quota.remaining} of {quota.total || 5} free posts left)
+              ({quota.remaining} of {quota.total || freePostsCount} free posts left)
             </span>
           )}
         </div>
@@ -205,7 +247,7 @@ export default function Pricing() {
                 WHAT'S INCLUDED
               </p>
               <ul className="space-y-2.5">
-                {FREE_FEATURES.map((item, idx) => (
+                {freeFeatures.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
                     <Check size={14} className="text-emerald-500 shrink-0 mt-0.5" strokeWidth={2.5} />
                     <span className="leading-snug">{item}</span>
@@ -218,7 +260,7 @@ export default function Pricing() {
           <div className="mt-6 pt-2">
             <button
               type="button"
-              onClick={() => navigate("/recruiter/post-job")}
+              onClick={() => navigate("/recruiter/post-job", { state: { plan: "free" } })}
               className="w-full py-2.5 rounded-xl border border-[#D0E2FF] text-[#1D61E7] font-semibold text-xs sm:text-sm hover:bg-blue-50/50 transition-all cursor-pointer text-center"
             >
               Post Jobs Free
@@ -238,7 +280,7 @@ export default function Pricing() {
             </div>
 
             <div className="mt-3">
-              <div className="text-3xl font-bold text-slate-900 tracking-tight">₹2,999</div>
+              <div className="text-3xl font-bold text-slate-900 tracking-tight">{formattedStarterPrice}</div>
               <p className="text-xs text-slate-500 font-normal mt-0.5">
                 Per job posting · One-time payment
               </p>
@@ -253,7 +295,7 @@ export default function Pricing() {
                 EVERYTHING IN FREE, PLUS
               </p>
               <ul className="space-y-2.5">
-                {STARTER_FEATURES.map((item, idx) => (
+                {starterFeatures.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-600">
                     <div className="w-4 h-4 rounded-full bg-[#EBF2FE] text-[#1D61E7] flex items-center justify-center shrink-0 mt-0.5">
                       <Check size={10} strokeWidth={3} />
@@ -277,7 +319,7 @@ export default function Pricing() {
           <div className="mt-6 pt-2">
             <button
               type="button"
-              onClick={() => navigate("/recruiter/post-job")}
+              onClick={() => navigate("/recruiter/post-job", { state: { plan: "starter" } })}
               className="w-full py-2.5 rounded-xl bg-[#1D61E7] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer text-center active:scale-[0.99] flex items-center justify-center gap-1.5"
             >
               <span>Post a Job with Starter</span>
@@ -310,7 +352,7 @@ export default function Pricing() {
 
           {/* Table Data Rows */}
           <div className="divide-y divide-slate-100 text-xs sm:text-sm">
-            {COMPARISON_ROWS.map((row, index) => (
+            {comparisonRows.map((row, index) => (
               <div
                 key={index}
                 className="grid grid-cols-12 py-3 px-5 sm:px-6 items-center hover:bg-slate-50/40 transition-colors"
@@ -359,7 +401,7 @@ export default function Pricing() {
 
         {/* 2x2 FAQ Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {FAQS.map((faq, idx) => (
+          {faqs.map((faq, idx) => (
             <div
               key={idx}
               className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-2xs hover:border-slate-300 transition-colors"
@@ -375,7 +417,7 @@ export default function Pricing() {
           <Info size={15} className="text-slate-400 shrink-0 mt-0.5" />
           <p>
             <span className="font-semibold text-slate-700">Note: </span>
-            Starter pricing is charged per job posting. Each Starter post has 30-day visibility. Taxes,
+            Starter pricing is charged per job posting. Each Starter post has {starterDuration}-day visibility. Taxes,
             if applicable, will be shown before payment. Promotional placement and candidate access are
             subject to HireShala&apos;s platform policies.
           </p>

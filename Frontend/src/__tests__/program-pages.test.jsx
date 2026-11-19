@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 
 const hookMock = vi.fn();
 vi.mock("../hooks/useProgramPricing", () => ({ default: () => hookMock() }));
@@ -71,7 +72,11 @@ describe("StudentInternshipProgram page", () => {
     const scrollIntoView = vi.fn();
     document.body.innerHTML = '<div id="how-it-works-section"></div>';
     document.getElementById("how-it-works-section").scrollIntoView = scrollIntoView;
-    render(<StudentInternshipProgram />);
+    render(
+      <MemoryRouter>
+        <StudentInternshipProgram />
+      </MemoryRouter>
+    );
     fireEvent.click(screen.getByRole("button", { name: "intern enroll" }));
     expect(screen.getByText("Enrollment Modal")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "close enrollment" }));
@@ -81,7 +86,11 @@ describe("StudentInternshipProgram page", () => {
 
   it("shows the disabled notice when internship enrollment is closed", () => {
     hookMock.mockReturnValue({ internshipProgram: { ...intern, isActive: false } });
-    render(<StudentInternshipProgram />);
+    render(
+      <MemoryRouter>
+        <StudentInternshipProgram />
+      </MemoryRouter>
+    );
     fireEvent.click(screen.getByRole("button", { name: "intern enroll" }));
     expect(screen.getByTestId("disabled-modal")).toHaveTextContent("Closed");
   });

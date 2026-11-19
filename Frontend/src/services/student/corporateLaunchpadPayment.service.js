@@ -1,0 +1,31 @@
+import PrivateApi from "../../utils/privateApi";
+
+/**
+ * Get payment quote for Corporate Launchpad.
+ */
+export const getCareerLaunchpadQuote = async () =>
+  PrivateApi.get("/premium/corporate-launchpad/payment/quote");
+
+/**
+ * Create Razorpay order for Corporate Launchpad.
+ */
+export const createCareerLaunchpadOrder = async () =>
+  PrivateApi.post("/premium/corporate-launchpad/payment/order");
+
+/**
+ * Verify Razorpay payment for Corporate Launchpad.
+ */
+export const verifyCareerLaunchpadPayment = async ({
+  razorpay_order_id,
+  razorpay_payment_id,
+  razorpay_signature,
+}) => {
+  if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+    throw new Error("Incomplete Razorpay payment information.");
+  }
+  return PrivateApi.post("/premium/corporate-launchpad/payment/verify", {
+    razorpay_order_id,
+    razorpay_payment_id,
+    razorpay_signature,
+  });
+};

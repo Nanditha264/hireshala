@@ -26,9 +26,12 @@ export const SECTION_FIELD_CONFIG = {
   { key: "programName", label: "Program name", type: "text", fullWidth: true },
   { key: "description", label: "Program details", type: "textarea", fullWidth: true },
   ],
-  careerSupport: [],
+  careerSupport: [
+    { key: "description", label: "Program overview / description", type: "textarea", fullWidth: true, helpText: "Summary shown on candidate career support cards." },
+  ],
   premiumOpportunities: [
     { key: "feePerApplication", label: "Fee per application", type: "currency", prefix: "₹" },
+    { key: "description", label: "Opportunity description", type: "textarea", fullWidth: true, helpText: "Description shown on homepage & candidate opportunity cards." },
   ],
 };
 
@@ -91,15 +94,62 @@ export const initialPricingData = {
   careerSupport: {
     id: "careerSupport",
     title: "Career Support",
-    subtitle: "Independent plan pricing and availability.",
+    subtitle: "Independent plan pricing, features, and availability.",
     iconType: "careerSupport",
     section: "candidate",
     isAvailable: true,
     plans: {
-      oneMonth: { price: 199, isAvailable: true, label: "1 month plan" },
-      threeMonths: { price: 499, isAvailable: true, label: "3 months plan" },
-      sixMonths: { price: 599, isAvailable: true, label: "6 months plan" },
-      oneYear: { price: 999, isAvailable: true, label: "1 year plan" },
+      oneMonth: {
+        price: 199,
+        isAvailable: true,
+        label: "1 month plan",
+        description: "Ongoing support for 1 month.",
+        features: [
+          "Resume & Profile Support",
+          "1 on 1 Career Guidance",
+          "Direct WhatsApp & Call Support",
+          "Opportunity Updates",
+        ],
+      },
+      threeMonths: {
+        price: 499,
+        isAvailable: true,
+        label: "3 months plan",
+        description: "Ongoing support for 3 months.",
+        features: [
+          "Full Resume & ATS Optimization",
+          "1 on 1 Career Guidance",
+          "Curated Opportunity Updates",
+          "Interview Preparation",
+          "Direct WhatsApp & Call Support",
+        ],
+      },
+      sixMonths: {
+        price: 599,
+        isAvailable: true,
+        label: "6 months plan",
+        description: "Ongoing support for 6 months.",
+        features: [
+          "Full ATS Resume Rebuild",
+          "Regular 1 on 1 Mentorship",
+          "Priority Opportunity Updates",
+          "Mock Interviews & Feedback",
+          "Direct WhatsApp & Call Support",
+        ],
+      },
+      oneYear: {
+        price: 999,
+        isAvailable: true,
+        label: "1 year plan",
+        description: "Ongoing support for 12 months.",
+        features: [
+          "Complete Career Transformation",
+          "Unlimited 1 on 1 Guidance Sessions",
+          "Priority Placement Assistance",
+          "Mock Interviews & Feedback",
+          "Dedicated Career Mentor",
+        ],
+      },
     },
     disabledDescription: "Career Support plans are currently unavailable for new subscriptions.",
   },
@@ -111,6 +161,7 @@ export const initialPricingData = {
     section: "candidate",
     isAvailable: true,
     feePerApplication: 299,
+    description: "Get end-to-end hiring support from application to joining.",
     disabledDescription: "Premium Opportunity applications are temporarily disabled. Please check regular listings.",
   },
 };

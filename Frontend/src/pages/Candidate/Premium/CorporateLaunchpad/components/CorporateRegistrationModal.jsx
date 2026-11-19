@@ -1,336 +1,252 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import Select from "../../../../../components/Common_ui/Select/Select";
-
-const EDUCATION_OPTIONS = [
-  "B.Tech / B.E.",
-  "BCA / MCA",
-  "B.Sc / M.Sc",
-  "B.Com / M.Com",
-  "BBA / MBA",
-  "Diploma",
-  "Other Degree",
-];
-
-const DOMAIN_OPTIONS = [
-  "Full Stack Development",
-  "Frontend Development",
-  "Backend Development",
-  "Data Analytics & AI",
-  "Digital Marketing",
-  "UI/UX Design",
-  "Quality Assurance / Testing",
-  "Other",
-];
+import { loadRazorpay } from "../../../../../utils/helper/loadRazorpay";
+import {
+  createCareerLaunchpadOrder,
+  verifyCareerLaunchpadPayment,
+} from "../../../../../services/student/corporateLaunchpadPayment.service";
 
 export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
-  const totalAmount = programData?.price ?? 120000;
-  const registrationCharge = programData?.registrationCharge ?? 1000;
+  const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
+  const price = programData?.price != null ? Number(programData.price) : 120000;
+  const regFee = programData?.registrationCharge != null ? Number(programData.registrationCharge) : 1000;
+  const totalAmount = price + regFee;
 
-  const termsOptions = [
-    {
-      label: `I understand the ${formattedReg} registration fee is part of the ${formattedTotal} total program fee.`,
-      value: "confirmed",
-    },
-  ];
-
-  const [formData, setFormData] = useState({
-    fullName: "",
-    mobileNumber: "",
-    email: "",
-    education: "",
-    preferredDomain: "",
-    termsConfirmed: "",
-  });
-  const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState({});
+  const formattedTotal = `₹${totalAmount.toLocaleString("en-IN")}`;
+  const formattedPrice = `₹${price.toLocaleString("en-IN")}`;
+  const formattedReg = `₹${regFee.toLocaleString("en-IN")}`;
+  const programName = programData?.name || "Corporate Launchpad";
 
   useEffect(() => {
-    if (isOpen) {
-      let savedEmail = "";
-      let savedName = "";
-      try {
-        const userStr = localStorage.getItem("user");
-        if (userStr) {
-          const user = JSON.parse(userStr);
-          savedEmail = user.email || "";
-          savedName = user.name || `${user.firstName || ""} ${user.lastName || ""}`.trim();
-        }
-        if (!savedEmail) {
-          const signupInfo = localStorage.getItem("candidate-signup-info");
-          if (signupInfo) {
-            const parsed = JSON.parse(signupInfo);
-            savedEmail = parsed.email || "";
-            if (!savedName) {
-              savedName = `${parsed.firstName || ""} ${parsed.lastName || ""}`.trim();
-            }
-          }
-        }
-        if (!savedName) {
-          const first = localStorage.getItem("candidate-firstName") || "";
-          const last = localStorage.getItem("candidate-lastName") || "";
-          savedName = `${first} ${last}`.trim();
-        }
-      } catch (e) {
-        console.error("Error reading saved user info:", e);
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && isOpen && !isSubmitting) {
+        onClose();
       }
+    };
 
-      setFormData((prev) => ({
-        ...prev,
-        fullName: prev.fullName || savedName,
-        email: prev.email || savedEmail,
-      }));
-      setErrors({});
-    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
+  const handlePayment = async () => {
+    if (isSubmitting) return;
 
-  const validate = () => {
-    const newErrors = {};
-    if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
-    if (!formData.mobileNumber.trim()) {
-      newErrors.mobileNumber = "Mobile number is required";
-    } else {
-      const digits = formData.mobileNumber.replace(/\D/g, "");
-      if (digits.length !== 10 && !(digits.length === 12 && digits.startsWith("91"))) {
-        newErrors.mobileNumber = "Please enter a valid 10-digit mobile number";
-      }
-    }
-    if (!formData.email.trim()) {
-      newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-      newErrors.email = "Please enter a valid email address";
-    }
-    if (!formData.education) newErrors.education = "Please select your education";
-    if (!formData.preferredDomain)
-      newErrors.preferredDomain = "Please select your preferred domain";
-    if (!formData.termsConfirmed)
-      newErrors.termsConfirmed = "Please confirm the payment and program terms";
+    setIsSubmitting(true);
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-
-    setLoading(true);
     try {
-      const email =
-        formData.email.trim() ||
-        "guest";
-      const userDraftKey = `corporateLaunchpad_draft_${email.toLowerCase().trim()}`;
+      const sdkLoaded = await loadRazorpay();
 
-      const existingDraft = localStorage.getItem(userDraftKey);
-      let draftObj = {};
-      if (existingDraft) {
-        try {
-          draftObj = JSON.parse(existingDraft);
-        } catch {
-          draftObj = {};
-        }
+      if (!sdkLoaded) {
+        throw new Error(
+          "Could not load the payment window. Check your internet connection and try again."
+        );
       }
 
-      const updatedDraft = {
-        ...draftObj,
-        careerDomain: formData.preferredDomain,
-        fullName: formData.fullName,
-        mobileNumber: formData.mobileNumber,
-        email: formData.email,
-        education: formData.education,
-        termsAccepted: true,
-      };
+      // Backend determines the payment amount (price + registrationCharge).
+      const paymentResp = await createCareerLaunchpadOrder();
+      const order = paymentResp?.data?.data;
 
-      localStorage.setItem(userDraftKey, JSON.stringify(updatedDraft));
-      toast.success("Registration details submitted successfully! Our team will contact you shortly.");
-      onClose();
-    } catch (err) {
-      console.error("Error submitting registration:", err);
-      toast.error("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
+      if (!paymentResp?.data?.success || !order?.id) {
+        throw new Error(
+          paymentResp?.data?.message ||
+            "Could not start the payment. Please try again."
+        );
+      }
+
+      const razorpayKey =
+        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+      if (!razorpayKey) {
+        throw new Error(
+          "Online payment is not configured. Please contact support."
+        );
+      }
+
+      const razorpay = new window.Razorpay({
+        key: razorpayKey,
+        amount: order.amount,
+        currency: order.currency || "INR",
+        name: "Hireshala",
+        description: "Corporate Launchpad Program Enrollment",
+        order_id: order.id,
+        theme: {
+          color: "#0052CC",
+        },
+
+        modal: {
+          ondismiss: () => {
+            setIsSubmitting(false);
+            toast("Payment cancelled. You have not been charged.");
+          },
+        },
+
+        handler: async (razorpayResponse) => {
+          try {
+            const verifyResp =
+              await verifyCareerLaunchpadPayment({
+                razorpay_order_id:
+                  razorpayResponse.razorpay_order_id,
+                razorpay_payment_id:
+                  razorpayResponse.razorpay_payment_id,
+                razorpay_signature:
+                  razorpayResponse.razorpay_signature,
+              });
+
+            if (!verifyResp?.data?.success) {
+              throw new Error(
+                verifyResp?.data?.message ||
+                  "Payment verification failed."
+              );
+            }
+
+            toast.success(
+              "Payment successful! Complete your application.",
+              { duration: 5000 }
+            );
+
+            onClose();
+            navigate(
+              "/candidate/premium/corporate-launchpad/apply",
+              { replace: true }
+            );
+          } catch (error) {
+            console.error(
+              "Corporate Launchpad payment verification error:",
+              error
+            );
+
+            toast.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Payment verification failed. If your account was charged, please contact support.",
+              { duration: 6000 }
+            );
+          } finally {
+            setIsSubmitting(false);
+          }
+        },
+      });
+
+      razorpay.on("payment.failed", (response) => {
+        setIsSubmitting(false);
+
+        toast.error(
+          response?.error?.description ||
+            "Razorpay payment failed. Please try again."
+        );
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error("Corporate Launchpad payment error:", error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "An error occurred while starting the payment."
+      );
+
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-[560px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp"
-        onClick={(e) => e.stopPropagation()}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+      <button
+        type="button"
+        aria-label="Dismiss backdrop"
+        tabIndex={-1}
+        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm cursor-default border-0"
+        onClick={!isSubmitting ? onClose : undefined}
+      />
+      <dialog
+        open
+        className="relative w-full max-w-[520px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70 m-0 z-10"
+        aria-labelledby="corporate-enrollment-title"
       >
-        {/* Header */}
-        <div className="p-6 sm:p-7 pb-4 sm:pb-5 flex items-start justify-between gap-4 border-b border-slate-100 rounded-t-3xl bg-white">
-          <div>
-            <h2 className="font-bold text-2xl sm:text-[26px] text-slate-900 tracking-tight leading-tight">
-              Corporate Launchpad Registration
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-slate-500 font-normal">
-              Share your details to begin your registration.
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EEF4FF] border border-blue-100 text-[#0052CC] font-bold text-[11px] tracking-wider uppercase">
+            CORPORATE LAUNCHPAD
+          </span>
+
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-xl border border-slate-200/80 flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+            disabled={isSubmitting}
+            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center disabled:opacity-50 transition-colors"
+            aria-label="Close modal"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 sm:p-7 pt-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full Name */}
-            <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="Enter your full name"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.fullName ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
-              />
-              {errors.fullName && (
-                <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.fullName}</p>
-              )}
-            </div>
+        <h2
+          id="corporate-enrollment-title"
+          className="font-black text-2xl sm:text-[28px] text-[#0F172A] tracking-[-0.025em] leading-tight mt-5"
+        >
+          Complete Your Registration
+        </h2>
 
-            {/* Mobile Number */}
-            <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-                Mobile Number *
-              </label>
-              <input
-                type="tel"
-                name="mobileNumber"
-                value={formData.mobileNumber}
-                onChange={handleChange}
-                placeholder="Enter mobile number"
-                className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.mobileNumber ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                  } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
-              />
-              {errors.mobileNumber && (
-                <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.mobileNumber}</p>
-              )}
-            </div>
+        <p className="mt-3 text-sm text-[#475569] leading-relaxed">
+          Enroll in the <strong className="text-slate-900">{programName}</strong>. Total payment includes the registration fee and program fee.
+        </p>
+
+        {/* Breakdown box */}
+        <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs sm:text-sm">
+          <div className="flex justify-between text-slate-600">
+            <span>Program Fee</span>
+            <span className="font-semibold text-slate-900">{formattedPrice}</span>
           </div>
-
-          {/* Email Address */}
-          <div>
-            <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
-              Email Address *
-            </label>
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              className={`w-full h-11 px-3.5 text-xs sm:text-sm rounded-xl border ${errors.email ? "border-red-400 focus:border-red-500" : "border-slate-200 focus:border-[#2563EB]"
-                } bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none transition-colors`}
-            />
-            {errors.email && (
-              <p className="mt-1 text-[11px] text-red-500 font-medium">{errors.email}</p>
-            )}
+          <div className="flex justify-between text-slate-600">
+            <span>Registration Charge</span>
+            <span className="font-semibold text-slate-900">{formattedReg}</span>
           </div>
-
-          {/* Education & Preferred Domain */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-20">
-            <Select
-              label="Education"
-              required
-              value={formData.education}
-              onChange={(val) => {
-                setFormData((prev) => ({ ...prev, education: val }));
-                if (errors.education) setErrors((prev) => ({ ...prev, education: "" }));
-              }}
-              options={EDUCATION_OPTIONS}
-              placeholder="Select education"
-              error={errors.education}
-            />
-
-            <Select
-              label="Preferred Domain"
-              required
-              value={formData.preferredDomain}
-              onChange={(val) => {
-                setFormData((prev) => ({ ...prev, preferredDomain: val }));
-                if (errors.preferredDomain) setErrors((prev) => ({ ...prev, preferredDomain: "" }));
-              }}
-              options={DOMAIN_OPTIONS}
-              placeholder="Select domain"
-              error={errors.preferredDomain}
-            />
+          <div className="border-t border-slate-200 pt-2 flex justify-between font-bold text-slate-900">
+            <span>Total Payable Now</span>
+            <span className="text-[#0052CC] text-base">{formattedTotal}</span>
           </div>
+        </div>
 
-          {/* Payment and program terms */}
-          <div className="relative ">
-            <Select
-              label="Payment and program terms"
-              required
-              value={formData.termsConfirmed}
-              onChange={(val) => {
-                setFormData((prev) => ({ ...prev, termsConfirmed: val }));
-                if (errors.termsConfirmed) setErrors((prev) => ({ ...prev, termsConfirmed: "" }));
-              }}
-              options={termsOptions}
-              placeholder="Please confirm"
-              error={errors.termsConfirmed}
-              dropdownPosition="top"
-            />
-          </div>
+        <p className="mt-3 text-xs sm:text-sm text-[#64748B] leading-relaxed">
+          After successful payment, you will be redirected to the application form to complete your onboarding details.
+        </p>
 
-          {/* Footer Actions */}
-          <div className="pt-3 flex items-center justify-end gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              className="h-11 px-6 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="h-11 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-[0_4px_15px_rgba(37,99,235,0.25)] transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin stroke-[2.5]" />
-                  <span>Loading...</span>
-                </>
-              ) : (
-                <>
-                  <span>Continue Registration</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
+        <button
+          type="button"
+          onClick={handlePayment}
+          disabled={isSubmitting}
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full shadow-[0_4px_14px_rgba(0,82,204,0.25)] hover:shadow-[0_6px_20px_rgba(0,82,204,0.35)] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="animate-spin" size={19} />
+              Processing Payment...
+            </>
+          ) : (
+            <>
+              Proceed to Pay {formattedTotal}
+              <ArrowRight size={17} />
+            </>
+          )}
+        </button>
+      </dialog>
     </div>
   );
 }

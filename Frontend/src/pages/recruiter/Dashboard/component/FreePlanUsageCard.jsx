@@ -18,7 +18,7 @@ const FreePlanUsageCard = ({
     if (onPaidPostClick) {
       onPaidPostClick();
     } else {
-      navigate("/recruiter/post-job");
+      navigate("/recruiter/post-job", { state: { plan: "starter" } });
     }
   };
 

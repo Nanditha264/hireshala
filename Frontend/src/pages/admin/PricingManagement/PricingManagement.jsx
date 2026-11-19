@@ -8,61 +8,140 @@ import {
   getAdminPricingModels,
   updateAdminPricingModel,
 } from "../../../services/programPricing.service";
+import { fetchProgramPricingData } from "../../../hooks/useProgramPricing";
 
 const PROGRAM_KEYS = {
   internshipProgram: "INTERNSHIP_PROGRAM",
   corporateLaunchpad: "CAREER_LAUNCHPAD",
+  careerSupport: "CAREER_GUIDANCE",
+  premiumOpportunities: "PREMIUM_OPPORTUNITY",
+  freeJobPost: "FREE_JOB_POST",
+  paidJobPost: "PAID_JOB_POST",
 };
 
 const mapApiPricingToSection = (pricing, sectionId) => {
   if (sectionId === "internshipProgram") {
     return {
-      title: pricing.name,
-      programName: pricing.name,
+      title: pricing.name || "Internship Program",
+      programName: pricing.name || "Internship Program",
       programAmount: pricing.price ?? "",
       selectionTimeline: pricing.selectionTimeline ?? "",
       description: pricing.description ?? "",
-      isAvailable: pricing.isActive,
+      isAvailable: pricing.isActive !== false,
       disabledDescription: pricing.disabledDescription ?? "",
     };
   }
 
-  return {
-    title: pricing.name,
-    programName: pricing.name,
-    totalAmount: pricing.price ?? "",
-    programDuration: pricing.programDuration ?? "",
-    registrationCharge: pricing.registrationCharge ?? 0,
-    candidateWaitlist: pricing.candidateWaitlist ?? 500,
-    deploymentCommitment: pricing.deploymentCommitment ?? 60,
-    description: pricing.description ?? "",
-    isAvailable: pricing.isActive,
-    disabledDescription: pricing.disabledDescription ?? "",
-  };
+  if (sectionId === "corporateLaunchpad") {
+    return {
+      title: pricing.name || "Corporate Launchpad",
+      programName: pricing.name || "Corporate Launchpad",
+      totalAmount: pricing.price ?? "",
+      programDuration: pricing.programDuration ?? "",
+      registrationCharge: pricing.registrationCharge ?? 0,
+      candidateWaitlist: pricing.candidateWaitlist ?? 500,
+      deploymentCommitment: pricing.deploymentCommitment ?? 60,
+      description: pricing.description ?? "",
+      isAvailable: pricing.isActive !== false,
+      disabledDescription: pricing.disabledDescription ?? "",
+    };
+  }
+
+  if (sectionId === "careerSupport") {
+    return {
+      title: pricing.name || "Career Support",
+      description: pricing.description ?? "",
+      isAvailable: pricing.isActive !== false,
+      disabledDescription: pricing.disabledDescription ?? "",
+      plans:
+        pricing.plans && Object.keys(pricing.plans).length > 0
+          ? pricing.plans
+          : initialPricingData.careerSupport.plans,
+    };
+  }
+
+  if (sectionId === "premiumOpportunities") {
+    return {
+      title: pricing.name || "Premium Opportunities",
+      feePerApplication: pricing.price ?? 199,
+      description: pricing.description ?? "",
+      isAvailable: pricing.isActive !== false,
+      disabledDescription: pricing.disabledDescription ?? "",
+    };
+  }
+
+  if (sectionId === "freeJobPost") {
+    return {
+      title: pricing.name || "Free Job Post",
+      jobPostsPerMonth: pricing.jobPostsPerMonth ?? 5,
+      applicationsPerJob: pricing.applicationsPerJob ?? 50,
+      postLiveDuration: pricing.postLiveDuration ?? 30,
+      isAvailable: pricing.isActive !== false,
+      disabledDescription: pricing.disabledDescription ?? "",
+    };
+  }
+
+  if (sectionId === "paidJobPost") {
+    return {
+      title: pricing.name || "Paid Job Post",
+      pricePerJob: pricing.price ?? 2999,
+      applicationCapacity: pricing.applicationCapacity || "Set a limit",
+      applicationsPerJob: pricing.applicationsPerJob ?? 1000,
+      visibilityDuration: pricing.visibilityDuration ?? 30,
+      isAvailable: pricing.isActive !== false,
+      disabledDescription: pricing.disabledDescription ?? "",
+    };
+  }
+
+  return pricing;
 };
 
 const buildApiPayload = (sectionId, section) => {
   const payload = {
     name: section.programName?.trim() || section.title,
     description: section.description?.trim() || "",
-    price:
-      sectionId === "internshipProgram"
-        ? Number(section.programAmount)
-        : Number(section.totalAmount),
     isActive: Boolean(section.isAvailable),
     disabledDescription: section.disabledDescription?.trim() || "",
   };
 
   if (sectionId === "internshipProgram") {
+    payload.price = Number(section.programAmount);
     payload.selectionTimeline = Number(section.selectionTimeline);
   }
 
   if (sectionId === "corporateLaunchpad") {
-  payload.programDuration = Number(section.programDuration);
-  payload.registrationCharge = Number(section.registrationCharge);
-  payload.candidateWaitlist = Number(section.candidateWaitlist);
-  payload.deploymentCommitment = Number(section.deploymentCommitment);
-}
+    payload.price = Number(section.totalAmount);
+    payload.programDuration = Number(section.programDuration);
+    payload.registrationCharge = Number(section.registrationCharge);
+    payload.candidateWaitlist = Number(section.candidateWaitlist);
+    payload.deploymentCommitment = Number(section.deploymentCommitment);
+  }
+
+  if (sectionId === "careerSupport") {
+    payload.plans = section.plans;
+    payload.price = section.plans?.oneMonth?.price
+      ? Number(section.plans.oneMonth.price)
+      : 199;
+  }
+
+  if (sectionId === "premiumOpportunities") {
+    payload.price = Number(section.feePerApplication);
+    payload.description = section.description?.trim() || "";
+  }
+
+  if (sectionId === "freeJobPost") {
+    payload.price = 0;
+    payload.jobPostsPerMonth = Number(section.jobPostsPerMonth);
+    payload.applicationsPerJob = Number(section.applicationsPerJob);
+    payload.postLiveDuration = Number(section.postLiveDuration);
+  }
+
+  if (sectionId === "paidJobPost") {
+    payload.price = Number(section.pricePerJob);
+    payload.applicationCapacity = section.applicationCapacity;
+    payload.applicationsPerJob = Number(section.applicationsPerJob);
+    payload.visibilityDuration = Number(section.visibilityDuration);
+  }
 
   return payload;
 };
@@ -108,9 +187,12 @@ export default function PricingControls() {
         const nextPricingIds = {};
 
         models.forEach((model) => {
-          const sectionId = Object.keys(PROGRAM_KEYS).find(
+          let sectionId = Object.keys(PROGRAM_KEYS).find(
             (id) => PROGRAM_KEYS[id] === model.key
           );
+          if (!sectionId && model.key === "JOB_POSTING") {
+            sectionId = "paidJobPost";
+          }
 
           if (!sectionId) return;
 
@@ -126,7 +208,7 @@ export default function PricingControls() {
         setPricingIds(nextPricingIds);
       } catch (error) {
         console.error("Failed to load admin pricing models:", error);
-        toast.error("Could not load Career Program pricing from the server.");
+        toast.error("Could not load pricing from the server.");
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -155,17 +237,11 @@ export default function PricingControls() {
       const pricingId = pricingIds[sectionId];
 
       try {
-        if (PROGRAM_KEYS[sectionId]) {
-          if (!pricingId) {
-            toast.error(
-              "Pricing record was not found. Refresh the page and try again."
-            );
-            return;
-          }
-
+        if (PROGRAM_KEYS[sectionId] && pricingId) {
           const payload = buildApiPayload(sectionId, updatedSection);
 
           await updateAdminPricingModel(pricingId, payload);
+          void fetchProgramPricingData(true);
 
           setPricingData((prev) => ({
             ...prev,
@@ -206,19 +282,12 @@ export default function PricingControls() {
       const nextAvailability = !target.isAvailable;
 
       try {
-        if (PROGRAM_KEYS[sectionId]) {
-          const pricingId = pricingIds[sectionId];
-
-          if (!pricingId) {
-            toast.error(
-              "Pricing record was not found. Refresh the page and try again."
-            );
-            return;
-          }
-
+        const pricingId = pricingIds[sectionId];
+        if (PROGRAM_KEYS[sectionId] && pricingId) {
           await updateAdminPricingModel(pricingId, {
             isActive: nextAvailability,
           });
+          void fetchProgramPricingData(true);
         }
 
         setPricingData((prev) => {
@@ -230,7 +299,7 @@ export default function PricingControls() {
             },
           };
 
-          if (!PROGRAM_KEYS[sectionId]) {
+          if (!PROGRAM_KEYS[sectionId] || !pricingId) {
             persistLocalPricing(updated);
           }
 
