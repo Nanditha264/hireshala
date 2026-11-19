@@ -272,11 +272,6 @@ const assertPaymentCompleted = async ({ userId, applicationType, jobId, internsh
   if (!opportunity) return;
   if (!isManagedType(applicationType, opportunity.postedByType)) return;
 
-  // Development / Test phase bypass
-  if (process.env.NODE_ENV === "development" || process.env.BYPASS_MANAGED_PAYMENT === "true") {
-    return;
-  }
-
   const paid = await findPaidRecord(userId, applicationType, opportunity);
   if (!paid) {
     throw new ApiError(

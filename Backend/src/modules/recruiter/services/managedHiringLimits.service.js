@@ -2,11 +2,6 @@ import ApiError from "../../../utils/apiError.util.js";
 import Job from "../../job/models/job.model.js";
 import Internship from "../../internship/models/internship.model.js";
 
-/**
- * Legacy emails kept only for backward-compatibility with existing DB records
- * that pre-date the isManagedHiringHr / isAdminManaged flag system.
- * Do NOT add new emails here — all new accounts are identified by DB flags.
- */
 export const KNOWN_MANAGED_HIRING_EMAILS = [
   "recruiter@hireshala.com",
   "rishab@hireshala.com",
@@ -19,7 +14,17 @@ export const KNOWN_MANAGED_HIRING_EMAILS = [
 export const isManagedHiringRecruiter = (recruiter, email = "") => {
   if (!recruiter && !email) return false;
 
-  // Primary DB-flag checks (all new accounts use these)
+  const normalizedEmail = (
+    email ||
+    recruiter?.personalEmail ||
+    recruiter?.companyEmail ||
+    ""
+  ).toLowerCase().trim();
+
+  if (KNOWN_MANAGED_HIRING_EMAILS.includes(normalizedEmail)) {
+    return true;
+  }
+
   if (recruiter?.isManagedHiringHr === true) {
     return true;
   }
@@ -29,18 +34,6 @@ export const isManagedHiringRecruiter = (recruiter, email = "") => {
   }
 
   if (typeof recruiter?.managedHiringHrId === "string" && recruiter.managedHiringHrId.trim().length > 0) {
-    return true;
-  }
-
-  // Legacy email fallback (only for old pre-flag accounts)
-  const normalizedEmail = (
-    email ||
-    recruiter?.personalEmail ||
-    recruiter?.companyEmail ||
-    ""
-  ).toLowerCase().trim();
-
-  if (normalizedEmail && KNOWN_MANAGED_HIRING_EMAILS.includes(normalizedEmail)) {
     return true;
   }
 
