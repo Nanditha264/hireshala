@@ -472,9 +472,9 @@ router.get("/homepage-logos", getHomepageLogosController);
 
 router.get("/website-logos", getWebsiteLogosController);
 router.post("/website-logos", authMiddleware, adminMiddleware, createWebsiteLogoController);
-router.put("/website-logos/:id", authMiddleware, adminMiddleware, updateWebsiteLogoController);
-router.patch("/website-logos/:id/visibility", authMiddleware, adminMiddleware, updateWebsiteLogoVisibilityController);
-router.delete("/website-logos/:id", authMiddleware, adminMiddleware, deleteWebsiteLogoController);
+router.put("/website-logos/:id", authMiddleware, adminMiddleware, validateCompanyParams, updateWebsiteLogoController);
+router.patch("/website-logos/:id/visibility", authMiddleware, adminMiddleware, validateCompanyParams, updateWebsiteLogoVisibilityController);
+router.delete("/website-logos/:id", authMiddleware, adminMiddleware, validateCompanyParams, deleteWebsiteLogoController);
 
 /* -------------------------------------------------------------------------- */
 /*                           7.5 Get Current Recruiter Company                */

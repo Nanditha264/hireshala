@@ -1012,6 +1012,9 @@ export const createWebsiteLogoService = async (data, adminId) => {
  */
 export const updateWebsiteLogoService = async (id, data) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new ApiError(400, `Invalid company ID: ${id}`);
+    }
     validateWebsiteLogoPayload(data);
     const updated = await updateWebsiteLogoRepo(id, data);
     if (!updated) {
@@ -1029,6 +1032,9 @@ export const updateWebsiteLogoService = async (id, data) => {
  */
 export const deleteWebsiteLogoService = async (id) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new ApiError(400, `Invalid company ID: ${id}`);
+    }
     const deleted = await deleteWebsiteLogoRepo(id);
     if (!deleted) {
       throw new ApiError(404, "Website logo record not found.");
@@ -1045,6 +1051,9 @@ export const deleteWebsiteLogoService = async (id) => {
  */
 export const updateWebsiteLogoVisibilityService = async (id, showOnWebsite) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new ApiError(400, `Invalid company ID: ${id}`);
+    }
     const updated = await updateWebsiteLogoVisibilityRepo(id, showOnWebsite);
     if (!updated) {
       throw new ApiError(404, "Website logo record not found.");
