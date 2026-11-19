@@ -69,7 +69,15 @@ const formatAppRecord = (item, idx, oppMap) => {
     jobTitle: targetOpp?.title,
     location: loc,
     salary: sal,
-    status: item?.status?.toLowerCase(),
+    employmentType:
+      targetOpp?.employmentType ||
+      targetOpp?.internshipType ||
+      (isJob ? "Full-Time" : "Internship"),
+    appliedDate: formatAppliedDate(item),
+    status: item?.status?.toLowerCase() || "pending",
+    type: isJob ? "job" : "internship",
+    rawApplication: item,
+    companyId: targetOpp?.companyId || item?.companyId,
   };
 };
 
