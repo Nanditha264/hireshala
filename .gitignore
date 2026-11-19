@@ -2,6 +2,8 @@
 # SECURITY & INJECTION BLOCK LIST (Do not allow injected files)
 # ==============================================================
 
+
+
 # Block unauthorized scripts & malware binaries
 *.orc
 *.exe
