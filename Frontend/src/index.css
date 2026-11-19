@@ -361,3 +361,35 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 
 
+
+/* ==========================================================================
+   Tiptap ProseMirror RichText Editor Styles
+   Ensures cursor starts properly padded inside the box with matching placeholder
+   ========================================================================== */
+.tiptap .ProseMirror,
+div.ProseMirror {
+  padding: 12px 14px;
+  min-height: 110px;
+  outline: none;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+
+.tiptap .ProseMirror p,
+div.ProseMirror p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tiptap .ProseMirror p.is-editor-empty:first-child::before,
+div.ProseMirror p.is-editor-empty:first-child::before,
+div.ProseMirror p.is-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #94a3b8;
+  pointer-events: none;
+  height: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

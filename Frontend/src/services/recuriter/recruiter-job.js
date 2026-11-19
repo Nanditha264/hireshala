@@ -7,7 +7,7 @@ import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
  */
 export async function createJob(jobData) {
   try {
-    const response = await PrivateApi.post("/jobs", jobData);
+    const response = await PrivateApi.post("/jobs", jobData, { skipToast: true });
     return ApiResponseMessage.success(response.data);
   } catch (error) {
     return ApiResponseMessage.err(error);

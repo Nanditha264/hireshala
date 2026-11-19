@@ -244,7 +244,12 @@ export const createInternshipSchema = z
       // Pending_Payment → all fields required
       internshipBaseSchema.extend({
         status: z.literal(INTERNSHIP_STATUS.PENDING_PAYMENT),
-      }),
+      }).passthrough(),
+
+      // Published → for premium / direct managed hiring posting
+      internshipBaseSchema.extend({
+        status: z.literal(INTERNSHIP_STATUS.PUBLISHED),
+      }).passthrough()
     ]),
   )
   .refine(

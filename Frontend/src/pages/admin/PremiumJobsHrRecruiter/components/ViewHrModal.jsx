@@ -17,8 +17,8 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
   const [rowsPerPage, setRowsPerPage] = useState(10);
 
   const postedJobs = useMemo(() => hr?.postedJobs || [], [hr?.postedJobs]);
-  const jobsCount = postedJobs.length > 0 ? postedJobs.length : (hr?.categories?.length || 2);
-  const totalApps = hr?.allTime || 1430;
+  const jobsCount = postedJobs.length;
+  const totalApps = Number(hr?.allTime ?? hr?.totalApplications ?? 0);
 
   // Filter posted jobs by selected category (must be called unconditionally before early return)
   const filteredJobs = useMemo(() => {
@@ -68,7 +68,7 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                 {hr.name} · {hr.hrId}
               </h3>
               <p className="text-xs text-slate-400 font-normal mt-0.5">
-                {hr.email} · {hr.mobile} · {hr.role || "Senior HR Executive"}
+                {hr.email} · {hr.mobile || "No mobile"} · {hr.role || "HR"}
               </p>
             </div>
 
@@ -138,7 +138,7 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                   Payment collected this month
                 </span>
                 <span className="text-xl font-semibold text-[#005DF6] tracking-tight">
-                  ₹{hr.paymentCollectedThisMonth || "37,674"}
+                  ₹{hr.paymentCollectedThisMonth ?? (Number(hr.thisMonth || 0) * 299).toLocaleString("en-IN")}
                 </span>
               </div>
 
@@ -159,7 +159,7 @@ const ViewHrModal = memo(function ViewHrModal({ hr, isOpen, onClose }) {
                 <span className="text-slate-300">·</span>
                 <span className="font-normal text-slate-600">Portal expiry:</span>
                 <span className="text-slate-700 font-mono">
-                  {hr.portalExpiry || "2026-12-31"}
+                  {hr.portalExpiry || "No expiry"}
                 </span>
               </div>
             </div>

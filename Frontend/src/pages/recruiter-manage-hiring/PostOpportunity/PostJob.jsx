@@ -353,10 +353,14 @@ navigate(`${basePath}/internship-post`);
         toast.success("Job draft saved successfully!");
 navigate(`${basePath}/jobs`);
       } else {
-        toast.error(res.message || res.error?.message || "Failed to save draft.");
+        toast.error(res.message || res.error?.message || "Failed to save draft.", {
+          id: "job-draft-error",
+        });
       }
     } catch (err) {
-      toast.error("An error occurred: " + err.message);
+      toast.error("An error occurred: " + err.message, {
+        id: "job-draft-error",
+      });
     } finally {
       setIsSavingDraft(false);
     }
@@ -423,10 +427,14 @@ navigate(`${basePath}/jobs`);
       if (res.success) {
         setIsModalOpen(true);
       } else {
-        toast.error(res.message || res.error?.message || "Failed to submit job opportunity.");
+        toast.error(res.message || res.error?.message || "Failed to submit job opportunity.", {
+          id: "job-submit-error",
+        });
       }
     } catch (err) {
-      toast.error("An unexpected error occurred: " + err.message);
+      toast.error("An unexpected error occurred: " + err.message, {
+        id: "job-submit-error",
+      });
     } finally {
       setIsSubmitting(false);
     }

@@ -15,8 +15,8 @@ const EditHrModal = memo(function EditHrModal({
     status: "Active",
     role: "",
     hrId: "",
-    jobPostingLimit: 20,
-    portalExpiry: "2026-11-30",
+    jobPostingLimit: 25,
+    portalExpiry: "",
   });
   const [error, setError] = useState("");
 
@@ -27,10 +27,10 @@ const EditHrModal = memo(function EditHrModal({
         email: hr.email || "",
         mobile: hr.mobile || "",
         status: hr.status || "Active",
-        role: hr.role || "Talent Acquisition HR",
-        hrId: hr.hrId || "HR-1025",
-        jobPostingLimit: hr.jobPostingLimit ?? 20,
-        portalExpiry: hr.portalExpiry || "2026-11-30",
+        role: hr.role || "",
+        hrId: hr.hrId || "",
+        jobPostingLimit: hr.jobPostingLimit ?? 25,
+        portalExpiry: hr.portalExpiry || "",
       });
     }
     setError("");

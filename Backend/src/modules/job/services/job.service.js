@@ -21,7 +21,7 @@ import ApiError from "../../../utils/apiError.util.js";
 
 import { ROLES } from "../../../constants/roles.constant.js";
 
-import { JOB_POSTED_BY_TYPES, JOB_STATUS } from "../models/job.model.js";
+import Job, { JOB_POSTED_BY_TYPES, JOB_STATUS } from "../models/job.model.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,

@@ -99,7 +99,7 @@ function dismissExpirationToast() {
  * Show the session expiration warning to the user
  */
 function showExpirationWarning() {
-  console.log("[TokenExpirationHandler] Token expired");
+  console.log("[TokenExpirationHandler] Token expired or near expiration");
   
   // Set flag in sessionStorage so we can detect this on reload
   try {
@@ -108,14 +108,8 @@ function showExpirationWarning() {
     console.warn("[TokenExpirationHandler] Failed to set expired flag:", err);
   }
   
-  // Show toast with stable ID to prevent duplicates
-  toast.error("token expired", {
-    id: "token-expired-toast",
-    duration: Infinity,
-    position: "top-right",
-  });
-
-  console.log("[TokenExpirationHandler] Showing token expiration warning to user");
+  // Silent handling — no intrusive "token expired" toast popup is shown to the user.
+  // Silent refresh / redirect on private API handles actual expiry gracefully.
 }
 
 /**

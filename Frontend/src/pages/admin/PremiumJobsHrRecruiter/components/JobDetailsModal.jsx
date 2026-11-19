@@ -14,6 +14,37 @@ import {
   UserCheck,
 } from "lucide-react";
 
+function getCompensation(job, isInternship) {
+  if (job.stipend) return job.stipend;
+  if (job.salary) return job.salary;
+  return isInternship ? "Unpaid / Performance-based" : "Not specified";
+}
+
+function getWorkMode(job, isInternship) {
+  if (job.workMode) return job.workMode;
+  return isInternship ? "Remote" : "Hybrid";
+}
+
+function getLevel(job, isInternship) {
+  if (job.level) return job.level;
+  return isInternship ? "Internship" : "Fresher / Full-time";
+}
+
+function getDuration(job, isInternship) {
+  if (job.duration) return job.duration;
+  return isInternship ? "3 Months" : "Full-Time";
+}
+
+function getResponsibilities(job) {
+  if (Array.isArray(job.responsibilities) && job.responsibilities.length > 0) {
+    return job.responsibilities;
+  }
+  if (job.aboutTheRole) {
+    return [job.aboutTheRole];
+  }
+  return [];
+}
+
 const JobDetailsModal = memo(function JobDetailsModal({
   job,
   isOpen,
@@ -26,64 +57,19 @@ const JobDetailsModal = memo(function JobDetailsModal({
     Boolean(job.jobTitle?.toLowerCase().includes("intern")) ||
     Boolean(job.stipend && !job.salary);
 
-  // Intelligent Fallbacks
-  const department =
-    job.department ||
-    (job.category?.toLowerCase().includes("intern")
-      ? "Human Resources & Talent"
-      : job.category?.toLowerCase().includes("fresh")
-        ? "Graduate Operations"
-        : "Enterprise & Strategy");
+  // Dynamic Job / Internship Attributes
+  const department = job.department || "General";
+  const workMode = getWorkMode(job, isInternship);
+  const level = getLevel(job, isInternship);
+  const compensation = getCompensation(job, isInternship);
+  const duration = getDuration(job, isInternship);
+  const location = job.location || "Remote / Pan-India";
+  const openings = job.openings || 1;
+  const education = job.education || "Bachelor's / Master's Degree";
 
-  const workMode =
-    job.workMode ||
-    (isInternship ? "Work from Home (Remote)" : "Hybrid (2 Days Office)");
-
-  const level =
-    job.level ||
-    (isInternship
-      ? "Internship (0-1 yr)"
-      : job.category?.toLowerCase().includes("fresh")
-        ? "Entry Level / Fresher (0-1 yr)"
-        : "Mid-Senior Level (2-5 yrs)");
-
-  const compensation =
-    job.stipend ||
-    job.salary ||
-    (isInternship ? "₹18,000 / month" : "₹4.8 - 6.0 LPA");
-
-  const duration =
-    job.duration || (isInternship ? "3 Months" : "Full-Time Permanent");
-
-  const location =
-    job.location || "Bengaluru / Pan-India (Remote Available)";
-
-  const openings = job.openings || 2;
-
-  const education =
-    job.education || "Bachelor's / Master's Degree (Any discipline)";
-
-  const skills = Array.isArray(job.skills) && job.skills.length > 0
-    ? job.skills
-    : isInternship
-      ? ["Candidate Screening", "Communication", "MS Excel", "Interview Scheduling", "HRIS"]
-      : ["Talent Acquisition", "Technical Sourcing", "Stakeholder Management", "Negotiation", "Networking"];
-
-  const responsibilities = Array.isArray(job.responsibilities) && job.responsibilities.length > 0
-    ? job.responsibilities
-    : [
-      "Coordinate evaluation cycles and candidate screening for active job openings.",
-      "Work collaboratively with department managers to streamline hiring turnaround time.",
-      "Maintain clean candidate trackers, documentation, and scheduled interview status logs.",
-    ];
-
-  const requirements = Array.isArray(job.requirements) && job.requirements.length > 0
-    ? job.requirements
-    : [
-      "Strong interpersonal communication and organizational capabilities.",
-      "Familiarity with spreadsheet workflows and team collaboration tools.",
-      "Proactive problem solver with attention to candidate experience.",
-    ];
+  const skills = Array.isArray(job.skills) ? job.skills : [];
+  const responsibilities = getResponsibilities(job);
+  const requirements = Array.isArray(job.requirements) ? job.requirements : [];
 
   const totalApps = Number(job.applicationsReceived) || 0;
   const completed = Number(job.interviewCompleted) || 0;
@@ -128,7 +114,7 @@ const JobDetailsModal = memo(function JobDetailsModal({
               </div>
               <p className="text-xs text-slate-500 font-normal">
                 {job.companyName} · <span className="font-mono text-slate-400">{job.jobId}</span> · Assigned HR:{" "}
-                <span className="text-slate-700 font-medium">{job.assignedHr || "Ananya Mehta"}</span>
+                <span className="text-slate-700 font-medium">{job.assignedHr || "HR Recruiter"}</span>
               </p>
             </div>
           </div>
