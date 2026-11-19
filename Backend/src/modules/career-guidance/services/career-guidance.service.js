@@ -77,6 +77,144 @@ const getBookingStatus = async (consultationId, userId) => {
   return booking;
 };
 
+const getMyBooking = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+  if (!candidate) {
+    return null;
+  }
+  return await careerGuidanceRepository.getMyBooking(candidate._id);
+};
+
+const getCandidateDashboardData = async (userId) => {
+  const candidate = await findCandidateByUserId(userId);
+  if (!candidate) {
+    return null;
+  }
+  const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
+
+  if (!booking) {
+    return null;
+  }
+
+  const enrollmentDateObj = booking.paymentDate || booking.createdAt || new Date();
+  const enrollmentDateStr = new Date(enrollmentDateObj).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const durationMonths = parseInt(booking.planDuration || "3", 10) || 3;
+  const expiryDateObj = new Date(enrollmentDateObj);
+  expiryDateObj.setMonth(expiryDateObj.getMonth() + durationMonths);
+  const expiryDateStr = expiryDateObj.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const totalSessions =
+    booking.totalSessions ||
+    (durationMonths === 1 ? 2 : durationMonths === 3 ? 5 : durationMonths === 6 ? 10 : 20);
+
+  const allTickets = booking.tickets || [];
+  const activeTicket = allTickets.find((t) => t.status === "In Progress") || null;
+  const completedTickets = allTickets
+    .filter((t) => t.status === "Completed")
+    .map((t) => ({
+      id: t._id ? String(t._id) : t.ticketId,
+      date:
+        t.raisedDate ||
+        (t.completedAt
+          ? new Date(t.completedAt).toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "Today"),
+      time: t.availability || "11:00 AM",
+      topic: t.topic,
+      status: "Completed",
+    }))
+    .reverse();
+
+  const sessionHistory = completedTickets;
+  const sessionsUsed = sessionHistory.length;
+  const remaining = Math.max(0, totalSessions - sessionsUsed);
+
+  return {
+    plan: {
+      type: booking.planName || "3 Months",
+      amount: `₹${booking.planPrice || 599}`,
+      enrollmentDate: enrollmentDateStr,
+      expiryDate: expiryDateStr,
+      totalSessions,
+    },
+    sessionUsage: {
+      totalSessions,
+      sessionsUsed,
+      remaining,
+      usedPercentage: Math.round((sessionsUsed / totalSessions) * 100),
+    },
+    activeTicket: activeTicket
+      ? {
+          ticketId: activeTicket.ticketId,
+          status: activeTicket.status,
+          topic: activeTicket.topic,
+          raisedDate: activeTicket.raisedDate,
+          availability: activeTicket.availability,
+          summary: activeTicket.summary,
+        }
+      : null,
+    sessionHistory,
+  };
+};
+
+const createTicket = async (userId, { topic, availability, summary }) => {
+  const candidate = await getCandidateProfile(userId);
+  const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
+  if (!booking) throw new ApiError(404, "Active plan not found.");
+
+  const hasActive = (booking.tickets || []).some((t) => t.status === "In Progress");
+  if (hasActive) throw new ApiError(400, "A ticket is already open.");
+
+  const ticketId = `HS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const raisedDate = new Date().toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const newTicket = {
+    ticketId,
+    status: "In Progress",
+    topic,
+    raisedDate,
+    availability,
+    summary,
+  };
+
+  if (!booking.tickets) booking.tickets = [];
+  booking.tickets.push(newTicket);
+  await booking.save();
+  return newTicket;
+};
+
+const completeTicket = async (userId, ticketId) => {
+  const candidate = await getCandidateProfile(userId);
+  const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
+  if (!booking) throw new ApiError(404, "Active plan not found.");
+
+  const ticket = (booking.tickets || []).find(
+    (t) => t.ticketId === ticketId || String(t._id) === ticketId
+  );
+  if (!ticket) throw new ApiError(404, "Ticket not found.");
+
+  ticket.status = "Completed";
+  ticket.completedAt = new Date();
+  await booking.save();
+  return ticket;
+};
+
 const TIMELINE_STEPS = [
   {
     step: 1,
@@ -197,6 +335,10 @@ export default {
   verifyPayment,
   getBookingStatus,
   getBookingTimeline,
+  getMyBooking,
+  getCandidateDashboardData,
+  createTicket,
+  completeTicket,
   updateBookingStatus,
   getDashboardStatistics,
 };

@@ -88,6 +88,38 @@ const careerGuidanceSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+
+    planName: {
+      type: String,
+      default: "3 Months",
+    },
+
+    planPrice: {
+      type: Number,
+      default: 599,
+    },
+
+    planDuration: {
+      type: String,
+      default: "3 Months",
+    },
+
+    totalSessions: {
+      type: Number,
+      default: 5,
+    },
+
+    tickets: [
+      {
+        ticketId: { type: String, required: true },
+        status: { type: String, default: "In Progress" },
+        topic: { type: String, required: true },
+        raisedDate: { type: String, default: null },
+        availability: { type: String, default: null },
+        summary: { type: String, default: "" },
+        completedAt: { type: Date, default: null },
+      },
+    ],
   },
   {
     timestamps: true,

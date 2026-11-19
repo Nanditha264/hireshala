@@ -11,7 +11,11 @@ import Plan from "../models/plan.model.js";
 // });
 
 const createConsultationDetails = async (payload) => {
-  return await CareerGuidance.create(payload);
+  return await CareerGuidance.findOneAndUpdate(
+    { candidateId: payload.candidateId },
+    { $set: payload },
+    { new: true, upsert: true, runValidators: true }
+  );
 };
 
 const getConsultationDetailsById = async (id, candidateId) => {
@@ -46,6 +50,10 @@ const getBookingStatus = async (consultationId, candidateId) => {
 
 const getBookingTimeline = async (consultationId, candidateId) => {
   return await CareerGuidance.findOne({ _id: consultationId, candidateId });
+};
+
+const getMyBooking = async (candidateId) => {
+  return await CareerGuidance.findOne({ candidateId });
 };
 
 const updateBookingStatus = async (
@@ -102,6 +110,7 @@ export default {
   getConsultationById,
   getBookingStatus,
   getBookingTimeline,
+  getMyBooking,
   updateBookingStatus,
   getDashboardStatistics,
 };
