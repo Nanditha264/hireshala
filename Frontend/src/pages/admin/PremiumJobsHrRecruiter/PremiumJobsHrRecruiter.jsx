@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
+import toast from "react-hot-toast";
 import ManagedHiringHeader from "./components/ManagedHiringHeader";
 import ManagedHiringKpiCards from "./components/ManagedHiringKpiCards";
 import PerformanceAndLeaderboard from "./components/PerformanceAndLeaderboard";
@@ -10,10 +11,6 @@ import EditHrModal from "./components/EditHrModal";
 import ViewHrModal from "./components/ViewHrModal";
 import DeleteHrModal from "./components/DeleteHrModal";
 import {
-  INITIAL_HR_ACCOUNTS,
-  INITIAL_PAID_ACTIVITY,
-} from "./data/mockManagedHiringData";
-import {
   getStoredHrAccounts,
   saveStoredHrAccounts,
 } from "../../../utils/helper/managedHiringAccounts";
@@ -23,34 +20,51 @@ import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
 export default function ManagedHiring() {
   const [hrAccounts, setHrAccounts] = useState(() =>
-    getStoredHrAccounts(INITIAL_HR_ACCOUNTS)
+    getStoredHrAccounts([])
   );
-  const [paidActivity] = useState(INITIAL_PAID_ACTIVITY);
+  const [paidActivity, setPaidActivity] = useState([]);
 
-  useEffect(() => {
-    saveStoredHrAccounts(hrAccounts);
-  }, [hrAccounts]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    let isMounted = true;
-    const fetchAccounts = async () => {
-      try {
-        const token = tokenStorage.getToken();
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const res = await API.get("/admin/recruiter-management/managed-hr/accounts", { headers });
-        if (isMounted && res.data?.success && Array.isArray(res.data?.data)) {
-          setHrAccounts(res.data.data);
-          saveStoredHrAccounts(res.data.data);
-        }
-      } catch (err) {
-        console.warn("Backend managed-hr accounts fetch error, using stored accounts:", err.message);
+  const fetchAccounts = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const token = tokenStorage.getToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+      const [accountsRes, activityRes] = await Promise.allSettled([
+        API.get("/admin/recruiter-management/managed-hr/accounts", { headers }),
+        API.get("/admin/recruiter-management/managed-hr/activity", { headers }),
+      ]);
+
+      if (
+        accountsRes.status === "fulfilled" &&
+        accountsRes.value?.data?.success &&
+        Array.isArray(accountsRes.value.data.data)
+      ) {
+        setHrAccounts(accountsRes.value.data.data);
+        saveStoredHrAccounts(accountsRes.value.data.data);
       }
-    };
-    fetchAccounts();
-    return () => {
-      isMounted = false;
-    };
+
+      if (
+        activityRes.status === "fulfilled" &&
+        activityRes.value?.data?.success &&
+        Array.isArray(activityRes.value.data.data)
+      ) {
+        setPaidActivity(activityRes.value.data.data);
+      } else {
+        setPaidActivity([]);
+      }
+    } catch (err) {
+      console.warn("Backend managed-hr accounts fetch error:", err.message);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAccounts();
+  }, [fetchAccounts]);
 
   // View mode: 'list' (main dashboard) or 'create' (Create HR Account page, Screenshot 5)
   const [viewMode, setViewMode] = useState("list");
@@ -117,54 +131,62 @@ export default function ManagedHiring() {
 
   // Save (Create or Update) HR
   const handleSaveHr = useCallback(async (savedRecord) => {
-    setHrAccounts((prev) => {
-      const exists = prev.some(
-        (h) => h.id === savedRecord.id || (savedRecord.recruiterId && h.recruiterId === savedRecord.recruiterId)
-      );
-      const next = exists
-        ? prev.map((h) =>
-            h.id === savedRecord.id || (savedRecord.recruiterId && h.recruiterId === savedRecord.recruiterId)
-              ? savedRecord
-              : h
-          )
-        : [savedRecord, ...prev];
-      saveStoredHrAccounts(next);
-      return next;
-    });
-
     try {
       const token = tokenStorage.getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const targetId = savedRecord.recruiterId || (savedRecord.id && !savedRecord.id.startsWith("hr_") ? savedRecord.id : null);
+      const targetId =
+        savedRecord.recruiterId ||
+        (savedRecord.id && !savedRecord.id.startsWith("hr_") ? savedRecord.id : null);
 
       if (targetId) {
-        const res = await API.put(`/admin/recruiter-management/managed-hr/accounts/${targetId}`, savedRecord, { headers });
+        const res = await API.put(
+          `/admin/recruiter-management/managed-hr/accounts/${targetId}`,
+          savedRecord,
+          { headers }
+        );
         if (res.data?.success && res.data?.data) {
+          const updated = res.data.data;
           setHrAccounts((prev) => {
             const next = prev.map((h) =>
-              h.id === savedRecord.id || h.recruiterId === targetId ? res.data.data : h
+              h.id === savedRecord.id || h.recruiterId === targetId ? updated : h
             );
             saveStoredHrAccounts(next);
             return next;
           });
+          toast.success("HR Account updated successfully!");
+          fetchAccounts(); // Refresh from DB
+          return updated;
         }
       } else {
-        const res = await API.post("/admin/recruiter-management/managed-hr/accounts", savedRecord, { headers });
+        const res = await API.post(
+          "/admin/recruiter-management/managed-hr/accounts",
+          savedRecord,
+          { headers }
+        );
         if (res.data?.success && res.data?.data) {
+          const created = res.data.data;
           setHrAccounts((prev) => {
             const next = [
-              res.data.data,
-              ...prev.filter((h) => h.id !== savedRecord.id && h.email !== savedRecord.email),
+              created,
+              ...prev.filter(
+                (h) => h.id !== savedRecord.id && h.email !== savedRecord.email
+              ),
             ];
             saveStoredHrAccounts(next);
             return next;
           });
+          toast.success("HR Account created and saved to database!");
+          fetchAccounts(); // Refresh from DB
+          return created;
         }
       }
     } catch (err) {
-      console.warn("Managed HR save API error (persisted locally):", err.message);
+      const errMsg =
+        err?.response?.data?.message || err?.message || "Failed to save HR account to database";
+      toast.error(errMsg);
+      throw new Error(errMsg);
     }
-  }, []);
+  }, [fetchAccounts]);
 
   // Delete HR (supports single id or array of ids)
   const handleDeleteHr = useCallback(async (target) => {
@@ -172,26 +194,34 @@ export default function ManagedHiring() {
       ? target.map((item) => (typeof item === "object" ? item.recruiterId || item.id : item))
       : [typeof target === "object" ? target.recruiterId || target.id : target];
 
-    setHrAccounts((prev) => {
-      const next = prev.filter(
-        (h) => !idsToDelete.includes(h.id) && !idsToDelete.includes(h.recruiterId)
-      );
-      saveStoredHrAccounts(next);
-      return next;
-    });
-
     try {
       const token = tokenStorage.getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      for (const id of idsToDelete) {
-        if (id) {
-          await API.delete(`/admin/recruiter-management/managed-hr/accounts/${id}`, { headers });
-        }
+      const validIds = idsToDelete.filter((id) => id && !id.startsWith("hr_"));
+      if (validIds.length > 0) {
+        await Promise.all(
+          validIds.map((id) =>
+            API.delete(`/admin/recruiter-management/managed-hr/accounts/${id}`, { headers })
+          )
+        );
       }
+
+      setHrAccounts((prev) => {
+        const next = prev.filter(
+          (h) => !idsToDelete.includes(h.id) && !idsToDelete.includes(h.recruiterId)
+        );
+        saveStoredHrAccounts(next);
+        return next;
+      });
+      toast.success("HR Account(s) deleted permanently from database!");
+      fetchAccounts();
     } catch (err) {
-      console.warn("Managed HR delete API error (persisted locally):", err.message);
+      const errMsg =
+        err?.response?.data?.message || err?.message || "Failed to delete HR account";
+      toast.error(errMsg);
+      console.warn("Managed HR delete API error:", errMsg);
     }
-  }, []);
+  }, [fetchAccounts]);
 
   // Export HR Accounts list as CSV
   const handleExportHrData = useCallback(
@@ -285,6 +315,17 @@ export default function ManagedHiring() {
         onBack={handleBackToList}
         onCreateHr={handleSaveHr}
       />
+    );
+  }
+
+  if (isLoading && hrAccounts.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[420px] gap-3 font-['Inter',sans-serif]">
+        <div className="w-8 h-8 border-2 border-[#005DF6] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs text-slate-500 font-medium tracking-tight">
+          Loading live HR recruiter accounts & performance metrics...
+        </span>
+      </div>
     );
   }
 

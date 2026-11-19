@@ -7,7 +7,7 @@ import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
  */
 export async function createInternship(internshipData) {
   try {
-    const response = await PrivateApi.post("/internship", internshipData);
+    const response = await PrivateApi.post("/internship", internshipData, { skipToast: true });
     return ApiResponseMessage.success(response.data);
   } catch (error) {
     return ApiResponseMessage.err(error);

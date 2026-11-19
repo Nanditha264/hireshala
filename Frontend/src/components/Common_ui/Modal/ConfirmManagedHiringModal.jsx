@@ -317,6 +317,10 @@ export default function ConfirmManagedHiringModal({
   };
 
   const handleContinueAndPay = async () => {
+    // Test phase bypass: immediately proceed to application submission
+    toast.success("Test Mode: Payment bypassed successfully!");
+    finishSuccess();
+    return;
     if (isBusyRef.current) return;
 
     if (pendingVerification) {

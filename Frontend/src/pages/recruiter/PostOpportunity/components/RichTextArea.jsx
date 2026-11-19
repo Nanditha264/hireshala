@@ -28,7 +28,8 @@ const RichTextArea = ({
       Link.configure({ openOnClick: false, HTMLAttributes: { class: 'text-blue-600 underline cursor-pointer' } }),
       PlaceholderExtension.configure({
         placeholder: placeholder,
-        emptyEditorClass: 'before:content-[attr(data-placeholder)] before:text-slate-400 text-xs before:pointer-events-none before:absolute before:left-3.5 before:top-3',
+        emptyEditorClass: 'is-editor-empty',
+        emptyNodeClass: 'is-empty',
       }),
       CharacterCount.configure({
         limit: maxLength, // Hard-blocks keyboard typing beyond 4000
@@ -38,7 +39,7 @@ const RichTextArea = ({
     editorProps: {
       attributes: {
         id: inputId,
-        className: 'relative w-full min-h-[110px] p-3.5 text-xs text-slate-800 whitespace-pre-wrap focus:outline-none [&_p]:m-0',
+        className: 'relative w-full min-h-[110px] px-3.5 py-3 text-xs text-slate-800 whitespace-pre-wrap focus:outline-none [&_p]:m-0',
       },
       handlePaste(view, event) {
         if (!editor) return false;

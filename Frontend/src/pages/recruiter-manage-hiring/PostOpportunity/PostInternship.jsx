@@ -352,10 +352,14 @@ navigate(`${basePath}/job-post`);
         toast.success('Internship draft saved successfully!');
 navigate(`${basePath}/internships`);
       } else {
-        toast.error(res.message || 'Failed to save draft.');
+        toast.error(res.message || 'Failed to save draft.', {
+          id: "internship-draft-error",
+        });
       }
     } catch (err) {
-      toast.error('An error occurred: ' + err.message);
+      toast.error('An error occurred: ' + err.message, {
+        id: "internship-draft-error",
+      });
     } finally {
       setIsSavingDraft(false);
     }
@@ -425,7 +429,14 @@ navigate(`${basePath}/internships`);
       setIsModalOpen(true);
     } else {
       const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
-      toast.error(res.message || errFallback);
+      const detailedErr =
+        (Array.isArray(res.errors) && res.errors.length > 0 && res.errors[0]) ||
+        (Array.isArray(res.data?.errors) && res.data.errors.length > 0 && res.data.errors[0]) ||
+        res.message ||
+        errFallback;
+      toast.error(detailedErr, {
+        id: "internship-submit-error",
+      });
     }
   };
 

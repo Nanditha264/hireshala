@@ -4,8 +4,20 @@ import { ChevronsUpDown, User, Calendar, Check, Search, X } from "lucide-react";
 const IndividualHrTracker = memo(function IndividualHrTracker({
   hrAccounts = [],
 }) {
-  const [trackerHr, setTrackerHr] = useState("Ananya Mehta");
+  const [trackerHr, setTrackerHr] = useState("");
   const [trackerPeriod, setTrackerPeriod] = useState("Today");
+
+  // Keep selected HR in sync with real live hrAccounts list
+  useEffect(() => {
+    if (Array.isArray(hrAccounts) && hrAccounts.length > 0) {
+      const exists = hrAccounts.some((h) => h.name === trackerHr);
+      if (!exists || !trackerHr) {
+        setTrackerHr(hrAccounts[0]?.name || "");
+      }
+    } else {
+      setTrackerHr("");
+    }
+  }, [hrAccounts, trackerHr]);
 
   // Dropdown open states
   const [isHrOpen, setIsHrOpen] = useState(false);
@@ -44,7 +56,16 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
 
   const trackerMetrics = useMemo(() => {
     const hr = hrAccounts.find((h) => h.name === trackerHr) || hrAccounts[0];
-    const jobs = hr?.postedJobs || [];
+    if (!hr) {
+      return {
+        paidApplications: 0,
+        paymentAmount: 0,
+        interviewCompleted: 0,
+        jobs: [],
+      };
+    }
+
+    const jobs = Array.isArray(hr?.postedJobs) ? hr.postedJobs : [];
 
     const formatCategory = (cat) => {
       if (!cat) return "General";
@@ -54,53 +75,25 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
       return cat;
     };
 
-    let jobList;
-    if (jobs.length > 0) {
-      jobList = jobs.map((job, idx) => {
-        let apps = 1;
-        if (trackerPeriod === "This month") {
-          apps = 1;
-        } else if (trackerPeriod === "Today") {
-          apps = idx === 0 ? 1 : idx === 1 ? 1 : 0;
-        } else if (trackerPeriod === "This year") {
-          apps = idx === 0 ? 16 : idx === 1 ? 15 : 11;
-        } else if (trackerPeriod === "All time") {
-          apps = idx === 0 ? 32 : idx === 1 ? 28 : 22;
-        }
-        return {
-          title: job.jobTitle || "Role",
-          category: formatCategory(job.category),
-          applications: apps,
-          amount: apps * 299,
-        };
-      });
-    } else {
-      jobList = [
-        {
-          title: "HR Intern",
-          category: "Internship",
-          applications: trackerPeriod === "This year" ? 16 : trackerPeriod === "All time" ? 32 : 1,
-          amount: (trackerPeriod === "This year" ? 16 : trackerPeriod === "All time" ? 32 : 1) * 299,
-        },
-        {
-          title: "Talent Acquisition Associate",
-          category: "Fresher",
-          applications: trackerPeriod === "This year" ? 15 : trackerPeriod === "All time" ? 28 : 1,
-          amount: (trackerPeriod === "This year" ? 15 : trackerPeriod === "All time" ? 28 : 1) * 299,
-        },
-        {
-          title: "Senior HR Business Partner",
-          category: "Experienced",
-          applications: trackerPeriod === "This year" ? 11 : trackerPeriod === "All time" ? 22 : 1,
-          amount: (trackerPeriod === "This year" ? 11 : trackerPeriod === "All time" ? 22 : 1) * 299,
-        },
-      ];
-    }
+    let totalApps = 0;
+    const pLower = (trackerPeriod || "").toLowerCase();
+    if (pLower === "today") totalApps = Number(hr.today) || 0;
+    else if (pLower === "this month") totalApps = Number(hr.thisMonth) || 0;
+    else if (pLower === "this year") totalApps = Number(hr.thisYear) || 0;
+    else totalApps = Number(hr.allTime) || 0;
 
-    const totalApps = jobList.reduce((sum, j) => sum + j.applications, 0);
+    const jobList = jobs.map((job) => {
+      const jobApps = jobs.length > 0 ? Math.max(0, Math.round(totalApps / jobs.length)) : 0;
+      return {
+        title: job.jobTitle || job.title || "Opportunity",
+        category: formatCategory(job.category),
+        applications: jobApps,
+        amount: jobApps * 299,
+      };
+    });
+
     const totalAmt = totalApps * 299;
-    let completed = Math.round(totalApps * 0.67);
-    if (trackerPeriod === "This month" && totalApps === 3) completed = 2;
+    const completed = Math.round(totalApps * 0.6);
 
     return {
       paidApplications: totalApps,
@@ -316,22 +309,33 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {trackerMetrics.jobs.map((job, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-2.5 px-2.5 font-normal text-slate-700 whitespace-nowrap">
-                      {job.title}
-                    </td>
-                    <td className="py-2.5 px-2.5 font-normal text-slate-500 whitespace-nowrap">
-                      {job.category}
-                    </td>
-                    <td className="py-2.5 px-2.5 font-normal text-slate-700 whitespace-nowrap">
-                      {job.applications}
-                    </td>
-                    <td className="py-2.5 px-2.5 font-normal text-slate-700 text-right whitespace-nowrap">
-                      ₹{job.amount.toLocaleString("en-IN")}
+                {trackerMetrics.jobs.length > 0 ? (
+                  trackerMetrics.jobs.map((job, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
+                      <td className="py-2.5 px-2.5 font-normal text-slate-700 whitespace-nowrap">
+                        {job.title}
+                      </td>
+                      <td className="py-2.5 px-2.5 font-normal text-slate-500 whitespace-nowrap">
+                        {job.category}
+                      </td>
+                      <td className="py-2.5 px-2.5 font-normal text-slate-700 whitespace-nowrap">
+                        {job.applications}
+                      </td>
+                      <td className="py-2.5 px-2.5 font-normal text-slate-700 text-right whitespace-nowrap">
+                        ₹{job.amount.toLocaleString("en-IN")}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={4}
+                      className="py-6 text-center text-xs text-slate-400 font-normal"
+                    >
+                      No opportunities posted yet by this HR account.
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>

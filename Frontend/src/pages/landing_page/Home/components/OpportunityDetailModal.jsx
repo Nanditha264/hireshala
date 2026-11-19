@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import CompanyLogo from '../../../../features/internships/components/CompanyLogo';
 import ConfirmManagedHiringModal from '../../../../components/Common_ui/Modal/ConfirmManagedHiringModal';
 import { formatPackageStr, cleanText, formatArrayText } from '../../../../utils/helper/detailsDataHelper';
+import { tokenStorage } from '../../../../utils/helper/tokenStorage';
 import { getPublicJobById } from '../../../../services/jobs/publicJobService';
 import { getPublicInternshipById } from '../../../../services/internship/publicInternshipService';
 import { buildOpportunityObject } from '../../../../utils/helper/opportunityFormatter';
@@ -1520,6 +1521,19 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
           <button
             onClick={() => {
               const opp = fullData || opportunity || {};
+              const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
+              if (!token || !tokenStorage.hasToken()) {
+                onClose?.();
+                navigate("/candidate-login", {
+                  state: {
+                    from: window.location.pathname,
+                    opportunityId: opp._id || opp.id || opp.slug,
+                    opportunityType: isJob ? "job" : "internship",
+                  },
+                });
+                return;
+              }
+
               const workModeStr = String(opp.workMode || opp.mode || "").toLowerCase();
               const isManaged =
                 workModeStr.includes("managed") ||
@@ -1533,22 +1547,13 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
               }
 
               onClose?.();
-              const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
-              if (token) {
-                const oppId = opp._id || opp.id || opp.slug;
-                const applyBasePath = isJob
-                  ? "/student/opportunities/job/apply"
-                  : "/student/opportunities/internship/apply";
-                const applyPath = oppId ? `${applyBasePath}/${oppId}` : applyBasePath;
-                void navigate(applyPath, {
-                  state: { selectedSlug: oppId, jobData: opp, internshipData: opp }
-                });
-              } else {
-                const explorePath = isJob
-                  ? `/jobs/${opp.slug || opp._id || opp.id}`
-                  : `/internships/${opp.slug || opp._id || opp.id}`;
-                void navigate("/candidate-login", { state: { from: explorePath } });
-              }
+              const oppId = opp._id || opp.id || opp.slug;
+              const applyPath = isJob
+                ? (oppId ? `/student/opportunities/job/apply/${oppId}` : "/student/opportunities/job/apply")
+                : (oppId ? `/student/opportunities/internship/apply/${oppId}` : "/student/opportunities/internship/apply");
+              navigate(applyPath, {
+                state: { selectedSlug: oppId, jobData: opp, internshipData: opp }
+              });
             }}
             className="
               w-1/2
