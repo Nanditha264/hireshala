@@ -5,10 +5,6 @@ import {
 } from "../models/internship.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import {
-  isManagedHiringRecruiter,
-  enforceManagedHiringHrAccess,
-} from "../../recruiter/services/managedHiringLimits.service.js";
-import {
   INTERNSHIP_ERROR_CODES as CODES,
   logUnexpected,
   toClientError,
@@ -31,8 +27,14 @@ import {
   countInternshipApplications,
   closeExpiredInternships,
 } from "../repositories/internship.repository.js";
+import env from "../../../config/env.config.js";
 import logger from "../../../config/logger.config.js";
-import { cached, cacheKey, withLock } from "../utils/internship.cache.js";
+import {
+  cached,
+  publicListCacheKey,
+  invalidatePublicListCache,
+  withLock,
+} from "../utils/internship.cache.js";
 
 // Statuses a recruiter may set. Everything else is an admin decision.
 const RECRUITER_SETTABLE_STATUSES = [
@@ -53,9 +55,7 @@ const buildPagination = (page, limit, total) => ({
 });
 
 const findRecruiterByUserId = async (userId) => {
-  const recruiter = await Recruiter.findOne({ userId }).select(
-    "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail"
-  );
+  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged personalEmail");
 
   if (!recruiter) {
     throw new ApiError(
@@ -76,8 +76,7 @@ export const getPublicInternships = async (filters = {}) => {
   const { page = 1, limit = 10 } = filters;
 
   try {
-    // Same list for everyone, so it can be cached for a minute.
-    return await cached(cacheKey("public-list", { ...filters, page, limit }), async () => {
+    const loadPublicInternships = async () => {
       const [internships, total] = await Promise.all([
         getAllPublicInternships({ ...filters, page, limit }),
         getPublicInternshipsCount(filters),
@@ -96,7 +95,16 @@ export const getPublicInternships = async (filters = {}) => {
               : null,
         },
       };
-    });
+    };
+
+    // Keep test listings immediately visible while the non-production override is enabled.
+    if (env.NODE_ENV !== "production" && env.AUTO_PUBLISH_INTERNSHIPS) {
+      return await loadPublicInternships();
+    }
+
+    // Same list for everyone, so it can be cached for a minute.
+    const key = await publicListCacheKey({ ...filters, page, limit });
+    return key ? await cached(key, loadPublicInternships) : await loadPublicInternships();
   } catch (error) {
     logUnexpected("Failed to fetch public internships", error);
 
@@ -154,22 +162,24 @@ export const createInternshipService = async (
 
     const recruiter = await findRecruiterByUserId(user.id);
 
-    // Enforce limits and expiry for managed hiring HR
-    await enforceManagedHiringHrAccess(recruiter, user.email);
-
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
     // queue — their internships go straight to PUBLISHED immediately.
-    const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      user.email === "recruiter@hireshala.com" ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
-    const resolvedStatus =
-      internshipData.status === INTERNSHIP_STATUS.DRAFT
-        ? INTERNSHIP_STATUS.DRAFT
-        : isAdminManaged
-        ? INTERNSHIP_STATUS.PUBLISHED
-        : INTERNSHIP_STATUS.UNDER_REVIEW;
+    const autoPublishForTesting =
+      env.NODE_ENV !== "production" && env.AUTO_PUBLISH_INTERNSHIPS;
+    let resolvedStatus = INTERNSHIP_STATUS.UNDER_REVIEW;
+    if (internshipData.status === INTERNSHIP_STATUS.DRAFT) {
+      resolvedStatus = INTERNSHIP_STATUS.DRAFT;
+    } else if (isAdminManaged || autoPublishForTesting) {
+      resolvedStatus = INTERNSHIP_STATUS.PUBLISHED;
+    }
 
     // Ownership, plan, counters and visibility are decided here, never by the
-    // client. A recruiter's listing starts as DRAFT, or UNDER_REVIEW when posted.
+    // client. The auto-publish override is restricted to non-production testing.
     const payload = {
       ...internshipData,
       companyId: company._id,
@@ -185,10 +195,15 @@ export const createInternshipService = async (
       views: 0,
       applicationCount: 0,
       isActive: resolvedStatus === INTERNSHIP_STATUS.PUBLISHED,
-      publishedAt: isAdminManaged && resolvedStatus === INTERNSHIP_STATUS.PUBLISHED ? new Date() : null,
+      publishedAt:
+        resolvedStatus === INTERNSHIP_STATUS.PUBLISHED ? new Date() : null,
     };
 
-    return await createInternship(payload);
+    const createdInternship = await createInternship(payload);
+    if (resolvedStatus === INTERNSHIP_STATUS.PUBLISHED) {
+      await invalidatePublicListCache();
+    }
+    return createdInternship;
   } catch (error) {
     logUnexpected("Failed to create internship", error);
 
@@ -276,7 +291,9 @@ export const updateInternshipService = async (
       );
     }
 
-    const isAdminManaged = isManagedHiringRecruiter(recruiter, user?.email);
+    const isAdminManaged =
+      recruiter.isAdminManaged === true ||
+      recruiter.personalEmail === "recruiter@hireshala.com";
 
     if (
       !isAdminManaged &&
@@ -371,38 +388,33 @@ export const deleteInternshipService = async (internshipId, user) => {
 
     const internship = await findInternshipById(internshipId);
 
-    if (!internship) {
-      throw new ApiError(404, "Internship not found.", CODES.NOT_FOUND);
-    }
-
     if (!isAdmin) {
       const recruiter = await findRecruiterByUserId(user.id);
 
-      const isManagedHr =
-        recruiter?.isAdminManaged ||
-        recruiter?.isManagedHiringHr ||
-        isManagedHiringRecruiter(recruiter, user?.email);
-
-      const internRecruiterId = internship?.recruiterId ? internship.recruiterId.toString() : null;
-      const isOwner = recruiter && internRecruiterId && internRecruiterId === recruiter._id.toString();
-
-      if (!isOwner && !isManagedHr) {
+      if (
+        internship &&
+        internship.recruiterId.toString() !== recruiter._id.toString()
+      ) {
         throw new ApiError(
           403,
           "You are not authorized to delete this internship.",
           CODES.NOT_OWNER,
         );
       }
+    }
 
-      const applications = await countInternshipApplications(internship._id);
+    if (!internship) {
+      throw new ApiError(404, "Internship not found.", CODES.NOT_FOUND);
+    }
 
-      if (applications > 0 && !isManagedHr) {
-        throw new ApiError(
-          409,
-          "This internship already has applications and cannot be deleted.",
-          CODES.HAS_APPLICATIONS,
-        );
-      }
+    const applications = await countInternshipApplications(internship._id);
+
+    if (applications > 0) {
+      throw new ApiError(
+        409,
+        "This internship already has applications and cannot be deleted.",
+        CODES.HAS_APPLICATIONS,
+      );
     }
 
     return await deleteInternship(internshipId);

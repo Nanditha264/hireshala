@@ -24,15 +24,15 @@ const withStubs = async (list, fn) => {
   try { return await fn(); } finally { list.forEach(([o, n], i) => (o[n] = old[i])); }
 };
 
-const setup = ({ internship, existing = null, createFails = false }) => {
+const setup = ({ internship, job = null, existing = null, createFails = false }) => {
   const log = { findOneQuery: null, created: [], inc: [] };
   const stubs = [
-    [Candidate, "findOne", async () => null],
+    [Candidate, "findOne", async () => ({ profileCompletionPercentage: 80 })],
     [Internship, "findOne", (q) => ((log.findOneQuery = q), chain(internship))],
     // used by the managed-payment check that runs before an application is saved
     [Internship, "findById", () => chain(internship)],
     [Job, "findById", () => chain(null)],
-    [Job, "findOne", () => chain(null)],
+    [Job, "findOne", () => chain(job)],
     [Application, "findOne", () => chain(existing)],
     [Application, "create", async (d) => {
       if (createFails) throw Object.assign(new Error("dup"), { code: 11000 });
@@ -99,9 +99,16 @@ test("X7: a failing counter does not fail the application", async () => {
 });
 
 test("jobs are not affected by the internship check", async () => {
-  const { log, stubs } = setup({ internship: null });
+  const jobId = oid();
+  const { log, stubs } = setup({
+    internship: null,
+    job: { _id: jobId, applicationEndDate: null },
+  });
   await withStubs(stubs, async () => {
-    const app = await applicationService.applyForOpportunity(oid(), { applicationType: "JOB", jobId: oid() });
+    const app = await applicationService.applyForOpportunity(oid(), {
+      applicationType: "JOB",
+      jobId,
+    });
     assert.equal(app.applicationType, "JOB");
     assert.equal(log.inc.length, 0);
   });

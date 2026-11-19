@@ -88,6 +88,14 @@ const buildPublicJobQuery = ({
   const query = {
     status: JOB_STATUS.PUBLISHED,
   };
+  const andConditions = [
+    {
+      $or: [
+        { applicationEndDate: null },
+        { applicationEndDate: { $gte: new Date() } },
+      ],
+    },
+  ];
 
   if (search) {
     query.$text = { $search: search };
@@ -108,11 +116,13 @@ const buildPublicJobQuery = ({
   if (location) {
     // Match a location fragment in any stored location field without treating it as a regex.
     const locationPattern = new RegExp(escapeRegex(location), "i");
-    query.$or = [
-      { "location.city": locationPattern },
-      { "location.state": locationPattern },
-      { "location.country": locationPattern },
-    ];
+    andConditions.push({
+      $or: [
+        { "location.city": locationPattern },
+        { "location.state": locationPattern },
+        { "location.country": locationPattern },
+      ],
+    });
   }
 
   if (experience) {
@@ -129,6 +139,7 @@ const buildPublicJobQuery = ({
     query["package.minCTC"] = { $lte: maxSalary };
   }
 
+  query.$and = andConditions;
   return query;
 };
 
@@ -263,7 +274,7 @@ export const countPublicJobs = async ({
 /* -------------------------------------------------------------------------- */
 
 export const findPublicJobFilterOptions = async () => {
-  const publicJobsOnly = { status: JOB_STATUS.PUBLISHED };
+  const publicJobsOnly = buildPublicJobQuery();
   const [departments, categories, workModes, experiences, locations] = await Promise.all([
     Job.distinct("department", publicJobsOnly),
     Job.distinct("category", publicJobsOnly),
@@ -323,7 +334,10 @@ export const findPublicJobSuggestions = async (searchTerm) => {
     suggestionMatches.push({ companyId: { $in: companyIds } });
   }
 
-  const jobs = await Job.find({ status: JOB_STATUS.PUBLISHED, $or: suggestionMatches })
+  const jobs = await Job.find({
+    ...buildPublicJobQuery(),
+    $or: suggestionMatches,
+  })
     .select("title companyId department category skills location")
     .populate({ path: "companyId", select: "organizationName" })
     .sort({ createdAt: -1 })
@@ -401,12 +415,16 @@ export const findSimilarPublicJobs = async (sourceJob, { limit = 10 } = {}) => {
   if (!conditions.length) return [];
 
   // Exclude the source job and unpublished records before ranking similar public jobs.
+  const publicJobQuery = buildPublicJobQuery();
   const rankedJobs = await Job.aggregate([
     {
       $match: {
-        status: JOB_STATUS.PUBLISHED,
+        ...publicJobQuery,
         _id: { $ne: sourceJob._id },
-        $or: conditions,
+        $and: [
+          ...publicJobQuery.$and,
+          { $or: conditions },
+        ],
       },
     },
     { $addFields: { similarityScore: { $add: scoreParts } } },
@@ -419,7 +437,7 @@ export const findSimilarPublicJobs = async (sourceJob, { limit = 10 } = {}) => {
 
   // Fetch only ranked public jobs and reuse the same fields and populated relations as job listings.
   const jobs = await populateJobRelations(
-    Job.find({ _id: { $in: rankedIds }, status: JOB_STATUS.PUBLISHED })
+    Job.find({ ...publicJobQuery, _id: { $in: rankedIds } })
       .select(CandidateJobBaseSelect),
   ).lean();
   const jobsById = new Map(jobs.map((job) => [String(job._id), job]));
@@ -452,7 +470,7 @@ export const findPublicJobById = async (id) => {
   return await populateJobRelations(
     Job.findOne({
       _id: id,
-      status: JOB_STATUS.PUBLISHED,
+      ...buildPublicJobQuery(),
     }).select(CandidateJobDetailSelect),
   ).lean();
 };

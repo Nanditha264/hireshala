@@ -11,6 +11,7 @@ import Company from "../src/modules/company/models/company.model.js";
 import Recruiter from "../src/modules/recruiter/models/recruiter.model.js";
 import Application from "../src/modules/application/models/application.model.js";
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
+import env from "../src/config/env.config.js";
 import {
   suggestionsQuerySchema,
   trendingQuerySchema,
@@ -302,9 +303,19 @@ test("HTTP: fixed paths are not swallowed by /:id; auth + validation enforced", 
 
 
 /* --------------------- cache, lock, rate limit, indexes ------------------- */
-import { cached, cacheKey, withLock, setCacheClientForTests } from "../src/modules/internship/utils/internship.cache.js";
+import {
+  cached,
+  cacheKey,
+  invalidatePublicListCache,
+  withLock,
+  setCacheClientForTests,
+} from "../src/modules/internship/utils/internship.cache.js";
 import { internshipRateLimit } from "../src/modules/internship/utils/internship.rateLimit.js";
-import { closeExpiredInternshipsService, getPublicInternships } from "../src/modules/internship/services/internship.service.js";
+import {
+  closeExpiredInternshipsService,
+  createInternshipService,
+  getPublicInternships,
+} from "../src/modules/internship/services/internship.service.js";
 
 const fakeRedis = () => {
   const store = new Map();
@@ -312,6 +323,11 @@ const fakeRedis = () => {
     isOpen: true, store,
     get: async (k) => store.get(k) ?? null,
     set: async (k, v, o) => { if (o?.NX && store.has(k)) return null; store.set(k, v); return "OK"; },
+    incr: async (k) => {
+      const value = Number(store.get(k) || 0) + 1;
+      store.set(k, String(value));
+      return value;
+    },
   };
 };
 
@@ -341,6 +357,58 @@ test("public list is cached per filter set", async () => {
     assert.equal(finds, 2);
   });
   setCacheClientForTests(null);
+});
+
+test("publishing an internship invalidates cached public lists", async () => {
+  const redis = fakeRedis();
+  const recruiterId = oid();
+  const companyId = oid();
+  const existing = { _id: oid(), title: "Existing internship" };
+  const created = { _id: oid(), title: "New internship" };
+  const originalMethods = {
+    find: Internship.find,
+    countDocuments: Internship.countDocuments,
+    create: Internship.create,
+    findOne: Recruiter.findOne,
+  };
+  const originalNodeEnv = env.NODE_ENV;
+  const originalAutoPublish = env.AUTO_PUBLISH_INTERNSHIPS;
+  let listLoads = 0;
+
+  setCacheClientForTests(redis);
+  env.NODE_ENV = "development";
+  env.AUTO_PUBLISH_INTERNSHIPS = false;
+  Internship.find = () => chain(++listLoads === 1 ? [existing] : [existing, created]);
+  Internship.countDocuments = async () => listLoads === 1 ? 1 : 2;
+  Internship.create = async () => created;
+  Recruiter.findOne = () => ({ select: async () => ({ _id: recruiterId }) });
+
+  try {
+    const first = await getPublicInternships({ page: 1, limit: 10 });
+    assert.equal(first.internships.length, 1);
+    await getPublicInternships({ page: 1, limit: 10 });
+    assert.equal(listLoads, 1);
+
+    env.AUTO_PUBLISH_INTERNSHIPS = true;
+    await createInternshipService(
+      { title: "New internship", status: "UNDER_REVIEW" },
+      { id: "recruiter-user", role: "recruiter" },
+      { _id: companyId },
+    );
+    env.AUTO_PUBLISH_INTERNSHIPS = false;
+
+    const refreshed = await getPublicInternships({ page: 1, limit: 10 });
+    assert.equal(refreshed.internships.length, 2);
+    assert.equal(listLoads, 2);
+  } finally {
+    Internship.find = originalMethods.find;
+    Internship.countDocuments = originalMethods.countDocuments;
+    Internship.create = originalMethods.create;
+    Recruiter.findOne = originalMethods.findOne;
+    env.NODE_ENV = originalNodeEnv;
+    env.AUTO_PUBLISH_INTERNSHIPS = originalAutoPublish;
+    setCacheClientForTests(null);
+  }
 });
 
 test("expiry job: only one server copy runs it", async () => {

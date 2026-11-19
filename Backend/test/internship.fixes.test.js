@@ -8,6 +8,7 @@ import Internship, {
 import Recruiter from "../src/modules/recruiter/models/recruiter.model.js";
 import Company from "../src/modules/company/models/company.model.js";
 import Application from "../src/modules/application/models/application.model.js";
+import env from "../src/config/env.config.js";
 import {
   createInternshipSchema,
   updateInternshipSchema,
@@ -59,20 +60,43 @@ test("H1: create/update strip ownership and protected fields", () => {
   assert.equal(updateInternshipSchema.safeParse({ ...evil }).success, false); // nothing left to update
 });
 
-test("H1: service forces server-side values on create", async () => {
+test("H1: service forces server-side values on create and test auto-publish is non-production only", async () => {
   let saved;
   const origCreate = Internship.create, origFind = Recruiter.findOne;
+  const originalNodeEnv = env.NODE_ENV;
+  const originalAutoPublish = env.AUTO_PUBLISH_INTERNSHIPS;
   Internship.create = async (d) => ((saved = d), d);
   const rid = oid(), cid = oid();
   Recruiter.findOne = () => ({ select: async () => ({ _id: rid }) });
   try {
+    env.NODE_ENV = "development";
+    env.AUTO_PUBLISH_INTERNSHIPS = false;
     await createInternshipService({ ...full(), views: 9, plan: "PREMIUM", isActive: false },
       { id: "u1", role: "recruiter" }, { _id: cid });
-  } finally { Internship.create = origCreate; Recruiter.findOne = origFind; }
+
+    assert.equal(saved.isActive, false);
+    assert.equal(saved.status, "UNDER_REVIEW");
+
+    env.AUTO_PUBLISH_INTERNSHIPS = true;
+    await createInternshipService({ ...full(), views: 9, plan: "PREMIUM", isActive: false },
+      { id: "u1", role: "recruiter" }, { _id: cid });
+    assert.equal(saved.isActive, true);
+    assert.equal(saved.status, "PUBLISHED");
+    assert.ok(saved.publishedAt instanceof Date);
+
+    env.NODE_ENV = "production";
+    await createInternshipService({ ...full(), views: 9, plan: "PREMIUM", isActive: false },
+      { id: "u1", role: "recruiter" }, { _id: cid });
+  } finally {
+    Internship.create = origCreate;
+    Recruiter.findOne = origFind;
+    env.NODE_ENV = originalNodeEnv;
+    env.AUTO_PUBLISH_INTERNSHIPS = originalAutoPublish;
+  }
   assert.equal(String(saved.recruiterId), String(rid));
   assert.equal(String(saved.companyId), String(cid));
   assert.equal(saved.views, 0); assert.equal(saved.plan, "FREE");
-  assert.equal(saved.isActive, true); assert.equal(saved.status, "UNDER_REVIEW");
+  assert.equal(saved.isActive, false); assert.equal(saved.status, "UNDER_REVIEW");
   assert.equal(saved.postedByType, "POSTED_DIRECTLY_BY_COMPANY");
 });
 

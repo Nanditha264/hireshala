@@ -5,6 +5,12 @@ process.env.SKIP_DB_CONNECTION = "true";
 process.env.JWT_SECRET = "test-secret";
 
 const { publicJobQuerySchema, validatePublicJobQuery } = await import("../src/modules/job/validations/job.validation.js");
+const { validateCreateJobBody } = await import("../src/modules/job/validations/job.validation.js");
+const { createJobController } = await import("../src/modules/job/controllers/job.controller.js");
+const { default: Job } = await import("../src/modules/job/models/job.model.js");
+const { default: Recruiter } = await import("../src/modules/recruiter/models/recruiter.model.js");
+const { default: Company } = await import("../src/modules/company/models/company.model.js");
+const { findPublicJobs } = await import("../src/modules/job/repositories/job.repository.js");
 
 test("public job query validation applies defaults", () => {
   const result = publicJobQuerySchema.safeParse({});
@@ -99,4 +105,113 @@ test("public job query middleware stores parsed data without replacing Express 5
     limit: 10,
     workMode: "REMOTE",
   });
+});
+
+test("job creation uses validated values and the validated draft default", async () => {
+  const originalCreate = Job.create;
+  const originalRecruiterFindOne = Recruiter.findOne;
+  const originalCompanyFindOne = Company.findOne;
+  const recruiterId = "recruiter-id";
+  const companyId = "company-id";
+  let createdJob;
+
+  Job.create = async (data) => {
+    createdJob = data;
+    return { _id: "job-id", ...data };
+  };
+  Recruiter.findOne = () => ({
+    select: async () => ({ _id: recruiterId, personalEmail: "recruiter@example.com" }),
+  });
+  Company.findOne = async () => ({ _id: companyId });
+
+  const req = {
+    user: { id: "user-id", role: "recruiter" },
+    body: {
+      title: "Platform Engineer",
+      workMode: " remote ",
+      numberOfOpenings: "2",
+      experience: "1-3 years",
+      category: "Engineering",
+      department: "Software",
+      location: { city: "Noida", state: "Uttar Pradesh", country: "India" },
+      package: { minCTC: "500000", maxCTC: "900000" },
+      aboutTheRole: "Build reliable services.",
+      roleResponsibilities: ["Build services."],
+      eligibility: ["Relevant experience."],
+      requirements: ["JavaScript."],
+      skills: ["JavaScript"],
+      employmentType: "FULL_TIME",
+    },
+  };
+  let validationError;
+  validateCreateJobBody(req, {}, (error) => {
+    validationError = error;
+  });
+
+  const response = {
+    statusCode: null,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+  let forwardedError;
+
+  try {
+    assert.equal(validationError, undefined);
+    await createJobController(req, response, (error) => {
+      forwardedError = error;
+    });
+
+    assert.equal(forwardedError, undefined);
+    assert.equal(response.statusCode, 201);
+    assert.equal(createdJob.workMode, "REMOTE");
+    assert.equal(createdJob.status, "DRAFT");
+  } finally {
+    Job.create = originalCreate;
+    Recruiter.findOne = originalRecruiterFindOne;
+    Company.findOne = originalCompanyFindOne;
+  }
+});
+
+test("public job queries exclude expired deadlines without losing location filters", async () => {
+  const originalFind = Job.find;
+  const startedAt = Date.now();
+  let capturedQuery;
+  const query = {
+    sort() { return this; },
+    skip() { return this; },
+    limit() { return this; },
+    select() { return this; },
+    populate() { return this; },
+    lean: async () => [],
+  };
+  Job.find = (filter) => {
+    capturedQuery = filter;
+    return query;
+  };
+
+  try {
+    await findPublicJobs({ page: 1, limit: 10, location: "Pune" });
+
+    assert.equal(capturedQuery.status, "PUBLISHED");
+    const deadlineCondition = capturedQuery.$and.find((condition) =>
+      condition.$or.some((branch) => Object.hasOwn(branch, "applicationEndDate")),
+    );
+    assert.deepEqual(deadlineCondition.$or[0], { applicationEndDate: null });
+    assert.ok(deadlineCondition.$or[1].applicationEndDate.$gte instanceof Date);
+    assert.ok(deadlineCondition.$or[1].applicationEndDate.$gte.getTime() >= startedAt);
+
+    const locationCondition = capturedQuery.$and.find((condition) =>
+      condition.$or.some((branch) => Object.keys(branch)[0].startsWith("location.")),
+    );
+    assert.ok(locationCondition);
+  } finally {
+    Job.find = originalFind;
+  }
 });

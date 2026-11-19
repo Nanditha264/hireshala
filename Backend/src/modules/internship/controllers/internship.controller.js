@@ -13,7 +13,6 @@ import {
 
 export const getPublicInternshipsController = asyncHandler(async (req, res) => {
   const result = await getPublicInternships(req.validatedQuery);
-
   return res
     .status(200)
     .json(new ApiResponse(200, result, "Internships fetched successfully."));
