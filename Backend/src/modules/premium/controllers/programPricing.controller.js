@@ -8,26 +8,24 @@ import asyncHandler from "../../../utils/asyncHandler.util.js";
 
 export const getProgramPricingController = asyncHandler(
   async (req, res) => {
-    const programs = await PricingModel.find({
-      key: {
-        $in: [
-          PRICING_KEYS.INTERNSHIP_PROGRAM,
-          PRICING_KEYS.CAREER_LAUNCHPAD,
-        ],
-      },
-    })
+    const programs = await PricingModel.find()
       .select(
-        "key name description price currency selectionTimeline programDuration registrationCharge candidateWaitlist deploymentCommitment features isActive disabledDescription"
+        "key name description price currency selectionTimeline programDuration registrationCharge candidateWaitlist deploymentCommitment features isActive disabledDescription jobPostsPerMonth applicationsPerJob postLiveDuration visibilityDuration applicationCapacity plans"
       )
       .lean();
 
     const programOrder = {
       [PRICING_KEYS.INTERNSHIP_PROGRAM]: 1,
       [PRICING_KEYS.CAREER_LAUNCHPAD]: 2,
+      [PRICING_KEYS.CAREER_GUIDANCE]: 3,
+      [PRICING_KEYS.PREMIUM_OPPORTUNITY]: 4,
+      [PRICING_KEYS.FREE_JOB_POST]: 5,
+      [PRICING_KEYS.PAID_JOB_POST]: 6,
+      [PRICING_KEYS.JOB_POSTING]: 7,
     };
 
     programs.sort(
-      (a, b) => programOrder[a.key] - programOrder[b.key]
+      (a, b) => (programOrder[a.key] || 99) - (programOrder[b.key] || 99)
     );
 
     return res.status(200).json(

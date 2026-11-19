@@ -6,6 +6,8 @@ export const PRICING_KEYS = Object.freeze({
   CAREER_LAUNCHPAD: "CAREER_LAUNCHPAD",
   CAREER_GUIDANCE: "CAREER_GUIDANCE",
   JOB_POSTING: "JOB_POSTING",
+  FREE_JOB_POST: "FREE_JOB_POST",
+  PAID_JOB_POST: "PAID_JOB_POST",
   PREMIUM_OPPORTUNITY: "PREMIUM_OPPORTUNITY",
 });
 
@@ -107,6 +109,38 @@ const pricingModelSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "",
+    },
+
+    // Recruiter-specific configurations
+    jobPostsPerMonth: {
+      type: Number,
+      default: 5,
+    },
+
+    applicationsPerJob: {
+      type: Number,
+      default: 50,
+    },
+
+    postLiveDuration: {
+      type: Number,
+      default: 30,
+    },
+
+    visibilityDuration: {
+      type: Number,
+      default: 30,
+    },
+
+    applicationCapacity: {
+      type: String,
+      default: "Set a limit",
+    },
+
+    // Multi-plan configurations (e.g. Career Support)
+    plans: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
     },
   },
   {

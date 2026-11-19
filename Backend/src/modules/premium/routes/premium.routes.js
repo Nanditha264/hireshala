@@ -1,5 +1,6 @@
 import express from "express";
 import internshipProgramPaymentController from "../controllers/internshipProgramPayment.controller.js";
+import corporateLaunchpadPaymentController from "../controllers/corporateLaunchpadPayment.controller.js";
 import premiumController from "../controllers/premium.controller.js";
 import premiumPaymentController from "../controllers/premiumPayment.controller.js";
 
@@ -264,6 +265,30 @@ router.post(
   "/internship-program/payment/verify",
   authMiddleware,
   internshipProgramPaymentController.verifyPayment
+);
+
+/*
+ * --------------------------------------------------------------------------
+ * Corporate Launchpad Razorpay Payment
+ * --------------------------------------------------------------------------
+ */
+
+router.get(
+  "/corporate-launchpad/payment/quote",
+  authMiddleware,
+  corporateLaunchpadPaymentController.getQuote
+);
+
+router.post(
+  "/corporate-launchpad/payment/order",
+  authMiddleware,
+  corporateLaunchpadPaymentController.createOrder
+);
+
+router.post(
+  "/corporate-launchpad/payment/verify",
+  authMiddleware,
+  corporateLaunchpadPaymentController.verifyPayment
 );
 
 

@@ -1,4 +1,3 @@
-import React from "react";
 import InternshipCard from "./InternshipCard";
 
 export default function InternshipListPanel({ items = [], selectedId, onSelect }) {

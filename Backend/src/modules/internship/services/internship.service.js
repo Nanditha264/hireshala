@@ -40,11 +40,13 @@ import {
 const RECRUITER_SETTABLE_STATUSES = [
   INTERNSHIP_STATUS.DRAFT,
   INTERNSHIP_STATUS.UNDER_REVIEW,
+  INTERNSHIP_STATUS.PENDING_PAYMENT,
 ];
 
 const RECRUITER_EDITABLE_STATUSES = [
   INTERNSHIP_STATUS.DRAFT,
   INTERNSHIP_STATUS.REJECTED,
+  INTERNSHIP_STATUS.PENDING_PAYMENT,
 ];
 
 const buildPagination = (page, limit, total) => ({
@@ -164,22 +166,73 @@ export const createInternshipService = async (
 
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
     // queue — their internships go straight to PUBLISHED immediately.
-    const isAdminManaged =
-      recruiter.isAdminManaged === true ||
-      user.email === "recruiter@hireshala.com" ||
-      recruiter.personalEmail === "recruiter@hireshala.com";
+    const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
-    const autoPublishForTesting =
-      env.NODE_ENV !== "production" && env.AUTO_PUBLISH_INTERNSHIPS;
-    let resolvedStatus = INTERNSHIP_STATUS.UNDER_REVIEW;
-    if (internshipData.status === INTERNSHIP_STATUS.DRAFT) {
-      resolvedStatus = INTERNSHIP_STATUS.DRAFT;
-    } else if (isAdminManaged || autoPublishForTesting) {
-      resolvedStatus = INTERNSHIP_STATUS.PUBLISHED;
+    const isStarterPlan =
+      String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+      String(internshipData.plan || "").toUpperCase() === "PREMIUM";
+
+    let resolvedStatus;
+    let isPaid = Boolean(internshipData.isPaid);
+
+    if (isStarterPlan) {
+      if (!isPaid) {
+        resolvedStatus =
+          internshipData.status === INTERNSHIP_STATUS.DRAFT
+            ? INTERNSHIP_STATUS.DRAFT
+            : INTERNSHIP_STATUS.PENDING_PAYMENT;
+      } else {
+        resolvedStatus = isAdminManaged
+          ? INTERNSHIP_STATUS.PUBLISHED
+          : INTERNSHIP_STATUS.UNDER_REVIEW;
+      }
+    } else {
+      if (internshipData.status === INTERNSHIP_STATUS.DRAFT) {
+        resolvedStatus = INTERNSHIP_STATUS.DRAFT;
+      } else {
+        // Enforce monthly free limit for non-draft free posts
+        if (!isAdminManaged) {
+          const now = new Date();
+          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+          const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+          const Job = (await import("../../job/models/job.model.js")).default;
+          const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
+
+          const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
+            PricingModel.findOne({ key: "FREE_JOB_POST" }),
+            Job.countDocuments({
+              recruiterId: recruiter._id,
+              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+              plan: { $ne: "PREMIUM" },
+              isPaid: { $ne: true },
+              status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
+            }),
+            Internship.countDocuments({
+              recruiterId: recruiter._id,
+              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+              plan: { $ne: "PREMIUM" },
+              isPaid: { $ne: true },
+              status: { $nin: [INTERNSHIP_STATUS.PENDING_PAYMENT, INTERNSHIP_STATUS.DRAFT] },
+            }),
+          ]);
+
+          const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
+          const usedCount = jobsThisMonth + internshipsThisMonth;
+
+          if (usedCount >= freeLimit) {
+            throw new ApiError(
+              403,
+              `Monthly free posting limit reached (${freeLimit}/${freeLimit}). Please choose the Starter plan to post this opportunity.`
+            );
+          }
+        }
+
+        resolvedStatus = isAdminManaged
+          ? INTERNSHIP_STATUS.PUBLISHED
+          : INTERNSHIP_STATUS.UNDER_REVIEW;
+      }
     }
 
-    // Ownership, plan, counters and visibility are decided here, never by the
-    // client. The auto-publish override is restricted to non-production testing.
     const payload = {
       ...internshipData,
       companyId: company._id,
@@ -190,8 +243,9 @@ export const createInternshipService = async (
         : INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
       isManaged: isAdminManaged,
       badge: isAdminManaged ? "Managed by Hireshala" : "Posted Directly by Company",
-      plan: "FREE",
-      postingPlan: "FREE",
+      plan: isStarterPlan ? "PREMIUM" : "FREE",
+      postingPlan: isStarterPlan ? "PREMIUM" : "FREE",
+      isPaid,
       views: 0,
       applicationCount: 0,
       isActive: resolvedStatus === INTERNSHIP_STATUS.PUBLISHED,

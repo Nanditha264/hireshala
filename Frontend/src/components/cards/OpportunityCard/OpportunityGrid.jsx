@@ -60,13 +60,14 @@ function HorizontalScrollRow({ children, label = "Scrollable opportunity list" }
     };
   }, []);
 
-  return (
-    <div
-      ref={scrollRef}
-      className="flex w-full overflow-x-auto scroll-auto touch-pan-x scrollbar-hide gap-4 pb-2 px-3 justify-start items-center cursor-grab active:cursor-grabbing select-none rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-    >
-      {children}
-    </div>
+   return (
+  <section
+    ref={scrollRef}
+    aria-label={label}
+    className="flex w-full overflow-x-auto scroll-auto touch-pan-x scrollbar-hide gap-4 pb-2 px-3 justify-start items-center cursor-grab active:cursor-grabbing select-none rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+  >
+    {children}
+  </section>
   );
 }
 

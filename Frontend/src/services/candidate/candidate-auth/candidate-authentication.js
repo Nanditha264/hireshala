@@ -8,175 +8,70 @@ import ApiResponseMessage from "../../../utils/helper/apiResponseMessage";
  * Helper to fetch candidate profile percentage post-authentication
  * and attach it to the response object and local storage session.
  */
-async function attachProfilePercentage(responseData) {
-  try {
-    let pct =
-      responseData?.data?.user?.profileCompletionPercentage ??
-      responseData?.data?.profileCompletionPercentage ??
-      responseData?.profileCompletionPercentage;
 
-    let profileObj = responseData?.data?.user || responseData?.data || responseData;
 
-    if (pct === undefined || pct === null) {
-      const profileRes = await PrivateApi.get("/candidate/profile");
-      const fetchedObj = profileRes.data?.data || profileRes.data;
-      if (fetchedObj) {
-        profileObj = fetchedObj;
-      }
-      pct =
-        fetchedObj?.profileCompletionPercentage ??
-        fetchedObj?.completionPercentage ??
-        fetchedObj?.percentage ??
-        0;
-    }
+function getInitialPercentage(responseData) {
+  return (
+    responseData?.data?.user?.profileCompletionPercentage ??
+    responseData?.data?.profileCompletionPercentage ??
+    responseData?.profileCompletionPercentage
+  );
+}
 
-    if (profileObj) {
-      const fName = profileObj.firstName || profileObj.first || "";
-      const lName = profileObj.lastName || profileObj.last || "";
-      const email = profileObj.email || "";
-      if (fName || lName) {
-        tokenStorage.setCandidateSignupInfo(fName, lName, email);
-      }
-    }
+async function fetchCandidateProfile() {
+  const profileRes = await PrivateApi.get("/candidate/profile");
+  return profileRes.data?.data || profileRes.data;
+}
 
-    const numericPct = Number(pct) || 0;
-    if (responseData && typeof responseData === "object") {
-      responseData.profileCompletionPercentage = numericPct;
-      if (responseData.data && typeof responseData.data === "object") {
-        responseData.data.profileCompletionPercentage = numericPct;
-        if (responseData.data.user && typeof responseData.data.user === "object") {
-          responseData.data.user.profileCompletionPercentage = numericPct;
-        }
-      }
-    }
+function getFetchedPercentage(profile) {
+  return (
+    profile?.profileCompletionPercentage ??
+    profile?.completionPercentage ??
+    profile?.percentage ??
+    0
+  );
+}
 
-    // Keep stored user session in sync with calculated completion percentage and name
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        const userObj = JSON.parse(storedUser);
-        userObj.profileCompletionPercentage = numericPct;
-        if (profileObj?.firstName) userObj.firstName = profileObj.firstName;
-        if (profileObj?.lastName) userObj.lastName = profileObj.lastName;
-        if (profileObj?.firstName && profileObj?.lastName) {
-          userObj.name = `${profileObj.firstName} ${profileObj.lastName}`.trim();
-        }
-        safeSetItem("user", JSON.stringify(userObj));
-      }
-    } catch (stErr) {
-      // Ignore storage sync errors
-    }
-
-  } catch (err) {
-    console.error("Error attaching candidate profile percentage during login:", err);
+function saveSignupInfo(profileObj) {
+  if (!profileObj) return;
+  const fName = profileObj.firstName || profileObj.first || "";
+  const lName = profileObj.lastName || profileObj.last || "";
+  const email = profileObj.email || "";
+  if (fName || lName) {
+    tokenStorage.setCandidateSignupInfo(fName, lName, email);
   }
 }
 
-function extractUserRole(responseData, token) {
-  let role =
-    responseData?.data?.user?.role ||
-    responseData?.data?.user?.userRole ||
-    responseData?.data?.user?.type ||
-    responseData?.data?.user?.userType ||
-    responseData?.data?.user?.roleName ||
-    responseData?.data?.role ||
-    responseData?.data?.userRole ||
-    responseData?.data?.type ||
-    responseData?.data?.userType ||
-    responseData?.data?.roleName ||
-    responseData?.user?.role ||
-    responseData?.user?.userRole ||
-    responseData?.role;
+function writePercentage(responseData, pct) {
+  if (!responseData || typeof responseData !== "object") return;
+  responseData.profileCompletionPercentage = pct;
 
-  if (!role && token) {
-    try {
-      const payloadObj = tokenStorage.getPayload(token);
-      if (payloadObj?.valid && payloadObj?.payload) {
-        const p = payloadObj.payload;
-        role = p.role || p.userRole || p.type || p.userType || p.roleName;
-      }
-    } catch (e) {
-      // Ignore payload decode errors
-    }
-  }
+  const data = responseData.data;
+  if (!data || typeof data !== "object") return;
+  data.profileCompletionPercentage = pct;
 
-  return role ? String(role).toLowerCase() : "";
-}
-
-async function candidateSignup({
-  firstName,
-  lastName,
-  email,
-  password,
-  confirmPassword,
-}) {
-  try {
-    const response = await API.post("/candidate/signup", {
-      firstName,
-      lastName,
-      email,
-      password,
-      confirmPassword,
-    });
-    // Signup does not return token - user must verify email via OTP first
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    return ApiResponseMessage.err(err);
+  if (data.user && typeof data.user === "object") {
+    data.user.profileCompletionPercentage = pct;
   }
 }
 
-async function candidateLogin({ email, password }) {
+function syncStoredUser(profileObj, pct) {
   try {
-    const response = await API.post("/auth/login", {
-      email,
-      password,
-    });
-    if (response.data?.data?.accessToken) {
-      const token = response.data.data.accessToken;
-      const detectedRole = extractUserRole(response.data, token);
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) return;
 
-      const isAllowedCandidateRole =
-        detectedRole === "" ||
-        detectedRole === "candidate" ||
-        detectedRole === "student" ||
-        detectedRole === "user";
+    const userObj = JSON.parse(storedUser);
+    userObj.profileCompletionPercentage = pct;
 
-      const hasRecruiterFields =
-        Boolean(response.data?.data?.user?.companyName) ||
-        Boolean(response.data?.data?.companyName) ||
-        Boolean(response.data?.user?.companyName) ||
-        Boolean(response.data?.data?.user?.corporateEmail);
-
-      if (!isAllowedCandidateRole || hasRecruiterFields) {
-        clearAuthStorage();
-        return ApiResponseMessage.err({
-          response: {
-            data: {
-              message:
-                "Access denied. Candidate login is only for candidate/student accounts. Recruiter and Admin users cannot log in here.",
-            },
-          },
-        });
-      }
-
-      clearAuthStorage();
-      tokenStorage.setToken(token);
-      safeSetItem("userRole", detectedRole || "candidate");
-      if (response.data?.data?.user) {
-        const u = response.data.data.user;
-        u.role = u.role || detectedRole || "candidate";
-        safeSetItem("user", JSON.stringify(u));
-        tokenStorage.setCandidateSignupInfo(
-          u.firstName || u.name?.split(" ")[0] || "",
-          u.lastName || u.name?.split(" ").slice(1).join(" ") || "",
-          u.email || email || ""
-        );
-      }
-      await attachProfilePercentage(response.data);
+    const { firstName, lastName } = profileObj || {};
+    if (firstName) userObj.firstName = firstName;
+    if (lastName) userObj.lastName = lastName;
+    if (firstName && lastName) {
+      userObj.name = `${firstName} ${lastName}`.trim();
     }
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    return ApiResponseMessage.err(err);
+    safeSetItem("user", JSON.stringify(userObj));
+  } catch {
+    // Ignore storage sync errors
   }
 }
 
@@ -243,11 +138,15 @@ async function googleLoginHandler(tokenInput) {
       }
       await attachProfilePercentage(response.data);
     }
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
+
+    saveSignupInfo(profileObj);
+
+    const numericPct = Number(pct) || 0;
+    writePercentage(responseData, numericPct);
+    syncStoredUser(profileObj, numericPct);
+  } catch (err) {
+    console.error("Error attaching candidate profile percentage during login:", err);
   }
 }
 
 export { candidateLogin, candidateSignup, googleLoginHandler };
-

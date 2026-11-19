@@ -1,47 +1,80 @@
 import API from "../../utils/api";
 import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 
-/**
- * Submit College & TPO Enquiry
- * Endpoint: POST /college-enquiries
- *
- * @param {Object} enquiryData
- */
+function buildPayload(data) {
+  let courses = [];
+  if(Array.isArray(data.coursesOffered)){
+    courses = data.coursesOffered;
+  }else if(Array.isArray(data.courses)){
+    courses = data.courses;
+  }
+  const other = data.otherCourse?.trim();
+  const coursesOffered = other
+    ? [...courses.filter((c) => String(c).toLowerCase() !== "other"), other]
+    : courses;
+
+  const additional = data.additionalRequirements?.trim();
+
+  return {
+    collegeName: data.collegeName?.trim(),
+    state: data.state?.trim(),
+    city: data.city?.trim(),
+    coursesOffered,
+    collegeEmail: data.collegeEmail?.trim().toLowerCase(),
+    collegeContactNumber: String(data.collegeContactNumber ?? data.collegeContact ?? "").trim(),
+    tpoName: data.tpoName?.trim(),
+    tpoEmail: data.tpoEmail?.trim().toLowerCase(),
+    tpoContactNumber: String(data.tpoContactNumber ?? data.tpoContact ?? "").trim(),
+    coordinatorName: data.coordinatorName?.trim(),
+    coordinatorEmail: data.coordinatorEmail?.trim().toLowerCase(),
+    coordinatorContactNumber: String(
+      data.coordinatorContactNumber ?? data.coordinatorContact ?? ""
+    ).trim(),
+    studentsReadyForPlacement: Number(
+      data.studentsReadyForPlacement ?? data.placementStrength ?? 0
+    ),
+    studentsReadyForInternship: Number(
+      data.studentsReadyForInternship ?? data.internshipStrength ?? 0
+    ),
+    requirements: Array.isArray(data.requirements) ? data.requirements : [],
+    ...(additional && { additionalRequirements: additional }),
+  };
+}
+
+/** Existing function: returns ApiResponseMessage (does not throw). */
 export async function submitCollegeEnquiry(enquiryData) {
   try {
-    const payload = {
-      collegeName: enquiryData.collegeName?.trim(),
-      state: enquiryData.state?.trim(),
-      city: enquiryData.city?.trim(),
-      coursesOffered: Array.isArray(enquiryData.coursesOffered)
-        ? enquiryData.coursesOffered
-        : Array.isArray(enquiryData.courses)
-        ? enquiryData.courses
-        : [],
-      otherCourse: enquiryData.otherCourse?.trim() || "",
-      collegeEmail: enquiryData.collegeEmail?.trim().toLowerCase(),
-      collegeContactNumber: String(enquiryData.collegeContactNumber || "").trim(),
-      tpoName: enquiryData.tpoName?.trim(),
-      tpoEmail: enquiryData.tpoEmail?.trim().toLowerCase(),
-      tpoContactNumber: String(enquiryData.tpoContactNumber || "").trim(),
-      coordinatorName: enquiryData.coordinatorName?.trim(),
-      coordinatorEmail: enquiryData.coordinatorEmail?.trim().toLowerCase(),
-      coordinatorContactNumber: String(enquiryData.coordinatorContactNumber || "").trim(),
-      studentsReadyForPlacement: Number(
-        enquiryData.studentsReadyForPlacement ?? enquiryData.studentsPlacementYear ?? 0
-      ),
-      studentsReadyForInternship: Number(
-        enquiryData.studentsReadyForInternship ?? enquiryData.studentsInternship ?? 0
-      ),
-      requirements: Array.isArray(enquiryData.requirements)
-        ? enquiryData.requirements
-        : [],
-      additionalRequirements: enquiryData.additionalRequirements?.trim() || "",
-    };
-
-    const response = await API.post("/college-enquiries", payload);
+    const response = await API.post("/college-enquiries", buildPayload(enquiryData));
     return ApiResponseMessage.success(response.data);
   } catch (error) {
     return ApiResponseMessage.err(error);
   }
 }
+
+/** Used by the admin modal: throws on failure so its try/catch works. */
+export const createCollegeEnquiry = async (form) => {
+  const response = await API.post("/college-enquiries", buildPayload(form));
+  return response.data;
+};
+
+/** Used by the admin list page. */
+export const getAllCollegeEnquiries = async () => {
+  try {
+    const response = await API.get("/college-enquiries");
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching college enquiries:", error);
+    throw error;
+  }
+};
+
+export const updateCollegeEnquiry = async (id, payload) => {
+  try {
+    const response = await API.patch(`/college-enquiries/${id}`, payload);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating college enquiry:", error);
+    throw error;
+  }
+};
+

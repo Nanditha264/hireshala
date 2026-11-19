@@ -14,6 +14,12 @@ import {
 } from "../controllers/recruiter.controller.js";
 
 import {
+  getPaymentQuoteController,
+  createPaymentOrderController,
+  verifyPaymentController,
+} from "../controllers/recruiterPayment.controller.js";
+
+import {
   recruiterSignupSchema,
 } from "../validations/signup.valdiation.js";
 
@@ -350,6 +356,27 @@ router.get(
   authMiddleware,
   requireRecruiter,
   getQuota
+);
+
+router.get(
+  "/payment/quote",
+  authMiddleware,
+  requireRecruiter,
+  getPaymentQuoteController
+);
+
+router.post(
+  "/payment/order",
+  authMiddleware,
+  requireRecruiter,
+  createPaymentOrderController
+);
+
+router.post(
+  "/payment/verify",
+  authMiddleware,
+  requireRecruiter,
+  verifyPaymentController
 );
 
 router.get(

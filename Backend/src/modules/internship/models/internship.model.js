@@ -18,6 +18,7 @@ export const INTERNSHIP_STATUS = Object.freeze({
   REJECTED: "REJECTED",
   CLOSED: "CLOSED",
   ON_HOLD: "ON_HOLD",
+  PENDING_PAYMENT: "PENDING_PAYMENT",
 });
 
 // Drafts may be saved incomplete. Every other status needs the full listing.
@@ -207,6 +208,18 @@ const internshipSchema = new mongoose.Schema(
       type: String,
       enum: ["FREE", "PREMIUM"],
       default: "FREE",
+    },
+
+    isPaid: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+
+    paymentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Payment",
+      default: null,
     },
 
     contactEmail: {
