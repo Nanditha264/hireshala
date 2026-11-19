@@ -7,6 +7,7 @@ import OpportunityHero from "../../../components/cards/OpportunityCard/Opportuni
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
 import { PUBLIC_WORK_MODE_TABS } from "../../../constants/constants";
 import { useState } from "react";
+import OpportunityDetailModal from "../Home/components/OpportunityDetailModal";
 import OpportunityDetailsLayout from "../Home/components/OpportunityDetailModal";
 
 
