@@ -21,22 +21,22 @@ async function fetchCandidateProfile() {
   return profileRes.data?.data || profileRes.data;
 }
 
-    // Keep stored user session in sync with calculated completion percentage and name
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        const userObj = JSON.parse(storedUser);
-        userObj.profileCompletionPercentage = numericPct;
-        if (profileObj?.firstName) userObj.firstName = profileObj.firstName;
-        if (profileObj?.lastName) userObj.lastName = profileObj.lastName;
-        if (profileObj?.firstName && profileObj?.lastName) {
-          userObj.name = `${profileObj.firstName} ${profileObj.lastName}`.trim();
-        }
-        safeSetItem("user", JSON.stringify(userObj));
-      }
-    } catch {
-      // Ignore storage sync errors
+// Keep stored user session in sync with calculated completion percentage and name
+try {
+  const storedUser = localStorage.getItem("user");
+  if (storedUser) {
+    const userObj = JSON.parse(storedUser);
+    userObj.profileCompletionPercentage = numericPct;
+    if (profileObj?.firstName) userObj.firstName = profileObj.firstName;
+    if (profileObj?.lastName) userObj.lastName = profileObj.lastName;
+    if (profileObj?.firstName && profileObj?.lastName) {
+      userObj.name = `${profileObj.firstName} ${profileObj.lastName}`.trim();
     }
+    safeSetItem("user", JSON.stringify(userObj));
+  }
+} catch {
+  // Ignore storage sync errors
+}
 
 function saveSignupInfo(profileObj, fallbackEmail = "") {
   if (!profileObj) return;
