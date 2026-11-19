@@ -4,6 +4,7 @@ import { User, Briefcase, Building2, ArrowRight } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 import { getMyBooking } from "../../../../services/candidate/careerGuidanceApi";
+import apiClient from "../../../../utils/api";
 
 export default function HireshalaServices() {
   const { internshipProgram, corporateLaunchpad } = useProgramPricing();
@@ -13,6 +14,17 @@ export default function HireshalaServices() {
       return (
         localStorage.getItem("careerSupportEnrolled") === "true" ||
         Boolean(localStorage.getItem("careerSupportPlan"))
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  const [isInternshipEnrolled, setIsInternshipEnrolled] = useState(() => {
+    try {
+      return (
+        localStorage.getItem("internshipProgramEnrolled") === "true" ||
+        Boolean(localStorage.getItem("internshipEnrollment"))
       );
     } catch {
       return false;
@@ -40,6 +52,20 @@ export default function HireshalaServices() {
         })
         .catch(() => {});
     }
+
+    apiClient
+      .get("/premium/internship-program/payment/quote")
+      .then((res) => {
+        if (!isMounted) return;
+        if (res?.data?.data?.alreadyPaid) {
+          setIsInternshipEnrolled(true);
+          try {
+            localStorage.setItem("internshipProgramEnrolled", "true");
+          } catch {}
+        }
+      })
+      .catch(() => {});
+
     return () => {
       isMounted = false;
     };
@@ -97,10 +123,13 @@ export default function HireshalaServices() {
       key: "INTERNSHIP_PROGRAM",
       title: internshipProgram?.name || "Internship Program",
       description: internshipProgram?.description || "Build practical experience with internship selection and support.",
-      badge: "Not Enrolled",
-      priceText: internshipPrice,
-      buttonText: "Explore",
-      link: "/student/go-premium/internship-program",
+      badge: isInternshipEnrolled ? "Enrolled" : "Not Enrolled",
+      badgeColor: isInternshipEnrolled
+        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
+        : "bg-[#F1F5F9] text-[#64748B]",
+      priceText: isInternshipEnrolled ? "Active Enrollment" : internshipPrice,
+      buttonText: isInternshipEnrolled ? "Dashboard" : "Explore",
+      link: isInternshipEnrolled ? "/student/internship-enrollment" : "/student/go-premium/internship-program",
       Icon: Briefcase,
       isAvailable: internshipProgram ? internshipProgram.isActive !== false : true,
       disabledDescription:

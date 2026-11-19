@@ -115,14 +115,49 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
               );
             }
 
+            try {
+              localStorage.setItem("internshipProgramEnrolled", "true");
+              localStorage.setItem(
+                "internshipEnrollment",
+                JSON.stringify({
+                  enrollmentId: `HS-INT-${new Date().getFullYear()}-0001`,
+                  programName: "Premium Internship Program",
+                  fee: programData?.price
+                    ? `₹${Number(programData.price).toLocaleString("en-IN")} · Paid`
+                    : "₹10,000 · Paid",
+                  enrollmentDate: new Date().toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  }),
+                  deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  }),
+                  shortDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  }),
+                  status: "Waiting List",
+                  role: "Software Development Intern",
+                  commitmentPeriod: "30 Days",
+                  remainingDays: 26,
+                  daysPassed: 4,
+                  totalDays: 30,
+                })
+              );
+            } catch {}
+
             toast.success(
-              "Payment successful! Complete your internship application.",
+              "Payment successful! Your internship enrollment is confirmed.",
               { duration: 5000 }
             );
 
             onClose();
             navigate(
-              "/candidate/premium/internship-program/apply",
+              "/student/go-premium/internship-program",
               { replace: true }
             );
           } catch (error) {

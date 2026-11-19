@@ -166,6 +166,12 @@ const StudentInternshipProgram = lazy(
   () =>
     import("../pages/Candidate/Premium/PremiumInternshipProgram/StudentInternshipProgram"),
 );
+const InternshipEnrollmentDashboard = lazy(
+  () =>
+    import(
+      "../pages/Candidate/Premium/PremiumInternshipProgram/InternshipEnrollmentDashboard"
+    ),
+);
 const PremiumInternshipApplicationForm = lazy(
   () =>
     import("../pages/Candidate/Premium/PremiumInternshipProgram/PremiumInternshipApplicationForm"),
@@ -363,6 +369,10 @@ const PublicRoute = () => {
             <Route
               path="/student/go-premium/internship-program"
               element={<StudentInternshipProgram />}
+            />
+            <Route
+              path="/student/internship-enrollment"
+              element={<InternshipEnrollmentDashboard />}
             />
             <Route
               path="/student/go-premium/corporate-launchpad"

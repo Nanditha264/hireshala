@@ -8,6 +8,7 @@ import logger from "../../../config/logger.config.js";
  */
 
 const PREFIX = "internship:";
+const PUBLIC_LIST_VERSION_KEY = `${PREFIX}public-list-version`;
 export const PUBLIC_CACHE_TTL_SECONDS = 60;
 
 let testClient = null;
@@ -27,6 +28,34 @@ export const cacheKey = (name, params = {}) => {
     .map((key) => [key, params[key]]);
 
   return `${PREFIX}${name}:${JSON.stringify(sorted)}`;
+};
+
+export const publicListCacheKey = async (params = {}) => {
+  const redis = client();
+  if (!redis) return null;
+
+  try {
+    const version = (await redis.get(PUBLIC_LIST_VERSION_KEY)) || "0";
+    return cacheKey("public-list", { ...params, cacheVersion: version });
+  } catch (error) {
+    logger.warn("Internship public-list cache version read failed", {
+      message: error.message,
+    });
+    return null;
+  }
+};
+
+export const invalidatePublicListCache = async () => {
+  const redis = client();
+  if (!redis) return;
+
+  try {
+    await redis.incr(PUBLIC_LIST_VERSION_KEY);
+  } catch (error) {
+    logger.warn("Internship public-list cache invalidation failed", {
+      message: error.message,
+    });
+  }
 };
 
 /** Return the cached value, or run `load`, cache it briefly and return it. */

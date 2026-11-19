@@ -70,7 +70,7 @@ export const getSimilarPublicJobsController = asyncHandler(async (req, res) => {
 
 export const createJobController = asyncHandler(async (req, res) => {
 
-  const newJob = await createJobService(req.body,req.user);
+  const newJob = await createJobService(req.validatedBody, req.user);
 
   const data = {
     jobId: newJob._id,

@@ -40,7 +40,7 @@ function getIconClass(isPremiumTheme, isActive) {
 }
 
 function getSubLinkClass(isPremiumTheme, isSubActive) {
-  if (isPremiumTheme && isSubActive) return "font-semibold text-[#CA8A04] bg-transparent";
+  if (isPremiumTheme && isSubActive) return "font-semibold text-[#FACC15] bg-[#FACC15]/15 md:bg-[#FACC15]/20";
   if (isPremiumTheme) return "font-medium text-[#A87A1A] bg-transparent hover:text-[#CA8A04]";
   if (isSubActive) return "font-semibold text-[#CA8A04] bg-transparent md:bg-[#FEF7E6]";
   return "font-medium text-[#CA8A04B8] bg-transparent md:hover:bg-[#FEF7E6] hover:text-[#CA8A04]";
@@ -138,19 +138,27 @@ function PremiumProgramSection({
 
       {open && isGoPremiumOpen && (
         <div className="flex flex-col mt-3 w-full">
-          {subLinks.map((subLink) => (
-            <Link
-              key={subLink.to}
-              to={subLink.to}
-              onClick={handleNavClick}
-              className={`flex items-center w-full pl-[30px] pr-2 py-1.5 rounded-full text-[14px] leading-[20px] transition-colors ${getSubLinkClass(
-                isPremiumTheme,
-                pathname.includes(subLink.to)
-              )}`}
-            >
-              {subLink.label}
-            </Link>
-          ))}
+          {subLinks.map((subLink) => {
+            const isSubActive =
+              pathname.includes(subLink.to) ||
+              (subLink.to.includes("internship-program") &&
+                (pathname.includes("/student/go-premium/internship-program") ||
+                  pathname.includes("/student/internship-enrollment")));
+
+            return (
+              <Link
+                key={subLink.to}
+                to={subLink.to}
+                onClick={handleNavClick}
+                className={`flex items-center w-full pl-[30px] pr-2 py-1.5 rounded-full text-[14px] leading-[20px] transition-colors ${getSubLinkClass(
+                  isPremiumTheme,
+                  isSubActive
+                )}`}
+              >
+                {subLink.label}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
@@ -163,10 +171,16 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const location = useLocation();
   const path = location.pathname;
 
+  const isPremiumProgram =
+    path.includes("/go-premium") ||
+    path.includes("/internship-enrollment") ||
+    path.includes("/candidate/premium/internship-program");
+
   const isPremiumTheme =
     path.includes("/student/go-premium/internship-program") ||
     path.includes("/candidate/premium/internship-program/apply") ||
-    path.includes("/student/go-premium/corporate-launchpad");
+    path.includes("/student/go-premium/corporate-launchpad") ||
+    path.includes("/student/internship-enrollment");
 
   const [disabledModalState, setDisabledModalState] = React.useState({
     isOpen: false,
@@ -194,7 +208,10 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   }, [toggle]);
 
   React.useEffect(() => {
-    const isPrem = path.includes("/go-premium");
+    const isPrem =
+      path.includes("/go-premium") ||
+      path.includes("/internship-enrollment") ||
+      path.includes("/candidate/premium/internship-program");
     if (isPrem) {
       setIsGoPremiumOpen(true);
     } else {
@@ -204,7 +221,11 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
 
   const isDashboardActive = path === "/student/dashboard" || path === "/student" || path === "/student/";
   const isManagedHiring = path.includes("/premium-opportunities");
-  const isInternshipsActive = !isManagedHiring && (path.includes("/internships") || path.includes("/internship"));
+  const isInternshipsActive =
+    !isManagedHiring &&
+    !isPremiumProgram &&
+    (path.includes("/internships") ||
+      (path.includes("/internship") && !path.includes("/internship-program")));
   const isJobsActive = !isManagedHiring && (path.includes("/job-openings") || (path.includes("/job") && !path.includes("/internship")));
   const isCareerGuidanceActive = path.includes("/career-support") || path.includes("/career-guidance");
   const isApplicationsActive = path.includes("/applications");

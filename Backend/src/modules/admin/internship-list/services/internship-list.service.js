@@ -17,6 +17,7 @@ import { EMAIL_PREFERENCE_CATEGORIES } from "../../../email-preferences/email-pr
 import { sendPreferenceEmail } from "../../../email-preferences/services/preference-email.service.js";
 
 import opportunityPublishedTemplate from "../../../../templates/emails/opportunity-published.template.js";
+import { invalidatePublicListCache } from "../../../internship/utils/internship.cache.js";
 
 const ALLOWED_INTERNSHIP_TRANSITIONS = {
   [INTERNSHIP_STATUS.DRAFT]: [INTERNSHIP_STATUS.UNDER_REVIEW, INTERNSHIP_STATUS.PUBLISHED, INTERNSHIP_STATUS.REJECTED],
@@ -190,11 +191,31 @@ export const updateAdminInternshipStatusService = async (
       internshipId,
       status,
     );
+if (!updatedInternship) {
+  throw new ApiError(500, "Failed to update internship status.");
+}
 
-    if (!updatedInternship) {
-      throw new ApiError(500, "Failed to update internship status.");
-    }
+/* ---------------------------------------------------------------------- */
+/* Clear public internship cache                                          */
+/* ---------------------------------------------------------------------- */
+/*
+ * Status update is already saved in DB.
+ * Cache failure should not block admin action.
+ */
+try {
+  await invalidatePublicListCache();
 
+  logger.info("Public internship cache invalidated", {
+    internshipId,
+    status,
+  });
+} catch (cacheError) {
+  logger.error("Failed to invalidate public internship cache", {
+    internshipId,
+    status,
+    message: cacheError.message,
+  });
+}
     /* ---------------------------------------------------------------------- */
     /* Send email only when Admin publishes internship                       */
     /* ---------------------------------------------------------------------- */

@@ -1,7 +1,5 @@
 import express from "express";
 
-//=======================for testing purpose only=======================//
-
 //=======================controllers=======================//
 import {
   getPublicJobsController,
@@ -240,7 +238,6 @@ router.get(
  */
 router.get(
   "/recruiterPosted",
-  // authMiddleware,
   authMiddleware,
   allowRecruiter,
   validatePublicJobQuery,
@@ -375,8 +372,7 @@ router.get("/:id", validateJobParams, getPublicJobByIdController);
  */
 router.post(
   "/",
-
-  authMiddleware, 
+  authMiddleware,
   allowRecruiter,
   validateCreateJobBody,
   createJobController,
