@@ -98,6 +98,74 @@ export async function getWebsiteLogos() {
 }
 
 /**
+ * Create a new website logo record in Admin portal
+ * Endpoint: POST /api/v1/companies/website-logos
+ * @param {Object} data - Company data
+ */
+export async function createWebsiteLogo(data) {
+  try {
+    const payload = {
+      name: data.name?.trim() || data.organizationName?.trim() || "",
+      organizationName: data.name?.trim() || data.organizationName?.trim() || "",
+      website: data.website?.trim() || "",
+      logoUrl: data.logoUrl || data.logo || "",
+      logo: data.logoUrl || data.logo || "",
+      logoKey: data.logoKey || (data.name ? data.name.toLowerCase().trim() : ""),
+      showOnWebsite: data.visible !== undefined ? Boolean(data.visible) : (data.showOnWebsite !== undefined ? Boolean(data.showOnWebsite) : true),
+      visible: data.visible !== undefined ? Boolean(data.visible) : (data.showOnWebsite !== undefined ? Boolean(data.showOnWebsite) : true),
+    };
+
+    const response = await PrivateApi.post("/companies/website-logos", payload);
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error("Failed to create website logo:", error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Update an existing website logo record in Admin portal
+ * Endpoint: PUT /api/v1/companies/website-logos/:id
+ * @param {string} id - Company MongoDB ObjectId
+ * @param {Object} data - Updated company data
+ */
+export async function updateWebsiteLogo(id, data) {
+  try {
+    const payload = {
+      name: data.name?.trim() || data.organizationName?.trim() || "",
+      organizationName: data.name?.trim() || data.organizationName?.trim() || "",
+      website: data.website?.trim() || "",
+      logoUrl: data.logoUrl !== undefined ? (data.logoUrl || "") : (data.logo !== undefined ? (data.logo || "") : ""),
+      logo: data.logoUrl !== undefined ? (data.logoUrl || "") : (data.logo !== undefined ? (data.logo || "") : ""),
+      logoKey: data.logoKey || (data.name ? data.name.toLowerCase().trim() : ""),
+      showOnWebsite: data.visible !== undefined ? Boolean(data.visible) : (data.showOnWebsite !== undefined ? Boolean(data.showOnWebsite) : true),
+      visible: data.visible !== undefined ? Boolean(data.visible) : (data.showOnWebsite !== undefined ? Boolean(data.showOnWebsite) : true),
+    };
+
+    const response = await PrivateApi.put(`/companies/website-logos/${id}`, payload);
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to update website logo ${id}:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Delete a website logo record in Admin portal
+ * Endpoint: DELETE /api/v1/companies/website-logos/:id
+ * @param {string} id - Company MongoDB ObjectId
+ */
+export async function deleteWebsiteLogo(id) {
+  try {
+    const response = await PrivateApi.delete(`/companies/website-logos/${id}`);
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to delete website logo ${id}:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
  * Update website logo visibility in Admin portal
  * Endpoint: PATCH /api/v1/companies/website-logos/:id/visibility
  * @param {string} id - Company MongoDB ObjectId

@@ -16,9 +16,15 @@ export default function AddEditCompanyModal({
   if (isOpen && (!prevSyncState.isOpen || prevSyncState.company !== company)) {
     setPrevSyncState({ isOpen, company });
     if (company) {
-      setName(company.name || "");
-      setLogoUrl(company.logoUrl || "");
-      setVisible(company.visible !== undefined ? company.visible : true);
+      setName(company.name || company.organizationName || "");
+      setLogoUrl(company.logoUrl || company.logo || "");
+      setVisible(
+        company.visible !== undefined
+          ? Boolean(company.visible)
+          : company.showOnWebsite !== undefined
+            ? Boolean(company.showOnWebsite)
+            : true
+      );
     } else {
       setName("");
       setLogoUrl("");
@@ -45,7 +51,7 @@ export default function AddEditCompanyModal({
     }
 
     onSave({
-      id: company ? company.id : `comp-${Date.now()}`,
+      id: company ? company.id : undefined,
       name: name.trim(),
       website: company?.website || "",
       logoUrl: logoUrl.trim() || null,
