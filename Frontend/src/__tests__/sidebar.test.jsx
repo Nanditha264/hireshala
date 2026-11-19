@@ -25,7 +25,13 @@ describe("PostLoginSidebar", () => {
     expect(screen.getByRole("link", { name: /premium opportunities/i })).toBeInTheDocument();
     expect(screen.getByText("Premium Program")).toBeInTheDocument();
     expect(screen.getByText("HS-123")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /internship program/i })).toBeInTheDocument();
+    const internshipProgramLink = screen.getByRole("link", { name: /internship program/i });
+    expect(internshipProgramLink).toBeInTheDocument();
+    expect(internshipProgramLink.className).toContain("text-[#FACC15]");
+
+    // The regular "Internships" nav link should not be active when on "Internship Program"
+    const internshipsLink = screen.getByRole("link", { name: /^internships$/i });
+    expect(internshipsLink.className).not.toContain("bg-white/20");
   });
 
   

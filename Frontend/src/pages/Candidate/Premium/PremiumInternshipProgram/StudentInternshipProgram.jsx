@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { HelpCircle } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
+import apiClient from "../../../../utils/api";
+import InternshipEnrollmentDashboard from "./InternshipEnrollmentDashboard";
 
 /* Page sections */
 import HeroBanner from "./components/HeroBanner";
@@ -18,6 +20,41 @@ export default function StudentInternshipProgram() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
+
+  const [isEnrolled, setIsEnrolled] = useState(() => {
+    try {
+      return (
+        localStorage.getItem("internshipProgramEnrolled") === "true" ||
+        !!localStorage.getItem("internshipEnrollment")
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    apiClient
+      .get("/premium/internship-program/payment/quote")
+      .then((res) => {
+        if (!isMounted) return;
+        if (res?.data?.data?.alreadyPaid) {
+          setIsEnrolled(true);
+          try {
+            localStorage.setItem("internshipProgramEnrolled", "true");
+          } catch {}
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  if (isEnrolled) {
+    return <InternshipEnrollmentDashboard />;
+  }
 
   const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
 
