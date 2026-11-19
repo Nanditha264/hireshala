@@ -63,7 +63,7 @@ async function attachProfilePercentage(responseData) {
         }
         safeSetItem("user", JSON.stringify(userObj));
       }
-    } catch {
+    } catch (stErr) {
       // Ignore storage sync errors
     }
 
@@ -95,7 +95,7 @@ function extractUserRole(responseData, token) {
         const p = payloadObj.payload;
         role = p.role || p.userRole || p.type || p.userType || p.roleName;
       }
-    } catch {
+    } catch (e) {
       // Ignore payload decode errors
     }
   }
@@ -188,10 +188,10 @@ async function googleLoginHandler(tokenInput) {
       typeof tokenInput === "string"
         ? tokenInput
         : tokenInput?.id_token ||
-          tokenInput?.credential ||
-          tokenInput?.access_token ||
-          tokenInput?.token ||
-          "";
+        tokenInput?.credential ||
+        tokenInput?.access_token ||
+        tokenInput?.token ||
+        "";
     // api call to backend sending as 'body'
     const response = await API.post("/auth/google", {
       token: tokenVal,
@@ -250,4 +250,3 @@ async function googleLoginHandler(tokenInput) {
 }
 
 export { candidateLogin, candidateSignup, googleLoginHandler };
-
