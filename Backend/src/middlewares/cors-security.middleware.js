@@ -44,14 +44,11 @@ const allowedOrigins = new Set(
 );
 
 export const isTrustedOrigin = (origin) => {
-  if (!origin) return env.NODE_ENV !== "production";
+  if (!origin) return false;
   const parsed = toOrigin(origin) || origin;
   if (allowedOrigins.has(parsed)) return true;
 
-  if (
-    env.NODE_ENV !== "production" ||
-    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(parsed)
-  ) {
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(parsed)) {
     return true;
   }
 
@@ -78,14 +75,15 @@ export const protectCookieAuthenticatedRequests = (req, _res, next) => {
   const usesAuthCookie = Boolean(req.cookies?.accessToken || req.cookies?.refreshToken);
   if (safeMethods.has(req.method) || !usesAuthCookie) return next();
 
-  // If explicit Bearer token is provided or in development, bypass CSRF cookie check
-  if (req.headers.authorization || env.NODE_ENV !== "production") {
+  // If explicit Bearer token is provided, bypass CSRF cookie check
+  if (req.headers?.authorization) {
     return next();
   }
 
   const reqOrigin =
-    req.get("origin") ||
-    (req.get("referer") ? toOrigin(req.get("referer")) : null);
+    req.get?.("origin") ||
+    req.headers?.origin ||
+    (req.get?.("referer") || req.headers?.referer ? toOrigin(req.get?.("referer") || req.headers?.referer) : null);
 
   if (!reqOrigin || !isTrustedOrigin(reqOrigin)) {
     return next(

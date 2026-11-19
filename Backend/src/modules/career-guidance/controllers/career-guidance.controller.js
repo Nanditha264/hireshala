@@ -144,6 +144,57 @@ const getBookingTimeline = async (req, res) => {
   }
 };
 
+const getMyBooking = async (req, res) => {
+  try {
+    const booking = await careerGuidanceService.getMyBooking(req.user.id);
+    return res.status(200).json({
+      success: true,
+      data: booking,
+    });
+  } catch (error) {
+    return sendError(res, error, 500);
+  }
+};
+
+const getCandidateDashboardData = async (req, res) => {
+  try {
+    const data = await careerGuidanceService.getCandidateDashboardData(req.user.id);
+    return res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (error) {
+    return sendError(res, error, 500);
+  }
+};
+
+const createTicket = async (req, res) => {
+  try {
+    const ticket = await careerGuidanceService.createTicket(req.user.id, req.body);
+    return res.status(201).json({
+      success: true,
+      message: "Ticket created successfully.",
+      data: ticket,
+    });
+  } catch (error) {
+    return sendError(res, error, 400);
+  }
+};
+
+const completeTicket = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+    const ticket = await careerGuidanceService.completeTicket(req.user.id, ticketId);
+    return res.status(200).json({
+      success: true,
+      message: "Ticket marked as completed.",
+      data: ticket,
+    });
+  } catch (error) {
+    return sendError(res, error, 400);
+  }
+};
+
 const updateBookingStatus = async (req, res) => {
   try {
     const { consultationId } = req.params;
@@ -193,6 +244,10 @@ export default {
   verifyPayment,
   getBookingStatus,
   getBookingTimeline,
+  getMyBooking,
+  getCandidateDashboardData,
+  createTicket,
+  completeTicket,
   updateBookingStatus,
   getDashboardStatistics,
 };

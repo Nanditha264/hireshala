@@ -214,6 +214,34 @@ router.get(
  *         description: Booking timeline fetched successfully
  */
 router.get(
+  "/my-booking",
+  authMiddleware,
+  requireGuidanceCandidate,
+  careerGuidanceController.getMyBooking
+);
+
+router.get(
+  "/dashboard-data",
+  authMiddleware,
+  requireGuidanceCandidate,
+  careerGuidanceController.getCandidateDashboardData
+);
+
+router.post(
+  "/tickets",
+  authMiddleware,
+  requireGuidanceCandidate,
+  careerGuidanceController.createTicket
+);
+
+router.patch(
+  "/tickets/:ticketId/complete",
+  authMiddleware,
+  requireGuidanceCandidate,
+  careerGuidanceController.completeTicket
+);
+
+router.get(
   "/booking-timeline/:consultationId",
   authMiddleware,
   requireGuidanceCandidate,
