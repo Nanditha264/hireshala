@@ -4,6 +4,7 @@ import CompanyLogoBadge from "./CompanyLogoBadge";
 export default function CompanyLogoTable({
   companies = [],
   totalCount = 10,
+  isLoading = false,
   searchTerm = "",
   onSearchChange,
   visibilityFilter = "all",
@@ -97,7 +98,19 @@ export default function CompanyLogoTable({
           </thead>
 
           <tbody className="divide-y divide-slate-100 bg-white">
-            {companies.length === 0 ? (
+            {isLoading ? (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="py-12 text-center text-slate-400 text-xs"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-4 h-4 border-2 border-blue-500/30 border-t-[#165DF5] rounded-full animate-spin" />
+                    <span>Loading website logos...</span>
+                  </div>
+                </td>
+              </tr>
+            ) : companies.length === 0 ? (
               <tr>
                 <td
                   colSpan={5}
