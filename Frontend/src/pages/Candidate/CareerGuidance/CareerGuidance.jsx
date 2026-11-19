@@ -14,7 +14,7 @@ const CareerGuidance = () => {
   });
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const candidateId = user?.id;
+  const candidateId = user?._id || user?.id || user?.candidateId;
 
   const [plansList, setPlansList] = useState(CAREER_SUPPORT_PLANS);
   // Default to 1 Year Plan (index 3) as shown in target designs
@@ -27,22 +27,30 @@ const CareerGuidance = () => {
       .then((res) => {
         if (!isMounted) return;
         const booking = res?.data?.data || res?.data;
-        if (booking && (booking.paymentStatus === "SUCCESS" || booking.bookingStatus || booking._id)) {
+        const isPaid =
+          booking &&
+          (booking.paymentStatus === "SUCCESS" ||
+            booking.paymentStatus === "PAID" ||
+            booking.paymentStatus === "COMPLETED" ||
+            booking.isPaid === true);
+
+        if (isPaid) {
           localStorage.setItem("careerSupportEnrolled", "true");
           setIsEnrolled(true);
+        } else {
+          localStorage.removeItem("careerSupportEnrolled");
+          localStorage.removeItem("careerSupportPlan");
+          setIsEnrolled(false);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
-  if (isEnrolled) {
-    return <CareerSupportDashboard />;
-  }
-
+  // Fetch live career guidance plans
   useEffect(() => {
     let isMounted = true;
     getCareerGuidancePlans()
@@ -58,11 +66,11 @@ const CareerGuidance = () => {
             );
             return match
               ? {
-                  ...clientPlan,
-                  planId: match._id,
-                  _id: match._id,
-                  price: `₹${match.price}`,
-                }
+                ...clientPlan,
+                planId: match._id,
+                _id: match._id,
+                price: `₹${match.price}`,
+              }
               : clientPlan;
           });
           setPlansList(merged);
@@ -77,6 +85,10 @@ const CareerGuidance = () => {
       isMounted = false;
     };
   }, []);
+
+  if (isEnrolled) {
+    return <CareerSupportDashboard />;
+  }
 
   return (
     <div className="flex min-h-screen w-full bg-[#F8FAFD]">
@@ -100,6 +112,7 @@ const CareerGuidance = () => {
           <CareerSupportEnrollBanner
             candidateId={candidateId}
             selectedPlan={selectedPlan}
+            onEnrollSuccess={() => setIsEnrolled(true)}
           />
         </main>
       </div>

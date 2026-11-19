@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate, Navigate } from "react-router-dom";
 import { HelpCircle } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 import apiClient from "../../../../utils/api";
-import InternshipEnrollmentDashboard from "./InternshipEnrollmentDashboard";
 
 /* Page sections */
 import HeroBanner from "./components/HeroBanner";
@@ -16,6 +16,7 @@ import EnrollmentModal from "./components/EnrollmentModal";
 import InternshipEnquiryModal from "./components/InternshipEnquiryModal";
 
 export default function StudentInternshipProgram() {
+  const navigate = useNavigate();
   const { internshipProgram } = useProgramPricing();
   const [helpOpen, setHelpOpen] = useState(false);
   const [enrollmentOpen, setEnrollmentOpen] = useState(false);
@@ -23,10 +24,7 @@ export default function StudentInternshipProgram() {
 
   const [isEnrolled, setIsEnrolled] = useState(() => {
     try {
-      return (
-        localStorage.getItem("internshipProgramEnrolled") === "true" ||
-        !!localStorage.getItem("internshipEnrollment")
-      );
+      return localStorage.getItem("internshipProgramEnrolled") === "true";
     } catch {
       return false;
     }
@@ -43,17 +41,37 @@ export default function StudentInternshipProgram() {
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
           } catch {}
+        } else if (res?.data?.data && res?.data?.data?.alreadyPaid === false) {
+          setIsEnrolled(false);
+          try {
+            localStorage.removeItem("internshipProgramEnrolled");
+            localStorage.removeItem("internshipEnrollment");
+          } catch {}
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.response?.status === 404 || err?.response?.status === 401) {
+          setIsEnrolled(false);
+          try {
+            localStorage.removeItem("internshipProgramEnrolled");
+            localStorage.removeItem("internshipEnrollment");
+          } catch {}
+        }
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
 
+  // When enrolled, immediately redirect to the enrolled dashboard page
   if (isEnrolled) {
-    return <InternshipEnrollmentDashboard />;
+    return (
+      <Navigate
+        to="/student/go-premium/internship-program/enrolled"
+        replace
+      />
+    );
   }
 
   const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
@@ -62,6 +80,10 @@ export default function StudentInternshipProgram() {
   const handleCloseHelp = () => setHelpOpen(false);
 
   const handleOpenEnrollment = () => {
+    if (isEnrolled) {
+      navigate("/student/go-premium/internship-program/enrolled");
+      return;
+    }
     if (!isAvailable) {
       setDisabledModalOpen(true);
       return;

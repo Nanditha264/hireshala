@@ -347,6 +347,18 @@ const PublicRoute = () => {
               element={<StudentPostLoginDashboard />}
             />
             <Route path="/student/career-support" element={<CareerGuidance />} />
+            <Route
+              path="/student/career-support/enrolled"
+              element={<CareerSupportDashboard />}
+            />
+            <Route
+              path="/student/career-support/dashboard"
+              element={<CareerSupportDashboard />}
+            />
+            <Route
+              path="/student/career-support/booking"
+              element={<CareerSupportDashboard />}
+            />
             <Route path="/student/applications" element={<Application />} />
             <Route path="/student/applications/:id" element={<ApplicationDetail />} />
             <Route path="/student/profile" element={<MyProfile />} />
@@ -369,6 +381,18 @@ const PublicRoute = () => {
             <Route
               path="/student/go-premium/internship-program"
               element={<StudentInternshipProgram />}
+            />
+            <Route
+              path="/student/go-premium/internship-program/enrolled"
+              element={<InternshipEnrollmentDashboard />}
+            />
+            <Route
+              path="/student/internship-program"
+              element={<StudentInternshipProgram />}
+            />
+            <Route
+              path="/student/internship-program/enrolled"
+              element={<InternshipEnrollmentDashboard />}
             />
             <Route
               path="/student/internship-enrollment"
@@ -559,14 +583,6 @@ const PublicRoute = () => {
           <Route path="/work-experience" element={<WorkExperience />} />
           <Route path="/resume-upload" element={<ResumeUpload />} />
           <Route path="/career-preferences" element={<CareerPreferences />} />
-          <Route
-            path="/student/career-support/booking"
-            element={<CareerSupportDashboard />}
-          />
-          <Route
-            path="/student/career-support/dashboard"
-            element={<CareerSupportDashboard />}
-          />
         </Route>
         {/* ================= SECTION 4: 404 NOT FOUND ROUTE ================= */}
         <Route path="*" element={<NotFound />} />
