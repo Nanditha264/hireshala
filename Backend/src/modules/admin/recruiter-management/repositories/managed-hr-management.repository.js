@@ -32,6 +32,17 @@ const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
 
   const status = isInactive ? "Inactive" : "Active";
 
+  const uniqueCategories = Array.from(
+    new Set(
+      (jobsList || [])
+        .map((j) => j.category)
+        .filter(Boolean)
+    )
+  );
+  const categories = uniqueCategories.length > 0 ? uniqueCategories : ["Internships", "Fresher jobs"];
+
+  const paymentThisMonth = stats.thisMonth ? (stats.thisMonth * 299).toLocaleString("en-IN") : "0";
+
   return {
     id: recruiter._id.toString(),
     recruiterId: recruiter._id.toString(),
@@ -40,22 +51,22 @@ const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
     firstName,
     lastName,
     email,
-    mobile: recruiter.contactNumber || recruiter.contactNo || "98765 43210",
+    mobile: recruiter.contactNumber || recruiter.contactNo || "",
     initials,
-    role: recruiter.designation || "Talent Acquisition HR",
+    role: recruiter.designation || "HR Recruiter",
     portalExpiry: recruiter.portalExpiry
       ? new Date(recruiter.portalExpiry).toISOString().slice(0, 10)
-      : "2027-12-31",
+      : "",
     jobPostingLimit: recruiter.jobPostingLimit ?? 25,
     status,
     today: stats.today || 0,
     thisMonth: stats.thisMonth || 0,
     thisYear: stats.thisYear || 0,
     allTime: stats.allTime || 0,
-    paymentCollectedThisMonth: ((stats.thisMonth || 0) * 299).toLocaleString("en-IN"),
+    paymentCollectedThisMonth: paymentThisMonth,
     paidApplicationsThisMonth: stats.thisMonth || 0,
     amountThisMonth: (stats.thisMonth || 0) * 299,
-    categories: ["Internships", "Fresher jobs"],
+    categories,
     isManagedHiring: true,
     postedJobs: jobsList,
   };
@@ -81,81 +92,161 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
     .sort({ createdAt: -1 })
     .lean();
 
+  if (!recruiters.length) return [];
+
+  const recruiterIds = recruiters.map((r) => r._id);
+
   const now = new Date();
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startOfYear = new Date(now.getFullYear(), 0, 1);
 
-  const formattedList = await Promise.all(
-    recruiters.map(async (r) => {
-      const [jobs, internships] = await Promise.all([
-        Job.find({ recruiterId: r._id })
-          .select("title companyName category department workMode openings status createdAt")
-          .lean(),
-        Internship.find({ recruiterId: r._id })
-          .select("title companyName category department workMode openings status createdAt")
-          .lean(),
-      ]);
+  // 1. Batch fetch all jobs and internships across all recruiters
+  const [allJobs, allInternships] = await Promise.all([
+    Job.find({ recruiterId: { $in: recruiterIds } })
+      .select("title companyName category department workMode openings status createdAt stipend salary duration location skills roleResponsibilities requirements recruiterId")
+      .lean(),
+    Internship.find({ recruiterId: { $in: recruiterIds } })
+      .select("title companyName category department workMode openings status createdAt stipend duration location skills roleResponsibilities requirements recruiterId")
+      .lean(),
+  ]);
 
-      const jobIds = jobs.map((j) => j._id);
-      const internshipIds = internships.map((i) => i._id);
+  // Group postings by recruiterId using Map (O(1) lookups)
+  const recruiterJobsMap = new Map();
+  const recruiterInternshipsMap = new Map();
 
-      let today = 0;
-      let thisMonth = 0;
-      let thisYear = 0;
-      let allTime = 0;
+  const allJobIds = [];
+  allJobs.forEach((j) => {
+    allJobIds.push(j._id);
+    const key = j.recruiterId ? j.recruiterId.toString() : "";
+    if (!recruiterJobsMap.has(key)) recruiterJobsMap.set(key, []);
+    recruiterJobsMap.get(key).push(j);
+  });
 
-      if (jobIds.length > 0 || internshipIds.length > 0) {
-        const [cntToday, cntMonth, cntYear, cntAll] = await Promise.all([
-          Application.countDocuments({
-            $or: [{ jobId: { $in: jobIds } }, { internshipId: { $in: internshipIds } }],
-            createdAt: { $gte: startOfDay },
-          }),
-          Application.countDocuments({
-            $or: [{ jobId: { $in: jobIds } }, { internshipId: { $in: internshipIds } }],
-            createdAt: { $gte: startOfMonth },
-          }),
-          Application.countDocuments({
-            $or: [{ jobId: { $in: jobIds } }, { internshipId: { $in: internshipIds } }],
-            createdAt: { $gte: startOfYear },
-          }),
-          Application.countDocuments({
-            $or: [{ jobId: { $in: jobIds } }, { internshipId: { $in: internshipIds } }],
-          }),
-        ]);
+  const allInternshipIds = [];
+  allInternships.forEach((i) => {
+    allInternshipIds.push(i._id);
+    const key = i.recruiterId ? i.recruiterId.toString() : "";
+    if (!recruiterInternshipsMap.has(key)) recruiterInternshipsMap.set(key, []);
+    recruiterInternshipsMap.get(key).push(i);
+  });
 
-        today = cntToday;
-        thisMonth = cntMonth;
-        thisYear = cntYear;
-        allTime = cntAll;
+  // 2. Batch aggregate applications per target job / internship
+  const targetMetricsMap = new Map();
+
+  if (allJobIds.length > 0 || allInternshipIds.length > 0) {
+    const appAggregates = await Application.aggregate([
+      {
+        $match: {
+          $or: [
+            { jobId: { $in: allJobIds } },
+            { internshipId: { $in: allInternshipIds } },
+          ],
+        },
+      },
+      {
+        $project: {
+          targetId: { $ifNull: ["$jobId", "$internshipId"] },
+          status: 1,
+          createdAt: 1,
+          isToday: { $gte: ["$createdAt", startOfDay] },
+          isThisMonth: { $gte: ["$createdAt", startOfMonth] },
+          isThisYear: { $gte: ["$createdAt", startOfYear] },
+          isCompleted: {
+            $in: ["$status", ["INTERVIEW_SCHEDULED", "SELECTED", "ACCEPTED", "JOINED"]],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: "$targetId",
+          total: { $sum: 1 },
+          today: { $sum: { $cond: ["$isToday", 1, 0] } },
+          thisMonth: { $sum: { $cond: ["$isThisMonth", 1, 0] } },
+          thisYear: { $sum: { $cond: ["$isThisYear", 1, 0] } },
+          completed: { $sum: { $cond: ["$isCompleted", 1, 0] } },
+          pending: { $sum: { $cond: ["$isCompleted", 0, 1] } },
+        },
+      },
+    ]);
+
+    appAggregates.forEach((agg) => {
+      if (agg._id) {
+        targetMetricsMap.set(agg._id.toString(), {
+          total: agg.total || 0,
+          today: agg.today || 0,
+          thisMonth: agg.thisMonth || 0,
+          thisYear: agg.thisYear || 0,
+          completed: agg.completed || 0,
+          pending: agg.pending || 0,
+        });
       }
+    });
+  }
 
-      const combinedPostings = [
-        ...jobs.map((j) => ({
-          jobId: j._id.toString(),
-          jobTitle: j.title,
-          companyName: j.companyName || "Managed Hiring",
-          category: j.category || "Fresher jobs",
-          status: j.status,
-          openings: j.openings || 1,
-        })),
-        ...internships.map((i) => ({
-          jobId: i._id.toString(),
-          jobTitle: i.title,
-          companyName: i.companyName || "Managed Hiring",
-          category: i.category || "Internships",
-          status: i.status,
-          openings: i.openings || 1,
-        })),
-      ];
+  // 3. Assemble formatted recruiter records in-memory with O(1) lookups
+  const formattedList = recruiters.map((r) => {
+    const rIdStr = r._id.toString();
+    const rJobs = recruiterJobsMap.get(rIdStr) || [];
+    const rInternships = recruiterInternshipsMap.get(rIdStr) || [];
 
-      return formatHrRecord(
-        r,
-        { today, thisMonth, thisYear, allTime },
-        combinedPostings
-      );
-    })
-  );
+    let today = 0;
+    let thisMonth = 0;
+    let thisYear = 0;
+    let allTime = 0;
+
+    const mapPosting = (item, defaultCat, isJob) => {
+      const itemIdStr = item._id.toString();
+      const metrics = targetMetricsMap.get(itemIdStr) || {
+        total: 0,
+        today: 0,
+        thisMonth: 0,
+        thisYear: 0,
+        completed: 0,
+        pending: 0,
+      };
+
+      today += metrics.today;
+      thisMonth += metrics.thisMonth;
+      thisYear += metrics.thisYear;
+      allTime += metrics.total;
+
+      return {
+        jobId: itemIdStr,
+        jobTitle: item.title,
+        companyName: item.companyName || "Managed Hiring",
+        category: item.category || defaultCat,
+        status: item.status || "Active",
+        jobStatus: item.status || "Active",
+        openings: item.openings || 1,
+        applicationsReceived: metrics.total,
+        interviewCompleted: metrics.completed,
+        pendingInterview: metrics.pending,
+        salary: item.salary || "",
+        stipend: item.stipend || "",
+        duration: item.duration || "",
+        location: item.location || "",
+        department: item.department || "",
+        workMode: item.workMode || "",
+        skills: Array.isArray(item.skills) ? item.skills : [],
+        responsibilities: Array.isArray(item.roleResponsibilities)
+          ? item.roleResponsibilities
+          : [],
+        requirements: Array.isArray(item.requirements) ? item.requirements : [],
+      };
+    };
+
+    const combinedPostings = [
+      ...rJobs.map((j) => mapPosting(j, "Fresher jobs", true)),
+      ...rInternships.map((i) => mapPosting(i, "Internships", false)),
+    ];
+
+    return formatHrRecord(
+      r,
+      { today, thisMonth, thisYear, allTime },
+      combinedPostings
+    );
+  });
 
   // Apply filters in memory
   return formattedList.filter((hr) => {
@@ -221,26 +312,43 @@ export const createManagedHrAccount = async (data = {}) => {
       ? String(password).trim()
       : "Password@123";
 
-  // Find or create user
-  let user = await User.findOne({ email: normalizedEmail }).select("+password");
+  // Pre-hash the password with bcrypt directly (12 rounds).
+  // We bypass Mongoose's pre('save') hook to guarantee a proper 60-char hash
+  // regardless of isModified() state (e.g. when re-saving an existing user).
+  const hashedPassword = await bcrypt.hash(plainPassword, 12);
+
+  // Find or create user — write the pre-hashed password directly via native
+  // MongoDB driver to avoid any Mongoose validator / hook interference.
+  let user = await User.findOne({ email: normalizedEmail });
 
   if (!user) {
-    user = new User({
+    const inserted = await mongoose.connection.db.collection("users").insertOne({
       email: normalizedEmail,
-      password: plainPassword,
+      password: hashedPassword,
       role: ROLES.RECRUITER,
       provider: "LOCAL",
       isEmailVerified: true,
       isActive,
+      emailPreferences: {},
+      createdAt: new Date(),
+      updatedAt: new Date(),
     });
-    await user.save();
+    user = await User.findById(inserted.insertedId);
   } else {
-    user.role = ROLES.RECRUITER;
-    user.provider = "LOCAL";
-    user.isEmailVerified = true;
-    user.isActive = isActive;
-    user.password = plainPassword; // marks modified, triggers pre('save') hash
-    await user.save();
+    await mongoose.connection.db.collection("users").updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          password: hashedPassword,
+          role: ROLES.RECRUITER,
+          provider: "LOCAL",
+          isEmailVerified: true,
+          isActive,
+          updatedAt: new Date(),
+        },
+      }
+    );
+    user = await User.findById(user._id);
   }
 
   // Parse name
@@ -394,21 +502,27 @@ export const updateManagedHrAccount = async (recruiterId, data = {}) => {
     }
   }
 
-  // Update password if provided
+  // Update password if provided — pre-hash via bcrypt to guarantee a proper
+  // 60-char hash stored in MongoDB, bypassing Mongoose pre-save hook issues.
   if (data.password && String(data.password).trim().length >= 6) {
     const plain = String(data.password).trim();
-    if (recruiter.userId) {
-      const u = await User.findById(recruiter.userId).select("+password");
-      if (u) {
-        u.password = plain;
-        await u.save();
-      }
-    } else if (recruiter.personalEmail) {
-      const u = await User.findOne({ email: recruiter.personalEmail.toLowerCase().trim() }).select("+password");
-      if (u) {
-        u.password = plain;
-        await u.save();
-      }
+    const newHash = await bcrypt.hash(plain, 12);
+
+    const userIdToUpdate = recruiter.userId || null;
+    const emailToUpdate = recruiter.personalEmail
+      ? recruiter.personalEmail.toLowerCase().trim()
+      : null;
+
+    if (userIdToUpdate) {
+      await mongoose.connection.db.collection("users").updateOne(
+        { _id: userIdToUpdate },
+        { $set: { password: newHash, updatedAt: new Date() } }
+      );
+    } else if (emailToUpdate) {
+      await mongoose.connection.db.collection("users").updateOne(
+        { email: emailToUpdate },
+        { $set: { password: newHash, updatedAt: new Date() } }
+      );
     }
   }
 
@@ -482,6 +596,147 @@ export const disableManagedHrAccount = async (recruiterId) => {
   return await deleteManagedHrAccount(recruiterId);
 };
 
+/**
+ * Reset the password for a Managed Hiring HR account.
+ * Uses direct MongoDB write to guarantee a proper 60-char bcrypt hash.
+ */
+export const resetManagedHrPassword = async (recruiterId, newPassword) => {
+  if (!newPassword || String(newPassword).trim().length < 6) {
+    throw new Error("New password must be at least 6 characters");
+  }
+
+  let recruiter = null;
+  if (mongoose.isValidObjectId(recruiterId)) {
+    recruiter = await Recruiter.findById(recruiterId).lean();
+  }
+  if (!recruiter) {
+    recruiter = await Recruiter.findOne({
+      $or: [
+        { managedHiringHrId: recruiterId },
+        { personalEmail: String(recruiterId).toLowerCase().trim() },
+      ],
+    }).lean();
+  }
+
+  if (!recruiter) return null;
+
+  const hashedPassword = await bcrypt.hash(String(newPassword).trim(), 12);
+
+  // Write directly to MongoDB to bypass Mongoose pre-save hook issues
+  const userId = recruiter.userId;
+  const email = (recruiter.personalEmail || "").toLowerCase().trim();
+
+  if (userId) {
+    await mongoose.connection.db.collection("users").updateOne(
+      { _id: userId },
+      { $set: { password: hashedPassword, updatedAt: new Date() } }
+    );
+  } else if (email) {
+    await mongoose.connection.db.collection("users").updateOne(
+      { email },
+      { $set: { password: hashedPassword, updatedAt: new Date() } }
+    );
+  } else {
+    return null;
+  }
+
+  return { recruiterId: recruiter._id.toString(), success: true, message: "Password reset successfully" };
+};
+
+/**
+ * Fetch real paid application activity for Managed Hiring HR recruiters.
+ */
+export const findManagedHrActivity = async () => {
+  const recruiters = await Recruiter.find({
+    $or: [
+      { isManagedHiringHr: true },
+      { isAdminManaged: true },
+      { personalEmail: { $in: KNOWN_MANAGED_HIRING_EMAILS } },
+    ],
+  }).select("_id firstName lastName companyName personalEmail").lean();
+
+  if (!recruiters.length) return [];
+
+  const recruiterMap = new Map();
+  recruiters.forEach((r) => {
+    const name = `${r.firstName || ""} ${r.lastName || ""}`.trim() || r.companyName || "HR Recruiter";
+    recruiterMap.set(r._id.toString(), name);
+  });
+
+  const recruiterIds = recruiters.map((r) => r._id);
+
+  const [jobs, internships] = await Promise.all([
+    Job.find({ recruiterId: { $in: recruiterIds } }).select("_id title category recruiterId").lean(),
+    Internship.find({ recruiterId: { $in: recruiterIds } }).select("_id title category recruiterId").lean(),
+  ]);
+
+  const jobMap = new Map();
+  const jobIds = [];
+  jobs.forEach((j) => {
+    jobIds.push(j._id);
+    jobMap.set(j._id.toString(), {
+      title: j.title,
+      category: j.category || "Fresher jobs",
+      hrName: recruiterMap.get(j.recruiterId?.toString()) || "HR Recruiter",
+    });
+  });
+
+  const internshipMap = new Map();
+  const internshipIds = [];
+  internships.forEach((i) => {
+    internshipIds.push(i._id);
+    internshipMap.set(i._id.toString(), {
+      title: i.title,
+      category: i.category || "Internships",
+      hrName: recruiterMap.get(i.recruiterId?.toString()) || "HR Recruiter",
+    });
+  });
+
+  if (!jobIds.length && !internshipIds.length) return [];
+
+  const applications = await Application.find({
+    $or: [
+      { jobId: { $in: jobIds } },
+      { internshipId: { $in: internshipIds } },
+    ],
+  })
+    .populate("candidateId", "email firstName lastName")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  return applications.map((app, idx) => {
+    const jobInfo = app.jobId
+      ? jobMap.get(app.jobId.toString())
+      : app.internshipId
+      ? internshipMap.get(app.internshipId.toString())
+      : null;
+
+    const candidate = app.candidateId || {};
+    const candidateName =
+      `${candidate.firstName || ""} ${candidate.lastName || ""}`.trim() ||
+      candidate.email?.split("@")[0] ||
+      `Student-${app._id.toString().slice(-4)}`;
+
+    const isCompleted = ["INTERVIEW_SCHEDULED", "SELECTED", "ACCEPTED", "JOINED"].includes(app.status);
+
+    return {
+      id: app._id.toString(),
+      sNo: idx + 1,
+      txnId: `TXN-${app._id.toString().slice(-5).toUpperCase()}`,
+      studentName: candidateName,
+      jobRole: jobInfo?.title || "Opportunity",
+      category: jobInfo?.category || (app.applicationType === "JOB" ? "Fresher jobs" : "Internships"),
+      assignedHr: jobInfo?.hrName || "HR Recruiter",
+      payment: 299,
+      formattedPayment: "₹299",
+      dateTime: app.createdAt ? new Date(app.createdAt).toISOString().replace("T", " ").slice(0, 16) : "",
+      upiId: candidate.email ? `${candidate.email.split("@")[0]}@upi` : `user${idx + 1}@upi`,
+      paymentMethod: "UPI",
+      interviewStatus: isCompleted ? "Completed" : "Pending",
+    };
+  });
+};
+
 export default {
   findManagedHrAccounts,
   findManagedHrAccountById,
@@ -489,4 +744,6 @@ export default {
   updateManagedHrAccount,
   deleteManagedHrAccount,
   disableManagedHrAccount,
+  resetManagedHrPassword,
+  findManagedHrActivity,
 };
