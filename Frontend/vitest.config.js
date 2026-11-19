@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    include: ["src/**/__tests__/**/*.test.{js,jsx}"],
+    include: ["src/**/*.test.{js,jsx}"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],

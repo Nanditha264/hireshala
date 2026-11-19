@@ -132,7 +132,7 @@ const ApplyOpportunityPage = ({
     });
   }, []);
 
-  const isProfileComplete = profileProgress === null || profileProgress >= 80;
+  const isProfileComplete = profileProgress === null || profileProgress >= 100;
   const canSubmit = resume !== null && confirmInfo && shareProfile && !isSubmitting && isProfileComplete;
 
   const [isConfirmManagedOpen, setIsConfirmManagedOpen] = useState(false);
@@ -205,7 +205,7 @@ const isManagedHiring =
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
-    if (profileProgress !== null && profileProgress < 80) {
+    if (profileProgress !== null && profileProgress < 100) {
       setErrorMessage(`Your profile completion is ${profileProgress}%. You must have at least 80% profile completion to apply for opportunities.`);
       return;
     }
@@ -238,16 +238,16 @@ const isManagedHiring =
         style={{ background: "linear-gradient(180deg, #BFDBFE 0%, #FFFFFF 100%)" }}
         className="relative w-full max-w-[1040px] rounded-[20px] sm:rounded-[28px] border border-[#CBDDF8] shadow-xs p-4 sm:p-7 md:p-9"
       >
-        {profileProgress !== null && profileProgress < 80 && (
+        {profileProgress !== null && profileProgress < 100 && (
           <div className="mb-5 p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-amber-500 text-white font-extrabold flex items-center justify-center text-sm shrink-0 shadow-xs">
                 {profileProgress}%
               </div>
               <div>
-                <h4 className="font-bold text-amber-900 text-sm">80% Profile Completion Required</h4>
+                <h4 className="font-bold text-amber-900 text-sm">100% Profile Completion Required</h4>
                 <p className="text-xs text-amber-700 mt-0.5">
-                  Your profile completion is currently {profileProgress}%. You must have at least 80% profile completion to apply for jobs and internships.
+                  Your profile completion is currently {profileProgress}%. You must have 100% profile completion to apply for jobs and internships.
                 </p>
               </div>
             </div>

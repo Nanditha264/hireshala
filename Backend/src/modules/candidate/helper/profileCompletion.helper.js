@@ -47,19 +47,8 @@ const isAcademicsComplete = (academics) => {
     higher?.branch &&
     higher?.passingYear;
 
-  const languagesComplete =
-    Array.isArray(academics?.languages) &&
-    academics.languages.length > 0 &&
-    academics.languages.every(
-      ({ language, proficiency }) =>
-        language && proficiency
-    );
-
-  return Boolean(
-    schoolComplete &&
-      higherEducationComplete &&
-      languagesComplete
-  );
+  
+  return Boolean( schoolComplete && higherEducationComplete);
 };
 
 const isExperienceComplete = (experience) => {

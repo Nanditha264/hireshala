@@ -286,19 +286,20 @@ export const createWebsiteLogoRepo = async (data, adminId = null) => {
  */
 export const updateWebsiteLogoRepo = async (id, data) => {
   const update = {};
-  if (data.name !== undefined) update.organizationName = data.name.trim();
-  if (data.organizationName !== undefined) update.organizationName = data.organizationName.trim();
-  if (data.website !== undefined) update.website = data.website.trim();
-  if (data.logoUrl !== undefined) update.logo = data.logoUrl.trim();
-  if (data.logo !== undefined) update.logo = data.logo.trim();
-  if (data.logoKey !== undefined) update.logoKey = data.logoKey.trim();
+  if (data.name !== undefined) update.organizationName = String(data.name).trim();
+  if (data.organizationName !== undefined) update.organizationName = String(data.organizationName).trim();
+  if (data.website !== undefined) update.website = data.website ? String(data.website).trim() : "";
+  if (data.logoUrl !== undefined) update.logo = data.logoUrl ? String(data.logoUrl).trim() : "";
+  if (data.logo !== undefined) update.logo = data.logo ? String(data.logo).trim() : "";
+  if (data.logoKey !== undefined) update.logoKey = String(data.logoKey).trim();
+  else if (data.name) update.logoKey = String(data.name).toLowerCase().trim();
   if (data.visible !== undefined) update.showOnWebsite = Boolean(data.visible);
   if (data.showOnWebsite !== undefined) update.showOnWebsite = Boolean(data.showOnWebsite);
 
   return await Company.findOneAndUpdate(
     { _id: id, isWebsiteLogo: true },
     { $set: update },
-    { new: true, runValidators: true }
+    { new: true, returnDocument: 'after', runValidators: true }
   ).lean();
 };
 

@@ -6,6 +6,9 @@ import {
   promoteCompany as promoteCompanyApi,
   deleteCompany as deleteCompanyApi,
   getWebsiteLogos as fetchWebsiteLogosApi,
+  createWebsiteLogo as createWebsiteLogoApi,
+  updateWebsiteLogo as updateWebsiteLogoApi,
+  deleteWebsiteLogo as deleteWebsiteLogoApi,
   updateWebsiteLogoVisibility as updateWebsiteLogoVisibilityApi,
 } from "../../../services/admin/admin-company";
 import CompanyLogoTabs from "./components/CompanyLogoTabs";
@@ -194,6 +197,11 @@ export default function CompanyLogoManagement() {
 
   // Toggle Visibility (Website Logo) - connected to backend API
   const handleToggleVisibility = async (id) => {
+    if (!id || String(id).startsWith("comp-")) {
+      toast.error("Cannot update visibility: Company does not have a valid database ID.");
+      return;
+    }
+
     const target = companies.find((c) => c.id === id);
     if (!target) return;
     const newVisible = !target.visible;
@@ -224,13 +232,85 @@ export default function CompanyLogoManagement() {
   };
 
   // Add / Edit Save (Website Logo)
-  const handleSaveCompany = (companyData) => {
+  const handleSaveCompany = async (companyData) => {
     if (editingCompany) {
-      setCompanies((prev) =>
-        prev.map((c) => (c.id === companyData.id ? { ...c, ...companyData } : c))
-      );
+      const editId = editingCompany.id || editingCompany._id;
+      if (!editId || String(editId).startsWith("comp-")) {
+        toast.error("Cannot update: Company does not have a valid database ID.");
+        return;
+      }
+
+      try {
+        const payload = {
+          name: companyData.name,
+          organizationName: companyData.name,
+          website: companyData.website || "",
+          logoUrl: companyData.logoUrl || "",
+          logo: companyData.logoUrl || "",
+          logoKey: companyData.logoKey || (companyData.name ? companyData.name.toLowerCase().trim() : ""),
+          visible: companyData.visible !== undefined ? Boolean(companyData.visible) : true,
+          showOnWebsite: companyData.visible !== undefined ? Boolean(companyData.visible) : true,
+        };
+
+        const res = await updateWebsiteLogoApi(editId, payload);
+        if (res.success && res.data) {
+          const updated = res.data.data || res.data;
+          const mapped = {
+            ...editingCompany,
+            ...updated,
+            id: updated._id || updated.id || editId,
+            name: updated.organizationName || updated.name || companyData.name,
+            website: updated.website || companyData.website || "",
+            logoUrl: updated.logo || updated.logoUrl || companyData.logoUrl || "",
+            logoKey: updated.logoKey || companyData.logoKey || "",
+            visible: updated.showOnWebsite !== undefined ? Boolean(updated.showOnWebsite) : Boolean(companyData.visible),
+          };
+
+          setCompanies((prev) =>
+            prev.map((c) => (c.id === editId ? mapped : c))
+          );
+          toast.success("Company updated successfully");
+        } else {
+          toast.error(res.message || res.error?.message || "Failed to update company");
+        }
+      } catch (err) {
+        console.error("Failed to update company:", err);
+        toast.error(err.message || "Failed to update company");
+      }
     } else {
-      setCompanies((prev) => [companyData, ...prev]);
+      try {
+        const response = await createWebsiteLogoApi({
+          name: companyData.name,
+          organizationName: companyData.name,
+          website: companyData.website || "",
+          logoUrl: companyData.logoUrl || "",
+          logo: companyData.logoUrl || "",
+          logoKey: companyData.logoKey || (companyData.name ? companyData.name.toLowerCase().trim() : ""),
+          visible: companyData.visible !== undefined ? Boolean(companyData.visible) : true,
+          showOnWebsite: companyData.visible !== undefined ? Boolean(companyData.visible) : true,
+        });
+
+        if (response.success && response.data) {
+          const created = response.data.data || response.data;
+          const mapped = {
+            ...created,
+            id: created._id || created.id,
+            name: created.organizationName || created.name || companyData.name,
+            website: created.website || companyData.website || "",
+            logoUrl: created.logo || created.logoUrl || companyData.logoUrl || "",
+            logoKey: created.logoKey || companyData.logoKey || "",
+            visible: created.showOnWebsite !== undefined ? Boolean(created.showOnWebsite) : Boolean(companyData.visible),
+            addedAt: created.createdAt ? new Date(created.createdAt).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
+          };
+          setCompanies((prev) => [mapped, ...prev]);
+          toast.success("Company added successfully");
+        } else {
+          toast.error(response.message || response.error?.message || "Failed to add company");
+        }
+      } catch (err) {
+        console.error("Failed to add company:", err);
+        toast.error(err.message || "Failed to add company");
+      }
     }
     setEditingCompany(null);
   };
@@ -254,9 +334,29 @@ export default function CompanyLogoManagement() {
   };
 
   // Confirm Delete (Website Logo)
-  const handleConfirmDelete = (id) => {
-    setCompanies((prev) => prev.filter((c) => c.id !== id));
-    setDeletingCompany(null);
+  const handleConfirmDelete = async (id) => {
+    if (!id || String(id).startsWith("comp-")) {
+      toast.error("Cannot delete: Company does not have a valid database ID.");
+      setDeletingCompany(null);
+      setIsDeleteModalOpen(false);
+      return;
+    }
+
+    try {
+      const res = await deleteWebsiteLogoApi(id);
+      if (res.success) {
+        setCompanies((prev) => prev.filter((c) => c.id !== id));
+        toast.success("Company deleted successfully");
+      } else {
+        toast.error(res.message || res.error?.message || "Failed to delete company");
+      }
+    } catch (err) {
+      console.error("Failed to delete company:", err);
+      toast.error(err.message || "Failed to delete company");
+    } finally {
+      setDeletingCompany(null);
+      setIsDeleteModalOpen(false);
+    }
   };
 
   // Handlers for Not Listed Companies

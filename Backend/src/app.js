@@ -27,6 +27,7 @@ import companyRouter from "./modules/company/index.js";
 import companyInfoRouter from "./modules/company/routes/company-info.routes.js";
 import premiumRoutes from "./modules/premium/index.js";
 import adminRouter from "./modules/admin/admin.routes.js";
+import managerRoutes from "./modules/admin/hrmanager-management/routes/manager.routes.js";
 
 import uploadRouter from "./modules/upload/routes/upload.routes.js";
 import internshipRoutes from "./modules/internship/index.js";
@@ -199,6 +200,7 @@ app.use("/api/v1/interviews", interviewRouter);
 app.use("/api/v1/job-events", jobEventRouter);
 
 // Admin APIs
+app.use("/api/admin/managers", managerRoutes);
 app.use("/api/v1/admin", adminRouter);
 
 /* ===========================

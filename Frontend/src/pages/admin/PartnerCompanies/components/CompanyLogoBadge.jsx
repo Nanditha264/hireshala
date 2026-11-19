@@ -1,16 +1,17 @@
 
 export default function CompanyLogoBadge({ company, className = "" }) {
   const { name, logoImg, logoUrl, logoKey } = company || {};
+  const activeLogo = logoUrl || company?.logo;
   const key = (logoKey || name || "").toLowerCase().trim();
 
   // If user provided a direct image URL or uploaded file
-  if (logoUrl) {
+  if (activeLogo) {
     return (
       <div
         className={`w-11 h-11 rounded-lg border border-slate-200/80 bg-white flex items-center justify-center p-1.5 shrink-0 overflow-hidden shadow-2xs ${className}`}
       >
         <img
-          src={logoUrl}
+          src={activeLogo}
           alt={name}
           className="w-full h-full object-contain"
         />

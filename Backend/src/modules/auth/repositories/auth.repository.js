@@ -9,15 +9,17 @@ import OTP from "../models/otp.model.js";
 // ===============================
 
 
-// Find user by email
+// Find user by email (supports both with and without session)
+export const findUserByEmail = async(email , session=null) => {
+        let query= User.findOne({
+            email
+        }).select("+password");
 
- 
-export const findUserByEmail = async(email) => {
+        if(session){
+            query=query.session(session);
+        }
 
-    return await User.findOne({
-        email
-    }).select("+password");
-
+     return await query;
 };
 
 
@@ -26,12 +28,18 @@ export const findUserByEmail = async(email) => {
 
 // Create user
 
-export const createUser = async(userData)=>{
+export const createUser = async(userData , session=null)=>{
 
-    return await User.create(
-        userData
+    if (session) {
+    const [user] = await User.create(
+      [userData],
+      { session }
     );
 
+    return user;
+  }
+
+  return await User.create(userData);
 };
 
 
