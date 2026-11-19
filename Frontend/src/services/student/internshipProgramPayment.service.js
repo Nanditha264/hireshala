@@ -1,5 +1,5 @@
 
-import apiClient from "../../utils/api";
+import apiClient from "../../utils/privateApi";
 
 /**
  * Create Razorpay order for the Premium Internship Program.

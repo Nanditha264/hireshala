@@ -167,6 +167,37 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
     }));
   };
 
+  const handlePlanDescriptionChange = (planKey, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      plans: {
+        ...prev.plans,
+        [planKey]: {
+          ...prev.plans?.[planKey],
+          description: value,
+        },
+      },
+    }));
+  };
+
+  const handlePlanFeaturesChange = (planKey, value) => {
+    const list = value
+      .split(/\r?\n/)
+      .map((item) => item.replace(/^\s*[•\-*]\s*/, "").trim())
+      .filter(Boolean);
+
+    setFormData((prev) => ({
+      ...prev,
+      plans: {
+        ...prev.plans,
+        [planKey]: {
+          ...prev.plans?.[planKey],
+          features: list,
+        },
+      },
+    }));
+  };
+
   const handleToggleAvailability = () => {
     setFormData((prev) => ({
       ...prev,
@@ -263,28 +294,100 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
       {/* Specialized: Career Support Multi-Plan Inputs */}
       {formData.id === "careerSupport" && formData.plans && (
         <div className={fieldsWrapperClass}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            {Object.entries(formData.plans).map(([key, plan]) => (
-              <div key={key}>
-                <label className="block text-xs font-normal text-slate-600 mb-1">
-                  {plan.label} (₹)
-                </label>
+          <div className="space-y-4">
+            <div className="border-b border-slate-200 pb-2">
+              <h4 className="text-xs font-semibold text-slate-800">
+                Career Support Plans &amp; What&apos;s Included
+              </h4>
+              <p className="text-[11px] text-slate-500 font-light mt-0.5">
+                Configure the price, description, and included features for each plan. Features appear on the student Career Support dashboard.
+              </p>
+            </div>
 
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
-                    ₹
-                  </span>
+            <div className="space-y-4">
+              {Object.entries(formData.plans).map(([key, plan]) => {
+                const featuresText = Array.isArray(plan.features)
+                  ? plan.features.join("\n")
+                  : "";
 
-                  <input
-                    type="number"
-                    disabled={!formData.isAvailable}
-                    value={plan.price ?? ""}
-                    onChange={(e) => handlePlanPriceChange(key, e.target.value)}
-                    className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
-                  />
-                </div>
-              </div>
-            ))}
+                return (
+                  <div
+                    key={key}
+                    className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-800">
+                        {plan.label || key}
+                      </span>
+                      <span className="text-[10px] text-slate-500 font-medium">
+                        Plan ID: {key}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {/* Price */}
+                      <div>
+                        <label htmlFor={`price-${key}`} className="block text-[11px] font-medium text-slate-600 mb-1">
+                          Price (₹)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs font-light">
+                            ₹
+                          </span>
+                          <input
+                            id={`price-${key}`}
+                            type="number"
+                            min="0"
+                            disabled={!formData.isAvailable}
+                            value={plan.price ?? ""}
+                            onChange={(e) =>
+                              handlePlanPriceChange(key, e.target.value)
+                            }
+                            className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Description */}
+                      <div>
+                        <label htmlFor={`desc-${key}`} className="block text-[11px] font-medium text-slate-600 mb-1">
+                          Benefit Summary / Description
+                        </label>
+                        <input
+                          id={`desc-${key}`}
+                          type="text"
+                          disabled={!formData.isAvailable}
+                          value={plan.description || ""}
+                          onChange={(e) =>
+                            handlePlanDescriptionChange(key, e.target.value)
+                          }
+                          placeholder="e.g. Ongoing support for 3 months"
+                          className="w-full px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Features & Benefits */}
+                    <div>
+                      <label htmlFor={`features-${key}`} className="block text-[11px] font-medium text-slate-600 mb-1">
+                        What&apos;s Included Benefits (one per line)
+                      </label>
+                      <textarea
+                        id={`features-${key}`}
+                        rows={3}
+                        disabled={!formData.isAvailable}
+                        defaultValue={featuresText}
+                        onChange={(e) =>
+                          handlePlanFeaturesChange(key, e.target.value)
+                        }
+                        placeholder="Resume &amp; Profile Support&#10;1 on 1 Career Guidance&#10;Interview Support&#10;Direct Call/Email/WhatsApp"
+                        className="w-full px-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white resize-y"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
@@ -292,11 +395,12 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
       {/* Disabled Notice Textarea */}
       {!formData.isAvailable && (
         <div className="space-y-1.5 pt-2 border-t border-slate-100">
-          <label className="block text-xs font-medium text-amber-900">
+          <label htmlFor="disabled-description" className="block text-xs font-medium text-amber-900">
             Disabled message (shown to users)
           </label>
 
           <textarea
+            id="disabled-description"
             rows={3}
             value={formData.disabledDescription || ""}
             onChange={(e) => handleChange("disabledDescription", e.target.value)}

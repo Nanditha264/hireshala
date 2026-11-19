@@ -1,4 +1,4 @@
-import apiClient from "../../utils/api";
+import apiClient from "../../utils/privateApi";
 
 /**
  * Get the payment quote for a managed/premium opportunity.

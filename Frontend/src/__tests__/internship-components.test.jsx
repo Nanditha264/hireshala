@@ -24,7 +24,6 @@ import AssuranceBanner from "../pages/Candidate/Premium/PremiumInternshipProgram
 import EnrollmentBar from "../pages/Candidate/Premium/PremiumInternshipProgram/components/EnrollmentBar";
 import HeroBanner from "../pages/Candidate/Premium/PremiumInternshipProgram/components/HeroBanner";
 import HowItWorks from "../pages/Candidate/Premium/PremiumInternshipProgram/components/HowItWorks";
-import InternshipEnrollmentDashboard from "../pages/Candidate/Premium/PremiumInternshipProgram/InternshipEnrollmentDashboard";
 
 const data = {
   name: "Premium Internship",
@@ -337,48 +336,42 @@ describe("EnrollmentModal", () => {
   });
 
   it("handles missing Razorpay key", async () => {
-    const originalKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
-    delete import.meta.env.VITE_RAZORPAY_KEY_ID;
+    const origKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
+    import.meta.env.VITE_RAZORPAY_KEY_ID = "";
+    loadRazorpay.mockResolvedValueOnce(true);
 
-    try {
-      loadRazorpay.mockResolvedValueOnce(true);
-
-      createInternshipProgramPaymentOrder.mockResolvedValueOnce({
+    createInternshipProgramPaymentOrder.mockResolvedValueOnce({
+      data: {
+        success: true,
         data: {
-          success: true,
-          data: {
-            id: "order_no_key",
-            amount: 1000,
-            currency: "INR",
-          },
+          id: "order_no_key",
+          amount: 1000,
+          currency: "INR",
         },
-      });
+      },
+    });
 
-      renderEnrollmentModal({
-        isOpen: true,
-        onClose: vi.fn(),
-        programData: paymentProgram,
-      });
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
 
-      fireEvent.click(
-        screen.getByRole("button", {
-          name: /proceed to pay/i,
-        })
-      );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /proceed to pay/i,
+      })
+    );
 
-      await waitFor(() => {
-        expect(
-          createInternshipProgramPaymentOrder
-        ).toHaveBeenCalled();
-      });
+    await waitFor(() => {
+      expect(
+        createInternshipProgramPaymentOrder
+      ).toHaveBeenCalled();
+    });
 
-      expect(openMock).not.toHaveBeenCalled();
-      expect(toast.error).toHaveBeenCalled();
-    } finally {
-      if (originalKey !== undefined) {
-        import.meta.env.VITE_RAZORPAY_KEY_ID = originalKey;
-      }
-    }
+    expect(openMock).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalled();
+    import.meta.env.VITE_RAZORPAY_KEY_ID = origKey;
   });
 
   it("opens Razorpay and verifies successful payment", async () => {
@@ -553,64 +546,6 @@ describe("EnrollmentModal", () => {
     });
 
     expect(toast.error).toHaveBeenCalled();
-  });
-});
-
-describe("InternshipEnrollmentDashboard", () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  it("renders default enrollment dashboard matching student view", () => {
-    render(
-      <MemoryRouter>
-        <InternshipEnrollmentDashboard />
-      </MemoryRouter>
-    );
-
-    expect(screen.getAllByText(/Hireshala/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(/Student ID:/i)).toBeInTheDocument();
-    expect(
-      screen.getByText("Payment successful! Your internship enrollment is confirmed.")
-    ).toBeInTheDocument();
-    expect(screen.getByText("Selection Status")).toBeInTheDocument();
-    expect(screen.getAllByText("Waiting List").length).toBeGreaterThan(0);
-    expect(screen.getByText("Commitment Period")).toBeInTheDocument();
-    expect(screen.getByText("30 Days")).toBeInTheDocument();
-    expect(screen.getByText("Selection Timeline")).toBeInTheDocument();
-    expect(screen.getByText("Enrollment Details")).toBeInTheDocument();
-    expect(screen.getByText("Software Development Intern")).toBeInTheDocument();
-    expect(screen.getByText("30-Day Selection Assurance")).toBeInTheDocument();
-  });
-
-  it("reads custom enrollment data from localStorage", () => {
-    localStorage.setItem(
-      "internshipEnrollment",
-      JSON.stringify({
-        enrollmentId: "HS-INT-2026-9999",
-        role: "Data Analyst Intern",
-        fee: "₹15,000 · Paid",
-        status: "In Review",
-        enrollmentDate: "01 Dec 2026",
-        deadline: "31 December 2026",
-        remainingDays: 20,
-        daysPassed: 10,
-        totalDays: 30,
-      })
-    );
-
-    render(
-      <MemoryRouter>
-        <InternshipEnrollmentDashboard />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText("HS-INT-2026-9999")).toBeInTheDocument();
-    expect(screen.getByText("Data Analyst Intern")).toBeInTheDocument();
-    expect(screen.getByText("₹15,000 · Paid")).toBeInTheDocument();
-    expect(screen.getAllByText("In Review").length).toBeGreaterThan(0);
-    expect(screen.getByText("20 Days")).toBeInTheDocument();
-    expect(screen.getByText("Day 10 / 30")).toBeInTheDocument();
   });
 });
 

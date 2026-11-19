@@ -10,6 +10,8 @@ import {
   Users,
   ArrowRight,
 } from 'lucide-react';
+import usePostingQuota from '../../../../hooks/usePostingQuota';
+import useProgramPricing from '../../../../hooks/useProgramPricing';
 
 /**
  * FormFooter — Summary Card (Opportunity Type, Posting Plan, Application Limit, Total)
@@ -33,9 +35,29 @@ const FormFooter = ({
   showSummary = true,
 }) => {
   const navigate = useNavigate();
+  const quota = usePostingQuota();
+  const { paidJobPost } = useProgramPricing();
+  const starterPriceDisplay = paidJobPost?.price
+    ? `₹${Number(paidJobPost.price).toLocaleString("en-IN")}`
+    : (quota.paidPrice || "₹2,999");
   const isPremium = String(postingPlan).toLowerCase() === "premium";
   const isInternship = String(opportunityType).toLowerCase().includes("intern");
   const isAnyLoading = isSavingDraft || isSubmitting;
+
+  const getTypeBadgeClass = () =>
+    isInternship
+      ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
+      : "bg-blue-50 text-[#003996] border-blue-200/60";
+
+  const getPlanBadgeClass = () =>
+    isPremium
+      ? "bg-amber-50 text-amber-700 border-amber-300/60"
+      : "bg-emerald-50 text-emerald-700 border-emerald-200/60";
+
+  const opportunityLabel = isInternship ? 'Internship' : 'Job';
+  const publishButtonLabel = isPremium
+    ? `Pay & Publish ${opportunityLabel}`
+    : `Publish ${opportunityLabel}`;
 
   const handleCancel = () => {
     if (onCancel) {
@@ -73,11 +95,7 @@ const FormFooter = ({
           <div className="flex items-center justify-between text-sm py-0.5">
             <span className="text-slate-500 font-medium">Opportunity Type</span>
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                isInternship
-                  ? "bg-purple-50 text-[#7C3AED] border-purple-200/60"
-                  : "bg-blue-50 text-[#003996] border-blue-200/60"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${getTypeBadgeClass()}`}
             >
               {isInternship ? <GraduationCap size={13} /> : <Briefcase size={13} />}
               {isInternship ? "Internship" : "Job"}
@@ -88,11 +106,7 @@ const FormFooter = ({
           <div className="flex items-center justify-between text-sm py-0.5">
             <span className="text-slate-500 font-medium">Posting Plan</span>
             <span
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
-                isPremium
-                  ? "bg-amber-50 text-amber-700 border-amber-300/60"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200/60"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${getPlanBadgeClass()}`}
             >
               {isPremium ? <Sparkles size={13} /> : <CheckCircle2 size={13} />}
               {isPremium ? "Starter (Per Job Post)" : "Free Plan"}
@@ -120,7 +134,7 @@ const FormFooter = ({
           <div className="text-right">
             <div className="flex items-baseline justify-end gap-2">
               <span className="text-2xl sm:text-3xl font-black text-[#003996] tracking-tight">
-                {isPremium ? "₹2,999" : "₹0"}
+                {isPremium ? starterPriceDisplay : "₹0"}
               </span>
               {!isPremium && (
                 <span className="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full">
@@ -193,7 +207,9 @@ const FormFooter = ({
               </>
             ) : (
               <>
-                <span>Publish {isInternship ? 'Internship' : 'Job'}</span>
+                <span>
+                  {publishButtonLabel}
+                </span>
                 <ArrowRight size={14} />
               </>
             )}

@@ -16,7 +16,7 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const formattedPrice =
     programData?.price != null
       ? `₹${Number(programData.price).toLocaleString("en-IN")}`
-      : "₹10,000";
+      : "—";
 
   const programName = programData?.name || "Premium Internship Program";
 
@@ -115,49 +115,14 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
               );
             }
 
-            try {
-              localStorage.setItem("internshipProgramEnrolled", "true");
-              localStorage.setItem(
-                "internshipEnrollment",
-                JSON.stringify({
-                  enrollmentId: `HS-INT-${new Date().getFullYear()}-0001`,
-                  programName: "Premium Internship Program",
-                  fee: programData?.price
-                    ? `₹${Number(programData.price).toLocaleString("en-IN")} · Paid`
-                    : "₹10,000 · Paid",
-                  enrollmentDate: new Date().toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  }),
-                  deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  }),
-                  shortDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  }),
-                  status: "Waiting List",
-                  role: "Software Development Intern",
-                  commitmentPeriod: "30 Days",
-                  remainingDays: 26,
-                  daysPassed: 4,
-                  totalDays: 30,
-                })
-              );
-            } catch {}
-
             toast.success(
-              "Payment successful! Your internship enrollment is confirmed.",
+              "Payment successful! Complete your internship application.",
               { duration: 5000 }
             );
 
             onClose();
             navigate(
-              "/student/go-premium/internship-program/enrolled",
+              "/candidate/premium/internship-program/apply",
               { replace: true }
             );
           } catch (error) {

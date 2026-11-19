@@ -140,6 +140,11 @@ function PricingCardComponent({ data, onEdit, onToggle }) {
                     <span className="text-xs sm:text-sm font-medium text-slate-800">
                       ₹{Number(plan.price).toLocaleString("en-IN")}
                     </span>
+                    {plan.description && (
+                      <p className="text-[10px] text-slate-400 truncate mt-0.5" title={plan.description}>
+                        {plan.description}
+                      </p>
+                    )}
                   </div>
                   <div className="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
                     <span className="text-slate-400 font-light">Status</span>

@@ -1,6 +1,7 @@
 import React from "react";
 import { X, Check, ArrowRight, Zap, ShieldCheck, AlertCircle, Lock } from "lucide-react";
 import usePostingQuota from "../../../../hooks/usePostingQuota";
+import useProgramPricing from "../../../../hooks/useProgramPricing";
 
 /**
  * PublishingPlanModal — Compact, Clean, Professional & Lightweight
@@ -16,8 +17,13 @@ const PublishingPlanModal = ({
   freeLimit,
   usedCount,
   remainingCount,
+  selectedPlan = "free",
 }) => {
   const quota = usePostingQuota();
+  const { paidJobPost } = useProgramPricing();
+  const starterPriceDisplay = paidJobPost?.price
+    ? `₹${Number(paidJobPost.price).toLocaleString("en-IN")}`
+    : quota.paidPrice || "₹2,999";
 
   if (!isOpen) return null;
 
@@ -30,6 +36,20 @@ const PublishingPlanModal = ({
   
   // 5 post ke baad free wala disable
   const isFreeDisabled = used >= totalLimit || remaining <= 0;
+
+  const getPlanCardClass = () => {
+    if (isFreeDisabled || selectedPlan === "premium") {
+      return "bg-white border-2 border-[#1D61E7] shadow-sm ring-2 ring-blue-50";
+    }
+    return "bg-white border border-[#1D61E7] shadow-2xs";
+  };
+
+  const getFreeCardClass = () => {
+    if (isFreeDisabled) {
+      return "bg-slate-50/70 border border-dashed border-slate-300 opacity-75";
+    }
+    return "bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs";
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150 font-inter">
@@ -75,11 +95,7 @@ const PublishingPlanModal = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 items-stretch">
           {/* ================= CARD 1: FREE PLAN ================= */}
           <div
-            className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${
-              isFreeDisabled
-                ? "bg-slate-50/70 border border-dashed border-slate-300 opacity-75"
-                : "bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs"
-            }`}
+            className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${getFreeCardClass()}`}
           >
             <div>
               <div className="flex items-center justify-between mb-1">
@@ -187,11 +203,7 @@ const PublishingPlanModal = ({
 
           {/* ================= CARD 2: PER JOB POST (STARTER) ================= */}
           <div
-            className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${
-              isFreeDisabled
-                ? "bg-white border-2 border-[#1D61E7] shadow-sm ring-2 ring-blue-50"
-                : "bg-white border border-[#1D61E7] shadow-2xs"
-            }`}
+            className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${getPlanCardClass()}`}
           >
             {/* Top-Right Badge */}
             <div className="absolute -top-2.5 right-4 bg-[#1D61E7] text-white text-[9.5px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-2xs flex items-center gap-1">
@@ -214,7 +226,7 @@ const PublishingPlanModal = ({
               </h3>
 
               <div className="flex items-baseline gap-1 mb-1.5">
-                <span className="text-2xl font-bold text-slate-900 tracking-tight">₹2,999</span>
+                <span className="text-2xl font-bold text-slate-900 tracking-tight">{starterPriceDisplay}</span>
                 <span className="text-xs text-slate-400 font-normal">
                   / {isJob ? "job" : "internship"}
                 </span>
@@ -261,7 +273,7 @@ const PublishingPlanModal = ({
                 onClick={() => onSelectPlan("premium")}
                 className="w-full h-9 px-3 rounded-lg bg-[#1D61E7] hover:bg-blue-700 text-white font-semibold text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 disabled:opacity-50 text-center"
               >
-                <span>Choose Per {isJob ? "Job" : "Internship"} Post (₹2,999)</span>
+                <span>Choose Per {isJob ? "Job" : "Internship"} Post ({starterPriceDisplay})</span>
                 <ArrowRight size={13} />
               </button>
               <p className="text-center text-[10px] text-slate-400 mt-1">

@@ -73,6 +73,13 @@ const OpportunityCard = ({
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#EEF4FF] text-[#2563EB]">
             {displayType}
           </span>
+
+          {/* Plan Badge */}
+          {(String(item.plan || item.postingPlan || "").toUpperCase() === "PREMIUM" || item.isPaid) && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
+              Starter
+            </span>
+          )}
         </div>
 
         {/* Meta Row: Department, Location, Work Mode, Applications */}

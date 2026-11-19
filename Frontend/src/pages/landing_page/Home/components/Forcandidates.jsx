@@ -6,8 +6,33 @@ import {
     ArrowRight,
   } from "lucide-react";
   import { useNavigate } from "react-router-dom";
+  import useProgramPricing from "../../../../hooks/useProgramPricing";
   const ForCandidates = () => {
     const navigate = useNavigate();
+    const { premiumOpportunity, careerSupport } = useProgramPricing();
+
+    const premiumPrice = premiumOpportunity?.price != null
+      ? `₹${Number(premiumOpportunity.price).toLocaleString("en-IN")}`
+      : "₹199";
+
+    const premiumDescription =
+      premiumOpportunity?.description?.trim() ||
+      "Get end-to-end hiring support from application to joining.";
+
+    const careerSupportDescription =
+      careerSupport?.description?.trim() ||
+      careerSupport?.plans?.oneMonth?.description?.trim() ||
+      "Get personalized support to help you find the right job or internship and grow your career.";
+
+    const lowestCareerPrice = (() => {
+      if (!careerSupport?.plans) return 199;
+      const planPrices = Object.values(careerSupport.plans)
+        .map((p) => Number(p?.price))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      return planPrices.length > 0 ? Math.min(...planPrices) : 199;
+    })();
+    const careerStartingPrice = `₹${lowestCareerPrice.toLocaleString("en-IN")}`;
+
     return (
       <div className=" bg-slate-50 px-4  py-12 font-inter sm:px-6 lg:px-8">
         <section className="mx-auto max-w-7xl">
@@ -101,7 +126,7 @@ import {
                   </div>
   
                   <span className="rounded-md bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
-                    ₹199
+                    {premiumPrice}
                   </span>
                 </div>
   
@@ -110,7 +135,7 @@ import {
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                Get end-to-end hiring support from application to joining.
+                {premiumDescription}
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">
@@ -166,7 +191,7 @@ import {
                   </div>
   
                   <span className="rounded-md bg-purple-100 px-2.5 py-1 text-xs font-semibold text-purple-800">
-                  Starting at just ₹349
+                  Starting at just {careerStartingPrice}
                   </span>
                 </div>
   
@@ -175,7 +200,7 @@ import {
                 </h3>
   
                 <p className="mt-1 text-xs text-slate-500">
-                Get personalized support to help you find the right job or internship and grow your career.
+                {careerSupportDescription}
                 </p>
   
                 <ul className="mt-4 space-y-2.5 text-xs text-slate-700">

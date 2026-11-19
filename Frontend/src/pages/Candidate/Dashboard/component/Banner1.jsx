@@ -22,6 +22,14 @@ const Banner1 = () => {
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
   const isAvailable = corporateLaunchpad ? corporateLaunchpad.isActive !== false : true;
 
+  const rawDuration = String(corporateLaunchpad?.programDuration || "12-month");
+  const durationText = rawDuration.toLowerCase().includes("month")
+    ? rawDuration
+    : `${rawDuration}-month`;
+  const durationTitle = rawDuration.toLowerCase().includes("month")
+    ? rawDuration
+    : `${rawDuration} - Month`;
+
   const handleCtaClick = () => {
     if (!isAvailable) {
       setDisabledModalOpen(true);
@@ -91,7 +99,7 @@ const Banner1 = () => {
 
             {/* Description (Figma: 14px, font-500 Medium, 18px line-height, #FFFFFF, 335px width x 54px height) */}
             <p className="w-[217px] md:w-[335px] md:h-[54px] text-[10px] md:text-[14px] font-light md:font-medium leading-[13.75px] md:leading-[18px] text-[#DBEAFE] md:text-white font-inter shrink-0">
-              A 12-month career acceleration journey that gives you real-world experience, industry exposure, and the skills employers value.
+              A {durationText} career acceleration journey that gives you real-world experience, industry exposure, and the skills employers value.
             </p>
           </div>
 
@@ -147,7 +155,7 @@ const Banner1 = () => {
             }}
           >
             {[
-              { icon: calendarDotsIcon, title: "12 - Month", subtitle: "Career Accelerator", alt: "12 - Month" },
+              { icon: calendarDotsIcon, title: durationTitle, subtitle: "Career Accelerator", alt: durationTitle },
               { icon: buildingOfficeIcon, title: "Corporate Environment", subtitle: "Exposure", alt: "Corporate Environment" },
               { icon: group201Icon, title: "Practical Workspace", subtitle: "Experience", alt: "Practical Workspace" },
               { icon: chartBarIcon, title: "Career Growth &", subtitle: "Professional Development", alt: "Career Growth" },

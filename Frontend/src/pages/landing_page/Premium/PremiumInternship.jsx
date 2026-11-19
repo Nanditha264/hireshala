@@ -1,5 +1,6 @@
 import  { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import useProgramPricing from "../../../hooks/useProgramPricing";
 
 
 import goldenHat from "../../../assets/icons/golden-hat.svg";
@@ -75,6 +76,11 @@ const AUDIENCE_CARDS = [
 const PremiumInternship = () => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { internshipProgram } = useProgramPricing();
+
+  const internshipPrice = internshipProgram?.price != null
+    ? `₹${Number(internshipProgram.price).toLocaleString("en-IN")}`
+    : "₹10,000";
 
   // Set document metadata for SEO
   useEffect(() => {
@@ -150,7 +156,7 @@ const PremiumInternship = () => {
       <PricingBanner
         sectionTitle="UNLOCK YOUR FUTURE"
         priceLabel="PREMIUM ACCESS"
-        priceValue="₹10,000"
+        priceValue={internshipPrice}
         features={PRICING_BENEFITS}
         ctaText="Explore More"
         ctaOnClick={handleExploreClick}

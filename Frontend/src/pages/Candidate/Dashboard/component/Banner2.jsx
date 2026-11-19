@@ -13,17 +13,6 @@ import bannerMobileIcon2 from "../../../../assets/icons/banner_mobile_icon2.svg"
 
 const PROGRAM_PILLS = ["Learn", "Intern", "Grow"];
 
-const HIGHLIGHT_SECTIONS = [
-  {
-    title: "Industry Exposure",
-    items: ["Real Project Experience", "Professional Work Culture"],
-  },
-  {
-    title: "Minimum 3 - Month Internship",
-    items: ["Meaningful Learning Duration", "Practical Skill Development"],
-  },
-];
-
 /**
  * Banner2 Component - Internship Program
  */
@@ -31,6 +20,23 @@ const Banner2 = () => {
   const { internshipProgram } = useProgramPricing();
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
   const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
+
+  const timelineDays = internshipProgram?.selectionTimeline || 30;
+  const rawDuration = String(internshipProgram?.programDuration || "3 - Month");
+  const durationTitle = rawDuration.toLowerCase().includes("month")
+    ? `Minimum ${rawDuration} Internship`
+    : `Minimum ${rawDuration} - Month Internship`;
+
+  const highlightSections = [
+    {
+      title: "Industry Exposure",
+      items: ["Real Project Experience", "Professional Work Culture"],
+    },
+    {
+      title: durationTitle,
+      items: ["Meaningful Learning Duration", "Practical Skill Development"],
+    },
+  ];
 
   const handleCtaClick = () => {
     if (!isAvailable) {
@@ -75,7 +81,7 @@ const Banner2 = () => {
           <div className="flex items-center gap-3 shrink-0 w-[263px] h-[64px]">
             <img src={groupIcon} alt="" className="shrink-0 w-[42px] h-[37px] object-contain" />
             <p className="font-inter font-medium text-[14px] leading-[19px] text-white w-[209px]">
-              Internship within 30 Days or <br />
+              Internship within {timelineDays} Days or <br />
               100% Refund Assurance *
             </p>
           </div>
@@ -119,7 +125,7 @@ const Banner2 = () => {
 
         {/* Right Glass Card Container */}
         <div className="absolute z-20 flex flex-col justify-around rounded-[35px] overflow-hidden select-none px-6 py-5 w-[311px] h-[254px] top-[36px] right-[46px] bg-white/[0.07] border-2 border-[#1A0C9C]/60 backdrop-blur-md shadow-[0_0_40px_10px_#1A0C9C66]">
-          {HIGHLIGHT_SECTIONS.map((section) => (
+          {highlightSections.map((section) => (
             <div key={section.title} className="flex flex-col shrink-0 w-[279px] gap-2">
               <div className="flex items-center gap-2 h-6 text-white font-semibold shrink-0">
                 <div className="w-[17px] h-[17px] rounded border border-white flex items-center justify-center text-[10px] shrink-0">
@@ -165,7 +171,7 @@ const Banner2 = () => {
             </div>
             <div>
               <p className="font-inter font-bold text-[11px] text-white leading-tight">
-                Internship within 30 Days
+                Internship within {timelineDays} Days
               </p>
               <p className="font-inter font-normal text-[9px] text-[#94A3B8] leading-tight">
                 100% Refund Assurance *

@@ -25,6 +25,11 @@ import SkillsSection from "./components/SkillsSection";
 import FormFooter from "./components/FormFooter";
 import UnderReviewModal from "./components/UnderReviewModal";
 import PublishingPlanModal from "./components/PublishingPlanModal";
+import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import {
+  createRecruiterPaymentOrder,
+  verifyRecruiterPayment,
+} from "../../../services/recuriter/recruiter-payment";
 
 import { createJob, updateJob } from "../../../services/recuriter/recruiter-job";
 import usePostingQuota from "../../../hooks/usePostingQuota";
@@ -394,74 +399,190 @@ export default function PostJob() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const validateJobForm = () => {
     if (!formData.jobTitle.trim()) {
       toast.error("Please enter a Job Title / Profile.");
-      return;
+      return false;
     }
     if (!formData.location.trim()) {
       toast.error("Please enter the Office Location.");
-      return;
+      return false;
     }
     if (!formData.workMode) {
       toast.error("Please select a Work Mode.");
-      return;
+      return false;
     }
     if (!formData.openings || Number(formData.openings) <= 0) {
       toast.error("Number of Openings must be at least 1.");
-      return;
+      return false;
     }
     if (ctcToggle === "offered" && (!formData.ctcMin || Number(formData.ctcMin) <= 0)) {
       toast.error("Please enter a valid Minimum CTC.");
-      return;
+      return false;
     }
     if (isCtcInvalid) {
       toast.error("Maximum CTC must be greater than Minimum CTC.");
-      return;
+      return false;
     }
     if (!formData.aboutRole.trim()) {
       toast.error("Please provide information in 'About the Role'.");
-      return;
+      return false;
     }
     if (!formData.rolesResp.trim()) {
       toast.error("Please list 'Roles & Responsibilities'.");
-      return;
+      return false;
     }
     if (skills.length === 0) {
       toast.error("Please add at least one Required Skill.");
-      return;
+      return false;
     }
     if (!formData.eligibility.trim()) {
       toast.error("Please specify 'Who Can Apply / Eligibility'.");
-      return;
+      return false;
     }
     if (!confirmAccuracy) {
       toast.error("Please confirm that the information is accurate before submitting.");
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateJobForm()) return;
+    // Open Publishing Plan Modal
+    setIsPlanModalOpen(true);
+  };
+
+  const executePaidJobCheckout = async (targetJobId) => {
+    const sdkLoaded = await loadRazorpay();
+    if (!sdkLoaded) {
+      toast.error("Could not load payment gateway. Please check your internet connection.");
+      setIsSubmitting(false);
       return;
     }
 
-    // Open Publishing Plan Modal
-    setIsPlanModalOpen(true);
+    const orderRes = await createRecruiterPaymentOrder({
+      opportunityType: "job",
+      opportunityId: targetJobId,
+    });
+
+    if (!orderRes.success || !orderRes.data?.data?.id) {
+      toast.error(orderRes.message || orderRes.error?.message || "Failed to initiate payment.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const order = orderRes.data.data;
+    const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+    if (!razorpayKey) {
+      toast.error("Payment configuration missing. Please contact support.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const razorpay = new window.Razorpay({
+      key: razorpayKey,
+      amount: order.amount,
+      currency: order.currency || "INR",
+      name: "HireShala",
+      description: `Starter Job Post - ${formData.jobTitle}`,
+      order_id: order.id,
+      theme: { color: "#1D61E7" },
+      modal: {
+        ondismiss: () => {
+          setIsSubmitting(false);
+          toast("Payment cancelled. You can complete payment anytime to publish your job.");
+        },
+      },
+      handler: async (razorpayResponse) => {
+        try {
+          setIsSubmitting(true);
+          const verifyRes = await verifyRecruiterPayment({
+            opportunityType: "job",
+            opportunityId: targetJobId,
+            razorpay_order_id: razorpayResponse.razorpay_order_id,
+            razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+            razorpay_signature: razorpayResponse.razorpay_signature,
+          });
+
+          if (verifyRes.success) {
+            toast.success("Payment verified! Your job is now under review.");
+            setIsPlanModalOpen(false);
+            setIsModalOpen(true);
+          } else {
+            toast.error(verifyRes.message || "Payment verification failed. Please contact support.");
+          }
+        } catch (err) {
+          toast.error("Payment verification error: " + err.message);
+        } finally {
+          setIsSubmitting(false);
+        }
+      },
+    });
+
+    razorpay.open();
+  };
+
+  const publishFreeJob = async () => {
+    const isFreeExhausted =
+      postingQuota.total > 0 && postingQuota.used >= postingQuota.total;
+    if (isFreeExhausted) {
+      toast.error("Monthly free posting limit reached. Please choose the Starter plan.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const payload = buildJobPayload("UNDER_REVIEW", "free");
+    const res = await saveJobOpportunity(editingJobId, payload);
+    if (res.success) {
+      setIsPlanModalOpen(false);
+      setIsModalOpen(true);
+    } else {
+      toast.error(res.message || res.error?.message || "Failed to submit job opportunity.");
+    }
+    setIsSubmitting(false);
+  };
+
+  const publishPremiumJob = async () => {
+    const payload = buildJobPayload("PENDING_PAYMENT", "premium");
+    const res = await saveJobOpportunity(editingJobId, payload);
+
+    if (!res.success) {
+      toast.error(res.message || res.error?.message || "Failed to save job opportunity.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    const rawData = res.data?.data || res.data || {};
+    const targetJobId = editingJobId || rawData.jobId || rawData._id || rawData.id;
+
+    if (!targetJobId) {
+      toast.error("Could not obtain job reference for payment.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!editingJobId) {
+      setEditingJobId(targetJobId);
+    }
+
+    await executePaidJobCheckout(targetJobId);
   };
 
   const handlePublishWithPlan = async (chosenPlan) => {
     setPostingPlan(chosenPlan);
     setIsSubmitting(true);
-    const payload = buildJobPayload("UNDER_REVIEW", chosenPlan);
 
     try {
-      const res = await saveJobOpportunity(editingJobId, payload);
-      if (res.success) {
-        setIsPlanModalOpen(false);
-        setIsModalOpen(true);
+      if (chosenPlan === "premium") {
+        await publishPremiumJob();
       } else {
-        toast.error(res.message || res.error?.message || "Failed to submit job opportunity.");
+        await publishFreeJob();
       }
     } catch (err) {
       toast.error("An unexpected error occurred: " + err.message);
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -999,6 +1120,7 @@ export default function PostJob() {
         usedCount={postingQuota.used}
         remainingCount={postingQuota.remaining}
         freeLimit={postingQuota.total}
+        selectedPlan={postingPlan}
       />
 
       <UnderReviewModal

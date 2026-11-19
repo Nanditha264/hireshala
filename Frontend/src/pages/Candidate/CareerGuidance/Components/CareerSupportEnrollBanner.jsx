@@ -30,7 +30,7 @@ const CareerSupportEnrollBanner = ({ candidateId, selectedPlan, onEnrollSuccess 
                 Ready to get started?
               </h2>
               <p className="mt-0.5 text-xs text-[#667085] sm:text-sm">
-              Get personalized career support starting at ₹349/month.
+                {bannerText}
               </p>
             </div>
           </div>

@@ -29,6 +29,11 @@ import SkillsSection from './components/SkillsSection';
 import FormFooter from './components/FormFooter';
 import UnderReviewModal from './components/UnderReviewModal';
 import PublishingPlanModal from './components/PublishingPlanModal';
+import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import {
+  createRecruiterPaymentOrder,
+  verifyRecruiterPayment,
+} from "../../../services/recuriter/recruiter-payment";
 import { createInternship, updateInternship } from '../../../services/recuriter/recruiter-internship';
 import toast from 'react-hot-toast';
 import usePostingQuota from '../../../hooks/usePostingQuota';
@@ -382,73 +387,193 @@ export default function PostInternship() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const validateInternshipForm = () => {
     if (!formData.title.trim()) {
       toast.error('Please enter the Profile / Role.');
-      return;
+      return false;
     }
     if (!formData.duration?.trim() || (isOtherDuration && !customDuration.trim())) {
       toast.error('Please specify the Internship Duration.');
-      return;
+      return false;
     }
     if (!formData.location.trim()) {
       toast.error('Please enter the Location.');
-      return;
+      return false;
     }
     if (!formData.openings || Number(formData.openings) <= 0) {
       toast.error('Number of Openings must be at least 1.');
-      return;
+      return false;
     }
     if (!formData.aboutRole.trim()) {
       toast.error('Please provide information in "About the Internship".');
-      return;
+      return false;
     }
     if (!formData.rolesResp.trim()) {
       toast.error('Please list "Roles & Responsibilities".');
-      return;
+      return false;
     }
     if (skills.length === 0) {
       toast.error('Please add at least one Required Skill.');
-      return;
+      return false;
     }
     if (!formData.eligibility.trim()) {
       toast.error('Please specify "Who Can Apply?".');
-      return;
+      return false;
     }
-
     if (formData.internshipType === 'Paid') {
       const isValid = validateStipend(formData.stipendMin, formData.stipendMax, formData.internshipType);
-      if (!isValid) return;
+      if (!isValid) return false;
     }
-
     if (!confirmAccuracy) {
       toast.error('Please confirm that the information is accurate before submitting.');
-      return;
+      return false;
     }
+    return true;
+  };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateInternshipForm()) return;
     // Open Publishing Plan Modal
     setIsPlanModalOpen(true);
   };
 
-  const handlePublishWithPlan = async (chosenPlan) => {
-    setPostingPlan(chosenPlan);
+  const executePaidInternshipCheckout = async (targetInternshipId) => {
+    const sdkLoaded = await loadRazorpay();
+    if (!sdkLoaded) {
+      toast.error('Could not load payment gateway. Please check your internet connection.');
+      setSubmitting(false);
+      return;
+    }
+
+    const orderRes = await createRecruiterPaymentOrder({
+      opportunityType: 'internship',
+      opportunityId: targetInternshipId,
+    });
+
+    if (!orderRes.success || !orderRes.data?.data?.id) {
+      toast.error(orderRes.message || orderRes.error?.message || 'Failed to initiate payment.');
+      setSubmitting(false);
+      return;
+    }
+
+    const order = orderRes.data.data;
+    const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+    if (!razorpayKey) {
+      toast.error('Payment configuration missing. Please contact support.');
+      setSubmitting(false);
+      return;
+    }
+
+    const razorpay = new window.Razorpay({
+      key: razorpayKey,
+      amount: order.amount,
+      currency: order.currency || 'INR',
+      name: 'HireShala',
+      description: `Starter Internship Post - ${formData.title}`,
+      order_id: order.id,
+      theme: { color: '#1D61E7' },
+      modal: {
+        ondismiss: () => {
+          setSubmitting(false);
+          toast('Payment cancelled. You can complete payment anytime to publish your internship.');
+        },
+      },
+      handler: async (razorpayResponse) => {
+        try {
+          setSubmitting(true);
+          const verifyRes = await verifyRecruiterPayment({
+            opportunityType: 'internship',
+            opportunityId: targetInternshipId,
+            razorpay_order_id: razorpayResponse.razorpay_order_id,
+            razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+            razorpay_signature: razorpayResponse.razorpay_signature,
+          });
+
+          if (verifyRes.success) {
+            toast.success('Payment verified! Your internship has been submitted for review.');
+            setIsPlanModalOpen(false);
+            setIsModalOpen(true);
+          } else {
+            toast.error(verifyRes.message || 'Payment verification failed. Please contact support.');
+          }
+        } catch (err) {
+          toast.error('Payment verification error: ' + err.message);
+        } finally {
+          setSubmitting(false);
+        }
+      },
+    });
+
+    razorpay.open();
+  };
+
+  const publishFreeInternship = async () => {
+    const isFreeExhausted =
+      postingQuota.total > 0 && postingQuota.used >= postingQuota.total;
+    if (isFreeExhausted) {
+      toast.error('Monthly free posting limit reached. Please choose the Starter plan.');
+      setSubmitting(false);
+      return;
+    }
+
     const payload = buildPayload(
       { formData, workMode, department, skills, perks },
       'UNDER_REVIEW',
-      chosenPlan
+      'free'
     );
-    setSubmitting(true);
     const res = await saveInternshipOpportunity(editItem, isEditing, payload);
-    setSubmitting(false);
-
     if (res.success) {
       setIsPlanModalOpen(false);
       setIsModalOpen(true);
     } else {
       const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
       toast.error(res.message || errFallback);
+    }
+    setSubmitting(false);
+  };
+
+  const publishPremiumInternship = async () => {
+    const payload = buildPayload(
+      { formData, workMode, department, skills, perks },
+      'PENDING_PAYMENT',
+      'premium'
+    );
+    const res = await saveInternshipOpportunity(editItem, isEditing, payload);
+
+    if (!res.success) {
+      const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
+      toast.error(res.message || errFallback);
+      setSubmitting(false);
+      return;
+    }
+
+    const rawData = res.data?.data || res.data || {};
+    const targetInternshipId = (editItem && (editItem._id || editItem.id)) || rawData._id || rawData.id;
+
+    if (!targetInternshipId) {
+      toast.error('Could not obtain internship reference for payment.');
+      setSubmitting(false);
+      return;
+    }
+
+    await executePaidInternshipCheckout(targetInternshipId);
+  };
+
+  const handlePublishWithPlan = async (chosenPlan) => {
+    setPostingPlan(chosenPlan);
+    setSubmitting(true);
+
+    try {
+      if (chosenPlan === 'premium') {
+        await publishPremiumInternship();
+      } else {
+        await publishFreeInternship();
+      }
+    } catch (err) {
+      toast.error('An unexpected error occurred: ' + err.message);
+      setSubmitting(false);
     }
   };
 
@@ -958,6 +1083,7 @@ export default function PostInternship() {
         usedCount={postingQuota.used}
         remainingCount={postingQuota.remaining}
         freeLimit={postingQuota.total}
+        selectedPlan={postingPlan}
       />
 
       <UnderReviewModal

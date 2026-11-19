@@ -1,0 +1,342 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { X, ArrowRight, Loader2, Crown, CheckCircle2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import {
+  getPremiumOpportunityQuote,
+  createPremiumOpportunityOrder,
+  verifyPremiumOpportunityPayment,
+} from "../../../services/student/premiumOpportunity.service";
+
+export default function PremiumApplyModal({
+  isOpen,
+  onClose,
+  opportunityId,
+  opportunityType = "JOB",
+  opportunityTitle = "Premium Opportunity",
+  companyName = "Company",
+}) {
+  const navigate = useNavigate();
+  const [loadingQuote, setLoadingQuote] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [quote, setQuote] = useState(null);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape" && isOpen && !isSubmitting) {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isSubmitting, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setQuote(null);
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Fetch quote for this opportunity
+    if (opportunityId) {
+      setLoadingQuote(true);
+      getPremiumOpportunityQuote({
+        opportunityType: String(opportunityType).toUpperCase(),
+        opportunityId,
+      })
+        .then((res) => {
+          if (res?.data?.data) {
+            setQuote(res.data.data);
+          }
+        })
+        .catch((err) => {
+          console.error("Failed to fetch premium opportunity quote:", err);
+        })
+        .finally(() => {
+          setLoadingQuote(false);
+        });
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen, opportunityId, opportunityType]);
+
+  if (!isOpen) return null;
+
+  const amount = quote?.amount != null ? Number(quote.amount) : 199;
+  const formattedAmount = `₹${amount.toLocaleString("en-IN")}`;
+  const alreadyPaid = quote?.alreadyPaid;
+  const alreadyApplied = quote?.alreadyApplied;
+
+  const handlePayment = async () => {
+    if (isSubmitting || !opportunityId) return;
+
+    if (alreadyApplied) {
+      toast.success("You have already applied for this opportunity.");
+      onClose();
+      navigate("/student/applications");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const sdkLoaded = await loadRazorpay();
+
+      if (!sdkLoaded) {
+        throw new Error(
+          "Could not load the payment window. Check your internet connection and try again."
+        );
+      }
+
+      const orderResp = await createPremiumOpportunityOrder({
+        opportunityType: String(opportunityType).toUpperCase(),
+        opportunityId,
+      });
+
+      const order = orderResp?.data?.data;
+
+      if (!orderResp?.data?.success || !order?.id) {
+        throw new Error(
+          orderResp?.data?.message ||
+            "Could not initiate payment. Please try again."
+        );
+      }
+
+      const razorpayKey =
+        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+
+      if (!razorpayKey) {
+        throw new Error(
+          "Online payment is not configured. Please contact support."
+        );
+      }
+
+      const razorpay = new window.Razorpay({
+        key: razorpayKey,
+        amount: order.amount,
+        currency: order.currency || "INR",
+        name: "Hireshala",
+        description: `Premium Opportunity Fee - ${opportunityTitle}`,
+        order_id: order.id,
+        theme: {
+          color: "#0046BD",
+        },
+
+        modal: {
+          ondismiss: () => {
+            setIsSubmitting(false);
+            toast("Payment cancelled. You have not been charged.");
+          },
+        },
+
+        handler: async (razorpayResponse) => {
+          try {
+            const verifyResp = await verifyPremiumOpportunityPayment({
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+            });
+
+            if (!verifyResp?.data?.success) {
+              throw new Error(
+                verifyResp?.data?.message || "Payment verification failed."
+              );
+            }
+
+            toast.success(
+              "Payment verified successfully! Redirecting to application status...",
+              { duration: 4000 }
+            );
+
+            onClose();
+            // Redirect to application status page as required by Phase 1
+            navigate("/student/applications", { replace: true });
+          } catch (error) {
+            console.error("Premium payment verification error:", error);
+            toast.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Payment verification failed. If your account was charged, please contact support.",
+              { duration: 6000 }
+            );
+          } finally {
+            setIsSubmitting(false);
+          }
+        },
+      });
+
+      razorpay.on("payment.failed", (response) => {
+        setIsSubmitting(false);
+        toast.error(
+          response?.error?.description ||
+            "Payment failed. Please try again."
+        );
+      });
+
+      razorpay.open();
+    } catch (error) {
+      console.error("Premium opportunity payment error:", error);
+      toast.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "An error occurred while initiating the payment."
+      );
+      setIsSubmitting(false);
+    }
+  };
+
+  const renderStatusBanner = () => {
+    if (alreadyApplied) {
+      return (
+        <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <p className="text-xs text-emerald-800 leading-relaxed font-medium">
+            You have already applied for this opportunity. You can view its status in your Applications.
+          </p>
+        </div>
+      );
+    }
+    if (alreadyPaid) {
+      return (
+        <div className="mt-4 p-3.5 rounded-xl bg-blue-50 border border-blue-200 flex items-start gap-2.5">
+          <CheckCircle2 className="w-5 h-5 text-[#0046BD] shrink-0 mt-0.5" />
+          <p className="text-xs text-blue-800 leading-relaxed font-medium">
+            You have already completed the application fee for this opportunity. You can proceed directly to complete your application.
+          </p>
+        </div>
+      );
+    }
+    return (
+      <>
+        <p className="mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+          This opportunity is managed directly by <strong>HireShala</strong>. A one-time application processing fee applies as set by the platform.
+        </p>
+        <div className="mt-4 p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex items-center justify-between">
+          <div>
+            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              Application Fee
+            </p>
+            <p className="text-xs text-slate-600">Managed Hiring Processing</p>
+          </div>
+          <div className="text-right">
+            {loadingQuote ? (
+              <Loader2 className="w-5 h-5 text-[#0046BD] animate-spin" />
+            ) : (
+              <span className="text-xl sm:text-2xl font-black text-[#0046BD]">
+                {formattedAmount}
+              </span>
+            )}
+          </div>
+        </div>
+      </>
+    );
+  };
+  const statusBanner = renderStatusBanner();
+
+  const buttonContent = (() => {
+    if (isSubmitting) {
+      return (
+        <>
+          <Loader2 className="animate-spin" size={19} />
+          Processing...
+        </>
+      );
+    }
+    if (alreadyApplied) {
+      return <span>View Application Status</span>;
+    }
+    if (alreadyPaid) {
+      return (
+        <>
+          <span>Continue to Apply</span>
+          <ArrowRight size={17} />
+        </>
+      );
+    }
+    return (
+      <>
+        <span>Proceed to Pay {formattedAmount}</span>
+        <ArrowRight size={17} />
+      </>
+    );
+  })();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
+      <button
+        type="button"
+        aria-label="Dismiss backdrop"
+        tabIndex={-1}
+        className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm cursor-default border-0"
+        onClick={!isSubmitting ? onClose : undefined}
+      />
+      <dialog
+        open
+        className="relative w-full max-w-[500px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70 m-0 z-10"
+        aria-labelledby="premium-apply-title"
+      >
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[11px] tracking-wider uppercase">
+            <Crown className="w-3 h-3 text-amber-600 fill-amber-500" />
+            PREMIUM OPPORTUNITY
+          </span>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center disabled:opacity-50 transition-colors cursor-pointer"
+            aria-label="Close modal"
+          >
+            <X className="w-4 h-4 stroke-[2.5]" />
+          </button>
+        </div>
+
+        <h2
+          id="premium-apply-title"
+          className="font-black text-2xl sm:text-[26px] text-[#0F172A] tracking-tight leading-tight mt-4"
+        >
+          Apply for Premium Opportunity
+        </h2>
+
+        <div className="mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            {companyName}
+          </p>
+          <p className="text-sm font-bold text-slate-900 mt-0.5 line-clamp-1">
+            {opportunityTitle}
+          </p>
+        </div>
+
+        {statusBanner}
+
+        <div className="mt-6 flex flex-col gap-2.5">
+          <button
+            type="button"
+            onClick={handlePayment}
+            disabled={isSubmitting || loadingQuote}
+            className="w-full flex items-center justify-center gap-2 bg-[#0046BD] hover:bg-[#003796] active:scale-[0.99] text-white font-bold px-5 py-3 rounded-full shadow-[0_4px_14px_rgba(0,70,189,0.25)] hover:shadow-[0_6px_20px_rgba(0,70,189,0.35)] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {buttonContent}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="w-full py-2.5 text-xs text-slate-500 hover:text-slate-700 font-semibold transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      </dialog>
+    </div>
+  );
+}

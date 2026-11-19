@@ -14,108 +14,90 @@ const comparisonRows = [
 
 const CareerSupportDetails = ({ selectedPlan }) => {
   const journeyText = selectedPlan?.journeyText || "12-month";
-  const accessTitle = selectedPlan?.accessTitle || "12 Months Access";
-  const accessDesc = selectedPlan?.accessDesc || "Ongoing support for 12 months.";
-  const planName = selectedPlan?.name || "1 Year Plan";
-  const supportDuration = selectedPlan?.supportDuration || "12 Months";
+  const accessTitle = selectedPlan?.accessTitle || "Access & Ongoing Mentorship";
+  const accessDesc =
+    selectedPlan?.description ||
+    selectedPlan?.accessDesc ||
+    "Ongoing support for this program.";
+  const planName = selectedPlan?.name || "Career Support Plan";
+  const supportDuration = selectedPlan?.supportDuration || "Selected Duration";
 
-  const whatsIncludedItems = [
-    {
-      title: "Resume Support",
-      description: "Build ATS friendly resume.",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect width="18" height="18" x="3" y="3" rx="2" />
-          <path d="M7 8h10" />
-          <path d="M7 12h10" />
-          <path d="M7 16h6" />
-        </svg>
-      ),
-    },
-    {
-      title: "Career Guidance",
-      description: "1 on 1 session with professionals.",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="7" r="4" />
-          <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
-          <path d="M12 11v3" />
-        </svg>
-      ),
-    },
-    {
-      title: "Get notified for premium opportunities",
-      description: "Stay ahead with curated opportunities.",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M12 2a3.5 3.5 0 0 0-3.5 3.5c0 1.2.6 2.3 1.5 2.9A3.5 3.5 0 0 0 6 12a3.5 3.5 0 0 0 5 3.1V21a1 1 0 0 0 2 0v-5.9A3.5 3.5 0 0 0 18 12a3.5 3.5 0 0 0-4-3.6c.9-.6 1.5-1.7 1.5-2.9A3.5 3.5 0 0 0 12 2z" />
-        </svg>
-      ),
-    },
-    {
-      title: "Direct Support",
-      description: "Support through calls, email and WhatsApp.",
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-        </svg>
-      ),
-    },
-    {
-      title: accessTitle,
-      description: accessDesc,
-      icon: (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <polyline points="12 7 12 12 15 15" />
-        </svg>
-      ),
-    },
+  // Dynamic feature list from admin configuration
+  const customFeatures = Array.isArray(selectedPlan?.features) && selectedPlan.features.length > 0
+    ? selectedPlan.features
+    : [
+        "Build ATS friendly resume & portfolio",
+        "1 on 1 session with industry professionals",
+        "Curated and notified for premium opportunities",
+        "Direct support through calls, email and WhatsApp",
+      ];
+
+  const defaultIcons = [
+    (
+      <svg
+        key="1"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" />
+        <path d="M7 8h10" />
+        <path d="M7 12h10" />
+        <path d="M7 16h6" />
+      </svg>
+    ),
+    (
+      <svg
+        key="2"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="7" r="4" />
+        <path d="M5.5 21a6.5 6.5 0 0 1 13 0" />
+        <path d="M12 11v3" />
+      </svg>
+    ),
+    (
+      <svg
+        key="3"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M12 2a3.5 3.5 0 0 0-3.5 3.5c0 1.2.6 2.3 1.5 2.9A3.5 3.5 0 0 0 6 12a3.5 3.5 0 0 0 5 3.1V21a1 1 0 0 0 2 0v-5.9A3.5 3.5 0 0 0 18 12a3.5 3.5 0 0 0-4-3.6c.9-.6 1.5-1.7 1.5-2.9A3.5 3.5 0 0 0 12 2z" />
+      </svg>
+    ),
+    (
+      <svg
+        key="4"
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+    ),
   ];
 
   return (
@@ -126,33 +108,60 @@ const CareerSupportDetails = ({ selectedPlan }) => {
           {/* Header */}
           <div className="mb-6">
             <h2 className="text-xl font-bold text-[#172033]">
-              What's Included
+              What&apos;s Included in {planName}
             </h2>
             <p className="mt-1 text-xs text-[#667085]">
-              Everything you need throughout your {journeyText} career journey.
+              {selectedPlan?.description || `Everything you need throughout your ${journeyText} career journey.`}
             </p>
           </div>
 
-          {/* Grid of 5 feature items */}
+          {/* Grid of features */}
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {whatsIncludedItems.map((item, index) => (
+            {customFeatures.map((feat, index) => (
               <div
-                key={index}
+                key={feat}
                 className="flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F8FAFF] p-4 transition-all duration-200 hover:border-[#0055FF]/30 hover:bg-[#EEF3FF]"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EBF2FE] text-[#0055FF]">
-                  {item.icon}
+                  {defaultIcons[index % defaultIcons.length]}
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-[#172033]">
-                    {item.title}
+                    {feat}
                   </h3>
                   <p className="mt-0.5 text-xs leading-relaxed text-[#667085]">
-                    {item.description}
+                    Included in your {planName}
                   </p>
                 </div>
               </div>
             ))}
+
+            {/* Access/Duration badge item */}
+            <div className="flex items-start gap-3 rounded-xl border border-[#E2E9FF] bg-[#F8FAFF] p-4 transition-all duration-200 hover:border-[#0055FF]/30 hover:bg-[#EEF3FF]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EBF2FE] text-[#0055FF]">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15 15" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#172033]">
+                  {accessTitle}
+                </h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#667085]">
+                  {accessDesc}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -166,7 +175,7 @@ const CareerSupportDetails = ({ selectedPlan }) => {
               Free vs Career Support
             </h2>
             <p className="mt-1 text-xs text-[#667085]">
-              See what additional support you get with Career Support.
+              See what additional support you get with {planName}.
             </p>
           </div>
 
@@ -191,7 +200,7 @@ const CareerSupportDetails = ({ selectedPlan }) => {
             <div className="divide-y divide-[#F0F4FA]">
               {comparisonRows.map((row, index) => (
                 <div
-                  key={index}
+                  key={row.feature}
                   className="grid grid-cols-[1fr_80px_100px] items-center py-2.5 px-2 transition-colors hover:bg-[#F8FAFD] sm:grid-cols-[1fr_90px_120px]"
                 >
                   {/* Feature Name */}

@@ -88,10 +88,9 @@ function PremiumProgramSection({
 }) {
   const isInternshipEnrolled = (() => {
     try {
-      return (
-        localStorage.getItem("internshipProgramEnrolled") === "true" ||
-        Boolean(localStorage.getItem("internshipEnrollment"))
-      );
+      const isEnrolledFlag = localStorage.getItem("internshipProgramEnrolled") === "true";
+      const hasEnrollmentData = Boolean(localStorage.getItem("internshipEnrollment"));
+      return isEnrolledFlag || hasEnrollmentData;
     } catch {
       return false;
     }

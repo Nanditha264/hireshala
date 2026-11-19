@@ -78,6 +78,70 @@ const isPremiumPlan = (plan) => {
   );
 };
 
+const parseQuotaData = (raw) => {
+  const d = raw.quota && typeof raw.quota === "object" ? raw.quota : raw;
+  const total =
+    pickNumber(d.total, d.limit, d.monthlyLimit, d.freeLimit, d.freePosts) ?? 0;
+  const used =
+    pickNumber(
+      d.used,
+      d.usedCount,
+      d.postsUsedThisMonth,
+      d.usedThisMonth,
+      d.consumed,
+    ) ?? 0;
+  const remainingRaw = pickNumber(d.remaining, d.remainingCount, d.remainingPosts);
+  const remaining =
+    remainingRaw != null ? Math.max(0, remainingRaw) : Math.max(0, total - used);
+
+  let paidPrice = null;
+  if (d.paidPrice) {
+    if (typeof d.paidPrice === "string" && d.paidPrice.startsWith("₹")) {
+      paidPrice = d.paidPrice;
+    } else {
+      paidPrice = `₹${Number(d.paidPrice).toLocaleString("en-IN")}`;
+    }
+  }
+
+  let premiumPrice = null;
+  if (d.premiumPrice) {
+    if (typeof d.premiumPrice === "string" && d.premiumPrice.startsWith("₹")) {
+      premiumPrice = d.premiumPrice;
+    } else {
+      premiumPrice = `₹${Number(d.premiumPrice).toLocaleString("en-IN")}`;
+    }
+  }
+
+  return {
+    total: Math.max(0, total),
+    used: Math.max(0, used),
+    remaining,
+    appsPerPost:
+      pickNumber(d.appsPerPost, d.applicationsPerPost, d.upToApplications) ?? null,
+    paidPrice,
+    premiumPrice,
+  };
+};
+
+const parsePlansData = (plansRaw) => {
+  const plans = pickPlansArray(plansRaw);
+  const perPostPlan = plans.find(isPerPostPlan) || null;
+  const premiumPlan = plans.find(isPremiumPlan) || null;
+  const premiumApps = premiumPlan
+    ? (pickNumber(
+        premiumPlan.applicationsPerPost,
+        premiumPlan.appsPerPost,
+        premiumPlan.upToApplications,
+        premiumPlan.maxApplications,
+      )?.toLocaleString("en-IN") ?? null)
+    : null;
+  return {
+    paidPrice: formatPrice(perPostPlan),
+    premiumPrice: formatPrice(premiumPlan),
+    premiumApps,
+  };
+};
+
 /**
  * usePostingQuota
  * Reads the recruiter's real monthly posting quota from the backend
@@ -118,49 +182,16 @@ export const usePostingQuota = () => {
 
       if (quotaRes.status === "fulfilled" && quotaRes.value?.success) {
         const raw = quotaRes.value.data?.data || quotaRes.value.data || {};
-        const d = raw.quota && typeof raw.quota === "object" ? raw.quota : raw;
-
-        const total =
-          pickNumber(d.total, d.limit, d.monthlyLimit, d.freeLimit, d.freePosts) ?? 0;
-        const used =
-          pickNumber(
-            d.used,
-            d.usedCount,
-            d.postsUsedThisMonth,
-            d.usedThisMonth,
-            d.consumed,
-          ) ?? 0;
-        const remainingRaw = pickNumber(d.remaining, d.remainingCount, d.remainingPosts);
-        const remaining =
-          remainingRaw != null ? Math.max(0, remainingRaw) : Math.max(0, total - used);
-
-        next.total = Math.max(0, total);
-        next.used = Math.max(0, used);
-        next.remaining = remaining;
-        next.appsPerPost =
-          pickNumber(d.appsPerPost, d.applicationsPerPost, d.upToApplications) ?? null;
+        const parsed = parseQuotaData(raw);
+        Object.assign(next, parsed);
       } else {
         next.error = true;
       }
 
       if (plansRes.status === "fulfilled" && plansRes.value?.success) {
-        const plansRaw =
-          plansRes.value.data?.data || plansRes.value.data || {};
-        const plans = pickPlansArray(plansRaw);
-        const perPostPlan = plans.find(isPerPostPlan) || null;
-        const premiumPlan = plans.find(isPremiumPlan) || null;
-
-        next.paidPrice = formatPrice(perPostPlan);
-        next.premiumPrice = formatPrice(premiumPlan);
-        if (premiumPlan) {
-          next.premiumApps =
-            pickNumber(
-              premiumPlan.applicationsPerPost,
-              premiumPlan.appsPerPost,
-              premiumPlan.upToApplications,
-              premiumPlan.maxApplications,
-            )?.toLocaleString("en-IN") ?? null;
-        }
+        const plansRaw = plansRes.value.data?.data || plansRes.value.data || {};
+        const parsed = parsePlansData(plansRaw);
+        Object.assign(next, parsed);
       }
 
       setQuota(next);

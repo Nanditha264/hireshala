@@ -21,6 +21,7 @@ import FreePlanUsageCard from "./FreePlanUsageCard";
 import RecentOpportunities from "./RecentOpportunities";
 import ConfirmationModal from "./ConfirmationModal";
 import usePostingQuota from "../../../../hooks/usePostingQuota";
+import useProgramPricing from "../../../../hooks/useProgramPricing";
 
 import {
   parseLocationString,
@@ -31,6 +32,11 @@ import {
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
   const postingQuota = usePostingQuota();
+  const { paidJobPost } = useProgramPricing();
+
+  const dynamicPaidPrice = paidJobPost?.price
+    ? `₹${Number(paidJobPost.price).toLocaleString("en-IN")}`
+    : postingQuota.paidPrice || "₹2,999";
 
   // Opportunities are sourced from the backend only
   const [opportunities, setOpportunities] = useState([]);
@@ -95,45 +101,67 @@ const RecuriterDashboard = () => {
         return "Active";
       };
 
-      const mapOpportunity = (item, { isInternship, titleKeys, defaultMode }) => ({
-        id: item._id || item.id,
-        _id: item._id || item.id,
-        title: parseFieldString(
-          titleKeys.map((key) => item[key]).find(Boolean),
-          "Untitled Opportunity"
-        ),
-        type: isInternship ? "Internship" : "Job",
-        status: getOpportunityStatus(item),
-        rawStatus: String(item.status || "").toUpperCase(),
-        department: parseFieldString(item.department || item.category, ""),
-        location: parseLocationString(item.location),
-        workMode: parseFieldString(item.workMode || item.mode, defaultMode),
-        applicationsCount:
-          item.applicationCount ??
-          item.applicationsCount ??
-          item.applicantsCount ??
-          item.totalApplicants ??
-          0,
-        isInternship,
-        rawItem: item,
-        createdAt: item.createdAt || item.datePosted || item.updatedAt,
+      const mappedJobs = jobsList.map((item) => {
+        return {
+          id: item._id || item.id,
+          _id: item._id || item.id,
+          title: parseFieldString(
+            item.title || item.jobTitle,
+            "Untitled Opportunity"
+          ),
+          type: "Job",
+          status: getOpportunityStatus(item),
+          rawStatus: String(item.status || "").toUpperCase(),
+          department: parseFieldString(
+            item.department || item.category,
+            ""
+          ),
+          location: parseLocationString(item.location),
+          workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
+          applicationsCount:
+            item.applicationsCount ??
+            item.applicationCount ??
+            item.applicantsCount ??
+            item.totalApplicants ??
+            0,
+          isInternship: false,
+          plan: item.plan || item.postingPlan,
+          isPaid: Boolean(item.isPaid),
+          rawItem: item,
+          createdAt: item.createdAt || item.datePosted || item.updatedAt,
+        };
       });
 
-      const mappedJobs = jobsList.map((item) =>
-        mapOpportunity(item, {
-          isInternship: false,
-          titleKeys: ["title", "jobTitle"],
-          defaultMode: "Hybrid",
-        })
-      );
-
-      const mappedInternships = internList.map((item) =>
-        mapOpportunity(item, {
+      const mappedInternships = internList.map((item) => {
+        return {
+          id: item._id || item.id,
+          _id: item._id || item.id,
+          title: parseFieldString(
+            item.title || item.roleTitle,
+            "Untitled Opportunity"
+          ),
+          type: "Internship",
+          status: getOpportunityStatus(item),
+          rawStatus: String(item.status || "").toUpperCase(),
+          department: parseFieldString(
+            item.department || item.category,
+            ""
+          ),
+          location: parseLocationString(item.location),
+          workMode: parseFieldString(item.workMode || item.mode, "Remote"),
+          applicationsCount:
+            item.applicationsCount ??
+            item.applicationCount ??
+            item.applicantsCount ??
+            item.totalApplicants ??
+            0,
           isInternship: true,
-          titleKeys: ["title", "roleTitle"],
-          defaultMode: "Remote",
-        })
-      );
+          plan: item.plan || item.postingPlan,
+          isPaid: Boolean(item.isPaid),
+          rawItem: item,
+          createdAt: item.createdAt || item.datePosted || item.updatedAt,
+        };
+      });
 
       const combined = [...mappedJobs, ...mappedInternships].sort(
         (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
@@ -209,8 +237,8 @@ const RecuriterDashboard = () => {
   // Handlers
   const handleApplicationsClick = useCallback(
     (item) => {
-      if (item.id || item._id) {
-        void navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
+      if (item?.id || item?._id) {
+        navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
       } else {
         navigate("/recruiter/applications");
       }
@@ -398,7 +426,8 @@ const RecuriterDashboard = () => {
       <FreePlanUsageCard
         used={postingQuota.used}
         total={postingQuota.total}
-        paidPrice={postingQuota.paidPrice}
+        paidPrice={dynamicPaidPrice}
+        onPaidPostClick={() => navigate("/recruiter/post-job", { state: { plan: "starter" } })}
       />
 
       {/* 5. Recent Jobs & Internships List (Full Width Clean Layout) */}
