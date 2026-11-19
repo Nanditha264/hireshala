@@ -12,6 +12,8 @@ src/logs/*
 logs/
 *.log
 
+
+
 # Security & Injection Block List
 *.orc
 *.exe
