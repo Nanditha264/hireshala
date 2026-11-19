@@ -134,15 +134,73 @@ export const createJobService = async (jobData, user) => {
       jobData.badge = "Posted Directly by Company";
     }
 
-    if (jobData.status === JOB_STATUS.DRAFT) {
-      jobData.status = JOB_STATUS.DRAFT;
-      jobData.publishedAt = null;
-    } else if (isAdminManaged) {
-      jobData.status = JOB_STATUS.PUBLISHED;
-      jobData.publishedAt = new Date();
+    const isStarterPlan =
+      String(jobData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+      String(jobData.plan || "").toUpperCase() === "PREMIUM";
+
+    if (isStarterPlan) {
+      jobData.postingPlan = "PREMIUM";
+      jobData.plan = "PREMIUM";
+      if (!jobData.isPaid) {
+        jobData.isPaid = false;
+        jobData.status =
+          jobData.status === JOB_STATUS.DRAFT
+            ? JOB_STATUS.DRAFT
+            : JOB_STATUS.PENDING_PAYMENT;
+        jobData.publishedAt = null;
+      } else {
+        jobData.status = isAdminManaged ? JOB_STATUS.PUBLISHED : JOB_STATUS.UNDER_REVIEW;
+        jobData.publishedAt = isAdminManaged ? new Date() : null;
+      }
     } else {
-      jobData.status = JOB_STATUS.UNDER_REVIEW;
-      jobData.publishedAt = null;
+      jobData.postingPlan = "FREE";
+      jobData.plan = "FREE";
+      jobData.isPaid = false;
+
+      if (jobData.status === JOB_STATUS.DRAFT) {
+        jobData.status = JOB_STATUS.DRAFT;
+        jobData.publishedAt = null;
+      } else {
+        // Enforce monthly free limit for non-draft free posts
+        if (!isAdminManaged) {
+          const now = new Date();
+          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+          const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+          const Internship = (await import("../../internship/models/internship.model.js")).default;
+          const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
+
+          const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
+            PricingModel.findOne({ key: "FREE_JOB_POST" }),
+            Job.countDocuments({
+              recruiterId: recruiter._id,
+              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+              plan: { $ne: "PREMIUM" },
+              isPaid: { $ne: true },
+              status: { $nin: [JOB_STATUS.PENDING_PAYMENT, JOB_STATUS.DRAFT] },
+            }),
+            Internship.countDocuments({
+              recruiterId: recruiter._id,
+              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+              plan: { $ne: "PREMIUM" },
+              isPaid: { $ne: true },
+              status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
+            }),
+          ]);
+
+          const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
+          const usedCount = jobsThisMonth + internshipsThisMonth;
+
+          if (usedCount >= freeLimit) {
+            throw new ApiError(
+              403,
+              `Monthly free posting limit reached (${freeLimit}/${freeLimit}). Please choose the Starter plan to post this opportunity.`
+            );
+          }
+        }
+
+        jobData.status = isAdminManaged ? JOB_STATUS.PUBLISHED : JOB_STATUS.UNDER_REVIEW;
+        jobData.publishedAt = isAdminManaged ? new Date() : null;
+      }
     }
   }
 
@@ -180,7 +238,7 @@ export const updateJobService = async (jobId, updateData, user) => {
 
     if (
       !isAdminManaged &&
-      ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED].includes(currentStatus) &&
+      ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus) &&
       updateData.status !== JOB_STATUS.CLOSED
     ) {
       throw new ApiError(400, "Only draft or rejected jobs can be modified.");
@@ -191,11 +249,11 @@ export const updateJobService = async (jobId, updateData, user) => {
 
       if (
         newStatus === JOB_STATUS.UNDER_REVIEW &&
-        ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED].includes(currentStatus)
+        ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus)
       ) {
         throw new ApiError(
           400,
-          "Only draft or rejected jobs can be submitted for review.",
+          "Only draft, rejected or pending payment jobs can be submitted for review.",
         );
       }
 

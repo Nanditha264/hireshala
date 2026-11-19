@@ -219,6 +219,7 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
  */
 export const getPlans = asyncHandler(async (req, res) => {
   const Recruiter = (await import("../models/recruiter.model.js")).default;
+  const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
   const recruiter = req.user?.id
     ? await Recruiter.findOne({ userId: req.user.id }).select("isAdminManaged")
     : null;
@@ -250,6 +251,19 @@ export const getPlans = asyncHandler(async (req, res) => {
     );
   }
 
+  const [freePricing, paidPricing] = await Promise.all([
+    PricingModel.findOne({ key: "FREE_JOB_POST" }),
+    PricingModel.findOne({ key: "PAID_JOB_POST" }),
+  ]);
+
+  const freePosts = freePricing?.jobPostsPerMonth ?? 5;
+  const freeVisibility = freePricing?.postLiveDuration ?? 30;
+  const freeApps = freePricing?.applicationsPerJob ?? 50;
+
+  const starterPrice = paidPricing?.price ?? 2999;
+  const starterVisibility = paidPricing?.visibilityDuration ?? 30;
+  const starterApps = paidPricing?.applicationsPerJob || "unlimited";
+
   const plans = [
     {
       id: "free",
@@ -257,13 +271,13 @@ export const getPlans = asyncHandler(async (req, res) => {
       price: 0,
       currency: "INR",
       billingPeriod: "monthly",
-      postsPerMonth: 5,
-      visibilityDays: 30,
-      applicationsPerPost: 50,
+      postsPerMonth: freePosts,
+      visibilityDays: freeVisibility,
+      applicationsPerPost: freeApps,
       features: [
-        "5 job or internship posts per month",
-        "30-day visibility per post",
-        "Up to 50 applications per post",
+        `${freePosts} job or internship posts per month`,
+        `${freeVisibility}-day visibility per post`,
+        `Up to ${freeApps} applications per post`,
         "Candidate profiles and applications",
         "Shortlisting and candidate status management",
         "Standard support",
@@ -272,16 +286,18 @@ export const getPlans = asyncHandler(async (req, res) => {
     {
       id: "starter",
       name: "Starter",
-      price: 2999,
+      price: starterPrice,
       currency: "INR",
       billingPeriod: "per_post",
       postsPerMonth: "unlimited",
-      visibilityDays: 30,
-      applicationsPerPost: "unlimited",
+      visibilityDays: starterVisibility,
+      applicationsPerPost: starterApps,
       features: [
-        "Unlimited applications per job posting",
+        starterApps === "unlimited" || starterApps === "Unlimited"
+          ? "Unlimited applications per job posting"
+          : `Up to ${starterApps} applications per job posting`,
         "Job promotion included to improve visibility",
-        "30-day job post visibility",
+        `${starterVisibility}-day job post visibility`,
         "Candidate profile and resume access",
         "Featured job visibility",
         "Shortlisting and candidate status management",
@@ -303,6 +319,7 @@ export const getQuota = asyncHandler(async (req, res) => {
   const Job = (await import("../../job/models/job.model.js")).default;
   const Internship = (await import("../../internship/models/internship.model.js")).default;
   const Recruiter = (await import("../models/recruiter.model.js")).default;
+  const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
 
   const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id isAdminManaged");
   const now = new Date();
@@ -315,10 +332,16 @@ export const getQuota = asyncHandler(async (req, res) => {
       Job.countDocuments({
         recruiterId: recruiter._id,
         createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+        plan: { $ne: "PREMIUM" },
+        isPaid: { $ne: true },
+        status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
       }),
       Internship.countDocuments({
         recruiterId: recruiter._id,
         createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+        plan: { $ne: "PREMIUM" },
+        isPaid: { $ne: true },
+        status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
       }),
     ]);
     usedCount = jobsThisMonth + internshipsThisMonth;
@@ -342,13 +365,23 @@ export const getQuota = asyncHandler(async (req, res) => {
     );
   }
 
-  const FREE_LIMIT = 5;
+  const [freePricing, paidPricing] = await Promise.all([
+    PricingModel.findOne({ key: "FREE_JOB_POST" }),
+    PricingModel.findOne({ key: "PAID_JOB_POST" }),
+  ]);
+
+  const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
+  const freeApps = freePricing?.applicationsPerJob ?? 50;
+  const paidPriceNum = paidPricing?.price ?? 2999;
+  const paidPriceStr = `₹${Number(paidPriceNum).toLocaleString("en-IN")}`;
+
   const quota = {
-    total: FREE_LIMIT,
-    used: Math.min(FREE_LIMIT, usedCount),
-    remaining: Math.max(0, FREE_LIMIT - usedCount),
-    appsPerPost: 50,
-    paidPrice: "₹2,999",
+    total: freeLimit,
+    used: Math.min(freeLimit, usedCount),
+    remaining: Math.max(0, freeLimit - usedCount),
+    appsPerPost: freeApps,
+    paidPrice: paidPriceStr,
+    premiumPrice: paidPriceStr,
     month: now.getMonth(),
     year: now.getFullYear(),
   };

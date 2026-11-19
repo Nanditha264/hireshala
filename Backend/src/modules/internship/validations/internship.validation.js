@@ -187,6 +187,10 @@ const internshipBaseSchema = z
     ),
 
     status: z.enum(Object.values(INTERNSHIP_STATUS)).optional(),
+    postingPlan: z.string().trim().optional(),
+    plan: z.string().trim().optional(),
+    isPaid: z.boolean().optional(),
+    paymentId: z.string().trim().optional(),
   });
 // Unknown keys (companyId, recruiterId, views, isActive, plan, ...) are
 // stripped on purpose: only the fields above may come from the client.
@@ -235,6 +239,11 @@ export const createInternshipSchema = z
       // Under_Review → all fields required
       internshipBaseSchema.extend({
         status: z.literal(INTERNSHIP_STATUS.UNDER_REVIEW),
+      }),
+
+      // Pending_Payment → all fields required
+      internshipBaseSchema.extend({
+        status: z.literal(INTERNSHIP_STATUS.PENDING_PAYMENT),
       }),
     ]),
   )

@@ -13,7 +13,8 @@ export const JOB_STATUS = Object.freeze({
   REJECTED: "REJECTED",
   CLOSED: "CLOSED",
   EXPIRED: "EXPIRED",
-  ON_HOLD: "ON_HOLD"
+  ON_HOLD: "ON_HOLD",
+  PENDING_PAYMENT: "PENDING_PAYMENT",
 });
 
 export const JOB_POSTED_BY_TYPES = Object.freeze({
@@ -232,6 +233,16 @@ const jobSchema = new mongoose.Schema(
       type: String,
       enum: ["FREE", "PREMIUM"],
       default: "FREE",
+    },
+    isPaid: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    paymentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Payment",
+      default: null,
     },
     contactEmail: {
       type: String,

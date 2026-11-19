@@ -327,6 +327,8 @@ const baseJobObject = z.object({
   ),
   postingPlan: z.string().trim().optional(),
   plan: z.string().trim().optional(),
+  isPaid: z.boolean().optional(),
+  paymentId: z.string().trim().optional(),
 });
 
 
@@ -358,6 +360,7 @@ export const createJobSchema = z.preprocess(
       .passthrough(),
     baseJobObject.extend({ status: z.literal(JOB_STATUS.PUBLISHED) }).passthrough(),
     baseJobObject.extend({ status: z.literal(JOB_STATUS.UNDER_REVIEW) }).passthrough(),
+    baseJobObject.extend({ status: z.literal(JOB_STATUS.PENDING_PAYMENT) }).passthrough(),
   ])
 ).refine(
   (data) => {

@@ -234,6 +234,18 @@ const updatePricingSchema = z.object({
   isActive: z.boolean().optional(),
 
   disabledDescription: optionalText("Disabled description", 500),
+
+  jobPostsPerMonth: z.number().int("Job posts per month must be an integer").min(0).optional(),
+
+  applicationsPerJob: z.number().int("Applications per job must be an integer").min(0).optional(),
+
+  postLiveDuration: z.number().int("Post live duration must be an integer").min(0).optional(),
+
+  visibilityDuration: z.number().int("Visibility duration must be an integer").min(0).optional(),
+
+  applicationCapacity: z.string().trim().optional(),
+
+  plans: z.record(z.any()).optional(),
 });
 
 export const validatePricingParams = parseRequestPart(
