@@ -122,7 +122,13 @@ const publicLimit = internshipRateLimit({ max: 120 });
  *       400:
  *         description: Validation error
  */
-router.get("/", publicLimit, validatePublicInternshipQuery, getPublicInternshipsController);
+
+router.get(
+  "/",
+  publicLimit,
+  validatePublicInternshipQuery,
+  getPublicInternshipsController,
+);
 
 /* -------------------------------------------------------------------------- */
 /*                             Recruiter Routes                               */

@@ -11,6 +11,7 @@ import { NOTIFICATION_TYPES } from "../../notification/models/notification.model
 import candidateService from "../../candidate/services/candidate.service.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import managedPaymentService from "../../managed-payment/services/managed-payment.service.js";
+import logger from "../../../config/logger.config.js";
 
 
 
@@ -60,21 +61,6 @@ const applyForOpportunity = async (
         400,
         "This internship is not accepting applications.",
         "INTERNSHIP_NOT_OPEN"
-      );
-    }
-  }
-
-  // Jobs: only a published, active listing before its deadline can be applied to.
-  if (data.applicationType === "JOB") {
-    const openJob = data.jobId
-      ? await JobRepository.findPublicJobById(data.jobId)
-      : null;
-
-    if (!openJob) {
-      throw new ApiError(
-        400,
-        "This job is not accepting applications.",
-        "JOB_NOT_OPEN"
       );
     }
   }
@@ -145,23 +131,37 @@ const applyForOpportunity = async (
   if (application.applicationType === "INTERNSHIP" && application.internshipId) {
     try {
       await InternshipRepository.incrementApplicationCount(application.internshipId);
-    } catch (e) {}
+    } catch (error) {
+      logger.warn("Failed to increment internship application count", {
+        message: error.message,
+      });
+    }
   }
 
   // If candidate profile does not have a resume URL yet, sync it
   if (resumeData?.url && (!candidateProfile?.resume || !candidateProfile?.resume?.url)) {
     try {
       await candidateService.updateCandidateResume(candidateId, resumeData.url);
-    } catch (e) {}
+    } catch (error) {
+      logger.warn("Failed to sync candidate resume after application", {
+        message: error.message,
+      });
+    }
   }
 
-  await createNotification({
-    recipient: candidateId,
-    title: "Application Submitted",
-    message: `Your ${application.applicationType.toLowerCase()} application has been submitted successfully.`,
-    type: NOTIFICATION_TYPES.APPLICATION_SUBMITTED,
-    metadata: { applicationId: application._id, applicationType: application.applicationType },
-  });
+  try {
+    await createNotification({
+      recipient: candidateId,
+      title: "Application Submitted",
+      message: `Your ${application.applicationType.toLowerCase()} application has been submitted successfully.`,
+      type: NOTIFICATION_TYPES.APPLICATION_SUBMITTED,
+      metadata: { applicationId: application._id, applicationType: application.applicationType },
+    });
+  } catch (error) {
+    logger.warn("Failed to notify candidate after application", {
+      message: error.message,
+    });
+  }
 
   return application;
 

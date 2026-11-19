@@ -74,13 +74,7 @@ export const getApplicationDetailsController = asyncHandler(
     const applicationId = req.params.applicationId || req.params.id;
 
     if (!applicationId || !mongoose.Types.ObjectId.isValid(applicationId)) {
-      return res.status(404).json(
-        new ApiError(
-          404,
-          null,
-          "Application not found."
-        )
-      );
+      throw new ApiError(404, "Application not found.", "APPLICATION_NOT_FOUND");
     }
 
     const application = await applicationService.getApplicationDetails(
@@ -88,24 +82,12 @@ export const getApplicationDetailsController = asyncHandler(
     );
 
     if (!application) {
-      return res.status(404).json(
-        new ApiError(
-          404,
-          null,
-          "Application not found."
-        )
-      );
+      throw new ApiError(404, "Application not found.", "APPLICATION_NOT_FOUND");
     }
 
     const appCandidateId = application.candidateId?._id || application.candidateId;
     if (String(appCandidateId) !== String(candidateId)) {
-      return res.status(403).json(
-        new ApiError(
-          403,
-          null,
-          "You are not authorized to view this application."
-        )
-      );
+      throw new ApiError(403, "You are not authorized to view this application.", "FORBIDDEN");
     }
 
     return res.status(200).json(

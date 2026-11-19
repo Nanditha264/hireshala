@@ -26,6 +26,9 @@ const { default: managedPaymentService } = await import(
 const { default: applicationService } = await import(
   "../src/modules/application/services/application.service.js"
 );
+const { getApplicationDetailsController } = await import(
+  "../src/modules/application/controllers/application.controller.js"
+);
 const { validateCandidateApplicationsQuery } = await import(
   "../src/modules/application/validations/application.validation.js"
 );
@@ -96,6 +99,17 @@ const completeCandidateProfile = (overrides = {}) => ({
   ...overrides,
 });
 
+const assertOpenJobQuery = (query, jobId) => {
+  assert.equal(query._id, jobId);
+  assert.equal(query.status, "PUBLISHED");
+  const deadlineCondition = query.$and.find((condition) =>
+    condition.$or.some((branch) => Object.hasOwn(branch, "applicationEndDate")),
+  );
+  assert.ok(deadlineCondition);
+  assert.deepEqual(deadlineCondition.$or[0], { applicationEndDate: null });
+  assert.ok(deadlineCondition.$or[1].applicationEndDate.$gte instanceof Date);
+};
+
 test("CAND-06: complete candidate profile proceeds to application creation", async () => {
   const mocks = createApplyMocks({
     candidateProfile: completeCandidateProfile(),
@@ -165,7 +179,7 @@ test("CAND-07: published job with no expired deadline proceeds", async () => {
       jobId: "job-id",
     });
 
-    assert.deepEqual(mocks.calls.jobFilter, { _id: "job-id", status: "PUBLISHED" });
+    assertOpenJobQuery(mocks.calls.jobFilter, "job-id");
     assert.equal(mocks.calls.applicationData.jobId, "job-id");
   } finally {
     mocks.restore();
@@ -186,7 +200,7 @@ test("CAND-07: missing or non-public job is rejected", async () => {
       }),
       (error) => error.statusCode === 400 && error.code === "JOB_NOT_OPEN",
     );
-    assert.deepEqual(mocks.calls.jobFilter, { _id: "job-id", status: "PUBLISHED" });
+    assertOpenJobQuery(mocks.calls.jobFilter, "job-id");
     assert.equal(mocks.calls.applicationData, undefined);
   } finally {
     mocks.restore();
@@ -211,6 +225,44 @@ test("CAND-07: job whose application deadline has passed is rejected", async () 
   } finally {
     mocks.restore();
   }
+});
+
+test("CAND: notification failure does not turn a saved application into a failed response", async () => {
+  const mocks = createApplyMocks({
+    candidateProfile: completeCandidateProfile(),
+    job: { _id: "job-id", applicationEndDate: new Date(Date.now() + 60_000) },
+  });
+  Notification.create = async () => {
+    throw new Error("notification store unavailable");
+  };
+
+  try {
+    const application = await applicationService.applyForOpportunity("candidate-id", {
+      applicationType: "JOB",
+      jobId: "job-id",
+    });
+
+    assert.equal(application._id, "application-id");
+    assert.equal(mocks.calls.applicationData.jobId, "job-id");
+  } finally {
+    mocks.restore();
+  }
+});
+
+test("CAND: invalid application IDs return a structured not-found error", async () => {
+  let forwardedError;
+
+  await getApplicationDetailsController(
+    { user: { id: "candidate-id" }, params: { applicationId: "not-an-object-id" } },
+    {},
+    (error) => {
+      forwardedError = error;
+    },
+  );
+
+  assert.equal(forwardedError?.statusCode, 404);
+  assert.equal(forwardedError?.message, "Application not found.");
+  assert.equal(forwardedError?.code, "APPLICATION_NOT_FOUND");
 });
 
 test("CAND-07: internship applications keep their existing public availability check", async () => {
