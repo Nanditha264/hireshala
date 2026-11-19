@@ -214,7 +214,7 @@ export default function CollegeEnquiriesTable({
             ) : (
               enquiries.map((row, idx) => (
                 <tr
-                  key={row.id}
+                  key={row.id ?? row._id ?? idx}
                   className="group hover:bg-slate-50/70 transition-colors border-b border-slate-100 text-xs sm:text-[13px] text-slate-700"
                 >
                   {/* S.NO */}
@@ -300,7 +300,7 @@ export default function CollegeEnquiriesTable({
                     <div className="flex items-center gap-1.5 flex-wrap max-w-[220px]">
                       {row.requirements.slice(0, 2).map((req, i) => (
                         <span
-                          key={i}
+                          key={req}
                           className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-normal border border-slate-200/60 whitespace-nowrap"
                         >
                           {req}

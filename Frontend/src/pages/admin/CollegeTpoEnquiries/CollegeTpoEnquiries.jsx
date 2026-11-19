@@ -1,16 +1,62 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { exportToCsv } from "../../../components/admin/common";
-import {
-  INITIAL_COLLEGE_STATS,
-  INITIAL_COLLEGE_ENQUIRIES,
-} from "./data/mockCollegeEnquiries";
+// import {
+//   INITIAL_COLLEGE_STATS,
+//   INITIAL_COLLEGE_ENQUIRIES,
+// } from "./data/mockCollegeEnquiries";
 import CollegeStatsCards from "./components/CollegeStatsCards";
 import CollegeEnquiriesTable from "./components/CollegeEnquiriesTable";
 import CollegeDetailModal from "./components/CollegeDetailModal";
+import CollegeEnquiryModal from "../../../services/admin/CollegeEnquiryModal";
+import {getAllCollegeEnquiries} from "../../../services/college/collegeEnquiry";
 
 export default function CollegeEnquiries() {
-  const [stats] = useState(INITIAL_COLLEGE_STATS);
-  const [enquiries, setEnquiries] = useState(INITIAL_COLLEGE_ENQUIRIES);
+  const [totalCount, setTotalCount] = useState(0);
+  const [enquiries, setEnquiries] = useState([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+    const fetchEnquiries = useCallback(async () => {
+      try {
+        const data = await getAllCollegeEnquiries();
+        const result = data?.data?.enquiries || data?.enquiries || data?.data || [];
+        const list = Array.isArray(result) ? result : [];
+        setEnquiries(list.map((item) => ({...item, id: item.id ?? item._id})));
+        setTotalCount(data?.data?.total ?? data?.total ?? list.length);
+      } catch (error) {
+        console.error("Failed to load enquiries",error);
+      // } finally {
+      //   setLoading(false);
+      }
+    }, []);
+
+    useEffect(() => {
+      void fetchEnquiries();
+    },[]);
+
+    useEffect(() => {
+      fetchEnquiries().catch((error) => console.error(error));
+    }, []);
+
+
+    const stats = useMemo(() => {
+    const now = new Date();
+    let today = 0, month = 0, year = 0;
+    enquiries.forEach((item) => {
+      const d = new Date(item.createdAt);
+      if (Number.isNaN(d.getTime())) return;
+      if (d.toDateString() === now.toDateString()) today++;
+      if (d.getFullYear() === now.getFullYear()) {
+        year++;
+        if (d.getMonth() === now.getMonth()) month++;
+      }
+    });
+    return [
+      { id: "total_enquiries", label: "Total TPO Enquiries", value: totalCount, subtitle: "All submitted college enquiries" },
+      { id: "received_today", label: "Received Today", value: today, subtitle: "Enquiries submitted today" },
+      { id: "received_month", label: "Received This Month", value: month, subtitle: "Enquiries submitted this month" },
+      { id: "received_year", label: "Received This Year", value: year, subtitle: "Enquiries submitted this year" },
+    ];
+  }, [enquiries, totalCount]);
 
   // Filters state
   const [search, setSearch] = useState("");
@@ -34,7 +80,6 @@ export default function CollegeEnquiries() {
   // Filtered enquiries
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
-      // 1. Search filter across College, TPO, Email, City
       if (search.trim()) {
         const query = search.toLowerCase();
         const matchCollege = item.collegeName?.toLowerCase().includes(query);
@@ -44,7 +89,7 @@ export default function CollegeEnquiries() {
           item.tpoEmail?.toLowerCase().includes(query);
         const matchCity = item.city?.toLowerCase().includes(query);
         const matchState = item.state?.toLowerCase().includes(query);
-        const matchId = item.id?.toLowerCase().includes(query);
+        const matchId = String(item.id ?? "").toLowerCase().includes(query);
 
         if (
           !matchCollege &&
@@ -107,7 +152,6 @@ export default function CollegeEnquiries() {
     );
   }, []);
 
-
   // CSV Export
   const handleExportCSV = useCallback(() => {
     if (!filteredEnquiries.length) return;
@@ -155,8 +199,25 @@ export default function CollegeEnquiries() {
     );
   }, [filteredEnquiries]);
 
+//   const handleUpdateStatus = async (id, payload) => {
+//   try {
+//     await updateCollegeEnquiry(id, payload);
+//     await fetchEnquiries();
+//   } catch (err) {
+//     console.error(err);
+//   }
+// };
+
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
+      <div style={{display: 'flex', justifyContent: 'flex-end', marginBottom: '10px'}}>
+        <button
+          onClick={() => setIsModalOpen(true)}
+          style={{backgroundColor: '#2563eb', color: '#fff', padding:'10px 16px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontWeight: '500'}}
+        >
+          +Add College Enquiry
+        </button>
+      </div>
 
 
 
@@ -186,6 +247,14 @@ export default function CollegeEnquiries() {
         enquiry={selectedEnquiry}
         onUpdateStatus={handleUpdateStatus}
       />
+      <CollegeEnquiryModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSuccess={() => {
+          setIsModalOpen(false);
+          void fetchEnquiries();
+        }}
+        />
     </div>
   );
 }

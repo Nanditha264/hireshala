@@ -60,9 +60,20 @@ export default function CollegeDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#0a1223]/55 p-4 overflow-y-auto"
+      style={{
+        background: "rgba(8, 14, 30, 0.6)",
+        backdropFilter: "blur(4px)",
+        WebKitBackdropFilter: "blur(4px)",
+      }}>
       {/* Backdrop */}
-      <div className="fixed inset-0 cursor-default" onClick={onClose} />
+      <button
+        type="button"
+        className="ce-backdrop"
+        tabIndex={-1}
+        onClick={onClose}
+        aria-label="Close modal"
+      />
 
       {/* Modal Dialog */}
       <div className="relative z-10 w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
@@ -210,9 +221,9 @@ export default function CollegeDetailModal({
               Partnership Requirements
             </h4>
             <div className="flex flex-wrap gap-2">
-              {enquiry.requirements.map((req, i) => (
+              {enquiry.requirements.map((req) => (
                 <span
-                  key={i}
+                  key={req}
                   className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/60"
                 >
                   {req}
@@ -265,10 +276,11 @@ export default function CollegeDetailModal({
 
           {/* INTERNAL NOTES */}
           <div>
-            <label className="text-xs font-semibold text-slate-700 block mb-1">
+            <label htmlFor="internal-team-notes" className="text-xs font-semibold text-slate-700 block mb-1">
               Internal Team Notes
             </label>
             <textarea
+              id="internal-team-notes"
               value={internalNotes}
               onChange={(e) => setInternalNotes(e.target.value)}
               placeholder="Add follow-up notes, discussion summary, or next actions..."
