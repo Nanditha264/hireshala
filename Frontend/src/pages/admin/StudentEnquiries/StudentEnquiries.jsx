@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import EnquiryModule from '../../../components/admin/enquiry/EnquiryModule';
-import { INITIAL_CONTACT_ENQUIRIES } from './data/contactUsData';
 import {
   getContactUsEnquiries,
   updateContactUsEnquiryStatus,
@@ -31,9 +30,9 @@ const formatEnquiryDate = (dateString) => {
 const mapBackendToEnquiry = (item, index) => {
   const isResolved = item.status === 'RESOLVED' || item.status === 'CLOSED';
   return {
-    id: item._id || item.enquiryId || index + 1,
+    id: item._id || item.enquiryId || `enq-${index + 1}`,
     sNo: index + 1,
-    uniqueId: item.enquiryId || `CLT${500123 + index}`,
+    uniqueId: item.enquiryId || item._id || '—',
     name: item.fullName || 'Anonymous',
     email: item.email || '—',
     mobile: item.whatsappNumber || '',
@@ -48,18 +47,20 @@ const mapBackendToEnquiry = (item, index) => {
 };
 
 export default function ContactUsEnquiries() {
-  const [data, setData] = useState(INITIAL_CONTACT_ENQUIRIES);
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
 
     const loadEnquiries = async () => {
       try {
+        setLoading(true);
         const res = await getContactUsEnquiries({ limit: 100 });
         if (!isMounted) return;
 
         if (!res?.success) {
-          setData(INITIAL_CONTACT_ENQUIRIES);
+          setData([]);
           return;
         }
         const enquiriesList = res?.data?.data?.enquiries || res?.data?.enquiries;
@@ -70,13 +71,16 @@ export default function ContactUsEnquiries() {
           );
           setData(formatted);
         } else {
-          // Fallback to initial mock data if database is empty
-          setData(INITIAL_CONTACT_ENQUIRIES);
+          setData([]);
         }
       } catch (err) {
-        console.warn('Could not fetch contact us enquiries from API, using fallback data:', err);
+        console.warn('Could not fetch contact us enquiries from API:', err);
         if (isMounted) {
-          setData(INITIAL_CONTACT_ENQUIRIES);
+          setData([]);
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
         }
       }
     };
@@ -91,7 +95,7 @@ export default function ContactUsEnquiries() {
     const item = data.find((e) => e.id === id);
     const backendStatus = newStatus === 'Resolved' ? 'RESOLVED' : 'PENDING';
 
-    if (item?.uniqueId) {
+    if (item?.uniqueId && item.uniqueId !== '—') {
       try {
         const res = await updateContactUsEnquiryStatus(item.uniqueId, backendStatus);
         if (res?.success) {

@@ -90,7 +90,7 @@ describe('ContactUsEnquiries Component', () => {
   });
 
   describe('B. Data Fetching and Fallbacks', () => {
-    it('falls back to initial mock data when API returns success = false', async () => {
+    it('sets empty enquiries list when API returns success = false', async () => {
       getContactUsEnquiries.mockResolvedValueOnce({
         success: false,
       });
@@ -102,10 +102,10 @@ describe('ContactUsEnquiries Component', () => {
       });
 
       const rows = screen.getByTestId('enquiry-rows');
-      expect(rows.children.length).toBeGreaterThan(0);
+      expect(rows.children.length).toBe(0);
     });
 
-    it('falls back to initial mock data when API returns empty enquiries list', async () => {
+    it('sets empty enquiries list when API returns empty enquiries list', async () => {
       getContactUsEnquiries.mockResolvedValueOnce({
         success: true,
         data: { data: { enquiries: [] } },
@@ -118,10 +118,10 @@ describe('ContactUsEnquiries Component', () => {
       });
 
       const rows = screen.getByTestId('enquiry-rows');
-      expect(rows.children.length).toBeGreaterThan(0);
+      expect(rows.children.length).toBe(0);
     });
 
-    it('falls back to initial mock data and logs warning when API throws an error', async () => {
+    it('sets empty enquiries list and logs warning when API throws an error', async () => {
       const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       getContactUsEnquiries.mockRejectedValueOnce(new Error('Network failure'));
 
@@ -132,7 +132,7 @@ describe('ContactUsEnquiries Component', () => {
       });
 
       const rows = screen.getByTestId('enquiry-rows');
-      expect(rows.children.length).toBeGreaterThan(0);
+      expect(rows.children.length).toBe(0);
       consoleWarnSpy.mockRestore();
     });
   });
