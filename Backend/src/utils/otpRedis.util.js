@@ -1,7 +1,9 @@
-import ApiError from "./apiError.util.js";
+﻿import ApiError from "./apiError.util.js";
 import { getRedisClient } from "../config/redis.config.js";
+import { OTP_PURPOSE } from "../constants/otp.constant.js";
 
-const OTP_TTL = 5 * 60; // 5 minutes
+const OTP_TTL = 5 * 60; // 5 minutes for other OTP purposes
+const REGISTER_OTP_TTL = 60; // 1 minute for registration
 const MAX_OTP_ATTEMPTS = 5;
 
 /**
@@ -15,7 +17,7 @@ const getOtpKey = (email, purpose) => {
 };
 
 /**
- * Store OTP data in Redis with a 5-minute TTL.
+ * Store OTP data in Redis with a purpose-specific TTL.
  */
 export const storeOtp = async ({
   email,
@@ -39,7 +41,7 @@ export const storeOtp = async ({
   };
 
   await redis.set(key, JSON.stringify(otpData), {
-    EX: OTP_TTL,
+    EX: purpose === OTP_PURPOSE.REGISTER ? REGISTER_OTP_TTL : OTP_TTL,
   });
 
   return true;
