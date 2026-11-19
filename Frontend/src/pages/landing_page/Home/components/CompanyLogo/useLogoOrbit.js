@@ -220,7 +220,7 @@ export const useLogoOrbit = (
     const width =
       container.offsetWidth;
 
-    if (!width) return;
+    if (!width || !totalLogos || totalLogos <= 0) return;
 
 
     /**

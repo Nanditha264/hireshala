@@ -62,3 +62,58 @@ export async function deleteCompany(id) {
     return ApiResponseMessage.err(error);
   }
 }
+
+/**
+ * Fetch visible company logos for public homepage
+ * Endpoint: GET /api/v1/companies/homepage-logos (Public endpoint)
+ */
+export async function getHomepageCompanyLogos() {
+  try {
+    const response = await API.get("/companies/homepage-logos");
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error("Failed to fetch homepage company logos:", error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Fetch all website logos for Admin "Website Logo" tab
+ * Endpoint: GET /api/v1/companies/website-logos
+ */
+export async function getWebsiteLogos() {
+  try {
+    const response = await PrivateApi.get("/companies/website-logos");
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    // If auth error or PrivateApi fallback, try public API
+    try {
+      const fallbackResponse = await API.get("/companies/website-logos");
+      return ApiResponseMessage.success(fallbackResponse.data);
+    } catch {
+      console.error("Failed to fetch website logos:", error);
+      return ApiResponseMessage.err(error);
+    }
+  }
+}
+
+/**
+ * Update website logo visibility in Admin portal
+ * Endpoint: PATCH /api/v1/companies/website-logos/:id/visibility
+ * @param {string} id - Company MongoDB ObjectId
+ * @param {boolean} showOnWebsite - New visibility state
+ */
+export async function updateWebsiteLogoVisibility(id, showOnWebsite) {
+  try {
+    const response = await PrivateApi.patch(`/companies/website-logos/${id}/visibility`, {
+      showOnWebsite: Boolean(showOnWebsite),
+      visible: Boolean(showOnWebsite),
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to update website logo visibility for ${id}:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+

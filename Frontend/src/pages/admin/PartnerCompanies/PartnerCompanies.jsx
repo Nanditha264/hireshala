@@ -1,11 +1,12 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
-import { INITIAL_COMPANIES } from "./data/mockCompanyLogos";
 import {
   getDirectoryCompanies as fetchDirectoryCompaniesApi,
   getNotListedCompanies as fetchNotListedCompaniesApi,
   promoteCompany as promoteCompanyApi,
   deleteCompany as deleteCompanyApi,
+  getWebsiteLogos as fetchWebsiteLogosApi,
+  updateWebsiteLogoVisibility as updateWebsiteLogoVisibilityApi,
 } from "../../../services/admin/admin-company";
 import CompanyLogoTabs from "./components/CompanyLogoTabs";
 import CompanyLogoStatsCards from "./components/CompanyLogoStatsCards";
@@ -21,8 +22,9 @@ export default function CompanyLogoManagement() {
   // Navigation tab: "website-logo" | "company-list" | "not-list"
   const [activeTab, setActiveTab] = useState("website-logo");
 
-  // Website Logo tab state
-  const [companies, setCompanies] = useState(INITIAL_COMPANIES);
+  // Website Logo tab state (dynamic from backend API)
+  const [companies, setCompanies] = useState([]);
+  const [isLoadingWebsiteLogos, setIsLoadingWebsiteLogos] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [visibilityFilter, setVisibilityFilter] = useState("all");
   const [sortBy, setSortBy] = useState("recently");
@@ -47,6 +49,36 @@ export default function CompanyLogoManagement() {
   // Common View Details modal state
   const [viewingCompany, setViewingCompany] = useState(null);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+
+  // Fetch Website Logo Companies from Backend
+  const loadWebsiteLogos = useCallback(async () => {
+    try {
+      setIsLoadingWebsiteLogos(true);
+      const response = await fetchWebsiteLogosApi();
+      if (response.success && response.data) {
+        const payload = response.data.data || response.data;
+        const list = Array.isArray(payload) ? payload : (payload.companies || []);
+        const mapped = list.map((c) => ({
+          ...c,
+          id: c._id || c.id,
+          name: c.organizationName || c.name || "",
+          website: c.website || "",
+          logoUrl: c.logo || c.logoUrl || "",
+          logoKey: c.logoKey || "",
+          visible: c.showOnWebsite !== undefined ? Boolean(c.showOnWebsite) : Boolean(c.visible),
+          addedAt: c.createdAt ? new Date(c.createdAt).toISOString().split("T")[0] : c.addedAt || "",
+        }));
+        setCompanies(mapped);
+      } else {
+        setCompanies([]);
+      }
+    } catch (err) {
+      console.error("Failed to load website logos:", err);
+      setCompanies([]);
+    } finally {
+      setIsLoadingWebsiteLogos(false);
+    }
+  }, []);
 
   // Fetch Directory Companies from Backend
   const loadDirectoryCompanies = useCallback(async () => {
@@ -102,17 +134,22 @@ export default function CompanyLogoManagement() {
 
   // Fetch data on initial mount and when switching active tabs
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadWebsiteLogos();
     loadDirectoryCompanies();
     loadNotListedCompanies();
-  }, [loadDirectoryCompanies, loadNotListedCompanies]);
+  }, [loadWebsiteLogos, loadDirectoryCompanies, loadNotListedCompanies]);
 
   useEffect(() => {
-    if (activeTab === "company-list") {
+    if (activeTab === "website-logo") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      loadWebsiteLogos();
+    } else if (activeTab === "company-list") {
       loadDirectoryCompanies();
     } else if (activeTab === "not-list") {
       loadNotListedCompanies();
     }
-  }, [activeTab, loadDirectoryCompanies, loadNotListedCompanies]);
+  }, [activeTab, loadWebsiteLogos, loadDirectoryCompanies, loadNotListedCompanies]);
 
   // Stats calculation for Website Logo
   const totalCompanies = companies.length;
@@ -155,11 +192,35 @@ export default function CompanyLogoManagement() {
       });
   }, [companies, searchTerm, visibilityFilter, sortBy]);
 
-  // Toggle Visibility (Website Logo)
-  const handleToggleVisibility = (id) => {
+  // Toggle Visibility (Website Logo) - connected to backend API
+  const handleToggleVisibility = async (id) => {
+    const target = companies.find((c) => c.id === id);
+    if (!target) return;
+    const newVisible = !target.visible;
+
+    // Optimistically update local state
     setCompanies((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, visible: !c.visible } : c))
+      prev.map((c) => (c.id === id ? { ...c, visible: newVisible, showOnWebsite: newVisible } : c))
     );
+
+    try {
+      const res = await updateWebsiteLogoVisibilityApi(id, newVisible);
+      if (res.success) {
+        toast.success(`Logo visibility marked as ${newVisible ? "Visible" : "Hidden"}`);
+      } else {
+        // Revert on failure
+        setCompanies((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, visible: !newVisible, showOnWebsite: !newVisible } : c))
+        );
+        toast.error(res.message || res.error?.message || "Failed to update visibility");
+      }
+    } catch (err) {
+      // Revert on error
+      setCompanies((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, visible: !newVisible, showOnWebsite: !newVisible } : c))
+      );
+      toast.error(err.message || "Failed to update visibility");
+    }
   };
 
   // Add / Edit Save (Website Logo)
@@ -449,6 +510,7 @@ export default function CompanyLogoManagement() {
           <CompanyLogoTable
             companies={filteredCompanies}
             totalCount={totalCompanies}
+            isLoading={isLoadingWebsiteLogos}
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
             visibilityFilter={visibilityFilter}

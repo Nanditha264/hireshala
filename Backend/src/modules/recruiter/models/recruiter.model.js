@@ -183,6 +183,14 @@ const recruiterSchema = new mongoose.Schema(
       index: true,
     },
 
+    // massigned manager id
+    manager: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Manager",
+      default: null,
+      index: true,
+    },
+
     managedHiringHrId: {
       type: String,
       trim: true,

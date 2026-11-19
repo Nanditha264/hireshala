@@ -13,6 +13,7 @@ const toOrigin = (value) => {
 const configuredFrontendUrl =
   process.env.FRONTEND_URL ||
   (env.NODE_ENV === "production" ? "" : env.FRONTEND_URL || "http://localhost:5173");
+const productionFrontendOrigins = ["https://hireshala.duckdns.org"];
 const configuredApiUrl =
   process.env.API_BASE_URL ||
   process.env.RENDER_EXTERNAL_URL ||
@@ -38,6 +39,7 @@ const defaultDevOrigins = [
 const allowedOrigins = new Set(
   [
     ...(configuredFrontendUrl ? configuredFrontendUrl.split(",").map(toOrigin) : []),
+    ...productionFrontendOrigins.map(toOrigin),
     toOrigin(configuredApiUrl),
     ...defaultDevOrigins,
   ].filter(Boolean),

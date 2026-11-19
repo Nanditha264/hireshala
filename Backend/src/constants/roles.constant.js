@@ -3,6 +3,7 @@
 export const ROLES = Object.freeze({
   ADMIN: "admin",
   SUB_ADMIN: "subadmin",
+  MANAGER: "manager",
   RECRUITER: "recruiter",
   CANDIDATE: "candidate",
   STUDENT: "student",
@@ -17,6 +18,7 @@ export const PUBLIC_ROLES = Object.freeze([
 export const PROTECTED_ROLES = Object.freeze([
   ROLES.ADMIN,
   ROLES.SUB_ADMIN,
+  ROLES.MANAGER,
 ]);
 
 export const ALL_ROLES = Object.freeze([
