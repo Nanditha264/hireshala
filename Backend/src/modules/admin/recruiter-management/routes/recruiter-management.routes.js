@@ -15,6 +15,8 @@ import {
   updateManagedHrAccountController,
   disableManagedHrAccountController,
   getManagedHrOverviewController,
+  resetManagedHrPasswordController,
+  getManagedHrActivityController,
 } from "../controllers/managed-hr-management.controller.js";
 
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
@@ -27,12 +29,15 @@ const router = express.Router();
    ========================================================================= */
 
 router.get("/managed-hr/accounts", getManagedHrAccountsController);
+router.get("/managed-hr/activity", getManagedHrActivityController);
 router.get("/managed-hr/overview", getManagedHrOverviewController);
 router.get("/managed-hr/accounts/:recruiterId", getManagedHrAccountByIdController);
 router.post("/managed-hr/accounts", createManagedHrAccountController);
 router.put("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
 router.patch("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
 router.delete("/managed-hr/accounts/:recruiterId", disableManagedHrAccountController);
+// Reset password for a managed HR account
+router.post("/managed-hr/accounts/:recruiterId/reset-password", resetManagedHrPasswordController);
 
 
 /**

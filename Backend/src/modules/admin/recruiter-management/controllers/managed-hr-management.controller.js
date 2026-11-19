@@ -7,6 +7,8 @@ import {
   updateManagedHrAccountService,
   disableManagedHrAccountService,
   getManagedHrOverviewService,
+  resetManagedHrPasswordService,
+  getManagedHrActivityService,
 } from "../services/managed-hr-management.service.js";
 
 export const getManagedHrAccountsController = asyncHandler(async (req, res) => {
@@ -57,6 +59,31 @@ export const getManagedHrOverviewController = asyncHandler(async (req, res) => {
   );
 });
 
+/**
+ * Reset password for a Managed HR account.
+ * Body: { password: string }
+ */
+export const resetManagedHrPasswordController = asyncHandler(async (req, res) => {
+  const { recruiterId } = req.params;
+  const { password } = req.body;
+  if (!password || String(password).trim().length < 6) {
+    return res.status(400).json(
+      new ApiResponse(400, null, "Password must be at least 6 characters")
+    );
+  }
+  const result = await resetManagedHrPasswordService(recruiterId, String(password).trim());
+  return res.status(200).json(
+    new ApiResponse(200, result, "Password reset successfully")
+  );
+});
+
+export const getManagedHrActivityController = asyncHandler(async (req, res) => {
+  const activity = await getManagedHrActivityService();
+  return res.status(200).json(
+    new ApiResponse(200, activity, "Managed HR paid activity fetched successfully")
+  );
+});
+
 export default {
   getManagedHrAccountsController,
   getManagedHrAccountByIdController,
@@ -64,4 +91,6 @@ export default {
   updateManagedHrAccountController,
   disableManagedHrAccountController,
   getManagedHrOverviewController,
+  resetManagedHrPasswordController,
+  getManagedHrActivityController,
 };

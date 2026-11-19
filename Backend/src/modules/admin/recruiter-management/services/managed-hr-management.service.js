@@ -5,6 +5,8 @@ import {
   updateManagedHrAccount,
   deleteManagedHrAccount,
   disableManagedHrAccount,
+  resetManagedHrPassword,
+  findManagedHrActivity,
 } from "../repositories/managed-hr-management.repository.js";
 import ApiError from "../../../../utils/apiError.util.js";
 
@@ -42,6 +44,18 @@ export const deleteManagedHrAccountService = async (recruiterId) => {
 
 export const disableManagedHrAccountService = deleteManagedHrAccountService;
 
+export const resetManagedHrPasswordService = async (recruiterId, newPassword) => {
+  const result = await resetManagedHrPassword(recruiterId, newPassword);
+  if (!result) {
+    throw new ApiError(404, "Managed HR Account not found");
+  }
+  return result;
+};
+
+export const getManagedHrActivityService = async () => {
+  return await findManagedHrActivity();
+};
+
 export const getManagedHrOverviewService = async () => {
   const accounts = await findManagedHrAccounts({});
   const totalHr = accounts.length;
@@ -70,4 +84,6 @@ export default {
   updateManagedHrAccountService,
   disableManagedHrAccountService,
   getManagedHrOverviewService,
+  resetManagedHrPasswordService,
+  getManagedHrActivityService,
 };
