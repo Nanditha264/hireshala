@@ -21,7 +21,7 @@ import {
 // A Set rather than an array — .has() is a direct lookup instead of a scan.
 const ALLOWED_TLDS = new Set(["com", "in"]);
 
-const ConsultationForm = ({ candidateId, selectedPlan }) => {
+const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
   const [formData, setFormData] = useState({
     fullName: "",
     mobile: "",
@@ -150,9 +150,20 @@ const handlePayment = async () => {
 
   setIsProcessingPayment(true);
 
+  const resolvedCandidateId =
+    candidateId ||
+    (() => {
+      try {
+        const u = JSON.parse(localStorage.getItem("user") || "{}");
+        return u?._id || u?.id || u?.candidateId;
+      } catch {
+        return null;
+      }
+    })();
+
   try {
     const response = await createConsultationDetails({
-       candidateId,
+      candidateId: resolvedCandidateId,
       fullName: formData.fullName,
       mobileNumber: formData.mobile,
       emailAddress: formData.email,
@@ -251,13 +262,18 @@ const handlePayment = async () => {
           localStorage.setItem("careerSupportPlan", JSON.stringify(selectedPlan));
         }
 
+        if (typeof onSuccess === "function") {
+          onSuccess();
+        }
+
         // Show confirmation popup
         setShowPopup(true);
 
         setTimeout(() => {
           setShowPopup(false);
 
-          navigate("/student/career-support/dashboard", {
+          navigate("/student/career-support", {
+            replace: true,
             state: {
               bookedAt: new Date().toISOString(),
               formData,
@@ -265,7 +281,7 @@ const handlePayment = async () => {
               selectedPlan,
             },
           });
-        }, 2000);
+        }, 1500);
       },
 
       theme: {

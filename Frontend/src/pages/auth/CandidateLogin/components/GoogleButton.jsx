@@ -45,20 +45,24 @@ export default function GoogleButton({
         if (user) {
           const fName = user.firstName || user.givenName || user.name?.split(" ")[0] || user.email?.split("@")[0] || "User";
           const lName = user.lastName || user.familyName || user.name?.split(" ").slice(1).join(" ") || "";
+          const uId = user._id || user.id || user.candidateId;
+          const userRole = user.role || "candidate";
 
           const userData = {
             name: user.name || `${fName} ${lName}`.trim() || fName,
             firstName: fName,
             lastName: lName,
-            role: user.role || "student",
+            role: userRole,
             type: user.provider || "GOOGLE",
             email: user.email,
-            id: user.id,
+            _id: uId,
+            id: uId,
+            candidateId: uId,
             avatar: user.picture || user.avatar || defaultAvatar,
           };
 
           safeSetItem("user", JSON.stringify(userData));
-          safeSetItem("userRole", user.role || "student");
+          safeSetItem("userRole", userRole);
           safeSetItem("userType", user.provider || "GOOGLE");
           tokenStorage.setCandidateSignupInfo(fName, lName, user.email || "");
         }

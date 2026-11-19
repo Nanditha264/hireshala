@@ -20,7 +20,7 @@ const LOGOUT_CONFIGS = {
   },
   admin: {
     handler: null,
-    redirect: "/admin-login",
+    redirect: "/",
     message: "Signed out successfully!",
   },
 };

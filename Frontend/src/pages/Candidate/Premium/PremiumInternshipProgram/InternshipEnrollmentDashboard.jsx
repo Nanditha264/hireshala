@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Navigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import apiClient from "../../../../utils/api";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
@@ -63,6 +64,14 @@ export default function InternshipEnrollmentDashboard() {
     };
   });
 
+  const [isEnrolled, setIsEnrolled] = useState(() => {
+    try {
+      return localStorage.getItem("internshipProgramEnrolled") === "true";
+    } catch {
+      return false;
+    }
+  });
+
   // Fetch live enrollment/quote if available
   useEffect(() => {
     let isMounted = true;
@@ -72,18 +81,41 @@ export default function InternshipEnrollmentDashboard() {
         if (!isMounted) return;
         const data = res?.data?.data;
         if (data && data.alreadyPaid) {
+          setIsEnrolled(true);
+          try {
+            localStorage.setItem("internshipProgramEnrolled", "true");
+          } catch {}
           setEnrollment((prev) => ({
             ...prev,
             fee: data.amount ? `₹${Number(data.amount).toLocaleString("en-IN")} · Paid` : prev.fee,
           }));
+        } else if (data && data.alreadyPaid === false) {
+          setIsEnrolled(false);
+          try {
+            localStorage.removeItem("internshipProgramEnrolled");
+            localStorage.removeItem("internshipEnrollment");
+          } catch {}
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        if (err?.response?.status === 404 || err?.response?.status === 401) {
+          setIsEnrolled(false);
+          try {
+            localStorage.removeItem("internshipProgramEnrolled");
+            localStorage.removeItem("internshipEnrollment");
+          } catch {}
+        }
+      });
 
     return () => {
       isMounted = false;
     };
   }, []);
+
+  // If not enrolled, do not show enrollment dashboard — redirect to program page
+  if (!isEnrolled) {
+    return <Navigate to="/student/go-premium/internship-program" replace />;
+  }
 
   const progressPercentage = Math.min(
     100,

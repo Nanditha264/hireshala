@@ -86,8 +86,24 @@ function PremiumProgramSection({
   handleNavClick,
   pathname,
 }) {
+  const isInternshipEnrolled = (() => {
+    try {
+      return (
+        localStorage.getItem("internshipProgramEnrolled") === "true" ||
+        Boolean(localStorage.getItem("internshipEnrollment"))
+      );
+    } catch {
+      return false;
+    }
+  })();
+
   const subLinks = [
-    { to: "/student/go-premium/internship-program", label: "Internship Program" },
+    {
+      to: isInternshipEnrolled
+        ? "/student/go-premium/internship-program/enrolled"
+        : "/student/go-premium/internship-program",
+      label: "Internship Program",
+    },
     { to: "/student/go-premium/corporate-launchpad", label: "Corporate Launchpad" },
   ];
 
@@ -142,7 +158,7 @@ function PremiumProgramSection({
             const isSubActive =
               pathname.includes(subLink.to) ||
               (subLink.to.includes("internship-program") &&
-                (pathname.includes("/student/go-premium/internship-program") ||
+                (pathname.includes("internship-program") ||
                   pathname.includes("/student/internship-enrollment")));
 
             return (
@@ -174,10 +190,11 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isPremiumProgram =
     path.includes("/go-premium") ||
     path.includes("/internship-enrollment") ||
+    path.includes("/internship-program") ||
     path.includes("/candidate/premium/internship-program");
 
   const isPremiumTheme =
-    path.includes("/student/go-premium/internship-program") ||
+    path.includes("/internship-program") ||
     path.includes("/candidate/premium/internship-program/apply") ||
     path.includes("/student/go-premium/corporate-launchpad") ||
     path.includes("/student/internship-enrollment");
@@ -211,6 +228,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     const isPrem =
       path.includes("/go-premium") ||
       path.includes("/internship-enrollment") ||
+      path.includes("/internship-program") ||
       path.includes("/candidate/premium/internship-program");
     if (isPrem) {
       setIsGoPremiumOpen(true);

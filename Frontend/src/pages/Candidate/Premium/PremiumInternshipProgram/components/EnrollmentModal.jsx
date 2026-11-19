@@ -157,7 +157,7 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
 
             onClose();
             navigate(
-              "/student/go-premium/internship-program",
+              "/student/go-premium/internship-program/enrolled",
               { replace: true }
             );
           } catch (error) {

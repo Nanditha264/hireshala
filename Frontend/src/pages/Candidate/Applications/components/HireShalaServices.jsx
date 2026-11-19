@@ -11,10 +11,7 @@ export default function HireshalaServices() {
 
   const [isCareerSupportEnrolled, setIsCareerSupportEnrolled] = useState(() => {
     try {
-      return (
-        localStorage.getItem("careerSupportEnrolled") === "true" ||
-        Boolean(localStorage.getItem("careerSupportPlan"))
-      );
+      return localStorage.getItem("careerSupportEnrolled") === "true";
     } catch {
       return false;
     }
@@ -38,16 +35,24 @@ export default function HireshalaServices() {
         .then((res) => {
           if (!isMounted) return;
           const booking = res?.data?.data || res?.data;
-          if (
+          const isPaid =
             booking &&
             (booking.paymentStatus === "SUCCESS" ||
-              booking.bookingStatus ||
-              booking._id)
-          ) {
+              booking.paymentStatus === "PAID" ||
+              booking.paymentStatus === "COMPLETED" ||
+              booking.isPaid === true);
+
+          if (isPaid) {
             try {
               localStorage.setItem("careerSupportEnrolled", "true");
             } catch {}
             setIsCareerSupportEnrolled(true);
+          } else {
+            try {
+              localStorage.removeItem("careerSupportEnrolled");
+              localStorage.removeItem("careerSupportPlan");
+            } catch {}
+            setIsCareerSupportEnrolled(false);
           }
         })
         .catch(() => {});
@@ -61,6 +66,12 @@ export default function HireshalaServices() {
           setIsInternshipEnrolled(true);
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
+          } catch {}
+        } else if (res?.data?.data && res?.data?.data?.alreadyPaid === false) {
+          setIsInternshipEnrolled(false);
+          try {
+            localStorage.removeItem("internshipProgramEnrolled");
+            localStorage.removeItem("internshipEnrollment");
           } catch {}
         }
       })
@@ -129,7 +140,7 @@ export default function HireshalaServices() {
         : "bg-[#F1F5F9] text-[#64748B]",
       priceText: isInternshipEnrolled ? "Active Enrollment" : internshipPrice,
       buttonText: isInternshipEnrolled ? "Dashboard" : "Explore",
-      link: isInternshipEnrolled ? "/student/internship-enrollment" : "/student/go-premium/internship-program",
+      link: isInternshipEnrolled ? "/student/go-premium/internship-program/enrolled" : "/student/go-premium/internship-program",
       Icon: Briefcase,
       isAvailable: internshipProgram ? internshipProgram.isActive !== false : true,
       disabledDescription:
