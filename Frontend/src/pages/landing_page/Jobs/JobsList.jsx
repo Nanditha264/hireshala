@@ -7,6 +7,8 @@ import SkeletonCard from "../../../components/cards/InternshipCard/SkeletonCard"
 import OpportunityHero from "../../../components/cards/OpportunityCard/OpportunityHero";
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
 import { PUBLIC_WORK_MODE_TABS } from "../../../constants/constants";
+import {useState } from "react";
+import OpportunityDetailsLayout from "../Home/components/OpportunityDetailModal";
 
 export default function JobsList() {
   const {
@@ -22,6 +24,8 @@ export default function JobsList() {
     handleWorkModeChange
   } = useJobs();
 
+  const [selected, setSelected]= useState(null);
+
   // Dynamic SEO Integration
   useSEO({
     title: "Explore Job Opportunities | Hireshala",
@@ -34,6 +38,10 @@ export default function JobsList() {
 
   // Reusable Intersection Observer hook for infinite scroll pagination
   const sentryRef = useIntersectionObserver({ hasMore, loadMore });
+  const searchQuery = searchVal?.trim();
+  const emptyStateMessage = searchQuery
+    ? `We couldn't find any opportunities matching "${searchQuery}". Try modifying your keywords or clearing the filters.`
+    : "No job opportunities available matching your selected filters. Try clearing the filters or check back later.";
 
   return (
     <div className="min-h-screen bg-[#F5F9FD] pb-4 sm:pb-24">
@@ -52,27 +60,25 @@ export default function JobsList() {
 
       {/* 3. Job Grid */}
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-0">
-        {isLoading ? (
-  <div className="flex flex-col items-center justify-center py-20 px-6">
-    <p className="text-slate-500 text-sm">
-      Loading jobs...
-    </p>
-  </div>
-) : filteredCount === 0 ? (
+        {isLoading && (
+          <div className="flex flex-col items-center justify-center py-20 px-6">
+            <p className="text-slate-500 text-sm">Loading jobs...</p>
+          </div>
+        )}
+        {!isLoading && filteredCount === 0 && (
           /* Empty Search Results Layout */
           <div className="flex flex-col items-center justify-center py-20 px-6 bg-white border border-[#E9F2FF] rounded-2xl shadow-sm text-center">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.5" className="w-16 h-16 mb-4 opacity-50">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#64748B" strokeWidth="1.5" className="w-16 h-16 mb-4 opacity-50">
               <circle cx="12" cy="12" r="10" />
               <line x1="8" y1="12" x2="16" y2="12" />
             </svg>
             <h3 className="text-xl font-bold text-slate-800 mb-1">No jobs found</h3>
             <p className="text-slate-500 text-sm max-w-sm">
-              {searchVal && searchVal.trim()
-                ? `We couldn't find any opportunities matching "${searchVal.trim()}". Try modifying your keywords or clearing the filters.`
-                : "No job opportunities available matching your selected filters. Try clearing the filters or check back later."}
+              {emptyStateMessage}
             </p>
           </div>
-        ) : (
+        )}
+        {!isLoading && filteredCount !== 0 && (
           <>
             {/* Mobile View: Dynamic independent horizontal scrolling rows with reduced spacing */}
             <div className="flex flex-col gap-4 sm:hidden w-full pt-1">
@@ -103,6 +109,7 @@ export default function JobsList() {
                   key={job.id}
                   opportunity={job}
                   type="job"
+                  onClick={(opp) => setSelected(job)}
                 />
               ))}
 
@@ -121,6 +128,11 @@ export default function JobsList() {
         {/* Scroll Sentry Element */}
         {hasMore && <div ref={sentryRef} className="h-10 w-full mt-2 sm:mt-8 pointer-events-none"></div>}
       </main>
+      <OpportunityDetailsLayout
+      isOpen={!!selected}
+      opportunity={selected}
+      onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

@@ -1013,6 +1013,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
               <div className="flex items-center gap-2.5">
 
                 <svg
+                  aria-hidden="true"
                   className="w-5 h-5 text-[#2563EB] shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -1052,6 +1053,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                 <svg
                   className="w-5 h-5 text-[#2563EB] shrink-0"
+                  aria-hidden="true"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -1103,6 +1105,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                       <svg
                         className="w-2.5 h-2.5"
+                        aria-hidden="true"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -1138,6 +1141,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                 <svg
                   className="w-5 h-5 text-[#2563EB] shrink-0"
+                  aria-hidden="true"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -1186,6 +1190,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                     >
                       <svg
                         className="w-2.5 h-2.5"
+                        aria-hidden="true"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -1266,6 +1271,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                       <svg
                         className="w-2.5 h-2.5"
+                        aria-hidden="true"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -1383,6 +1389,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
                   <div className="flex items-center gap-2.5">
 
                     <svg
+                      aria-hidden="true"
                       className="w-5 h-5 text-[#2563EB]"
                       fill="none"
                       viewBox="0 0 24 24"
@@ -1428,6 +1435,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
 
                   <svg
                     className="w-5 h-5 text-[#2563EB]"
+                    aria-hidden="true"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -1528,17 +1536,18 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
               const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
               if (token) {
                 const oppId = opp._id || opp.id || opp.slug;
-                const applyPath = isJob
-                  ? (oppId ? `/student/opportunities/job/apply/${oppId}` : "/student/opportunities/job/apply")
-                  : (oppId ? `/student/opportunities/internship/apply/${oppId}` : "/student/opportunities/internship/apply");
-                navigate(applyPath, {
+                const applyBasePath = isJob
+                  ? "/student/opportunities/job/apply"
+                  : "/student/opportunities/internship/apply";
+                const applyPath = oppId ? `${applyBasePath}/${oppId}` : applyBasePath;
+                void navigate(applyPath, {
                   state: { selectedSlug: oppId, jobData: opp, internshipData: opp }
                 });
               } else {
                 const explorePath = isJob
                   ? `/jobs/${opp.slug || opp._id || opp.id}`
                   : `/internships/${opp.slug || opp._id || opp.id}`;
-                navigate(explorePath);
+                void navigate("/candidate-login", { state: { from: explorePath } });
               }
             }}
             className="
@@ -1589,14 +1598,14 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
             const applyPath = isJob
               ? "/student/opportunities/explore-job/apply"
               : "/student/opportunities/explore-opprtunity/apply";
-            navigate(applyPath, {
+            void navigate(applyPath, {
               state: { selectedSlug: oppItem?._id || oppItem?.id || oppItem?.slug, jobData: oppItem, internshipData: oppItem }
             });
           } else {
             const explorePath = isJob
               ? `/jobs/${oppItem?.slug || oppItem?._id || oppItem?.id}`
               : `/internships/${oppItem?.slug || oppItem?._id || oppItem?.id}`;
-            navigate(explorePath);
+            void navigate("/candidate-login", { state: { from: explorePath } });
           }
         }}
       />

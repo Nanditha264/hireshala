@@ -33,8 +33,6 @@ const OpportunityCard = memo(function OpportunityCard({
     Boolean(opportunity.package || opportunity.experience) ||
     (type === "job" && !opportunity.stipend);
 
-  const isInternship = !isJob;
-
   const durationOrExperience = isJob
     ? opportunity.experience || "0-1 Year"
     : opportunity.duration || "3 Months";
@@ -323,6 +321,7 @@ const OpportunityCard = memo(function OpportunityCard({
               fill="none"
               stroke="currentColor"
               strokeWidth="2.5"
+              aria-hidden="true"
               className="
                 h-4
                 w-4

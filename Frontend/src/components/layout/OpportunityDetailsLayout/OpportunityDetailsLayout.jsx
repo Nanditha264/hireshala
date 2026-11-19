@@ -100,7 +100,7 @@ function OpportunityNotFound({ isJob, onBackClick }) {
   return (
     <div className="flex flex-col min-h-screen bg-[#F5F9FD]">
       <main className="grow flex flex-col items-center justify-center pt-24 px-6 text-center">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2" className="w-16 h-16 mb-4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#EF4444" strokeWidth="2" className="w-16 h-16 mb-4" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
           <line x1="12" y1="8" x2="12" y2="12" />
           <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -164,7 +164,6 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
     eligibility,
     skills,
     benefits,
-    hiringHighlights,
     datePosted,
     applicationDeadline,
     numberOfOpenings
@@ -180,28 +179,35 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
   );
   const labelStipendOrPackage = isJob ? "Package" : "Stipend";
 
-  const handleApplyClick = () => {
-    const token = localStorage.getItem("token") || localStorage.getItem("candidate_token");
-    if (token) {
-      const oppId = opportunity._id || opportunity.id || opportunity.slug;
-      const applyPath = isJob
-        ? (oppId ? `/student/opportunities/job/apply/${oppId}` : "/student/opportunities/job/apply")
-        : (oppId ? `/student/opportunities/internship/apply/${oppId}` : "/student/opportunities/internship/apply");
-      navigate(applyPath, {
-        state: { selectedSlug: oppId, jobData: opportunity, internshipData: opportunity }
-      });
-    } else {
-      setIsApplyModalOpen(true);
-    }
-  };
-
   const handleBackClick = () => {
     if (window.history.state?.idx > 0) {
-      navigate(-1);
+      void navigate(-1);
     } else {
-      navigate(isJob ? "/jobs" : "/internships");
+      void navigate(isJob ? "/jobs" : "/internships");
     }
   };
+  const handleApplyClick = () => {
+    void navigate("/candidate-login", {
+      state: { from: window.location.pathname },
+    });
+//   const token = localStorage.getItem("token"); // use your real token key
+//   if (!token) {
+//     void navigate("/candidate-login", {
+//       state: { from: window.location.pathname },
+//     });
+//   } else {
+//     setIsApplyModalOpen(true); // your existing ApplyModal
+//   }
+   };
+
+  let shareUrl = "";
+  if (typeof window !== "undefined") {
+    const opportunityId = opportunity._id || opportunity.id;
+    const opportunityType = type === "job" ? "job" : "internship";
+    shareUrl = opportunityId
+      ? `${window.location.origin}/student/opportunities/${opportunityType}/${opportunityId}`
+      : window.location.href;
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F5F9FD] pb-20 select-none overflow-x-hidden">
@@ -241,7 +247,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
             <div className="lg:w-[20%] hidden sm:flex items-center justify-center">
               <Button
                 variant="custom"
-                onClick={() => navigate('/student-signup')}
+                onClick={handleApplyClick}
                 className="w-full h-15 mt-5 text-white rounded-lg hover:scale-[1.02]"
                 style={{
                   background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
@@ -270,7 +276,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
           <div className="sm:hidden flex flex-col gap-3 mt-5">
             <Button
               variant="custom"
-              onClick={() => navigate('/student-signup')}
+              onClick={handleApplyClick}
               className="w-full h-[46px] text-white rounded-[8px] hover:scale-[1.02] flex items-center justify-center"
               style={{
                 background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
@@ -287,7 +293,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
               onClick={() => setIsShareApplyModalOpen(true)}
               className="w-full h-[46px] rounded-[8px] font-['Hanken_Grotesk'] font-bold text-[16px] text-[#0D6EFD] bg-white border-0 flex items-center justify-center"
               icon={
-                <svg viewBox="0 0 24 24" fill="none" stroke="#0D6EFD" strokeWidth="2.5" className="w-4 h-4 mr-1">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#0D6EFD" strokeWidth="2.5" className="w-4 h-4 mr-1" aria-hidden="true">
                   <circle cx="18" cy="5" r="3" />
                   <circle cx="6" cy="12" r="3" />
                   <circle cx="18" cy="19" r="3" />
@@ -318,7 +324,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
             <div className="mt-12 pt-8 border-t border-slate-200/80 flex items-center justify-center">
               <Button
                 variant="custom"
-                onClick={() => navigate('/student-signup')}
+                onClick={handleApplyClick}
                 className="w-full sm:w-64 h-14 text-white rounded-xl hover:scale-[1.02] shadow-md transition-all flex items-center justify-center cursor-pointer"
                 style={{
                   background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
@@ -355,7 +361,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
           <div className="mt-8 pt-4 pb-6 flex flex-col gap-3">
             <Button
               variant="custom"
-              onClick={() => navigate('/student-signup')}
+              onClick={handleApplyClick}
               className="w-full h-[46px] text-white rounded-[8px] hover:scale-[1.02] flex items-center justify-center cursor-pointer shadow-md"
               style={{
                 background: 'linear-gradient(180deg, #003996 0%, #005DF6 100%)',
@@ -387,11 +393,7 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
           company={company}
           logo={opportunity?.logo || opportunity?.companyLogo}
           badge={badge}
-          shareUrl={
-            typeof window !== "undefined" && (opportunity?._id || opportunity?.id)
-              ? `${window.location.origin}/student/opportunities/${type === "job" ? "job" : "internship"}/${opportunity._id || opportunity.id}`
-              : (typeof window !== "undefined" ? window.location.href : "")
-          }
+          shareUrl={shareUrl}
           isOpen={isShareApplyModalOpen}
           onClose={() => setIsShareApplyModalOpen(false)}
         />
