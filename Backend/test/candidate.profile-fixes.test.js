@@ -16,6 +16,50 @@ const { default: candidateRepository } = await import(
 const { default: candidateService } = await import(
   "../src/modules/candidate/services/candidate.service.js"
 );
+test("completed education credentials do not require language entries", () => {
+  assert.equal(
+    getSectionStatus({
+      academics: {
+        schoolEducation: {
+          tenth: { percentageRange: "Above 60%" },
+          twelfthOrDiploma: {
+            type: "12th Standard",
+            percentageRange: "Above 60%",
+          },
+        },
+        higherEducation: {
+          collegeName: "Example College",
+          collegeLocation: "Example City",
+          degree: "Bachelor of Technology",
+          branch: "Computer Science",
+          passingYear: 2025,
+        },
+        languages: [],
+      },
+    }).academics,
+    true,
+  );
+});
+
+test("education remains incomplete when required education credentials are missing", () => {
+  assert.equal(
+    getSectionStatus({
+      academics: {
+        schoolEducation: {
+          tenth: { percentageRange: "Above 60%" },
+        },
+        higherEducation: {
+          collegeName: "Example College",
+          collegeLocation: "Example City",
+          degree: "Bachelor of Technology",
+          branch: "Computer Science",
+          passingYear: 2025,
+        },
+      },
+    }).academics,
+    false,
+  );
+});
 
 test("candidate with both experience flags false has a complete experience section", () => {
   assert.equal(
