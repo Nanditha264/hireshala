@@ -7,8 +7,6 @@ import SkeletonCard from "../../../components/cards/InternshipCard/SkeletonCard"
 import OpportunityHero from "../../../components/cards/OpportunityCard/OpportunityHero";
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
 import { PUBLIC_WORK_MODE_TABS } from "../../../constants/constants";
-import {useState } from "react";
-import OpportunityDetailsLayout from "../Home/components/OpportunityDetailModal";
 
 export default function JobsList() {
   const {
@@ -23,8 +21,6 @@ export default function JobsList() {
     handleSearchChange,
     handleWorkModeChange
   } = useJobs();
-
-  const [selected, setSelected]= useState(null);
 
   // Dynamic SEO Integration
   useSEO({
@@ -109,7 +105,6 @@ export default function JobsList() {
                   key={job.id}
                   opportunity={job}
                   type="job"
-                  onClick={(opp) => setSelected(job)}
                 />
               ))}
 
@@ -128,11 +123,6 @@ export default function JobsList() {
         {/* Scroll Sentry Element */}
         {hasMore && <div ref={sentryRef} className="h-10 w-full mt-2 sm:mt-8 pointer-events-none"></div>}
       </main>
-      <OpportunityDetailsLayout
-      isOpen={!!selected}
-      opportunity={selected}
-      onClose={() => setSelected(null)}
-      />
     </div>
   );
 }

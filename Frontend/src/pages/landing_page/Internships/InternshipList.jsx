@@ -6,10 +6,6 @@ import SkeletonCard from "../../../components/cards/InternshipCard/SkeletonCard"
 import OpportunityHero from "../../../components/cards/OpportunityCard/OpportunityHero";
 import OpportunitySearch from "../../../components/cards/OpportunityCard/OpportunitySearch";
 import { PUBLIC_WORK_MODE_TABS } from "../../../constants/constants";
-import { useState } from "react";
-import OpportunityDetailModal from "../Home/components/OpportunityDetailModal";
-import OpportunityDetailsLayout from "../Home/components/OpportunityDetailModal";
-
 
 export default function InternshipList() {
   const {
@@ -24,8 +20,6 @@ export default function InternshipList() {
     handleSearchChange,
     handleWorkModeChange
   } = useInternships();
-
-  const [selected, setselected] = useState(null);
 
   // Dynamic SEO Integration
   useSEO({
@@ -75,7 +69,6 @@ export default function InternshipList() {
                   <OpportunityCard 
                     opportunity={internship}
                     type="internship"
-                    onClick={(opp) => setselected(internship)}
                   />
                 </div>
               ))}
@@ -99,7 +92,6 @@ export default function InternshipList() {
               key={internship.id}
               opportunity={internship}
               type="internship"
-              onClick={(opp) => setselected(internship)}
             />
           ))}
 
@@ -138,12 +130,6 @@ export default function InternshipList() {
         {/* Scroll Sentry Element */}
         {hasMore && <div ref={sentryRef} className="h-10 w-full mt-2 sm:mt-8 pointer-events-none"></div>}
       </main>
-      <OpportunityDetailsLayout
-      isOpen={!!selected}
-      opportunity={selected}
-      onClose={() => setselected(null)}
-      type="internship"
-     />
-     </div>
+    </div>
   );
 }

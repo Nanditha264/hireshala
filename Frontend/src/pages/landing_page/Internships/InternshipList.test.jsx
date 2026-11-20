@@ -38,42 +38,25 @@ vi.mock("../Home/components/OpportunityDetailModal", () => ({
 }));
 
 describe("InternshipList", () => {
-
-    beforeEach(() => {
-      hookState.isLoadingMore = false;
-      hookState.hasMore = false;
-    });
-
-  it("opens the popup when a card is clicked", () => {
-    render(<InternshipList />);
-    expect(screen.queryByTestId("modal")).toBeNull();
-    fireEvent.click(screen.getAllByTestId("card")[0]);
-    expect(screen.getByTestId("modal")).toBeTruthy();
+  beforeEach(() => {
+    hookState.isLoadingMore = false;
+    hookState.hasMore = false;
   });
 
-  it("opens the popup from the desktop card", () => {
-  render(<InternshipList />);
-  const cards = screen.getAllByTestId("card");
-  fireEvent.click(cards[cards.length - 1]); // desktop grid renders last
-  expect(screen.getByTestId("modal")).toBeTruthy();
-});
+  it("renders opportunity cards", () => {
+    render(<InternshipList />);
+    expect(screen.getAllByTestId("card").length).toBeGreaterThan(0);
+  });
 
-it("closes the popup", () => {
-  render(<InternshipList />);
-  fireEvent.click(screen.getAllByTestId("card")[0]);
-  fireEvent.click(screen.getByText("close"));
-  expect(screen.queryByTestId("modal")).toBeNull();
-});
+  it("shows skeletons while loading more", () => {
+    hookState.isLoadingMore = true;
+    render(<InternshipList />);
+    expect(screen.getAllByTestId("skeleton").length).toBe(8);
+  });
 
-it("shows skeletons while loading more", () => {
-  hookState.isLoadingMore = true;
-  render(<InternshipList />);
-  expect(screen.getAllByTestId("skeleton").length).toBe(8);
-});
-
-it("renders the scroll sentry when more items exist", () => {
-  hookState.hasMore = true;
-  const { container } = render(<InternshipList />);
-  expect(container.querySelector(".pointer-events-none")).toBeTruthy();
-});
+  it("renders the scroll sentry when more items exist", () => {
+    hookState.hasMore = true;
+    const { container } = render(<InternshipList />);
+    expect(container.querySelector(".pointer-events-none")).toBeTruthy();
+  });
 });
