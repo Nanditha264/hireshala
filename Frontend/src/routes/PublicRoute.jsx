@@ -72,6 +72,9 @@ const CorporateLaunchpadLanding = lazy(
 const ManagedHiringList = lazy(
   () => import("../pages/landing_page/managedhiring/ManagedHiringList"),
 );
+const PremiumOpportunityDetails = lazy(
+  () => import("../pages/landing_page/managedhiring/PremiumOpportunityDetails"),
+);
 const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 
 // 2. Lazy Loaded Recruiter Auth Components
@@ -269,6 +272,22 @@ const PublicRoute = () => {
           <Route
             path="/premium-opportunities"
             element={<ManagedHiringList />}
+          />
+          <Route
+            path="/premium-opportunities/job/:slug"
+            element={<PremiumOpportunityDetails />}
+          />
+          <Route
+            path="/premium-opportunities/internship/:slug"
+            element={<PremiumOpportunityDetails />}
+          />
+          <Route
+            path="/premium-opportunities/:type/:slug"
+            element={<PremiumOpportunityDetails />}
+          />
+          <Route
+            path="/premium-opportunities/:slug"
+            element={<PremiumOpportunityDetails />}
           />
           <Route path="/jobs" element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />} />
           <Route path="/jobs/Explore-job" element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />} />

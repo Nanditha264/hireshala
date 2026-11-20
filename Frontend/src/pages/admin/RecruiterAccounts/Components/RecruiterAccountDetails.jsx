@@ -593,7 +593,11 @@ export default function RecruiterAccountDetails({
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Work Location</p>
-                  <p className="font-medium text-slate-700 mt-0.5">{recruiter.location || 'Mumbai / Hybrid'}</p>
+                  <p className="font-medium text-slate-700 mt-0.5">
+                    {typeof recruiter.location === 'object'
+                      ? ([recruiter.location?.city, recruiter.location?.state, recruiter.location?.country].filter(Boolean).join(', ') || 'Mumbai / Hybrid')
+                      : (recruiter.location || 'Mumbai / Hybrid')}
+                  </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Joined</p>

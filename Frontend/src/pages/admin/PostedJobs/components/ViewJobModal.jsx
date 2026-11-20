@@ -56,7 +56,16 @@ export default function ViewJobModal({
   );
   const recruiterID = job.recruiterID || job.recruiter?.id || (isManaged ? 'HSMR01' : 'HSR01');
   const experience = job.experience || '1-3 Years';
-  const location = job.location || 'Remote';
+  const formatLoc = (loc) => {
+    if (!loc) return 'Remote';
+    if (typeof loc === 'string') return loc;
+    if (typeof loc === 'object') {
+      const parts = [loc.city, loc.state, loc.country].filter(Boolean);
+      return parts.join(', ') || loc.address || 'Remote';
+    }
+    return String(loc);
+  };
+  const location = formatLoc(job.location);
   const mode = job.mode ? (job.mode.charAt(0).toUpperCase() + job.mode.slice(1)) : 'Remote';
   const packageVal = job.package || job.salary || '12 LPA';
   const openings = job.openings ?? (job.numberOfOpenings || 4);
