@@ -54,12 +54,18 @@ const PaidActivityTable = memo(function PaidActivityTable({
     return paidActivity.filter((item) => {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
+        const studentIdVal = String(item.studentId || item.student_id || item.studentID || item.userId || "").toLowerCase();
+        const emailVal = String(item.email || item.emailId || item.studentEmail || "").toLowerCase();
+        const mobileVal = String(item.mobile || item.phone || item.mobileNumber || item.phoneNumber || "").toLowerCase();
         const matches =
-          item.txnId.toLowerCase().includes(q) ||
-          item.studentName.toLowerCase().includes(q) ||
-          item.jobRole.toLowerCase().includes(q) ||
-          item.upiId.toLowerCase().includes(q) ||
-          item.assignedHr.toLowerCase().includes(q);
+          (item.txnId && item.txnId.toLowerCase().includes(q)) ||
+          studentIdVal.includes(q) ||
+          (item.studentName && item.studentName.toLowerCase().includes(q)) ||
+          emailVal.includes(q) ||
+          mobileVal.includes(q) ||
+          (item.jobRole && item.jobRole.toLowerCase().includes(q)) ||
+          (item.upiId && item.upiId.toLowerCase().includes(q)) ||
+          (item.assignedHr && item.assignedHr.toLowerCase().includes(q));
         if (!matches) return false;
       }
 
@@ -191,9 +197,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
           <h2 className="text-base font-semibold text-slate-800 tracking-tight">
             Paid Application Activity
           </h2>
-          <p className="text-xs text-slate-500 font-normal mt-0.5">
-            Successful student payments at ₹299 each. Filter by HR to inspect individual performance.
-          </p>
+
         </div>
 
         <button
@@ -216,7 +220,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search transaction, student, job or UPI ID..."
+              placeholder="Search transaction, student ID, name, email, mobile, job or UPI ID..."
               className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
             />
             {searchQuery && (
@@ -359,12 +363,15 @@ const PaidActivityTable = memo(function PaidActivityTable({
 
       {/* Table Content */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[1200px]">
+        <table className="w-full text-left border-collapse min-w-[1450px]">
           <thead>
             <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="px-3 py-3 text-center w-12">S.No</th>
               <th className="px-3 py-3">Transaction ID</th>
+              <th className="px-3 py-3">Student ID</th>
               <th className="px-3 py-3">Student Name</th>
+              <th className="px-3 py-3">Email ID</th>
+              <th className="px-3 py-3">Mobile No</th>
               <th className="px-3 py-3">Job / Role</th>
               <th className="px-3 py-3 text-center">Category</th>
               <th className="px-3 py-3">Assigned HR</th>
@@ -378,7 +385,7 @@ const PaidActivityTable = memo(function PaidActivityTable({
           <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {paginatedActivity.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-12 text-center text-slate-400 font-normal text-xs">
+                <td colSpan={14} className="py-12 text-center text-slate-400 font-normal text-xs">
                   No paid application records found.
                 </td>
               </tr>
@@ -395,7 +402,16 @@ const PaidActivityTable = memo(function PaidActivityTable({
                     {item.txnId}
                   </td>
                   <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
-                    {item.studentName}
+                    {item.studentId || item.student_id || item.studentID || item.userId || "—"}
+                  </td>
+                  <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
+                    {item.studentName || item.name || "—"}
+                  </td>
+                  <td className="px-3 py-2.5 font-normal text-slate-600 whitespace-nowrap">
+                    {item.email || item.emailId || item.studentEmail || "—"}
+                  </td>
+                  <td className="px-3 py-2.5 font-normal text-slate-600 whitespace-nowrap">
+                    {item.mobile || item.phone || item.mobileNumber || item.phoneNumber || "—"}
                   </td>
                   <td className="px-3 py-2.5 text-slate-700 font-normal whitespace-nowrap">
                     {item.jobRole}
@@ -431,13 +447,12 @@ const PaidActivityTable = memo(function PaidActivityTable({
                       )}`}
                     >
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
-                          item.interviewStatus === "Completed"
+                        className={`w-1.5 h-1.5 rounded-full ${item.interviewStatus === "Completed"
                             ? "bg-emerald-500"
                             : item.interviewStatus === "Pending"
-                            ? "bg-amber-500"
-                            : "bg-slate-400"
-                        }`}
+                              ? "bg-amber-500"
+                              : "bg-slate-400"
+                          }`}
                       />
                       {item.interviewStatus || "Pending"}
                     </span>

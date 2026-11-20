@@ -100,14 +100,17 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-gradient-to-b from-[#0047C0] to-[#012C78] text-white font-inter">
+    <footer className="w-full bg-gradient-to-b from-[#0047C0] to-[#012C78] text-white font-inter overflow-hidden">
       {/* =====================================================
           UPPER FOOTER
       ====================================================== */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-8 pt-10 md:pb-12 md:pt-14">
         {/* LOGO */}
         <div className="mb-8 md:mb-10 flex items-center justify-start">
-          <Link to="/" className="inline-block transition-opacity hover:opacity-95">
+          <Link
+            to="/"
+            className="inline-block transition-opacity hover:opacity-95 -ml-[32px] sm:-ml-[36px] md:-ml-[42px]"
+          >
             <img
               src={Logo}
               alt="Hireshala - Recruit. Connect. Grow."

@@ -272,7 +272,10 @@ export default function ManagedHiring() {
         const headers = [
           "S.No",
           "Transaction ID",
+          "Student ID",
           "Student Name",
+          "Email ID",
+          "Mobile No",
           "Job/Role",
           "Category",
           "Assigned HR",
@@ -286,7 +289,10 @@ export default function ManagedHiring() {
         const rows = dataToExport.map((a) => [
           a.sNo,
           a.txnId,
+          a.studentId || a.student_id || a.studentID || a.userId || "",
           a.studentName,
+          a.email || a.emailId || a.studentEmail || "",
+          a.mobile || a.phone || a.mobileNumber || a.phoneNumber || "",
           a.jobRole,
           a.category,
           a.assignedHr,
