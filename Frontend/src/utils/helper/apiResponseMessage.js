@@ -5,6 +5,7 @@ class ApiResponseMessage {
     this.message =
       error?.response?.data?.message || error?.message || "Success";
     this.error = this.buildErrorObject(error);
+    this.fieldErrors = error?.response?.data?.errors || [];
   }
   buildErrorObject(error) {
     if (!error) {

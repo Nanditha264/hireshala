@@ -1,15 +1,17 @@
 import { ArrowUpRight, AlertCircle, ShieldCheck } from "lucide-react";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
-const RecruiterHeroCard = ({ recruiterData, companyData, onEdit }) => {
+const RecruiterHeroCard = ({
+  recruiterData,
+  companyData,
+  verificationLabel,
+  isVerified,
+  onEdit,
+}) => {
   const firstName = recruiterData?.firstName || "";
   const lastName = recruiterData?.lastName || "";
   const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Recruiter";
   
-  const recruiterId =
-    recruiterData?.uniqueId ||
-    recruiterData?.recruiterId ||
-    tokenStorage.getRecruiterUniqueId();
+  const recruiterId = recruiterData?.recruiterId || "—";
   
   const companyName =
     companyData?.organizationName ||
@@ -58,11 +60,21 @@ const RecruiterHeroCard = ({ recruiterData, companyData, onEdit }) => {
                 <span>Recruiter ID: <strong className="font-mono">{recruiterId}</strong></span>
               </span>
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
-                Recruiter Account
+                {recruiterData?.accountType || "Recruiter"} Account
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-                <AlertCircle size={11} className="shrink-0 text-amber-600" />
-                <span>Verification Under Review</span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                  isVerified
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                }`}
+              >
+                {isVerified ? (
+                  <ShieldCheck size={11} className="shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertCircle size={11} className="shrink-0 text-amber-600" />
+                )}
+                <span>{verificationLabel || "Verification status unavailable"}</span>
               </span>
             </div>
           </div>

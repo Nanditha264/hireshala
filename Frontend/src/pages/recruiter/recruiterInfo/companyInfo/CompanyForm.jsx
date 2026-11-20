@@ -241,7 +241,9 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       if (response && response.success !== false) {
         onSubmitSuccess?.(data);
       } else {
+        const fieldMessage = response?.fieldErrors?.[0]?.message;
         const errorMessage =
+          fieldMessage ||
           response?.error?.message ||
           response?.error ||
           "Failed to save company information. Please try again.";
