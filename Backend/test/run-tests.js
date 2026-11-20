@@ -18,3 +18,8 @@ import "./contact-us-enquiries.test.js";
 import "./managed-payment.test.js";
 import "./recruiter-listing-counts.test.js";
 import "./recruiter-signup.test.js";
+import "./recruiter-profile-completion.test.js";
+import "./company-pending-update.test.js";
+import "./recruiter-profile-service.test.js";
+import "./internship-posting-gate.test.js";
+import "./company-service-helpers.test.js";

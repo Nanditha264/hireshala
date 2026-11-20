@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { Building2, X, Image as ImageIcon } from "lucide-react";
 import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
-import defaultCompanyLogo from "../../../../assets/images/company_logo.svg";
 
 const CompanyDetails = ({ data, onEdit }) => {
   const [isLogoModalOpen, setIsLogoModalOpen] = useState(false);
 
   if (!data) return null;
 
-  const logoFileName = "Company Logo";
   const logoSrc = data.logo || null;
 
   const companyInitial =
@@ -27,7 +25,12 @@ const CompanyDetails = ({ data, onEdit }) => {
 
         {/* Company Organization Branding Header */}
         <div className="flex items-center gap-3.5 pb-5 mb-5 border-b border-slate-100">
-          <div className="w-11 h-11 rounded-lg border border-slate-200/80 bg-white flex items-center justify-center p-1 overflow-hidden shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsLogoModalOpen(true)}
+            title="View company logo"
+            className="w-11 h-11 rounded-lg border border-slate-200/80 bg-white flex items-center justify-center p-1 overflow-hidden shrink-0 cursor-pointer"
+          >
             {logoSrc ? (
               <img
                 src={logoSrc}
@@ -39,7 +42,7 @@ const CompanyDetails = ({ data, onEdit }) => {
                 {companyInitial}
               </span>
             )}
-          </div>
+          </button>
           <div>
             <h3 className="text-sm font-bold text-slate-900 leading-snug">
               {data.organizationName || "Company Name"}
@@ -105,9 +108,27 @@ const CompanyDetails = ({ data, onEdit }) => {
             />
           </div>
 
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Twitter / X"
+              value={data.twitter}
+              fallback="Not provided"
+              isLink={Boolean(data.twitter && data.twitter !== "—")}
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <DetailItem
+              label="Facebook"
+              value={data.facebook}
+              fallback="Not provided"
+              isLink={Boolean(data.facebook && data.facebook !== "—")}
+            />
+          </div>
+
           <DetailItem
             label="Registration Number"
-            value={data.registrationNumber || data.cinNumber || data.companyRegistrationDate}
+            value={data.registrationNumber}
             fallback="Not provided"
           />
 
@@ -140,7 +161,7 @@ const CompanyDetails = ({ data, onEdit }) => {
           <div className="sm:col-span-2">
             <DetailItem
               label="Full Company Address"
-              value={data.companyDescription}
+              value={data.fullAddress || data.companyDescription}
               fallback="Not provided"
             />
           </div>
@@ -173,7 +194,7 @@ const CompanyDetails = ({ data, onEdit }) => {
               ) : (
                 <div className="flex flex-col items-center gap-2 text-slate-400">
                   <ImageIcon size={48} strokeWidth={1.5} />
-                  <span className="text-sm font-medium">{logoFileName}</span>
+                  <span className="text-sm font-medium">No logo uploaded</span>
                 </div>
               )}
             </div>

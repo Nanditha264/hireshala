@@ -30,6 +30,7 @@ import {
 import { findCompanyByRecruiterId } from "../../company/repositories/company.repository.js";
 
 import Recruiter from "../../recruiter/models/recruiter.model.js";
+import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -107,12 +108,14 @@ export const createJobService = async (jobData, user) => {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
     }).select(
-      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail"
+      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail firstName lastName companyName contactNumber contactNo whatsappNumber whatsappNo designation workLocation location"
     );
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
     }
+
+    assertCanPostOpportunity(recruiter, company);
 
     // Enforce limits and expiry for managed hiring HR
     await enforceManagedHiringHrAccess(recruiter, user.email);

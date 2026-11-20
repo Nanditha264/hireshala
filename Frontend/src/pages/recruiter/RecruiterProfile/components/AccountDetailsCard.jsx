@@ -1,19 +1,15 @@
 import { useState } from "react";
 import { UserCheck, Copy, Check } from "lucide-react";
 import { ProfileCard, CardHeader } from "./ProfileSection";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
-const AccountDetailsCard = ({ data }) => {
+const AccountDetailsCard = ({ data, accountStatusLabel, profileStatusLabel }) => {
   const [copied, setCopied] = useState(false);
   const loginEmail =
     data?.personalEmailId ||
     data?.companyEmailId ||
     "Not provided";
 
-  const recruiterId =
-    data?.uniqueId ||
-    data?.recruiterId ||
-    tokenStorage.getRecruiterUniqueId();
+  const recruiterId = data?.recruiterId || "—";
 
   const handleCopy = () => {
     if (recruiterId) {
@@ -68,7 +64,7 @@ const AccountDetailsCard = ({ data }) => {
             Account Type
           </p>
           <p className="text-sm font-medium leading-5 text-slate-800">
-            Recruiter
+            {data?.accountType || "Recruiter"}
           </p>
         </div>
 
@@ -87,8 +83,8 @@ const AccountDetailsCard = ({ data }) => {
           <p className="text-[11px] sm:text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">
             Account Status
           </p>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-            Active
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+            {accountStatusLabel || "Not available"}
           </span>
         </div>
 
@@ -97,8 +93,14 @@ const AccountDetailsCard = ({ data }) => {
           <p className="text-[11px] sm:text-xs font-medium text-slate-400 mb-1 uppercase tracking-wider">
             Profile Status
           </p>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-            Verification Pending
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+              profileStatusLabel === "Completed"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-700 border-amber-200"
+            }`}
+          >
+            {profileStatusLabel || "Not available"}
           </span>
         </div>
       </div>

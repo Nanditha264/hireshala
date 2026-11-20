@@ -6,11 +6,13 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    setupFiles: "./src/setupTests.js",
     include: ["src/**/*.test.{js,jsx}"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
+      reportOnFailure: true,
       exclude: [
         "**/__tests__/**",
         "**/*.test.js",

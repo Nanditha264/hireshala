@@ -1,19 +1,11 @@
 import { UserRound } from "lucide-react";
 import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const RecruiterDetails = ({ data }) => {
   if (!data) return null;
 
-  const recruiterId =
-    data.uniqueId ||
-    data.recruiterId ||
-    tokenStorage.getRecruiterUniqueId();
-
-  const linkedinValue =
-    data.linkedinUrl === "https://linkedin.com/in/meera-nair"
-      ? null
-      : data.linkedinUrl;
+  const recruiterId = data.recruiterId || "—";
+  const linkedinValue = data.linkedinUrl;
 
   return (
     <ProfileCard>

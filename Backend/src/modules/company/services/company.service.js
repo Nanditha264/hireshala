@@ -196,312 +196,262 @@ const validateCompanyOwner = (company, recruiterId) => {
  *
  * Dono allowed hain.
  */
+export const linkRecruiterToCompany = async (
+  Recruiter,
+  recruiterId,
+  company,
+  errorMessage = "Failed to link recruiter profile to company",
+) => {
+  let updatedRecruiter;
+  try {
+    updatedRecruiter = await Recruiter.findByIdAndUpdate(
+      recruiterId,
+      {
+        $set: {
+          companyId: company._id,
+          companyName: company.organizationName,
+        },
+      },
+      { new: true, runValidators: true },
+    );
+  } catch (err) {
+    logger.error("Failed to link recruiter profile to company", {
+      recruiterId,
+      companyId: company._id,
+      error: err.message,
+    });
+    throw new ApiError(500, `${errorMessage}: ${err.message}`);
+  }
+
+  if (!updatedRecruiter) {
+    throw new ApiError(500, errorMessage);
+  }
+  return updatedRecruiter;
+};
+
+export const normalizeCompanyPayload = (companyData) => {
+  const payload = { ...companyData };
+  if (!payload.organizationName && payload.companyName) {
+    payload.organizationName = payload.companyName.trim();
+  }
+  if (!payload.website && payload.companyWebsite) {
+    payload.website = payload.companyWebsite.trim();
+  }
+  if (!payload.logo && payload.companyIcon) {
+    payload.logo = payload.companyIcon.trim();
+  }
+  if (!payload.officialEmail && (payload.contactEmail || payload.workEmail)) {
+    payload.officialEmail = (payload.contactEmail || payload.workEmail).trim().toLowerCase();
+  }
+  return payload;
+};
+
+export const getVerifiedSelectedCompany = async (payload) => {
+  if (payload.companyId === undefined || payload.companyId === null || payload.companyId === "") {
+    return null;
+  }
+  if (!mongoose.Types.ObjectId.isValid(payload.companyId)) {
+    throw new ApiError(400, "Invalid Company Id");
+  }
+
+  const company = await findCompanyById(payload.companyId);
+  if (!company) {
+    throw new ApiError(404, "Company not found");
+  }
+  if (company.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
+    throw new ApiError(
+      400,
+      "Selected company is pending verification. Only verified companies can be selected from directory."
+    );
+  }
+  if (company.verificationStatus === COMPANY_VERIFICATION_STATUS.REJECTED) {
+    throw new ApiError(
+      400,
+      "Selected company is rejected. Only verified companies can be selected from directory."
+    );
+  }
+  if (company.verificationStatus !== COMPANY_VERIFICATION_STATUS.VERIFIED) {
+    throw new ApiError(
+      400,
+      "Selected company is not verified. Only verified companies can be selected from directory."
+    );
+  }
+  return company;
+};
+
+export const rollbackCompany = async (companyId, logMessage) => {
+  let rollbackErrorMsg = null;
+  try {
+    await deleteCompany(companyId);
+  } catch (rollbackError) {
+    rollbackErrorMsg = rollbackError.message;
+    logger.error(logMessage, {
+      companyId,
+      error: rollbackError.message,
+    });
+  }
+  return rollbackErrorMsg;
+};
+
+export const createAndLinkPendingCompany = async ({ Recruiter, recruiter, payload, nameRegex }) => {
+  const created = await createCompany({
+    ...payload,
+    verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+    createdBy: recruiter._id,
+    createdByModel: "Recruiter",
+    recruiterId: recruiter._id,
+  });
+
+  let concurrentPending = null;
+  try {
+    concurrentPending = await Company.findOne({
+      _id: { $ne: created._id },
+      organizationName: { $regex: nameRegex },
+      verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+    });
+  } catch {
+    // Ignore if findOne with $ne is not supported by mock
+  }
+
+  if (concurrentPending) {
+    logger.warn("Concurrent duplicate company creation detected. Removing duplicate and linking canonical.", {
+      duplicateId: created._id,
+      canonicalId: concurrentPending._id,
+      name: created.organizationName,
+    });
+    await rollbackCompany(created._id, "Failed to cleanup concurrent duplicate company");
+    await linkRecruiterToCompany(Recruiter, recruiter._id, concurrentPending);
+    return formatCompanyDetails(concurrentPending);
+  }
+
+  let updatedRecruiter;
+  try {
+    updatedRecruiter = await linkRecruiterToCompany(
+      Recruiter,
+      recruiter._id,
+      created,
+      "Failed to link recruiter to newly created company",
+    );
+  } catch (err) {
+    const rollbackErrorMsg = await rollbackCompany(
+      created._id,
+      "Failed to rollback created company after recruiter update failure",
+    );
+    const suffix = rollbackErrorMsg
+      ? `. Critical: Rollback deletion of created company also failed (${rollbackErrorMsg}) - companyId: ${created._id}`
+      : "";
+    throw new ApiError(500, `${err.message}${suffix}`);
+  }
+
+  if (!updatedRecruiter) {
+    const rollbackErrorMsg = await rollbackCompany(
+      created._id,
+      "Failed to rollback created company after recruiter not found",
+    );
+    const suffix = rollbackErrorMsg
+      ? `. Critical: Rollback deletion also failed (${rollbackErrorMsg}) - companyId: ${created._id}`
+      : "";
+    throw new ApiError(500, `Failed to link recruiter to newly created company: Recruiter record not found${suffix}`);
+  }
+
+  return formatCompanyDetails(created);
+};
+
+export const resolveUnlistedCompany = async ({ Recruiter, recruiter, payload, normalizedName }) =>
+  withNormalizedNameLock(normalizedName, async () => {
+    const escaped = normalizedName.replace(
+      String.raw`/[.*+?^\${}()|[\]\\]/g`,
+      String.raw`\$&`,
+    );
+    const nameRegex = new RegExp(`^${escaped}$`, "i");
+
+    const existingVerified = await Company.findOne({
+      organizationName: { $regex: nameRegex },
+      verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+    });
+    if (existingVerified) {
+      await linkRecruiterToCompany(Recruiter, recruiter._id, existingVerified);
+      logger.info("Recruiter linked to existing verified company via normalized name match", {
+        recruiterId: recruiter._id,
+        companyId: existingVerified._id,
+        matchedName: existingVerified.organizationName,
+      });
+      return formatCompanyDetails(existingVerified);
+    }
+
+    const existingPending = await Company.findOne({
+      organizationName: { $regex: nameRegex },
+      verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+    });
+    if (existingPending) {
+      const updatedPending = await updateCompany(existingPending._id, {
+        ...payload,
+        verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+      });
+      if (!updatedPending) {
+        throw new ApiError(500, "Failed to update company details");
+      }
+      await linkRecruiterToCompany(Recruiter, recruiter._id, updatedPending);
+      logger.info("Recruiter linked to existing pending company via normalized name match", {
+        recruiterId: recruiter._id,
+        companyId: updatedPending._id,
+        matchedName: updatedPending.organizationName,
+      });
+      return formatCompanyDetails(updatedPending);
+    }
+
+    const recruiterCompany = await findCompanyByRecruiterId(recruiter._id);
+    if (recruiterCompany?.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
+      const updatedRecCompany = await updateCompany(recruiterCompany._id, payload);
+      await linkRecruiterToCompany(Recruiter, recruiter._id, updatedRecCompany);
+      return formatCompanyDetails(updatedRecCompany);
+    }
+
+    return createAndLinkPendingCompany({ Recruiter, recruiter, payload, nameRegex });
+  });
+
 export const createCompanyService = async (companyData, recruiterId) => {
   try {
     const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
     const isObjId = mongoose.Types.ObjectId.isValid(recruiterId);
 
-    // Deterministic lookup: First resolve by the authenticated userId
     let recruiter = await Recruiter.findOne({
       userId: isObjId ? new mongoose.Types.ObjectId(recruiterId) : recruiterId,
     });
-
-    // Fall back to recruiter _id only if not found by userId
     if (!recruiter && isObjId) {
       recruiter = await Recruiter.findById(recruiterId);
     }
-
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found");
     }
 
-    const payload = { ...companyData };
-    if (!payload.organizationName && payload.companyName) {
-      payload.organizationName = payload.companyName.trim();
-    }
-    if (!payload.website && payload.companyWebsite) {
-      payload.website = payload.companyWebsite.trim();
-    }
-    if (!payload.logo && payload.companyIcon) {
-      payload.logo = payload.companyIcon.trim();
-    }
-    if (!payload.officialEmail && (payload.contactEmail || payload.workEmail)) {
-      payload.officialEmail = (payload.contactEmail || payload.workEmail).trim().toLowerCase();
-    }
+    const payload = normalizeCompanyPayload(companyData);
+    const selectedCompany = await getVerifiedSelectedCompany(payload);
 
-    if (payload.companyId !== undefined && payload.companyId !== null && payload.companyId !== "") {
-      if (!mongoose.Types.ObjectId.isValid(payload.companyId)) {
-        throw new ApiError(400, "Invalid Company Id");
-      }
-
-      const existingCompany = await findCompanyById(payload.companyId);
-      if (!existingCompany) {
-        throw new ApiError(404, "Company not found");
-      }
-
-      if (existingCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
-        throw new ApiError(
-          400,
-          "Selected company is pending verification. Only verified companies can be selected from directory."
-        );
-      }
-
-      if (existingCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.REJECTED) {
-        throw new ApiError(
-          400,
-          "Selected company is rejected. Only verified companies can be selected from directory."
-        );
-      }
-
-      if (existingCompany.verificationStatus !== COMPANY_VERIFICATION_STATUS.VERIFIED) {
-        throw new ApiError(
-          400,
-          "Selected company is not verified. Only verified companies can be selected from directory."
-        );
-      }
-
-      // Safeguard against name mismatch when companyId was sent:
+    if (selectedCompany) {
       const targetName = (payload.organizationName || payload.companyName || "").trim();
-      const existingName = (existingCompany.organizationName || "").trim();
-      const isNameMismatch =
-        targetName &&
-        normalizeCompanyName(targetName) !== normalizeCompanyName(existingName);
-
-      if (!isNameMismatch) {
-        let updatedRecruiter;
-        try {
-          updatedRecruiter = await Recruiter.findByIdAndUpdate(
-            recruiter._id,
-            {
-              $set: {
-                companyId: existingCompany._id,
-                companyName: existingCompany.organizationName,
-              },
-            },
-            { new: true, runValidators: true }
-          );
-        } catch (err) {
-          logger.error("Failed to link recruiter profile to existing company", {
-            recruiterId: recruiter._id,
-            companyId: existingCompany._id,
-            error: err.message,
-          });
-          throw new ApiError(500, `Failed to link recruiter profile to company: ${err.message}`);
-        }
-
-        if (!updatedRecruiter) {
-          throw new ApiError(500, "Failed to link recruiter profile to company");
-        }
-
-        return formatCompanyDetails(existingCompany);
+      const existingName = (selectedCompany.organizationName || "").trim();
+      const isMatch =
+        !targetName ||
+        normalizeCompanyName(targetName) === normalizeCompanyName(existingName);
+      if (isMatch) {
+        await linkRecruiterToCompany(Recruiter, recruiter._id, selectedCompany);
+        return formatCompanyDetails(selectedCompany);
       }
-
-      // Name mismatch: user entered an unlisted company name, ignore stale companyId
       delete payload.companyId;
     }
 
-    // Recruiter submitted an unlisted company name:
     if (payload.organizationName) {
       const normalizedName = normalizeCompanyName(payload.organizationName);
       if (normalizedName) {
-        return await withNormalizedNameLock(normalizedName, async () => {
-          const escaped = normalizedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          const nameRegex = new RegExp(`^${escaped}$`, "i");
-
-          // Step A: If matching VERIFIED company exists, link to it rather than creating duplicate
-          const existingVerified = await Company.findOne({
-            organizationName: { $regex: nameRegex },
-            verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
-          });
-
-          if (existingVerified) {
-            const updatedRecruiter = await Recruiter.findByIdAndUpdate(
-              recruiter._id,
-              {
-                $set: {
-                  companyId: existingVerified._id,
-                  companyName: existingVerified.organizationName,
-                },
-              },
-              { new: true, runValidators: true }
-            );
-
-            if (!updatedRecruiter) {
-              throw new ApiError(500, "Failed to link recruiter profile to company");
-            }
-
-            logger.info("Recruiter linked to existing verified company via normalized name match", {
-              recruiterId: recruiter._id,
-              companyId: existingVerified._id,
-              matchedName: existingVerified.organizationName,
-            });
-
-            return formatCompanyDetails(existingVerified);
-          }
-
-          // Step B: If matching PENDING company exists, link to it (avoid creating multiple duplicate pending companies)
-          const existingPending = await Company.findOne({
-            organizationName: { $regex: nameRegex },
-            verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
-          });
-
-          if (existingPending) {
-            const updatedRecruiter = await Recruiter.findByIdAndUpdate(
-              recruiter._id,
-              {
-                $set: {
-                  companyId: existingPending._id,
-                  companyName: existingPending.organizationName,
-                },
-              },
-              { new: true, runValidators: true }
-            );
-
-            if (!updatedRecruiter) {
-              throw new ApiError(500, "Failed to link recruiter profile to company");
-            }
-
-            logger.info("Recruiter linked to existing pending company via normalized name match", {
-              recruiterId: recruiter._id,
-              companyId: existingPending._id,
-              matchedName: existingPending.organizationName,
-            });
-
-            return formatCompanyDetails(existingPending);
-          }
-
-          const recruiterCompany = await findCompanyByRecruiterId(recruiter._id);
-
-          if (recruiterCompany && recruiterCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
-            const updatedRecCompany = await updateCompany(recruiterCompany._id, payload);
-            await Recruiter.findByIdAndUpdate(recruiter._id, {
-              $set: {
-                companyId: updatedRecCompany._id,
-                companyName: updatedRecCompany.organizationName,
-              },
-            });
-            return formatCompanyDetails(updatedRecCompany);
-          }
-
-          const created = await createCompany({
-            ...payload,
-            verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
-            createdBy: recruiter._id,
-            createdByModel: "Recruiter",
-            recruiterId: recruiter._id,
-          });
-
-          // Concurrency safety net: Check if another process concurrently created a pending record
-          let concurrentPending = null;
-          try {
-            concurrentPending = await Company.findOne({
-              _id: { $ne: created._id },
-              organizationName: { $regex: nameRegex },
-              verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
-            });
-          } catch {
-            // Ignore if findOne with $ne is not supported by mock
-          }
-
-          if (concurrentPending) {
-            logger.warn("Concurrent duplicate company creation detected. Removing duplicate and linking canonical.", {
-              duplicateId: created._id,
-              canonicalId: concurrentPending._id,
-              name: created.organizationName,
-            });
-            try {
-              await deleteCompany(created._id);
-            } catch (cleanupErr) {
-              logger.error("Failed to cleanup concurrent duplicate company", {
-                companyId: created._id,
-                error: cleanupErr.message,
-              });
-            }
-
-            const updatedRecruiter = await Recruiter.findByIdAndUpdate(
-              recruiter._id,
-              {
-                $set: {
-                  companyId: concurrentPending._id,
-                  companyName: concurrentPending.organizationName,
-                },
-              },
-              { new: true, runValidators: true }
-            );
-
-            if (!updatedRecruiter) {
-              throw new ApiError(500, "Failed to link recruiter profile to company");
-            }
-
-            return formatCompanyDetails(concurrentPending);
-          }
-
-          let updatedRecruiter;
-          try {
-            updatedRecruiter = await Recruiter.findByIdAndUpdate(
-              recruiter._id,
-              {
-                $set: {
-                  companyId: created._id,
-                  ...(created.organizationName ? { companyName: created.organizationName } : {}),
-                },
-              },
-              { new: true, runValidators: true }
-            );
-          } catch (err) {
-            logger.error("Failed to link recruiter to newly created company, rolling back company creation", {
-              companyId: created._id,
-              recruiterId: recruiter._id,
-              error: err.message,
-            });
-
-            let rollbackErrorMsg = null;
-            try {
-              await deleteCompany(created._id);
-            } catch (rollbackError) {
-              rollbackErrorMsg = rollbackError.message;
-              logger.error("Failed to rollback created company after recruiter update failure", {
-                companyId: created._id,
-                error: rollbackError.message,
-              });
-            }
-
-            const message = rollbackErrorMsg
-              ? `Failed to link recruiter to newly created company: ${err.message}. Critical: Rollback deletion of created company also failed (${rollbackErrorMsg}) - companyId: ${created._id}`
-              : `Failed to link recruiter to newly created company: ${err.message}`;
-
-            throw new ApiError(500, message);
-          }
-
-          if (!updatedRecruiter) {
-            let rollbackErrorMsg = null;
-            try {
-              await deleteCompany(created._id);
-            } catch (rollbackError) {
-              rollbackErrorMsg = rollbackError.message;
-              logger.error("Failed to rollback created company after recruiter not found", {
-                companyId: created._id,
-                error: rollbackError.message,
-              });
-            }
-
-            const message = rollbackErrorMsg
-              ? `Failed to link recruiter to newly created company: Recruiter record not found. Critical: Rollback deletion also failed (${rollbackErrorMsg}) - companyId: ${created._id}`
-              : "Failed to link recruiter to newly created company: Recruiter record not found";
-
-            throw new ApiError(500, message);
-          }
-
-          return formatCompanyDetails(created);
-        });
+        return resolveUnlistedCompany({ Recruiter, recruiter, payload, normalizedName });
       }
     }
 
     const recruiterCompany = await findCompanyByRecruiterId(recruiter._id);
-
-    if (recruiterCompany && recruiterCompany.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
-      const updatedCompanyDoc = await updateCompany(recruiterCompany._id, payload);
-      return formatCompanyDetails(updatedCompanyDoc);
+    if (recruiterCompany?.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
+      const updated = await updateCompany(recruiterCompany._id, payload);
+      return formatCompanyDetails(updated);
     }
 
     const created = await createCompany({
@@ -510,13 +460,11 @@ export const createCompanyService = async (companyData, recruiterId) => {
       createdBy: recruiter._id,
       createdByModel: "Recruiter",
     });
-
     return formatCompanyDetails(created);
   } catch (error) {
     logger.error("Failed to create company", {
       message: error.message,
     });
-
     throw error;
   }
 };

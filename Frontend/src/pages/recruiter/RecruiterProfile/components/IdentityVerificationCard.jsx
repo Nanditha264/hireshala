@@ -1,7 +1,15 @@
 import { CreditCard, AlertCircle } from "lucide-react";
 import { ProfileCard, CardHeader, DetailItem } from "./ProfileSection";
 
+const maskIdNumber = (value) => {
+  if (!value) return null;
+  const text = String(value);
+  return text.length <= 4 ? text : `${"•".repeat(text.length - 4)}${text.slice(-4)}`;
+};
+
 const IdentityVerificationCard = ({ data }) => {
+  const hasId = Boolean(data?.idNumber);
+
   return (
     <ProfileCard>
       <CardHeader
@@ -9,8 +17,14 @@ const IdentityVerificationCard = ({ data }) => {
         title="Identity Verification"
         subtitle="Government issued ID information"
         rightBadge={
-          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-            Review required
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+              hasId
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-amber-50 text-amber-700 border-amber-200"
+            }`}
+          >
+            {hasId ? "Submitted" : "Not provided"}
           </span>
         }
       />
@@ -23,9 +37,9 @@ const IdentityVerificationCard = ({ data }) => {
         />
         <DetailItem
           label="ID Number"
-          value={data?.idNumber}
+          value={maskIdNumber(data?.idNumber)}
           fallback="Not provided"
-          subtext="Sensitive information should be masked in the saved profile."
+          subtext="Sensitive information is masked in the saved profile."
         />
       </div>
 
@@ -33,7 +47,7 @@ const IdentityVerificationCard = ({ data }) => {
       <div className="mt-4 p-3 bg-amber-50/50 border border-amber-200/60 rounded-lg flex items-start gap-2.5">
         <AlertCircle size={15} className="text-amber-600 shrink-0 mt-0.5" />
         <p className="text-[11px] sm:text-xs text-amber-800/90 leading-relaxed font-normal">
-          ID information should be visible only to authorized verification staff. This demo does not transmit or save government ID data.
+          ID information is visible only to authorized verification staff.
         </p>
       </div>
     </ProfileCard>

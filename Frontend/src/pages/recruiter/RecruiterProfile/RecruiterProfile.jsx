@@ -20,6 +20,15 @@ import { RecruiterPageHeader } from "../common";
 // Empty, non-identifying initial state. Real data comes from the backend only.
 const emptyProfileData = {
   recruiterDetails: {
+    recruiterId: "",
+    role: "",
+    accountType: "Recruiter",
+    accountStatus: "",
+    isCompanyVerified: false,
+    verificationStatus: "",
+    profileCompletion: null,
+    companyCompletion: null,
+    canPostOpportunities: undefined,
     firstName: "",
     lastName: "",
     personalEmailId: "",
@@ -34,8 +43,6 @@ const emptyProfileData = {
     location: "",
     idProofType: "",
     idNumber: "",
-    verificationStatus: "",
-    accountStatus: "",
     profileStatus: "",
   },
   companyDetails: {
@@ -46,6 +53,7 @@ const emptyProfileData = {
     contactNo: "",
     whatsappNo: "",
     location: "",
+    headquartersLocation: "",
     fullAddress: "",
     linkedin: "",
     instagram: "",
@@ -61,7 +69,23 @@ const emptyProfileData = {
   },
 };
 
+const formatStatusLabel = (status) => {
+  if (!status) return "Not available";
+  return String(status)
+    .replace(/[_-]+/g, " ")
+    .replace(/^\w/, (char) => char.toUpperCase());
+};
+
 const mapRecruiterDetails = (data = {}) => ({
+  recruiterId: data._id || data.recruiterId || data.uniqueId || "",
+  role: data.role || "",
+  accountType: formatStatusLabel(data.accountType) || "Recruiter",
+  accountStatus: data.accountStatus || "",
+  isCompanyVerified: Boolean(data.isCompanyVerified),
+  verificationStatus: data.verificationStatus || "",
+  profileCompletion: data.profileCompletion || null,
+  companyCompletion: data.companyCompletion || null,
+  canPostOpportunities: data.canPostOpportunities,
   firstName: data.firstName || "",
   lastName: data.lastName || "",
   personalEmailId: data.personalEmail || data.personalEmailId || data.email || "",
@@ -86,6 +110,8 @@ const mapCompanyDetails = (data = {}) => ({
   contactNo: data.contactNumber || data.contactNo || "",
   whatsappNo: data.whatsappNumber || data.whatsappNo || "",
   location: data.headquartersLocation || data.location || data.address || "",
+  headquartersLocation: data.headquartersLocation || data.location || "",
+  fullAddress: data.fullAddress || data.address || "",
   linkedin: data.linkedin || data.linkedinUrl || "",
   instagram: data.instagram || data.instagramUrl || "",
   twitter: data.twitter || data.twitterUrl || "",
@@ -198,6 +224,18 @@ const RecruiterProfile = () => {
     }
   };
 
+  const recruiter = profileData.recruiterDetails;
+  const company = profileData.companyDetails;
+  const isVerified =
+    recruiter.isCompanyVerified || company.verificationStatus === "VERIFIED";
+  const verificationLabel = isVerified
+    ? "Verified"
+    : formatStatusLabel(company.verificationStatus || recruiter.accountStatus);
+  const accountStatusLabel = formatStatusLabel(recruiter.accountStatus);
+  const profileStatusLabel = recruiter.profileCompletion?.completed
+    ? "Completed"
+    : "Action needed";
+
   return (
     <div className="w-full flex flex-col gap-6 max-w-[1240px] mx-auto pb-10">
       {/* Page Header */}
@@ -227,8 +265,10 @@ const RecruiterProfile = () => {
         <div className="flex flex-col gap-6">
           {/* Top Hero Card */}
           <RecruiterHeroCard
-            recruiterData={profileData.recruiterDetails}
-            companyData={profileData.companyDetails}
+            recruiterData={recruiter}
+            companyData={company}
+            verificationLabel={verificationLabel}
+            isVerified={isVerified}
             onEdit={handleEditRecruiterDetails}
           />
 
@@ -244,7 +284,15 @@ const RecruiterProfile = () => {
                 data={profileData.recruiterDetails}
               />
 
-              <ProfileVerificationCard />
+              <ProfileVerificationCard
+                recruiterCompletion={recruiter.profileCompletion}
+                companyCompletion={recruiter.companyCompletion}
+                accountStatusLabel={accountStatusLabel}
+                verificationLabel={verificationLabel}
+                canPostOpportunities={recruiter.canPostOpportunities}
+                onEditRecruiter={handleEditRecruiterDetails}
+                onEditCompany={handleEditCompanyDetails}
+              />
             </div>
 
             {/* Right Column (Company Information & Account Details) */}
@@ -255,7 +303,9 @@ const RecruiterProfile = () => {
               />
 
               <AccountDetailsCard
-                data={profileData.recruiterDetails}
+                data={recruiter}
+                accountStatusLabel={accountStatusLabel}
+                profileStatusLabel={profileStatusLabel}
               />
 
               <NeedHelpCard

@@ -1,0 +1,98 @@
+import ApiError from "../../../utils/apiError.util.js";
+
+/**
+ * Completion rules for recruiter and company profiles.
+ * The same result is exposed by GET /recruiter/profile and used to block posting.
+ */
+
+const hasValue = (value) =>
+  typeof value === "string" ? value.trim().length > 0 : Boolean(value);
+
+const firstValue = (...values) => values.find(hasValue);
+
+const calculateCompletion = (source, fields) => {
+  const data = source && typeof source === "object" ? source : {};
+  const incomplete = fields
+    .filter(({ keys }) => !keys.some((key) => hasValue(data[key])))
+    .map(({ label }) => label);
+  const completedFields = fields.length - incomplete.length;
+  const percentage = fields.length
+    ? Math.round((completedFields / fields.length) * 100)
+    : 100;
+
+  return {
+    completed: incomplete.length === 0,
+    percentage,
+    incomplete,
+  };
+};
+
+export const RECRUITER_COMPLETION_FIELDS = [
+  { label: "First name", keys: ["firstName"] },
+  { label: "Last name", keys: ["lastName"] },
+  { label: "Company name", keys: ["companyName"] },
+  { label: "Personal email", keys: ["personalEmail", "personalEmailId", "email"] },
+  { label: "Contact number", keys: ["contactNumber", "contactNo"] },
+  { label: "WhatsApp number", keys: ["whatsappNumber", "whatsappNo"] },
+  { label: "Designation", keys: ["designation"] },
+  { label: "Work location", keys: ["workLocation", "location"] },
+];
+
+export const COMPANY_COMPLETION_FIELDS = [
+  { label: "Organization name", keys: ["organizationName", "companyName"] },
+  { label: "Official email", keys: ["officialEmail", "officeEmail"] },
+  { label: "Contact number", keys: ["contactNumber", "contactNo"] },
+  { label: "Industry", keys: ["industry"] },
+  { label: "Company size", keys: ["companySize"] },
+  { label: "Headquarters location", keys: ["headquartersLocation", "location"] },
+  { label: "Full company address", keys: ["fullAddress"] },
+];
+
+export const calculateRecruiterCompletion = (recruiter) =>
+  calculateCompletion(recruiter, RECRUITER_COMPLETION_FIELDS);
+
+export const calculateCompanyCompletion = (company) =>
+  calculateCompletion(company, COMPANY_COMPLETION_FIELDS);
+
+/**
+ * Single source of truth for "can this recruiter post an opportunity?"
+ */
+export const getPostingEligibility = (recruiter, company) => {
+  const recruiterCompletion = calculateRecruiterCompletion(recruiter);
+  const companyCompletion = calculateCompanyCompletion(company);
+
+  const reasons = [];
+  if (!recruiterCompletion.completed) {
+    reasons.push({
+      type: "RECRUITER_PROFILE_INCOMPLETE",
+      message: `Complete your profile before posting: ${recruiterCompletion.incomplete.join(", ")}.`,
+      incomplete: recruiterCompletion.incomplete,
+    });
+  }
+  if (!companyCompletion.completed) {
+    reasons.push({
+      type: "COMPANY_PROFILE_INCOMPLETE",
+      message: `Complete your company profile before posting: ${companyCompletion.incomplete.join(", ")}.`,
+      incomplete: companyCompletion.incomplete,
+    });
+  }
+
+  return {
+    canPost: reasons.length === 0,
+    recruiterCompletion,
+    companyCompletion,
+    reasons,
+  };
+};
+
+export const assertCanPostOpportunity = (recruiter, company) => {
+  const eligibility = getPostingEligibility(recruiter, company);
+  if (eligibility.canPost) return eligibility;
+
+  throw new ApiError(
+    400,
+    eligibility.reasons.map((reason) => reason.message).join(" "),
+    eligibility.reasons[0].type,
+    eligibility.reasons,
+  );
+};

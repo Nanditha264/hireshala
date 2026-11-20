@@ -8,6 +8,10 @@ import ApiError from "../../../utils/apiError.util.js";
 import Company, {
   COMPANY_VERIFICATION_STATUS,
 } from "../../company/models/company.model.js";
+import {
+  calculateRecruiterCompletion,
+  getPostingEligibility,
+} from "../helper/profileCompletion.helper.js";
 
 
 /**
@@ -23,7 +27,18 @@ export const getRecruiterProfile = async (userId) => {
     );
   }
 
-  return recruiter;
+  const company = recruiter.companyId
+    ? await Company.findById(recruiter.companyId).lean()
+    : null;
+  const eligibility = getPostingEligibility(recruiter, company);
+
+  const recruiterObj = recruiter?.toObject ? recruiter.toObject() : { ...recruiter };
+  return {
+    ...recruiterObj,
+    profileCompletion: eligibility.recruiterCompletion,
+    companyCompletion: eligibility.companyCompletion,
+    canPostOpportunities: eligibility.canPost,
+  };
 };
 
 
@@ -130,15 +145,8 @@ export const updateRecruiterProfile = async (
   ...normalizedData,
 };
 
-const requiredProfileFields = [
-  mergedProfile.firstName,
-  mergedProfile.lastName,
-  mergedProfile.companyName,
-];
-
-normalizedData.profileCompleted = requiredProfileFields.every(
-  (value) => typeof value === "string" && value.trim().length > 0
-);
+normalizedData.profileCompleted =
+  calculateRecruiterCompletion(mergedProfile).completed;
 
   // Update existing recruiter
   const updatedRecruiter =
