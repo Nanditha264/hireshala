@@ -675,7 +675,9 @@ export default function InternshipTable({
 
                     {/* 10. LOCATION */}
                     <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
-                      {item.location}
+                      {typeof item.location === 'object'
+                        ? ([item.location?.city, item.location?.state, item.location?.country].filter(Boolean).join(', ') || 'Remote')
+                        : (item.location || 'Remote')}
                     </td>
 
                     {/* 11. POST TYPE */}

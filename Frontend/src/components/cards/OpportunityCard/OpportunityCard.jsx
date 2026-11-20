@@ -55,15 +55,20 @@ const OpportunityCard = memo(function OpportunityCard({
 
   const getToUrl = () => {
     const oppId = opportunity._id || opportunity.id || slug;
-    if (pathname.includes("premium-opportunities")) {
-      const oppType = isJob ? "job" : "internship";
-      return oppId ? `/student/premium-opportunities/${oppType}/${oppId}` : `/student/premium-opportunities`;
-    }
     if (isStudentPortal) {
+      if (pathname.includes("premium-opportunities")) {
+        const oppType = isJob ? "job" : "internship";
+        return oppId ? `/student/premium-opportunities/${oppType}/${oppId}` : `/student/premium-opportunities`;
+      }
       const basePath = isJob
         ? "/student/opportunities/job"
         : "/student/opportunities/internship";
       return oppId ? `${basePath}/${oppId}` : basePath;
+    }
+
+    if (pathname.includes("premium-opportunities")) {
+      const oppType = isJob ? "job" : "internship";
+      return oppId ? `/premium-opportunities/${oppType}/${oppId}` : `/premium-opportunities`;
     }
 
     return isJob
@@ -95,7 +100,7 @@ const OpportunityCard = memo(function OpportunityCard({
   return (
     <Link
       to={toUrl}
-      state={isStudentPortal ? { selectedSlug: slug } : undefined}
+      state={isStudentPortal ? { selectedSlug: slug } : { selectedSlug: slug, opportunity, jobData: isJob ? opportunity : undefined }}
       onClick={handleClick}
       className="
         group

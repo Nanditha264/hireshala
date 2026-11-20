@@ -46,7 +46,16 @@ export default function ViewInternshipModal({
   );
   const recruiterID = internship.recruiterID || internship.recruiter?.id || (isManaged ? 'HSMR01' : 'HSR01');
   const duration = internship.duration || '3 months';
-  const location = internship.location || 'Remote';
+  const formatLoc = (loc) => {
+    if (!loc) return 'Remote';
+    if (typeof loc === 'string') return loc;
+    if (typeof loc === 'object') {
+      const parts = [loc.city, loc.state, loc.country].filter(Boolean);
+      return parts.join(', ') || loc.address || 'Remote';
+    }
+    return String(loc);
+  };
+  const location = formatLoc(internship.location);
   const mode = internship.mode || 'Remote';
   const stipend = internship.stipend || '₹8,000 / month';
   const openings = internship.openings ?? 3;

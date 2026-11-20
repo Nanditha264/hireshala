@@ -14,25 +14,45 @@ import {
   UserCheck,
 } from "lucide-react";
 
+function formatLocation(loc) {
+  if (!loc) return "Remote / Pan-India";
+  if (typeof loc === "string") {
+    const cleaned = loc.replace(/^location:\s*/i, "").trim();
+    return cleaned || "Remote / Pan-India";
+  }
+  if (typeof loc === "object") {
+    const parts = [loc.city, loc.state, loc.country].filter(Boolean);
+    const uniqueParts = [...new Set(parts)];
+    return uniqueParts.join(", ") || loc.address || "Remote / Pan-India";
+  }
+  return String(loc);
+}
+
 function getCompensation(job, isInternship) {
-  if (job.stipend) return job.stipend;
-  if (job.salary) return job.salary;
-  return isInternship ? "Unpaid / Performance-based" : "Not specified";
+  const val = job.stipend || job.salary;
+  if (!val) return isInternship ? "Unpaid / Performance-based" : "Not specified";
+  if (typeof val === "object") {
+    return val.amount || val.min ? `₹${val.min || val.amount} - ₹${val.max || val.amount}` : "Not specified";
+  }
+  return String(val);
 }
 
 function getWorkMode(job, isInternship) {
-  if (job.workMode) return job.workMode;
-  return isInternship ? "Remote" : "Hybrid";
+  if (!job.workMode) return isInternship ? "Remote" : "Hybrid";
+  if (typeof job.workMode === "object") return job.workMode.name || "Hybrid";
+  return String(job.workMode);
 }
 
 function getLevel(job, isInternship) {
-  if (job.level) return job.level;
-  return isInternship ? "Internship" : "Fresher / Full-time";
+  if (!job.level) return isInternship ? "Internship" : "Fresher / Full-time";
+  if (typeof job.level === "object") return job.level.name || (isInternship ? "Internship" : "Fresher / Full-time");
+  return String(job.level);
 }
 
 function getDuration(job, isInternship) {
-  if (job.duration) return job.duration;
-  return isInternship ? "3 Months" : "Full-Time";
+  if (!job.duration) return isInternship ? "3 Months" : "Full-Time";
+  if (typeof job.duration === "object") return job.duration.text || (job.duration.months ? `${job.duration.months} Months` : "3 Months");
+  return String(job.duration);
 }
 
 function getResponsibilities(job) {
@@ -58,14 +78,16 @@ const JobDetailsModal = memo(function JobDetailsModal({
     Boolean(job.stipend && !job.salary);
 
   // Dynamic Job / Internship Attributes
-  const department = job.department || "General";
+  const department = typeof job.department === "object" ? (job.department?.name || "General") : (job.department || "General");
   const workMode = getWorkMode(job, isInternship);
   const level = getLevel(job, isInternship);
   const compensation = getCompensation(job, isInternship);
   const duration = getDuration(job, isInternship);
-  const location = job.location || "Remote / Pan-India";
-  const openings = job.openings || 1;
-  const education = job.education || "Bachelor's / Master's Degree";
+  const location = formatLocation(job.location);
+  const openings = typeof job.openings === "object" ? (job.openings?.count || 1) : (job.openings || 1);
+  const education = typeof job.education === "object"
+    ? (job.education?.degree || job.education?.name || "Bachelor's / Master's Degree")
+    : (job.education || "Bachelor's / Master's Degree");
 
   const skills = Array.isArray(job.skills) ? job.skills : [];
   const responsibilities = getResponsibilities(job);

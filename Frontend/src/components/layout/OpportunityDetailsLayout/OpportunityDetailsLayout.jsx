@@ -148,7 +148,8 @@ function OpportunityNotFound({ isJob, onBackClick }) {
 }
 
 if (!opportunity || isDeadlineExpired(opportunity)) {
-    const listUrl = isJob ? "/jobs" : "/internships";
+    const isPremium = typeof window !== "undefined" && window.location.pathname.includes("premium-opportunities");
+    const listUrl = isPremium ? "/premium-opportunities" : (isJob ? "/jobs" : "/internships");
     return <OpportunityNotFound isJob={isJob} onBackClick={() => navigate(listUrl)} />;
   }
 
@@ -183,7 +184,8 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
     if (window.history.state?.idx > 0) {
       void navigate(-1);
     } else {
-      void navigate(isJob ? "/jobs" : "/internships");
+      const isPremium = typeof window !== "undefined" && window.location.pathname.includes("premium-opportunities");
+      void navigate(isPremium ? "/premium-opportunities" : (isJob ? "/jobs" : "/internships"));
     }
   };
   const handleApplyClick = () => {
@@ -204,8 +206,10 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
   if (typeof window !== "undefined") {
     const opportunityId = opportunity._id || opportunity.id;
     const opportunityType = type === "job" ? "job" : "internship";
+    const isPremium = window.location.pathname.includes("premium-opportunities");
+    const basePath = isPremium ? "/premium-opportunities" : "/student/opportunities";
     shareUrl = opportunityId
-      ? `${window.location.origin}/student/opportunities/${opportunityType}/${opportunityId}`
+      ? `${window.location.origin}${basePath}/${opportunityType}/${opportunityId}`
       : window.location.href;
   }
 

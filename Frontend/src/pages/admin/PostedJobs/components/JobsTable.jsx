@@ -644,7 +644,9 @@ export default function JobsTable({
                 const email = item.recruiter?.email || item.email || 'careers@example.com';
                 const packageVal = item.package || item.salary || '12 LPA';
                 const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
-                const location = item.location || 'Remote';
+                const location = typeof item.location === 'object'
+                  ? ([item.location?.city, item.location?.state, item.location?.country].filter(Boolean).join(', ') || 'Remote')
+                  : (item.location || 'Remote');
                 const postedDate = item.postedDate || '28 Oct 2026';
                 const rawStatus = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
                 const activity = item.activity || {
