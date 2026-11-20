@@ -120,9 +120,28 @@ test("job creation uses validated values and the validated draft default", async
     return { _id: "job-id", ...data };
   };
   Recruiter.findOne = () => ({
-    select: async () => ({ _id: recruiterId, personalEmail: "recruiter@example.com" }),
+    select: async () => ({
+      _id: recruiterId,
+      personalEmail: "recruiter@example.com",
+      firstName: "Asha",
+      lastName: "Rao",
+      companyName: "Acme Inc",
+      contactNumber: "9876543210",
+      whatsappNumber: "9876543211",
+      designation: "HR Manager",
+      workLocation: "Bengaluru",
+    }),
   });
-  Company.findOne = async () => ({ _id: companyId });
+  Company.findOne = async () => ({
+    _id: companyId,
+    organizationName: "Acme Inc",
+    officialEmail: "hr@acme.com",
+    contactNumber: "9876543210",
+    industry: "Technology",
+    companySize: "51-200",
+    headquartersLocation: "Bengaluru",
+    fullAddress: "MG Road, Bengaluru",
+  });
 
   const req = {
     user: { id: "user-id", role: "recruiter" },

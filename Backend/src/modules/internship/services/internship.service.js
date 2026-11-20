@@ -4,6 +4,7 @@ import Internship, {
   INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
+import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,
@@ -167,6 +168,8 @@ export const createInternshipService = async (
     }
 
     const recruiter = await findRecruiterByUserId(user.id);
+
+    assertCanPostOpportunity(recruiter, company);
 
     // Enforce limits and expiry for managed hiring HR
     await enforceManagedHiringHrAccess(recruiter, user.email);

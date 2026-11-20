@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 
 process.env.SKIP_DB_CONNECTION = "true";
+process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-secret";
 process.env.RAZORPAY_KEY_ID = "rzp_test_key";
 process.env.RAZORPAY_KEY_SECRET = "rzp_test_secret";
