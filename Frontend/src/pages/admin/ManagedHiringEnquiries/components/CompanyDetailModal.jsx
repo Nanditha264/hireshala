@@ -15,6 +15,9 @@ import { STATUS_BADGE_CLASSES, STATUS_LABELS } from "../constants";
 const displayValue = (value) =>
   value === null || value === undefined || value === "" ? "—" : value;
 
+const formatWebsiteUrl = (website) =>
+  website.startsWith("http") ? website : `https://${website}`;
+
 function DetailField({ label, value, children, className = "" }) {
   return (
     <div className={className}>
@@ -45,9 +48,7 @@ export default function CompanyDetailModal({
     "Unknown";
 
   const companyWebsite = enquiry.companyWebsite
-    ? enquiry.companyWebsite.startsWith("http")
-      ? enquiry.companyWebsite
-      : `https://${enquiry.companyWebsite}`
+    ? formatWebsiteUrl(enquiry.companyWebsite)
     : "";
 
   return (

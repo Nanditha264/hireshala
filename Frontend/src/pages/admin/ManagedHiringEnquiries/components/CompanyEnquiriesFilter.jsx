@@ -37,10 +37,14 @@ export default function CompanyEnquiriesFilter({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
           {/* Search enquiries */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-search"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Search enquiries
             </label>
             <input
+              id="mh-filter-search"
               type="text"
               value={filters.search}
               onChange={(e) => onChangeFilter("search", e.target.value)}
@@ -51,11 +55,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Hiring type */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-hiring-type"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Hiring type
             </label>
             <div className="relative">
               <select
+                id="mh-filter-hiring-type"
                 value={filters.hiringType}
                 onChange={(e) => onChangeFilter("hiringType", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -76,11 +84,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Country */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-country"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Country
             </label>
             <div className="relative">
               <select
+                id="mh-filter-country"
                 value={filters.country}
                 onChange={(e) => onChangeFilter("country", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -100,11 +112,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Job location */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-job-location"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Job location
             </label>
             <div className="relative">
               <select
+                id="mh-filter-job-location"
                 value={filters.jobLocation}
                 onChange={(e) => onChangeFilter("jobLocation", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -125,11 +141,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Experience required */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-experience"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Experience required
             </label>
             <div className="relative">
               <select
+                id="mh-filter-experience"
                 value={filters.experience}
                 onChange={(e) => onChangeFilter("experience", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -150,11 +170,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Hiring timeline */}
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-timeline"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Hiring timeline
             </label>
             <div className="relative">
               <select
+                id="mh-filter-timeline"
                 value={filters.timeline}
                 onChange={(e) => onChangeFilter("timeline", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -180,6 +204,7 @@ export default function CompanyEnquiriesFilter({
           <div className="lg:col-span-3">
             <div className="flex items-center justify-between mb-1.5">
               <label
+                htmlFor="mh-filter-enquiry-date"
                 onClick={() => openCalendar(dateRef)}
                 className="block text-xs font-semibold text-[#334155] cursor-pointer select-none"
               >
@@ -200,6 +225,7 @@ export default function CompanyEnquiriesFilter({
               className="relative cursor-pointer"
             >
               <input
+                id="mh-filter-enquiry-date"
                 ref={dateRef}
                 type="date"
                 value={filters.enquiryDate || ""}
@@ -215,11 +241,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Minimum openings */}
           <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-min-openings"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Minimum openings
             </label>
             <div className="relative">
               <select
+                id="mh-filter-min-openings"
                 value={filters.minOpenings}
                 onChange={(e) => onChangeFilter("minOpenings", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"
@@ -239,11 +269,15 @@ export default function CompanyEnquiriesFilter({
 
           {/* Enquiry status */}
           <div className="lg:col-span-3">
-            <label className="block text-xs font-semibold text-[#334155] mb-1.5 select-none">
+            <label
+              htmlFor="mh-filter-status"
+              className="block text-xs font-semibold text-[#334155] mb-1.5 select-none"
+            >
               Enquiry status
             </label>
             <div className="relative">
               <select
+                id="mh-filter-status"
                 value={filters.status}
                 onChange={(e) => onChangeFilter("status", e.target.value)}
                 className="w-full appearance-none text-xs py-2.5 pl-3 pr-8 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium focus:outline-none focus:border-[#2563EB] cursor-pointer"

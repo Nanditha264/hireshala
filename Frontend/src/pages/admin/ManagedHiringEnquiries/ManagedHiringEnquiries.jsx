@@ -78,7 +78,7 @@ const toArray = (value) => {
 
 const labelFor = (value, labels, fallback = "—") => {
   if (!value) return fallback;
-  return labels[value] || String(value).replace(/_/g, " ");
+  return labels[value] || String(value).replaceAll("_", " ");
 };
 
 const toDateParts = (value) => {
@@ -186,72 +186,60 @@ const hasActiveClientFilters = (filters) =>
   Boolean(filters.enquiryDate) ||
   filters.minOpenings !== "Any number";
 
-const matchesClientFilters = (item, filters) => {
-  if (
-    filters.hiringType !== "All types" &&
-    !item.hiringTypeEnums.includes(filters.hiringType)
-  ) {
-    return false;
-  }
+const matchesHiringType = (item, filters) =>
+  filters.hiringType === "All types" ||
+  item.hiringTypeEnums.includes(filters.hiringType);
 
-  if (
-    filters.country !== "All countries" &&
-    item.country !== filters.country
-  ) {
-    return false;
-  }
+const matchesCountry = (item, filters) =>
+  filters.country === "All countries" || item.country === filters.country;
 
-  if (
-    filters.jobLocation !== "All locations" &&
-    !item.jobLocationEnums.includes(filters.jobLocation)
-  ) {
-    return false;
-  }
+const matchesJobLocation = (item, filters) =>
+  filters.jobLocation === "All locations" ||
+  item.jobLocationEnums.includes(filters.jobLocation);
 
-  if (
-    filters.experience !== "All experience" &&
-    item.experienceRequired !== EXPERIENCE_LABELS[filters.experience]
-  ) {
-    return false;
-  }
+const matchesMappedValue = (selected, allValue, labels, actual) =>
+  selected === allValue || actual === labels[selected];
 
-  if (
-    filters.timeline !== "Any timeline" &&
-    item.timeline !== TIMELINE_LABELS[filters.timeline]
-  ) {
-    return false;
-  }
+const matchesDateFilter = (item, enquiryDate) => {
+  if (!enquiryDate) return true;
 
-  if (filters.enquiryDate) {
-    const filterDate = filters.enquiryDate.trim();
-    let matchesDate =
-      item.isoDate === filterDate || item.enquiryDate === filterDate;
+  const value = enquiryDate.trim();
+  if (item.isoDate === value || item.enquiryDate === value) return true;
 
-    if (!matchesDate) {
-      const parts = filterDate.split("-");
-      if (parts.length === 3 && parts[0].length === 4) {
-        matchesDate =
-          item.enquiryDate === `${parts[2]}-${parts[1]}-${parts[0]}`;
-      }
-    }
+  const parts = value.split("-");
+  if (parts.length !== 3 || parts[0].length !== 4) return false;
 
-    if (!matchesDate) return false;
-  }
-
-  if (filters.minOpenings !== "Any number") {
-    const minOpenings = parseInt(filters.minOpenings, 10);
-    const openings = Number(item.openings);
-
-    if (
-      !Number.isNaN(minOpenings) &&
-      (!Number.isFinite(openings) || openings < minOpenings)
-    ) {
-      return false;
-    }
-  }
-
-  return true;
+  return item.enquiryDate === `${parts[2]}-${parts[1]}-${parts[0]}`;
 };
+
+const matchesMinimumOpenings = (item, minOpenings) => {
+  if (minOpenings === "Any number") return true;
+
+  const threshold = Number.parseInt(minOpenings, 10);
+  if (Number.isNaN(threshold)) return true;
+
+  const openings = Number(item.openings);
+  return Number.isFinite(openings) && openings >= threshold;
+};
+
+const matchesClientFilters = (item, filters) =>
+  matchesHiringType(item, filters) &&
+  matchesCountry(item, filters) &&
+  matchesJobLocation(item, filters) &&
+  matchesMappedValue(
+    filters.experience,
+    "All experience",
+    EXPERIENCE_LABELS,
+    item.experienceRequired
+  ) &&
+  matchesMappedValue(
+    filters.timeline,
+    "Any timeline",
+    TIMELINE_LABELS,
+    item.timeline
+  ) &&
+  matchesDateFilter(item, filters.enquiryDate) &&
+  matchesMinimumOpenings(item, filters.minOpenings);
 
 export default function CompanyEnquiries() {
   const [stats, setStats] = useState(() =>
@@ -375,9 +363,16 @@ export default function CompanyEnquiries() {
 
   useEffect(() => {
     let active = true;
-    Promise.resolve().then(() => {
-      if (active) fetchEnquiries();
-    });
+    void Promise.resolve()
+      .then(() => {
+        if (active) return fetchEnquiries();
+        return undefined;
+      })
+      .catch((err) => {
+        if (active) {
+          console.error("Failed to load managed hiring enquiries:", err);
+        }
+      });
     return () => {
       active = false;
     };
@@ -385,9 +380,16 @@ export default function CompanyEnquiries() {
 
   useEffect(() => {
     let active = true;
-    Promise.resolve().then(() => {
-      if (active) fetchStats();
-    });
+    void Promise.resolve()
+      .then(() => {
+        if (active) return fetchStats();
+        return undefined;
+      })
+      .catch((err) => {
+        if (active) {
+          console.error("Failed to load managed hiring enquiry stats:", err);
+        }
+      });
     return () => {
       active = false;
     };
@@ -404,7 +406,7 @@ export default function CompanyEnquiries() {
       }
 
       pollInFlightRef.current = true;
-      Promise.allSettled([
+      void Promise.allSettled([
         fetchEnquiries({ silent: true }),
         fetchStats(),
       ]).finally(() => {
@@ -532,7 +534,7 @@ export default function CompanyEnquiries() {
 
         if (filters.status !== "All statuses") {
           setCurrentPage(1);
-          fetchEnquiries();
+          void fetchEnquiries();
         }
       } else {
         toast.error(
@@ -669,11 +671,11 @@ export default function CompanyEnquiries() {
         onViewDetails={handleViewDetails}
         onStatusChange={handleStatusChange}
         updatingStatusId={updatingStatusId}
-        onExportCSV={handleExportCSV}
+        onExportCSV={() => void handleExportCSV()}
         isExporting={isExporting}
         isLoading={isLoading}
         error={error}
-        onRetry={() => fetchEnquiries()}
+        onRetry={() => void fetchEnquiries()}
         currentPage={activePage}
         totalPages={displayedTotalPages}
         pageSize={ROWS_PER_PAGE}

@@ -7,6 +7,18 @@ import {
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import { STATUS_BADGE_CLASSES, STATUS_OPTIONS } from "../constants";
 
+const getHiringTypes = (row) => {
+  if (Array.isArray(row.hiringTypes) && row.hiringTypes.length) {
+    return row.hiringTypes;
+  }
+
+  if (row.hiringType && row.hiringType !== "—") {
+    return [row.hiringType];
+  }
+
+  return [];
+};
+
 export default function CompanyEnquiriesTable({
   enquiries = [],
   totalCount = 0,
@@ -60,12 +72,7 @@ export default function CompanyEnquiriesTable({
   };
 
   const renderHiringTypes = (row) => {
-    const types =
-      Array.isArray(row.hiringTypes) && row.hiringTypes.length
-        ? row.hiringTypes
-        : row.hiringType && row.hiringType !== "—"
-          ? [row.hiringType]
-          : [];
+    const types = getHiringTypes(row);
 
     if (!types.length) {
       return <span className="text-slate-400">—</span>;
@@ -337,7 +344,7 @@ export default function CompanyEnquiriesTable({
                     <select
                       value={row.status || "NEW"}
                       onChange={(event) =>
-                        onStatusChange?.(row.id, event.target.value)
+                        void onStatusChange?.(row.id, event.target.value)
                       }
                       disabled={
                         String(updatingStatusId) === String(row.id)
@@ -360,7 +367,7 @@ export default function CompanyEnquiriesTable({
                   {/* ACTION - VIEW BUTTON */}
                   <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                     <ViewButton
-                      onClick={() => onViewDetails(row)}
+                      onClick={() => void onViewDetails(row)}
                       label="View"
                     />
                   </td>
@@ -380,6 +387,7 @@ export default function CompanyEnquiriesTable({
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            aria-label="Previous page"
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1)}
             className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition"
@@ -388,12 +396,14 @@ export default function CompanyEnquiriesTable({
           </button>
           <button
             type="button"
+            aria-label={`Page ${currentPage}`}
             className="w-8 h-8 rounded-lg bg-[#165DF5] text-white font-semibold flex items-center justify-center shadow-xs"
           >
             {currentPage}
           </button>
           <button
             type="button"
+            aria-label="Next page"
             disabled={currentPage >= totalPages}
             onClick={() => onPageChange(currentPage + 1)}
             className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition"
