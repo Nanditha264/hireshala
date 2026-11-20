@@ -1,14 +1,28 @@
-import { ArrowDownToLine, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+} from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import { STATUS_BADGE_CLASSES, STATUS_OPTIONS } from "../constants";
 
 export default function CompanyEnquiriesTable({
   enquiries = [],
-  totalCount = 8,
+  totalCount = 0,
   onViewDetails,
+  onStatusChange,
+  updatingStatusId,
   onExportCSV,
+  isExporting = false,
+  isLoading = false,
+  error = "",
+  onRetry,
   currentPage = 1,
   totalPages = 1,
+  pageSize = 10,
   onPageChange,
+  emptyMessage = "No managed hiring enquiries to display.",
 }) {
   const getHiringTypeBadge = (type) => {
     switch (type) {
@@ -45,6 +59,30 @@ export default function CompanyEnquiriesTable({
     }
   };
 
+  const renderHiringTypes = (row) => {
+    const types =
+      Array.isArray(row.hiringTypes) && row.hiringTypes.length
+        ? row.hiringTypes
+        : row.hiringType && row.hiringType !== "—"
+          ? [row.hiringType]
+          : [];
+
+    if (!types.length) {
+      return <span className="text-slate-400">—</span>;
+    }
+
+    return (
+      <div className="flex flex-wrap gap-1">
+        {types.map((type, index) => (
+          <span key={`${type}-${index}`}>{getHiringTypeBadge(type)}</span>
+        ))}
+      </div>
+    );
+  };
+
+  const start = enquiries.length ? (currentPage - 1) * pageSize + 1 : 0;
+  const end = enquiries.length ? start + enquiries.length - 1 : 0;
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
       {/* SECTION HEADER */}
@@ -62,10 +100,15 @@ export default function CompanyEnquiriesTable({
         <button
           type="button"
           onClick={onExportCSV}
-          className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 transition-all shadow-2xs cursor-pointer self-start sm:self-auto"
+          disabled={isExporting}
+          className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 transition-all shadow-2xs cursor-pointer self-start sm:self-auto disabled:opacity-50 disabled:cursor-wait"
         >
-          <ArrowDownToLine size={13} className="text-slate-500" />
-          Export CSV
+          {isExporting ? (
+            <Loader2 size={13} className="text-slate-500 animate-spin" />
+          ) : (
+            <ArrowDownToLine size={13} className="text-slate-500" />
+          )}
+          {isExporting ? "Exporting..." : "Export CSV"}
         </button>
       </div>
 
@@ -87,7 +130,7 @@ export default function CompanyEnquiriesTable({
                 Work Email
               </th>
               <th className="py-3 px-3 whitespace-nowrap">
-                Mobile No.
+                Phone / WhatsApp
               </th>
               <th className="py-3 px-3 whitespace-nowrap">
                 Company Website
@@ -100,6 +143,9 @@ export default function CompanyEnquiriesTable({
               </th>
               <th className="py-3 px-3 whitespace-nowrap">
                 Hiring Type
+              </th>
+              <th className="py-3 px-3 whitespace-nowrap">
+                Candidate Type
               </th>
               <th className="py-3 px-3 whitespace-nowrap">
                 Job Role
@@ -119,6 +165,9 @@ export default function CompanyEnquiriesTable({
               <th className="py-3 px-3 whitespace-nowrap">
                 Expected Hiring Timeline
               </th>
+              <th className="py-3 px-3 whitespace-nowrap text-center">
+                Status
+              </th>
               <th className="py-3 px-3 text-center whitespace-nowrap sticky right-0 bg-slate-50 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10">
                 Action
               </th>
@@ -126,13 +175,46 @@ export default function CompanyEnquiriesTable({
           </thead>
 
           <tbody className="divide-y divide-slate-100 bg-white">
-            {enquiries.length === 0 ? (
+            {isLoading ? (
               <tr>
                 <td
-                  colSpan={16}
+                  colSpan={18}
+                  className="py-12 text-center text-slate-500 text-xs sm:text-sm"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2
+                      size={16}
+                      className="animate-spin text-[#2563EB]"
+                    />
+                    Loading managed hiring enquiries…
+                  </span>
+                </td>
+              </tr>
+            ) : error ? (
+              <tr>
+                <td
+                  colSpan={18}
+                  className="py-12 text-center text-xs sm:text-sm"
+                >
+                  <p className="text-rose-600 font-medium">{error}</p>
+                  {onRetry && (
+                    <button
+                      type="button"
+                      onClick={onRetry}
+                      className="mt-3 inline-flex items-center px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition-colors cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ) : enquiries.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={18}
                   className="py-12 text-center text-slate-400 text-xs sm:text-sm"
                 >
-                  No company enquiries found matching your criteria.
+                  {emptyMessage}
                 </td>
               </tr>
             ) : (
@@ -153,17 +235,26 @@ export default function CompanyEnquiriesTable({
 
                   {/* CONTACT PERSON */}
                   <td className="px-3 py-3 font-normal text-slate-700 whitespace-nowrap">
-                    {row.contactPerson}
+                    <div>{row.contactPerson}</div>
+                    {row.designation && (
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {row.designation}
+                      </div>
+                    )}
                   </td>
 
                   {/* WORK EMAIL */}
                   <td className="px-3 py-3 text-slate-500 whitespace-nowrap font-normal">
-                    <a
-                      href={`mailto:${row.workEmail}`}
-                      className="text-slate-600 hover:text-blue-600 hover:underline"
-                    >
-                      {row.workEmail}
-                    </a>
+                    {row.workEmail && row.workEmail !== "—" ? (
+                      <a
+                        href={`mailto:${row.workEmail}`}
+                        className="text-slate-600 hover:text-blue-600 hover:underline"
+                      >
+                        {row.workEmail}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
                   </td>
 
                   {/* MOBILE NO. */}
@@ -173,18 +264,22 @@ export default function CompanyEnquiriesTable({
 
                   {/* COMPANY WEBSITE */}
                   <td className="px-3 py-3 text-slate-500 whitespace-nowrap font-normal">
-                    <a
-                      href={
-                        row.companyWebsite?.startsWith("http")
-                          ? row.companyWebsite
-                          : `https://${row.companyWebsite}`
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
-                    >
-                      {row.companyWebsite}
-                    </a>
+                    {row.companyWebsite ? (
+                      <a
+                        href={
+                          row.companyWebsite.startsWith("http")
+                            ? row.companyWebsite
+                            : `https://${row.companyWebsite}`
+                        }
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        {row.companyWebsite}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
                   </td>
 
                   {/* COUNTRY */}
@@ -199,7 +294,12 @@ export default function CompanyEnquiriesTable({
 
                   {/* HIRING TYPE */}
                   <td className="px-3 py-2.5 whitespace-nowrap">
-                    {getHiringTypeBadge(row.hiringType)}
+                    {renderHiringTypes(row)}
+                  </td>
+
+                  {/* CANDIDATE TYPE */}
+                  <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap font-normal">
+                    {row.candidateType || "—"}
                   </td>
 
                   {/* JOB ROLE */}
@@ -232,6 +332,31 @@ export default function CompanyEnquiriesTable({
                     {row.timeline}
                   </td>
 
+                  {/* STATUS */}
+                  <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                    <select
+                      value={row.status || "NEW"}
+                      onChange={(event) =>
+                        onStatusChange?.(row.id, event.target.value)
+                      }
+                      disabled={
+                        String(updatingStatusId) === String(row.id)
+                      }
+                      title="Update enquiry status"
+                      aria-label={`Update status for ${row.companyName}`}
+                      className={`text-[11px] font-semibold px-2 py-1 rounded-full border outline-none cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-wait ${
+                        STATUS_BADGE_CLASSES[row.status] ||
+                        "bg-slate-50 text-slate-600 border-slate-200"
+                      }`}
+                    >
+                      {STATUS_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+
                   {/* ACTION - VIEW BUTTON */}
                   <td className="px-3 py-2 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-[#F6F9FE] border-l border-slate-100/90 shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.04)] z-10 transition-colors">
                     <ViewButton
@@ -249,7 +374,7 @@ export default function CompanyEnquiriesTable({
       {/* FOOTER PAGINATION */}
       <div className="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
         <span>
-          Showing 1–{enquiries.length} of {totalCount} enquiries
+          Showing {start}–{end} of {totalCount} enquiries
         </span>
 
         <div className="flex items-center gap-1.5">

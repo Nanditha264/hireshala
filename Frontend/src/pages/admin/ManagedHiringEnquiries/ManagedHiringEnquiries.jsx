@@ -1,14 +1,26 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
 import {
-  INITIAL_COMPANY_STATS,
-  INITIAL_COMPANY_ENQUIRIES,
-} from "./data/mockCompanyEnquiries";
+  getAllManagedHiringEnquiries,
+  getManagedHiringEnquiryById,
+  updateManagedHiringEnquiryStatus,
+} from "../../../services/admin/managed-hiring";
+import {
+  CANDIDATE_TYPE_LABELS,
+  EXPERIENCE_LABELS,
+  HIRING_TYPE_LABELS,
+  STATUS_LABELS,
+  TIMELINE_LABELS,
+  WORK_LOCATION_LABELS,
+} from "./constants";
 import CompanyStatsCards from "./components/CompanyStatsCards";
 import CompanyEnquiriesFilter from "./components/CompanyEnquiriesFilter";
 import CompanyEnquiriesTable from "./components/CompanyEnquiriesTable";
 import CompanyDetailModal from "./components/CompanyDetailModal";
-import CompanyEditModal from "./components/CompanyEditModal";
+
+const ROWS_PER_PAGE = 10;
+const ENQUIRY_POLL_INTERVAL_MS = 10000;
 
 const INITIAL_FILTERS = {
   search: "",
@@ -17,216 +29,631 @@ const INITIAL_FILTERS = {
   jobLocation: "All locations",
   experience: "All experience",
   timeline: "Any timeline",
+  status: "All statuses",
   enquiryDate: "",
   minOpenings: "Any number",
 };
 
+const STATS_CONFIG = [
+  {
+    id: "total",
+    label: "TOTAL ENQUIRIES",
+    subtext: "All company enquiries",
+    iconBg: "bg-[#EFF6FF]",
+    iconColor: "text-[#2563EB]",
+    type: "grid",
+  },
+  {
+    id: "today",
+    label: "TODAY'S ENQUIRIES",
+    subtext: "Received today",
+    iconBg: "bg-[#F3E8FF]",
+    iconColor: "text-[#9333EA]",
+    type: "clock",
+  },
+  {
+    id: "month",
+    label: "THIS MONTH",
+    subtext: "Received this month",
+    iconBg: "bg-[#ECFDF5]",
+    iconColor: "text-[#059669]",
+    type: "grid",
+  },
+  {
+    id: "year",
+    label: "THIS YEAR",
+    subtext: "Received this year",
+    iconBg: "bg-[#FFF7ED]",
+    iconColor: "text-[#EA580C]",
+    type: "clock",
+  },
+];
+
+const pad2 = (value) => String(value).padStart(2, "0");
+
+const toArray = (value) => {
+  if (Array.isArray(value)) return value.filter(Boolean);
+  return value ? [value] : [];
+};
+
+const labelFor = (value, labels, fallback = "—") => {
+  if (!value) return fallback;
+  return labels[value] || String(value).replace(/_/g, " ");
+};
+
+const toDateParts = (value) => {
+  if (!value) return { isoDate: "", enquiryDate: "—" };
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return { isoDate: "", enquiryDate: "—" };
+
+  return {
+    isoDate: `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`,
+    enquiryDate: `${pad2(date.getDate())}-${pad2(date.getMonth() + 1)}-${date.getFullYear()}`,
+  };
+};
+
+const mapEnquiry = (raw = {}) => {
+  const company = raw.company || {};
+  const hiring = raw.hiring || {};
+  const hiringTypeEnums = toArray(hiring.hiringType);
+  const jobLocationEnums = toArray(hiring.jobLocation);
+  const candidateTypeEnums = toArray(hiring.candidateType);
+  const { isoDate, enquiryDate } = toDateParts(raw.createdAt);
+  const status = raw.status || "NEW";
+
+  return {
+    id: raw._id || raw.id,
+    companyName: company.name || "—",
+    contactPerson: company.contactPersonName || "—",
+    designation: company.designation || "",
+    workEmail: company.workEmail || "—",
+    mobileNo: company.phone || "—",
+    companyWebsite: company.website || "",
+    companyAddress: company.address || "—",
+    country: company.country || "—",
+    enquiryDate,
+    isoDate,
+    hiringTypeEnums,
+    hiringTypes: hiringTypeEnums.map((type) =>
+      labelFor(type, HIRING_TYPE_LABELS)
+    ),
+    hiringType:
+      hiringTypeEnums
+        .map((type) => labelFor(type, HIRING_TYPE_LABELS))
+        .join(", ") || "—",
+    jobRole: hiring.jobRole || "—",
+    openings: hiring.numberOfOpenings ?? "—",
+    jobLocationEnums,
+    jobLocations: jobLocationEnums.map((location) =>
+      labelFor(location, WORK_LOCATION_LABELS)
+    ),
+    jobLocation:
+      jobLocationEnums
+        .map((location) => labelFor(location, WORK_LOCATION_LABELS))
+        .join(", ") || "—",
+    experienceRequired: labelFor(
+      hiring.experienceRequired,
+      EXPERIENCE_LABELS
+    ),
+    salaryRange: hiring.salaryRange || "—",
+    timeline: labelFor(
+      hiring.expectedTimeline ?? hiring.expectedHiringTimeline,
+      TIMELINE_LABELS
+    ),
+    notes: hiring.jobDetails ?? hiring.hiringRequirement ?? "",
+    candidateType:
+      candidateTypeEnums
+        .map((type) => labelFor(type, CANDIDATE_TYPE_LABELS))
+        .join(", ") || "—",
+    status,
+    statusLabel: labelFor(status, STATUS_LABELS),
+    createdAt: raw.createdAt || "",
+    updatedAt: raw.updatedAt || "",
+  };
+};
+
+const dateKey = (date = new Date()) =>
+  `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+
+const buildStats = (total, enquiries) => {
+  const now = new Date();
+  const today = dateKey(now);
+  const month = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+  const year = String(now.getFullYear());
+
+  return STATS_CONFIG.map((card) => {
+    let value = total;
+
+    if (card.id === "today") {
+      value = enquiries.filter((item) => item.isoDate === today).length;
+    } else if (card.id === "month") {
+      value = enquiries.filter((item) => item.isoDate.startsWith(month)).length;
+    } else if (card.id === "year") {
+      value = enquiries.filter((item) => item.isoDate.startsWith(year)).length;
+    }
+
+    return { ...card, value };
+  });
+};
+
+const hasActiveClientFilters = (filters) =>
+  filters.hiringType !== "All types" ||
+  filters.country !== "All countries" ||
+  filters.jobLocation !== "All locations" ||
+  filters.experience !== "All experience" ||
+  filters.timeline !== "Any timeline" ||
+  Boolean(filters.enquiryDate) ||
+  filters.minOpenings !== "Any number";
+
+const matchesClientFilters = (item, filters) => {
+  if (
+    filters.hiringType !== "All types" &&
+    !item.hiringTypeEnums.includes(filters.hiringType)
+  ) {
+    return false;
+  }
+
+  if (
+    filters.country !== "All countries" &&
+    item.country !== filters.country
+  ) {
+    return false;
+  }
+
+  if (
+    filters.jobLocation !== "All locations" &&
+    !item.jobLocationEnums.includes(filters.jobLocation)
+  ) {
+    return false;
+  }
+
+  if (
+    filters.experience !== "All experience" &&
+    item.experienceRequired !== EXPERIENCE_LABELS[filters.experience]
+  ) {
+    return false;
+  }
+
+  if (
+    filters.timeline !== "Any timeline" &&
+    item.timeline !== TIMELINE_LABELS[filters.timeline]
+  ) {
+    return false;
+  }
+
+  if (filters.enquiryDate) {
+    const filterDate = filters.enquiryDate.trim();
+    let matchesDate =
+      item.isoDate === filterDate || item.enquiryDate === filterDate;
+
+    if (!matchesDate) {
+      const parts = filterDate.split("-");
+      if (parts.length === 3 && parts[0].length === 4) {
+        matchesDate =
+          item.enquiryDate === `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+    }
+
+    if (!matchesDate) return false;
+  }
+
+  if (filters.minOpenings !== "Any number") {
+    const minOpenings = parseInt(filters.minOpenings, 10);
+    const openings = Number(item.openings);
+
+    if (
+      !Number.isNaN(minOpenings) &&
+      (!Number.isFinite(openings) || openings < minOpenings)
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
 export default function CompanyEnquiries() {
-  const [stats] = useState(INITIAL_COMPANY_STATS);
-  const [enquiries, setEnquiries] = useState(INITIAL_COMPANY_ENQUIRIES);
-
-  // Active filter state - single source of truth for instant multi-filtering
+  const [stats, setStats] = useState(() =>
+    STATS_CONFIG.map((card) => ({ ...card, value: 0 }))
+  );
+  const [enquiries, setEnquiries] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
-
-  // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
+  const [error, setError] = useState("");
+  const [updatingStatusId, setUpdatingStatusId] = useState(null);
+  const pollInFlightRef = useRef(false);
 
-  // Modals state
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDetailLoading, setIsDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
+  const [statsError, setStatsError] = useState("");
 
-  // Filter change handlers (instant real-time multi-filter)
-  const handleFilterChange = (field, value) => {
+  const usingClientFilters = useMemo(
+    () => hasActiveClientFilters(filters),
+    [filters]
+  );
+
+  const clientFilteredEnquiries = useMemo(() => {
+    if (!usingClientFilters) return enquiries;
+    return enquiries.filter((item) => matchesClientFilters(item, filters));
+  }, [enquiries, filters, usingClientFilters]);
+
+  const displayedTotal = clientFilteredEnquiries.length;
+
+  const displayedTotalPages = Math.max(
+    1,
+    Math.ceil(displayedTotal / ROWS_PER_PAGE)
+  );
+
+  const hasActiveFilters =
+    Boolean(debouncedSearch) ||
+    filters.status !== "All statuses" ||
+    usingClientFilters;
+
+  const activePage = Math.min(
+    Math.max(currentPage, 1),
+    displayedTotalPages || 1
+  );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search.trim());
+      setCurrentPage(1);
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [filters.search]);
+
+  const fetchEnquiries = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setIsLoading(true);
+      setError("");
+    }
+
+    try {
+      const params = {};
+
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (filters.status !== "All statuses") params.status = filters.status;
+
+      const result = await getAllManagedHiringEnquiries(params);
+
+      if (!result.success) {
+        if (!silent) {
+          setEnquiries([]);
+          setError(
+            result.message || "Unable to load managed hiring enquiries."
+          );
+        }
+        return;
+      }
+
+      const payload = result.data?.data ?? result.data ?? {};
+      const records = Array.isArray(payload.enquiries) ? payload.enquiries : [];
+
+      setEnquiries(records.map(mapEnquiry));
+      setError("");
+    } catch (err) {
+      if (!silent) {
+        setEnquiries([]);
+        setError(err?.message || "Unable to load managed hiring enquiries.");
+      }
+    } finally {
+      if (!silent) {
+        setIsLoading(false);
+      }
+    }
+  }, [debouncedSearch, filters.status]);
+
+  const fetchStats = useCallback(async () => {
+    try {
+      const result = await getAllManagedHiringEnquiries();
+
+      if (!result.success) {
+        setStatsError(
+          result.message || "Unable to load managed hiring enquiry summary."
+        );
+        return;
+      }
+
+      const payload = result.data?.data ?? result.data ?? {};
+      const records = Array.isArray(payload.enquiries) ? payload.enquiries : [];
+
+      setStats(buildStats(records.length, records.map(mapEnquiry)));
+      setStatsError("");
+    } catch (err) {
+      setStatsError(
+        err?.message || "Unable to load managed hiring enquiry summary."
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchEnquiries();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchEnquiries]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) fetchStats();
+    });
+    return () => {
+      active = false;
+    };
+  }, [fetchStats]);
+
+  useEffect(() => {
+    const refreshSilently = () => {
+      if (
+        document.visibilityState !== "visible" ||
+        updatingStatusId ||
+        pollInFlightRef.current
+      ) {
+        return;
+      }
+
+      pollInFlightRef.current = true;
+      Promise.allSettled([
+        fetchEnquiries({ silent: true }),
+        fetchStats(),
+      ]).finally(() => {
+        pollInFlightRef.current = false;
+      });
+    };
+
+    const intervalId = window.setInterval(
+      refreshSilently,
+      ENQUIRY_POLL_INTERVAL_MS
+    );
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        refreshSilently();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [fetchEnquiries, fetchStats, updatingStatusId]);
+
+  const paginatedEnquiries = useMemo(() => {
+    const start = (activePage - 1) * ROWS_PER_PAGE;
+    return clientFilteredEnquiries
+      .slice(start, start + ROWS_PER_PAGE)
+      .map((item, index) => ({ ...item, sNo: start + index + 1 }));
+  }, [activePage, clientFilteredEnquiries]);
+
+  const handleFilterChange = useCallback((field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
     setCurrentPage(1);
-  };
+  }, []);
 
-  const handleResetFilters = () => {
+  const handleResetFilters = useCallback(() => {
     setFilters(INITIAL_FILTERS);
+    setDebouncedSearch("");
     setCurrentPage(1);
-  };
+  }, []);
 
-  // Filtered enquiries computation - applies all selected filters simultaneously
-  const filteredEnquiries = useMemo(() => {
-    return enquiries.filter((item) => {
-      // 1. Search text across Company, Contact, Email, Mobile, Role, Location, Date
-      if (filters.search && filters.search.trim()) {
-        const q = filters.search.toLowerCase().trim();
-        const matchCompany = item.companyName?.toLowerCase().includes(q);
-        const matchContact = item.contactPerson?.toLowerCase().includes(q);
-        const matchEmail = item.workEmail?.toLowerCase().includes(q);
-        const matchMobile = item.mobileNo?.toLowerCase().includes(q);
-        const matchRole = item.jobRole?.toLowerCase().includes(q);
-        const matchLocation = item.jobLocation?.toLowerCase().includes(q);
-        const matchDate = item.enquiryDate?.toLowerCase().includes(q) || item.isoDate?.includes(q);
-
-        if (
-          !matchCompany &&
-          !matchContact &&
-          !matchEmail &&
-          !matchMobile &&
-          !matchRole &&
-          !matchLocation &&
-          !matchDate
-        ) {
-          return false;
-        }
-      }
-
-      // 2. Hiring type
-      if (
-        filters.hiringType !== "All types" &&
-        item.hiringType !== filters.hiringType
-      ) {
-        return false;
-      }
-
-      // 3. Country
-      if (
-        filters.country !== "All countries" &&
-        item.country !== filters.country
-      ) {
-        return false;
-      }
-
-      // 4. Job Location
-      if (
-        filters.jobLocation !== "All locations" &&
-        item.jobLocation !== filters.jobLocation
-      ) {
-        return false;
-      }
-
-      // 5. Experience
-      if (filters.experience !== "All experience") {
-        const target = (filters.experience || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
-        const current = (item.experienceRequired || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
-        if (target !== current) {
-          return false;
-        }
-      }
-
-      // 6. Timeline
-      if (filters.timeline !== "Any timeline") {
-        const target = (filters.timeline || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
-        const current = (item.timeline || "").replace(/[\u2013\u2014]/g, "-").toLowerCase();
-        if (target !== current) {
-          return false;
-        }
-      }
-
-      // 7. Single Enquiry Date filter (matches ISO 2026-10-22 or formatted 22-10-2026)
-      if (filters.enquiryDate) {
-        const filterDateNorm = filters.enquiryDate.trim();
-        const matchIso = item.isoDate === filterDateNorm;
-        const matchFormatted = item.enquiryDate === filterDateNorm;
-        const parts = filterDateNorm.split("-");
-        let matchConverted = false;
-        if (parts.length === 3 && parts[0].length === 4) {
-          const ddmmyyyy = `${parts[2]}-${parts[1]}-${parts[0]}`;
-          matchConverted = item.enquiryDate === ddmmyyyy;
-        }
-        if (!matchIso && !matchFormatted && !matchConverted) {
-          return false;
-        }
-      }
-
-      // 8. Minimum openings
-      if (filters.minOpenings !== "Any number") {
-        const minVal = parseInt(filters.minOpenings, 10);
-        if (Number(item.openings) < minVal) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [enquiries, filters]);
-
-  // Paginated list
-  const totalPages = Math.ceil(filteredEnquiries.length / rowsPerPage) || 1;
-  const paginatedEnquiries = useMemo(() => {
-    const start = (currentPage - 1) * rowsPerPage;
-    return filteredEnquiries.slice(start, start + rowsPerPage);
-  }, [filteredEnquiries, currentPage, rowsPerPage]);
-
-  // Handlers for Modals
-  const handleViewDetails = useCallback((enquiry) => {
+  const handleViewDetails = useCallback(async (enquiry) => {
     setSelectedEnquiry(enquiry);
     setIsDetailModalOpen(true);
+    setDetailError("");
+
+    if (!enquiry?.id) {
+      setIsDetailLoading(false);
+      return;
+    }
+
+    setIsDetailLoading(true);
+
+    try {
+      const result = await getManagedHiringEnquiryById(enquiry.id);
+
+      if (result.success) {
+        const payload = result.data?.data ?? result.data;
+        if (payload) setSelectedEnquiry(mapEnquiry(payload));
+      } else {
+        setDetailError(
+          result.message || "Unable to load managed hiring enquiry details."
+        );
+      }
+    } catch (err) {
+      setDetailError(
+        err?.message || "Unable to load managed hiring enquiry details."
+      );
+    } finally {
+      setIsDetailLoading(false);
+    }
   }, []);
 
-  const handleEditEnquiry = useCallback((enquiry) => {
-    setSelectedEnquiry(enquiry);
-    setIsEditModalOpen(true);
-  }, []);
+  const handleRetryDetails = useCallback(() => {
+    if (selectedEnquiry) handleViewDetails(selectedEnquiry);
+  }, [handleViewDetails, selectedEnquiry]);
 
-  const handleSaveEdit = useCallback((id, updatedData) => {
-    setEnquiries((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, ...updatedData } : item))
-    );
-  }, []);
+  const handleStatusChange = useCallback(
+    async (id, nextStatus) => {
+      if (!id || !nextStatus) return;
 
-  // CSV Export
-  const handleExportCSV = useCallback(() => {
-    if (!filteredEnquiries.length) return;
+      const currentEnquiry = enquiries.find(
+        (item) => String(item.id) === String(id)
+      );
 
-    const headers = [
-      "S. No.",
-      "Company Name",
-      "Contact Person",
-      "Work Email",
-      "Mobile No.",
-      "Company Website",
-      "Company Address",
-      "Country",
-      "Enquiry Date",
-      "Hiring Type",
-      "Job Role",
-      "No. of Openings",
-      "Job Location",
-      "Experience Required",
-      "Salary / Stipend Range",
-      "Expected Hiring Timeline",
-      "Notes",
-    ];
+      if (!currentEnquiry || currentEnquiry.status === nextStatus) return;
 
-    const rows = filteredEnquiries.map((e, idx) => [
-      idx + 1,
-      e.companyName,
-      e.contactPerson,
-      e.workEmail,
-      e.mobileNo,
-      e.companyWebsite,
-      e.companyAddress,
-      e.country,
-      e.enquiryDate,
-      e.hiringType,
-      e.jobRole,
-      e.openings,
-      e.jobLocation,
-      e.experienceRequired,
-      e.salaryRange,
-      e.timeline,
-      e.notes || "",
-    ]);
+      const optimisticEnquiry = {
+        ...currentEnquiry,
+        status: nextStatus,
+        statusLabel: labelFor(nextStatus, STATUS_LABELS),
+      };
 
-    exportToCsv(
-      `managed-hiring-enquiries-${new Date().toISOString().split("T")[0]}.csv`,
-      headers,
-      rows
-    );
-  }, [filteredEnquiries]);
+      setUpdatingStatusId(id);
+      setEnquiries((prev) =>
+        prev.map((item) =>
+          String(item.id) === String(id) ? optimisticEnquiry : item
+        )
+      );
+      setSelectedEnquiry((prev) =>
+        prev && String(prev.id) === String(id) ? optimisticEnquiry : prev
+      );
+
+      const result = await updateManagedHiringEnquiryStatus(id, nextStatus);
+
+      if (result.success) {
+        const payload = result.data?.data ?? result.data;
+        const updatedEnquiry = payload ? mapEnquiry(payload) : null;
+
+        if (updatedEnquiry) {
+          setEnquiries((prev) =>
+            prev.map((item) =>
+              String(item.id) === String(id) ? updatedEnquiry : item
+            )
+          );
+          setSelectedEnquiry((prev) =>
+            prev && String(prev.id) === String(id) ? updatedEnquiry : prev
+          );
+        }
+
+        toast.success("Enquiry status updated successfully");
+
+        if (filters.status !== "All statuses") {
+          setCurrentPage(1);
+          fetchEnquiries();
+        }
+      } else {
+        toast.error(
+          result.message || "Unable to update managed hiring enquiry status."
+        );
+        setEnquiries((prev) =>
+          prev.map((item) =>
+            String(item.id) === String(id) ? currentEnquiry : item
+          )
+        );
+        setSelectedEnquiry((prev) =>
+          prev && String(prev.id) === String(id) ? currentEnquiry : prev
+        );
+      }
+
+      setUpdatingStatusId(null);
+    },
+    [enquiries, fetchEnquiries, filters.status]
+  );
+
+  const handleExportCSV = useCallback(async () => {
+    setIsExporting(true);
+
+    try {
+      const params = {};
+
+      if (debouncedSearch) params.search = debouncedSearch;
+      if (filters.status !== "All statuses") params.status = filters.status;
+
+      const result = await getAllManagedHiringEnquiries(params);
+
+      if (!result.success) {
+        toast.error(
+          result.message || "Unable to load managed hiring enquiries for export."
+        );
+        return;
+      }
+
+      const payload = result.data?.data ?? result.data ?? {};
+      const records = Array.isArray(payload.enquiries) ? payload.enquiries : [];
+      const exportEnquiries = records
+        .map(mapEnquiry)
+        .filter((item) => matchesClientFilters(item, filters));
+
+      if (!exportEnquiries.length) {
+        toast.error("No enquiries available to export.");
+        return;
+      }
+
+      const headers = [
+        "S. No.",
+        "Company Name",
+        "Contact Person",
+        "Person Designation",
+        "Work Email",
+        "Phone Number / WhatsApp",
+        "Company Website",
+        "Company Address",
+        "Country",
+        "Enquiry Date",
+        "Hiring Type",
+        "Candidate Type",
+        "Job Role",
+        "No. of Openings",
+        "Job Location",
+        "Experience Required",
+        "Salary / Stipend Range",
+        "Expected Hiring Timeline",
+        "Status",
+        "Hiring Requirement / Job Details",
+      ];
+
+      const rows = exportEnquiries.map((enquiry, index) => [
+        index + 1,
+        enquiry.companyName,
+        enquiry.contactPerson,
+        enquiry.designation,
+        enquiry.workEmail,
+        enquiry.mobileNo,
+        enquiry.companyWebsite,
+        enquiry.companyAddress,
+        enquiry.country,
+        enquiry.enquiryDate,
+        enquiry.hiringType,
+        enquiry.candidateType,
+        enquiry.jobRole,
+        enquiry.openings,
+        enquiry.jobLocation,
+        enquiry.experienceRequired,
+        enquiry.salaryRange,
+        enquiry.timeline,
+        STATUS_LABELS[enquiry.status] || enquiry.status,
+        enquiry.notes || "",
+      ]);
+
+      exportToCsv(
+        `managed-hiring-enquiries-${new Date().toISOString().split("T")[0]}.csv`,
+        headers,
+        rows
+      );
+
+      toast.success("Managed hiring enquiries exported successfully");
+    } catch (err) {
+      toast.error(
+        err?.message || "Unable to export managed hiring enquiries."
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }, [debouncedSearch, filters]);
 
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
-
-
-
       {/* 4 STATS CARDS */}
       <CompanyStatsCards stats={stats} />
+
+      {statsError && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+          {statsError}
+        </div>
+      )}
 
       {/* FILTER BAR CARD */}
       <CompanyEnquiriesFilter
@@ -238,13 +665,24 @@ export default function CompanyEnquiries() {
       {/* TABLE SECTION */}
       <CompanyEnquiriesTable
         enquiries={paginatedEnquiries}
-        totalCount={filteredEnquiries.length}
+        totalCount={displayedTotal}
         onViewDetails={handleViewDetails}
-        onEditEnquiry={handleEditEnquiry}
+        onStatusChange={handleStatusChange}
+        updatingStatusId={updatingStatusId}
         onExportCSV={handleExportCSV}
-        currentPage={currentPage}
-        totalPages={totalPages}
+        isExporting={isExporting}
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => fetchEnquiries()}
+        currentPage={activePage}
+        totalPages={displayedTotalPages}
+        pageSize={ROWS_PER_PAGE}
         onPageChange={setCurrentPage}
+        emptyMessage={
+          hasActiveFilters
+            ? "No managed hiring enquiries match your current filters."
+            : "No managed hiring enquiries have been submitted yet."
+        }
       />
 
       {/* DETAIL MODAL */}
@@ -252,14 +690,9 @@ export default function CompanyEnquiries() {
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
         enquiry={selectedEnquiry}
-      />
-
-      {/* EDIT MODAL */}
-      <CompanyEditModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        enquiry={selectedEnquiry}
-        onSave={handleSaveEdit}
+        isLoading={isDetailLoading}
+        error={detailError}
+        onRetry={handleRetryDetails}
       />
     </div>
   );
