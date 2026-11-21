@@ -24,4 +24,5 @@ import "./recruiter-profile-service.test.js";
 import "./internship-posting-gate.test.js";
 import "./admin-recruiter-management-auth.test.js";
 import "./admin-internship-list.test.js";
+import "./admin-job-query.test.js";
 import "./company-service-helpers.test.js";

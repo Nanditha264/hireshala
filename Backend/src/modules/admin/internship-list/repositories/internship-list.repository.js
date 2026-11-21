@@ -37,6 +37,8 @@ export const ADMIN_REVIEWABLE_STATUSES = [
 const buildAdminInternshipQuery = async ({ search, workMode, status } = {}) => {
   const query = {
     status: { $in: ADMIN_REVIEWABLE_STATUSES },
+    // Managed (premium) internships have their own section, not this page.
+    postedByType: { $ne: "MANAGED_BY_HIRESHALA" },
   };
 
   /* ------------------------------------------------------------------------ */
@@ -257,6 +259,7 @@ export const getAdminInternshipStats = async () => {
     {
       $match: {
         status: { $in: ADMIN_REVIEWABLE_STATUSES },
+        postedByType: { $ne: "MANAGED_BY_HIRESHALA" },
       },
     },
 
