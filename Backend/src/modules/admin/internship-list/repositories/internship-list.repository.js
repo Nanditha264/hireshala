@@ -7,6 +7,8 @@ import Company from "../../../company/models/company.model.js";
 import Application from "../../../application/models/application.model.js";
 
 import User from "../../../auth/models/user.model.js";
+// Registers the Recruiter model: getAdminInternships populates recruiterId.
+import "../../../recruiter/models/recruiter.model.js";
 
 /* -------------------------------------------------------------------------- */
 /*                               Escape Regex                                 */
@@ -19,9 +21,22 @@ const escapeRegExp = (value) =>
 /*                    Build Admin Internship Query                            */
 /* -------------------------------------------------------------------------- */
 
+/*
+ * Statuses an admin can review. isActive only means "currently live to the public"
+ * (false until published, and false again once closed), so it must never be used to
+ * hide internships from the admin. Drafts and unpaid posts are not ready for review.
+ */
+export const ADMIN_REVIEWABLE_STATUSES = [
+  INTERNSHIP_STATUS.UNDER_REVIEW,
+  INTERNSHIP_STATUS.PUBLISHED,
+  INTERNSHIP_STATUS.REJECTED,
+  INTERNSHIP_STATUS.ON_HOLD,
+  INTERNSHIP_STATUS.CLOSED,
+];
+
 const buildAdminInternshipQuery = async ({ search, workMode, status } = {}) => {
   const query = {
-    isActive: true,
+    status: { $in: ADMIN_REVIEWABLE_STATUSES },
   };
 
   /* ------------------------------------------------------------------------ */
@@ -117,13 +132,24 @@ export const getAdminInternships = async ({
       path: "companyId",
       select: "organizationName logo",
     })
+    .populate({
+      path: "recruiterId",
+      select: "firstName lastName personalEmail contactNumber designation",
+    })
     .select(
       [
         "title",
         "companyId",
+        "recruiterId",
+        "postedByType",
         "internshipDuration",
+        "internshipType",
         "workMode",
+        "location",
         "stipend",
+        "applicationDeadline",
+        "plan",
+        "isPaid",
         "createdAt",
         "status",
       ].join(" "),
@@ -225,12 +251,12 @@ export const countAdminInternships = async ({
 export const getAdminInternshipStats = async () => {
   const result = await Internship.aggregate([
     /* ---------------------------------------------------------------------- */
-    /* Only active internships                                                */
+    /* Only internships an admin can review                                   */
     /* ---------------------------------------------------------------------- */
 
     {
       $match: {
-        isActive: true,
+        status: { $in: ADMIN_REVIEWABLE_STATUSES },
       },
     },
 
@@ -333,7 +359,6 @@ export const getAdminInternshipStats = async () => {
 export const getAdminInternshipById = async (internshipId) => {
   return await Internship.findOne({
     _id: internshipId,
-    isActive: true,
   })
     .populate({
       path: "companyId",

@@ -4,7 +4,10 @@ import Internship, {
   INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
-import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
+import {
+  assertCanPostOpportunity,
+  RECRUITER_COMPLETION_FIELDS,
+} from "../../recruiter/helper/profileCompletion.helper.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,
@@ -61,8 +64,20 @@ const buildPagination = (page, limit, total) => ({
   totalPages: Math.ceil(total / limit),
 });
 
+// Every field the posting gate (assertCanPostOpportunity) checks must be loaded,
+// otherwise a complete profile is reported as incomplete. Built from the gate's own
+// field list so the two can never drift apart.
+export const RECRUITER_POSTING_SELECT = [
+  "_id",
+  "isAdminManaged",
+  "personalEmail",
+  ...RECRUITER_COMPLETION_FIELDS.flatMap(({ keys }) => keys),
+]
+  .filter((field, index, all) => all.indexOf(field) === index)
+  .join(" ");
+
 const findRecruiterByUserId = async (userId) => {
-  const recruiter = await Recruiter.findOne({ userId }).select("_id isAdminManaged personalEmail");
+  const recruiter = await Recruiter.findOne({ userId }).select(RECRUITER_POSTING_SELECT);
 
   if (!recruiter) {
     throw new ApiError(
