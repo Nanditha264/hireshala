@@ -1,0 +1,108 @@
+import { describe, it, expect } from 'vitest';
+import {
+  mapBackendJob,
+  mapBackendJobs,
+  toBackendJobStatus,
+  toUiJobStatus,
+} from '../jobMapper';
+
+const backendJob = (overrides = {}) => ({
+  _id: 'job123',
+  title: 'Backend Engineer',
+  status: 'UNDER_REVIEW',
+  workMode: 'WORK_FROM_OFFICE',
+  experience: '2-3 Years',
+  createdAt: '2026-11-18T10:00:00.000Z',
+  applicationEndDate: '2026-12-01T00:00:00.000Z',
+  applicationCount: 7,
+  location: { city: 'Pune', state: 'Maharashtra', country: 'India' },
+  skills: ['Node.js'],
+  isManaged: false,
+  isPaid: false,
+  plan: 'FREE',
+  companyId: { organizationName: 'Acme' },
+  recruiterId: {
+    _id: 'rec1',
+    firstName: 'Asha',
+    lastName: 'Rao',
+    personalEmail: 'asha@acme.com',
+    contactNumber: '9999999999',
+  },
+  ...overrides,
+});
+
+describe('job status mapping', () => {
+  it('maps backend statuses to UI labels', () => {
+    expect(toUiJobStatus('UNDER_REVIEW')).toBe('Under Review');
+    expect(toUiJobStatus('PUBLISHED')).toBe('Live');
+    expect(toUiJobStatus('ON_HOLD')).toBe('On Hold');
+    expect(toUiJobStatus('DRAFT')).toBeNull();
+  });
+
+  it('maps UI labels to backend statuses', () => {
+    expect(toBackendJobStatus('Live')).toBe('PUBLISHED');
+    expect(toBackendJobStatus('Rejected')).toBe('REJECTED');
+    expect(toBackendJobStatus('On Hold')).toBe('ON_HOLD');
+  });
+
+  it('returns null for labels the backend does not support', () => {
+    expect(toBackendJobStatus('Recheck')).toBeNull();
+    expect(toBackendJobStatus('Deleted')).toBeNull();
+  });
+
+  it('ignores inherited object keys instead of treating them as statuses', () => {
+    expect(toBackendJobStatus('constructor')).toBeNull();
+    expect(toBackendJobStatus('__proto__')).toBeNull();
+    expect(toUiJobStatus('constructor')).toBeNull();
+    expect(toUiJobStatus('toString')).toBeNull();
+    expect(mapBackendJob(backendJob({ workMode: 'constructor' })).mode).toBe('');
+  });
+});
+
+describe('mapBackendJob', () => {
+  it('maps the fields the table and modal read', () => {
+    const job = mapBackendJob(backendJob());
+    expect(job).toMatchObject({
+      id: 'job123',
+      job_id: 'job123',
+      jobTitle: 'Backend Engineer',
+      company: 'Acme',
+      mode: 'on-site',
+      status: 'Under Review',
+      postedDate: expect.stringMatching(/^2026-11-1[789]$/),
+      application: 7,
+      location: 'Pune, Maharashtra',
+      postType: 'Free',
+    });
+    expect(job.recruiter).toMatchObject({
+      name: 'Asha Rao',
+      email: 'asha@acme.com',
+      phone: '9999999999',
+    });
+  });
+
+  it('marks paid premium jobs as Paid', () => {
+    expect(mapBackendJob(backendJob({ isPaid: true, plan: 'PREMIUM' })).postType).toBe('Paid');
+  });
+
+  it('tolerates unpopulated company and recruiter references', () => {
+    const job = mapBackendJob(backendJob({ companyId: 'c1', recruiterId: 'r1' }));
+    expect(job.company).toBe('');
+    expect(job.recruiter.name).toBe('');
+  });
+});
+
+describe('mapBackendJobs', () => {
+  it('hides drafts and jobs awaiting payment from the admin list', () => {
+    const jobs = mapBackendJobs([
+      backendJob({ _id: 'a', status: 'DRAFT' }),
+      backendJob({ _id: 'b', status: 'PENDING_PAYMENT' }),
+      backendJob({ _id: 'c', status: 'PUBLISHED' }),
+    ]);
+    expect(jobs.map((j) => j.id)).toEqual(['c']);
+  });
+
+  it('returns an empty list for non-array input', () => {
+    expect(mapBackendJobs(undefined)).toEqual([]);
+  });
+});

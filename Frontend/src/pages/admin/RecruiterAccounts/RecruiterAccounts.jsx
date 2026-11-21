@@ -1,14 +1,51 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import toast from 'react-hot-toast';
 import StatsOverview from './Components/StatsOverview';
 import SearchFilterBar from './Components/SearchFilter';
 import RecruiterTable from './Components/RecruiterTable';
 import ViewRecruiterModal from './Components/ViewRecruiterModal';
 import RecruiterAccountDetails from './Components/RecruiterAccountDetails';
 import CommonPagination from '../../../components/admin/common/CommonPagination';
-import { recruiters as initialRecruiters } from './Components/recruiterData';
+import {
+  getAdminRecruiters,
+  getAdminRecruiterById,
+  updateAdminRecruiterStatus,
+} from '../../../services/admin/admin-recruiters';
+import {
+  mapBackendRecruiters,
+  mergeRecruiterDetails,
+  toBackendRecruiterStatus,
+  toUiRecruiterStatus,
+} from './utils/recruiterMapper';
+import { filterRecruiters, formatDate } from './utils/recruiterFilters';
+
+const PAGE_SIZE = 100; // backend maximum per request
+
+// Walks every backend page (the API caps a page at PAGE_SIZE) and returns all recruiters.
+const fetchAllRecruiters = async () => {
+  const recruiters = [];
+  let currentPage = 1;
+  let totalPages = 1;
+
+  while (currentPage <= totalPages) {
+    const res = await getAdminRecruiters({ page: currentPage, limit: PAGE_SIZE });
+    if (!res.success) {
+      return { recruiters: [], error: res.message || 'Failed to load recruiters' };
+    }
+    const payload = res.data?.data;
+    recruiters.push(...mapBackendRecruiters(payload?.recruiters));
+    totalPages = payload?.pagination?.totalPages || 1;
+    currentPage += 1;
+  }
+
+  return { recruiters, error: '' };
+};
 
 export default function RecruiterAccountStatus() {
-  const [data, setData] = useState(initialRecruiters);
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [locationFilter, setLocationFilter] = useState('All locations');
@@ -24,6 +61,30 @@ export default function RecruiterAccountStatus() {
   const [selectedRecruiter, setSelectedRecruiter] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState('list'); // 'list' | 'details'
+
+  // Load every recruiter page from the backend; filtering/pagination stay client-side.
+  useEffect(() => {
+    let isActive = true;
+
+    const load = async () => {
+      const result = await fetchAllRecruiters();
+      if (!isActive) return;
+      setData(result.recruiters);
+      setLoadError(result.error);
+      setIsLoading(false);
+    };
+    void load();
+
+    return () => {
+      isActive = false;
+    };
+  }, [reloadKey]);
+
+  const handleRetry = () => {
+    setIsLoading(true);
+    setLoadError('');
+    setReloadKey((key) => key + 1);
+  };
 
   // Extract unique locations and company sizes
   const locations = useMemo(() => {
@@ -64,100 +125,28 @@ export default function RecruiterAccountStatus() {
   }, [data]);
 
   // Filtered dataset
-  const filtered = useMemo(() => {
-    return data.filter((r) => {
-      // 1. Status Filter
-      if (statusFilter !== 'All') {
-        const normStatus = (r.status || '').toLowerCase();
-        if (
-          statusFilter === 'Incomplete profiles' &&
-          !normStatus.includes('incomplete')
-        ) {
-          return false;
-        }
-        if (
-          statusFilter === 'Pending verification' &&
-          !normStatus.includes('pending')
-        ) {
-          return false;
-        }
-        if (
-          statusFilter === 'Verified' &&
-          !normStatus.includes('verified') &&
-          !normStatus.includes('approved')
-        ) {
-          return false;
-        }
-        if (statusFilter === 'Rejected' && !normStatus.includes('rejected')) {
-          return false;
-        }
-        if (statusFilter === 'Blacklist' && !normStatus.includes('blacklist')) {
-          return false;
-        }
-      }
-
-      // 2. Location Filter
-      if (locationFilter !== 'All locations' && r.location !== locationFilter) {
-        return false;
-      }
-
-      // 3. Company Size Filter
-      if (sizeFilter !== 'All company sizes' && r.companySize !== sizeFilter) {
-        return false;
-      }
-
-      // 4. Creation Date Range Filter
-      if (startDate) {
-        const itemDate = r.accountCreationDate || '';
-        if (itemDate < startDate) return false;
-      }
-      if (endDate) {
-        const itemDate = r.accountCreationDate || '';
-        if (itemDate > endDate) return false;
-      }
-
-      // 5. Last Login Filter
-      if (lastLoginFilter !== 'Any last login') {
-        const login = r.lastLogin || '';
-        if (lastLoginFilter === 'Today' && !login.startsWith('2026-10-28'))
-          return false;
-        if (
-          lastLoginFilter === 'This Week' &&
-          !login.startsWith('2026-10-2') &&
-          !login.startsWith('2026-10-1')
-        )
-          return false;
-        if (lastLoginFilter === 'This Month' && !login.startsWith('2026-10'))
-          return false;
-        if (lastLoginFilter === 'Never' && login !== 'Never') return false;
-      }
-
-      // 6. Search Query
-      if (search.trim()) {
-        const q = search.trim().toLowerCase();
-        const matches =
-          r.company?.toLowerCase().includes(q) ||
-          r.name?.toLowerCase().includes(q) ||
-          r.uniqueId?.toLowerCase().includes(q) ||
-          r.email?.toLowerCase().includes(q) ||
-          r.mobile?.toLowerCase().includes(q) ||
-          r.location?.toLowerCase().includes(q) ||
-          r.designation?.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-
-      return true;
-    });
-  }, [
-    data,
-    statusFilter,
-    locationFilter,
-    sizeFilter,
-    startDate,
-    endDate,
-    lastLoginFilter,
-    search,
-  ]);
+  const filtered = useMemo(
+    () =>
+      filterRecruiters(data, {
+        statusFilter,
+        locationFilter,
+        sizeFilter,
+        startDate,
+        endDate,
+        lastLoginFilter,
+        search,
+      }),
+    [
+      data,
+      statusFilter,
+      locationFilter,
+      sizeFilter,
+      startDate,
+      endDate,
+      lastLoginFilter,
+      search,
+    ]
+  );
 
   // Pagination
   const pageCount = Math.max(1, Math.ceil(filtered.length / rowsPerPage));
@@ -176,28 +165,50 @@ export default function RecruiterAccountStatus() {
     setPage(1);
   };
 
-  // Status and Access Update Handlers
-  const handleUpdateStatus = (id, newStatus, newAccessStatus) => {
+  // Status and Access Update Handlers.
+  // Persists the verification status through the API and resolves to true on success.
+  const handleUpdateStatus = async (id, newStatus, newAccessStatus) => {
+    const current = data.find((r) => r.id === id);
+    const backendStatus = toBackendRecruiterStatus(newStatus);
+
+    if (!backendStatus || (current && newStatus === current.status)) {
+      toast.error(
+        newAccessStatus
+          ? 'Blocking or unblocking access is not supported yet'
+          : `"${newStatus}" is not supported yet`
+      );
+      return false;
+    }
+
+    const res = await updateAdminRecruiterStatus(id, backendStatus);
+    if (!res.success) {
+      toast.error(res.message || 'Failed to update recruiter status');
+      return false;
+    }
+
+    const savedStatus = res.data?.data?.accountStatus || backendStatus;
+    const uiStatus = toUiRecruiterStatus(savedStatus);
     setData((prev) =>
       prev.map((r) => {
-        if (r.id === id) {
-          const updated = {
-            ...r,
-            status: newStatus || r.status,
-            accessStatus: newAccessStatus || r.accessStatus,
-            accessBlocked:
-              newAccessStatus === 'Blocked' || newStatus === 'Blacklist',
-          };
-          if (selectedRecruiter && selectedRecruiter.id === id) {
-            setSelectedRecruiter(updated);
-          }
-          return updated;
+        if (r.id !== id) return r;
+        const updated = {
+          ...r,
+          status: uiStatus,
+          accountStatus: savedStatus,
+          accessStatus: newAccessStatus || r.accessStatus,
+          accessBlocked: false,
+        };
+        if (selectedRecruiter && selectedRecruiter.id === id) {
+          setSelectedRecruiter(updated);
         }
-        return r;
+        return updated;
       })
     );
+    toast.success(`Recruiter status updated to "${uiStatus}"`);
+    return true;
   };
 
+  // Local-only edits (e.g. admin notes) - there is no backend endpoint for these yet.
   const handleUpdateRecruiter = (updatedRecruiter) => {
     setData((prev) =>
       prev.map((r) => (r.id === updatedRecruiter.id ? updatedRecruiter : r))
@@ -205,18 +216,24 @@ export default function RecruiterAccountStatus() {
     setSelectedRecruiter(updatedRecruiter);
   };
 
-  const handleDeleteRecruiter = (id) => {
-    setData((prev) => prev.filter((r) => r.id !== id));
-    if (selectedRecruiter && selectedRecruiter.id === id) {
-      setSelectedRecruiter(null);
-      setViewMode('list');
-      setIsModalOpen(false);
-    }
+  // The backend has no recruiter delete endpoint, so nothing is removed.
+  const handleDeleteRecruiter = () => {
+    toast.error('Deleting a recruiter account is not supported yet');
   };
 
-  const handleView = (recruiter) => {
+  const handleView = async (recruiter) => {
     setSelectedRecruiter(recruiter);
     setViewMode('details');
+
+    // Enrich the list row with company details (location, industry, ...).
+    const res = await getAdminRecruiterById(recruiter.id);
+    if (res.success) {
+      const enriched = mergeRecruiterDetails(recruiter, res.data?.data);
+      setData((prev) => prev.map((r) => (r.id === enriched.id ? enriched : r)));
+      setSelectedRecruiter((current) =>
+        current && current.id === enriched.id ? { ...current, ...enriched, status: current.status } : current
+      );
+    }
   };
 
   // CSV Export handler
@@ -304,13 +321,33 @@ export default function RecruiterAccountStatus() {
 
       </div>
 
+      {loadError ? (
+        <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="font-medium underline underline-offset-2"
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+      {isLoading ? (
+        <p className="text-xs text-slate-500">Loading recruiter accounts...</p>
+      ) : null}
+
       {/* 4 KPI Cards */}
       <StatsOverview
         stats={{
           total: data.length,
-          createdToday: 2,
-          createdThisMonth: 6,
-          createdThisYear: data.length,
+          createdToday: data.filter((r) => r.accountCreationDate === formatDate(new Date())).length,
+          createdThisMonth: data.filter((r) =>
+            r.accountCreationDate.startsWith(formatDate(new Date()).slice(0, 7))
+          ).length,
+          createdThisYear: data.filter((r) =>
+            r.accountCreationDate.startsWith(String(new Date().getFullYear()))
+          ).length,
         }}
       />
 

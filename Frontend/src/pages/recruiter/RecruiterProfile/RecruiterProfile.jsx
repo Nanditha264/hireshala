@@ -227,7 +227,9 @@ const RecruiterProfile = () => {
   const recruiter = profileData.recruiterDetails;
   const company = profileData.companyDetails;
   const isVerified =
-    recruiter.isCompanyVerified || company.verificationStatus === "VERIFIED";
+    recruiter.accountStatus === "approved" ||
+    recruiter.isCompanyVerified ||
+    company.verificationStatus === "VERIFIED";
   const verificationLabel = isVerified
     ? "Verified"
     : formatStatusLabel(company.verificationStatus || recruiter.accountStatus);

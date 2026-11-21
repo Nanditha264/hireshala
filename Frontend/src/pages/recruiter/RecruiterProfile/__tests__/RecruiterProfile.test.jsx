@@ -76,6 +76,18 @@ describe("RecruiterProfile", () => {
     expect(screen.getAllByText("Action needed").length).toBeGreaterThan(0);
   });
 
+  it("shows Verified once the admin approved the recruiter, even if the company is still pending", async () => {
+    recruiterProfile.mockResolvedValue({
+      success: true,
+      data: { data: { ...recruiter, accountStatus: "approved", isCompanyVerified: false } },
+    });
+
+    render(<RecruiterProfile />);
+
+    expect((await screen.findAllByText("Verified")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("Under review")).toBeNull();
+  });
+
   it("shows masked ID and real company address", async () => {
     render(<RecruiterProfile />);
 

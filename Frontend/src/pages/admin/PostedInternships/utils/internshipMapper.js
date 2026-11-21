@@ -1,0 +1,95 @@
+import { formatStipendOrSalary } from "../../../../utils/helper/opportunityFormatter";
+import { lookup, toDateOnly } from "../../../../utils/helper/adminMapperUtils";
+
+/**
+ * Backend internship status -> label used by the Posted Internships UI.
+ * DRAFT and PENDING_PAYMENT are intentionally absent: those internships are not
+ * ready for admin review, so they are hidden from the admin list.
+ */
+const BACKEND_TO_UI_STATUS = {
+  UNDER_REVIEW: "Under Review",
+  PUBLISHED: "Live",
+  REJECTED: "Rejected",
+  ON_HOLD: "On Hold",
+  CLOSED: "Closed",
+};
+
+/**
+ * Status label chosen in the UI -> status accepted by
+ * PATCH /admin/internship-list/:id/status (PUBLISHED, REJECTED or ON_HOLD only).
+ * Labels with no backend equivalent ("Recheck", "Closed", "Deleted") resolve to null.
+ */
+const UI_TO_BACKEND_STATUS = {
+  live: "PUBLISHED",
+  approved: "PUBLISHED",
+  rejected: "REJECTED",
+  "on hold": "ON_HOLD",
+};
+
+const WORK_MODE_TO_UI = {
+  REMOTE: "remote",
+  HYBRID: "hybrid",
+  ONSITE: "on-site",
+};
+
+export const toBackendInternshipStatus = (uiStatus) =>
+  lookup(UI_TO_BACKEND_STATUS, String(uiStatus || "").trim().toLowerCase());
+
+export const toUiInternshipStatus = (backendStatus) =>
+  lookup(BACKEND_TO_UI_STATUS, backendStatus);
+
+/**
+ * Convert one internship returned by GET /admin/internship-list into the shape the
+ * Posted Internships table and modals already read.
+ */
+export const mapBackendInternship = (internship) => {
+  const recruiter =
+    internship.recruiterId && typeof internship.recruiterId === "object"
+      ? internship.recruiterId
+      : {};
+  const company =
+    internship.companyId && typeof internship.companyId === "object"
+      ? internship.companyId
+      : {};
+  const id = String(internship._id || internship.id);
+  const isManaged = internship.postedByType === "MANAGED_BY_HIRESHALA";
+  const recruiterName = [recruiter.firstName, recruiter.lastName].filter(Boolean).join(" ");
+
+  return {
+    id,
+    uniqueId: `INT-${id.slice(-6).toUpperCase()}`,
+    title: internship.title || "",
+    company: company.organizationName || "",
+    mode: lookup(WORK_MODE_TO_UI, internship.workMode) || "",
+    duration: internship.internshipDuration || "",
+    stipend: formatStipendOrSalary(internship.stipend, "", internship.internshipType),
+    location: internship.location || "",
+    postedDate: toDateOnly(internship.createdAt),
+    applicationEndDate: toDateOnly(internship.applicationDeadline),
+    application: internship.applicationCount ?? 0,
+    status: toUiInternshipStatus(internship.status),
+    postType: internship.isPaid || String(internship.plan).toUpperCase() === "PREMIUM" ? "Paid" : "Free",
+    isManaged,
+    recruiterID: String(recruiter._id || ""),
+    recruiterName,
+    email: recruiter.personalEmail || "",
+    mobile: recruiter.contactNumber || "",
+    recruiter: {
+      id: String(recruiter._id || ""),
+      name: recruiterName,
+      role: recruiter.designation || "",
+      email: recruiter.personalEmail || "",
+      phone: recruiter.contactNumber || "",
+      isManaged,
+    },
+  };
+};
+
+/**
+ * Map the GET /admin/internship-list payload to UI internships, dropping anything
+ * that is not reviewable by an admin (drafts, internships awaiting payment).
+ */
+export const mapBackendInternships = (internships) =>
+  (Array.isArray(internships) ? internships : [])
+    .map(mapBackendInternship)
+    .filter((internship) => internship.status !== null);

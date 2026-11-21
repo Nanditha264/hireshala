@@ -1,0 +1,174 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import StatsSection from '../components/StatsSection';
+import ViewInternshipModal from '../components/ViewInternshipModal';
+import InternshipTable from '../components/InternshipTable';
+
+vi.mock('../../../../components/admin/common', () => ({
+  AdminStatsGrid: ({ stats }) => (
+    <div>
+      {stats.map((stat) => (
+        <span key={stat.title} data-testid={stat.title}>
+          {stat.value}
+        </span>
+      ))}
+    </div>
+  ),
+}));
+
+describe('StatsSection', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('counts internships posted today, this month and this year from real dates', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 20, 12, 0, 0));
+
+    const internships = [
+      { postedDate: '2026-11-20' },
+      { postedDate: '2026-11-02' },
+      { postedDate: '2026-03-15' },
+      { postedDate: '2025-12-31' },
+      { postedDate: '' },
+    ];
+
+    render(<StatsSection internships={internships} />);
+
+    expect(screen.getByTestId('Total Internships').textContent).toBe('5');
+    expect(screen.getByTestId('Posted Today').textContent).toBe('1');
+    expect(screen.getByTestId('Posted This Month').textContent).toBe('2');
+    expect(screen.getByTestId('Posted This Year').textContent).toBe('3');
+  });
+
+  it('shows zeros when there are no internships instead of fake numbers', () => {
+    render(<StatsSection />);
+
+    expect(screen.getByTestId('Total Internships').textContent).toBe('0');
+    expect(screen.getByTestId('Posted Today').textContent).toBe('0');
+    expect(screen.getByTestId('Posted This Month').textContent).toBe('0');
+    expect(screen.getByTestId('Posted This Year').textContent).toBe('0');
+  });
+});
+
+describe('ViewInternshipModal status actions', () => {
+  const internship = {
+    id: 'i1',
+    title: 'Frontend Intern',
+    company: 'Acme',
+    status: 'Under Review',
+    recruiter: { name: 'Asha Rao' },
+  };
+
+  const setup = (onStatusChange) => {
+    const onClose = vi.fn();
+    render(
+      <ViewInternshipModal
+        isOpen
+        onClose={onClose}
+        internship={internship}
+        onStatusChange={onStatusChange}
+        onOpenApplications={vi.fn()}
+      />
+    );
+    return { onClose };
+  };
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('closes after the status change is saved', async () => {
+    const onStatusChange = vi.fn().mockResolvedValue(true);
+    const { onClose } = setup(onStatusChange);
+
+    fireEvent.click(screen.getByText('✓ Approve / Live'));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onStatusChange).toHaveBeenCalledWith('i1', 'Live');
+  });
+
+  it('stays open when the status change fails', async () => {
+    const onStatusChange = vi.fn().mockResolvedValue(false);
+    const { onClose } = setup(onStatusChange);
+
+    fireEvent.click(screen.getByText('Reject'));
+
+    await waitFor(() => expect(onStatusChange).toHaveBeenCalledWith('i1', 'Rejected'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('asks for confirmation before deleting and closes once saved', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const onStatusChange = vi.fn().mockResolvedValue(true);
+    const { onClose } = setup(onStatusChange);
+
+    fireEvent.click(screen.getByText('Delete post'));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onStatusChange).toHaveBeenCalledWith('i1', 'Deleted');
+  });
+
+  it('does nothing when the delete confirmation is cancelled', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const onStatusChange = vi.fn();
+    const { onClose } = setup(onStatusChange);
+
+    fireEvent.click(screen.getByText('Delete post'));
+
+    expect(onStatusChange).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('does not throw when no status handler is provided', async () => {
+    const { onClose } = setup(undefined);
+
+    fireEvent.click(screen.getByText('On hold'));
+
+    await Promise.resolve();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('InternshipTable data source', () => {
+  const internship = {
+    id: 'i1',
+    uniqueId: 'INT-00ABCD',
+    title: 'Frontend Intern',
+    company: 'Acme',
+    mode: 'remote',
+    status: 'Under Review',
+    postedDate: '2026-11-18',
+    recruiterName: 'Asha Rao',
+    recruiter: { name: 'Asha Rao', email: 'asha@acme.com' },
+  };
+
+  it('shows a loading message while internships are being fetched', () => {
+    render(<InternshipTable internships={[]} isLoading />);
+
+    expect(screen.getByText('Loading internship posts...')).toBeTruthy();
+  });
+
+  it('shows the empty state instead of fake rows when there are no internships', () => {
+    render(<InternshipTable internships={[]} />);
+
+    expect(
+      screen.getByText('No internship posts found matching your search and filter criteria.')
+    ).toBeTruthy();
+  });
+
+  it('renders the internships it is given', () => {
+    render(<InternshipTable internships={[internship]} />);
+
+    expect(screen.getByText('Frontend Intern')).toBeTruthy();
+    expect(screen.getByText('Asha Rao')).toBeTruthy();
+  });
+
+  it('defaults to an empty list when no internships prop is passed', () => {
+    render(<InternshipTable />);
+
+    expect(
+      screen.getByText('No internship posts found matching your search and filter criteria.')
+    ).toBeTruthy();
+  });
+});

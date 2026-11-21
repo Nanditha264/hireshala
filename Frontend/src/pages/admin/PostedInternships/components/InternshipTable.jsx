@@ -34,6 +34,7 @@ const parseDate = (dStr) => {
 export default function InternshipTable({
   internships = [],
   onStatusChange,
+  isLoading = false,
 }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusTab, setStatusTab] = useState('All');
@@ -608,7 +609,9 @@ export default function InternshipTable({
                   colSpan={15}
                   className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
                 >
-                  No internship posts found matching your search and filter criteria.
+                  {isLoading
+                    ? 'Loading internship posts...'
+                    : 'No internship posts found matching your search and filter criteria.'}
                 </td>
               </tr>
             ) : (

@@ -43,7 +43,6 @@ const RecuriterDashboard = () => {
 
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [verificationProgress] = useState(70);
 
   const [stats, setStats] = useState({
     activeOpportunities: 0,
@@ -417,7 +416,7 @@ const RecuriterDashboard = () => {
       />
 
       {/* 2. Enterprise Verification Banner */}
-      <VerificationBanner progress={verificationProgress} />
+      <VerificationBanner />
 
       {/* 3. Top 4 Stats Cards */}
       <DashboardStats stats={stats} loading={loading} />
