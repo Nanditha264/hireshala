@@ -10,6 +10,7 @@ import enrollmentManagementRoutes from "./enrollment-management/index.js";
 import { signupAdminController } from "./controllers/signup.controller.js";
 import { adminSignupSchema } from "./validations/signup.validation.js";
 import { validate } from "../../middlewares/validate.middleware.js";
+import { ROLES } from "../../constants/roles.constant.js";
 import { requireAdminModulePermission, adminMiddleware } from "../../middlewares/admin.middleware.js";
 import CareerGuidanceManagementRouter from "./career-guidance-management/routes/career-guidance-management.routes.js";
 import JobManagementRouter from "./job-management/routes/job-management.routes.js";
@@ -99,7 +100,9 @@ router.use("/recruiter-management",
       return next();
     }
 
-    return authMiddleware(req, res, () => {
+    return authMiddleware(req, res, (authError) => {
+      // Authentication failures must stop here (401), never fall through to the permission check.
+      if (authError) return next(authError);
       if (req.user?.role === "admin" || req.user?.role === ROLES.ADMIN) return next();
       return requireAdminModulePermission("recruiter-account-management")(req, res, next);
     });

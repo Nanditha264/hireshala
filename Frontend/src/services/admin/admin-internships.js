@@ -1,0 +1,42 @@
+import PrivateApi from "../../utils/privateApi";
+import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
+
+/**
+ * Fetch one page of internships for the Admin "Posted Internships" page.
+ * Endpoint: GET /api/v1/admin/internship-list
+ * The backend paginates (max 50 per page) and returns { stats, internships, pagination }.
+ * Errors are surfaced by the calling page, so the global error toast is skipped.
+ * @param {Object} params - { page, limit (max 50), search, status, workMode }
+ */
+export async function getAdminInternships(params = {}) {
+  try {
+    const response = await PrivateApi.get("/admin/internship-list", {
+      params,
+      skipToast: true,
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error("Failed to fetch admin internships:", error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Update the review status of an internship (admin only).
+ * Endpoint: PATCH /api/v1/admin/internship-list/:id/status
+ * @param {string} internshipId
+ * @param {string} status - PUBLISHED | REJECTED | ON_HOLD
+ */
+export async function updateAdminInternshipStatus(internshipId, status) {
+  try {
+    const response = await PrivateApi.patch(
+      `/admin/internship-list/${internshipId}/status`,
+      { status },
+      { skipToast: true },
+    );
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to update internship ${internshipId} status:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}

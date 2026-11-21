@@ -22,4 +22,6 @@ import "./recruiter-profile-completion.test.js";
 import "./company-pending-update.test.js";
 import "./recruiter-profile-service.test.js";
 import "./internship-posting-gate.test.js";
+import "./admin-recruiter-management-auth.test.js";
+import "./admin-internship-list.test.js";
 import "./company-service-helpers.test.js";

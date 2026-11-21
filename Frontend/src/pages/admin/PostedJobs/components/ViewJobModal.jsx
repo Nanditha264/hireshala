@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { X } from 'lucide-react';
-import toast from 'react-hot-toast';
 
 export default function ViewJobModal({
   isOpen,
@@ -104,20 +103,17 @@ export default function ViewJobModal({
     job.additionalInfo ||
     'Candidates are encouraged to link their GitHub, portfolio, or past live projects.';
 
-  const handleUpdateStatus = (newStatus) => {
-    if (onStatusChange) {
-      onStatusChange(job.job_id || job.id, newStatus);
-    }
-    toast.success(`Job status changed to "${newStatus}"`);
+  // The parent persists the change and shows its own success/error toast;
+  // close the modal only once the change was actually saved.
+  const handleUpdateStatus = async (newStatus) => {
+    const saved = await onStatusChange?.(job.job_id || job.id, newStatus);
+    if (saved) onClose();
   };
 
-  const handleDeletePost = () => {
+  const handleDeletePost = async () => {
     if (window.confirm('Are you sure you want to delete this job post?')) {
-      if (onStatusChange) {
-        onStatusChange(job.job_id || job.id, 'Deleted');
-      }
-      toast.success('Job post deleted');
-      onClose();
+      const saved = await onStatusChange?.(job.job_id || job.id, 'Deleted');
+      if (saved) onClose();
     }
   };
 

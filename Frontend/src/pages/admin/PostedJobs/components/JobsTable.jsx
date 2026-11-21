@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Search, ChevronDown, X, RotateCcw, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { jobsData as initialJobsData } from './mock.js';
 import ViewJobModal from './ViewJobModal';
 import JobApplicationsModal from './JobApplicationsModal';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
@@ -33,10 +32,11 @@ const parseDate = (dStr) => {
 };
 
 export default function JobsTable({
-  jobs = initialJobsData,
+  jobs = [],
   onStatusChange,
+  isLoading = false,
 }) {
-  const dataSource = jobs && jobs.length > 0 ? jobs : initialJobsData;
+  const dataSource = jobs;
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusTab, setStatusTab] = useState('All');
@@ -620,7 +620,9 @@ export default function JobsTable({
                   colSpan={14}
                   className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
                 >
-                  No job posts found matching your search and filter criteria.
+                  {isLoading
+                    ? 'Loading job posts...'
+                    : 'No job posts found matching your search and filter criteria.'}
                 </td>
               </tr>
             ) : (

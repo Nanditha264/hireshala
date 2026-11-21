@@ -5,56 +5,97 @@
  * - Metric stats cards, responsive table with horizontal touch/mouse drag,
  *   search & filter controls, and Internship Details popup modal
  * =========================================================================
+ * The list and status changes are served by the real admin API
+ * (GET /admin/internship-list, PATCH /admin/internship-list/:id/status).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import StatsSection from './components/StatsSection';
 import InternshipTable from './components/InternshipTable';
-import { internshipsData } from './components/mock';
+import {
+    getAdminInternships,
+    updateAdminInternshipStatus,
+} from '../../../services/admin/admin-internships';
+import {
+    mapBackendInternships,
+    toBackendInternshipStatus,
+    toUiInternshipStatus,
+} from './utils/internshipMapper';
+
+const PAGE_SIZE = 50; // backend maximum per request
+
+// Walks every backend page (the API caps a page at PAGE_SIZE) and returns all internships.
+const fetchAllInternships = async () => {
+    const internships = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    while (currentPage <= totalPages) {
+        const res = await getAdminInternships({ page: currentPage, limit: PAGE_SIZE });
+        if (!res.success) {
+            return { internships: [], error: res.message || 'Failed to load internships' };
+        }
+        const payload = res.data?.data;
+        internships.push(...mapBackendInternships(payload?.internships));
+        totalPages = payload?.pagination?.totalPages || 1;
+        currentPage += 1;
+    }
+
+    return { internships, error: '' };
+};
 
 const InternshipPostListing = () => {
-    const [internships, setInternships] = useState(internshipsData);
-    const isLoading = false;
+    const [internships, setInternships] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState('');
+    const [reloadKey, setReloadKey] = useState(0);
 
-    /* 
-     * Ready for API Integration:
-     * When your backend endpoint is ready, simply uncomment the useEffect hook below:
-     * 
-     * useEffect(() => {
-     *     const fetchInternships = async () => {
-     *         try {
-     *             setIsLoading(true);
-     *             const response = await axios.get('/api/admin/internships');
-     *             if (response.data && response.data.data) {
-     *                 setInternships(response.data.data);
-     *             }
-     *         } catch (error) {
-     *             console.error('Error fetching internships:', error);
-     *             toast.error('Failed to load internships');
-     *         } finally {
-     *             setIsLoading(false);
-     *         }
-     *     };
-     *     fetchInternships();
-     * }, []);
+    useEffect(() => {
+        let isActive = true;
+
+        const load = async () => {
+            const result = await fetchAllInternships();
+            if (!isActive) return;
+            setInternships(result.internships);
+            setLoadError(result.error);
+            setIsLoading(false);
+        };
+        void load();
+
+        return () => {
+            isActive = false;
+        };
+    }, [reloadKey]);
+
+    const handleRetry = () => {
+        setIsLoading(true);
+        setLoadError('');
+        setReloadKey((key) => key + 1);
+    };
+
+    /**
+     * Persist a status change chosen in the UI (Live / Rejected / On Hold ...).
+     * Resolves to true when the backend accepted the change.
      */
-
     const handleStatusChange = async (id, newStatus) => {
-        // Optimistic UI state update (supports both id and MongoDB _id)
-        setInternships(prev =>
-            prev.map(item => ((item.id === id || item._id === id) ? { ...item, status: newStatus } : item))
-        );
-        toast.success(`Internship status updated to "${newStatus}"`);
+        const backendStatus = toBackendInternshipStatus(newStatus);
+        if (!backendStatus) {
+            toast.error(`"${newStatus}" is not supported yet`);
+            return false;
+        }
 
-        /* 
-         * API Status Update:
-         * try {
-         *     await axios.patch(`/api/admin/internships/${id}/status`, { status: newStatus });
-         * } catch (error) {
-         *     console.error('Error updating status:', error);
-         *     toast.error('Failed to update status on server');
-         * }
-         */
+        const res = await updateAdminInternshipStatus(id, backendStatus);
+        if (!res.success) {
+            toast.error(res.message || 'Failed to update internship status');
+            return false;
+        }
+
+        const updatedStatus = toUiInternshipStatus(res.data?.data?.status) || newStatus;
+        setInternships((prev) =>
+            prev.map((item) => (item.id === id ? { ...item, status: updatedStatus } : item))
+        );
+        toast.success(`Internship status updated to "${updatedStatus}"`);
+        return true;
     };
 
     return (
@@ -63,6 +104,19 @@ const InternshipPostListing = () => {
             <h1 className="md:hidden text-lg sm:text-xl font-semibold text-slate-800 tracking-tight">
                 Posted Internships
             </h1>
+
+            {loadError ? (
+                <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    <span>{loadError}</span>
+                    <button
+                        type="button"
+                        onClick={handleRetry}
+                        className="font-medium underline underline-offset-2"
+                    >
+                        Retry
+                    </button>
+                </div>
+            ) : null}
 
             <StatsSection internships={internships} />
             <InternshipTable

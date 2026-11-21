@@ -1,0 +1,69 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import PrivateApi from '../../../utils/privateApi';
+import { getAdminJobs, updateAdminJobStatus } from '../admin-jobs';
+
+vi.mock('../../../utils/privateApi', () => ({
+  default: {
+    get: vi.fn(),
+    patch: vi.fn(),
+  },
+}));
+
+describe('admin-jobs service', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  describe('getAdminJobs', () => {
+    it('requests the admin job list and skips the global error toast', async () => {
+      PrivateApi.get.mockResolvedValue({ data: { data: [{ _id: '1' }] } });
+
+      const res = await getAdminJobs({ status: 'UNDER_REVIEW' });
+
+      expect(PrivateApi.get).toHaveBeenCalledWith('/admin/jobs', {
+        params: { status: 'UNDER_REVIEW' },
+        skipToast: true,
+      });
+      expect(res.success).toBe(true);
+      expect(res.data.data).toHaveLength(1);
+    });
+
+    it('returns an error response when the request fails', async () => {
+      PrivateApi.get.mockRejectedValue({
+        response: { data: { message: 'Forbidden' } },
+      });
+
+      const res = await getAdminJobs();
+
+      expect(res.success).toBe(false);
+      expect(res.message).toBe('Forbidden');
+    });
+  });
+
+  describe('updateAdminJobStatus', () => {
+    it('patches the job status', async () => {
+      PrivateApi.patch.mockResolvedValue({ data: { data: { status: 'PUBLISHED' } } });
+
+      const res = await updateAdminJobStatus('job1', 'PUBLISHED');
+
+      expect(PrivateApi.patch).toHaveBeenCalledWith(
+        '/admin/jobs/job1',
+        { status: 'PUBLISHED' },
+        { skipToast: true }
+      );
+      expect(res.success).toBe(true);
+    });
+
+    it('surfaces the backend message on failure', async () => {
+      PrivateApi.patch.mockRejectedValue({
+        response: { data: { message: 'Recruiter must be approved first.' } },
+      });
+
+      const res = await updateAdminJobStatus('job1', 'PUBLISHED');
+
+      expect(res.success).toBe(false);
+      expect(res.message).toBe('Recruiter must be approved first.');
+    });
+  });
+});

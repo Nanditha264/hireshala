@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { X } from 'lucide-react';
-import toast from 'react-hot-toast';
 
 export default function ViewInternshipModal({
   isOpen,
@@ -92,20 +91,17 @@ export default function ViewInternshipModal({
     internship.additionalInfo ||
     'Work samples are welcome.';
 
-  const handleUpdateStatus = (newStatus) => {
-    if (onStatusChange) {
-      onStatusChange(internship.id, newStatus);
-    }
-    toast.success(`Internship status changed to "${newStatus}"`);
+  // The parent persists the change and shows its own success/error toast;
+  // close the modal only once the change was actually saved.
+  const handleUpdateStatus = async (newStatus) => {
+    const saved = await onStatusChange?.(internship.id, newStatus);
+    if (saved) onClose();
   };
 
-  const handleDeletePost = () => {
+  const handleDeletePost = async () => {
     if (window.confirm('Are you sure you want to delete this internship post?')) {
-      if (onStatusChange) {
-        onStatusChange(internship.id, 'Deleted');
-      }
-      toast.success('Internship post deleted');
-      onClose();
+      const saved = await onStatusChange?.(internship.id, 'Deleted');
+      if (saved) onClose();
     }
   };
 
