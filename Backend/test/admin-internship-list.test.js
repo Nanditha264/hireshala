@@ -126,6 +126,7 @@ test("admin list includes internships that are not live yet (under review)", asy
   assert.ok(seen.query.status.$in.includes("UNDER_REVIEW"));
   assert.ok(seen.query.status.$in.includes("PUBLISHED"));
   assert.ok(seen.query.status.$in.includes("CLOSED"));
+  assert.deepEqual(seen.query.postedByType, { $ne: "MANAGED_BY_HIRESHALA" });
 });
 
 test("admin list keeps drafts and unpaid posts out unless asked for them", async () => {
@@ -178,6 +179,7 @@ test("admin stats count under-review internships instead of ignoring them", asyn
   const match = pipeline[0].$match;
   assert.equal(match.isActive, undefined);
   assert.ok(match.status.$in.includes("UNDER_REVIEW"));
+  assert.deepEqual(match.postedByType, { $ne: "MANAGED_BY_HIRESHALA" });
   assert.deepEqual(stats, {
     totalInternships: 0,
     approved: 0,

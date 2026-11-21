@@ -6,7 +6,8 @@ const escapeRegExp = (value) =>
 
 export const buildJobQuery = (query) => {
     const { status , workMode , jobType , search } = query;
-    const queryObject = {};
+    // Managed (premium) jobs have their own section; only company-posted jobs show here.
+    const queryObject = { postedByType: { $ne: "MANAGED_BY_HIRESHALA" } };
 
     if (status) {
         queryObject.status = status;
