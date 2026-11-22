@@ -1,6 +1,15 @@
 import API from "../../utils/api";
 import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 
+
+function toCount(value) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new Error("Student count must be a whole number of at least 1");
+  }
+  return n;
+}
+
 function buildPayload(data) {
   let courses = [];
   if(Array.isArray(data.coursesOffered)){
@@ -30,10 +39,10 @@ function buildPayload(data) {
     coordinatorContactNumber: String(
       data.coordinatorContactNumber ?? data.coordinatorContact ?? ""
     ).trim(),
-    studentsReadyForPlacement: Number(
+    studentsReadyForPlacement: toCount(
       data.studentsReadyForPlacement ?? data.placementStrength ?? 0
     ),
-    studentsReadyForInternship: Number(
+    studentsReadyForInternship: toCount(
       data.studentsReadyForInternship ?? data.internshipStrength ?? 0
     ),
     requirements: Array.isArray(data.requirements) ? data.requirements : [],

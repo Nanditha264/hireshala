@@ -99,22 +99,42 @@ describe("collegeEnquiry service", () => {
       expect(payload.studentsReadyForInternship).toBe(7);
     });
 
-    it("applies defaults for an empty form", async () => {
-      await createCollegeEnquiry({});
+    // it("applies defaults for an empty form", async () => {
+    //   await createCollegeEnquiry({});
 
-      const payload = API.post.mock.calls[0][1];
-      expect(payload.coursesOffered).toEqual([]);
-      expect(payload.collegeContactNumber).toBe("");
-      expect(payload.tpoContactNumber).toBe("");
-      expect(payload.coordinatorContactNumber).toBe("");
-      expect(payload.studentsReadyForPlacement).toBe(0);
-      expect(payload.studentsReadyForInternship).toBe(0);
-      expect(payload.requirements).toEqual([]);
-      expect(payload).not.toHaveProperty("additionalRequirements");
-    });
+    //   const payload = API.post.mock.calls[0][1];
+    //   expect(payload.coursesOffered).toEqual([]);
+    //   expect(payload.collegeContactNumber).toBe("");
+    //   expect(payload.tpoContactNumber).toBe("");
+    //   expect(payload.coordinatorContactNumber).toBe("");
+    //   expect(payload.studentsReadyForPlacement).toBe(0);
+    //   expect(payload.studentsReadyForInternship).toBe(0);
+    //   expect(payload.requirements).toEqual([]);
+    //   expect(payload).not.toHaveProperty("additionalRequirements");
+    // });
+
+    it("throws and does not post when the student counts are missing", async () => {
+  await expect(createCollegeEnquiry({})).rejects.toThrow("Student count");
+  expect(API.post).not.toHaveBeenCalled();
+});
+
+it("rejects a student count of 0", async () => {
+  await expect(
+    createCollegeEnquiry({ ...fullForm, studentsReadyForPlacement: 0 })
+  ).rejects.toThrow("Student count");
+});
+
+it("rejects a decimal student count", async () => {
+  await expect(
+    createCollegeEnquiry({ ...fullForm, studentsReadyForInternship: "2.5" })
+  ).rejects.toThrow("Student count");
+});
 
     it("adds the other course when no courses are selected", async () => {
-      await createCollegeEnquiry({ otherCourse: " Law " });
+      await createCollegeEnquiry({ ...fullForm,
+        coursesOffered: undefined,
+        otherCourse: " Law ",
+       });
 
       expect(API.post.mock.calls[0][1].coursesOffered).toEqual(["Law"]);
     });
@@ -122,7 +142,7 @@ describe("collegeEnquiry service", () => {
     it("throws when the request fails", async () => {
       API.post.mockRejectedValue(new Error("fail"));
 
-      await expect(createCollegeEnquiry({})).rejects.toThrow("fail");
+      await expect(createCollegeEnquiry(fullForm)).rejects.toThrow("fail");
     });
   });
 

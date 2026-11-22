@@ -5,6 +5,7 @@ import { ROLES } from "../../../constants/roles.constant.js";
 
 import Company, { COMPANY_VERIFICATION_STATUS } from "../models/company.model.js";
 import { validateWebsiteLogoPayload } from "../utils/websiteLogo.validation.js";
+import { calculateCompanyCompletion } from "../../recruiter/helper/profileCompletion.helper.js";
 
 import {
   /* ------------------------------------------------------------------------ */
@@ -357,6 +358,124 @@ export const createAndLinkPendingCompany = async ({ Recruiter, recruiter, payloa
   return formatCompanyDetails(created);
 };
 
+// Details a recruiter may fill in on a verified company that is missing them.
+const FILLABLE_COMPANY_FIELDS = [
+  "officialEmail",
+  "contactNumber",
+  "industry",
+  "companySize",
+  "headquartersLocation",
+  "fullAddress",
+  "website",
+  "whatsappNumber",
+  "companyType",
+  "companyDescription",
+  "registrationNumber",
+  "cinNumber",
+  "yearFounded",
+  "linkedin",
+  "instagram",
+  "twitter",
+  "facebook",
+];
+
+// Fields a typed payload may never set: status and ownership are controlled by the server.
+const PROTECTED_COMPANY_FIELDS = ["verificationStatus", "createdBy", "createdByModel", "recruiterId"];
+
+const withoutKeys = (source, keys) =>
+  Object.fromEntries(Object.entries(source).filter(([key]) => !keys.includes(key)));
+
+// Value the signup flow stores before a recruiter has entered the real one.
+const PLACEHOLDER_VALUES = { contactNumber: "0000000000" };
+
+const isBlank = (value, field) => {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed === "" || trimmed === PLACEHOLDER_VALUES[field];
+  }
+  return !value;
+};
+
+/*
+ * A company whose required details are all filled is locked: recruiters cannot change
+ * it any more, only an admin can. Placeholder values do not count as filled.
+ */
+export const isCompanyDetailsLocked = (company) => {
+  const effective = { ...(company?.toObject ? company.toObject() : company) };
+  if (isBlank(effective.contactNumber, "contactNumber")) effective.contactNumber = "";
+  return calculateCompanyCompletion(effective).completed;
+};
+
+const isCompanyCreator = (company, recruiter) =>
+  company.createdByModel === "Recruiter" &&
+  Boolean(company.createdBy) &&
+  String(company.createdBy) === String(recruiter?._id);
+
+/*
+ * Save the details a recruiter typed for a company, following the lock rule:
+ *  - filled company        -> nothing changes (admin only)
+ *  - the recruiter who created it, still incomplete -> may complete and correct it
+ *  - any other recruiter, still incomplete -> may only fill the empty fields
+ * The verification status is never changed here.
+ */
+export const applyRecruiterCompanyDetails = async (company, payload, recruiter) => {
+  if (isCompanyDetailsLocked(company)) return company;
+
+  if (isCompanyCreator(company, recruiter)) {
+    const details = withoutKeys(payload, PROTECTED_COMPANY_FIELDS);
+    return (
+      (await updateCompany(company._id, {
+        ...details,
+        verificationStatus: company.verificationStatus,
+      })) || company
+    );
+  }
+
+  return await fillMissingCompanyDetails(company, payload);
+};
+
+/*
+ * A verified company can be linked by a recruiter but still lack details (for example
+ * one created by an admin). Fill only the empty fields from what the recruiter typed.
+ * Existing values and the verification status are never changed.
+ */
+export const fillMissingCompanyDetails = async (company, payload) => {
+  const fill = {};
+  for (const field of FILLABLE_COMPANY_FIELDS) {
+    if (isBlank(company[field], field) && !isBlank(payload[field], field)) {
+      fill[field] = typeof payload[field] === "string" ? payload[field].trim() : payload[field];
+    }
+  }
+  if (Object.keys(fill).length === 0) return company;
+
+  return (await updateCompany(company._id, fill)) || company;
+};
+
+/*
+ * Finds the one company stored under this name (case and extra spaces ignored).
+ * A verified company wins over a pending one; rejected companies are never matched.
+ */
+export const findExistingCompanyByName = async (name) => {
+  const normalized = normalizeCompanyName(name);
+  if (!normalized) return null;
+
+  const escapedWords = normalized
+    .split(" ")
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const organizationName = { $regex: new RegExp(`^${escapedWords.join(String.raw`\s+`)}$`, "i") };
+
+  const verified = await Company.findOne({
+    organizationName,
+    verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+  });
+  if (verified) return verified;
+
+  return await Company.findOne({
+    organizationName,
+    verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+  });
+};
+
 export const resolveUnlistedCompany = async ({ Recruiter, recruiter, payload, normalizedName }) =>
   withNormalizedNameLock(normalizedName, async () => {
     const escaped = normalizedName.replace(
@@ -376,7 +495,9 @@ export const resolveUnlistedCompany = async ({ Recruiter, recruiter, payload, no
         companyId: existingVerified._id,
         matchedName: existingVerified.organizationName,
       });
-      return formatCompanyDetails(existingVerified);
+      return formatCompanyDetails(
+        await applyRecruiterCompanyDetails(existingVerified, payload, recruiter),
+      );
     }
 
     const existingPending = await Company.findOne({
@@ -384,13 +505,7 @@ export const resolveUnlistedCompany = async ({ Recruiter, recruiter, payload, no
       verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
     });
     if (existingPending) {
-      const updatedPending = await updateCompany(existingPending._id, {
-        ...payload,
-        verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
-      });
-      if (!updatedPending) {
-        throw new ApiError(500, "Failed to update company details");
-      }
+      const updatedPending = await applyRecruiterCompanyDetails(existingPending, payload, recruiter);
       await linkRecruiterToCompany(Recruiter, recruiter._id, updatedPending);
       logger.info("Recruiter linked to existing pending company via normalized name match", {
         recruiterId: recruiter._id,
@@ -402,7 +517,7 @@ export const resolveUnlistedCompany = async ({ Recruiter, recruiter, payload, no
 
     const recruiterCompany = await findCompanyByRecruiterId(recruiter._id);
     if (recruiterCompany?.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
-      const updatedRecCompany = await updateCompany(recruiterCompany._id, payload);
+      const updatedRecCompany = await applyRecruiterCompanyDetails(recruiterCompany, payload, recruiter);
       await linkRecruiterToCompany(Recruiter, recruiter._id, updatedRecCompany);
       return formatCompanyDetails(updatedRecCompany);
     }
@@ -436,7 +551,9 @@ export const createCompanyService = async (companyData, recruiterId) => {
         normalizeCompanyName(targetName) === normalizeCompanyName(existingName);
       if (isMatch) {
         await linkRecruiterToCompany(Recruiter, recruiter._id, selectedCompany);
-        return formatCompanyDetails(selectedCompany);
+        return formatCompanyDetails(
+          await applyRecruiterCompanyDetails(selectedCompany, payload, recruiter),
+        );
       }
       delete payload.companyId;
     }
@@ -450,7 +567,7 @@ export const createCompanyService = async (companyData, recruiterId) => {
 
     const recruiterCompany = await findCompanyByRecruiterId(recruiter._id);
     if (recruiterCompany?.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING) {
-      const updated = await updateCompany(recruiterCompany._id, payload);
+      const updated = await applyRecruiterCompanyDetails(recruiterCompany, payload, recruiter);
       return formatCompanyDetails(updated);
     }
 
@@ -1156,6 +1273,35 @@ export const createAdminCompanyService = async (companyData, adminId) => {
       // ONLY auto-verify for the designated managed/premium recruiter account
       if (isManagedAccount) {
         initialVerificationStatus = COMPANY_VERIFICATION_STATUS.VERIFIED;
+      }
+    }
+
+    /*
+     * One record per company: if a company with this name already exists (verified or
+     * pending), reuse it instead of storing a second one. Companies assigned to a
+     * specific recruiter keep the existing behaviour.
+     */
+    if (!payload.recruiterId) {
+      const existing = await findExistingCompanyByName(payload.organizationName);
+      if (existing) {
+        // An admin may change a company's details (recruiters cannot once it is filled).
+        // The stored company name is kept as it is.
+        const typed = withoutKeys(payload, [...PROTECTED_COMPANY_FIELDS, "organizationName"]);
+        const changes = Object.fromEntries(
+          Object.entries(typed).filter(([, value]) => !isBlank(value)),
+        );
+        const shouldVerify =
+          existing.verificationStatus === COMPANY_VERIFICATION_STATUS.PENDING &&
+          initialVerificationStatus === COMPANY_VERIFICATION_STATUS.VERIFIED;
+        if (shouldVerify) {
+          changes.verificationStatus = COMPANY_VERIFICATION_STATUS.VERIFIED;
+        }
+
+        const updated =
+          Object.keys(changes).length > 0
+            ? await updateCompany(existing._id, changes)
+            : existing;
+        return formatCompanyDetails(updated || existing);
       }
     }
 

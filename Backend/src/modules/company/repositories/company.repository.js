@@ -178,7 +178,46 @@ export const findCompanyByRecruiterId = async (recruiterIdOrUserId) => {
     }
   }
 
+  if (!company) {
+    company = await findCompanyByRecruiterCompanyName(recruiterIdOrUserId);
+  }
+
   return company;
+};
+
+/*
+ * Last resort for a recruiter who joined an existing company but was never linked to
+ * its record: use the company name on their profile. A verified company is preferred
+ * over a pending one; rejected companies are never matched. Read-only.
+ */
+const escapeNameForRegex = (value) =>
+  String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const findCompanyByRecruiterCompanyName = async (recruiterIdOrUserId) => {
+  try {
+    const Recruiter = (await import("../../recruiter/models/recruiter.model.js")).default;
+    const isValidObjId = mongoose.Types.ObjectId.isValid(recruiterIdOrUserId);
+    const id = isValidObjId ? new mongoose.Types.ObjectId(recruiterIdOrUserId) : recruiterIdOrUserId;
+
+    const recruiter = await Recruiter.findOne({ $or: [{ userId: id }, { _id: id }] });
+    const name = String(recruiter?.companyName || "").trim();
+    if (!name) return null;
+
+    const nameMatch = { $regex: new RegExp(`^${escapeNameForRegex(name)}$`, "i") };
+
+    const verified = await Company.findOne({
+      organizationName: nameMatch,
+      verificationStatus: COMPANY_VERIFICATION_STATUS.VERIFIED,
+    });
+    if (verified) return verified;
+
+    return await Company.findOne({
+      organizationName: nameMatch,
+      verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+    });
+  } catch {
+    return null;
+  }
 };
 
 /* -------------------------------------------------------------------------- */

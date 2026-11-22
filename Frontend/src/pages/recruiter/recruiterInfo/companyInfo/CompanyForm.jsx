@@ -9,6 +9,7 @@ import {
 } from "../formConstants";
 import { companyInfo } from "../../../../services/recuriter/recruiter-profile";
 import { INITIAL_COMPANY_DIRECTORY } from "../../../admin/PartnerCompanies/data/mockCompanyDirectoryData";
+import { isCompanyFilled } from "./utils/companyLock";
 
 const sanitizePhoneNumber = (value, maxLength = 10) =>
   value.replace(/\D/g, "").slice(0, maxLength);
@@ -62,6 +63,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
   });
 
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const companyDropdownRef = useRef(null);
   const inputRef = useRef(null);
@@ -142,6 +144,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
         const rawData = response.data?.data;
         if (rawData && !Array.isArray(rawData)) {
           const apiData = rawData.company || rawData;
+          setIsLocked(isCompanyFilled(apiData));
           const compName =
             apiData.organizationName ||
             apiData.companyName ||
@@ -293,6 +296,18 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       {/* Blue progress bar accent */}
       <div className="h-[3px] w-full bg-[#155EEF] rounded-full mt-3.5 mb-7" />
 
+      {isLocked && (
+        <div
+          role="status"
+          className="mb-6 rounded-lg border border-[#FEDF89] bg-[#FFFAEB] px-4 py-3 text-sm text-[#93370D]"
+        >
+          These company details are already filled in and can&apos;t be changed
+          here. Contact the HireShala admin if something needs to be updated.
+        </div>
+      )}
+
+      {/* Fields are read-only once the company details are filled in. */}
+      <fieldset disabled={isLocked} className="m-0 min-w-0 border-0 p-0">
       {/* ================= SECTION 01: COMPANY INFORMATION ================= */}
       <div>
         {/* Section Header */}
@@ -760,6 +775,8 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
         </div>
       </div>
 
+      </fieldset>
+
       {/* ================= FOOTER / ACTION ================= */}
       <div className="mt-8 pt-6 border-t border-[#F1F5F9] flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="text-xs text-[#64748B] text-center sm:text-left">
@@ -777,7 +794,9 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
           </button>
 
           <button
-            type="submit"
+            // Locked company: nothing to save, so the button just continues to the dashboard.
+            type={isLocked ? "button" : "submit"}
+            onClick={isLocked ? () => onSubmitSuccess?.({}) : undefined}
             disabled={isSubmitting || isApiSubmitting}
             className="w-1/2 sm:w-auto h-11 px-6 rounded-lg bg-[#155EEF] hover:bg-[#004AC6] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed"
           >
@@ -788,7 +807,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               </>
             ) : (
               <>
-                <span>Complete Profile</span>
+                <span>{isLocked ? "Continue to Dashboard" : "Complete Profile"}</span>
                 <Check size={16} strokeWidth={2.5} aria-hidden="true" />
               </>
             )}
