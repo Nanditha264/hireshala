@@ -9,8 +9,8 @@
   "scripts": {
     "test": "node test/run-tests.js",
     "test:coverage": "node -e \"require('fs').mkdirSync('coverage',{recursive:true})\" && node --test --test-concurrency=1 --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info test/run-tests.js",
-    "start": "node server.js",
-    "dev": " nodemon server.js",
+    "start": "node init && node server.js",
+    "dev": "node init &&  nodemon server.js",
     "seed": "node src/scripts/seed.js",
     "seed:offers": "node src/scripts/seed-offers.js",
     "test:swagger": "node test/swagger.test.js",
