@@ -14,16 +14,24 @@ const expiryDateSchema = z
     );
   }, "Invalid calendar date");
 
-  //schema for create manager
+// schema for create manager
 export const createManagerSchema = z
   .object({
     fullName: z
       .string()
       .trim()
       .min(2, "Full name must contain at least 2 characters")
-      .max(100, "Full name cannot exceed 100 characters"),
+      .max(100, "Full name cannot exceed 100 characters")
+      .optional(),
 
-     email: z
+    name: z
+      .string()
+      .trim()
+      .min(2, "Name must contain at least 2 characters")
+      .max(100, "Name cannot exceed 100 characters")
+      .optional(),
+
+    email: z
       .string()
       .trim()
       .toLowerCase()
@@ -36,7 +44,14 @@ export const createManagerSchema = z
     mobileNumber: z
       .string()
       .trim()
-      .regex(/^\d{10}$/, "Enter a valid 10-digit mobile number"),
+      .regex(/^\d{10}$/, "Enter a valid 10-digit mobile number")
+      .optional(),
+
+    mobile: z
+      .string()
+      .trim()
+      .regex(/^\d{10}$/, "Enter a valid 10-digit mobile number")
+      .optional(),
 
     password: z
       .string()
@@ -44,10 +59,24 @@ export const createManagerSchema = z
 
     confirmPassword: z.string(),
 
-    status: z.enum(["active", "inactive"]),
+    status: z.enum(["active", "inactive", "Active", "Inactive"]).default("active"),
 
     expiryDate: expiryDateSchema.nullable().optional().default(null),
   })
+  .refine(
+    (data) => Boolean(data.fullName || data.name),
+    {
+      message: "Full name is required",
+      path: ["fullName"],
+    }
+  )
+  .refine(
+    (data) => Boolean(data.mobileNumber || data.mobile),
+    {
+      message: "Mobile number is required",
+      path: ["mobileNumber"],
+    }
+  )
   .refine(
     (data) => data.password === data.confirmPassword,
     {
@@ -56,8 +85,6 @@ export const createManagerSchema = z
     }
   );
 
-
-//validator
 export const validateCreateManager = (req, res, next) => {
   const result = createManagerSchema.safeParse(req.body);
 
@@ -78,6 +105,93 @@ export const validateCreateManager = (req, res, next) => {
   }
 
   req.validatedData = result.data;
+  // Normalize fields
+  req.body.fullName = result.data.fullName || result.data.name;
+  req.body.mobileNumber = result.data.mobileNumber || result.data.mobile;
+  req.body.status = result.data.status.toLowerCase();
 
   next();
+};
+
+export const updateManagerSchema = z.object({
+  fullName: z.string().trim().min(2).max(100).optional(),
+  name: z.string().trim().min(2).max(100).optional(),
+  mobileNumber: z.string().trim().regex(/^\d{10}$/).optional(),
+  mobile: z.string().trim().regex(/^\d{10}$/).optional(),
+  status: z.enum(["active", "inactive", "Active", "Inactive"]).optional(),
+  expiryDate: z.string().nullable().optional(),
+});
+
+export const validateUpdateManager = (req, res, next) => {
+  const result = updateManagerSchema.safeParse(req.body);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
+
+    return next(
+      new ApiError(400, "Invalid update data", "VALIDATION_ERROR", errors)
+    );
+  }
+
+  req.validatedData = result.data;
+  next();
+};
+
+export const assignHrSchema = z.object({
+  recruiterId: z.string().min(1, "Recruiter ID is required"),
+  managerId: z.string().min(1, "Manager ID is required"),
+});
+
+export const validateAssignHr = (req, res, next) => {
+  const result = assignHrSchema.safeParse(req.body);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
+
+    return next(
+      new ApiError(400, "Invalid assignment parameters", "VALIDATION_ERROR", errors)
+    );
+  }
+
+  req.validatedData = result.data;
+  next();
+};
+
+export const unassignHrSchema = z.object({
+  recruiterId: z.string().min(1, "Recruiter ID is required"),
+});
+
+export const validateUnassignHr = (req, res, next) => {
+  const result = unassignHrSchema.safeParse(req.body);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
+
+    return next(
+      new ApiError(400, "Invalid unassign parameters", "VALIDATION_ERROR", errors)
+    );
+  }
+
+  req.validatedData = result.data;
+  next();
+};
+
+export default {
+  createManagerSchema,
+  validateCreateManager,
+  updateManagerSchema,
+  validateUpdateManager,
+  assignHrSchema,
+  validateAssignHr,
+  unassignHrSchema,
+  validateUnassignHr,
 };

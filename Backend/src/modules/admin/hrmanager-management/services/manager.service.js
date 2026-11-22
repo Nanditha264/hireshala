@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import { ROLES } from "../../../../constants/roles.constant.js";
@@ -12,6 +11,14 @@ import {
 import {
   generateManagerID,
   createManager as createManagerDocument,
+  findAllManagersWithStats,
+  getManagerStats as fetchManagerStats,
+  getManagerWithAssignedHrs,
+  updateManager as updateManagerDocument,
+  toggleManagerStatus as toggleManagerStatusRepo,
+  deleteManager as deleteManagerDocument,
+  assignHrToManager as assignHrRepo,
+  unassignHrFromManager as unassignHrRepo,
 } from "../repositories/manager.repository.js";
 
 const createManager = async (data) => {
@@ -46,7 +53,7 @@ const createManager = async (data) => {
           role: ROLES.MANAGER,
           provider: "LOCAL",
           isEmailVerified: true,
-          isActive: data.status === "active",
+          isActive: (data.status || "active").toLowerCase() === "active",
         },
         session
       );
@@ -56,37 +63,55 @@ const createManager = async (data) => {
         {
           userId: user._id,
           managerID,
-          fullName: data.fullName,
-          mobileNumber: data.mobileNumber,
-          expiryDate: data.expiryDate
+          fullName: data.fullName || data.name,
+          mobileNumber: data.mobileNumber || data.mobile,
+          expiryDate: data.expiryDate && data.expiryDate !== "No expiry"
             ? new Date(`${data.expiryDate}T00:00:00.000Z`)
             : null,
         },
         session
       );
 
-      // 5. Construct a safe response
+      // 5. Construct a safe response matching frontend structure
       managerResponse = {
         _id: manager._id,
         userId: user._id,
+        id: manager.managerID,
         managerID: manager.managerID,
+        name: manager.fullName,
         fullName: manager.fullName,
         email: user.email,
+        mobile: manager.mobileNumber,
         mobileNumber: manager.mobileNumber,
-        status: user.isActive ? "active" : "inactive",
-        expiryDate: manager.expiryDate,
+        status: user.isActive ? "Active" : "Inactive",
+        accountCreated: new Date(manager.createdAt).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }),
         createdAt: manager.createdAt,
+        expiryDate: manager.expiryDate
+          ? new Date(manager.expiryDate).toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "No expiry",
+        lastActive: "Active recently",
+        assignedHrs: 0,
+        totalApplications: "0",
+        today: "0",
+        thisMonth: "0",
+        thisYear: "0",
       };
     });
 
     return managerResponse;
   } catch (error) {
-    // Preserve known application errors
     if (error instanceof ApiError) {
       throw error;
     }
 
-    // Handle unique index violations
     if (error.code === 11000) {
       throw new ApiError(
         409,
@@ -101,6 +126,70 @@ const createManager = async (data) => {
   }
 };
 
+const getAllManagers = async ({ search = "", status = "all" } = {}) => {
+  return findAllManagersWithStats({ search, status });
+};
+
+const getManagerStats = async () => {
+  return fetchManagerStats();
+};
+
+const getManagerById = async (id) => {
+  const manager = await getManagerWithAssignedHrs(id);
+  if (!manager) {
+    throw new ApiError(404, "Manager account not found", "MANAGER_NOT_FOUND");
+  }
+  return manager;
+};
+
+const updateManager = async (id, data) => {
+  const updated = await updateManagerDocument(id, data);
+  if (!updated) {
+    throw new ApiError(404, "Manager account not found", "MANAGER_NOT_FOUND");
+  }
+  return getManagerById(updated._id);
+};
+
+const toggleManagerStatus = async (id, status) => {
+  const result = await toggleManagerStatusRepo(id, status);
+  if (!result) {
+    throw new ApiError(404, "Manager account not found", "MANAGER_NOT_FOUND");
+  }
+  return result;
+};
+
+const deleteManager = async (id) => {
+  const success = await deleteManagerDocument(id);
+  if (!success) {
+    throw new ApiError(404, "Manager account not found", "MANAGER_NOT_FOUND");
+  }
+  return { message: "Manager account and associated user deleted, assigned HRs unassigned successfully" };
+};
+
+const assignHrToManager = async (recruiterId, managerId) => {
+  try {
+    return await assignHrRepo(recruiterId, managerId);
+  } catch (err) {
+    throw new ApiError(400, err.message, "ASSIGNMENT_ERROR");
+  }
+};
+
+const unassignHrFromManager = async (recruiterId) => {
+  try {
+    return await unassignHrRepo(recruiterId);
+  } catch (err) {
+    throw new ApiError(400, err.message, "UNASSIGN_ERROR");
+  }
+};
+
 export default {
   createManager,
+  getAllManagers,
+  getManagerStats,
+  getManagerById,
+  updateManager,
+  toggleManagerStatus,
+  deleteManager,
+  assignHrToManager,
+  unassignHrFromManager,
 };
