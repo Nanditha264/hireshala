@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { useState } from "react";
+import { X, Loader2 } from "lucide-react";
 
 export default function ViewManagerModal({
   isOpen,
@@ -10,10 +11,42 @@ export default function ViewManagerModal({
   onDeleteManager,
   onViewHr,
 }) {
+  const [isActionLoading, setIsActionLoading] = useState(false);
+
   if (!isOpen || !manager) return null;
 
-  const assignedHrs = hrAccounts.filter((h) => h.assignedManagerId === manager.id);
+  const assignedHrs = hrAccounts.filter(
+    (h) =>
+      h.assignedManagerId === manager.id ||
+      h.assignedManagerId === manager.managerID ||
+      (manager._id && h.assignedManagerMongoId === manager._id)
+  );
   const assignedCount = assignedHrs.length;
+
+  const handleBlockClick = async () => {
+    try {
+      setIsActionLoading(true);
+      await onBlockManager?.(manager);
+    } finally {
+      setIsActionLoading(false);
+    }
+  };
+
+  const handleDeleteClick = async () => {
+    if (
+      window.confirm(
+        `Are you sure you want to delete manager ${manager.name || manager.fullName}? This will unassign all their assigned HR accounts.`
+      )
+    ) {
+      try {
+        setIsActionLoading(true);
+        await onDeleteManager?.(manager);
+        onClose();
+      } finally {
+        setIsActionLoading(false);
+      }
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
@@ -26,7 +59,8 @@ export default function ViewManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            disabled={isActionLoading}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -41,7 +75,7 @@ export default function ViewManagerModal({
                 Manager Name
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
-                {manager.name}
+                {manager.name || manager.fullName}
               </p>
             </div>
 
@@ -50,7 +84,7 @@ export default function ViewManagerModal({
                 Manager ID
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                {manager.id}
+                {manager.id || manager.managerID}
               </p>
             </div>
 
@@ -58,9 +92,15 @@ export default function ViewManagerModal({
               <span className="text-[11px] font-semibold text-slate-400 block mb-1">
                 Status
               </span>
-              <p className="text-xs sm:text-sm font-bold text-slate-900">
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  manager.status === "Active" || manager.status === "active"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}
+              >
                 {manager.status}
-              </p>
+              </span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
@@ -77,7 +117,7 @@ export default function ViewManagerModal({
                 Mobile Number
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                {manager.mobile}
+                {manager.mobile || manager.mobileNumber}
               </p>
             </div>
 
@@ -86,7 +126,7 @@ export default function ViewManagerModal({
                 Account Created
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
-                {manager.accountCreated}
+                {manager.accountCreated || "Recently"}
               </p>
             </div>
 
@@ -104,7 +144,7 @@ export default function ViewManagerModal({
                 Last Activity
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
-                {manager.lastActive}
+                {manager.lastActive || "Active recently"}
               </p>
             </div>
           </div>
@@ -129,7 +169,7 @@ export default function ViewManagerModal({
                   Total Applications
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {manager.totalApplications}
+                  {manager.totalApplications ?? 0}
                 </p>
               </div>
 
@@ -138,7 +178,7 @@ export default function ViewManagerModal({
                   Applications Today
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {manager.today}
+                  {manager.today ?? 0}
                 </p>
               </div>
 
@@ -147,7 +187,7 @@ export default function ViewManagerModal({
                   This Month
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {manager.thisMonth}
+                  {manager.thisMonth ?? 0}
                 </p>
               </div>
 
@@ -156,7 +196,7 @@ export default function ViewManagerModal({
                   This Year
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {manager.thisYear}
+                  {manager.thisYear ?? 0}
                 </p>
               </div>
             </div>
@@ -164,19 +204,20 @@ export default function ViewManagerModal({
 
           {/* Section 3: Assigned HR List */}
           <div>
-            <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 mb-3">
-              Assigned HR List
+            <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 mb-2">
+              Assigned HR Recruiter Accounts ({assignedCount})
             </h4>
-            {assignedHrs.length === 0 ? (
-              <div className="p-6 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">
-                No HR accounts currently assigned to this manager.
+
+            {assignedCount === 0 ? (
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500 text-center">
+                No HR recruiter accounts currently assigned to this manager.
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-100 divide-y divide-slate-100 overflow-hidden">
+              <div className="space-y-2 max-h-48 overflow-y-auto">
                 {assignedHrs.map((hr) => (
                   <div
-                    key={hr.id}
-                    className="p-3.5 flex items-center justify-between hover:bg-slate-50/80 transition-colors"
+                    key={hr.id || hr.recruiterId}
+                    className="p-3 rounded-xl border border-slate-100 flex items-center justify-between hover:bg-slate-50/70 transition-colors"
                   >
                     <div>
                       <h5 className="text-xs sm:text-[13px] font-bold text-slate-900">
@@ -205,33 +246,39 @@ export default function ViewManagerModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            disabled={isActionLoading}
+            className="px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
           >
             Close
           </button>
           <button
             type="button"
+            disabled={isActionLoading}
             onClick={() => {
               onClose();
               onEditManager?.(manager);
             }}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors cursor-pointer disabled:opacity-50"
           >
             Edit
           </button>
           <button
             type="button"
-            onClick={() => onBlockManager?.(manager)}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors cursor-pointer"
+            disabled={isActionLoading}
+            onClick={handleBlockClick}
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 transition-colors cursor-pointer disabled:opacity-50"
           >
-            {manager.status === "Active" ? "Block" : "Unblock"}
+            {isActionLoading && <Loader2 size={12} className="animate-spin" />}
+            <span>{manager.status === "Active" || manager.status === "active" ? "Block" : "Unblock"}</span>
           </button>
           <button
             type="button"
-            onClick={() => onDeleteManager?.(manager)}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors cursor-pointer"
+            disabled={isActionLoading}
+            onClick={handleDeleteClick}
+            className="inline-flex items-center gap-1 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 transition-colors cursor-pointer disabled:opacity-50"
           >
-            Delete
+            {isActionLoading && <Loader2 size={12} className="animate-spin" />}
+            <span>Delete</span>
           </button>
         </div>
       </div>
