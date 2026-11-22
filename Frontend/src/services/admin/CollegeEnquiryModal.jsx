@@ -294,6 +294,9 @@ export default function CollegeEnquiryModal({ isOpen, onClose, onSuccess }) {
     need("coordinatorName", "Enter the coordinator's name");
     need("placementStrength", "Enter a number");
     need("internshipStrength", "Enter a number");
+
+    if (form.placementStrength && Number(form.placementStrength) < 1) e.placementStrength = "Enter at least 1";
+if (form.internshipStrength && Number(form.internshipStrength) < 1) e.internshipStrength = "Enter at least 1";
     if (!form.requirements.length) e.requirements = "Pick at least one requirement";
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -320,7 +323,7 @@ export default function CollegeEnquiryModal({ isOpen, onClose, onSuccess }) {
       });
       onSuccess?.(saved);
     } catch (err) {
-      setServerError(err?.response?.data?.message || "Couldn't save the enquiry. Please try again.");
+      setServerError(err?.response?.data?.message || err?.message || "Couldn't save the enquiry. Please try again.");
     } finally {
       setSubmitting(false);
     }
