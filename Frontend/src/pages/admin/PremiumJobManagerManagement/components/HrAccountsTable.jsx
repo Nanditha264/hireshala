@@ -23,26 +23,33 @@ export default function HrAccountsTable({
     setCurrentPage(1);
   }
 
-  // Filtered HR Accounts
+  // Filtered HR Accounts with null-safe guards
   const filteredHrs = useMemo(() => {
     return hrAccounts.filter((hr) => {
       const query = searchTerm.trim().toLowerCase();
+      const name = (hr.name || "").toLowerCase();
+      const id = (hr.id || hr.hrId || "").toLowerCase();
+      const email = (hr.email || "").toLowerCase();
+      const mobile = String(hr.mobile || "");
+
       const matchesSearch =
         !query ||
-        hr.name.toLowerCase().includes(query) ||
-        hr.id.toLowerCase().includes(query) ||
-        hr.email.toLowerCase().includes(query) ||
-        hr.mobile.includes(query);
+        name.includes(query) ||
+        id.includes(query) ||
+        email.includes(query) ||
+        mobile.includes(query);
 
+      const status = (hr.status || "Active").toLowerCase();
       const matchesStatus =
-        statusFilter === "all" ||
-        hr.status.toLowerCase() === statusFilter.toLowerCase();
+        statusFilter === "all" || status === statusFilter.toLowerCase();
 
       let matchesManager = true;
       if (managerFilter === "unassigned") {
         matchesManager = !hr.assignedManagerId;
       } else if (managerFilter !== "all") {
-        matchesManager = hr.assignedManagerId === managerFilter;
+        matchesManager =
+          hr.assignedManagerId === managerFilter ||
+          hr.assignedManagerMongoId === managerFilter;
       }
 
       return matchesSearch && matchesStatus && matchesManager;
@@ -100,7 +107,7 @@ export default function HrAccountsTable({
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
                 title="Clear search"
               >
                 <X size={14} />
@@ -135,8 +142,8 @@ export default function HrAccountsTable({
               >
                 <option value="all">All Managers</option>
                 {managers.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
+                  <option key={m.id || m._id} value={m.id || m.managerID || m._id}>
+                    {m.name || m.fullName}
                   </option>
                 ))}
                 <option value="unassigned">Unassigned</option>
@@ -204,7 +211,7 @@ export default function HrAccountsTable({
                   const isAssigned = Boolean(hr.assignedManagerId);
                   return (
                     <tr
-                      key={hr.id}
+                      key={hr.id || hr.recruiterId || hr._id}
                       className="hover:bg-slate-50/70 transition-colors group text-slate-700"
                     >
                       {/* HR Name + Created Date */}
@@ -214,14 +221,14 @@ export default function HrAccountsTable({
                             {hr.name}
                           </span>
                           <span className="text-[10px] text-slate-400 mt-0.5">
-                            Created {hr.created}
+                            Created {hr.created || "Recently"}
                           </span>
                         </div>
                       </td>
 
                       {/* Unique ID */}
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-[11px] text-slate-600 font-medium">
-                        {hr.id}
+                        {hr.id || hr.hrId}
                       </td>
 
                       {/* Email */}
@@ -231,27 +238,27 @@ export default function HrAccountsTable({
 
                       {/* Mobile */}
                       <td className="py-3 px-3 whitespace-nowrap font-mono text-slate-600 text-xs">
-                        {hr.mobile}
+                        {hr.mobile || "—"}
                       </td>
 
                       {/* Applications Today */}
                       <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-slate-800">
-                        {hr.applicationsToday}
+                        {hr.applicationsToday ?? hr.today ?? 0}
                       </td>
 
                       {/* This Month */}
                       <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-slate-800">
-                        {hr.thisMonth}
+                        {hr.thisMonth ?? 0}
                       </td>
 
                       {/* This Year */}
                       <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-slate-800">
-                        {hr.thisYear}
+                        {hr.thisYear ?? 0}
                       </td>
 
                       {/* All Time */}
                       <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-slate-800">
-                        {hr.allTime}
+                        {hr.allTime ?? 0}
                       </td>
 
                       {/* Assigned Manager */}
@@ -259,7 +266,7 @@ export default function HrAccountsTable({
                         {isAssigned ? (
                           <div className="flex flex-col">
                             <span className="font-medium text-slate-900 text-xs">
-                              {hr.assignedManagerName}
+                              {hr.assignedManagerName || "Assigned Manager"}
                             </span>
                             <span className="text-[10px] font-mono text-slate-400">
                               {hr.assignedManagerId}
@@ -276,12 +283,12 @@ export default function HrAccountsTable({
                       <td className="py-3 px-3 whitespace-nowrap text-center">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border ${
-                            hr.status === "Active"
+                            hr.status === "Active" || hr.status === "active"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : "bg-slate-100 text-slate-600 border-slate-200"
                           }`}
                         >
-                          {hr.status}
+                          {hr.status || "Active"}
                         </span>
                       </td>
 
@@ -336,17 +343,15 @@ export default function HrAccountsTable({
         <ManagerPagination
           currentPage={currentPage}
           totalPages={totalPages}
-          totalItems={filteredHrs.length}
           pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
+          totalItems={filteredHrs.length}
+          onPageChange={(page) => setCurrentPage(page)}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }}
         />
       </div>
-
-      {/* Helper text below table */}
-      <p className="text-[11px] text-slate-400">
-        Removing an assignment keeps the HR account active and moves it to Unassigned. Each HR can have only one active manager.
-      </p>
     </div>
   );
 }

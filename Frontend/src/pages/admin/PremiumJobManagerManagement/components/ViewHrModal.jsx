@@ -12,6 +12,15 @@ export default function ViewHrModal({
     ? `${hrAccount.assignedManagerName} (${hrAccount.assignedManagerId})`
     : "Unassigned";
 
+  const totalJobs =
+    hrAccount.totalJobsPosted ??
+    (Array.isArray(hrAccount.postedJobs) ? hrAccount.postedJobs.length : 0);
+  const totalApps = hrAccount.allTime ?? 0;
+  const interviewsCompleted = hrAccount.interviewsCompleted ?? 0;
+  const candidatesSelected = hrAccount.candidatesSelected ?? 0;
+  const appsToday = hrAccount.applicationsToday ?? hrAccount.today ?? 0;
+  const appsThisMonth = hrAccount.thisMonth ?? 0;
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 font-['Inter',sans-serif]">
@@ -55,9 +64,15 @@ export default function ViewHrModal({
               <span className="text-[11px] font-semibold text-slate-400 block mb-1">
                 Account Status
               </span>
-              <p className="text-xs sm:text-sm font-bold text-slate-900">
-                {hrAccount.status}
-              </p>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  hrAccount.status === "Active" || hrAccount.status === "active"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                }`}
+              >
+                {hrAccount.status || "Active"}
+              </span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-100">
@@ -74,7 +89,7 @@ export default function ViewHrModal({
                 Mobile Number
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                {hrAccount.mobile}
+                {hrAccount.mobile || "—"}
               </p>
             </div>
 
@@ -83,7 +98,7 @@ export default function ViewHrModal({
                 Account Created
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900">
-                {hrAccount.created}
+                {hrAccount.created || "Recently"}
               </p>
             </div>
           </div>
@@ -99,7 +114,7 @@ export default function ViewHrModal({
                   Total Jobs Posted
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.totalJobsPosted || "18"}
+                  {totalJobs}
                 </p>
               </div>
 
@@ -108,7 +123,7 @@ export default function ViewHrModal({
                   Total Applications Received
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.allTime}
+                  {totalApps}
                 </p>
               </div>
 
@@ -117,7 +132,7 @@ export default function ViewHrModal({
                   Interviews Completed
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.interviewsCompleted || "142"}
+                  {interviewsCompleted}
                 </p>
               </div>
 
@@ -126,7 +141,7 @@ export default function ViewHrModal({
                   Candidates Selected
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.candidatesSelected || "38"}
+                  {candidatesSelected}
                 </p>
               </div>
 
@@ -135,7 +150,7 @@ export default function ViewHrModal({
                   Applications Today
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.applicationsToday}
+                  {appsToday}
                 </p>
               </div>
 
@@ -144,7 +159,7 @@ export default function ViewHrModal({
                   Applications This Month
                 </span>
                 <p className="text-xs sm:text-sm font-bold text-slate-900 font-mono">
-                  {hrAccount.thisMonth}
+                  {appsThisMonth}
                 </p>
               </div>
             </div>
@@ -180,19 +195,25 @@ export default function ViewHrModal({
             <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 mb-3">
               Assignment History
             </h4>
-            <div className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between hover:bg-slate-50/60 transition-colors">
-              <div>
-                <h5 className="text-xs sm:text-[13px] font-bold text-slate-900">
-                  {hrAccount.assignedManagerName || "Unassigned"}
-                </h5>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  Admin · {hrAccount.created}
-                </p>
+            {hrAccount.assignedManagerName ? (
+              <div className="p-3.5 rounded-xl border border-slate-100 flex items-center justify-between hover:bg-slate-50/60 transition-colors">
+                <div>
+                  <h5 className="text-xs sm:text-[13px] font-bold text-slate-900">
+                    {hrAccount.assignedManagerName} ({hrAccount.assignedManagerId})
+                  </h5>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    Assigned by Admin · Active
+                  </p>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  Current
+                </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Recorded
-              </span>
-            </div>
+            ) : (
+              <div className="p-3.5 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500 text-center">
+                No manager assigned to this account yet.
+              </div>
+            )}
           </div>
         </div>
 

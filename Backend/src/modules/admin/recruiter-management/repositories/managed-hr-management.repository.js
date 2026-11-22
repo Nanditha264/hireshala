@@ -9,7 +9,7 @@ import Company, { COMPANY_VERIFICATION_STATUS } from "../../../company/models/co
 import ROLES from "../../../../constants/roles.constant.js";
 import { KNOWN_MANAGED_HIRING_EMAILS } from "../../../recruiter/services/managedHiringLimits.service.js";
 
-const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
+export const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
   const user = recruiter.userId || {};
   const email = (
     recruiter.personalEmail ||
@@ -43,8 +43,34 @@ const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
 
   const paymentThisMonth = stats.thisMonth ? (stats.thisMonth * 299).toLocaleString("en-IN") : "0";
 
+  const totalJobsPosted = Array.isArray(jobsList) ? jobsList.length : (stats.totalJobsPosted || 0);
+  let interviewsCompleted = stats.interviewsCompleted || 0;
+  let candidatesSelected = stats.candidatesSelected || 0;
+  if (Array.isArray(jobsList)) {
+    jobsList.forEach((j) => {
+      interviewsCompleted += Number(j.interviewCompleted) || 0;
+      candidatesSelected += Number(j.candidatesSelected) || 0;
+    });
+  }
+
+  const assignedManager = recruiter.manager || null;
+  const assignedManagerId = assignedManager?.managerID || (assignedManager?._id ? assignedManager._id.toString() : null);
+  const assignedManagerName = assignedManager?.fullName || null;
+  const assignedManagerMongoId = assignedManager?._id
+    ? assignedManager._id.toString()
+    : (typeof recruiter.manager === "string" ? recruiter.manager : null);
+
+  const formattedCreated = recruiter.createdAt
+    ? new Date(recruiter.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "Recently";
+
   return {
-    id: recruiter._id.toString(),
+    id: recruiter.managedHiringHrId || recruiter._id.toString(),
+    _id: recruiter._id.toString(),
     recruiterId: recruiter._id.toString(),
     hrId: recruiter.managedHiringHrId || `HR-${recruiter._id.toString().slice(-4).toUpperCase()}`,
     name,
@@ -60,6 +86,7 @@ const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
     jobPostingLimit: recruiter.jobPostingLimit ?? 25,
     status,
     today: stats.today || 0,
+    applicationsToday: stats.today || 0,
     thisMonth: stats.thisMonth || 0,
     thisYear: stats.thisYear || 0,
     allTime: stats.allTime || 0,
@@ -69,6 +96,13 @@ const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
     categories,
     isManagedHiring: true,
     postedJobs: jobsList,
+    totalJobsPosted,
+    interviewsCompleted,
+    candidatesSelected,
+    assignedManagerId,
+    assignedManagerName,
+    assignedManagerMongoId,
+    created: formattedCreated,
   };
 };
 
@@ -88,6 +122,10 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
     .populate({
       path: "userId",
       select: "email isActive isEmailVerified lastLogin",
+    })
+    .populate({
+      path: "manager",
+      select: "managerID fullName",
     })
     .sort({ createdAt: -1 })
     .lean();
@@ -155,6 +193,9 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
           isCompleted: {
             $in: ["$status", ["INTERVIEW_SCHEDULED", "SELECTED", "ACCEPTED", "JOINED"]],
           },
+          isSelected: {
+            $in: ["$status", ["SELECTED", "ACCEPTED", "JOINED"]],
+          },
         },
       },
       {
@@ -166,6 +207,7 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
           thisYear: { $sum: { $cond: ["$isThisYear", 1, 0] } },
           completed: { $sum: { $cond: ["$isCompleted", 1, 0] } },
           pending: { $sum: { $cond: ["$isCompleted", 0, 1] } },
+          selected: { $sum: { $cond: ["$isSelected", 1, 0] } },
         },
       },
     ]);
@@ -179,6 +221,7 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
           thisYear: agg.thisYear || 0,
           completed: agg.completed || 0,
           pending: agg.pending || 0,
+          selected: agg.selected || 0,
         });
       }
     });
@@ -222,6 +265,7 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
         applicationsReceived: metrics.total,
         interviewCompleted: metrics.completed,
         pendingInterview: metrics.pending,
+        candidatesSelected: metrics.selected || 0,
         salary: item.salary || "",
         stipend: item.stipend || "",
         duration: item.duration || "",

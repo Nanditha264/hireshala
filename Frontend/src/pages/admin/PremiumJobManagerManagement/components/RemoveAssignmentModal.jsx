@@ -1,4 +1,5 @@
-import { X } from "lucide-react";
+import { useState } from "react";
+import { X, Loader2 } from "lucide-react";
 
 export default function RemoveAssignmentModal({
   isOpen,
@@ -6,16 +7,25 @@ export default function RemoveAssignmentModal({
   hrAccount,
   onConfirmRemove,
 }) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   if (!isOpen || !hrAccount) return null;
 
   const managerDisplay = hrAccount.assignedManagerId
-    ? `${hrAccount.assignedManagerName} (${hrAccount.assignedManagerId})`
+    ? `${hrAccount.assignedManagerName || "Manager"} (${hrAccount.assignedManagerId})`
     : "manager";
   const hrDisplay = `${hrAccount.name} (${hrAccount.id})`;
 
-  const handleConfirm = () => {
-    onConfirmRemove(hrAccount);
-    onClose();
+  const handleConfirm = async () => {
+    try {
+      setIsSubmitting(true);
+      await onConfirmRemove(hrAccount);
+      onClose();
+    } catch (err) {
+      console.error("Failed to unassign HR:", err);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -29,13 +39,14 @@ export default function RemoveAssignmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Body Warning Box (matching Image 4) */}
+        {/* Body Warning Box */}
         <div className="p-6">
           <div className="bg-amber-50/70 border border-amber-200/90 rounded-2xl p-4 sm:p-5 text-xs sm:text-[13.5px] text-slate-800 leading-relaxed">
             Remove <strong className="font-bold text-slate-900">{managerDisplay}</strong> from{" "}
@@ -49,16 +60,19 @@ export default function RemoveAssignmentModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+            disabled={isSubmitting}
+            className="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs sm:text-sm transition-colors cursor-pointer border border-rose-200"
+            disabled={isSubmitting}
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs sm:text-sm transition-colors cursor-pointer border border-rose-200 disabled:opacity-50"
           >
-            Remove Assignment
+            {isSubmitting && <Loader2 size={14} className="animate-spin text-rose-700" />}
+            <span>{isSubmitting ? "Removing..." : "Remove Assignment"}</span>
           </button>
         </div>
       </div>

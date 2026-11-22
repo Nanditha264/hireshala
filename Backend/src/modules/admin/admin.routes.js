@@ -29,6 +29,7 @@ import supportManagementRouter from "./support-management/index.js";
 import interviewManagementRouter from "./interview-management/index.js";
 import industryPartnerRouter from "./industry-partner-management/index.js";
 import subscriptionManagementRouter from "./subscription-management/index.js";
+import managerRoutes from "./hrmanager-management/routes/manager.routes.js";
 
 const router = express.Router();
 
@@ -198,6 +199,10 @@ router.use(["/subscriptions", "/subscription-management"],
   authMiddleware,
   requireAdminModulePermission("subscription-management"),
   subscriptionManagementRouter
+);
+
+router.use(["/managers", "/manager-management", "/hrmanager-management"],
+  managerRoutes
 );
 
 export default router;

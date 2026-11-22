@@ -20,6 +20,9 @@ export default function ManagerAccountsTable({
       if (hr.assignedManagerId) {
         counts[hr.assignedManagerId] = (counts[hr.assignedManagerId] || 0) + 1;
       }
+      if (hr.assignedManagerMongoId) {
+        counts[hr.assignedManagerMongoId] = (counts[hr.assignedManagerMongoId] || 0) + 1;
+      }
     });
     return counts;
   }, [hrAccounts]);
@@ -35,16 +38,21 @@ export default function ManagerAccountsTable({
   const filteredManagers = useMemo(() => {
     return managers.filter((m) => {
       const query = searchTerm.trim().toLowerCase();
+      const name = (m.name || m.fullName || "").toLowerCase();
+      const id = (m.id || m.managerID || "").toLowerCase();
+      const email = (m.email || "").toLowerCase();
+      const mobile = String(m.mobile || m.mobileNumber || "");
+
       const matchesSearch =
         !query ||
-        m.name.toLowerCase().includes(query) ||
-        m.id.toLowerCase().includes(query) ||
-        m.email.toLowerCase().includes(query) ||
-        m.mobile.includes(query);
+        name.includes(query) ||
+        id.includes(query) ||
+        email.includes(query) ||
+        mobile.includes(query);
 
+      const status = (m.status || "Active").toLowerCase();
       const matchesStatus =
-        statusFilter === "all" ||
-        m.status.toLowerCase() === statusFilter.toLowerCase();
+        statusFilter === "all" || status === statusFilter.toLowerCase();
 
       return matchesSearch && matchesStatus;
     });
@@ -85,7 +93,7 @@ export default function ManagerAccountsTable({
             <button
               type="button"
               onClick={() => setSearchTerm("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
               title="Clear search"
             >
               <X size={14} />
@@ -166,27 +174,30 @@ export default function ManagerAccountsTable({
             ) : (
               paginatedManagers.map((mgr) => {
                 const assignedCount =
-                  managerAssignedCounts[mgr.id] ?? mgr.assignedHrsCount ?? 0;
+                  managerAssignedCounts[mgr.id] ??
+                  managerAssignedCounts[mgr._id] ??
+                  mgr.assignedHrs ??
+                  0;
                 return (
                   <tr
-                    key={mgr.id}
+                    key={mgr.id || mgr._id}
                     className="hover:bg-slate-50/70 transition-colors group text-slate-700"
                   >
                     {/* Manager Name + Last Active */}
                     <td className="py-3 px-3 sm:px-4 whitespace-nowrap">
                       <div className="flex flex-col">
                         <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors text-xs sm:text-[13px]">
-                          {mgr.name}
+                          {mgr.name || mgr.fullName}
                         </span>
                         <span className="text-[10px] text-slate-400 mt-0.5">
-                          Last active {mgr.lastActive}
+                          Last active {mgr.lastActive || "Recently"}
                         </span>
                       </div>
                     </td>
 
                     {/* Manager ID */}
                     <td className="py-3 px-3 whitespace-nowrap font-mono text-[11px] text-slate-600 font-medium">
-                      {mgr.id}
+                      {mgr.id || mgr.managerID}
                     </td>
 
                     {/* Email */}
@@ -196,19 +207,19 @@ export default function ManagerAccountsTable({
 
                     {/* Mobile */}
                     <td className="py-3 px-3 whitespace-nowrap font-mono text-slate-600 text-xs">
-                      {mgr.mobile}
+                      {mgr.mobile || mgr.mobileNumber}
                     </td>
 
                     {/* Account Created */}
                     <td className="py-3 px-3 whitespace-nowrap text-slate-500 text-xs">
-                      {mgr.accountCreated}
+                      {mgr.accountCreated || "Recently"}
                     </td>
 
                     {/* Status */}
                     <td className="py-3 px-3 whitespace-nowrap text-center">
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide border ${
-                          mgr.status === "Active"
+                          mgr.status === "Active" || mgr.status === "active"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                             : "bg-slate-100 text-slate-600 border-slate-200"
                         }`}
@@ -224,22 +235,22 @@ export default function ManagerAccountsTable({
 
                     {/* Total Applications */}
                     <td className="py-3 px-3 whitespace-nowrap text-right font-mono font-medium text-slate-800">
-                      {mgr.totalApplications}
+                      {mgr.totalApplications ?? 0}
                     </td>
 
                     {/* Today */}
                     <td className="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-700">
-                      {mgr.today}
+                      {mgr.today ?? 0}
                     </td>
 
                     {/* This Month */}
                     <td className="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-700">
-                      {mgr.thisMonth}
+                      {mgr.thisMonth ?? 0}
                     </td>
 
                     {/* This Year */}
                     <td className="py-3 px-3 whitespace-nowrap text-right font-mono text-slate-700">
-                      {mgr.thisYear}
+                      {mgr.thisYear ?? 0}
                     </td>
 
                     {/* Actions */}
@@ -273,10 +284,13 @@ export default function ManagerAccountsTable({
       <ManagerPagination
         currentPage={currentPage}
         totalPages={totalPages}
-        totalItems={filteredManagers.length}
         pageSize={pageSize}
-        onPageChange={setCurrentPage}
-        onPageSizeChange={setPageSize}
+        totalItems={filteredManagers.length}
+        onPageChange={(page) => setCurrentPage(page)}
+        onPageSizeChange={(size) => {
+          setPageSize(size);
+          setCurrentPage(1);
+        }}
       />
     </div>
   );
