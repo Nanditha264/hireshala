@@ -194,6 +194,15 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/internship-posted-list",
         ],
       },
+      {
+        id: "recruiter_enquiry",
+        name: "Recruiter Enquiry",
+        path: "/admin/recruiter-enquiry",
+        matchPaths: [
+          "/admin/recruiter-enquiry",
+          "/admin/recruiter-enquiries",
+        ],
+      },
     ],
   },
   {

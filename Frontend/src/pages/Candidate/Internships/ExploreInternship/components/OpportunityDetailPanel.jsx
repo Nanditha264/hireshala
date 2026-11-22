@@ -829,29 +829,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
             </div>
           )
         }
-
-        {/* ================= WHAT YOU'LL GAIN ================= */}
-        {
-          gains.length > 0 && (
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
-              <div className="flex items-center gap-2 mb-3">
-                <TrendingUp className="w-5 h-5 text-[#0046BD] stroke-[2]" />
-                <h3 className="font-bold text-base sm:text-lg text-slate-900">What You'll Gain</h3>
-              </div>
-              <div className="space-y-2">
-                {gains.map((g, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    <div className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 text-[#0046BD] flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-3 h-3 stroke-[3]" />
-                    </div>
-                    <span>{g}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )
-        }
-
       </div >
 
       {/* Modals */}

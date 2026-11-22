@@ -21,6 +21,7 @@ const PremiumJobManagerManagement = lazy(() => import("../pages/admin/PremiumJob
 const RecruiterAccounts = lazy(() => import("../pages/admin/RecruiterAccounts/RecruiterAccounts"));
 const PostedJobs = lazy(() => import("../pages/admin/PostedJobs/PostedJobs"));
 const PostedInternships = lazy(() => import("../pages/admin/PostedInternships/PostedInternships"));
+const RecruiterEnquiries = lazy(() => import("../pages/admin/RecruiterEnquiries/RecruiterEnquiries"));
 const PartnerCompanies = lazy(() => import("../pages/admin/PartnerCompanies/PartnerCompanies"));
 const PaymentManagement = lazy(() => import("../pages/admin/PaymentManagement/PaymentManagement"));
 const PricingManagement = lazy(() => import("../pages/admin/PricingManagement/PricingManagement"));
@@ -80,6 +81,9 @@ const AdminRouter = () => {
           <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
           <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
+          <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
+          <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
+          <Route path="recruiter-enquiries" element={withSuspense(<RecruiterEnquiries />)} />
 
           {/* Platform Management */}
           <Route path="partner-companies" element={withSuspense(<PartnerCompanies />)} />

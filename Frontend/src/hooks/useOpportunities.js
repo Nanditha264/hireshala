@@ -37,10 +37,7 @@ const DEFAULT_BENEFITS = [
   "Flexible Work Hours",
   "Certificate",
 ];
-const DEFAULT_GAINS = [
-  "Full-time product development experience",
-  "Mentorship and growth opportunities",
-];
+const DEFAULT_GAINS = [];
 
 function formatOpportunityWorkMode(workMode) {
   if (workMode === "REMOTE") return "Remote";

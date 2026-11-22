@@ -15,6 +15,10 @@ import {
   formatLocationStr,
 } from "../../../utils/helper/detailsDataHelper";
 
+const formatAppliedDate = (item) => {
+  const rawDate = item?.createdAt || item?.appliedAt;
+  return rawDate ? new Date(rawDate).toLocaleDateString() : "Recently";
+};
 
 // ================================
 // Utility Function:
@@ -22,6 +26,9 @@ import {
 // UI-friendly application objects.
 // ================================
 const formatAppRecord = (item, idx, oppMap) => {
+  const isJob =
+    item?.applicationType === "JOB" ||
+    Boolean(item?.jobId);
 
   // Get the related opportunity reference
   const oppRef =
