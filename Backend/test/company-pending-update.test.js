@@ -24,6 +24,9 @@ test("saving details reuses and updates the signup pending company", async () =>
     _id: "pending-company-id",
     organizationName: "Acme Inc",
     verificationStatus: COMPANY_VERIFICATION_STATUS.PENDING,
+    // Signup creates this pending company on behalf of the recruiter.
+    createdBy: "recruiter-id",
+    createdByModel: "Recruiter",
   };
   let capturedUpdate = null;
 

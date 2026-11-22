@@ -153,6 +153,8 @@ test("resolveUnlistedCompany links verified companies and updates pending ones",
       if (call === 1) return { _id: "verified-c", organizationName: "Acme Inc", verificationStatus: STATUS.VERIFIED };
       return null;
     };
+    // The verified company has blank details, so the typed details fill them in.
+    Company.findByIdAndUpdate = async (_id, update) => ({ _id, organizationName: "Acme Inc", ...update });
     const verified = await resolveUnlistedCompany({
       Recruiter: RecruiterModel,
       recruiter: { _id: "r1" },
