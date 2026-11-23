@@ -25,6 +25,8 @@ import "./internship-posting-gate.test.js";
 import "./admin-recruiter-management-auth.test.js";
 import "./admin-internship-list.test.js";
 import "./admin-job-query.test.js";
+import "./admin-job-applicants.test.js";
+import "./admin-internship-applicants.test.js";
 import "./company-lookup-by-name.test.js";
 import "./company-fill-missing.test.js";
 import "./company-admin-dedupe.test.js";
