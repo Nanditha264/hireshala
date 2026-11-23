@@ -199,7 +199,11 @@ export default function CareerSupportTickets() {
 
 
       {/* 2. Stat Cards (6 cards in 1 row) */}
-      <TicketStatsCards stats={stats} />
+      <TicketStatsCards
+        stats={stats}
+        activeStatus={statusFilter}
+        onSelectStatus={setStatusFilter}
+      />
 
       {/* 3. Main Student Ticket Records Card */}
       <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-2xs space-y-4">

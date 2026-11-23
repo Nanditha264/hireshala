@@ -1,4 +1,6 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import toast from "react-hot-toast";
+import { exportToCsv } from "../../../components/admin/common";
 import VacancyStatsCards from "./components/VacancyStatsCards";
 import VacancyFilters from "./components/VacancyFilters";
 import VacancyTable from "./components/VacancyTable";
@@ -7,7 +9,46 @@ import { INITIAL_VACANCIES, MOCK_VACANCY_STATS } from "./data/mockVacanciesData"
 
 export default function TotalVacancies() {
   const [vacancies] = useState(INITIAL_VACANCIES);
-  const [stats] = useState(MOCK_VACANCY_STATS);
+
+  // Dynamically calculate stats by summing up numberOfOpenings across vacancies
+  const dynamicStats = useMemo(() => {
+    let totalOpenings = 0;
+    let jobOpenings = 0;
+    let internshipOpenings = 0;
+    let premiumOpenings = 0;
+
+    let activeJobs = 0;
+    let activeInternships = 0;
+    let activePremium = 0;
+
+    vacancies.forEach((item) => {
+      const openings = parseInt(item.numberOfOpenings, 10) || 0;
+      totalOpenings += openings;
+
+      if (item.category === "Job") {
+        jobOpenings += openings;
+        activeJobs += 1;
+      } else if (item.category === "Internship") {
+        internshipOpenings += openings;
+        activeInternships += 1;
+      } else if (item.category === "Premium Opportunity") {
+        premiumOpenings += openings;
+        activePremium += 1;
+      }
+    });
+
+    return {
+      totalOpenings,
+      jobOpenings,
+      internshipOpenings,
+      premiumOpenings,
+      totalVacancies: vacancies.length,
+      totalActive: totalOpenings,
+      activeJobs,
+      activeInternships,
+      activePremium,
+    };
+  }, [vacancies]);
 
   // Filters State for all table columns
   const [search, setSearch] = useState("");
@@ -94,7 +135,11 @@ export default function TotalVacancies() {
       }
 
       // 8. Category
-      if (categoryFilter !== "All" && item.category !== categoryFilter) {
+      if (
+        categoryFilter &&
+        categoryFilter !== "All" &&
+        item.category?.trim().toLowerCase() !== categoryFilter.trim().toLowerCase()
+      ) {
         return false;
       }
 
@@ -140,6 +185,31 @@ export default function TotalVacancies() {
     endDate,
   ]);
 
+  // Reset pagination to page 1 whenever any filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    search,
+    profileFilter,
+    experienceYears,
+    minCtc,
+    companyTypeFilter,
+    companyFilter,
+    recruiterFilter,
+    categoryFilter,
+    eligibilityFilter,
+    locationFilter,
+    workModeFilter,
+    startDate,
+    endDate,
+  ]);
+
+  // Handler for clicking on stats cards to filter by category
+  const handleSelectCategory = useCallback((catVal) => {
+    setCategoryFilter(catVal);
+    setCurrentPage(1);
+  }, []);
+
   // Paginated Slicing
   const paginatedVacancies = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
@@ -182,12 +252,61 @@ export default function TotalVacancies() {
     setCurrentPage(1);
   }, []);
 
+  const handleExportReport = useCallback(() => {
+    const headers = [
+      "S. No.",
+      "Job ID",
+      "Company Name",
+      "Company Type",
+      "Recruiter Name",
+      "Recruiter ID",
+      "Profile",
+      "Freshers/Experienced",
+      "Min Experience",
+      "CTC",
+      "Category",
+      "Number of Openings",
+      "Total Applications",
+      "Posted Date",
+      "Closing Date",
+      "Location",
+      "Work Mode",
+    ];
+
+    const rows = filteredVacancies.map((v, idx) => [
+      idx + 1,
+      v.jobId,
+      v.companyName,
+      v.companyType,
+      v.recruiterName,
+      v.recruiterId,
+      v.profile,
+      v.freshersOrExperienced,
+      v.minExperience,
+      v.ctc,
+      v.category,
+      v.numberOfOpenings,
+      v.totalApplications,
+      v.postedDate,
+      v.closingDate,
+      v.location,
+      v.workMode,
+    ]);
+
+    exportToCsv("total_vacancies_report", headers, rows);
+    toast.success("Total vacancies report exported successfully");
+  }, [filteredVacancies]);
+
   return (
-    <div className=" space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
+    <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
 
 
       {/* 4 Stat Cards */}
-      <VacancyStatsCards stats={stats} />
+      <VacancyStatsCards
+        stats={dynamicStats}
+        activeCategory={categoryFilter}
+        onSelectCategory={handleSelectCategory}
+      />
 
       {/* Filter Vacancies Card */}
       <VacancyFilters
@@ -230,6 +349,7 @@ export default function TotalVacancies() {
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}
         onSelectVacancy={handleSelectVacancy}
+        onExportReport={handleExportReport}
       />
 
       {/* Vacancy Details Modal */}

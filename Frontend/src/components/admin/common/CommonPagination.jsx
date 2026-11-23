@@ -12,6 +12,10 @@ const CommonPagination = ({
   onRowsPerPageChange,
   pageSizeOptions = PAGE_SIZES,
   className = "",
+  itemLabel = "results",
+  showPageSize = true,
+  compact = false,
+  totalDisplayItems,
 }) => {
   const safeRowsPerPage = Math.max(1, Number(rowsPerPage) || 10);
   const safeTotalPages =
@@ -38,6 +42,43 @@ const CommonPagination = ({
       return Array.from({ length: safeTotalPages }, (_, index) => index + 1);
     }
 
+    if (compact) {
+      if (safeCurrentPage <= 2) {
+        return [1, 2, 3, "...", safeTotalPages];
+      }
+      if (safeCurrentPage === 3) {
+        return [1, 2, 3, 4, "...", safeTotalPages];
+      }
+      if (safeCurrentPage === safeTotalPages - 2) {
+        return [
+          1,
+          "...",
+          safeTotalPages - 3,
+          safeTotalPages - 2,
+          safeTotalPages - 1,
+          safeTotalPages,
+        ];
+      }
+      if (safeCurrentPage >= safeTotalPages - 1) {
+        return [
+          1,
+          "...",
+          safeTotalPages - 2,
+          safeTotalPages - 1,
+          safeTotalPages,
+        ];
+      }
+      return [
+        1,
+        "...",
+        safeCurrentPage - 1,
+        safeCurrentPage,
+        safeCurrentPage + 1,
+        "...",
+        safeTotalPages,
+      ];
+    }
+
     if (safeCurrentPage <= 3) {
       return [1, 2, 3, 4, "...", safeTotalPages];
     }
@@ -62,7 +103,7 @@ const CommonPagination = ({
       "...",
       safeTotalPages,
     ];
-  }, [safeCurrentPage, safeTotalPages]);
+  }, [safeCurrentPage, safeTotalPages, compact]);
 
   const canGoPrevious = safeCurrentPage > 1;
   const canGoNext = safeTotalPages > 0 && safeCurrentPage < safeTotalPages;
@@ -91,6 +132,8 @@ const CommonPagination = ({
     [onRowsPerPageChange]
   );
 
+  const displayTotal = totalDisplayItems ?? totalItems;
+
   return (
     <div
       className={`flex w-full flex-col gap-2.5 border-t border-slate-200/80 bg-white px-3.5 py-2.5 sm:px-4 md:flex-row md:items-center md:justify-between font-['Inter',sans-serif] ${className}`}
@@ -107,9 +150,9 @@ const CommonPagination = ({
             </span>{" "}
             of{" "}
             <span className="font-medium text-slate-700">
-              {totalItems.toLocaleString()}
+              {displayTotal.toLocaleString()}
             </span>{" "}
-            results
+            {itemLabel}
           </>
         )}
       </p>
@@ -170,7 +213,7 @@ const CommonPagination = ({
           <ChevronRight size={14} strokeWidth={1.8} />
         </button>
 
-        {onRowsPerPageChange && (
+        {showPageSize && onRowsPerPageChange && (
           <div className="flex shrink-0 items-center ml-1 sm:ml-2">
             <span className="mr-1.5 hidden text-[11px] text-slate-400 lg:block font-normal select-none">
               per page

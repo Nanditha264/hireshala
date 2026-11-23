@@ -179,6 +179,15 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/manager-control",
         ],
       },
+      {
+        id: "premium_opportunity",
+        name: "Premium Opportunities",
+        path: "/admin/premium-opportunity",
+        matchPaths: [
+          "/admin/premium-opportunity",
+          "/admin/premium-opportunities",
+        ],
+      },
     ],
   },
   {

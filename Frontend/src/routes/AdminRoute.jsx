@@ -19,6 +19,7 @@ const CorporateLaunchpadEnquiries = lazy(() => import("../pages/admin/CorporateL
 const CorporateLaunchpadEnrollments = lazy(() => import("../pages/admin/CorporateLaunchpadEnrollments/CorporateLaunchpadEnrollments"));
 const PremiumJobsHrRecruiter = lazy(() => import("../pages/admin/PremiumJobsHrRecruiter/PremiumJobsHrRecruiter"));
 const PremiumJobManagerManagement = lazy(() => import("../pages/admin/PremiumJobManagerManagement/PremiumJobManagerManagement"));
+const PremiumOpportunities = lazy(() => import("../pages/admin/PremiumOpportunities/PremiumOpportunities"));
 const TotalVacancies = lazy(() => import("../pages/admin/TotalVacancies/TotalVacancies"));
 const RecruiterAccounts = lazy(() => import("../pages/admin/RecruiterAccounts/RecruiterAccounts"));
 const PostedJobs = lazy(() => import("../pages/admin/PostedJobs/PostedJobs"));
@@ -79,6 +80,8 @@ const AdminRouter = () => {
           {/* Premium Jobs Controls */}
           <Route path="premium-jobs-hr-recruiter" element={withSuspense(<PremiumJobsHrRecruiter />)} />
           <Route path="premium-job-manager-management" element={withSuspense(<PremiumJobManagerManagement />)} />
+          <Route path="premium-opportunity" element={withSuspense(<PremiumOpportunities />)} />
+          <Route path="premium-opportunities" element={withSuspense(<PremiumOpportunities />)} />
 
           {/* Recruiter Management */}
           <Route path="total-vacancies" element={withSuspense(<TotalVacancies />)} />
