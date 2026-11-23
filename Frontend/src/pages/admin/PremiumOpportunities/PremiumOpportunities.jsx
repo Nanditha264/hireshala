@@ -46,9 +46,9 @@ export default function PremiumOpportunities() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
 
-  // Pagination State
+  // Pagination State - matching Student Accounts
   const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(4);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
 
   // Modal State
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
@@ -151,6 +151,15 @@ export default function PremiumOpportunities() {
     toast.success("Premium opportunities report exported successfully");
   }, [filteredOpportunities]);
 
+  const handlePageChange = useCallback((newPage) => {
+    setCurrentPage(newPage);
+  }, []);
+
+  const handleRowsPerPageChange = useCallback((newSize) => {
+    setRowsPerPage(newSize);
+    setCurrentPage(1);
+  }, []);
+
   const handleSelectOpportunity = useCallback((opportunity) => {
     setSelectedOpportunity(opportunity);
     setIsModalOpen(true);
@@ -161,6 +170,9 @@ export default function PremiumOpportunities() {
     setSelectedOpportunity(null);
   }, []);
 
+  const totalCount = filteredOpportunities.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / rowsPerPage));
+
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
 
@@ -168,7 +180,7 @@ export default function PremiumOpportunities() {
       {/* 2. Top Navigation Tabs: All Opportunities | Jobs | Internships */}
       <OpportunityTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
-      {/* 3. 6 Stat KPI Cards (No icons, clean minimal layout) */}
+      {/* 3. 6 Stat KPI Cards */}
       <OpportunityKpiCards stats={dynamicStats} />
 
       {/* 4. Opportunity Listing Container with Table Controls & Export Button */}
@@ -210,23 +222,12 @@ export default function PremiumOpportunities() {
         {/* 5. Opportunity Table */}
         <OpportunityTable
           opportunities={paginatedOpportunities}
-          totalItems={
-            search.trim() || statusFilter !== "All" || typeFilter !== "All"
-              ? filteredOpportunities.length
-              : 248
-          }
-          totalPages={
-            search.trim() || statusFilter !== "All" || typeFilter !== "All"
-              ? Math.max(1, Math.ceil(filteredOpportunities.length / rowsPerPage))
-              : 25
-          }
+          totalItems={totalCount}
+          totalPages={totalPages}
           currentPage={currentPage}
           rowsPerPage={rowsPerPage}
-          onPageChange={setCurrentPage}
-          onRowsPerPageChange={(size) => {
-            setRowsPerPage(size);
-            setCurrentPage(1);
-          }}
+          onPageChange={handlePageChange}
+          onRowsPerPageChange={handleRowsPerPageChange}
           onSelectOpportunity={handleSelectOpportunity}
         />
       </div>
