@@ -2,6 +2,8 @@
 
 > ⚠️ **IMPORTANT — READ FIRST**
 >
+> 
+>
 > **Before starting any development work, every developer must read the complete project documentation and README.**
 
 Do not start coding immediately after cloning the repository.
