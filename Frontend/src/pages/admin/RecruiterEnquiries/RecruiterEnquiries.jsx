@@ -1,13 +1,29 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import RecruiterEnquiriesStats from "./components/RecruiterEnquiriesStats";
 import RecruiterEnquiriesFilter from "./components/RecruiterEnquiriesFilter";
 import RecruiterEnquiriesTable from "./components/RecruiterEnquiriesTable";
 import RecruiterEnquiryModal from "./components/RecruiterEnquiryModal";
 import { INITIAL_RECRUITER_ENQUIRIES } from "./data/mockRecruiterEnquiries";
+import {
+  fetchRecruiterEnquiryTickets,
+  updateTicketStatus,
+} from "../../../services/admin/recruiterTicketService";
+
+const CATEGORY_MAP = {
+  JOB_POSTING: "Job Posting",
+  CANDIDATE_APPLICATIONS: "Candidate Applications",
+  CANDIDATE_SCREENING: "Candidate Screening",
+  PROFILE_VERIFICATION: "Account & Profile",
+  ACCOUNT_LOGIN: "Account & Profile",
+  PAYMENT_BILLING: "Payment",
+  OTHER: "General",
+};
 
 export default function RecruiterEnquiries() {
-  const [enquiries, setEnquiries] = useState(INITIAL_RECRUITER_ENQUIRIES);
+  const [enquiries, setEnquiries] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [recruiterName, setRecruiterName] = useState("");
@@ -18,6 +34,72 @@ export default function RecruiterEnquiries() {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Fetch live tickets from the backend support management endpoint
+  const loadLiveEnquiries = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const res = await fetchRecruiterEnquiryTickets({ limit: 100 });
+
+      if (res?.success) {
+        const rawList =
+          res.data?.data?.tickets ||
+          res.data?.tickets ||
+          (Array.isArray(res.data) ? res.data : []);
+
+        if (Array.isArray(rawList) && rawList.length > 0) {
+          const formatted = rawList.map((t, index) => {
+            const isResolved =
+              t.status === "RESOLVED" ||
+              t.status === "resolved" ||
+              t.status === "CLOSED" ||
+              t.status === "closed";
+
+            return {
+              id: t._id,
+              sNo: index + 1,
+              uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
+              recruiterName:
+                t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
+              companyName: t.recruiterId?.companyName || "—",
+              email: t.recruiterId?.email || "—",
+              mobile: t.recruiterId?.phone || "—",
+              designation: t.recruiterId?.designation || "Recruiter",
+              enquiryDate: t.createdAt
+                ? new Date(t.createdAt).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })
+                : "Recently",
+              rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
+              category:
+                CATEGORY_MAP[t.category] || t.category?.replaceAll("_", " ") || "General",
+              subject: t.subject || "Support Ticket",
+              status: isResolved ? "Resolved" : "Pending",
+              message: t.description || t.message || "No description provided.",
+              _raw: t,
+            };
+          });
+
+          setEnquiries(formatted);
+          return;
+        }
+      }
+
+      // If backend returns empty array and initial mock is available, fall back
+      setEnquiries(INITIAL_RECRUITER_ENQUIRIES);
+    } catch (err) {
+      console.warn("Failed to fetch live recruiter enquiries:", err);
+      setEnquiries(INITIAL_RECRUITER_ENQUIRIES);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLiveEnquiries();
+  }, [loadLiveEnquiries]);
 
   // Live Stats
   const stats = useMemo(() => {
@@ -118,28 +200,47 @@ export default function RecruiterEnquiries() {
     setSelectedEnquiry(null);
   }, []);
 
-  const handleToggleStatus = useCallback((id) => {
-    setEnquiries((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newStatus = item.status === "Pending" ? "Resolved" : "Pending";
+  const handleToggleStatus = useCallback(
+    async (id) => {
+      const currentItem = enquiries.find((e) => e.id === id);
+      if (!currentItem) return;
+
+      const nextStatus = currentItem.status === "Pending" ? "Resolved" : "Pending";
+      const backendStatus = nextStatus === "Resolved" ? "RESOLVED" : "OPEN";
+
+      // Optimistic state update
+      setEnquiries((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, status: nextStatus } : item
+        )
+      );
+
+      setSelectedEnquiry((prev) =>
+        prev && prev.id === id
+          ? {
+              ...prev,
+              status: nextStatus,
+            }
+          : prev
+      );
+
+      try {
+        const res = await updateTicketStatus(id, backendStatus);
+        if (res?.success) {
           toast.success(
-            `Enquiry ${item.uniqueId} marked as ${newStatus}`
+            `Enquiry ${currentItem.uniqueId} marked as ${nextStatus}`
           );
-          return { ...item, status: newStatus };
+        } else {
+          toast.error(res?.message || "Failed to update status on server");
+          void loadLiveEnquiries();
         }
-        return item;
-      })
-    );
-    setSelectedEnquiry((prev) =>
-      prev && prev.id === id
-        ? {
-            ...prev,
-            status: prev.status === "Pending" ? "Resolved" : "Pending",
-          }
-        : prev
-    );
-  }, []);
+      } catch {
+        toast.error("Failed to update status on server");
+        void loadLiveEnquiries();
+      }
+    },
+    [enquiries, loadLiveEnquiries]
+  );
 
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
@@ -178,6 +279,7 @@ export default function RecruiterEnquiries() {
         totalItems={filteredEnquiries.length}
         currentPage={currentPage}
         rowsPerPage={rowsPerPage}
+        isLoading={isLoading}
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}
         onViewDetails={handleViewDetails}

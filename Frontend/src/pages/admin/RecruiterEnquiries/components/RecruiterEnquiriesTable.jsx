@@ -6,6 +6,7 @@ const RecruiterEnquiriesTable = ({
   totalItems = 0,
   currentPage = 1,
   rowsPerPage = 10,
+  isLoading = false,
   onPageChange,
   onRowsPerPageChange,
   onViewDetails,
@@ -20,6 +21,134 @@ const RecruiterEnquiriesTable = ({
       default:
         return "bg-[#F1F5F9] text-[#475569]";
     }
+  };
+
+  const renderRows = () => {
+    if (isLoading) {
+      return (
+        <tr>
+          <td colSpan={12} className="py-12 text-center text-xs text-[#94A3B8]">
+            <div className="flex items-center justify-center gap-2">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              <span>Loading recruiter enquiries...</span>
+            </div>
+          </td>
+        </tr>
+      );
+    }
+
+    if (enquiries.length === 0) {
+      return (
+        <tr>
+          <td colSpan={12} className="py-12 text-center text-xs text-[#94A3B8]">
+            No recruiter enquiries found matching your criteria.
+          </td>
+        </tr>
+      );
+    }
+
+    return (
+      <>
+        {enquiries.map((item, index) => {
+          const isPending = item.status === "Pending";
+          const displayIndex = (currentPage - 1) * rowsPerPage + index + 1;
+
+          return (
+            <tr
+              key={item.id || item.uniqueId || index}
+              className="hover:bg-slate-50/50 transition-colors"
+            >
+              {/* S.No */}
+              <td className="py-3 px-3.5 text-xs text-[#334155] font-normal">
+                {displayIndex}
+              </td>
+
+              {/* Unique ID */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#0F172A]">
+                {item.uniqueId}
+              </td>
+
+              {/* Recruiter Name */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#0F172A]">
+                {item.recruiterName}
+              </td>
+
+              {/* Company Name */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
+                {item.companyName}
+              </td>
+
+              {/* Email ID */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#64748B]">
+                <span className="truncate block max-w-[150px]" title={item.email}>
+                  {item.email}
+                </span>
+              </td>
+
+              {/* Mobile No */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#64748B] whitespace-nowrap">
+                {item.mobile}
+              </td>
+
+              {/* Designation */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
+                {item.designation}
+              </td>
+
+              {/* Enquiry Date */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#64748B] whitespace-nowrap">
+                {item.enquiryDate}
+              </td>
+
+              {/* Category */}
+              <td className="py-3 px-3.5 whitespace-nowrap">
+                <span
+                  className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${getCategoryBadgeClass(
+                    item.category
+                  )}`}
+                >
+                  {item.category}
+                </span>
+              </td>
+
+              {/* Subject */}
+              <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
+                <span className="truncate block max-w-[200px]" title={item.subject}>
+                  {item.subject}
+                </span>
+              </td>
+
+              {/* Status */}
+              <td className="py-3 px-3.5 whitespace-nowrap">
+                <span
+                  className={`inline-flex items-center text-xs font-medium ${
+                    isPending ? "text-[#B45309]" : "text-[#059669]"
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
+                      isPending ? "bg-[#F59E0B]" : "bg-[#10B981]"
+                    }`}
+                  />
+                  {item.status}
+                </span>
+              </td>
+
+              {/* Action */}
+              <td className="py-3 px-3.5 text-right pr-5 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => onViewDetails(item)}
+                  className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline transition cursor-pointer"
+                >
+                  View Details
+                </button>
+              </td>
+            </tr>
+          );
+        })}
+      </>
+    );
   };
 
   return (
@@ -54,110 +183,7 @@ const RecruiterEnquiriesTable = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F1F5F9]">
-            {enquiries.length === 0 ? (
-              <tr>
-                <td colSpan={12} className="py-12 text-center text-xs text-[#94A3B8]">
-                  No recruiter enquiries found matching your criteria.
-                </td>
-              </tr>
-            ) : (
-              enquiries.map((item, index) => {
-                const isPending = item.status === "Pending";
-                const displayIndex = (currentPage - 1) * rowsPerPage + index + 1;
-
-                return (
-                  <tr
-                    key={item.id || item.uniqueId || index}
-                    className="hover:bg-slate-50/50 transition-colors"
-                  >
-                    {/* S.No */}
-                    <td className="py-3 px-3.5 text-xs text-[#334155] font-normal">
-                      {displayIndex}
-                    </td>
-
-                    {/* Unique ID */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#0F172A]">
-                      {item.uniqueId}
-                    </td>
-
-                    {/* Recruiter Name */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#0F172A]">
-                      {item.recruiterName}
-                    </td>
-
-                    {/* Company Name */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
-                      {item.companyName}
-                    </td>
-
-                    {/* Email ID */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#64748B]">
-                      <span className="truncate block max-w-[150px]" title={item.email}>
-                        {item.email}
-                      </span>
-                    </td>
-
-                    {/* Mobile No */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#64748B] whitespace-nowrap">
-                      {item.mobile}
-                    </td>
-
-                    {/* Designation */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
-                      {item.designation}
-                    </td>
-
-                    {/* Enquiry Date */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#64748B] whitespace-nowrap">
-                      {item.enquiryDate}
-                    </td>
-
-                    {/* Category */}
-                    <td className="py-3 px-3.5 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${getCategoryBadgeClass(
-                          item.category
-                        )}`}
-                      >
-                        {item.category}
-                      </span>
-                    </td>
-
-                    {/* Subject */}
-                    <td className="py-3 px-3.5 text-xs font-normal text-[#334155]">
-                      <span className="truncate block max-w-[200px]" title={item.subject}>
-                        {item.subject}
-                      </span>
-                    </td>
-
-                    {/* Status */}
-                    <td className="py-3 px-3.5 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center text-xs font-medium ${isPending ? "text-[#B45309]" : "text-[#059669]"
-                          }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isPending ? "bg-[#F59E0B]" : "bg-[#10B981]"
-                            }`}
-                        />
-                        {item.status}
-                      </span>
-                    </td>
-
-                    {/* Action */}
-                    <td className="py-3 px-3.5 text-right pr-5 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => onViewDetails(item)}
-                        className="text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline transition cursor-pointer"
-                      >
-                        View Details
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
-            )}
+            {renderRows()}
           </tbody>
         </table>
       </div>
@@ -170,7 +196,6 @@ const RecruiterEnquiriesTable = ({
         rowsPerPage={rowsPerPage}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
-        pageSizeOptions={[10, 25, 50, 100]}
       />
     </div>
   );
