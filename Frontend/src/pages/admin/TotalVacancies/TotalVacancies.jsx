@@ -1,0 +1,243 @@
+import { useState, useMemo, useCallback } from "react";
+import VacancyStatsCards from "./components/VacancyStatsCards";
+import VacancyFilters from "./components/VacancyFilters";
+import VacancyTable from "./components/VacancyTable";
+import VacancyDetailsModal from "./components/VacancyDetailsModal";
+import { INITIAL_VACANCIES, MOCK_VACANCY_STATS } from "./data/mockVacanciesData";
+
+export default function TotalVacancies() {
+  const [vacancies] = useState(INITIAL_VACANCIES);
+  const [stats] = useState(MOCK_VACANCY_STATS);
+
+  // Filters State for all table columns
+  const [search, setSearch] = useState("");
+  const [profileFilter, setProfileFilter] = useState("All");
+  const [experienceYears, setExperienceYears] = useState("");
+  const [minCtc, setMinCtc] = useState("");
+  const [companyTypeFilter, setCompanyTypeFilter] = useState("All");
+  const [companyFilter, setCompanyFilter] = useState("All");
+  const [recruiterFilter, setRecruiterFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [eligibilityFilter, setEligibilityFilter] = useState("All");
+  const [locationFilter, setLocationFilter] = useState("All");
+  const [workModeFilter, setWorkModeFilter] = useState("All");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  // Pagination & Modal State
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [selectedVacancy, setSelectedVacancy] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Dynamic & Optimized Filtering Logic
+  const filteredVacancies = useMemo(() => {
+    return vacancies.filter((item) => {
+      // 1. Search (Job ID, company name, recruiter name, recruiter ID, profile)
+      if (search.trim()) {
+        const query = search.toLowerCase().trim();
+        const matchesJobId = item.jobId?.toLowerCase().includes(query);
+        const matchesCompany = item.companyName?.toLowerCase().includes(query);
+        const matchesRecruiter = item.recruiterName?.toLowerCase().includes(query);
+        const matchesRecruiterId = item.recruiterId?.toLowerCase().includes(query);
+        const matchesProfile = item.profile?.toLowerCase().includes(query);
+
+        if (!matchesJobId && !matchesCompany && !matchesRecruiter && !matchesRecruiterId && !matchesProfile) {
+          return false;
+        }
+      }
+
+      // 2. Profile
+      if (profileFilter !== "All" && item.profile !== profileFilter) {
+        return false;
+      }
+
+      // 3. Experience (Years)
+      // "Experience checks whether the entered value falls within the vacancy range."
+      if (experienceYears.trim() !== "") {
+        const expVal = parseFloat(experienceYears);
+        if (!isNaN(expVal)) {
+          const minExp = item.minExpNum ?? 0;
+          const maxExp = item.maxExpNum ?? (minExp === 0 ? 0 : 30);
+          if (expVal < minExp || expVal > maxExp) {
+            return false;
+          }
+        }
+      }
+
+      // 4. Minimum CTC (LPA)
+      // "Internships are excluded from CTC filtering."
+      if (minCtc.trim() !== "") {
+        const ctcNum = parseFloat(minCtc);
+        if (!isNaN(ctcNum)) {
+          if (item.category !== "Internship") {
+            if (item.ctcVal === null || item.ctcVal === undefined || item.ctcVal < ctcNum) {
+              return false;
+            }
+          }
+        }
+      }
+
+      // 5. Company Type
+      if (companyTypeFilter !== "All" && item.companyType !== companyTypeFilter) {
+        return false;
+      }
+
+      // 6. Company Name
+      if (companyFilter !== "All" && item.companyName !== companyFilter) {
+        return false;
+      }
+
+      // 7. Recruiter Name
+      if (recruiterFilter !== "All" && item.recruiterName !== recruiterFilter) {
+        return false;
+      }
+
+      // 8. Category
+      if (categoryFilter !== "All" && item.category !== categoryFilter) {
+        return false;
+      }
+
+      // 9. Experience Eligibility
+      if (eligibilityFilter !== "All" && item.freshersOrExperienced !== eligibilityFilter) {
+        return false;
+      }
+
+      // 10. Location
+      if (locationFilter !== "All" && item.location !== locationFilter) {
+        return false;
+      }
+
+      // 11. Work Mode
+      if (workModeFilter !== "All" && item.workMode !== workModeFilter) {
+        return false;
+      }
+
+      // 12. Posted Date Range
+      if (startDate && item.rawPostedDate && item.rawPostedDate < startDate) {
+        return false;
+      }
+      if (endDate && item.rawPostedDate && item.rawPostedDate > endDate) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [
+    vacancies,
+    search,
+    profileFilter,
+    experienceYears,
+    minCtc,
+    companyTypeFilter,
+    companyFilter,
+    recruiterFilter,
+    categoryFilter,
+    eligibilityFilter,
+    locationFilter,
+    workModeFilter,
+    startDate,
+    endDate,
+  ]);
+
+  // Paginated Slicing
+  const paginatedVacancies = useMemo(() => {
+    const start = (currentPage - 1) * rowsPerPage;
+    return filteredVacancies.slice(start, start + rowsPerPage);
+  }, [filteredVacancies, currentPage, rowsPerPage]);
+
+  const handleClearFilters = useCallback(() => {
+    setSearch("");
+    setProfileFilter("All");
+    setExperienceYears("");
+    setMinCtc("");
+    setCompanyTypeFilter("All");
+    setCompanyFilter("All");
+    setRecruiterFilter("All");
+    setCategoryFilter("All");
+    setEligibilityFilter("All");
+    setLocationFilter("All");
+    setWorkModeFilter("All");
+    setStartDate("");
+    setEndDate("");
+    setCurrentPage(1);
+  }, []);
+
+  const handleSelectVacancy = useCallback((vacancy) => {
+    setSelectedVacancy(vacancy);
+    setIsModalOpen(true);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setIsModalOpen(false);
+    setSelectedVacancy(null);
+  }, []);
+
+  const handlePageChange = useCallback((page) => {
+    setCurrentPage(page);
+  }, []);
+
+  const handleRowsPerPageChange = useCallback((rows) => {
+    setRowsPerPage(rows);
+    setCurrentPage(1);
+  }, []);
+
+  return (
+    <div className=" space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
+
+
+      {/* 4 Stat Cards */}
+      <VacancyStatsCards stats={stats} />
+
+      {/* Filter Vacancies Card */}
+      <VacancyFilters
+        search={search}
+        setSearch={setSearch}
+        profileFilter={profileFilter}
+        setProfileFilter={setProfileFilter}
+        experienceYears={experienceYears}
+        setExperienceYears={setExperienceYears}
+        minCtc={minCtc}
+        setMinCtc={setMinCtc}
+        companyTypeFilter={companyTypeFilter}
+        setCompanyTypeFilter={setCompanyTypeFilter}
+        companyFilter={companyFilter}
+        setCompanyFilter={setCompanyFilter}
+        recruiterFilter={recruiterFilter}
+        setRecruiterFilter={setRecruiterFilter}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        eligibilityFilter={eligibilityFilter}
+        setEligibilityFilter={setEligibilityFilter}
+        locationFilter={locationFilter}
+        setLocationFilter={setLocationFilter}
+        workModeFilter={workModeFilter}
+        setWorkModeFilter={setWorkModeFilter}
+        startDate={startDate}
+        setStartDate={setStartDate}
+        endDate={endDate}
+        setEndDate={setEndDate}
+        onClearFilters={handleClearFilters}
+        vacancies={vacancies}
+      />
+
+      {/* Total Vacancies List Table */}
+      <VacancyTable
+        vacancies={paginatedVacancies}
+        totalItems={filteredVacancies.length}
+        currentPage={currentPage}
+        rowsPerPage={rowsPerPage}
+        onPageChange={handlePageChange}
+        onRowsPerPageChange={handleRowsPerPageChange}
+        onSelectVacancy={handleSelectVacancy}
+      />
+
+      {/* Vacancy Details Modal */}
+      <VacancyDetailsModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        vacancy={selectedVacancy}
+      />
+    </div>
+  );
+}
