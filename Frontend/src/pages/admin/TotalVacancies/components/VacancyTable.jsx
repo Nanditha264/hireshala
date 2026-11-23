@@ -245,7 +245,7 @@ const VacancyTable = ({
         rowsPerPage={rowsPerPage}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
-        pageSizeOptions={[5, 10, 25, 50, 100]}
+        pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
         itemLabel="vacancies"
       />
     </div>

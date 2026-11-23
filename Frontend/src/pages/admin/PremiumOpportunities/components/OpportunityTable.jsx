@@ -4,10 +4,10 @@ import CommonPagination from "../../../../components/admin/common/CommonPaginati
 
 const OpportunityTable = ({
   opportunities = [],
-  totalItems = 248,
+  totalItems = 0,
   totalPages: propTotalPages,
   currentPage = 1,
-  rowsPerPage = 4,
+  rowsPerPage = 10,
   onPageChange,
   onRowsPerPageChange,
   onSelectOpportunity,
@@ -165,19 +165,16 @@ const OpportunityTable = ({
         </table>
       </div>
 
-      {/* Common Pagination */}
+      {/* Unified Admin Pagination - exactly like Student Accounts */}
       <CommonPagination
         currentPage={currentPage}
         totalPages={totalPages}
         totalItems={totalItems}
-        totalDisplayItems={totalItems}
         rowsPerPage={rowsPerPage}
+        pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
-        pageSizeOptions={[4, 10, 25, 50, 100]}
         itemLabel="opportunities"
-        compact={true}
-        showPageSize={false}
       />
     </div>
   );
