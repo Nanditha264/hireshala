@@ -135,8 +135,8 @@ const OpportunityCard = memo(function OpportunityCard({
           logo={opportunity.logo || opportunity.companyLogo || opportunity.companyId?.logo || opportunity.companyId?.companyLogo}
           item={opportunity}
           className="
-            h-[60px]
-            w-[60px]
+            h-[65px]
+            w-[65px]
             rounded-[12px]
             object-contain
             bg-white
@@ -170,7 +170,7 @@ const OpportunityCard = memo(function OpportunityCard({
 
       {/* ================= BADGE ================= */}
 
-      <div className="mt-3 mb-2">
+      <div className="mt-4 mb-4">
         <Badge
           type="managed"
           isManaged={isManaged}
@@ -185,7 +185,8 @@ const OpportunityCard = memo(function OpportunityCard({
         className="
           w-full
           truncate
-          text-[16px]
+          -translate-y-4
+          text-[17px]
           font-extrabold
           leading-tight
           text-[#0B1220]
@@ -201,7 +202,7 @@ const OpportunityCard = memo(function OpportunityCard({
       <p
         title={company}
         className="
-          mt-1
+          -translate-y-2
           w-full
           truncate
           text-[13px]
@@ -219,12 +220,12 @@ const OpportunityCard = memo(function OpportunityCard({
 
         {/* Duration / Experience */}
 
-        <div className="flex min-w-0 items-center gap-2">
-          <img
-            src={jobIcon}
-            loading="lazy"
-            className="h-4 w-4 shrink-0 object-contain"
-            alt="Duration/Experience"
+         <div className="flex min-w-0 items-center gap-2">
+           <img
+             src={jobIcon}
+             loading="lazy"
+             className="h-4 w-4 shrink-0 object-contain"
+             alt="Duration/Experience"
           />
 
           <span
