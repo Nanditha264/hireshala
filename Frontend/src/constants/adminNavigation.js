@@ -43,17 +43,34 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/account-status-student",
         ],
       },
+
+      {
+        id: "selected_students_tracker",
+        name: "Selected Students",
+        path: "/admin/selected-students",
+        matchPaths: ["/admin/selected-students", "/admin/selection-tracker"],
+      },
+
+    ],
+  },
+  {
+    id: "Career Support",
+    name: "Career Support",
+    icon: Users,
+    items: [
+
       {
         id: "career_support",
         name: "Career Support Enrollments",
         path: "/admin/career-support-enrollments",
         matchPaths: ["/admin/career-support-enrollments", "/admin/career-support"],
       },
+
       {
-        id: "selected_students_tracker",
-        name: "Selected Students",
-        path: "/admin/selected-students",
-        matchPaths: ["/admin/selected-students", "/admin/selection-tracker"],
+        id: "Career Support Tickets",
+        name: "Career Support Tickets",
+        path: "/admin/career-support-tickets",
+        matchPaths: ["/admin/career-support-tickets", "/admin/career-support-ticket"],
       },
     ],
   },
@@ -179,6 +196,29 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/recruiter-account-management",
         ],
       },
+
+      {
+        id: "recruiter_enquiry",
+        name: "Recruiter Enquiry",
+        path: "/admin/recruiter-enquiry",
+        matchPaths: [
+          "/admin/recruiter-enquiry",
+          "/admin/recruiter-enquiries",
+        ],
+      },
+    ],
+  },
+  {
+    id: "job-management",
+    name: "Job Management",
+    icon: IdCard,
+    items: [
+      {
+        id: "total_vacancies",
+        name: "Total Vacancies",
+        path: "/admin/total-vacancies",
+        matchPaths: ["/admin/total-vacancies"],
+      },
       {
         id: "jobs_posted_list",
         name: "Posted Jobs",
@@ -194,15 +234,7 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/internship-posted-list",
         ],
       },
-      {
-        id: "recruiter_enquiry",
-        name: "Recruiter Enquiry",
-        path: "/admin/recruiter-enquiry",
-        matchPaths: [
-          "/admin/recruiter-enquiry",
-          "/admin/recruiter-enquiries",
-        ],
-      },
+
     ],
   },
   {

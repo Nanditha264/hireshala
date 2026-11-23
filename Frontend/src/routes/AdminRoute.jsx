@@ -8,6 +8,7 @@ const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
 const Dashboard = lazy(() => import("../pages/admin/Dashboard/Dashboard"));
 const StudentAccounts = lazy(() => import("../pages/admin/StudentAccounts/StudentAccounts"));
 const CareerSupportEnrollments = lazy(() => import("../pages/admin/CareerSupportEnrollments/CareerSupportEnrollments"));
+const CareerSupportTickets = lazy(() => import("../pages/admin/CareerSupportTickets/CareerSupportTickets"));
 const SelectedStudents = lazy(() => import("../pages/admin/SelectedStudents/SelectedStudents"));
 const StudentEnquiries = lazy(() => import("../pages/admin/StudentEnquiries/StudentEnquiries"));
 const CollegeTpoEnquiries = lazy(() => import("../pages/admin/CollegeTpoEnquiries/CollegeTpoEnquiries"));
@@ -18,6 +19,7 @@ const CorporateLaunchpadEnquiries = lazy(() => import("../pages/admin/CorporateL
 const CorporateLaunchpadEnrollments = lazy(() => import("../pages/admin/CorporateLaunchpadEnrollments/CorporateLaunchpadEnrollments"));
 const PremiumJobsHrRecruiter = lazy(() => import("../pages/admin/PremiumJobsHrRecruiter/PremiumJobsHrRecruiter"));
 const PremiumJobManagerManagement = lazy(() => import("../pages/admin/PremiumJobManagerManagement/PremiumJobManagerManagement"));
+const TotalVacancies = lazy(() => import("../pages/admin/TotalVacancies/TotalVacancies"));
 const RecruiterAccounts = lazy(() => import("../pages/admin/RecruiterAccounts/RecruiterAccounts"));
 const PostedJobs = lazy(() => import("../pages/admin/PostedJobs/PostedJobs"));
 const PostedInternships = lazy(() => import("../pages/admin/PostedInternships/PostedInternships"));
@@ -58,6 +60,7 @@ const AdminRouter = () => {
           {/* Student Management */}
           <Route path="student-accounts" element={withSuspense(<StudentAccounts />)} />
           <Route path="career-support-enrollments" element={withSuspense(<CareerSupportEnrollments />)} />
+          <Route path="career-support-tickets" element={withSuspense(<CareerSupportTickets />)} />
           <Route path="selected-students" element={withSuspense(<SelectedStudents />)} />
 
           {/* Enquiries */}
@@ -78,6 +81,7 @@ const AdminRouter = () => {
           <Route path="premium-job-manager-management" element={withSuspense(<PremiumJobManagerManagement />)} />
 
           {/* Recruiter Management */}
+          <Route path="total-vacancies" element={withSuspense(<TotalVacancies />)} />
           <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
           <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
