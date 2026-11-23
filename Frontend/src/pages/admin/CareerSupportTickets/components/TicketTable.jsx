@@ -48,7 +48,6 @@ const TicketTable = ({
             ) : (
               tickets.map((item, index) => {
                 const sNoDisplay =
-                  item.sNo ||
                   String((currentPage - 1) * rowsPerPage + index + 1).padStart(2, "0");
 
                 const isClosed = item.status === "Closed";

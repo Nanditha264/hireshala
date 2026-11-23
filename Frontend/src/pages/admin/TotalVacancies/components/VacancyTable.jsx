@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Download } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
 const VacancyTable = ({
@@ -10,6 +10,7 @@ const VacancyTable = ({
   onPageChange,
   onRowsPerPageChange,
   onSelectVacancy,
+  onExportReport,
 }) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
@@ -46,7 +47,7 @@ const VacancyTable = ({
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-xl shadow-2xs overflow-hidden font-['Inter',sans-serif]">
       {/* Top Header */}
-      <div className="p-4 sm:p-5 flex items-center justify-between border-b border-[#F1F5F9]">
+      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#F1F5F9]">
         <div>
           <h2 className="text-sm font-semibold text-[#0F172A]">
             Total Vacancies List
@@ -55,11 +56,23 @@ const VacancyTable = ({
             {totalItems} matching active records
           </p>
         </div>
-        <span className="text-xs text-[#94A3B8]">Active vacancies only</span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-[#94A3B8] hidden sm:inline">Active vacancies only</span>
+          {onExportReport && (
+            <button
+              type="button"
+              onClick={onExportReport}
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:bg-slate-50 text-xs font-semibold text-[#334155] shadow-2xs transition active:scale-[0.98] cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 stroke-[2.2] text-[#64748B]" />
+              <span>Export Report</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Table Scrollable Container */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto min-h-[380px]">
         <table className="w-full text-left border-collapse min-w-[1850px]">
           <thead>
             <tr className="border-b border-[#F1F5F9] bg-[#F8FAFC]/50 text-[11px] font-semibold text-[#64748B] uppercase tracking-wider select-none">
@@ -94,7 +107,6 @@ const VacancyTable = ({
             ) : (
               vacancies.map((item, index) => {
                 const sNoDisplay =
-                  item.sNo ||
                   (currentPage - 1) * rowsPerPage + index + 1;
 
                 return (
@@ -234,6 +246,7 @@ const VacancyTable = ({
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
         pageSizeOptions={[5, 10, 25, 50, 100]}
+        itemLabel="vacancies"
       />
     </div>
   );
