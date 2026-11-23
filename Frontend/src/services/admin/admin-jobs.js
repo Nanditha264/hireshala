@@ -33,3 +33,18 @@ export async function updateAdminJobStatus(jobId, status) {
     return ApiResponseMessage.err(error);
   }
 }
+
+/**
+ * Fetch the real applicants (and status counts) of one job for the admin.
+ * Endpoint: GET /api/v1/admin/jobs/:jobId/applications
+ * @param {string} jobId
+ */
+export async function getAdminJobApplicants(jobId) {
+  try {
+    const response = await PrivateApi.get(`/admin/jobs/${jobId}/applications`, { skipToast: true });
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to fetch applicants for job ${jobId}:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}

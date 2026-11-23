@@ -6,6 +6,7 @@ import JobApplicationsModal from './JobApplicationsModal';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
 import ViewButton from '../../../../components/admin/common/ViewButton';
+import ApplicationsCountButton from '../../../../components/admin/common/ApplicationsCountButton';
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -274,7 +275,7 @@ export default function JobsTable({
       const postedDate = item.postedDate || '';
       const status = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
       const activity = item.activity || {
-        totalApplications: item.application || 45,
+        totalApplications: item.application ?? 0,
         selected: 4,
         rejected: 14,
         pendingInterview: 8,
@@ -609,7 +610,7 @@ export default function JobsTable({
               <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Location</th>
               <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">Date Posted</th>
               <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Status</th>
-              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">Applications / Activity</th>
+              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Applications</th>
               <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">Action</th>
             </tr>
           </thead>
@@ -652,7 +653,7 @@ export default function JobsTable({
                 const postedDate = item.postedDate || '28 Oct 2026';
                 const rawStatus = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
                 const activity = item.activity || {
-                  totalApplications: item.application || 45,
+                  totalApplications: item.application ?? 0,
                   selected: 4,
                   rejected: 14,
                   pendingInterview: 8,
@@ -724,19 +725,11 @@ export default function JobsTable({
                     </td>
 
                     {/* 14. APPLICATIONS / ACTIVITY */}
-                    <td className="px-3 py-2.5 text-left whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-slate-500 font-normal leading-tight">
-                          {activity.totalApplications ?? 0} apps
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenApplicationsModal(item)}
-                          className="px-2.5 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[10px] font-normal shadow-2xs transition-colors cursor-pointer"
-                        >
-                          Applications
-                        </button>
-                      </div>
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                      <ApplicationsCountButton
+                        total={activity.totalApplications ?? 0}
+                        onClick={() => handleOpenApplicationsModal(item)}
+                      />
                     </td>
 
                     {/* 15. ACTION */}

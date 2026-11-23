@@ -64,11 +64,9 @@ export default function ViewInternshipModal({
   const mobile = internship.mobile || '9876543210';
   const email = internship.email || 'contact@example.com';
 
+  // Only the total is known here; the status breakdown lives in the Applications popup.
   const activity = internship.activity || {
-    totalApplications: 67,
-    selected: 3,
-    rejected: 24,
-    pendingInterview: 17,
+    totalApplications: internship.application ?? 0,
   };
 
   const about =
@@ -400,7 +398,7 @@ export default function ViewInternshipModal({
                     Selected
                   </span>
                   <div className="text-xl sm:text-2xl font-medium text-slate-900">
-                    {activity.selected ?? 0}
+                    {activity.selected ?? '—'}
                   </div>
                 </div>
                 <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 shadow-2xs">
@@ -408,7 +406,7 @@ export default function ViewInternshipModal({
                     Rejected
                   </span>
                   <div className="text-xl sm:text-2xl font-medium text-slate-900">
-                    {activity.rejected ?? 0}
+                    {activity.rejected ?? '—'}
                   </div>
                 </div>
                 <div className="bg-white border border-slate-200/90 rounded-xl p-3.5 sm:p-4 shadow-2xs">
@@ -416,7 +414,7 @@ export default function ViewInternshipModal({
                     Pending interview
                   </span>
                   <div className="text-xl sm:text-2xl font-medium text-slate-900">
-                    {activity.pendingInterview ?? 0}
+                    {activity.pendingInterview ?? '—'}
                   </div>
                 </div>
               </div>
