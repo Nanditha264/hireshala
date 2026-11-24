@@ -113,6 +113,21 @@ export async function createStudent(data) {
   }
 }
 
+/**
+ * Fetch candidate analytics distribution (monthly trend, degrees, states, completion)
+ */
+export async function getStudentAnalytics(params = {}) {
+  try {
+    const response = await API.get("/admin/candidate-management/analytics", {
+      params,
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    console.error("Failed to fetch student analytics:", err);
+    return ApiResponseMessage.err(err);
+  }
+}
+
 export default {
   getCandidateAccountStats,
   getCandidatesList,
@@ -121,4 +136,5 @@ export default {
   deleteStudent,
   getStudentById,
   createStudent,
+  getStudentAnalytics,
 };

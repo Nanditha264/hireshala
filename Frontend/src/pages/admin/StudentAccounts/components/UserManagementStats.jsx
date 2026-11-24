@@ -50,6 +50,13 @@ export const MetricCard = memo(function MetricCard({
   );
 });
 
+const formatStatValue = (val) => {
+  if (val === null || val === undefined || val === "") return "0";
+  if (typeof val === "number") return val.toLocaleString();
+  const parsed = Number(String(val).replaceAll(",", ""));
+  return !Number.isNaN(parsed) ? parsed.toLocaleString() : String(val);
+};
+
 const UserManagementStats = memo(function UserManagementStats({
   stats = {},
   activeMetric = null,
@@ -60,32 +67,32 @@ const UserManagementStats = memo(function UserManagementStats({
     {
       id: "total",
       label: "Total Accounts Created",
-      value: stats.totalAccountsCreated || "4,892",
+      value: formatStatValue(stats.totalAccountsCreated),
     },
     {
       id: "today",
       label: "Accounts Created Today",
-      value: stats.accountsCreatedToday || "142",
+      value: formatStatValue(stats.accountsCreatedToday),
     },
     {
       id: "month",
       label: "Accounts Created This Month",
-      value: stats.accountsCreatedThisMonth || "1,248",
+      value: formatStatValue(stats.accountsCreatedThisMonth),
     },
     {
       id: "year",
       label: "Accounts Created This Year",
-      value: stats.accountsCreatedThisYear || "12,436",
+      value: formatStatValue(stats.accountsCreatedThisYear),
     },
     {
       id: "incomplete",
       label: "Incomplete Profile",
-      value: stats.incompleteProfile || "892",
+      value: formatStatValue(stats.incompleteProfile),
     },
     {
       id: "completed",
       label: "Completed Profile",
-      value: stats.completedProfile || "3,998",
+      value: formatStatValue(stats.completedProfile),
     },
   ];
 

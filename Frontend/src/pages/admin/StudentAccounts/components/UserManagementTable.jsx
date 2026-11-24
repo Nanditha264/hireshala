@@ -8,6 +8,25 @@ export { CandidateViewModal };
 /**
  * Memoized User Table Row for peak rendering performance
  */
+const getOpportunityBadgeClass = (oppLower) => {
+  if (oppLower.includes("internship+fresher")) return "bg-purple-50 text-purple-600 border border-purple-200/60";
+  if (oppLower.includes("fresher")) return "bg-emerald-50 text-emerald-600 border border-emerald-200/60";
+  if (oppLower.includes("exp")) return "bg-amber-50 text-amber-600 border border-amber-200/60";
+  return "bg-blue-50 text-blue-600 border border-blue-200/60";
+};
+
+const getProfilePercentageColor = (pct) => {
+  if (pct >= 100) return "text-emerald-600";
+  if (pct >= 50) return "text-blue-600";
+  return "text-amber-600";
+};
+
+const getProfileBarColor = (pct) => {
+  if (pct >= 100) return "bg-emerald-500";
+  if (pct >= 50) return "bg-[#0A58D0]";
+  return "bg-amber-500";
+};
+
 export const UserTableRow = memo(function UserTableRow({
   user,
   onView,
@@ -104,25 +123,27 @@ export const UserTableRow = memo(function UserTableRow({
         {user.whichRoleLookingFor || user.role || user.preferredProfile || "N/A"}
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap">
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal ${
-            (user.opportunities || user.opportunity || "").toLowerCase().includes("internship+fresher")
-              ? "bg-purple-50 text-purple-600 border border-purple-200/60"
-              : (user.opportunities || user.opportunity || "").toLowerCase().includes("fresher")
-              ? "bg-emerald-50 text-emerald-600 border border-emerald-200/60"
-              : (user.opportunities || user.opportunity || "").toLowerCase().includes("exp")
-              ? "bg-amber-50 text-amber-600 border border-amber-200/60"
-              : "bg-blue-50 text-blue-600 border border-blue-200/60"
-          }`}
-        >
-          {user.opportunities || user.opportunity || "internship"}
-        </span>
+        {(() => {
+          const oppRaw = user.opportunities || user.opportunity || "Internship";
+          const oppStr = Array.isArray(oppRaw) ? oppRaw.join(", ") : String(oppRaw || "Internship");
+          const oppLower = oppStr.toLowerCase();
+          return (
+            <span
+              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal ${getOpportunityBadgeClass(oppLower)}`}
+            >
+              {oppStr}
+            </span>
+          );
+        })()}
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap">
         {(() => {
+          // openToWork may be boolean true/false OR string "Yes"/"No"/"true"/"false"
+          const raw = user.openToWork;
           const isOpen =
-            String(user.openToWork || "").trim().toLowerCase() === "yes" ||
-            String(user.openToWork || "").trim().toLowerCase().includes("open");
+            raw === true ||
+            String(raw).toLowerCase() === "yes" ||
+            String(raw).toLowerCase() === "true";
           return (
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-normal border ${
@@ -154,28 +175,17 @@ export const UserTableRow = memo(function UserTableRow({
           const pct =
             typeof user.profilePercentage === "number"
               ? user.profilePercentage
-              : parseInt(user.profilePercentage, 10) || (isComplete ? 100 : 45);
-          const isFull = pct >= 100;
+              : Number.parseInt(user.profilePercentage, 10) || (isComplete ? 100 : 45);
           return (
             <div className="inline-flex items-center gap-1.5 justify-center">
               <span
-                className={`text-[11px] font-normal min-w-[28px] text-right ${isFull
-                    ? "text-emerald-600"
-                    : pct >= 50
-                      ? "text-blue-600"
-                      : "text-amber-600"
-                  }`}
+                className={`text-[11px] font-normal min-w-[28px] text-right ${getProfilePercentageColor(pct)}`}
               >
                 {pct}%
               </span>
               <div className="w-12 h-1.5 bg-slate-100 rounded-full overflow-hidden inline-block">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${isFull
-                      ? "bg-emerald-500"
-                      : pct >= 50
-                        ? "bg-[#0A58D0]"
-                        : "bg-amber-500"
-                    }`}
+                  className={`h-full rounded-full transition-all duration-300 ${getProfileBarColor(pct)}`}
                   style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                 />
               </div>
@@ -231,7 +241,7 @@ export const UserTableRow = memo(function UserTableRow({
  */
 const UserManagementTable = memo(function UserManagementTable({
   users = [],
-  totalCount = 4892,
+  totalCount = 0,
   currentPage = 1,
   pageSize = 10,
   onPageChange,
