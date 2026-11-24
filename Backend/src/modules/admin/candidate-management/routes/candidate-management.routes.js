@@ -100,6 +100,25 @@ router.get(
 
 /**
  * @swagger
+ * /api/v1/admin/candidate-management/analytics:
+ *   get:
+ *     summary: Get candidate analytics and distribution metrics
+ *     description: Returns aggregated candidate distribution metrics (monthly registrations, degrees, states, completion).
+ *     tags:
+ *       - Candidate Management
+ *     responses:
+ *       200:
+ *         description: Student analytics fetched successfully
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/analytics",
+  candidateManagementController.getStudentAnalytics,
+);
+
+/**
+ * @swagger
  * /api/v1/admin/candidate-management/students:
  *   get:
  *     summary: Get students

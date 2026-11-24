@@ -88,6 +88,7 @@ const getStudents = async (req, res, next) => {
       success: true,
       message: "Students fetched successfully",
       data: result.students,
+      students: result.students,
       pagination: result.pagination,
     });
   } catch (error) {
@@ -248,15 +249,41 @@ const createStudent = async (req, res, next) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/*                         STUDENT ANALYTICS                                  */
+/* -------------------------------------------------------------------------- */
+
+const getStudentAnalytics = async (req, res, next) => {
+  try {
+    const { period, startDate, endDate } = req.query;
+
+    const analytics =
+      await candidateManagementService.getStudentAnalytics({
+        period,
+        startDate,
+        endDate,
+      });
+
+    return res.status(200).json({
+      success: true,
+      message: "Student analytics fetched successfully",
+      data: analytics,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
 /*                                EXPORT                                      */
 /* -------------------------------------------------------------------------- */
 
 export default {
   getAccountStats,
+  getStudentAnalytics,
   getStudents,
   getStudentsForExport,
   getStudentById,
   toggleStudentStatus,
   deleteStudent,
-  createStudent
+  createStudent,
 };
