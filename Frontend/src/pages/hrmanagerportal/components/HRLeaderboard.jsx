@@ -6,7 +6,13 @@ const getRankBadgeClass = (idx) => {
   return 'bg-slate-100 text-slate-500';
 };
 
-export default function HRLeaderboard({ rankedHrList = [], reportPeriod = 'This month' }) {
+export default function HRLeaderboard({
+  rankedHrList = [],
+  sortedData,
+  reportPeriod = 'This month',
+  onSelectHR,
+}) {
+  const list = sortedData || rankedHrList || [];
   return (
     <div
       id="hr-leaderboard"
@@ -20,19 +26,20 @@ export default function HRLeaderboard({ rankedHrList = [], reportPeriod = 'This 
       </div>
 
       <div className="space-y-3">
-        {rankedHrList.length === 0 ? (
+        {list.length === 0 ? (
           <div className="p-6 text-center text-xs text-slate-400">
             No active team records to rank for this period.
           </div>
         ) : (
-          rankedHrList.map((hr, idx) => {
+          list.map((hr, idx) => {
             const targetVal = hr.target || 0;
             const appsVal = hr.applications || 0;
             const pct = targetVal > 0 ? Math.round((appsVal / targetVal) * 100) : 0;
             return (
               <div
                 key={hr.id || hr.hrId || idx}
-                className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all"
+                onClick={() => onSelectHR?.(hr)}
+                className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3">
                   <span

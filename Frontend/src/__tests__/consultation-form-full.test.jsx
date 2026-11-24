@@ -13,6 +13,10 @@ vi.mock("../services/candidate/careerGuidanceApi", () => ({
   verifyPayment: vi.fn(),
 }));
 
+vi.mock("../utils/helper/loadRazorpay", () => ({
+  loadRazorpay: vi.fn(() => Promise.resolve(true)),
+}));
+
 import ConsultationForm from "../pages/Candidate/CareerGuidance/Components/ConsultationForm";
 import { createConsultationDetails, createPaymentOrder } from "../services/candidate/careerGuidanceApi";
 

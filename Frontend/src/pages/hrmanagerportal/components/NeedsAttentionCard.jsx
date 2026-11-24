@@ -1,7 +1,12 @@
 import { CheckCircle2 } from 'lucide-react';
 
-export default function NeedsAttentionCard({ needsAttentionList = [] }) {
-  const attentionList = needsAttentionList.filter((hr) => {
+export default function NeedsAttentionCard({
+  needsAttentionList = [],
+  hrData,
+  onSetTarget,
+}) {
+  const list = hrData || needsAttentionList || [];
+  const attentionList = list.filter((hr) => {
     const targetVal = hr.target || 0;
     const appsVal = hr.applications || 0;
     const pct = targetVal > 0 ? (appsVal / targetVal) * 100 : 0;
@@ -25,7 +30,7 @@ export default function NeedsAttentionCard({ needsAttentionList = [] }) {
           <div className="p-6 rounded-xl bg-emerald-50/50 border border-emerald-100 flex items-center gap-3 text-emerald-800 text-xs">
             <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
             <div>
-              <p className="font-bold">All targets on track</p>
+              <p className="font-bold">All Targets On Track</p>
               <p className="text-[11px] text-emerald-600">
                 All assigned HR recruiters are meeting or exceeding their assigned quotas.
               </p>
@@ -71,6 +76,18 @@ export default function NeedsAttentionCard({ needsAttentionList = [] }) {
                   <span>{remainingApps} applications remaining</span>
                   <span>{hr.pendingInterviews || 0} interviews pending</span>
                 </div>
+
+                {onSetTarget && (
+                  <div className="pt-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => onSetTarget(hr)}
+                      className="px-2.5 py-1 text-xs font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Adjust Target
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })
