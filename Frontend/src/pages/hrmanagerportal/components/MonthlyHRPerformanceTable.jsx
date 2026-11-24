@@ -1,6 +1,25 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Search, ChevronDown, RotateCcw, Download } from 'lucide-react';
 import CommonPagination from '../../../components/admin/common/CommonPagination';
+
+const getStatusDetails = (pct) => {
+  if (pct >= 100) {
+    return {
+      label: 'Target met',
+      badgeClass: 'bg-emerald-50 text-emerald-700 border border-emerald-200',
+    };
+  }
+  if (pct < 80) {
+    return {
+      label: 'Below target',
+      badgeClass: 'bg-rose-50 text-rose-600 border border-rose-200',
+    };
+  }
+  return {
+    label: 'In progress',
+    badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200',
+  };
+};
 
 export default function MonthlyHRPerformanceTable({
   hrList = [],
@@ -49,6 +68,7 @@ export default function MonthlyHRPerformanceTable({
             />
             <input
               type="text"
+              aria-label="Search HR name or HR ID"
               placeholder="Search HR name or HR ID..."
               value={searchQuery}
               onChange={(e) => {
@@ -62,6 +82,7 @@ export default function MonthlyHRPerformanceTable({
           {/* Target Status Filter */}
           <div className="relative shrink-0">
             <select
+              aria-label="Target status filter"
               value={targetStatusFilter}
               onChange={(e) => {
                 onStatusFilterChange(e.target.value);
@@ -134,17 +155,14 @@ export default function MonthlyHRPerformanceTable({
                 </tr>
               ) : (
                 paginatedList.map((hr) => {
-                  const pct = hr.target > 0 ? Math.round((hr.applications / hr.target) * 100) : 0;
+                  const targetVal = hr.target || 0;
+                  const appsVal = hr.applications || 0;
+                  const pct = targetVal > 0 ? Math.round((appsVal / targetVal) * 100) : 0;
+                  const statusInfo = getStatusDetails(pct);
                   const isBelow = pct < 80;
-                  const isExceeded = pct >= 100;
-                  const statusLabel = isBelow
-                    ? 'Below target'
-                    : isExceeded
-                    ? 'Target met'
-                    : 'In progress';
 
                   return (
-                    <tr key={hr.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={hr.id || hr.hrId} className="hover:bg-slate-50/70 transition-colors">
                       {/* HR Account with Avatar */}
                       <td className="py-3 px-3.5 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
@@ -161,29 +179,29 @@ export default function MonthlyHRPerformanceTable({
                       </td>
 
                       {/* Today */}
-                      <td className="py-3 px-3 font-semibold text-slate-900">{hr.today}</td>
+                      <td className="py-3 px-3 font-semibold text-slate-900">{hr.today || 0}</td>
 
                       {/* Applications */}
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <p className="font-bold text-slate-900">{hr.applications}</p>
+                        <p className="font-bold text-slate-900">{appsVal}</p>
                         <p className="text-[10px] text-slate-400">Selected period</p>
                       </td>
 
                       {/* Interviews Done */}
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <p className="font-semibold text-slate-800">{hr.interviewsDone}</p>
+                        <p className="font-semibold text-slate-800">{hr.interviewsDone || 0}</p>
                         <p className="text-[10px] text-slate-400">Completed</p>
                       </td>
 
                       {/* Pending Interviews */}
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <p className="font-semibold text-slate-800">{hr.pendingInterviews}</p>
+                        <p className="font-semibold text-slate-800">{hr.pendingInterviews || 0}</p>
                         <p className="text-[10px] text-slate-400">Awaiting completion</p>
                       </td>
 
                       {/* Target */}
                       <td className="py-3 px-3 whitespace-nowrap">
-                        <p className="font-bold text-slate-900">{hr.target}</p>
+                        <p className="font-bold text-slate-900">{targetVal}</p>
                         <p className="text-[10px] text-slate-400">Combined target</p>
                       </td>
 
@@ -192,7 +210,7 @@ export default function MonthlyHRPerformanceTable({
                         <div className="flex items-center justify-between text-[11px] mb-1">
                           <span className="font-bold text-slate-800">{pct}%</span>
                           <span className="text-[10px] text-slate-400">
-                            {hr.applications}/{hr.target}
+                            {appsVal}/{targetVal}
                           </span>
                         </div>
                         <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
@@ -208,15 +226,9 @@ export default function MonthlyHRPerformanceTable({
                       {/* Status Badge */}
                       <td className="py-3 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                            isBelow
-                              ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                              : isExceeded
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-amber-50 text-amber-700 border border-amber-200'
-                          }`}
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusInfo.badgeClass}`}
                         >
-                          {statusLabel}
+                          {statusInfo.label}
                         </span>
                       </td>
 
@@ -227,7 +239,7 @@ export default function MonthlyHRPerformanceTable({
                           onClick={() => onViewPosts(hr)}
                           className="text-[#003996] hover:underline font-semibold text-xs inline-flex items-center gap-1 cursor-pointer"
                         >
-                          View posts ({hr.jobPosts?.length || 0})
+                          View posts ({hr.jobPosts?.length || hr.jobPostsCount || 0})
                         </button>
                       </td>
 

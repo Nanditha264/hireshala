@@ -1,11 +1,128 @@
-import React from 'react';
-import { X, ExternalLink, Building2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, ExternalLink, Building2, Loader2 } from 'lucide-react';
 import companyLogo from '../../../assets/images/company_logo.svg';
+import { getHrJobPosts } from '../../../services/admin/managerManagementService';
 
 export default function JobPostsModal({ isOpen = true, onClose, hr }) {
+  const [jobPosts, setJobPosts] = useState(hr?.jobPosts || []);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadPosts() {
+      if (!hr) return;
+      if (Array.isArray(hr.jobPosts) && hr.jobPosts.length > 0) {
+        setJobPosts(hr.jobPosts);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        const posts = await getHrJobPosts(hr.id || hr.hrId || hr._id);
+        if (isMounted && Array.isArray(posts)) {
+          setJobPosts(posts);
+        }
+      } catch (err) {
+        console.warn('Could not fetch HR opportunities:', err?.message);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    }
+
+    void loadPosts();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [hr]);
+
+  const renderTableContent = () => {
+    if (isLoading) {
+      return (
+        <tr>
+          <td colSpan={10} className="py-10 text-center text-slate-400">
+            <div className="flex items-center justify-center gap-2">
+              <Loader2 size={16} className="animate-spin text-blue-600" />
+              <span>Loading real-time opportunities...</span>
+            </div>
+          </td>
+        </tr>
+      );
+    }
+
+    if (jobPosts.length === 0) {
+      return (
+        <tr>
+          <td colSpan={10} className="py-8 text-center text-slate-400">
+            <Building2 size={24} className="mx-auto mb-1.5 text-slate-300" />
+            No opportunities posted by this HR account yet.
+          </td>
+        </tr>
+      );
+    }
+
+    return jobPosts.map((job) => (
+      <tr key={job.id} className="hover:bg-slate-50/50 transition-colors">
+        <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
+          {job.title}
+        </td>
+        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+          <div className="flex items-center gap-2">
+            <img
+              src={companyLogo}
+              alt={job.company}
+              className="w-5 h-5 rounded object-contain shadow-2xs"
+            />
+            <span>{job.company}</span>
+          </div>
+        </td>
+        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+          {job.type}
+        </td>
+        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+          {job.location}
+        </td>
+        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+          {job.mode}
+        </td>
+        <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
+          {job.datePosted}
+        </td>
+        <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
+          {job.applications}
+        </td>
+        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
+          {job.interviews}
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
+          <span
+            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
+              job.status === 'Active'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : 'bg-slate-100 text-slate-600 border border-slate-200'
+            }`}
+          >
+            {job.status}
+          </span>
+        </td>
+        <td className="py-3 px-4 whitespace-nowrap">
+          <a
+            href={job.link || '#'}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-[#003996] hover:text-blue-700 hover:underline"
+          >
+            View post
+            <ExternalLink size={12} />
+          </a>
+        </td>
+      </tr>
+    ));
+  };
+
   if (!isOpen || !hr) return null;
 
-  const jobPosts = hr.jobPosts || [];
   const totalPosts = jobPosts.length;
   const totalApplications = jobPosts.reduce((acc, j) => acc + (j.applications || 0), 0);
   const totalInterviews = jobPosts.reduce((acc, j) => acc + (j.interviews || 0), 0);
@@ -26,6 +143,7 @@ export default function JobPostsModal({ isOpen = true, onClose, hr }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close modal"
             className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
           >
             <X size={18} />
@@ -69,71 +187,7 @@ export default function JobPostsModal({ isOpen = true, onClose, hr }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 bg-white">
-                  {jobPosts.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="py-6 text-center text-slate-400">
-                        No opportunities posted yet.
-                      </td>
-                    </tr>
-                  ) : (
-                    jobPosts.map((job) => (
-                      <tr key={job.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="py-3 px-4 font-semibold text-slate-900 whitespace-nowrap">
-                          {job.title}
-                        </td>
-                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
-                          <div className="flex items-center gap-2">
-                            <img
-                              src={companyLogo}
-                              alt={job.company}
-                              className="w-5 h-5 rounded object-contain shadow-2xs"
-                            />
-                            <span>{job.company}</span>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
-                          {job.type}
-                        </td>
-                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
-                          {job.location}
-                        </td>
-                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
-                          {job.mode}
-                        </td>
-                        <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
-                          {job.datePosted}
-                        </td>
-                        <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
-                          {job.applications}
-                        </td>
-                        <td className="py-3 px-4 text-slate-700 whitespace-nowrap">
-                          {job.interviews}
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                              job.status === 'Active'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                : 'bg-slate-100 text-slate-600 border border-slate-200'
-                            }`}
-                          >
-                            {job.status}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 whitespace-nowrap">
-                          <a
-                            href={job.link || '#'}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[#003996] hover:text-blue-700 hover:underline"
-                          >
-                            View post
-                            <ExternalLink size={12} />
-                          </a>
-                        </td>
-                      </tr>
-                    ))
-                  )}
+                  {renderTableContent()}
                 </tbody>
               </table>
             </div>

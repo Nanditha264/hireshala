@@ -8,6 +8,7 @@ import {
   assertCanPostOpportunity,
   RECRUITER_COMPLETION_FIELDS,
 } from "../../recruiter/helper/profileCompletion.helper.js";
+import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,
@@ -496,7 +497,9 @@ export const deleteInternshipService = async (internshipId, user) => {
       );
     }
 
-    return await deleteInternship(internshipId);
+    const deleted = await deleteInternship(internshipId);
+    await recordDeletedOpportunity(internship.recruiterId);
+    return deleted;
   } catch (error) {
     logUnexpected("Failed to delete internship", error);
 

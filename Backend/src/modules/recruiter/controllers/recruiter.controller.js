@@ -21,6 +21,7 @@
   import ApiResponse from "../../../utils/apiResponse.util.js";
   import asyncHandler from "../../../utils/asyncHandler.util.js";
   import { isManagedHiringRecruiter } from "../services/managedHiringLimits.service.js";
+  import { getDeletedThisMonthCount } from "../services/deletedOpportunities.service.js";
 
   /*
   ==================================================
@@ -321,7 +322,7 @@ export const getQuota = asyncHandler(async (req, res) => {
   const Recruiter = (await import("../models/recruiter.model.js")).default;
   const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
 
-  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id isAdminManaged");
+  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id isAdminManaged deletedOpportunities");
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -344,7 +345,10 @@ export const getQuota = asyncHandler(async (req, res) => {
         status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
       }),
     ]);
-    usedCount = jobsThisMonth + internshipsThisMonth;
+    usedCount =
+      jobsThisMonth +
+      internshipsThisMonth +
+      getDeletedThisMonthCount(recruiter, now);
   }
 
   const isManaged = recruiter?.isAdminManaged === true;

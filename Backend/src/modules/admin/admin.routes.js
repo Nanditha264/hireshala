@@ -30,6 +30,7 @@ import interviewManagementRouter from "./interview-management/index.js";
 import industryPartnerRouter from "./industry-partner-management/index.js";
 import subscriptionManagementRouter from "./subscription-management/index.js";
 import managerRoutes from "./hrmanager-management/routes/manager.routes.js";
+import premiumOpportunitiesRoutes from "./premium-opportunities/premium-opportunities.routes.js";
 
 const router = express.Router();
 
@@ -203,6 +204,12 @@ router.use(["/subscriptions", "/subscription-management"],
 
 router.use(["/managers", "/manager-management", "/hrmanager-management"],
   managerRoutes
+);
+
+router.use("/premium-opportunities",
+  authMiddleware,
+  requireAdminModulePermission("job-posted-list"),
+  premiumOpportunitiesRoutes
 );
 
 export default router;

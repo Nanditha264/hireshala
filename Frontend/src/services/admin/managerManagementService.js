@@ -149,6 +149,69 @@ export async function getManagedHrAccounts(params = {}) {
   }
 }
 
+
+/**
+ * Fetch HR Manager Portal Dashboard data in real-time.
+ */
+export async function getManagerPortalDashboard({ managerId, period = "This month", from, to } = {}) {
+  try {
+    const response = await API.get("/admin/managers/portal-dashboard", {
+      headers: getHeaders(),
+      params: { managerId, period, from, to },
+    });
+    return response.data?.data ?? response.data;
+  } catch (err) {
+    console.error("Failed to fetch manager portal dashboard:", err);
+    throw err;
+  }
+}
+
+/**
+ * Set or update monthly application target for an HR recruiter.
+ */
+export async function setHrTarget(payload) {
+  try {
+    const response = await API.post("/admin/managers/targets", payload, {
+      headers: getHeaders(),
+    });
+    return response.data?.data ?? response.data;
+  } catch (err) {
+    console.error("Failed to set HR target:", err);
+    throw err;
+  }
+}
+
+/**
+ * Retrieve audit history logs of target updates.
+ */
+export async function getTargetHistory(params = {}) {
+  try {
+    const response = await API.get("/admin/managers/targets/history", {
+      headers: getHeaders(),
+      params,
+    });
+    return response.data?.data ?? response.data ?? [];
+  } catch (err) {
+    console.error("Failed to fetch target history:", err);
+    throw err;
+  }
+}
+
+/**
+ * Fetch real-time job and internship postings for an HR recruiter.
+ */
+export async function getHrJobPosts(hrId) {
+  try {
+    const response = await API.get(`/admin/managers/hr-accounts/${hrId}/jobs`, {
+      headers: getHeaders(),
+    });
+    return response.data?.data ?? response.data ?? [];
+  } catch (err) {
+    console.error("Failed to fetch HR job posts:", err);
+    throw err;
+  }
+}
+
 export default {
   getManagers,
   getManagerStats,
@@ -159,4 +222,8 @@ export default {
   assignManagerToHr,
   unassignManagerFromHr,
   getManagedHrAccounts,
+  getManagerPortalDashboard,
+  setHrTarget,
+  getTargetHistory,
+  getHrJobPosts,
 };

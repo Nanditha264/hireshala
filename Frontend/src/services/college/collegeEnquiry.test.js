@@ -89,8 +89,7 @@ describe("collegeEnquiry service", () => {
         placementStrength: "5",
         internshipStrength: "7",
       });
-
-      const payload = API.post.mock.calls[0][1];
+     const payload = API.post.mock.calls[0][1];
       expect(payload.coursesOffered).toEqual(["BCA"]);
       expect(payload.collegeContactNumber).toBe("111");
       expect(payload.tpoContactNumber).toBe("222");
@@ -99,20 +98,20 @@ describe("collegeEnquiry service", () => {
       expect(payload.studentsReadyForInternship).toBe(7);
     });
 
-    // it("applies defaults for an empty form", async () => {
-    //   await createCollegeEnquiry({});
+    it("maps student counts from the College Enquiry form field names", async () => {
+  await createCollegeEnquiry({
+    ...fullForm,
+    studentsReadyForPlacement: undefined,
+    studentsReadyForInternship: undefined,
+    studentsPlacementYear: 42,
+    studentsInternship: 20,
+  });
 
-    //   const payload = API.post.mock.calls[0][1];
-    //   expect(payload.coursesOffered).toEqual([]);
-    //   expect(payload.collegeContactNumber).toBe("");
-    //   expect(payload.tpoContactNumber).toBe("");
-    //   expect(payload.coordinatorContactNumber).toBe("");
-    //   expect(payload.studentsReadyForPlacement).toBe(0);
-    //   expect(payload.studentsReadyForInternship).toBe(0);
-    //   expect(payload.requirements).toEqual([]);
-    //   expect(payload).not.toHaveProperty("additionalRequirements");
-    // });
+  const payload = API.post.mock.calls[0][1];
 
+  expect(payload.studentsReadyForPlacement).toBe(42);
+  expect(payload.studentsReadyForInternship).toBe(20);
+});
     it("throws and does not post when the student counts are missing", async () => {
   await expect(createCollegeEnquiry({})).rejects.toThrow("Student count");
   expect(API.post).not.toHaveBeenCalled();

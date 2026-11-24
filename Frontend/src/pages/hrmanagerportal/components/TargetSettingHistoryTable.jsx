@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import CommonPagination from '../../../components/admin/common/CommonPagination';
 
 export default function TargetSettingHistoryTable({ historyList = [] }) {

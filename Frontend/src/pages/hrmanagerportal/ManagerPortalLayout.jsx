@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -94,29 +94,49 @@ export default function ManagedHiringPortalLayout() {
     ];
 
     const handleScroll = () => {
-      const scrollY = mainEl.scrollTop;
+      // If user has scrolled near the bottom, immediately highlight the bottom section
+      const isBottom =
+        mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight <= 100;
+      if (isBottom) {
+        setActiveSection('target-setting-history');
+        return;
+      }
+
+      const containerTop = mainEl.getBoundingClientRect().top;
+      let active = sectionIds[0];
+
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (el) {
-          const top = el.offsetTop - 40;
-          const height = el.offsetHeight;
-          if (scrollY >= top && scrollY < top + height) {
-            setActiveSection(id);
-            break;
+          const rect = el.getBoundingClientRect();
+          if (rect.top - containerTop <= 160) {
+            active = id;
           }
         }
       }
+      setActiveSection(active);
     };
 
     mainEl.addEventListener('scroll', handleScroll, { passive: true });
-    return () => mainEl.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      mainEl.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const handleSelectSection = (sectionId) => {
     setActiveSection(sectionId);
+    const mainEl = mainRef.current;
     const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el && mainEl) {
+      const elRect = el.getBoundingClientRect();
+      const mainRect = mainEl.getBoundingClientRect();
+      const targetScrollTop = mainEl.scrollTop + (elRect.top - mainRect.top) - 16;
+      mainEl.scrollTo({
+        top: Math.max(0, targetScrollTop),
+        behavior: 'smooth',
+      });
     }
   };
 

@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowUpRight, FileText, CheckCircle2, Clock } from 'lucide-react';
 
 export default function StatsCards({ metrics = {}, reportPeriod = 'This month' }) {
@@ -48,7 +47,9 @@ export default function StatsCards({ metrics = {}, reportPeriod = 'This month' }
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-slate-500">{card.title}</p>
-
+              <div className={`p-1.5 rounded-lg ${card.iconBg}`}>
+                <Icon size={15} />
+              </div>
             </div>
             <div className="mt-2.5">
               <p className="text-2xl font-semibold text-slate-900 tracking-tight">{card.value}</p>

@@ -31,6 +31,7 @@ import { findCompanyByRecruiterId } from "../../company/repositories/company.rep
 
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
+import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -315,7 +316,9 @@ export const deleteJobService = async (jobId, userId) => {
     throw new ApiError(403, "You are not the owner of this job");
   }
 
-  return await deleteJob(jobId);
+  const deleted = await deleteJob(jobId);
+  await recordDeletedOpportunity(recruiter._id);
+  return deleted;
 };
 
 // ========== getRecruiterPostedJobs ========== //

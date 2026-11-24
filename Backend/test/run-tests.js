@@ -33,4 +33,6 @@ import "./company-admin-dedupe.test.js";
 import "./company-lock.test.js";
 import "./company-recruiter-save-paths.test.js";
 import "./company-service-helpers.test.js";
+import "./deleted-opportunities.test.js";
+import "./deleted-opportunities-wiring.test.js";
 import "./admin-manager-management.test.js";

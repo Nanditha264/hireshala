@@ -1,5 +1,8 @@
-import React from 'react';
-import { ChevronDown } from 'lucide-react';
+import {
+  ChevronDown,
+  RefreshCw,
+  Loader2,
+} from 'lucide-react';
 import { useManagedHiringData } from './hooks/useManagedHiringData';
 import {
   StatsCards,
@@ -10,13 +13,19 @@ import {
   TargetSettingHistoryTable,
   JobPostsModal,
   SetTargetModal,
+  ManagerAnalyticsCharts,
 } from './components';
 
 export default function ManagedHiringDashboard() {
   const {
     hrList,
     targetHistory,
+    dailyTrend,
     reportPeriod,
+    dateFrom,
+    setDateFrom,
+    dateTo,
+    setDateTo,
     setReportPeriod,
     searchQuery,
     setSearchQuery,
@@ -37,97 +46,151 @@ export default function ManagedHiringDashboard() {
     setSetTargetModalHr,
     updateTarget,
     exportCsv,
+    loading,
+    isRefreshing,
+    refreshData,
   } = useManagedHiringData();
 
   return (
-    <div className="space-y-5 pb-16 font-['Inter',sans-serif] text-slate-800">
-      {/* 1. Header with Title & Report Period Dropdown */}
+    <div className="space-y-6 pb-16 font-['Inter',sans-serif] text-slate-800">
+      {/* 1. Header with Title, Refresh Button & Report Period Dropdown */}
       <div
         id="dashboard-overview"
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs scroll-mt-20"
       >
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+          <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
             Manager Dashboard
+            {isRefreshing && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                <Loader2 size={11} className="animate-spin" /> Syncing...
+              </span>
+            )}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Monitor your assigned HR team's applications, interviews, job posts and monthly targets.
+            Monitor your assigned HR team's applications, interviews, job posts and monthly targets in real-time.
           </p>
         </div>
 
-        {/* Report Period Selector */}
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            REPORT PERIOD
-          </span>
-          <div className="relative">
-            <select
-              value={reportPeriod}
-              onChange={(e) => setReportPeriod(e.target.value)}
-              className="appearance-none bg-white border border-slate-200 text-xs font-semibold text-slate-700 py-1.5 pl-3 pr-8 rounded-lg hover:border-slate-300 focus:outline-none cursor-pointer"
-            >
-              <option value="This month">This month</option>
-              <option value="Today">Today</option>
-              <option value="Last month">Last month</option>
-              <option value="This year">This year</option>
-              <option value="All time">All time</option>
-            </select>
-            <ChevronDown
+        {/* Right Controls: Refresh Button & Report Period Selector */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => { void refreshData(true); }}
+            disabled={isRefreshing || loading}
+            aria-label="Refresh real-time data"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+            title="Refresh real-time data"
+          >
+            <RefreshCw
               size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              className={isRefreshing ? 'animate-spin text-blue-600' : 'text-slate-500'}
             />
+            <span className="hidden xs:inline">Refresh</span>
+          </button>
+
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">
+              REPORT PERIOD
+            </span>
+            <div className="relative">
+              <select
+                aria-label="Report period"
+                value={reportPeriod}
+                onChange={(e) => setReportPeriod(e.target.value)}
+                className="appearance-none bg-white border border-slate-200 text-xs font-semibold text-slate-700 py-1.5 pl-3 pr-8 rounded-lg hover:border-slate-300 focus:outline-none cursor-pointer"
+              >
+                <option value="This month">This month</option>
+                <option value="Last month">Last month</option>
+                <option value="Last 2 months">Last 2 months</option>
+                <option value="Custom date range">Custom date range</option>
+                <option value="Today">Today</option>
+                <option value="This year">This year</option>
+                <option value="All time">Overall</option>
+              </select>
+              <ChevronDown
+                size={13}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              />
+            </div>
+
+            {reportPeriod === 'Custom date range' && (
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="date"
+                  aria-label="Report from date"
+                  value={dateFrom}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                  className="px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 font-medium"
+                />
+                <span className="text-xs text-slate-400">to</span>
+                <input
+                  type="date"
+                  aria-label="Report to date"
+                  value={dateTo}
+                  onChange={(e) => setDateTo(e.target.value)}
+                  className="px-2 py-1 text-xs border border-slate-200 rounded-lg bg-white text-slate-700 font-medium"
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* 2. Top 4 Metric Cards Row (Dynamic & Reusable) */}
+      {/* 2. Top 4 Metric Cards Row */}
       <StatsCards metrics={computedMetrics} reportPeriod={reportPeriod} />
 
-      {/* 3. Section 1: Monthly HR Performance Table (Dynamic & Reusable) */}
-      <MonthlyHRPerformanceTable
-        hrList={filteredHrList}
-        reportPeriod={reportPeriod}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        targetStatusFilter={targetStatusFilter}
-        onStatusFilterChange={setTargetStatusFilter}
-        onResetFilters={() => {
-          setSearchQuery('');
-          setTargetStatusFilter('All target statuses');
-        }}
-        onExportCsv={exportCsv}
-        onViewPosts={(hr) => setJobPostsModalHr(hr)}
-        onSetTarget={(hr) => setSetTargetModalHr(hr)}
-      />
-
-      {/* 4. Section 2: Individual HR Performance (Dynamic & Reusable) */}
-      <IndividualHRPerformance
+      {/* 3. Executive Performance Analytics & Trends */}
+      <ManagerAnalyticsCharts
         hrList={hrList}
-        selectedHr={selectedHr}
-        selectedHrId={selectedHrId}
-        onSelectHr={setSelectedHrId}
-        performanceScope={performanceScope}
-        onSelectScope={setPerformanceScope}
+        dailyTrend={dailyTrend}
+        reportPeriod={reportPeriod}
       />
 
-      {/* 5. Section 3: Two Columns (Leaderboard & Needs Attention) */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <HRLeaderboard rankedHrList={rankedHrList} reportPeriod={reportPeriod} />
-        <NeedsAttentionCard needsAttentionList={needsAttentionList} />
+      {/* 4. Monthly HR Performance Table */}
+      <div id="monthly-hr-performance" className="scroll-mt-20">
+        <MonthlyHRPerformanceTable
+          hrList={filteredHrList}
+          reportPeriod={reportPeriod}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          targetStatusFilter={targetStatusFilter}
+          onStatusFilterChange={setTargetStatusFilter}
+          onResetFilters={() => {
+            setSearchQuery('');
+            setTargetStatusFilter('All target statuses');
+          }}
+          onExportCsv={exportCsv}
+          onViewPosts={(hr) => setJobPostsModalHr(hr)}
+          onSetTarget={(hr) => setSetTargetModalHr(hr)}
+        />
       </div>
 
-      {/* 6. Section 4: Target Setting History Table (Dynamic & Reusable) */}
-      <TargetSettingHistoryTable historyList={targetHistory} />
+      {/* 5. Individual HR Performance */}
+      <div id="individual-hr-performance" className="scroll-mt-20">
+        <IndividualHRPerformance
+          hrList={hrList}
+          selectedHr={selectedHr}
+          selectedHrId={selectedHrId}
+          onSelectHr={setSelectedHrId}
+          performanceScope={performanceScope}
+          onSelectScope={setPerformanceScope}
+        />
+      </div>
 
-      {/* Bottom Info Banner */}
-      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] text-slate-500 leading-relaxed">
-        <p>
-          <span className="font-semibold text-slate-700">Demo data:</span> HR names, application
-          counts, interview counts and job posts are sample records for UI testing. Target changes
-          work dynamically in this browser session. Monthly history, team rankings and needs-attention
-          views are included. Connect the portal to your backend to store live data, enforce manager
-          access and retain permanent audit history.
-        </p>
+      {/* 6. Two Columns: Leaderboard & Needs Attention */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="hr-leaderboard" className="scroll-mt-20">
+          <HRLeaderboard rankedHrList={rankedHrList} reportPeriod={reportPeriod} />
+        </div>
+        <div id="needs-attention" className="scroll-mt-20">
+          <NeedsAttentionCard needsAttentionList={needsAttentionList} />
+        </div>
+      </div>
+
+      {/* 7. Target Setting History Table */}
+      <div id="target-setting-history" className="scroll-mt-20">
+        <TargetSettingHistoryTable historyList={targetHistory} />
       </div>
 
       {/* Job Posts Modal */}

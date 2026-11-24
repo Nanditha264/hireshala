@@ -39,13 +39,19 @@ function buildPayload(data) {
     coordinatorContactNumber: String(
       data.coordinatorContactNumber ?? data.coordinatorContact ?? ""
     ).trim(),
-    studentsReadyForPlacement: toCount(
-      data.studentsReadyForPlacement ?? data.placementStrength ?? 0
-    ),
-    studentsReadyForInternship: toCount(
-      data.studentsReadyForInternship ?? data.internshipStrength ?? 0
-    ),
-    requirements: Array.isArray(data.requirements) ? data.requirements : [],
+studentsReadyForPlacement: toCount(
+  data.studentsReadyForPlacement ??
+  data.studentsPlacementYear ??
+  data.placementStrength ??
+  0
+),
+studentsReadyForInternship: toCount(
+  data.studentsReadyForInternship ??
+  data.studentsInternship ??
+  data.internshipStrength ??
+  0
+),
+ requirements: Array.isArray(data.requirements) ? data.requirements : [],
     ...(additional && { additionalRequirements: additional }),
   };
 }

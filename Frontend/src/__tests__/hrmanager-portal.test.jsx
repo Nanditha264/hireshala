@@ -1,0 +1,149 @@
+import "@testing-library/jest-dom/vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+
+import StatsCards from "../pages/hrmanagerportal/components/StatsCards";
+import SetTargetModal from "../pages/hrmanagerportal/components/SetTargetModal";
+import JobPostsModal from "../pages/hrmanagerportal/components/JobPostsModal";
+import NeedsAttentionCard from "../pages/hrmanagerportal/components/NeedsAttentionCard";
+import HRLeaderboard from "../pages/hrmanagerportal/components/HRLeaderboard";
+import ManagerAnalyticsCharts from "../pages/hrmanagerportal/components/ManagerAnalyticsCharts";
+
+vi.mock("../services/admin/managerManagementService", () => ({
+  default: {
+    getManagerPortalDashboard: vi.fn(),
+    setHrTarget: vi.fn(),
+    getTargetHistory: vi.fn(),
+    getHrJobPosts: vi.fn().mockResolvedValue([]),
+  },
+}));
+
+describe("HR Manager Portal Components", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("StatsCards renders all 4 key performance metrics", () => {
+    const metrics = {
+      appsToday: 24,
+      appsPeriod: 350,
+      interviewsDone: 12,
+      pendingInterviews: 5,
+      percentage: 85,
+      combinedTarget: 400,
+    };
+
+    render(<StatsCards metrics={metrics} />);
+
+    expect(screen.getByText("Applications Today")).toBeInTheDocument();
+    expect(screen.getByText("24")).toBeInTheDocument();
+    expect(screen.getByText("Applications in Period")).toBeInTheDocument();
+    expect(screen.getByText("350")).toBeInTheDocument();
+    expect(screen.getByText("Interviews Done")).toBeInTheDocument();
+    expect(screen.getByText("12")).toBeInTheDocument();
+    expect(screen.getByText("Pending Interviews")).toBeInTheDocument();
+    expect(screen.getByText("5")).toBeInTheDocument();
+  });
+
+  it("NeedsAttentionCard displays congratulatory state when all HRs meet target", () => {
+    const hrData = [
+      { id: "hr-1", name: "Ananya", achievement: 110, target: 100, applications: 110 },
+      { id: "hr-2", name: "Rohan", achievement: 100, target: 80, applications: 80 },
+    ];
+
+    render(<NeedsAttentionCard hrData={hrData} onSetTarget={vi.fn()} />);
+
+    expect(screen.getByText("All Targets On Track")).toBeInTheDocument();
+  });
+
+  it("NeedsAttentionCard displays struggling HRs below 100%", () => {
+    const hrData = [
+      { id: "hr-1", name: "Pooja Hegde", achievement: 65, target: 100, applications: 65 },
+    ];
+    const onSetTarget = vi.fn();
+
+    render(<NeedsAttentionCard hrData={hrData} onSetTarget={onSetTarget} />);
+
+    expect(screen.getByText("Pooja Hegde")).toBeInTheDocument();
+    expect(screen.getByText("Needs Attention")).toBeInTheDocument();
+
+    const adjustBtn = screen.getByRole("button", { name: /adjust target/i });
+    fireEvent.click(adjustBtn);
+    expect(onSetTarget).toHaveBeenCalledWith(hrData[0]);
+  });
+
+  it("HRLeaderboard displays rankings and medals correctly", () => {
+    const sortedData = [
+      { id: "hr-1", name: "Top Performer", achievement: 140, applications: 140, target: 100 },
+      { id: "hr-2", name: "Second Best", achievement: 120, applications: 120, target: 100 },
+    ];
+
+    render(<HRLeaderboard sortedData={sortedData} onSelectHR={vi.fn()} />);
+
+    expect(screen.getByText("Top Performer")).toBeInTheDocument();
+    expect(screen.getByText("Second Best")).toBeInTheDocument();
+  });
+
+  it("ManagerAnalyticsCharts renders Dual Bar view and toggles to Timeline Graph", () => {
+    const hrData = [
+      { id: "hr-1", name: "Aman", applications: 80, target: 100, achievement: 80 },
+    ];
+    const dailyTrend = [
+      { date: "Oct 1", applications: 10, interviews: 2 },
+      { date: "Oct 2", applications: 15, interviews: 4 },
+    ];
+
+    render(<ManagerAnalyticsCharts hrData={hrData} dailyTrend={dailyTrend} />);
+
+    expect(screen.getByText("Performance Analytics")).toBeInTheDocument();
+    expect(screen.getByText("Target vs Actual")).toBeInTheDocument();
+    expect(screen.getByText("Timeline Graph")).toBeInTheDocument();
+
+    // Switch to Timeline tab
+    const timelineBtn = screen.getByRole("button", { name: /Timeline Graph/i });
+    fireEvent.click(timelineBtn);
+    expect(screen.getByText(/Daily Application Inflow & Interview Volume/i)).toBeInTheDocument();
+    expect(screen.getByText(/Range:/i)).toBeInTheDocument();
+  });
+
+  it("SetTargetModal handles target input and submit", async () => {
+    const hr = { id: "hr-1", name: "Kunal Shah", target: 80 };
+    const onClose = vi.fn();
+    const onSave = vi.fn().mockResolvedValue({});
+
+    render(
+      <SetTargetModal
+        isOpen={true}
+        onClose={onClose}
+        hr={hr}
+        onSave={onSave}
+      />
+    );
+
+    expect(screen.getByText(/Set Target — Kunal Shah/i)).toBeInTheDocument();
+    expect(screen.getByText("Kunal Shah")).toBeInTheDocument();
+
+    const targetInput = screen.getByLabelText(/New Target Applications/i);
+    fireEvent.change(targetInput, { target: { value: "150" } });
+
+    const submitBtn = screen.getByRole("button", { name: /save target/i });
+    fireEvent.click(submitBtn);
+
+    expect(onSave).toHaveBeenCalledWith({
+      hrId: "hr-1",
+      newTarget: 150,
+      reportMonth: expect.any(String),
+      changedBy: expect.any(String),
+      note: expect.any(String),
+    });
+  });
+
+  it("JobPostsModal displays HR job posts or empty state", () => {
+    const hr = { id: "hr-1", name: "Kunal Shah", jobPosts: [] };
+    const onClose = vi.fn();
+
+    render(<JobPostsModal isOpen={true} onClose={onClose} hr={hr} />);
+
+    expect(screen.getByText("Active Listings - Kunal Shah")).toBeInTheDocument();
+  });
+});

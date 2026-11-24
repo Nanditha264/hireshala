@@ -195,3 +195,36 @@ export default {
   unassignHrSchema,
   validateUnassignHr,
 };
+
+
+export const setTargetSchema = z.object({
+  recruiterId: z.string().trim().min(1, "Recruiter ID is required"),
+  managerId: z.string().trim().optional(),
+  targetApplications: z.coerce.number().min(0, "Target must be a non-negative number"),
+  month: z.string().trim().min(1, "Month is required"),
+  note: z.string().trim().optional().default(""),
+  changedBy: z.string().trim().optional().default("Manager"),
+});
+
+export const validateSetTarget = (req, res, next) => {
+  const result = setTargetSchema.safeParse(req.body);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join("."),
+      message: issue.message,
+    }));
+
+    return next(
+      new ApiError(
+        400,
+        "Invalid target details",
+        "VALIDATION_ERROR",
+        errors
+      )
+    );
+  }
+
+  req.body = result.data;
+  return next();
+};
