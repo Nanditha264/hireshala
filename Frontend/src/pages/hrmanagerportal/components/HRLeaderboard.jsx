@@ -1,4 +1,10 @@
-import React from 'react';
+
+const getRankBadgeClass = (idx) => {
+  if (idx === 0) return 'bg-amber-100 text-amber-800';
+  if (idx === 1) return 'bg-slate-200 text-slate-700';
+  if (idx === 2) return 'bg-amber-50 text-amber-700';
+  return 'bg-slate-100 text-slate-500';
+};
 
 export default function HRLeaderboard({ rankedHrList = [], reportPeriod = 'This month' }) {
   return (
@@ -14,42 +20,42 @@ export default function HRLeaderboard({ rankedHrList = [], reportPeriod = 'This 
       </div>
 
       <div className="space-y-3">
-        {rankedHrList.map((hr, idx) => {
-          const pct = hr.target > 0 ? Math.round((hr.applications / hr.target) * 100) : 0;
-          return (
-            <div
-              key={hr.id}
-              className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all"
-            >
-              <div className="flex items-center gap-3">
-                <span
-                  className={`w-6 h-6 rounded-md flex items-center justify-center font-bold text-xs ${
-                    idx === 0
-                      ? 'bg-amber-100 text-amber-800'
-                      : idx === 1
-                      ? 'bg-slate-200 text-slate-700'
-                      : idx === 2
-                      ? 'bg-amber-50 text-amber-700'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
-                  {idx + 1}
-                </span>
-                <div>
-                  <p className="font-bold text-slate-900 text-xs">{hr.name}</p>
-                  <p className="text-[10px] text-slate-400">
-                    {hr.hrId} · {pct}% target achieved
-                  </p>
+        {rankedHrList.length === 0 ? (
+          <div className="p-6 text-center text-xs text-slate-400">
+            No active team records to rank for this period.
+          </div>
+        ) : (
+          rankedHrList.map((hr, idx) => {
+            const targetVal = hr.target || 0;
+            const appsVal = hr.applications || 0;
+            const pct = targetVal > 0 ? Math.round((appsVal / targetVal) * 100) : 0;
+            return (
+              <div
+                key={hr.id || hr.hrId || idx}
+                className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`w-6 h-6 rounded-md flex items-center justify-center font-bold text-xs ${getRankBadgeClass(idx)}`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div>
+                    <p className="font-bold text-slate-900 text-xs">{hr.name}</p>
+                    <p className="text-[10px] text-slate-400">
+                      {hr.hrId} · {pct}% target achieved
+                    </p>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <p className="font-bold text-slate-900 text-sm">{appsVal}</p>
+                  <p className="text-[10px] text-slate-400">applications</p>
                 </div>
               </div>
-
-              <div className="text-right">
-                <p className="font-bold text-slate-900 text-sm">{hr.applications}</p>
-                <p className="text-[10px] text-slate-400">applications</p>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

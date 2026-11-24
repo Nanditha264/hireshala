@@ -11,4 +11,4 @@ export { default as NeedsAttentionCard } from './NeedsAttentionCard';
 export { default as TargetSettingHistoryTable } from './TargetSettingHistoryTable';
 export { default as JobPostsModal } from './JobPostsModal';
 export { default as SetTargetModal } from './SetTargetModal';
-
+export { default as ManagerAnalyticsCharts } from './ManagerAnalyticsCharts';

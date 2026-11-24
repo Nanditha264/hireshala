@@ -19,7 +19,21 @@ export default function IndividualHRPerformance({
   onSelectScope,
 }) {
   const [isScopeDropdownOpen, setIsScopeDropdownOpen] = useState(false);
-  const [customMonth, setCustomMonth] = useState('September 2026');
+  const now = useMemo(() => new Date(), []);
+  const currentMonth = useMemo(
+    () => now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    [now]
+  );
+  const prevMonth = useMemo(() => {
+    const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  }, [now]);
+
+  const [customMonth, setCustomMonth] = useState(() =>
+    new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  );
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const dropdownRef = useRef(null);
@@ -40,33 +54,41 @@ export default function IndividualHRPerformance({
     [selectedHr]
   );
 
-  // Filter months based on chosen performanceScope
+  // Filter months dynamically based on chosen performanceScope
   const filteredMonths = useMemo(() => {
     if (performanceScope === 'This month') {
-      return allMonthlyHistory.filter((m) => m.month.startsWith('October'));
+      const match = allMonthlyHistory.filter(
+        (m) => m.month === currentMonth || m.month?.startsWith(currentMonth.split(' ')[0])
+      );
+      return match.length > 0 ? match : allMonthlyHistory.slice(0, 1);
     }
     if (performanceScope === 'Last month') {
-      return allMonthlyHistory.filter((m) => m.month.startsWith('September'));
+      const match = allMonthlyHistory.filter(
+        (m) => m.month === prevMonth || m.month?.startsWith(prevMonth.split(' ')[0])
+      );
+      if (match.length > 0) {
+        return match;
+      }
+      return allMonthlyHistory[1] ? [allMonthlyHistory[1]] : [];
     }
     if (performanceScope === 'Last 2 months') {
-      return allMonthlyHistory.filter(
-        (m) => m.month.startsWith('October') || m.month.startsWith('September')
-      );
+      return allMonthlyHistory.slice(0, 2);
     }
     if (performanceScope === 'Select month / dates') {
-      return allMonthlyHistory.filter((m) => m.month === customMonth);
+      const match = allMonthlyHistory.filter((m) => m.month === customMonth);
+      return match.length > 0 ? match : allMonthlyHistory.slice(0, 1);
     }
     return allMonthlyHistory;
-  }, [allMonthlyHistory, performanceScope, customMonth]);
+  }, [allMonthlyHistory, performanceScope, customMonth, currentMonth, prevMonth]);
 
   // Determine period label
   const periodSubtitle = useMemo(() => {
-    if (performanceScope === 'This month') return 'October 2026';
-    if (performanceScope === 'Last month') return 'September 2026';
-    if (performanceScope === 'Last 2 months') return 'September – October 2026';
-    if (performanceScope === 'Select month / dates') return customMonth;
+    if (performanceScope === 'This month') return currentMonth;
+    if (performanceScope === 'Last month') return prevMonth;
+    if (performanceScope === 'Last 2 months') return `${prevMonth} – ${currentMonth}`;
+    if (performanceScope === 'Select month / dates') return (customFrom && customTo) ? `${customFrom} to ${customTo}` : customMonth;
     return `${allMonthlyHistory.length} available months`;
-  }, [performanceScope, customMonth, allMonthlyHistory.length]);
+  }, [performanceScope, customMonth, customFrom, customTo, allMonthlyHistory.length, currentMonth, prevMonth]);
 
   if (!selectedHr) return null;
 
@@ -126,7 +148,7 @@ export default function IndividualHRPerformance({
               className="appearance-none bg-white border border-slate-200 text-xs font-semibold text-slate-800 py-2 pl-3.5 pr-8 rounded-xl hover:border-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer shadow-2xs"
             >
               {hrList.map((hr) => (
-                <option key={hr.id} value={hr.id}>
+                <option key={hr.id || hr._id} value={hr.id || hr._id}>
                   {hr.name}
                 </option>
               ))}
@@ -137,7 +159,7 @@ export default function IndividualHRPerformance({
             />
           </div>
 
-          {/* Scope Dropdown with Custom Popover Matching User Screenshot */}
+          {/* Scope Dropdown */}
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
@@ -153,7 +175,7 @@ export default function IndividualHRPerformance({
               />
             </button>
 
-            {/* Custom Dropdown Menu (Exact match to screenshot) */}
+            {/* Custom Dropdown Menu */}
             {isScopeDropdownOpen && (
               <div className="absolute right-0 top-full mt-1.5 w-52 bg-white rounded-xl border border-slate-200/90 shadow-xl py-1.5 z-40 text-xs animate-in fade-in zoom-in-95 duration-100">
                 {SCOPE_OPTIONS.map((opt) => {
@@ -181,23 +203,49 @@ export default function IndividualHRPerformance({
                   );
                 })}
 
-                {/* Sub-selector for custom month if 'Select month / dates' is clicked */}
+                {/* Sub-selector for custom month / date range if 'Select month / dates' is clicked */}
                 {performanceScope === 'Select month / dates' && (
-                  <div className="px-3.5 py-2 border-t border-slate-100 mt-1 bg-slate-50/70">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                      Pick Month
-                    </label>
-                    <select
-                      value={customMonth}
-                      onChange={(e) => setCustomMonth(e.target.value)}
-                      className="w-full text-xs p-1.5 bg-white border border-slate-200 rounded-lg font-medium text-slate-800"
-                    >
-                      {allMonthlyHistory.map((m) => (
-                        <option key={m.month} value={m.month}>
-                          {m.month}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="px-3.5 py-2.5 border-t border-slate-100 mt-1 bg-slate-50/70 space-y-2">
+                    <div>
+                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                        Pick Month
+                      </label>
+                      <select
+                        aria-label="Pick month"
+                        value={customMonth}
+                        onChange={(e) => setCustomMonth(e.target.value)}
+                        className="w-full text-xs p-1.5 bg-white border border-slate-200 rounded-lg font-medium text-slate-800 cursor-pointer"
+                      >
+                        {allMonthlyHistory.map((m) => (
+                          <option key={m.month} value={m.month}>
+                            {m.month}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                        Or Custom Dates
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="date"
+                          aria-label="Filter from date"
+                          value={customFrom}
+                          onChange={(e) => setCustomFrom(e.target.value)}
+                          className="w-full text-[11px] p-1 bg-white border border-slate-200 rounded-md font-medium text-slate-700 cursor-pointer"
+                        />
+                        <span className="text-[10px] text-slate-400">to</span>
+                        <input
+                          type="date"
+                          aria-label="Filter to date"
+                          value={customTo}
+                          onChange={(e) => setCustomTo(e.target.value)}
+                          className="w-full text-[11px] p-1 bg-white border border-slate-200 rounded-md font-medium text-slate-700 cursor-pointer"
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -206,7 +254,7 @@ export default function IndividualHRPerformance({
         </div>
       </div>
 
-      {/* Selected HR Summary Bar (Matches Screenshot 100%) */}
+      {/* Selected HR Summary Bar */}
       <div className="flex items-center gap-2.5 pt-1">
         <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 font-semibold text-xs flex items-center justify-center shrink-0">
           {selectedHr.avatarInitials || selectedHr.avatar || 'HR'}
@@ -214,12 +262,12 @@ export default function IndividualHRPerformance({
         <div>
           <h3 className="font-bold text-slate-900 text-sm leading-tight">{selectedHr.name}</h3>
           <p className="text-[11px] text-slate-400">
-            {selectedHr.hrId} · {periodSubtitle}
+            {selectedHr.managedHiringHrId || selectedHr.hrId || 'HR Account'} · {periodSubtitle}
           </p>
         </div>
       </div>
 
-      {/* 4 Summary Metric Boxes (Dynamic from filtered period) */}
+      {/* 4 Summary Metric Boxes */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3.5">
           <p className="text-[11px] text-slate-500 font-medium">Applications received</p>
@@ -330,7 +378,7 @@ export default function IndividualHRPerformance({
         )}
       </div>
 
-      {/* Target Calculation Callout Box (Exact Screenshot Match) */}
+      {/* Target Calculation Callout Box */}
       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
         <p className="font-bold text-slate-800">
           Target {overallAchievement >= 100 ? 'achieved' : 'not met'}: {totalApps} / {totalTarget}{' '}
