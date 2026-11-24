@@ -1,8 +1,6 @@
-import React from "react";
 import { ArrowRight } from "lucide-react";
 
 export default function CorporateHeroBanner({
-  onExplore,
   onQuestion,
   onApply,
   programData,

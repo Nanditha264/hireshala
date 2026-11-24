@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo, useCallback } from "react";
+import { useLocation } from "react-router-dom";
 import { Plus, X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
@@ -11,9 +11,7 @@ import {
 
 export default function CareerSupportDashboard() {
   const { state } = useLocation();
-  const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   // Dynamic Plan Details
@@ -120,9 +118,8 @@ export default function CareerSupportDashboard() {
   });
 
   // ================= FETCH DYNAMIC DASHBOARD DATA =================
-  const fetchDashboard = async () => {
+  const fetchDashboard = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await getCareerDashboardData();
       const data = res?.data?.data || res?.data;
 
@@ -173,14 +170,12 @@ export default function CareerSupportDashboard() {
       }
     } catch (err) {
       console.error("Failed to fetch dashboard data:", err);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [initialAmount, initialType]);
 
   useEffect(() => {
     fetchDashboard();
-  }, []);
+  }, [fetchDashboard]);
 
   // Dynamic calculations
   const sessionsUsed = sessionHistory.length;

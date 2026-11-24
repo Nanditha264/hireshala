@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import { useMemo } from "react";
 import OpportunityBrowse from "../Internships/ExploreInternship/components/OpportunityBrowse";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";

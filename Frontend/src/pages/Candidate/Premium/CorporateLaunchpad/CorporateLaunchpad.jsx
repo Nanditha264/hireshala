@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { HelpCircle } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";

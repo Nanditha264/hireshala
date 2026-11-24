@@ -1,5 +1,3 @@
-import React from "react";
-
 const NoteBanner = () => {
   return (
     <div className="w-full rounded-xl border border-[#DBEAFE] bg-[#F4F9FF] px-4 py-2.5 sm:px-5 sm:py-2">

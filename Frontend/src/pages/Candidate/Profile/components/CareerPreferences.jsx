@@ -135,7 +135,7 @@ const CareerPreferences = ({ profileData }) => {
       icon={Briefcase}
       editPath="/career-preferences"
     >
-      <div className="grid grid-cols-2 gap-x-3 sm:gap-x-6 lg:gap-x-16 gap-y-3.5 sm:gap-y-5 px-3 sm:px-6 py-3.5 sm:py-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 sm:gap-x-6 lg:gap-x-16 gap-y-3.5 sm:gap-y-5 px-3 sm:px-6 py-3.5 sm:py-5">
         <PreferenceColumn items={leftColumn} />
         <PreferenceColumn items={rightColumn} />
       </div>

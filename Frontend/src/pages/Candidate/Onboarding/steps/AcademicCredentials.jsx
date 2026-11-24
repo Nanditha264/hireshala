@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, MapPin } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Header from "../../../Candidate/Onboarding/Components/Header";
@@ -380,10 +379,6 @@ function AcademicCredentials() {
   const validateForm = () => {
     const f = formData;
     const newErrors = {};
-
-    const assign = (field, err) => {
-      if (err) newErrors[field] = err;
-    };
 
     if (!f.tenthPercentage) {
       newErrors.tenthPercentage =

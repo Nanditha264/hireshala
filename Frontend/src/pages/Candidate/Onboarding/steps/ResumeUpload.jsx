@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link2, Globe } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
@@ -17,7 +17,6 @@ const ResumeUpload = () => {
   const { isLoading, handleSubmit } = useSubmitHandler();
 
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Load existing user-entered resume URL on mount if available
   useEffect(() => {

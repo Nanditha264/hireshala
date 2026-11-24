@@ -304,13 +304,11 @@ export default function OpportunityBrowse({
   items = [],
   filters = [],
   navigatePath,
-  heroTitle,
-  heroSubtitle,
   searchFields = ["title", "company", "location", "workMode"],
 }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [detailedItem, setDetailedItem] = useState(() => {
@@ -506,7 +504,7 @@ export default function OpportunityBrowse({
     const preferJobQuery =
       type === "job" ||
       location.pathname.includes("/job") ||
-      Boolean(inCurrentItems && checkIsJob(inCurrentItems));
+      Boolean(selected && checkIsJob(selected));
     if (preferJobQuery) {
       getPublicJobById(idStr)
         .then((res) => {
@@ -611,7 +609,7 @@ export default function OpportunityBrowse({
     const preferJobQuery =
       type === "job" ||
       location.pathname.includes("/job") ||
-      Boolean(inCurrentItems && checkIsJob(inCurrentItems));
+      Boolean(selected && checkIsJob(selected));
     if (preferJobQuery) {
       getPublicJobById(targetId)
         .then((res) => {

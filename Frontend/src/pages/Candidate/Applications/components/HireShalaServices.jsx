@@ -45,13 +45,17 @@ export default function HireshalaServices() {
           if (isPaid) {
             try {
               localStorage.setItem("careerSupportEnrolled", "true");
-            } catch {}
+            } catch {
+              // Ignore localStorage errors
+            }
             setIsCareerSupportEnrolled(true);
           } else {
             try {
               localStorage.removeItem("careerSupportEnrolled");
               localStorage.removeItem("careerSupportPlan");
-            } catch {}
+            } catch {
+              // Ignore localStorage errors
+            }
             setIsCareerSupportEnrolled(false);
           }
         })
@@ -66,13 +70,17 @@ export default function HireshalaServices() {
           setIsInternshipEnrolled(true);
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
-          } catch {}
+          } catch {
+            // Ignore localStorage errors
+          }
         } else if (res?.data?.data && res?.data?.data?.alreadyPaid === false) {
           setIsInternshipEnrolled(false);
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
-          } catch {}
+          } catch {
+            // Ignore localStorage errors
+          }
         }
       })
       .catch(() => {});

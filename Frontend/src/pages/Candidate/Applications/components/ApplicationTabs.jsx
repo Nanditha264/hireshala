@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { applicationTabs } from "../data/applicationData";
 import ApplicationList from "./ApplicationList";
 
@@ -71,34 +71,6 @@ const ApplicationTabs = ({
       return 0;
     });
   })();
-
-  const tabCounts = {
-    all: applications.length,
-    job: applications.filter(
-      (a) =>
-        a.type?.trim().toLowerCase() === "job" &&
-        !a.isManaged &&
-        a.applicationType !== "MANAGED_HIRING"
-    ).length,
-    internship: applications.filter(
-      (a) =>
-        a.type?.trim().toLowerCase() === "internship" &&
-        !a.isManaged &&
-        a.applicationType !== "MANAGED_HIRING"
-    ).length,
-    managed: applications.filter(
-      (a) =>
-        a.type?.trim().toLowerCase() === "managed" ||
-        a.isManaged === true ||
-        a.applicationType === "MANAGED_HIRING"
-    ).length,
-    "Premium Opportunities": applications.filter(
-      (a) =>
-        a.type?.trim().toLowerCase() === "managed" ||
-        a.isManaged === true ||
-        a.applicationType === "MANAGED_HIRING"
-    ).length,
-  };
 
   return (
     <div className="w-full">

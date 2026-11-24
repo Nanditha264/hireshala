@@ -13,7 +13,7 @@ export function RoleReadinessSection({
       <fieldset className="border-0 p-0 m-0 flex flex-col gap-3">
         <legend className="font-inter font-medium text-[14px] leading-5 text-[#64748B]">Skill Proficiency (Role-Based)</legend>
         <div className="grid grid-cols-2 sm:grid-cols-5 mt-3 gap-x-4 gap-y-5 sm:gap-y-4">
-          {currentSkills.names.map((skill, i) => (
+          {currentSkills.names.map((skill) => (
             <Dropdown key={skill} label={skill} placeholder="Level" options={SKILL_LEVEL_OPTIONS} isCompact
               className="w-full min-w-0"
               value={skills[skill] || ""} onChange={(v) => { setSkills((s) => ({ ...s, [skill]: v })); setSkillErrors((e) => ({ ...e, [skill]: "" })); }} error={skillErrors[skill]} />

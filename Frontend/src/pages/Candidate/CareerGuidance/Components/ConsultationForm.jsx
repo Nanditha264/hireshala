@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ClipboardList,
   UserRound,
@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Loader2,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import CareerGuidancePopup from "./CareerGuidancePopup";
 import { useNavigate } from "react-router-dom";
@@ -15,6 +16,7 @@ import { createConsultationDetails } from "../../../../services/candidate/career
 import {
   createPaymentOrder,  verifyPayment,
 } from "../../../../services/candidate/careerGuidanceApi";
+import { loadRazorpay } from "../../../../utils/helper/loadRazorpay";
 
 // Only these domain endings are accepted. Any provider is fine
 // (gmail, yahoo, a company domain) as long as it ends in one of these.
@@ -28,27 +30,6 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
     email: "",
     goals: "",
   });
-
-  useEffect(() => {
-  const script = document.createElement("script");
-
-  script.src = "https://checkout.razorpay.com/v1/checkout.js";
-  script.async = true;
-
-  script.onload = () => {
-    console.log("✅ Razorpay SDK loaded");
-  };
-
-  script.onerror = () => {
-    console.error("❌ Failed to load Razorpay SDK");
-  };
-
-  document.body.appendChild(script);
-
-  return () => {
-    document.body.removeChild(script);
-  };
-}, []);
 
   const [errors, setErrors] = useState({});
   const [showPopup, setShowPopup] = useState(false);
@@ -141,175 +122,170 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
 
   // ================= PAYMENT =================
 
-const handlePayment = async () => {
-  const isValid = validateForm();
+  const handlePayment = async () => {
+    const isValid = validateForm();
 
-  if (!isValid) {
-    return;
-  }
+    if (!isValid) {
+      toast.error("Please fill in all required fields correctly.");
+      return;
+    }
 
-  setIsProcessingPayment(true);
+    setIsProcessingPayment(true);
 
-  const resolvedCandidateId =
-    candidateId ||
-    (() => {
-      try {
-        const u = JSON.parse(localStorage.getItem("user") || "{}");
-        return u?._id || u?.id || u?.candidateId;
-      } catch {
-        return null;
+    const isLoaded = await loadRazorpay();
+    if (!isLoaded) {
+      toast.error("Could not load payment gateway. Please check your internet connection.");
+      setIsProcessingPayment(false);
+      return;
+    }
+
+    const resolvedCandidateId =
+      candidateId ||
+      (() => {
+        try {
+          const u = JSON.parse(localStorage.getItem("user") || "{}");
+          return u?._id || u?.id || u?.candidateId;
+        } catch {
+          return null;
+        }
+      })();
+
+    try {
+      const response = await createConsultationDetails({
+        candidateId: resolvedCandidateId,
+        fullName: formData.fullName,
+        mobileNumber: formData.mobile,
+        emailAddress: formData.email,
+        goalsAndChallenges: formData.goals,
+      });
+
+      if (!response.success) {
+        toast.error(response?.message || "Failed to submit consultation details.");
+        setIsProcessingPayment(false);
+        return;
       }
-    })();
 
-  try {
-    const response = await createConsultationDetails({
-      candidateId: resolvedCandidateId,
-      fullName: formData.fullName,
-      mobileNumber: formData.mobile,
-      emailAddress: formData.email,
-      goalsAndChallenges: formData.goals,
-    });
+      const consultationId = response.data?.data?._id;
 
-    console.log("Backend Response:", response);
+      if (!consultationId) {
+        toast.error("Could not generate consultation request. Please try again.");
+        setIsProcessingPayment(false);
+        return;
+      }
 
-    if (!response.success) {
-      console.error("Consultation creation failed:", response);
-      setIsProcessingPayment(false);
-      return;
-    }
+      // Create Razorpay order
+      const paymentResponse = await createPaymentOrder(
+        consultationId,
+        selectedPlan?.planId || selectedPlan?._id
+      );
 
-    const consultationId = response.data?.data?._id;
+      if (!paymentResponse.success) {
+        toast.error(paymentResponse?.message || "Payment initiation failed. Please try again.");
+        setIsProcessingPayment(false);
+        return;
+      }
 
-    console.log("Consultation ID:", consultationId);
+      const order = paymentResponse.data?.data;
 
-    if (!consultationId) {
-      console.error("No consultation ID returned by backend");
-      setIsProcessingPayment(false);
-      return;
-    }
+      if (!order?.id) {
+        toast.error("Failed to generate payment order. Please try again.");
+        setIsProcessingPayment(false);
+        return;
+      }
 
-    // Create Razorpay order
-    const paymentResponse = await createPaymentOrder(
-      consultationId,
-      selectedPlan?.planId || selectedPlan?._id
-    );
+      const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || order?.keyId || order?.key;
 
-    console.log("Payment Order Response:", paymentResponse);
+      if (!razorpayKey) {
+        toast.error("Payment configuration missing. Please contact support.");
+        setIsProcessingPayment(false);
+        return;
+      }
 
-    if (!paymentResponse.success) {
-      console.error("Payment order creation failed:", paymentResponse);
-      setIsProcessingPayment(false);
-      return;
-    }
+      // Open Razorpay
+      const options = {
+        key: razorpayKey,
+        amount: order.amount,
+        currency: order.currency,
+        name: "Hireshala",
+        description: "Career Guidance Consultation",
+        order_id: order.id,
 
-    const order = paymentResponse.data?.data;
+        prefill: {
+          name: formData.fullName,
+          email: formData.email,
+          contact: formData.mobile,
+        },
 
-    if (!order?.id) {
-      console.error("No Razorpay order ID returned");
-      setIsProcessingPayment(false);
-      return;
-    }
-
-    const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID || order?.keyId || order?.key;
-
-    if (!razorpayKey) {
-      console.error("Razorpay Key ID is missing");
-      setIsProcessingPayment(false);
-      return;
-    }
-
-    // Open Razorpay
-    const options = {
-      key: razorpayKey,
-      amount: order.amount,
-      currency: order.currency,
-      name: "Hireshala",
-      description: "Career Guidance Consultation",
-      order_id: order.id,
-
-      prefill: {
-        name: formData.fullName,
-        email: formData.email,
-        contact: formData.mobile,
-      },
-
-      handler: async (razorpayResponse) => {
-        console.log("Razorpay Success:", razorpayResponse);
-
-        const verificationResponse = await verifyPayment({
-          consultationId,
-          razorpay_order_id: razorpayResponse.razorpay_order_id,
-          razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-          razorpay_signature: razorpayResponse.razorpay_signature,
-        });
-
-        console.log(
-          "Payment Verification Response:",
-          verificationResponse
-        );
-
-        if (!verificationResponse.success) {
-          console.error(
-            "Payment verification failed:",
-            verificationResponse
-          );
-          return;
-        }
-
-        console.log("✅ Payment verified successfully");
-        localStorage.setItem("careerSupportEnrolled", "true");
-        if (selectedPlan) {
-          localStorage.setItem("careerSupportPlan", JSON.stringify(selectedPlan));
-        }
-
-        if (typeof onSuccess === "function") {
-          onSuccess();
-        }
-
-        // Show confirmation popup
-        setShowPopup(true);
-
-        setTimeout(() => {
-          setShowPopup(false);
-
-          navigate("/student/career-support", {
-            replace: true,
-            state: {
-              bookedAt: new Date().toISOString(),
-              formData,
-              consultationId,
-              selectedPlan,
-            },
+        handler: async (razorpayResponse) => {
+          const verificationResponse = await verifyPayment({
+            consultationId,
+            razorpay_order_id: razorpayResponse.razorpay_order_id,
+            razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+            razorpay_signature: razorpayResponse.razorpay_signature,
           });
-        }, 1500);
-      },
 
-      theme: {
-        color: "#0055FF",
-      },
-    };
+          if (!verificationResponse.success) {
+            toast.error(
+              verificationResponse?.message ||
+              "Payment verification failed. If amount was deducted, please contact support."
+            );
+            return;
+          }
 
-    if (!window.Razorpay) {
-      console.error("Razorpay SDK is not loaded");
+          toast.success("Payment verified! Welcome to Career Support.");
+          localStorage.setItem("careerSupportEnrolled", "true");
+          if (selectedPlan) {
+            localStorage.setItem("careerSupportPlan", JSON.stringify(selectedPlan));
+          }
+
+          if (typeof onSuccess === "function") {
+            onSuccess();
+          }
+
+          // Show confirmation popup
+          setShowPopup(true);
+
+          setTimeout(() => {
+            setShowPopup(false);
+
+            navigate("/student/career-support", {
+              replace: true,
+              state: {
+                bookedAt: new Date().toISOString(),
+                formData,
+                consultationId,
+                selectedPlan,
+              },
+            });
+          }, 1500);
+        },
+
+        theme: {
+          color: "#0055FF",
+        },
+      };
+
+      if (!window.Razorpay) {
+        toast.error("Payment gateway is initializing. Please try again.");
+        setIsProcessingPayment(false);
+        return;
+      }
+
+      const razorpay = new window.Razorpay(options);
+
+      razorpay.on("payment.failed", (res) => {
+        toast.error(res.error?.description || "Payment was cancelled or failed.");
+        setIsProcessingPayment(false);
+      });
+
+      razorpay.open();
       setIsProcessingPayment(false);
-      return;
+
+    } catch (error) {
+      toast.error(error?.response?.data?.message || error?.message || "Payment flow failed. Please try again.");
+      setIsProcessingPayment(false);
     }
-
-    const razorpay = new window.Razorpay(options);
-
-    razorpay.on("payment.failed", (response) => {
-      console.error("❌ Razorpay payment failed:", response.error);
-      setIsProcessingPayment(false);
-    });
-
-    razorpay.open();
-    setIsProcessingPayment(false);
-
-  } catch (error) {
-    console.error("Payment flow failed:", error);
-    setIsProcessingPayment(false);
-  }
-};
+  };
   return (
     <>
       {/* ================= FORM CARD ================= */}

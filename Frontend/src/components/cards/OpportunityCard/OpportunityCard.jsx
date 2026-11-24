@@ -128,15 +128,15 @@ const OpportunityCard = memo(function OpportunityCard({
     >
       {/* ================= TOP ================= */}
 
-      <div className="flex items-start justify-between">
+      <div className="flex items-start justify-between shrink-0">
         {/* Company Logo */}
         <CompanyLogo
           company={company}
           logo={opportunity.logo || opportunity.companyLogo || opportunity.companyId?.logo || opportunity.companyId?.companyLogo}
           item={opportunity}
           className="
-            h-[65px]
-            w-[65px]
+            h-[60px]
+            w-[60px]
             rounded-[12px]
             object-contain
             bg-white
@@ -170,7 +170,7 @@ const OpportunityCard = memo(function OpportunityCard({
 
       {/* ================= BADGE ================= */}
 
-      <div className="mt-4 mb-4">
+      <div className="mt-3 mb-2 min-h-[20px] flex items-center shrink-0">
         <Badge
           type="managed"
           isManaged={isManaged}
@@ -178,45 +178,44 @@ const OpportunityCard = memo(function OpportunityCard({
         />
       </div>
 
-      {/* ================= TITLE ================= */}
+      {/* ================= TITLE & COMPANY ================= */}
 
-      <h3
-        title={title}
-        className="
-          w-full
-          truncate
-          -translate-y-4
-          text-[17px]
-          font-extrabold
-          leading-tight
-          text-[#0B1220]
-          transition-colors
-          group-hover:text-[#003270]
-        "
-      >
-        {title}
-      </h3>
+      <div className="flex flex-col gap-1 w-full shrink-0">
+        <h3
+          title={title}
+          className="
+            w-full
+            truncate
+            text-[16px]
+            sm:text-[17px]
+            font-extrabold
+            leading-snug
+            text-[#0B1220]
+            transition-colors
+            group-hover:text-[#003270]
+          "
+        >
+          {title}
+        </h3>
 
-      {/* Company */}
-
-      <p
-        title={company}
-        className="
-          -translate-y-2
-          w-full
-          truncate
-          text-[13px]
-          font-medium
-          leading-tight
-          text-[#9CA3AF]
-        "
-      >
-        {company}
-      </p>
+        <p
+          title={company}
+          className="
+            w-full
+            truncate
+            text-[13px]
+            font-medium
+            leading-snug
+            text-[#9CA3AF]
+          "
+        >
+          {company}
+        </p>
+      </div>
 
       {/* ================= DETAILS ================= */}
 
-      <div className="mt-5 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-2.5 shrink-0">
 
         {/* Duration / Experience */}
 
@@ -297,7 +296,7 @@ const OpportunityCard = memo(function OpportunityCard({
 
       {/* ================= CTA ================= */}
 
-      <div className="mt-6">
+      <div className="mt-auto pt-4 shrink-0">
         <div
           className="
             flex

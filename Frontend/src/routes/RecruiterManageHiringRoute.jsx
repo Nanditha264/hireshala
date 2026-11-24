@@ -29,7 +29,7 @@ const Applications = lazy(
 const Shortlisted = lazy(
   () => import("../pages/recruiter-manage-hiring/Shortlisted/Shortlisted"),
 );
-const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
+const NotFound = lazy(() => import("../components/NotFound/NotFound"));
 const PostInternship = lazy(
   () => import("../pages/recruiter-manage-hiring/PostOpportunity/PostInternship"),
 );

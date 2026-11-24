@@ -1,7 +1,9 @@
-import  { useState, useEffect, useRef } from "react";
-import { X, ArrowRight, Loader2, CheckCircle2,  } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { X, ArrowRight, Loader2, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { submitManagedHiring } from "../../../../services/recuriter/managedHiring";
+import Select from "../../../../components/Common_ui/Select/Select";
+import MultiSelect from "../../../../components/Common_ui/Select/MultiSelect";
 
 const INITIAL_FORM = {
   companyName: "",
@@ -43,9 +45,6 @@ const InputField = ({ label, name, type = "text", placeholder, required, value, 
     {error && <p className="mt-1 text-xs text-red-500 font-medium">{error}</p>}
   </div>
 );
-
-import Select from "../../../../components/Common_ui/Select/Select";
-import MultiSelect from "../../../../components/Common_ui/Select/MultiSelect";
 
 // Reusable Select Field Component
 const SelectField = ({ label, name, options, required, value, error, onChange }) => (

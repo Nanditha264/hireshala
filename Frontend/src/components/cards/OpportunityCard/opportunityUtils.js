@@ -11,7 +11,7 @@ export function getOpportunityGridConfig(sidebarOpen) {
     : "gap-5 sm:gap-6 lg:gap-8";
 
   const cardFix =
-    "[&>a]:!w-full [&>a]:!max-w-[320px] [&>a]:min-w-0 [&>a]:h-auto [&>a]:min-h-[360px] sm:[&>a]:h-[360px] [&>a]:p-5 sm:[&>a]:p-6 [&>a]:!rounded-[16px] [&>a]:!border [&>a]:!border-white/60 [&>a]:!shadow-[0_4px_20px_rgba(15,23,42,0.07)] [&>a]:hover:!border-white/90 [&>a]:hover:!shadow-[0_12px_32px_rgba(37,99,235,0.16)] [&>a]:!cursor-default [&>a>div:last-child]:!cursor-pointer";
+    "[&>a]:!w-full [&>a]:!max-w-[320px] [&>a]:min-w-0 [&>a]:h-full [&>a]:min-h-[380px] [&>a]:p-4.5 sm:[&>a]:p-5 [&>a]:!rounded-[16px] [&>a]:!border [&>a]:!border-white/60 [&>a]:!shadow-[0_4px_20px_rgba(15,23,42,0.07)] [&>a]:hover:!border-white/90 [&>a]:hover:!shadow-[0_12px_32px_rgba(37,99,235,0.16)] [&>a]:!cursor-default [&>a>div:last-child]:!cursor-pointer";
 
   return { gridCols, gridGap, cardFix };
 }

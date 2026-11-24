@@ -159,6 +159,39 @@ export default function StudentPostLoginDashboard() {
     return [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
   }, [activeInternships, activeJobs]);
 
+  const opportunitySections = useMemo(
+    () => [
+      {
+        id: "internships",
+        title: "Internships for you",
+        subtitle: "Explore All Opportunities",
+        viewAllLink: "/student/opportunities/internships",
+        items: candidateInternships,
+        type: "internship",
+        className: "w-full",
+      },
+      {
+        id: "jobs",
+        title: "Jobs for you",
+        subtitle: "Explore All Opportunities",
+        viewAllLink: "/student/opportunities/job-openings",
+        items: candidateJobs,
+        type: "job",
+        className: "w-full mb-6",
+      },
+      {
+        id: "premium",
+        title: "Premium Opportunities for you",
+        subtitle: "Explore All Opportunities",
+        viewAllLink: "/student/premium-opportunities",
+        items: candidateManaged,
+        type: "managed",
+        className: "w-full mb-12",
+      },
+    ],
+    [candidateInternships, candidateJobs, candidateManaged]
+  );
+
   const [dashboardData, setDashboardData] = useState(null);
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [candidateFirstName, setCandidateFirstName] = useState(() => {
@@ -244,41 +277,19 @@ export default function StudentPostLoginDashboard() {
         <AnimatedPromoBanner />
       </div>
 
-      {/* Internships Row */}
-      <div className="w-full">
-        <CardCarouselSection
-          title="Internships for you"
-          subtitle="Explore All Opportunities"
-          viewAllLink="/student/opportunities/internships"
-          items={candidateInternships}
-          type="internship"
-          isSidebarOpen={isSidebarOpen}
-        />
-      </div>
-
-      {/* Jobs Row */}
-      <div className="w-full mb-6">
-        <CardCarouselSection
-          title="Jobs for you"
-          subtitle="Explore All Opportunities"
-          viewAllLink="/student/opportunities/job-openings"
-          items={candidateJobs}
-          type="job"
-          isSidebarOpen={isSidebarOpen}
-        />
-      </div>
-
-      {/* Premium Opportunities Row */}
-      <div className="w-full mb-12">
-        <CardCarouselSection
-          title="Premium Opportunities for you"
-          subtitle="Explore All Opportunities"
-          viewAllLink="/student/premium-opportunities"
-          items={candidateManaged}
-          type="managed"
-          isSidebarOpen={isSidebarOpen}
-        />
-      </div>
+      {/* Dynamic Opportunity Sections */}
+      {opportunitySections.map((sec) => (
+        <div key={sec.id} className={sec.className}>
+          <CardCarouselSection
+            title={sec.title}
+            subtitle={sec.subtitle}
+            viewAllLink={sec.viewAllLink}
+            items={sec.items}
+            type={sec.type}
+            isSidebarOpen={isSidebarOpen}
+          />
+        </div>
+      ))}
     </div>
   );
 }

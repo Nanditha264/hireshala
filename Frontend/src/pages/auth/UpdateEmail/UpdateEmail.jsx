@@ -19,11 +19,12 @@ const inputClass =
   "w-full h-[46px] rounded-xl border border-slate-200 bg-slate-50 px-[31px] text-[15px] font-semibold leading-6 text-slate-700 placeholder-slate-400 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400";
 const labelClass = "mb-[7px] block text-[15px] font-semibold leading-6 text-[#434655]";
 
-const UpdateEmail = ({ isOpen, onClose, onSendOtp, onVerifyOtp, onSubmit , currentUserEmail}) => {
+const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUserEmail }) => {
   const navigate = useNavigate();
 
-  const [currentEmail, setCurrentEmail] = useState("");
+  const currentEmail = currentUserEmail || "";
   const [newEmail, setNewEmail] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [error, setError] = useState("");
   const [showToast, setShowToast] = useState(false);
@@ -33,8 +34,9 @@ const UpdateEmail = ({ isOpen, onClose, onSendOtp, onVerifyOtp, onSubmit , curre
 
   const {
     otp,
+    setOtp,
     inputRefs,
-    resendCountdown: resendTimer,
+    resendCountdown: cooldown,
     setResendCountdown,
     handleChange,
     handleKeyDown,
@@ -43,15 +45,9 @@ const UpdateEmail = ({ isOpen, onClose, onSendOtp, onVerifyOtp, onSubmit , curre
     isComplete: otpComplete,
   } = useOtp({
     length: 6,
-    initialExpiry: 300,
-    initialResend: 60,
+    initialExpiry: 0,
+    initialResend: 0,
   });
-
-  useEffect(() => {
-  if (currentUserEmail) {
-    setCurrentEmail(currentUserEmail);
-  }
-}, [currentUserEmail]);
 
   useEffect(() => {
     if (!showToast) return;
@@ -59,39 +55,47 @@ const UpdateEmail = ({ isOpen, onClose, onSendOtp, onVerifyOtp, onSubmit , curre
     return () => clearTimeout(t);
   }, [showToast]);
 
-  if (!isOpen) return null;
-
-  //todo
-const handleSendOtp = async () => {
-  setError("");
-
-  if (!currentEmail) {
-    setError("Please enter your current e-mail id.");
-    return;
+  const normalizedNewEmail = newEmail.trim();
+  const newEmailTld = normalizedNewEmail.split("@")[1]?.toLowerCase().split(".").pop();
+  const isNewEmailValid =
+    EMAIL_RE.test(normalizedNewEmail) && ALLOWED_TLDS.has(newEmailTld);
+  let sendOtpButtonText = otpSent ? "Resend OTP" : "Send OTP";
+  if (cooldown > 0) {
+    sendOtpButtonText = `Resend OTP in ${formatTime(cooldown)}`;
   }
 
-  if (resendTimer > 0) {
-    return;
-  }
+  const handleSendOtp = async () => {
+    setError("");
 
-  setIsSendingOtp(true);
-  try {
-    await onSendOtp?.(currentEmail);
+    if (!currentEmail) {
+      setError("Please enter your current e-mail id.");
+      return;
+    }
 
-    setResendCountdown(60);
-    setShowToast(true);
-  } catch (err) {
-    console.error("onSendOtp failed:", err);
+    if (cooldown > 0) {
+      return;
+    }
 
-    setError(
-      err?.response?.data?.message ||
-      err?.message ||
-      "Failed to send OTP."
-    );
-  } finally {
-    setIsSendingOtp(false);
-  }
-};
+    setIsSendingOtp(true);
+    try {
+      await onSendOtp?.(currentEmail);
+
+      setOtp(new Array(6).fill(""));
+      setOtpSent(true);
+      setResendCountdown(60);
+      setShowToast(true);
+    } catch (err) {
+      console.error("onSendOtp failed:", err);
+
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to send OTP."
+      );
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
 
   const handleVerifyOtp = async () => {
     setError("");
@@ -123,7 +127,7 @@ const handleSendOtp = async () => {
     }
   };
   const handleCancel = () => {
-    onClose?.();
+    void onClose?.();
   };
 
   const handleSubmit = async (e) => {
@@ -134,28 +138,27 @@ const handleSendOtp = async () => {
       setError("Please verify your current e-mail id first.");
       return;
     }
-    if (!newEmail) {
+    if (!normalizedNewEmail) {
       setError("Please enter your new e-mail id.");
       return;
     }
-    if (!EMAIL_RE.test(newEmail.trim())) {
+    if (!EMAIL_RE.test(normalizedNewEmail)) {
       setError("Please enter a valid e-mail id.");
       return;
     }
 
     // Everything after the last dot — "com" in mail.yahoo.com, "in" in company.in
-    const tld = newEmail.trim().split("@")[1]?.toLowerCase().split(".").pop();
-    if (!ALLOWED_TLDS.has(tld)) {
+    if (!ALLOWED_TLDS.has(newEmailTld)) {
       setError("E-mail must end in .com or .in");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await onSubmit?.({ currentEmail, newEmail });
+      await onSubmit?.({ currentEmail, newEmail: normalizedNewEmail });
 
-      navigate(CANDIDATE_EMAIL_VERIFICATION_ROUTE, {
-        state: { email: newEmail },
+      void navigate(CANDIDATE_EMAIL_VERIFICATION_ROUTE, {
+        state: { email: normalizedNewEmail },
       });
     } catch (err) {
       setError(
@@ -228,18 +231,18 @@ const handleSendOtp = async () => {
       <button
         type="button"
         onClick={handleSendOtp}
-        disabled={resendTimer > 0 || isSendingOtp}
+        disabled={cooldown > 0 || isSendingOtp}
         style={{
           minWidth: 129,
           height: 46,
           borderRadius: 10,
           background:
-            resendTimer > 0 || isSendingOtp
+            cooldown > 0 || isSendingOtp
               ? "#CBD5E1"
               : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
         }}
         className={`shrink-0 px-3 text-[14px] font-semibold text-white flex items-center justify-center gap-1.5 transition ${
-          resendTimer > 0 || isSendingOtp
+          cooldown > 0 || isSendingOtp
             ? "cursor-not-allowed opacity-75"
             : "cursor-pointer"
         }`}
@@ -250,13 +253,13 @@ const handleSendOtp = async () => {
             <span>Sending...</span>
           </>
         ) : (
-          <span>Send Otp</span>
+          <span>{sendOtpButtonText}</span>
         )}
       </button>
               </div>
             </div>
 
-            {/* The OTP is four separate inputs, so a single htmlFor can't cover it.
+            {/* The OTP is six separate inputs, so a single htmlFor can't cover it.
                 fieldset + legend is the native way to label a set of controls.
                 border-0 p-0 m-0 strips the browser's default fieldset chrome. */}
             <fieldset className="border-0 p-0 m-0">
@@ -275,6 +278,7 @@ const handleSendOtp = async () => {
                 <OtpInputGroup
                   otp={otp}
                   inputRefs={inputRefs}
+                  disabled={!otpSent}
                   handleChange={handleChange}
                   handleKeyDown={handleKeyDown}
                   handlePaste={handlePaste}
@@ -283,25 +287,10 @@ const handleSendOtp = async () => {
                 />
 
                 <div className="relative shrink-0" style={{ height: 44 }}>
-                  <span
-                    className="absolute right-0 whitespace-nowrap"
-                    style={{
-                      bottom: "100%",
-                      marginBottom: 4,
-                      fontFamily: "Inter",
-                      fontWeight: 600,
-                      fontSize: 12,
-                      lineHeight: "24px",
-                      letterSpacing: 0,
-                      color: "rgba(0,29,84,1)",
-                    }}
-                  >
-                    Resend OTP In {formatTime(resendTimer)} min
-                  </span>
                   <button
                     type="button"
                     onClick={handleVerifyOtp}
-                    disabled={!otpComplete || otpVerified || isVerifyingOtp}
+                    disabled={!otpSent || !otpComplete || otpVerified || isVerifyingOtp}
                     style={{
                       minWidth: 160,
                       height: 44,
@@ -332,6 +321,7 @@ const handleSendOtp = async () => {
                 type="email"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
+                disabled={!otpVerified}
                 placeholder="Enter your new e-mail id"
                 className={inputClass}
               />
@@ -352,7 +342,7 @@ const handleSendOtp = async () => {
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !otpVerified || !isNewEmailValid}
               style={{
                 minWidth: 180,
                 height: 44,
@@ -376,5 +366,8 @@ const handleSendOtp = async () => {
     </div>
   );
 };
+
+const UpdateEmail = (props) =>
+  props.isOpen ? <UpdateEmailModal {...props} /> : null;
 
 export default UpdateEmail;

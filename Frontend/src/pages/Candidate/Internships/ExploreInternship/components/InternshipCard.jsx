@@ -1,4 +1,3 @@
-import React from "react";
 import { MapPin } from "lucide-react";
 import LogoAvatar from "./LogoAvatar";
 import { isManagedOpportunity } from "../../../../../utils/helper/opportunityFormatter";

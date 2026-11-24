@@ -1,7 +1,6 @@
 import React from "react";
-import { ChevronDown, UploadCloud, Check, X, FileText, Link2, ExternalLink } from "lucide-react";
+import { ChevronDown, Check, Link2, ExternalLink } from "lucide-react";
 import { sanitizeAndValidateUrl } from "../../../components/ApplyShared/ResumeUpload";
-import pdfIcon from "../../../../../assets/icons/pdficon.png";
 
 // Flat replacements for the nested ternaries Sonar flagged
 export const fieldBorder = (hasError, isLink) => {
@@ -127,7 +126,6 @@ export function StepCard({ stepNumber, title, badge, description, headerRight, c
   );
 }
 
-const ACCEPTED_RESUME_TYPES = ".pdf,.doc,.docx";
 export function ResumeUpload({ onFileSelect, initialResumeUrl }) {
   const [url, setUrl] = React.useState("");
   const [error, setError] = React.useState("");

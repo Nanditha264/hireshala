@@ -1,7 +1,13 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, memo } from "react";
 import LogoItem from "./LogoItem";
 import { useLogoOrbit } from "./useLogoOrbit";
 import { getHomepageCompanyLogos } from "../../../../../services/admin/admin-company";
+
+const LogoOrbitStateMessage = ({ children }) => (
+  <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none flex items-center justify-center">
+    {children}
+  </div>
+);
 
 const LogoOrbit = () => {
   const containerRef = useRef(null);
@@ -84,46 +90,44 @@ const LogoOrbit = () => {
     };
   }, []);
 
-  const displayLogos = companies;
-
-  // Initialize refs array length to match displayLogos
+  // Initialize refs array length to match companies count
   useEffect(() => {
     if (logoRefs.current) {
-      logoRefs.current = logoRefs.current.slice(0, displayLogos.length);
+      logoRefs.current = logoRefs.current.slice(0, companies.length);
     }
-  }, [displayLogos.length]);
+  }, [companies.length]);
 
   // Orbit hook handles continuous smooth animation along track
-  useLogoOrbit(containerRef, logoRefs, displayLogos.length);
+  useLogoOrbit(containerRef, logoRefs, companies.length);
 
   if (isLoading) {
     return (
-      <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none flex items-center justify-center">
+      <LogoOrbitStateMessage>
         <div className="flex items-center gap-2.5 text-slate-400 text-xs sm:text-sm animate-pulse">
           <div className="w-4 h-4 border-2 border-blue-500/30 border-t-[#0049C5] rounded-full animate-spin" />
           <span>Loading partner companies...</span>
         </div>
-      </div>
+      </LogoOrbitStateMessage>
     );
   }
 
   if (hasError) {
     return (
-      <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none flex items-center justify-center">
+      <LogoOrbitStateMessage>
         <p className="text-slate-400 text-xs sm:text-sm text-center px-4 font-inter">
           Unable to load company logos at this moment.
         </p>
-      </div>
+      </LogoOrbitStateMessage>
     );
   }
 
-  if (displayLogos.length === 0) {
+  if (companies.length === 0) {
     return (
-      <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none flex items-center justify-center">
+      <LogoOrbitStateMessage>
         <p className="text-slate-400 text-xs sm:text-sm text-center px-4 font-inter">
           Partner companies will appear here soon.
         </p>
-      </div>
+      </LogoOrbitStateMessage>
     );
   }
 
@@ -133,7 +137,7 @@ const LogoOrbit = () => {
       className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none"
     >
       {/* Render all logos distributed along the orbit track */}
-      {displayLogos.map((logo, index) => (
+      {companies.map((logo, index) => (
         <LogoItem
           key={`${logo.id || logo.alt}-${index}`}
           logo={logo}
@@ -148,4 +152,4 @@ const LogoOrbit = () => {
   );
 };
 
-export default LogoOrbit;
+export default memo(LogoOrbit);

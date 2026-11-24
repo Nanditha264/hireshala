@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Navigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import apiClient from "../../../../utils/api";
@@ -84,7 +84,9 @@ export default function InternshipEnrollmentDashboard() {
           setIsEnrolled(true);
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
           setEnrollment((prev) => ({
             ...prev,
             fee: data.amount ? `₹${Number(data.amount).toLocaleString("en-IN")} · Paid` : prev.fee,
@@ -94,7 +96,9 @@ export default function InternshipEnrollmentDashboard() {
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .catch((err) => {
@@ -103,7 +107,9 @@ export default function InternshipEnrollmentDashboard() {
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       });
 
