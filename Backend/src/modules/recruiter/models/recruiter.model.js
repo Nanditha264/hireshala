@@ -232,6 +232,11 @@ const recruiterSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+
+    deletedOpportunities: {
+      type: [{ deletedAt: { type: Date, default: Date.now } }],
+      default: [],
+    },
   },
   {
     timestamps: true,
