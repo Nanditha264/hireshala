@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import ConsultationForm from "./ConsultationForm";
 

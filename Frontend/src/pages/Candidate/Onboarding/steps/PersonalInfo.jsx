@@ -167,7 +167,7 @@ function PersonalInfo() {
           if (personal.dateOfBirth) {
             try {
               dobStr = new Date(personal.dateOfBirth).toISOString().split("T")[0];
-            } catch (e) {
+            } catch {
               dobStr = String(personal.dateOfBirth).slice(0, 10);
             }
           }

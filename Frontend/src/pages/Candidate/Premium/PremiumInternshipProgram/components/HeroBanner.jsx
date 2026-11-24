@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowRight, Users, Check, CircleDot, Building2, User } from "lucide-react";
 
 export default function HeroBanner({ onEnroll, onHowItWorks, programData }) {

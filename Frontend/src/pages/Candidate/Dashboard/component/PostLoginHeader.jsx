@@ -3,17 +3,13 @@ import { createPortal } from "react-dom";
 import {
   Link,
   useLocation,
-  useNavigate,
   useSearchParams,
 } from "react-router-dom";
-import { ChevronDown, LogOut, Menu, LayoutDashboard } from "lucide-react";
+import { ChevronDown, Menu, LayoutDashboard } from "lucide-react";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "../../Onboarding/Components/Icons";
 import SearchBar from "../../../../components/Common_ui/SearchBar/SearchBar";
 import profileImg from "../../../../assets/images/male avatar.svg";
 import bellIcon from "../../../../assets/icons/bell.svg";
-import iconPeople2 from "../../../../assets/icons/Icon_people2.svg";
-import settingsIcon from "../../../../assets/icons/settings_icon.svg";
-import containerIcon from "../../../../assets/icons/Container.svg";
 import frame50Logo from "../../../../assets/icons/Frame 50.svg";
 import NotificationDrawer from "../../Notifications/components/NotificationDrawer";
 import ContactSupport from "./ContactSupport";
@@ -47,7 +43,6 @@ export default function PostLoginHeader({
   const [dropdownCoords, setDropdownCoords] = useState({ top: 0, right: 0 });
   const buttonRef = useRef(null);
   const location = useLocation();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const {

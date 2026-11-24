@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { HelpCircle } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
@@ -40,13 +40,17 @@ export default function StudentInternshipProgram() {
           setIsEnrolled(true);
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         } else if (res?.data?.data && res?.data?.data?.alreadyPaid === false) {
           setIsEnrolled(false);
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       })
       .catch((err) => {
@@ -55,7 +59,9 @@ export default function StudentInternshipProgram() {
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
-          } catch {}
+          } catch {
+            // Ignore storage errors
+          }
         }
       });
 

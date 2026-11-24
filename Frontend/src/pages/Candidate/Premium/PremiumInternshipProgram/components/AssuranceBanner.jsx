@@ -1,4 +1,3 @@
-import React from "react";
 import { Check, IndianRupee } from "lucide-react";
 
 export default function AssuranceBanner({ programData }) {

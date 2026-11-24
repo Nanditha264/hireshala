@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   BadgeCheck,
   MapPin,
@@ -7,8 +7,6 @@ import {
   ArrowLeft,
   Share2,
   Briefcase,
-  Building2,
-  Clock,
   FileText,
   Check,
   Gift,
@@ -16,17 +14,13 @@ import {
   Sparkles,
   Info,
   CalendarDays,
-  Target,
   Banknote,
   Timer,
   Users,
   Layers,
   Compass,
   CheckCircle2,
-  TrendingUp,
-  Zap,
   Crown,
-  ShieldCheck,
   Loader2,
 } from "lucide-react";
 import LogoAvatar from "./LogoAvatar";
@@ -41,7 +35,7 @@ const loadAppliedIdsFromStorage = () => {
   try {
     const stored = localStorage.getItem("Hireshala_applied_ids");
     return stored ? new Set(JSON.parse(stored)) : new Set();
-  } catch (err) {
+  } catch {
     return new Set();
   }
 };
@@ -49,7 +43,7 @@ const loadAppliedIdsFromStorage = () => {
 const saveAppliedIdsToStorage = (idsSet) => {
   try {
     localStorage.setItem("Hireshala_applied_ids", JSON.stringify(Array.from(idsSet)));
-  } catch (err) {
+  } catch {
     // Ignore storage errors
   }
 };
@@ -252,7 +246,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
 
   // Formatted Displays
   const positionTitle = item.title || "Full Stack Developer";
-  const oppType = isJob ? (item.type || item.jobType || "Full-Time") : (item.type || "Internship");
   const workModeDisplay = formatWorkModeDisplay(item.workMode) || "On-site";
   const locationDisplay = cleanLocStr(item.location) || "Mumbai";
   const durationDisplay =
@@ -266,24 +259,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
     isJob ? "" : "mo"
   );
 
-  let internshipTypeDisplay = "Paid";
-  if (isJob) {
-    internshipTypeDisplay = item.type || item.jobType || "Full-Time";
-  } else {
-    if (item.internshipType && item.internshipType.toLowerCase() === "paid") {
-      internshipTypeDisplay = "Paid";
-    } else if (item.internshipType && item.internshipType.toLowerCase() === "unpaid") {
-      internshipTypeDisplay = "Unpaid";
-    } else {
-      internshipTypeDisplay = item.internshipType || "Paid";
-    }
-  }
-
   const departmentDisplay = item.department || item.category || item.jobCategory || "";
-  const postDateDisplay = formatDisplayDate(
-    item.postDate || item.datePosted || item.createdAt || item.publishedAt,
-    "Recently"
-  );
   const deadlineDisplay = formatDisplayDate(
     item.deadline || item.applicationDeadline || item.applicationEndDate,
     "Open until filled"
@@ -291,7 +267,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const openingsDisplay = String(
     item.openings ?? item.numberOfOpenings ?? item.vacancies ?? "1"
   );
-  const startDateDisplay = formatDisplayDate(item.startDate, "Immediate");
 
   // Parsed sections
   const aboutText = item.about || item.aboutTheRole || item.description || "";
@@ -306,7 +281,6 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const eligibility = parseListItems(item.eligibility);
   const benefits = getBenefitsList(item);
   const skills = parseListItems(item.skills || item.tags || item.requiredSkills || item.keySkills);
-  const gains = parseListItems(item.gains);
   const highlights = parseListItems(item.hiringHighlights);
 
   return (

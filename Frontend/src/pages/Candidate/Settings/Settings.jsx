@@ -45,7 +45,8 @@ export default function Settings() {
     "S";
 
   return (
-<div className="h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)] overflow-x-hidden overflow-y-auto lg:overflow-hidden bg-[#F8FAFC] py-3 sm:py-8">      <div className=" mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
+    <div className="h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)] overflow-x-hidden overflow-y-auto bg-[#F8FAFC] py-3 sm:py-8">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
         {/* ======================================================
             1. PAGE HEADER
         ====================================================== */}
@@ -312,14 +313,15 @@ export default function Settings() {
             return true;
           }}
           // in onSubmit -> after verifing form Update.jsx file
-          onSubmit={async ({ currentEmail, newEmail }) => {
+          onSubmit={async ({ newEmail }) => {
             const response = await sendEmailOtp({ 
               email: newEmail,
               purpose: "CHANGE_EMAIL",
-            });// we are sending email and purpose to backend form here.
+            });
             if (!response.success) {
-              throw new Error(response.message);
+              throw new Error(response.message || "Failed to send email OTP.");
             }
+            toast.success("Verification OTP sent to your new email!");
             return true;
           }}
         />

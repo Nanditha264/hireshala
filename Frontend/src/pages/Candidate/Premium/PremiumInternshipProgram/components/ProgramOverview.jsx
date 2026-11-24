@@ -1,4 +1,3 @@
-import React from "react";
 import { Layers, UserCheck, Building2, TrendingUp } from "lucide-react";
 
 export default function ProgramOverview() {

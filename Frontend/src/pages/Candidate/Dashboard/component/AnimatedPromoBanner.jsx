@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import Banner1 from "./Banner1";
 import Banner2 from "./Banner2";
 

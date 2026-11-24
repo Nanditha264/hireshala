@@ -147,7 +147,6 @@ export default function NotificationDrawer({
           if (candidateObj) {
             const fName = candidateObj.firstName || candidateObj.first || candidateObj.name || "";
             const lName = candidateObj.lastName || candidateObj.last || "";
-            const em = candidateObj.email || "";
             if (fName || lName) {
               setProfileData({ firstName: fName, lastName: lName });
             }

@@ -1,4 +1,3 @@
-import React from "react";
 
 export default function WhatYouBuild({ programData }) {
   const deploymentCommitment = programData?.deploymentCommitment ?? 60;

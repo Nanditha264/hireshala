@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, FileText } from "lucide-react";
 import CompanyLogo from "../../../../features/internships/components/CompanyLogo";

@@ -1,4 +1,3 @@
-import React from "react";
 
 export default function TwelveMonthJourney({ programData }) {
   const registrationCharge = programData?.registrationCharge ?? 1000;

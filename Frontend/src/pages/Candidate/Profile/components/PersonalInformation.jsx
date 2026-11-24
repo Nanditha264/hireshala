@@ -106,7 +106,7 @@ const PersonalInformation = ({ profileData }) => {
       editPath="/personal-info"
       className="mb-4 sm:mb-6"
     >
-      <div className="grid grid-cols-2 gap-y-3.5 sm:gap-y-5 gap-x-3 sm:gap-x-6 lg:gap-x-14 px-3 sm:px-6 py-3.5 sm:py-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3.5 sm:gap-y-5 gap-x-3 sm:gap-x-6 lg:gap-x-14 px-3 sm:px-6 py-3.5 sm:py-5">
         {infoFields.map(({ label, value, Icon, breakAll }) => (
           <div key={label} className="flex items-start gap-2 sm:gap-3 min-w-0">
             <ProfileFieldIcon icon={Icon} mobileSize={16} desktopSize={18} />

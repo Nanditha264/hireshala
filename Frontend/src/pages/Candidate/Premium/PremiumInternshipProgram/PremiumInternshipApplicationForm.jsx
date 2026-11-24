@@ -145,29 +145,6 @@ const FIELDS = {
 const initialValues = Object.fromEntries(Object.entries(FIELDS).map(([k, f]) => [k, f.default]));
 
 // ── Extractors for fetching application data (reduces cognitive complexity) ──
-const REVERSE_DOMAIN_MAP = {
-  SOFTWARE_DEVELOPMENT: "Software Development",
-  WEB_DEVELOPMENT: "Web Development",
-  MOBILE_APP_DEVELOPMENT: "Mobile App Development",
-  ARTIFICIAL_INTELLIGENCE: "Artificial Intelligence (AI)",
-  MACHINE_LEARNING: "Machine Learning (ML)",
-  DATA_SCIENCE: "Data Science",
-};
-
-const REVERSE_JOINING_MAP = {
-  IMMEDIATELY: "Immediate",
-  WITHIN_A_WEEK: "With in a week",
-  WITHIN_A_MONTH: "With in a Month",
-  TWO_TO_THREE_MONTHS: "2-3 Months",
-};
-
-const REVERSE_WORKMODE_MAP = {
-  ONSITE: "On-site",
-  REMOTE: "Remote",
-  HYBRID: "Hybrid",
-  OPEN_TO_ALL: "Open to all",
-};
-
 const extractContactInfo = (emailRes) => {
   return (emailRes.success && emailRes.data?.data?.email)
     ? emailRes.data.data.email
@@ -185,28 +162,6 @@ const extractLocation = (loc) => {
 
   return loc || "";
 };
-
-const parseRoleReadiness = (readiness, fields) => {
-  if (!readiness) return {};
-  return {
-    projectExp: readiness.projectExperience || fields.projectExp.default,
-    prevIntern: readiness.previousInternshipExperience || fields.prevIntern.default,
-    portfolio: readiness.portfolio || fields.portfolio.default,
-    github: readiness.github || fields.github.default,
-    linkedin: readiness.linkedin || fields.linkedin.default,
-    motivation: readiness.motivationStatement || fields.motivation.default,
-  };
-};
-
-const parseSkillsData = (skillProficiencies) => {
-  if (!Array.isArray(skillProficiencies)) return null;
-  const fetchedSkills = {};
-  skillProficiencies.forEach(sp => {
-    fetchedSkills[sp.skill] = sp.proficiency.charAt(0) + sp.proficiency.slice(1).toLowerCase();
-  });
-  return fetchedSkills;
-};
-
 
 const unwrapCandidateProfile = (response) => {
   let profile = response?.data ?? response;
