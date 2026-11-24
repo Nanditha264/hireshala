@@ -180,7 +180,7 @@ const OpportunityCard = memo(function OpportunityCard({
 
       {/* ================= TITLE & COMPANY ================= */}
 
-      <div className="flex flex-col gap-1 w-full shrink-0">
+      <div className="flex flex-col gap-0.5 w-full shrink-0">
         <h3
           title={title}
           className="
@@ -189,7 +189,8 @@ const OpportunityCard = memo(function OpportunityCard({
             text-[16px]
             sm:text-[17px]
             font-extrabold
-            leading-snug
+            leading-normal
+            pb-1
             text-[#0B1220]
             transition-colors
             group-hover:text-[#003270]
@@ -205,7 +206,8 @@ const OpportunityCard = memo(function OpportunityCard({
             truncate
             text-[13px]
             font-medium
-            leading-snug
+            leading-normal
+            pb-1
             text-[#9CA3AF]
           "
         >

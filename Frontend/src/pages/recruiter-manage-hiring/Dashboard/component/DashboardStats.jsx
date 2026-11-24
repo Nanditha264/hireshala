@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Briefcase,
@@ -7,19 +7,12 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-const StatCard = ({
+const StatCard = memo(function StatCard({
   label,
   value,
-  subtext,
-  icon: Icon,
-  iconColor,
-  iconBg,
-  iconBorder,
-  badgeBg,
-  accentGradient,
   onClick,
   loading = false,
-}) => {
+}) {
   return (
     <div
       onClick={onClick}
@@ -46,7 +39,7 @@ const StatCard = ({
       </div>
     </div>
   );
-};
+});
 
 const DashboardStats = ({ stats, loading = false }) => {
   const navigate = useNavigate();
@@ -127,4 +120,4 @@ const DashboardStats = ({ stats, loading = false }) => {
   );
 };
 
-export default React.memo(DashboardStats);
+export default memo(DashboardStats);

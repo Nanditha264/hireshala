@@ -26,8 +26,8 @@ export default function ManagedHiring() {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchAccounts = useCallback(async () => {
-    setIsLoading(true);
+  const fetchAccounts = useCallback(async (showLoading = false) => {
+    if (showLoading) setIsLoading(true);
     try {
       const token = tokenStorage.getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -63,8 +63,48 @@ export default function ManagedHiring() {
   }, []);
 
   useEffect(() => {
-    fetchAccounts();
-  }, [fetchAccounts]);
+    let isMounted = true;
+    const init = async () => {
+      try {
+        const token = tokenStorage.getToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
+        const [accountsRes, activityRes] = await Promise.allSettled([
+          API.get("/admin/recruiter-management/managed-hr/accounts", { headers }),
+          API.get("/admin/recruiter-management/managed-hr/activity", { headers }),
+        ]);
+
+        if (!isMounted) return;
+
+        if (
+          accountsRes.status === "fulfilled" &&
+          accountsRes.value?.data?.success &&
+          Array.isArray(accountsRes.value.data.data)
+        ) {
+          setHrAccounts(accountsRes.value.data.data);
+          saveStoredHrAccounts(accountsRes.value.data.data);
+        }
+
+        if (
+          activityRes.status === "fulfilled" &&
+          activityRes.value?.data?.success &&
+          Array.isArray(activityRes.value.data.data)
+        ) {
+          setPaidActivity(activityRes.value.data.data);
+        } else {
+          setPaidActivity([]);
+        }
+      } catch (err) {
+        if (isMounted) console.warn("Backend managed-hr accounts fetch error:", err.message);
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    void init();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // View mode: 'list' (main dashboard) or 'create' (Create HR Account page, Screenshot 5)
   const [viewMode, setViewMode] = useState("list");
@@ -184,7 +224,7 @@ export default function ManagedHiring() {
       const errMsg =
         err?.response?.data?.message || err?.message || "Failed to save HR account to database";
       toast.error(errMsg);
-      throw new Error(errMsg);
+      throw new Error(errMsg, { cause: err });
     }
   }, [fetchAccounts]);
 

@@ -36,9 +36,9 @@ export default function RecruiterEnquiries() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Fetch live tickets from the backend support management endpoint
-  const loadLiveEnquiries = useCallback(async () => {
+  const loadLiveEnquiries = useCallback(async (showLoading = false) => {
     try {
-      setIsLoading(true);
+      if (showLoading) setIsLoading(true);
       const res = await fetchRecruiterEnquiryTickets({ limit: 100 });
 
       if (res?.success) {
@@ -98,8 +98,69 @@ export default function RecruiterEnquiries() {
   }, []);
 
   useEffect(() => {
-    void loadLiveEnquiries();
-  }, [loadLiveEnquiries]);
+    let isMounted = true;
+    const init = async () => {
+      try {
+        const res = await fetchRecruiterEnquiryTickets({ limit: 100 });
+        if (!isMounted) return;
+        if (res?.success) {
+          const rawList =
+            res.data?.data?.tickets ||
+            res.data?.tickets ||
+            (Array.isArray(res.data) ? res.data : []);
+
+          if (Array.isArray(rawList) && rawList.length > 0) {
+            const formatted = rawList.map((t, index) => {
+              const isResolved =
+                t.status === "RESOLVED" ||
+                t.status === "resolved" ||
+                t.status === "CLOSED" ||
+                t.status === "closed";
+
+              return {
+                id: t._id,
+                sNo: index + 1,
+                uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
+                recruiterName:
+                  t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
+                companyName: t.recruiterId?.companyName || "—",
+                email: t.recruiterId?.email || "—",
+                mobile: t.recruiterId?.phone || "—",
+                designation: t.recruiterId?.designation || "Recruiter",
+                enquiryDate: t.createdAt
+                  ? new Date(t.createdAt).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "Recently",
+                rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
+                category:
+                  CATEGORY_MAP[t.category] || t.category?.replaceAll("_", " ") || "General",
+                subject: t.subject || "Support Ticket",
+                status: isResolved ? "Resolved" : "Pending",
+                message: t.description || t.message || "No description provided.",
+              };
+            });
+            setEnquiries(formatted);
+            return;
+          }
+        }
+        setEnquiries(INITIAL_RECRUITER_ENQUIRIES);
+      } catch (err) {
+        if (isMounted) {
+          console.warn("Failed to fetch live recruiter enquiries:", err);
+          setEnquiries(INITIAL_RECRUITER_ENQUIRIES);
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    void init();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Live Stats
   const stats = useMemo(() => {

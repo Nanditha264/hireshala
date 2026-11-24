@@ -1,5 +1,4 @@
 import { memo } from "react";
-import { Mail, Clock, Check } from "lucide-react";
 
 const RecruiterEnquiriesStats = ({ stats }) => {
   const formatCount = (count) => {
@@ -29,7 +28,6 @@ const RecruiterEnquiriesStats = ({ stats }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
       {statItems.map((item) => {
-        const IconComponent = item.icon;
         return (
           <div
             key={item.id}

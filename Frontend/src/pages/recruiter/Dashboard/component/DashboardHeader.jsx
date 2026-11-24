@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, memo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Plus,
@@ -76,4 +76,4 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   );
 };
 
-export default React.memo(DashboardHeader);
+export default memo(DashboardHeader);

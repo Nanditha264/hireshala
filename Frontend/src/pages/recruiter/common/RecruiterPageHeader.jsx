@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 import { Link } from "react-router-dom";
 
 /**
@@ -50,4 +50,4 @@ const RecruiterPageHeader = ({
   );
 };
 
-export default React.memo(RecruiterPageHeader);
+export default memo(RecruiterPageHeader);

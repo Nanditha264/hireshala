@@ -1,9 +1,9 @@
-import React from "react";
+import { memo } from "react";
 
 /**
  * Reusable Opportunity Type Badge (Job / Internship)
  */
-export const TypeBadge = React.memo(({ type = "Full Time" }) => {
+export const TypeBadge = memo(({ type = "Full Time" }) => {
   const isInternship = (type || "").toLowerCase() === "internship";
 
   return (
@@ -24,7 +24,7 @@ TypeBadge.displayName = "TypeBadge";
 /**
  * Reusable Candidate Experience Badge
  */
-export const ExperienceBadge = React.memo(({ experience = "Fresher" }) => {
+export const ExperienceBadge = memo(({ experience = "Fresher" }) => {
   return (
     <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/60">
       {experience || "Fresher"}
@@ -37,7 +37,7 @@ ExperienceBadge.displayName = "ExperienceBadge";
 /**
  * Reusable Candidate Status Badge
  */
-export const StatusBadge = React.memo(({ status = "Applied" }) => {
+export const StatusBadge = memo(({ status = "Applied" }) => {
   const normalized = (status || "").toLowerCase().replace(/[\s-]+/g, "_");
 
   let styles = "bg-blue-50 text-blue-700 border-blue-200/60";

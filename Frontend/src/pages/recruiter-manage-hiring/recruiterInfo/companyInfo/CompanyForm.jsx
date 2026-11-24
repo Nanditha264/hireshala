@@ -52,6 +52,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     register,
     handleSubmit,
     setValue,
+    getValues,
     watch,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -74,7 +75,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     });
 
     const defaultComp = getInitialCompanyName();
-    if (defaultComp && !watch("organizationName")) {
+    if (defaultComp && !getValues("organizationName")) {
       setValue("organizationName", defaultComp, {
         shouldValidate: true,
         shouldDirty: true,
@@ -83,11 +84,11 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       const matched = INITIAL_COMPANY_DIRECTORY.find(
         (c) => c.companyName.toLowerCase() === defaultComp.toLowerCase()
       );
-      if (matched?.companyWebsite && !watch("websiteUrl")) {
+      if (matched?.companyWebsite && !getValues("websiteUrl")) {
         setValue("websiteUrl", matched.companyWebsite, { shouldDirty: true });
       }
     }
-  }, [register, setValue, watch]);
+  }, [register, setValue, getValues]);
 
   const filteredCompanies = useMemo(() => {
     const q = (companyInput || "").trim().toLowerCase();
@@ -106,7 +107,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
     localStorage.setItem("recruiter-company", comp.companyName);
     setIsCompanyDropdownOpen(false);
 
-    if (comp.companyWebsite && !watch("websiteUrl")) {
+    if (comp.companyWebsite && !getValues("websiteUrl")) {
       setValue("websiteUrl", comp.companyWebsite, { shouldDirty: true });
     }
   };

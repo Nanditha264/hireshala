@@ -355,7 +355,7 @@ export default function CollegeEnquiriesTable({
                   {/* REQUIREMENTS */}
                   <td className="px-6 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-1.5 flex-wrap max-w-[220px]">
-                      {row.requirements.slice(0, 2).map((req, i) => (
+                      {row.requirements.slice(0, 2).map((req) => (
                         <span
                           key={req}
                           className="px-1 py-2 rounded-full bg-slate-100 text-slate-600 text-[10px] font-normal border border-slate-200/60 whitespace-nowrap"

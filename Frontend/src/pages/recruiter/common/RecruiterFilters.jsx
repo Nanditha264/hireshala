@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 import { ChevronDown, Search, Briefcase, Filter, X } from "lucide-react";
 
 /**
@@ -121,4 +121,4 @@ const RecruiterFilters = ({
   );
 };
 
-export default React.memo(RecruiterFilters);
+export default memo(RecruiterFilters);

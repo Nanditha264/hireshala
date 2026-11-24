@@ -1,4 +1,3 @@
-import React from "react";
 import { X, Check, ArrowRight, Zap, ShieldCheck, AlertCircle, Lock } from "lucide-react";
 import usePostingQuota from "../../../../hooks/usePostingQuota";
 import useProgramPricing from "../../../../hooks/useProgramPricing";

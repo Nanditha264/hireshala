@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { memo, useEffect } from "react";
 import {
   X,
   CheckCircle,
@@ -245,4 +245,4 @@ const StatusConfirmModal = ({
   );
 };
 
-export default React.memo(StatusConfirmModal);
+export default memo(StatusConfirmModal);

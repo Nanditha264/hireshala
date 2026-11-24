@@ -30,11 +30,23 @@ export default function CollegeEnquiries() {
     }, []);
 
     useEffect(() => {
-      void fetchEnquiries();
-    },[]);
-
-    useEffect(() => {
-      fetchEnquiries().catch((error) => console.error(error));
+      let isMounted = true;
+      const load = async () => {
+        try {
+          const data = await getAllCollegeEnquiries();
+          if (!isMounted) return;
+          const result = data?.data?.enquiries || data?.enquiries || data?.data || [];
+          const list = Array.isArray(result) ? result : [];
+          setEnquiries(list.map((item) => ({ ...item, id: item.id ?? item._id })));
+          setTotalCount(data?.data?.total ?? data?.total ?? list.length);
+        } catch (error) {
+          if (isMounted) console.error("Failed to load enquiries", error);
+        }
+      };
+      void load();
+      return () => {
+        isMounted = false;
+      };
     }, []);
 
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { ShieldCheck, ShieldAlert, Clock, BadgeCheck } from "lucide-react";
 import { recruiterProfile } from "../../../../services/recuriter/recruiter-profile";
 
@@ -122,4 +122,4 @@ const VerificationBanner = () => {
   );
 };
 
-export default React.memo(VerificationBanner);
+export default memo(VerificationBanner);

@@ -1,8 +1,5 @@
 import {
-  Briefcase,
   Users,
-  Building,
-  Calendar,
   Heart,
   Clock,
   Zap,

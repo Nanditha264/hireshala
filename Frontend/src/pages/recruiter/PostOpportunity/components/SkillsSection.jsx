@@ -1,5 +1,4 @@
-import React from 'react';
-import { X, Plus, Check, Sparkles, Tag, RotateCcw } from 'lucide-react';
+import { X, Plus, Check, Sparkles, RotateCcw } from 'lucide-react';
 
 /**
  * SkillsSection — Tag-style skill pills input + recommended skill chips.
@@ -81,7 +80,7 @@ const SkillsSection = ({
         {skills.map((skill) => (
           <span
             key={skill}
-            className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-[#155EEF] rounded-lg text-xs font-medium border border-blue-200/80 transition-all"
+            className={`inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-[#155EEF] rounded-lg text-xs font-medium border ${pillBorderColor} transition-all`}
           >
             <span>{skill}</span>
             <button

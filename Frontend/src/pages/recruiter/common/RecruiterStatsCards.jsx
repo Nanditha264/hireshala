@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 
 /**
  * Reusable Stat Cards grid for recruiter pages (Applications, Shortlisted, Selected, etc.)
@@ -69,4 +69,4 @@ const RecruiterStatsCards = ({
   );
 };
 
-export default React.memo(RecruiterStatsCards);
+export default memo(RecruiterStatsCards);

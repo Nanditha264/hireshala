@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import toast from "react-hot-toast";
 import { Download } from "lucide-react";
 import { exportToCsv } from "../../../components/admin/common";
@@ -98,16 +98,14 @@ export default function PremiumOpportunities() {
     });
   }, [opportunities, activeTab, typeFilter, statusFilter, search]);
 
-  // Reset page to 1 whenever any filter or tab changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, typeFilter, statusFilter, search]);
+  const totalPages = Math.max(1, Math.ceil(filteredOpportunities.length / rowsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
 
   // Paginated records slicing
   const paginatedOpportunities = useMemo(() => {
-    const start = (currentPage - 1) * rowsPerPage;
+    const start = (safeCurrentPage - 1) * rowsPerPage;
     return filteredOpportunities.slice(start, start + rowsPerPage);
-  }, [filteredOpportunities, currentPage, rowsPerPage]);
+  }, [filteredOpportunities, safeCurrentPage, rowsPerPage]);
 
   // Export to CSV
   const handleExportReport = useCallback(() => {
@@ -171,7 +169,6 @@ export default function PremiumOpportunities() {
   }, []);
 
   const totalCount = filteredOpportunities.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / rowsPerPage));
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
@@ -224,7 +221,7 @@ export default function PremiumOpportunities() {
           opportunities={paginatedOpportunities}
           totalItems={totalCount}
           totalPages={totalPages}
-          currentPage={currentPage}
+          currentPage={safeCurrentPage}
           rowsPerPage={rowsPerPage}
           onPageChange={handlePageChange}
           onRowsPerPageChange={handleRowsPerPageChange}

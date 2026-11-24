@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowUpRight,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, memo } from "react";
 import { Inbox } from "lucide-react";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import { TypeBadge, ExperienceBadge, StatusBadge } from "./CandidateBadges";
@@ -6,7 +6,7 @@ import { TypeBadge, ExperienceBadge, StatusBadge } from "./CandidateBadges";
 /**
  * Memoized row component for optimal re-rendering performance
  */
-const CandidateTableRow = React.memo(({
+const CandidateTableRow = memo(({
   candidate,
   index,
   startIndex,
@@ -15,7 +15,6 @@ const CandidateTableRow = React.memo(({
   onViewProfile,
   renderActions,
 }) => {
-  const rowId = candidate.id || candidate.applicationId || candidate._id || index;
   const skillsList = (candidate.skills || "")
     .split(",")
     .map((s) => s.trim())
@@ -145,15 +144,8 @@ const CandidateTable = ({
 
   const totalItems = candidates.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
-
-  // Reset to page 1 if totalPages reduces below currentPage
-  useEffect(() => {
-    if (currentPage > totalPages) {
-      setCurrentPage(1);
-    }
-  }, [totalPages, currentPage]);
-
-  const startIndex = (currentPage - 1) * rowsPerPage;
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * rowsPerPage;
   const currentCandidates = candidates.slice(startIndex, startIndex + rowsPerPage);
 
   const handlePageChange = (page) => {
@@ -247,7 +239,7 @@ const CandidateTable = ({
 
       {/* Footer / Common Pagination */}
       <CommonPagination
-        currentPage={currentPage}
+        currentPage={safeCurrentPage}
         totalPages={totalPages}
         totalItems={totalItems}
         rowsPerPage={rowsPerPage}
@@ -258,4 +250,4 @@ const CandidateTable = ({
   );
 };
 
-export default React.memo(CandidateTable);
+export default memo(CandidateTable);

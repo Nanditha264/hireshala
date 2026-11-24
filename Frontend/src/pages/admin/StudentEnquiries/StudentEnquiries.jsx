@@ -48,14 +48,12 @@ const mapBackendToEnquiry = (item, index) => {
 
 export default function ContactUsEnquiries() {
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
 
     const loadEnquiries = async () => {
       try {
-        setLoading(true);
         const res = await getContactUsEnquiries({ limit: 100 });
         if (!isMounted) return;
 
@@ -77,10 +75,6 @@ export default function ContactUsEnquiries() {
         console.warn('Could not fetch contact us enquiries from API:', err);
         if (isMounted) {
           setData([]);
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
         }
       }
     };

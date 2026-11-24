@@ -1,4 +1,4 @@
-import React, { memo } from "react";
+import { memo } from "react";
 import { Building2, MapPin, CircleDot } from "lucide-react";
 import {
   parseLocationString,
