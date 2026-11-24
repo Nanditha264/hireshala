@@ -10,7 +10,6 @@ import {
   FileSpreadsheet,
   FileText,
 } from "lucide-react";
-import { MOCK_USERS_DATA } from "../data/userManagementMockData";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 
 /**
@@ -60,7 +59,7 @@ export const FilterSelect = React.memo(function FilterSelect({
   const filteredOptions = useMemo(() => {
     if (!searchTerm.trim()) return options;
     const lower = searchTerm.toLowerCase().trim();
-    return options.filter((opt) => opt.toLowerCase().includes(lower));
+    return options.filter((opt) => String(opt).toLowerCase().includes(lower));
   }, [options, searchTerm]);
 
   // Show search input if options >= 7
@@ -199,6 +198,78 @@ export const FilterSelect = React.memo(function FilterSelect({
   );
 });
 
+const ALL_INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+];
+
+const STANDARD_PASSING_YEARS = [
+  "2030",
+  "2029",
+  "2028",
+  "2027",
+  "2026",
+  "2025",
+  "2024",
+  "2023",
+  "2022",
+  "2021",
+  "2020",
+  "2019",
+  "2018",
+];
+
+const STANDARD_DEGREES = [
+  "B.Tech",
+  "B.E.",
+  "BCA",
+  "MCA",
+  "B.Sc.",
+  "M.Sc.",
+  "BBA",
+  "MBA",
+  "B.Com",
+  "M.Com",
+  "B.A.",
+  "M.A.",
+  "Diploma",
+  "M.Tech",
+];
+
 const UserManagementFilters = React.memo(function UserManagementFilters({
   searchQuery,
   onSearchChange,
@@ -228,66 +299,61 @@ const UserManagementFilters = React.memo(function UserManagementFilters({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Dynamically extract unique values from actual table data
+  // Comprehensive options: combines standardized domain lists with live table values
   const dynamicOptions = useMemo(() => {
-    const data =
-      Array.isArray(tableData) && tableData.length > 0
-        ? tableData
-        : MOCK_USERS_DATA;
+    const data = Array.isArray(tableData) ? tableData : [];
 
-    const getUnique = (field, isNumeric = false) => {
-      const set = new Set();
+    const getMergedList = (baseList, field) => {
+      const set = new Set(baseList);
       data.forEach((row) => {
         const val = row[field];
-        if (val !== undefined && val !== null && String(val).trim() !== "") {
+        if (val && String(val).trim() !== "" && String(val).trim() !== "N/A") {
           set.add(String(val).trim());
         }
       });
-      const arr = Array.from(set);
-      return isNumeric
-        ? arr.sort((a, b) => Number(b) - Number(a))
-        : arr.sort((a, b) => a.localeCompare(b));
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
     };
 
-    const getPercentRanges = (field) => {
-      const hasAbove60 = data.some(
-        (r) => r[field] === "Above 60%" || (!isNaN(parseFloat(r[field])) && parseFloat(r[field]) >= 60)
-      );
-      const hasBelow60 = data.some(
-        (r) => r[field] === "Below 60%" || (!isNaN(parseFloat(r[field])) && parseFloat(r[field]) < 60)
-      );
-      const ranges = [];
-      if (hasAbove60) ranges.push("Above 60%");
-      if (hasBelow60) ranges.push("Below 60%");
-      return ranges.length > 0 ? ranges : ["Above 60%", "Below 60%"];
+    const getMergedYears = () => {
+      const set = new Set(STANDARD_PASSING_YEARS);
+      data.forEach((row) => {
+        const val = row.passingYear;
+        if (val && String(val).trim() !== "" && String(val).trim() !== "N/A") {
+          set.add(String(val).trim());
+        }
+      });
+      return Array.from(set).sort((a, b) => Number(b) - Number(a));
     };
 
     return {
-      gender: getUnique("gender"),
-      passingYear: getUnique("passingYear", true),
-      currentState: getUnique("currentState"),
-      birthplaceState: getUnique("birthplaceState"),
-      collegeState: getUnique("collegeState"),
-      tenthPercentage: getPercentRanges("tenthPercentage"),
-      twelfthPercentage: getPercentRanges("twelfthPercentage"),
-      degree: getUnique("degree"),
-      internshipExp: getUnique("internshipExp"),
-      fullTimeExp: getUnique("fullTimeExp"),
-      totalExp: getUnique("totalExp"),
+      gender: ["Male", "Female", "Other"],
+      passingYear: getMergedYears(),
+      currentState: getMergedList(ALL_INDIAN_STATES, "currentState"),
+      birthplaceState: getMergedList(ALL_INDIAN_STATES, "birthplaceState"),
+      collegeState: getMergedList(ALL_INDIAN_STATES, "collegeState"),
+      tenthPercentage: ["Above 60%", "Below 60%"],
+      twelfthPercentage: ["Above 60%", "Below 60%"],
+      degree: getMergedList(STANDARD_DEGREES, "degree"),
+      internshipExp: ["Yes", "No"],
+      fullTimeExp: ["Yes", "No"],
+      totalExp: ["0-1 yrs", "1+ yrs", "1-2 yrs", "2-3 yrs", "3+ yrs"],
       opportunities: (() => {
-        const set = new Set();
-        data.forEach((row) => {
-          const val = row.opportunities || row.opportunity;
-          if (val) set.add(String(val).trim());
-        });
-        const defaultList = [
+        const set = new Set([
           "Internship",
           "Internship+Fresher Job",
           "Fresher Job",
           "Exp Job",
-        ];
-        defaultList.forEach((item) => set.add(item));
-        return Array.from(set);
+        ]);
+        data.forEach((row) => {
+          const val = row.opportunities || row.opportunity;
+          if (val) {
+            String(val).split(",").forEach((v) => {
+              const trimmed = v.trim();
+              if (trimmed && trimmed !== "N/A") set.add(trimmed);
+            });
+          }
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
       })(),
       openToWork: ["Yes", "No"],
       status: ["Complete Profile", "Incomplete Profile"],

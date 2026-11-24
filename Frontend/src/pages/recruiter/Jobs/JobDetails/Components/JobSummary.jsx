@@ -1,4 +1,3 @@
-import React from "react";
 import { formatPrettyDate } from "../../../../../utils/helper/detailsDataHelper";
 
 const renderFormattedText = (content) => {

@@ -1,4 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
+import toast from "react-hot-toast";
+import { exportToCsv } from "../../../components/admin/common";
 import LaunchpadStats from "./components/LaunchpadStats";
 import LaunchpadToolbar, { LaunchpadStatusTabs } from "./components/LaunchpadToolbar";
 import LaunchpadEnrollmentTable from "./components/LaunchpadEnrollmentTable";
@@ -193,6 +195,37 @@ export default function EnrollLaunchpadProgram() {
     setIsModalOpen(true);
   };
 
+  const handleExportCsv = useCallback(() => {
+    if (!filteredStudents.length) {
+      toast.error("No launchpad enrollments to export");
+      return;
+    }
+    const headers = [
+      "S.No",
+      "Enrollment ID",
+      "Student Name",
+      "Email",
+      "Contact No",
+      "Target Role",
+      "College / Degree",
+      "Enrolled Date",
+      "Status",
+    ];
+    const rows = filteredStudents.map((s, idx) => [
+      idx + 1,
+      s.enrollmentId || s.id || "",
+      s.fullName || s.name || "",
+      s.email || "",
+      s.mobile || s.contactNumber || "",
+      s.jobRole || s.role || "",
+      `${s.college || ""} (${s.degree || ""})`,
+      s.enrolledDate || s.registrationDate || "",
+      s.currentStatus || s.status || "",
+    ]);
+    exportToCsv("corporate-launchpad-enrollments", headers, rows);
+    toast.success("Launchpad enrollments exported successfully");
+  }, [filteredStudents]);
+
   return (
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-300">
 
@@ -228,6 +261,7 @@ export default function EnrollLaunchpadProgram() {
             toDate={toDate}
             onToDateChange={handleToDateChange}
             onClearFilters={handleClearFilters}
+            onExport={handleExportCsv}
           />
         </div>
 

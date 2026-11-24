@@ -107,13 +107,6 @@ const Shortlisted = () => {
     return Array.from(new Set(roles));
   }, [candidates, opportunityType]);
 
-  // When opportunityType changes or position is not in pool, reset to "All"
-  useEffect(() => {
-    if (positionFilter !== "All" && !positionOptions.includes(positionFilter)) {
-      setPositionFilter("All");
-    }
-  }, [positionOptions, positionFilter]);
-
   const handleOpportunityChange = useCallback((newType) => {
     setOpportunityType(newType);
     setPositionFilter("All");
@@ -121,6 +114,7 @@ const Shortlisted = () => {
 
   // Filter candidates by Search, Opportunity (Jobs/Internships) and Position
   const filteredCandidates = useMemo(() => {
+    const activePosition = positionOptions.includes(positionFilter) ? positionFilter : "All";
     return candidates.filter((item) => {
       // 1. Search Query
       if (searchTerm && searchTerm.trim()) {
@@ -143,13 +137,13 @@ const Shortlisted = () => {
       }
 
       // 3. Filter by Position
-      if (positionFilter !== "All") {
-        if (item.role !== positionFilter) return false;
+      if (activePosition !== "All") {
+        if (item.role !== activePosition) return false;
       }
 
       return true;
     });
-  }, [candidates, searchTerm, opportunityType, positionFilter]);
+  }, [candidates, searchTerm, opportunityType, positionFilter, positionOptions]);
 
   // Handlers
   const handleViewProfile = useCallback((candidate) => {

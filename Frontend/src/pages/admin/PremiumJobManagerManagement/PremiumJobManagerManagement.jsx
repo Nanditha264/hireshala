@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { Plus, RotateCcw, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { AdminPageHeader } from "../../../components/admin/common";
+import { AdminPageHeader, exportToCsv } from "../../../components/admin/common";
 
 import managerManagementService from "../../../services/admin/managerManagementService";
 import ManagerStatsCards from "./components/ManagerStatsCards";
@@ -244,6 +244,46 @@ export default function ManagerControl() {
     }
   }, [fetchData]);
 
+  const handleExportManagers = useCallback(() => {
+    if (!managers.length) {
+      toast.error("No manager accounts to export");
+      return;
+    }
+    const headers = ["S.No", "Manager ID", "Full Name", "Email", "Mobile", "Status", "Assigned HRs", "Created Date"];
+    const rows = managers.map((m, idx) => [
+      idx + 1,
+      m.id || m.managerID || "",
+      m.name || m.fullName || "",
+      m.email || "",
+      m.mobile || m.mobileNumber || "",
+      m.status || (m.isActive !== false ? "Active" : "Inactive"),
+      m.assignedHrCount ?? (m.assignedHrs ? m.assignedHrs.length : 0),
+      m.createdAt || "",
+    ]);
+    exportToCsv("manager-accounts", headers, rows);
+    toast.success("Manager accounts exported successfully");
+  }, [managers]);
+
+  const handleExportHrs = useCallback(() => {
+    if (!hrAccounts.length) {
+      toast.error("No HR accounts to export");
+      return;
+    }
+    const headers = ["S.No", "HR ID", "Recruiter Name", "Company Name", "Email", "Assigned Manager", "Jobs Posted", "Status"];
+    const rows = hrAccounts.map((h, idx) => [
+      idx + 1,
+      h.hrId || h.id || "",
+      h.recruiterName || h.name || "",
+      h.companyName || "",
+      h.email || "",
+      h.assignedManagerName || "Unassigned",
+      h.totalJobsPosted ?? (Array.isArray(h.postedJobs) ? h.postedJobs.length : 0),
+      h.status || "Active",
+    ]);
+    exportToCsv("hr-recruiter-accounts", headers, rows);
+    toast.success("HR accounts exported successfully");
+  }, [hrAccounts]);
+
   return (
     <div className="w-full space-y-6 sm:space-y-8 pb-12 font-['Inter',sans-serif]">
       {/* 1. TOP HEADER & ADD MANAGER ACTION */}
@@ -300,6 +340,7 @@ export default function ManagerControl() {
             hrAccounts={hrAccounts}
             onViewManager={(mgr) => setViewingManager(mgr)}
             onEditManager={(mgr) => setEditingManager(mgr)}
+            onExport={handleExportManagers}
           />
 
           {/* 4. HR ACCOUNTS SECTION */}
@@ -310,6 +351,7 @@ export default function ManagerControl() {
             onChangeManager={(hr) => setAssigningHr(hr)}
             onAssignManager={(hr) => setAssigningHr(hr)}
             onRemoveAssignment={(hr) => setRemovingHr(hr)}
+            onExport={handleExportHrs}
           />
         </>
       )}

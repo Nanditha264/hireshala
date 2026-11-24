@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import RecuriterNavbar from "../../Navbar/RecuriterNavbar";
 import BackgroundDesign from "./BackgroundDesign";
@@ -12,6 +12,13 @@ import RecruiterForm from "./RecruiterForm";
  */
 const RecruiterInfo = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith('/premium-hr-recruiter')
+    ? '/premium-hr-recruiter'
+    : location.pathname.startsWith('/recruiter-manage-hiring')
+    ? '/recruiter-manage-hiring'
+    : '/recruiter';
+
   const formContainerRef = useRef(null);
 
   const handleSuccess = (data) => {
@@ -20,7 +27,7 @@ const RecruiterInfo = () => {
     } catch {
       // ignore storage errors
     }
-    navigate("/recruiter/company-info", { state: { recruiterData: data } });
+    navigate(`${basePath}/company-info`, { state: { recruiterData: data } });
   };
 
   const handleAsideWheel = (e) => {

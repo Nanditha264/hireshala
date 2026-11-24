@@ -13,5 +13,3 @@ export {
   formatDateISO,
   mapRecruiterApplication,
 } from "../../recruiter/common";
-
-export * from "../../recruiter/common";

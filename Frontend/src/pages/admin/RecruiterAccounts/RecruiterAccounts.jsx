@@ -18,6 +18,7 @@ import {
   toUiRecruiterStatus,
 } from './utils/recruiterMapper';
 import { filterRecruiters, formatDate } from './utils/recruiterFilters';
+import { recruiters as mockRecruiters } from './Components/recruiterData';
 
 const PAGE_SIZE = 100; // backend maximum per request
 
@@ -341,12 +342,12 @@ export default function RecruiterAccountStatus() {
       <StatsOverview
         stats={{
           total: data.length,
-          createdToday: data.filter((r) => r.accountCreationDate === formatDate(new Date())).length,
+          createdToday: data.filter((r) => (r.accountCreationDate || '') === formatDate(new Date())).length,
           createdThisMonth: data.filter((r) =>
-            r.accountCreationDate.startsWith(formatDate(new Date()).slice(0, 7))
+            (r.accountCreationDate || '').startsWith(formatDate(new Date()).slice(0, 7))
           ).length,
           createdThisYear: data.filter((r) =>
-            r.accountCreationDate.startsWith(String(new Date().getFullYear()))
+            (r.accountCreationDate || '').startsWith(String(new Date().getFullYear()))
           ).length,
         }}
       />

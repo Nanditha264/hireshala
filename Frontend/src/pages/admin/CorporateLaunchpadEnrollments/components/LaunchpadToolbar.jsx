@@ -2,6 +2,7 @@ import { memo, useState, useRef, useEffect } from "react";
 import { Search, ChevronDown, RotateCcw, X, Check } from "lucide-react";
 import { JOB_ROLES } from "../data/launchpadEnrollmentsData";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 /**
  * Status Pill Tabs (rendered outside the white card on page background)
@@ -67,6 +68,7 @@ export default memo(function LaunchpadToolbar({
   toDate = "",
   onToDateChange,
   onClearFilters,
+  onExport,
 }) {
   const [showRoleMenu, setShowRoleMenu] = useState(false);
   const [showStatusMenu, setShowStatusMenu] = useState(false);
@@ -241,6 +243,14 @@ export default memo(function LaunchpadToolbar({
           <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
           <span>Clear Filters</span>
         </button>
+
+        {/* Export Button */}
+        {onExport && (
+          <ExportButton
+            onClick={onExport}
+            label="Export CSV"
+          />
+        )}
       </div>
     </div>
   );

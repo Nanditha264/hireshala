@@ -78,10 +78,10 @@ const RecruiterManageHiringRoute = () => {
           <Route path="company-info" element={<CompanyInfo />} />
 
           {/* Post-opportunity pages - Outside Main Layout */}
-          <Route path="job-post" element={<PostJob />} />
-          <Route path="internship-post" element={<PostInternship />} />
           <Route path="post-job" element={<PostJob />} />
           <Route path="post-internship" element={<PostInternship />} />
+          <Route path="job-post" element={<Navigate to="../post-job" replace />} />
+          <Route path="internship-post" element={<Navigate to="../post-internship" replace />} />
 
           {/* Protected Recruiter Manage Hiring Layout Routes */}
           <Route element={<RecruiterManageHiringLayout />}>
@@ -99,7 +99,7 @@ const RecruiterManageHiringRoute = () => {
             <Route path="jobs/under-review" element={<UnderReviewListings />} />
             <Route path="selected" element={<Selected />} />
             <Route path="shortlisted" element={<Shortlisted />} />
-            <Route path="candidates" element={<Shortlisted />} />
+            <Route path="candidates" element={<Navigate to="/premium-hr-recruiter/shortlisted" replace />} />
             <Route path="applications" element={<Applications />} />
             <Route path="settings" element={<Setings />} />
             <Route path="communication-logs" element={<CommunicationLogs />} />

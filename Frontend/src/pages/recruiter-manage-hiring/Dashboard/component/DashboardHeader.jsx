@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import { memo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Plus, RefreshCw } from "lucide-react";
 
@@ -8,27 +8,6 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   const basePath = location.pathname.startsWith("/premium-hr-recruiter")
     ? "/premium-hr-recruiter"
     : "/recruiter-manage-hiring";
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
-
-  const formattedDate = useMemo(() => {
-    return new Date().toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full">
@@ -63,7 +42,7 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
           </button>
         )}
 
-        <div className="relative flex-1 sm:flex-initial" ref={dropdownRef}>
+        <div className="relative flex-1 sm:flex-initial">
           <button
             type="button"
             onClick={() => navigate(`${basePath}/job-post`)}
@@ -78,4 +57,4 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   );
 };
 
-export default React.memo(DashboardHeader);
+export default memo(DashboardHeader);

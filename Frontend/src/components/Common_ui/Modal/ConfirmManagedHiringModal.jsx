@@ -423,7 +423,7 @@ export default function ConfirmManagedHiringModal({
   const handlePolicyClick = (e) => {
     e.preventDefault();
     onClose?.();
-    navigate("/candidate/help-support");
+    navigate("/student/dashboard");
   };
 
   return (

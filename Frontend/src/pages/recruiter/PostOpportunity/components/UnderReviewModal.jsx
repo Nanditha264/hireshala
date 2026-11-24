@@ -5,7 +5,14 @@ import blueTick from '../../../../assets/webp/tick_logo.webp';
 import new1 from '../../../../assets/webp/green.webp';
 import new2 from '../../../../assets/webp/blue.webp';
 
-const UnderReviewModal = ({ isOpen, onClose, title, type = 'Internship' }) => {
+const UnderReviewModal = ({
+  isOpen,
+  onClose,
+  title,
+  type = 'Internship',
+  dashboardPath = '/recruiter/dashboard',
+  viewPostingPath = '/recruiter/dashboard',
+}) => {
   const navigate = useNavigate();
 
   if (!isOpen) return null;
@@ -21,12 +28,12 @@ if (!displayTitle) {
 }
   const handleGoToDashboard = () => {
     if (onClose) onClose();
-    navigate('/recruiter/dashboard');
+    navigate(dashboardPath);
   };
 
   const handleViewPublishedPosting = () => {
     if (onClose) onClose();
-    navigate('/recruiter/dashboard');
+    navigate(viewPostingPath);
   };
 
   return (

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import candidateManagementRepository from "../repositories/candidate-management.repository.js";
 import getDateRange from "../../../../utils/dateRange.util.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
@@ -6,11 +7,23 @@ import ApiError from "../../../../utils/apiError.util.js";
 
 /* DATE FILTER */
 const buildDateFilter = ({
-  period = "today",
+  period = "all",
   startDate,
   endDate,
 } = {}) => {
-  if (period === "all") {
+  if (!period || period === "all") {
+    if (startDate || endDate) {
+      const {
+        startDate: from,
+        endDate: to,
+      } = getDateRange(startDate, endDate, "custom");
+      return {
+        createdAt: {
+          $gte: from,
+          $lte: to,
+        },
+      };
+    }
     return {};
   }
 
@@ -129,7 +142,7 @@ const buildStudentFilter = ({
 
 /* ACCOUNT STATS */
 const getAccountStats = async ({
-  period = "today",
+  period = "all",
   startDate,
   endDate,
 } = {}) => {
@@ -144,9 +157,24 @@ const getAccountStats = async ({
   );
 };
 
+/* STUDENT ANALYTICS */
+const getStudentAnalytics = async ({
+  period = "all",
+  startDate,
+  endDate,
+} = {}) => {
+  const dateFilter = buildDateFilter({
+    period,
+    startDate,
+    endDate,
+  });
+
+  return candidateManagementRepository.getStudentAnalytics(dateFilter);
+};
+
 /* STUDENT LIST */
 const getStudents = async ({
-  period = "today",
+  period = "all",
   startDate,
   endDate,
   search,
@@ -226,7 +254,7 @@ const getStudents = async ({
 
 /* EXPORT */
 const getStudentsForExport = async ({
-  period = "today",
+  period = "all",
   startDate,
   endDate,
   search,
@@ -279,7 +307,18 @@ const getStudentsForExport = async ({
 
 /* TOGGLE STUDENT STATUS (BLOCK / UNBLOCK) */
 const toggleStudentStatus = async (candidateId, { isBlocked, reason = "" } = {}) => {
-  const candidate = await Candidate.findById(candidateId).select("userId firstName lastName");
+  let candidate = null;
+  if (mongoose.Types.ObjectId.isValid(candidateId)) {
+    candidate = await Candidate.findById(candidateId).select("userId firstName lastName");
+  }
+  if (!candidate) {
+    candidate = await Candidate.findOne({
+      $or: [
+        { userId: mongoose.Types.ObjectId.isValid(candidateId) ? candidateId : undefined },
+        { uniqueId: candidateId },
+      ].filter(Boolean),
+    }).select("userId firstName lastName");
+  }
   if (!candidate) {
     throw new ApiError(404, "Candidate profile not found");
   }
@@ -313,18 +352,29 @@ const toggleStudentStatus = async (candidateId, { isBlocked, reason = "" } = {})
 
 /* DELETE STUDENT ACCOUNT */
 const deleteStudentAccount = async (candidateId) => {
-  const candidate = await Candidate.findById(candidateId).select("userId");
+  let candidate = null;
+  if (mongoose.Types.ObjectId.isValid(candidateId)) {
+    candidate = await Candidate.findById(candidateId).select("userId");
+  }
+  if (!candidate) {
+    candidate = await Candidate.findOne({
+      $or: [
+        { userId: mongoose.Types.ObjectId.isValid(candidateId) ? candidateId : undefined },
+        { uniqueId: candidateId },
+      ].filter(Boolean),
+    }).select("userId");
+  }
   if (!candidate) {
     throw new ApiError(404, "Candidate profile not found");
   }
 
   await Promise.all([
-    Candidate.findByIdAndDelete(candidateId),
+    Candidate.findByIdAndDelete(candidate._id),
     User.findByIdAndDelete(candidate.userId),
   ]);
 
   return {
-    candidateId,
+    candidateId: candidate._id,
     deleted: true,
   };
 };
@@ -392,6 +442,7 @@ const createStudentManually = async ({
 
 export default {
   getAccountStats,
+  getStudentAnalytics,
   getStudents,
   getStudentsForExport,
   toggleStudentStatus,

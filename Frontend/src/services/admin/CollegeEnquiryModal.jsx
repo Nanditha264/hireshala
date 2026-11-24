@@ -323,14 +323,19 @@ if (form.internshipStrength && Number(form.internshipStrength) < 1) e.internship
       });
       onSuccess?.(saved);
     } catch (err) {
-      setServerError(err?.response?.data?.message || err?.message || "Couldn't save the enquiry. Please try again.");
+      setServerError(err?.response?.data?.message || "Couldn't save the enquiry. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="ce-overlay">
+    <div
+      className="ce-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose();
+      }}
+    >
       <style>{STYLES}</style>
 
       <button 
@@ -339,7 +344,13 @@ if (form.internshipStrength && Number(form.internshipStrength) < 1) e.internship
       aria-label="Close modal"
       tabIndex={-1}
       onClick={() => !submitting && onClose()}/>
-      <dialog className="ce-modal" open aria-modal="true" aria-labelledby="ce-title">
+      <dialog
+        className="ce-modal"
+        open
+        aria-modal="true"
+        aria-labelledby="ce-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
         <form onSubmit={handleSubmit} noValidate>
           <div className="ce-header">
             <span className="ce-pill"><Icon d={icons.building} size={15} /> College Enquiry</span>

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { X, ExternalLink } from "lucide-react";
+import { X } from "lucide-react";
 
 const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
   if (!isOpen || !opportunity) return null;

@@ -1,5 +1,5 @@
 import JobDetails from "../../Jobs/JobDetails/JobDetails";
-// import
+
 const InternshipDetails = (props) => {
     return <JobDetails {...props} />;
 };

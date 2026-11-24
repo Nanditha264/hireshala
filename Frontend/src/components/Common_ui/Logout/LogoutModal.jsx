@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { LuLogOut } from "react-icons/lu";
+import { LogOut } from "lucide-react";
 
 const LogoutModal = ({ isOpen, onClose, onConfirm, panelName = "the portal" }) => {
   const [loading, setLoading] = useState(false);
@@ -42,7 +42,7 @@ const LogoutModal = ({ isOpen, onClose, onConfirm, panelName = "the portal" }) =
       >
         {/* Top red icon */}
         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
-  <LuLogOut className="w-7 h-7 sm:w-8 sm:h-8 text-red-600" />
+  <LogOut className="w-7 h-7 sm:w-8 sm:h-8 text-red-600" />
 </div>
 
         {/* Title */}
@@ -83,7 +83,7 @@ const LogoutModal = ({ isOpen, onClose, onConfirm, panelName = "the portal" }) =
         : "cursor-pointer hover:bg-red-700 hover:shadow-lg hover:scale-[1.02]"
     }`}
   >
-    <LuLogOut size={16} />
+    <LogOut size={16} />
     {loading ? "Logging out..." : "Yes, Logout"}
   </button>
 </div>

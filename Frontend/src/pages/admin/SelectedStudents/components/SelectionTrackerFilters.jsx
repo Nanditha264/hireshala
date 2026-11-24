@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Download, ChevronDown } from "lucide-react";
+import { AdminSelect, ExportButton } from "../../../../components/admin/common";
 import {
   COMPANY_OPTIONS,
   LOCATION_OPTIONS,
@@ -46,15 +46,10 @@ export default function SelectionTrackerFilters({
           </p>
         </div>
 
-        <button
-          type="button"
-          id="btn-export-filtered"
+        <ExportButton
           onClick={onExportFiltered}
-          className="h-8.5 px-3.5 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer self-start sm:self-auto"
-        >
-          <Download className="w-3.5 h-3.5 text-slate-500" />
-          <span>Export filtered</span>
-        </button>
+          label="Export filtered"
+        />
       </div>
 
       {/* Filter Controls Grid */}
@@ -80,104 +75,40 @@ export default function SelectionTrackerFilters({
           </div>
 
           {/* Company */}
-          <div>
-            <label
-              htmlFor="filter-company"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Company
-            </label>
-            <div className="relative">
-              <select
-                id="filter-company"
-                value={filters.company}
-                onChange={(e) => onFilterChange("company", e.target.value)}
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {COMPANY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
+          <AdminSelect
+            id="filter-company"
+            label="Company"
+            value={filters.company}
+            onChange={(val) => onFilterChange("company", val)}
+            options={COMPANY_OPTIONS}
+          />
 
           {/* Location */}
-          <div>
-            <label
-              htmlFor="filter-location"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Location
-            </label>
-            <div className="relative">
-              <select
-                id="filter-location"
-                value={filters.location}
-                onChange={(e) => onFilterChange("location", e.target.value)}
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {LOCATION_OPTIONS.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
+          <AdminSelect
+            id="filter-location"
+            label="Location"
+            value={filters.location}
+            onChange={(val) => onFilterChange("location", val)}
+            options={LOCATION_OPTIONS}
+          />
 
           {/* Work mode */}
-          <div>
-            <label
-              htmlFor="filter-workmode"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Work mode
-            </label>
-            <div className="relative">
-              <select
-                id="filter-workmode"
-                value={filters.workMode}
-                onChange={(e) => onFilterChange("workMode", e.target.value)}
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {WORK_MODE_OPTIONS.map((wm) => (
-                  <option key={wm} value={wm}>
-                    {wm}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
+          <AdminSelect
+            id="filter-workmode"
+            label="Work mode"
+            value={filters.workMode}
+            onChange={(val) => onFilterChange("workMode", val)}
+            options={WORK_MODE_OPTIONS}
+          />
 
           {/* Joining status */}
-          <div>
-            <label
-              htmlFor="filter-joining-status"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Joining status
-            </label>
-            <div className="relative">
-              <select
-                id="filter-joining-status"
-                value={filters.joiningStatus}
-                onChange={(e) => onFilterChange("joiningStatus", e.target.value)}
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {JOINING_STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
+          <AdminSelect
+            id="filter-joining-status"
+            label="Joining status"
+            value={filters.joiningStatus}
+            onChange={(val) => onFilterChange("joiningStatus", val)}
+            options={JOINING_STATUS_OPTIONS}
+          />
         </div>
 
         {/* Row 2 */}
@@ -239,29 +170,13 @@ export default function SelectionTrackerFilters({
           </div>
 
           {/* Recruiter */}
-          <div>
-            <label
-              htmlFor="filter-recruiter"
-              className="block text-xs font-semibold text-slate-700 mb-1 select-none"
-            >
-              Recruiter
-            </label>
-            <div className="relative">
-              <select
-                id="filter-recruiter"
-                value={filters.recruiter}
-                onChange={(e) => onFilterChange("recruiter", e.target.value)}
-                className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 pr-8 text-xs text-slate-800 outline-none transition-all appearance-none cursor-pointer"
-              >
-                {RECRUITER_OPTIONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
-            </div>
-          </div>
+          <AdminSelect
+            id="filter-recruiter"
+            label="Recruiter"
+            value={filters.recruiter}
+            onChange={(val) => onFilterChange("recruiter", val)}
+            options={RECRUITER_OPTIONS}
+          />
         </div>
       </div>
     </div>

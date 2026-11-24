@@ -35,11 +35,14 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
 
       // Map HR accounts to period-specific metrics
       const mappedHrs = hrAccounts.map((hr, idx) => {
-        let apps = 0;
-        if (pLower === "today") apps = Number(hr.today) || 0;
-        else if (pLower === "this month") apps = Number(hr.thisMonth) || 0;
-        else if (pLower === "this year") apps = Number(hr.thisYear) || 0;
-        else apps = Number(hr.allTime) || 0;
+        const apps =
+          pLower === "today"
+            ? Number(hr.today) || 0
+            : pLower === "this month"
+            ? Number(hr.thisMonth) || 0
+            : pLower === "this year"
+            ? Number(hr.thisYear) || 0
+            : Number(hr.allTime) || 0;
 
         return {
           id: hr.id || hr.recruiterId || hr.hrId || `hr_${idx}`,

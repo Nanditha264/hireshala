@@ -145,6 +145,12 @@ const buildJobData = (job) => {
 const JobDetails = ({ jobDetails }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const basePath = location.pathname.startsWith('/premium-hr-recruiter')
+    ? '/premium-hr-recruiter'
+    : location.pathname.startsWith('/recruiter-manage-hiring')
+    ? '/recruiter-manage-hiring'
+    : '/recruiter';
+
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [liveJob, setLiveJob] = useState(null);
   const [jobApplications, setJobApplications] = useState([]);
@@ -299,7 +305,7 @@ const JobDetails = ({ jobDetails }) => {
     if (window.history.length > 1) {
       navigate(-1);
     } else {
-      navigate(isIntern ? "/recruiter/internships" : "/recruiter/jobs");
+      navigate(isIntern ? `${basePath}/internships` : `${basePath}/jobs`);
     }
   };
 
@@ -323,7 +329,7 @@ const JobDetails = ({ jobDetails }) => {
       setShowDeleteModal(false);
       if (res?.success) {
         toast.success("Listing deleted successfully!");
-        navigate(isInternshipItem ? "/recruiter/internships" : "/recruiter/jobs");
+        navigate(isInternshipItem ? `${basePath}/internships` : `${basePath}/jobs`);
       } else {
         toast.error(res?.message || "Failed to delete item.");
       }
@@ -388,31 +394,31 @@ const JobDetails = ({ jobDetails }) => {
 
   // Applications navigation handlers
   const handleViewAll = () => {
-    navigate("/recruiter/applications", {
+    navigate(`${basePath}/applications`, {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewPending = () => {
-    navigate("/recruiter/applications", {
+    navigate(`${basePath}/applications`, {
       state: { filterStatus: "Pending", jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewShortlisted = () => {
-    navigate("/recruiter/shortlisted", {
+    navigate(`${basePath}/shortlisted`, {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewSelected = () => {
-    navigate("/recruiter/selected", {
+    navigate(`${basePath}/selected`, {
       state: { jobId: targetJobId, role: data.title },
     });
   };
 
   const handleViewRejected = () => {
-    navigate("/recruiter/applications", {
+    navigate(`${basePath}/applications`, {
       state: { filterStatus: "Rejected", jobId: targetJobId, role: data.title },
     });
   };

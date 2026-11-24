@@ -38,7 +38,7 @@ vi.mock('../components/InternshipTable', () => ({
 const backendInternship = (overrides = {}) => ({
   _id: 'i1',
   title: 'Frontend Intern',
-  status: 'UNDER_REVIEW',
+  status: 'ON_HOLD',
   workMode: 'REMOTE',
   ...overrides,
 });
@@ -61,7 +61,7 @@ describe('PostedInternships page', () => {
     render(<PostedInternships />);
 
     await waitFor(() => expect(screen.getByTestId('stats').textContent).toBe('1'));
-    expect(screen.getByTestId('status-i1').textContent).toBe('Under Review');
+    expect(screen.getByTestId('status-i1').textContent).toBe('On Hold');
     expect(screen.getByTestId('loading').textContent).toBe('false');
     expect(getAdminInternships).toHaveBeenCalledWith({ page: 1, limit: 50 });
   });
@@ -135,7 +135,7 @@ describe('PostedInternships page', () => {
         'Cannot publish internship: Recruiter must be approved first.'
       )
     );
-    expect(screen.getByTestId('status-i1').textContent).toBe('Under Review');
+    expect(screen.getByTestId('status-i1').textContent).toBe('On Hold');
   });
 
   it('uses a default message when the status update fails without one', async () => {

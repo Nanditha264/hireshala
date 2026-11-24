@@ -328,6 +328,8 @@ export function useSubAdmins() {
 
   return {
     admins: paginatedAdmins,
+    allAdmins: adminsList,
+    filteredAdmins,
     stats,
     totalItems,
     totalPages,

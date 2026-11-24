@@ -1,5 +1,6 @@
 import { Search, Pencil, Plus } from "lucide-react";
 import CompanyLogoBadge from "./CompanyLogoBadge";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 export default function CompanyLogoTable({
   companies = [],
@@ -15,6 +16,7 @@ export default function CompanyLogoTable({
   onEdit,
   onDelete,
   onAddCompany,
+  onExport,
 }) {
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
@@ -59,6 +61,14 @@ export default function CompanyLogoTable({
             <option value="name-desc">Sort: Name Z-A</option>
             <option value="visible-first">Sort: Visibility</option>
           </select>
+
+          {/* Export Button */}
+          {onExport && (
+            <ExportButton
+              onClick={onExport}
+              label="Export CSV"
+            />
+          )}
 
           {/* Add Company Button */}
           {onAddCompany && (

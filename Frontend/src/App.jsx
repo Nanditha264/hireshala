@@ -2,12 +2,13 @@ import { lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import PublicRoute from "./routes/PublicRoute";
 import { Toaster } from "react-hot-toast";
-import RecuriterRoute from "./routes/RecuriterRoute";
-import RecruiterManageHiringRoute from "./routes/RecruiterManageHiringRoute";
 import ScrollToTop from "./components/Common_ui/ScrollToTop";
 import Loader from "./components/Common_ui/Loader/Loader";
-import HrManagerRoute from "./routes/HrManagerRoute";
 
+// Lazy-loaded Portal Routers (Code Splitting & Performance Optimization)
+const RecruiterRoute = lazy(() => import("./routes/RecruiterRoute"));
+const RecruiterManageHiringRoute = lazy(() => import("./routes/RecruiterManageHiringRoute"));
+const HrManagerRoute = lazy(() => import("./routes/HrManagerRoute"));
 const AdminRouter = lazy(() => import("./routes/AdminRoute"));
 const StudentPortalRoute = lazy(() => import("./routes/StudentPortalRoute"));
 
@@ -18,7 +19,14 @@ function RecruiterManageHiringRedirect() {
   return <Navigate to={`${targetPath}${location.search}${location.hash}`} replace />;
 }
 
-// apps
+function CandidateRedirect() {
+  const location = useLocation();
+  const subPath = location.pathname.replace(/^\/candidate\/?/i, "");
+  const targetPath = subPath ? `/student/${subPath}` : "/student/dashboard";
+  return <Navigate to={`${targetPath}${location.search}${location.hash}`} replace />;
+}
+
+
 function App() {
   return (
     <>
@@ -26,12 +34,33 @@ function App() {
 
       <Routes>
         {/* Recruiter Routes */}
-        <Route path="/recruiter/*" element={<RecuriterRoute />} />
+        <Route
+          path="/recruiter/*"
+          element={
+            <Suspense fallback={<Loader fullscreen />}>
+              <RecruiterRoute />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/premium-hr-recruiter/*"
+          element={
+            <Suspense fallback={<Loader fullscreen />}>
+              <RecruiterManageHiringRoute />
+            </Suspense>
+          }
+        />
         <Route path="/recruiter-manage-hiring/*" element={<RecruiterManageHiringRedirect />} />
-        <Route path="/premium-hr-recruiter/*" element={<RecruiterManageHiringRoute />} />
 
         {/* HR Manager Route */}
-        <Route path="/hr-manager/*" element={<HrManagerRoute />} />
+        <Route
+          path="/hr-manager/*"
+          element={
+            <Suspense fallback={<Loader fullscreen />}>
+              <HrManagerRoute />
+            </Suspense>
+          }
+        />
 
         {/* Admin Portal Route */}
         <Route
@@ -53,16 +82,8 @@ function App() {
           }
         />
 
-        {/* Candidate Backward Compatibility Redirects */}
-        <Route path="/candidate" element={<Navigate to="/student/dashboard" replace />} />
-        <Route path="/candidate/dashboard" element={<Navigate to="/student/dashboard" replace />} />
-        <Route path="/Candidate/dashboard" element={<Navigate to="/student/dashboard" replace />} />
-        <Route path="/candidate/settings" element={<Navigate to="/student/settings" replace />} />
-        <Route path="/candidate/profile" element={<Navigate to="/student/profile" replace />} />
-        <Route
-          path="/candidate/premium/internship-program/apply"
-          element={<Navigate to="/student/premium/internship-program/apply" replace />}
-        />
+        <Route path="/candidate/*" element={<CandidateRedirect />} />
+        <Route path="/Candidate/*" element={<CandidateRedirect />} />
         <Route path="/my-profile" element={<Navigate to="/student/profile" replace />} />
         <Route
           path="/opportunities/explore-opprtunity"
@@ -73,7 +94,7 @@ function App() {
           element={<Navigate to="/student/opportunities/job" replace />}
         />
 
-        {/* Public Landing Pages, Auth & 404 */}
+
         <Route path="/*" element={<PublicRoute />} />
       </Routes>
 

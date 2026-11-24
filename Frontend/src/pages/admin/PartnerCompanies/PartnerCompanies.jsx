@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
+import { exportToCsv } from "../../../components/admin/common";
 import {
   getDirectoryCompanies as fetchDirectoryCompaniesApi,
   getNotListedCompanies as fetchNotListedCompaniesApi,
@@ -585,6 +586,40 @@ export default function CompanyLogoManagement() {
     await loadDirectoryCompanies();
   };
 
+  const handleExportWebsiteLogos = useCallback(() => {
+    if (!filteredCompanies.length) {
+      toast.error("No website company logos to export");
+      return;
+    }
+    const headers = ["S.No", "Company Name", "Website Link", "Visibility", "Added Date"];
+    const rows = filteredCompanies.map((c, idx) => [
+      idx + 1,
+      c.companyName || c.name || "",
+      c.websiteLink || c.website || "",
+      c.isVisible ? "Visible" : "Hidden",
+      c.createdAt || c.addedDate || "",
+    ]);
+    exportToCsv("website-partner-companies", headers, rows);
+    toast.success("Website company logos exported successfully");
+  }, [filteredCompanies]);
+
+  const handleExportDirectory = useCallback(() => {
+    if (!filteredDirectoryCompanies.length) {
+      toast.error("No directory companies to export");
+      return;
+    }
+    const headers = ["S.No", "Company Name", "Website", "Company Type", "Added Date"];
+    const rows = filteredDirectoryCompanies.map((c, idx) => [
+      idx + 1,
+      c.name || c.companyName || "",
+      c.website || "",
+      c.companyType || "MNC",
+      c.createdAt || "",
+    ]);
+    exportToCsv("company-directory-list", headers, rows);
+    toast.success("Directory companies exported successfully");
+  }, [filteredDirectoryCompanies]);
+
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
 
@@ -621,6 +656,7 @@ export default function CompanyLogoManagement() {
             onEdit={handleOpenEdit}
             onDelete={handleOpenDelete}
             onAddCompany={handleOpenAdd}
+            onExport={handleExportWebsiteLogos}
           />
         </div>
       )}
@@ -641,6 +677,7 @@ export default function CompanyLogoManagement() {
             setIsAddDirectoryModalOpen(true);
           }}
           onViewCompany={handleOpenViewDirectoryModal}
+          onExport={handleExportDirectory}
         />
       )}
 

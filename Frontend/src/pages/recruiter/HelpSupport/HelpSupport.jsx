@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Plus, Search, X, ChevronDown, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
 import { createTicket, getTickets } from "../../../services/candidate/recruiter-support-tickets";
@@ -108,16 +108,12 @@ export default function HelpSupport() {
     return matchesSearch && matchesStatus;
   });
 
-  // Reset page to 1 on filter/search change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, statusFilter]);
-
-  const totalPages = Math.ceil(filteredTickets.length / itemsPerPage) || 1;
-  const paginatedTickets = React.useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
+  const totalPages = Math.max(1, Math.ceil(filteredTickets.length / itemsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const paginatedTickets = useMemo(() => {
+    const start = (safeCurrentPage - 1) * itemsPerPage;
     return filteredTickets.slice(start, start + itemsPerPage);
-  }, [filteredTickets, currentPage, itemsPerPage]);
+  }, [filteredTickets, safeCurrentPage, itemsPerPage]);
 
   const handleCreateTicket = async (e) => {
     e.preventDefault();
@@ -400,7 +396,7 @@ export default function HelpSupport() {
 
         {/* Footer / Common Pagination */}
         <CommonPagination
-          currentPage={currentPage}
+          currentPage={safeCurrentPage}
           totalPages={totalPages}
           totalItems={filteredTickets.length}
           rowsPerPage={itemsPerPage}

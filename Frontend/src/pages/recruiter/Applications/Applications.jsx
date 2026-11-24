@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -34,9 +34,11 @@ const Applications = () => {
     location.state?.jobId || searchParams.get("jobId") || "";
 
   // Filter state
-  const [searchTerm, setSearchTerm] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [status, setStatus] = useState("All");
+  const [searchTerm, setSearchTerm] = useState(
+    () => searchParams.get("search") || searchParams.get("job") || searchParams.get("role") || ""
+  );
+  const [debouncedSearch, setDebouncedSearch] = useState(() => searchTerm.trim());
+  const [status, setStatus] = useState(() => searchParams.get("status") || "All");
   const [filterType, setFilterType] = useState("All"); // "All" | "Internships" | "Jobs"
   const [position, setPosition] = useState("All");
   const [allCandidatesPool, setAllCandidatesPool] = useState([]);
@@ -56,22 +58,15 @@ const Applications = () => {
     return Array.from(new Set(roles)).sort();
   }, [allCandidatesPool, filterType]);
 
-  // Reset position if not in options
-  useEffect(() => {
-    if (position !== "All" && !positionOptions.includes(position)) {
-      setPosition("All");
-    }
-  }, [positionOptions, position]);
-
   // Sync status & search state from URL query (e.g., ?status=Shortlisted or ?job=React)
   useEffect(() => {
     const statusParam = searchParams.get("status");
-    if (statusParam) {
-      setStatus(statusParam);
-    }
     const searchParam = searchParams.get("search") || searchParams.get("job") || searchParams.get("role");
-    if (searchParam) {
-      setSearchTerm(searchParam);
+    if (statusParam || searchParam) {
+      queueMicrotask(() => {
+        if (statusParam) setStatus(statusParam);
+        if (searchParam) setSearchTerm(searchParam);
+      });
     }
   }, [searchParams]);
 
@@ -108,31 +103,38 @@ const Applications = () => {
   }, [searchTerm]);
 
   // Fetch Application Stats
-  const fetchStats = useCallback(async () => {
-    try {
-      const res = await getRecruiterApplicationStats();
-      if (res.success && res.data) {
-        setStats(res.data.data || res.data);
-      } else {
-        setStats(null);
-        toast.error(res?.message || "Failed to load application stats");
-      }
-    } catch {
-      setStats(null);
-      toast.error("Failed to load application stats");
-    } finally {
-      setStatsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    fetchStats();
-  }, [fetchStats, refreshTrigger]);
+    let isMounted = true;
+    getRecruiterApplicationStats()
+      .then((res) => {
+        if (!isMounted) return;
+        if (res.success && res.data) {
+          setStats(res.data.data || res.data);
+        } else {
+          setStats(null);
+          toast.error(res?.message || "Failed to load application stats");
+        }
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setStats(null);
+        toast.error("Failed to load application stats");
+      })
+      .finally(() => {
+        if (isMounted) setStatsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshTrigger]);
 
   // Fetch Applications Data (server-side search, filter and pagination)
   useEffect(() => {
     let isMounted = true;
-    setTableLoading(true);
+    queueMicrotask(() => {
+      if (isMounted) setTableLoading(true);
+    });
     const apiParams = {
       page: pagination.page,
       limit: pagination.limit,
@@ -296,7 +298,6 @@ const Applications = () => {
             return c;
           })
         );
-        fetchStats();
         setRefreshTrigger((prev) => prev + 1);
       } else {
         toast.error(res.message || "Failed to update status");
@@ -339,7 +340,6 @@ const Applications = () => {
       toast.success(`Status updated for ${candidate.name} to "${details.joiningStatus}"!`);
       setIsJoiningModalOpen(false);
       setJoiningCandidate(null);
-      fetchStats();
       setRefreshTrigger((prev) => prev + 1);
     } catch (err) {
       console.error("Joining status update error:", err);

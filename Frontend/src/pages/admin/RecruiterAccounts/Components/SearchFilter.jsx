@@ -1,5 +1,6 @@
-import { Search, ChevronDown, X, RotateCcw, Info } from 'lucide-react';
+import { Search, X, RotateCcw, Info } from 'lucide-react';
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
+import CustomFilterSelect from '../../../../components/admin/common/CustomFilterSelect';
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -33,23 +34,22 @@ export default function SearchFilterBar({
   const hasActiveFilters = Boolean(
     search.trim() ||
     statusFilter !== 'All' ||
-    locationFilter !== 'All locations' ||
-    sizeFilter !== 'All company sizes' ||
+    (locationFilter && locationFilter !== 'All locations') ||
+    (sizeFilter && sizeFilter !== 'All company sizes') ||
     startDate ||
     endDate ||
-    lastLoginFilter !== 'Any last login'
+    (lastLoginFilter && lastLoginFilter !== 'Any last login')
   );
 
   return (
     <div className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs overflow-visible font-['Inter',sans-serif] relative z-20">
-      {/* 1. Header Bar: Title, Subtitle, & Total Badge */}
+      {/* 1. Header Bar: Title, Subtitle, & Clear Filters */}
       <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-t-2xl">
         <div>
           <div className="flex items-center gap-2.5">
             <h3 className="text-base font-semibold text-slate-900 tracking-tight">
               Recruiter Directory
             </h3>
-
           </div>
           <p className="text-xs text-slate-500 font-normal mt-0.5">
             Use status tabs and filters to find the right account quickly.
@@ -60,11 +60,11 @@ export default function SearchFilterBar({
           <button
             type="button"
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/70 border border-rose-200/70 rounded-lg transition-colors cursor-pointer self-start sm:self-auto font-medium"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/70 border border-rose-200/70 rounded-lg transition-colors cursor-pointer self-start sm:self-auto font-medium shadow-2xs"
             title="Reset all active filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Clear Filters</span>
+            <span>Clear All Filters</span>
           </button>
         )}
       </div>
@@ -101,13 +101,12 @@ export default function SearchFilterBar({
         </div>
       </div>
 
-      {/* 3. Structured Filter Controls (Row 1: Search + Reset | Row 2: 4-Column Balanced Filters - Zero Overlap) */}
-      <div className="p-4 sm:p-5 space-y-3.5">
+      {/* 3. Structured Filter Controls */}
+      <div className="p-4 sm:p-5 space-y-4">
         {/* Row 1: Search Bar (Flex-1) + Reset Button */}
         <div className="flex items-end gap-2.5 sm:gap-3">
-          {/* Search Bar */}
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-[10px] font-normal text-slate-400 mb-1">
+            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               Search Recruiter Directory
             </label>
             <div className="relative">
@@ -120,7 +119,7 @@ export default function SearchFilterBar({
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder="Search by company, recruiter name, unique ID, email, mobile, or location..."
-                className="w-full h-10 pl-9 pr-9 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
+                className="w-full h-9 pl-9 pr-9 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
               />
               {search && (
                 <button
@@ -135,12 +134,11 @@ export default function SearchFilterBar({
             </div>
           </div>
 
-          {/* Reset Action Button (Aligned with Search bar, immune to any popover) */}
           <div className="shrink-0">
             <button
               type="button"
               onClick={onReset}
-              className={`h-10 px-4 text-xs rounded-xl transition-all cursor-pointer font-normal border inline-flex items-center justify-center gap-1.5 shadow-2xs ${
+              className={`h-9 px-4 text-xs rounded-xl transition-all cursor-pointer font-normal border inline-flex items-center justify-center gap-1.5 shadow-2xs ${
                 hasActiveFilters
                   ? 'bg-blue-50/80 text-[#005DF6] border-[#005DF6]/40 hover:bg-blue-100/80 font-medium'
                   : 'text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border-slate-200/90'
@@ -153,103 +151,48 @@ export default function SearchFilterBar({
           </div>
         </div>
 
-        {/* Row 2: 4 Clean Filter Dropdowns (Balanced 4-column grid, zero overlap) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* 1. Location Filter */}
-          <div>
-            <label className="block text-[10px] font-normal text-slate-400 mb-1">
-              Location
-            </label>
-            <div className="relative">
-              <select
-                value={locationFilter}
-                onChange={(e) => onLocationFilterChange(e.target.value)}
-                className={`w-full appearance-none h-10 pl-3 pr-8 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs ${
-                  locationFilter !== 'All locations'
-                    ? 'bg-blue-50/70 border-[#005DF6]/40 text-[#005DF6] font-medium'
-                    : 'bg-white border-slate-200/90 text-slate-700 hover:border-slate-300 font-normal'
-                }`}
-              >
-                <option value="All locations">All locations</option>
-                {locations.map((loc) => (
-                  <option key={loc} value={loc}>
-                    {loc}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={14}
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                  locationFilter !== 'All locations' ? 'text-[#005DF6]' : 'text-slate-400'
-                }`}
-              />
-            </div>
-          </div>
+        {/* Row 2: 4 Custom Filter Dropdowns (Balanced 4-column grid, responsive, sleek popover) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
+          {/* 1. Location Selector UI */}
+          <CustomFilterSelect
+            label="Location"
+            value={locationFilter}
+            onChange={onLocationFilterChange}
+            options={locations}
+            allLabel="All locations"
+            allValue="All locations"
+            placeholder="All locations"
+            className="w-full"
+          />
 
-          {/* 2. Company Size Filter */}
-          <div>
-            <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-              Company Size
-            </label>
-            <div className="relative">
-              <select
-                value={sizeFilter}
-                onChange={(e) => onSizeFilterChange(e.target.value)}
-                className={`w-full appearance-none h-10 pl-3 pr-8 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs ${
-                  sizeFilter !== 'All company sizes'
-                    ? 'bg-blue-50/70 border-[#005DF6]/40 text-[#005DF6] font-medium'
-                    : 'bg-white border-slate-200/90 text-slate-700 hover:border-slate-300 font-normal'
-                }`}
-              >
-                <option value="All company sizes">All company sizes</option>
-                {companySizes.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={14}
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                  sizeFilter !== 'All company sizes' ? 'text-[#005DF6]' : 'text-slate-400'
-                }`}
-              />
-            </div>
-          </div>
+          {/* 2. Company Size Selector UI */}
+          <CustomFilterSelect
+            label="Company Size"
+            value={sizeFilter}
+            onChange={onSizeFilterChange}
+            options={companySizes}
+            allLabel="All company sizes"
+            allValue="All company sizes"
+            placeholder="All company sizes"
+            className="w-full"
+          />
 
-          {/* 3. Last Login Filter */}
-          <div>
-            <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
-              Last Login
-            </label>
-            <div className="relative">
-              <select
-                value={lastLoginFilter}
-                onChange={(e) => onLastLoginFilterChange(e.target.value)}
-                className={`w-full appearance-none h-10 pl-3 pr-8 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs ${
-                  lastLoginFilter !== 'Any last login'
-                    ? 'bg-blue-50/70 border-[#005DF6]/40 text-[#005DF6] font-medium'
-                    : 'bg-white border-slate-200/90 text-slate-700 hover:border-slate-300 font-normal'
-                }`}
-              >
-                <option value="Any last login">Any last login</option>
-                <option value="Today">Today</option>
-                <option value="This Week">This Week</option>
-                <option value="This Month">This Month</option>
-                <option value="Never">Never</option>
-              </select>
-              <ChevronDown
-                size={14}
-                className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${
-                  lastLoginFilter !== 'Any last login' ? 'text-[#005DF6]' : 'text-slate-400'
-                }`}
-              />
-            </div>
-          </div>
+          {/* 3. Last Login Selector UI */}
+          <CustomFilterSelect
+            label="Last Login"
+            value={lastLoginFilter}
+            onChange={onLastLoginFilterChange}
+            options={['Today', 'This Week', 'This Month', 'Never']}
+            allLabel="Any last login"
+            allValue="Any last login"
+            placeholder="Any last login"
+            align="right"
+            className="w-full"
+          />
 
-          {/* 4. Creation Date Range Picker (Opens downward over the table, no overlap) */}
-          <div>
-            <label className="block text-[10px] font-normal text-slate-400 uppercase tracking-wider mb-1">
+          {/* 4. Creation Date Range Picker (Opens downward with dynamic presets) */}
+          <div className="w-full">
+            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none truncate">
               Creation Date
             </label>
             <DateRangePickerPopover
@@ -257,7 +200,6 @@ export default function SearchFilterBar({
               startDate={startDate}
               endDate={endDate}
               placeholder="Any creation date"
-              referenceDate="2026-10-28"
               onChange={onDateRangeChange}
               onClear={onDateRangeClear}
               placement="bottom"
@@ -267,8 +209,63 @@ export default function SearchFilterBar({
           </div>
         </div>
 
+        {/* Active Filter Tags */}
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+            <span className="text-[11px] font-medium text-slate-400">Active filters:</span>
+            {search && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Search: &ldquo;{search}&rdquo;
+                <button type="button" onClick={() => onSearchChange('')} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+            {statusFilter !== 'All' && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Status: {statusFilter}
+                <button type="button" onClick={() => onStatusFilterChange('All')} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+            {locationFilter !== 'All locations' && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Location: {locationFilter}
+                <button type="button" onClick={() => onLocationFilterChange('All locations')} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+            {sizeFilter !== 'All company sizes' && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Size: {sizeFilter}
+                <button type="button" onClick={() => onSizeFilterChange('All company sizes')} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+            {lastLoginFilter !== 'Any last login' && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Last Login: {lastLoginFilter}
+                <button type="button" onClick={() => onLastLoginFilterChange('Any last login')} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+            {(startDate || endDate) && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] bg-blue-50 text-[#005DF6] border border-blue-100">
+                Date: {startDate || 'Start'} to {endDate || 'End'}
+                <button type="button" onClick={onDateRangeClear} className="hover:text-blue-800">
+                  <X size={12} />
+                </button>
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Verification Workflow Notice */}
-        <div className="pt-1.5">
+        <div className="pt-1">
           <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-500 text-xs">
             <Info className="w-4 h-4 text-[#005DF6] shrink-0 mt-0.5" />
             <p className="leading-relaxed text-[11px] font-normal text-slate-500">

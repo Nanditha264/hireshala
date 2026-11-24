@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiCheck } from "react-icons/fi";
+import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export const PROFILE_STEPS = ["Personal", "Academics", "Work Experience", "Career Preferences", "Resume / CV"];
@@ -82,7 +82,7 @@ function Stepper({ currentStep = 0, steps = PROFILE_STEPS, paths = PROFILE_STEP_
               )}`}
             >
               {isCompleted ? (
-                <FiCheck className="w-[15px] h-[15px] md:w-[18px] md:h-[18px]" strokeWidth={3} />
+                <Check className="w-[15px] h-[15px] md:w-[18px] md:h-[18px]" strokeWidth={3} />
               ) : (
                 index + 1
               )}

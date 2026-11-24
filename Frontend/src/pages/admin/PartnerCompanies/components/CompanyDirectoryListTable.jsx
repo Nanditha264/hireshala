@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ExternalLink, Building2, Search, ChevronDown, Plus } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 export default function CompanyDirectoryListTable({
   companies = [],
@@ -12,6 +13,7 @@ export default function CompanyDirectoryListTable({
   onCompanyTypeFilterChange,
   onAddCompany,
   onViewCompany,
+  onExport,
 }) {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -81,6 +83,14 @@ export default function CompanyDirectoryListTable({
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
             />
           </div>
+
+          {/* Export Button */}
+          {onExport && (
+            <ExportButton
+              onClick={onExport}
+              label="Export CSV"
+            />
+          )}
 
           {/* Add Company Button */}
           {onAddCompany && (

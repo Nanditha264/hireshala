@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
 import { getTickets } from "../../../../services/candidate/recruiter-support-tickets";
-import { GoArrowRight } from "react-icons/go";
-import { useNavigate } from "react-router-dom";
 import Loader from "../../../../components/Common_ui/Loader/Loader";
 
 const STATUS_STYLES = {
@@ -28,7 +26,6 @@ const TicketStatus = ({ status }) => {
 };
 
 const TicketCard = ({ ticket }) => {
-  const navigate = useNavigate();
   return (
     <article className="w-full rounded-xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs min-w-0 overflow-hidden">
       {/* Header */}

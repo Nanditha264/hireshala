@@ -69,7 +69,7 @@ export default function CollegeDetailModal({
       {/* Backdrop */}
       <button
         type="button"
-        className="ce-backdrop"
+        className="ce-backdrop cursor-default"
         tabIndex={-1}
         onClick={onClose}
         aria-label="Close modal"

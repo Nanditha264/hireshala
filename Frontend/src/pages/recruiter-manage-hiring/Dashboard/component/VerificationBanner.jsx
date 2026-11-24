@@ -1,4 +1,4 @@
-import React from "react";
+import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
 
@@ -29,4 +29,4 @@ const VerificationBanner = ({ progress = 70 }) => {
   );
 };
 
-export default React.memo(VerificationBanner);
+export default memo(VerificationBanner);

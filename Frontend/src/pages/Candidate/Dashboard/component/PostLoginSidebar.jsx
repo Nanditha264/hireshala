@@ -190,10 +190,12 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     path.includes("/go-premium") ||
     path.includes("/internship-enrollment") ||
     path.includes("/internship-program") ||
+    path.includes("/student/premium/internship-program") ||
     path.includes("/candidate/premium/internship-program");
 
   const isPremiumTheme =
     path.includes("/internship-program") ||
+    path.includes("/student/premium/internship-program/apply") ||
     path.includes("/candidate/premium/internship-program/apply") ||
     path.includes("/student/go-premium/corporate-launchpad") ||
     path.includes("/student/internship-enrollment");
@@ -228,6 +230,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
       path.includes("/go-premium") ||
       path.includes("/internship-enrollment") ||
       path.includes("/internship-program") ||
+      path.includes("/student/premium/internship-program") ||
       path.includes("/candidate/premium/internship-program");
     if (isPrem) {
       setIsGoPremiumOpen(true);
@@ -365,7 +368,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
 
         <div className={`border-t border-gray-100 ${open ? "p-4 space-y-2.5" : "p-3 flex flex-col items-center gap-2"}`}>
           <Link
-            to="/candidate/settings"
+            to="/student/settings"
             onClick={handleNavClick}
             title="Settings"
             className={getItemClass(open, isPremiumTheme, isSettingsActive)}

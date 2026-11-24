@@ -1,5 +1,6 @@
 import { memo } from "react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 const RecruiterEnquiriesTable = ({
   enquiries = [],
@@ -10,6 +11,7 @@ const RecruiterEnquiriesTable = ({
   onPageChange,
   onRowsPerPageChange,
   onViewDetails,
+  onExport,
 }) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
@@ -154,13 +156,21 @@ const RecruiterEnquiriesTable = ({
   return (
     <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden font-['Inter',sans-serif]">
       {/* Top Header of the Table */}
-      <div className="px-5 py-3.5 border-b border-[#F1F5F9] flex items-center justify-between">
-        <h3 className="text-sm font-bold text-[#0F172A] select-none">
-          All Enquiries
-        </h3>
-        <span className="text-[11px] text-[#64748B] font-normal select-none">
-          Showing {totalItems} {totalItems === 1 ? "enquiry" : "enquiries"}
-        </span>
+      <div className="px-5 py-3.5 border-b border-[#F1F5F9] flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h3 className="text-sm font-bold text-[#0F172A] select-none">
+            All Enquiries
+          </h3>
+          <span className="text-[11px] text-[#64748B] font-normal select-none">
+            Showing {totalItems} {totalItems === 1 ? "enquiry" : "enquiries"}
+          </span>
+        </div>
+        {onExport && (
+          <ExportButton
+            onClick={onExport}
+            label="Export CSV"
+          />
+        )}
       </div>
 
       {/* Table Container */}

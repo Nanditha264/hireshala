@@ -1,11 +1,11 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
 import VacancyStatsCards from "./components/VacancyStatsCards";
 import VacancyFilters from "./components/VacancyFilters";
 import VacancyTable from "./components/VacancyTable";
 import VacancyDetailsModal from "./components/VacancyDetailsModal";
-import { INITIAL_VACANCIES, MOCK_VACANCY_STATS } from "./data/mockVacanciesData";
+import { INITIAL_VACANCIES } from "./data/mockVacanciesData";
 
 export default function TotalVacancies() {
   const [vacancies] = useState(INITIAL_VACANCIES);
@@ -185,36 +185,20 @@ export default function TotalVacancies() {
     endDate,
   ]);
 
-  // Reset pagination to page 1 whenever any filter changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    search,
-    profileFilter,
-    experienceYears,
-    minCtc,
-    companyTypeFilter,
-    companyFilter,
-    recruiterFilter,
-    categoryFilter,
-    eligibilityFilter,
-    locationFilter,
-    workModeFilter,
-    startDate,
-    endDate,
-  ]);
-
   // Handler for clicking on stats cards to filter by category
   const handleSelectCategory = useCallback((catVal) => {
     setCategoryFilter(catVal);
     setCurrentPage(1);
   }, []);
 
+  const totalPages = Math.max(1, Math.ceil(filteredVacancies.length / rowsPerPage));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+
   // Paginated Slicing
   const paginatedVacancies = useMemo(() => {
-    const start = (currentPage - 1) * rowsPerPage;
+    const start = (safeCurrentPage - 1) * rowsPerPage;
     return filteredVacancies.slice(start, start + rowsPerPage);
-  }, [filteredVacancies, currentPage, rowsPerPage]);
+  }, [filteredVacancies, safeCurrentPage, rowsPerPage]);
 
   const handleClearFilters = useCallback(() => {
     setSearch("");
@@ -344,7 +328,7 @@ export default function TotalVacancies() {
       <VacancyTable
         vacancies={paginatedVacancies}
         totalItems={filteredVacancies.length}
-        currentPage={currentPage}
+        currentPage={safeCurrentPage}
         rowsPerPage={rowsPerPage}
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}

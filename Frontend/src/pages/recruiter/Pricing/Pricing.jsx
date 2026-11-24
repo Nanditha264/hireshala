@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Check, ArrowRight, Info } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getRecruiterPlans, getRecruiterQuota } from "../../../services/recuriter/recruiter-profile";

@@ -1,6 +1,7 @@
 import { memo } from "react";
-import { ExternalLink, Download } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 const VacancyTable = ({
   vacancies = [],
@@ -59,14 +60,10 @@ const VacancyTable = ({
         <div className="flex items-center gap-3">
           <span className="text-xs text-[#94A3B8] hidden sm:inline">Active vacancies only</span>
           {onExportReport && (
-            <button
-              type="button"
+            <ExportButton
               onClick={onExportReport}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:bg-slate-50 text-xs font-semibold text-[#334155] shadow-2xs transition active:scale-[0.98] cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 stroke-[2.2] text-[#64748B]" />
-              <span>Export Report</span>
-            </button>
+              label="Export Report"
+            />
           )}
         </div>
       </div>

@@ -21,6 +21,7 @@ import {
     toBackendInternshipStatus,
     toUiInternshipStatus,
 } from './utils/internshipMapper';
+import { isInReviewQueue } from '../../../components/admin/common/opportunityStatusTabs';
 
 const PAGE_SIZE = 50; // backend maximum per request
 
@@ -98,6 +99,9 @@ const InternshipPostListing = () => {
         return true;
     };
 
+    // Items still under review or rejected are handled on the Under Review page.
+    const postedInternships = internships.filter((item) => !isInReviewQueue(item));
+
     return (
         <div className="w-full max-w-full min-w-0 pb-8 space-y-4">
             {/* Mobile Page Title */}
@@ -118,9 +122,9 @@ const InternshipPostListing = () => {
                 </div>
             ) : null}
 
-            <StatsSection internships={internships} />
+            <StatsSection internships={postedInternships} />
             <InternshipTable
-                internships={internships}
+                internships={postedInternships}
                 onStatusChange={handleStatusChange}
                 isLoading={isLoading}
             />

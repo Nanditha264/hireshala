@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X, ChevronDown, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -25,23 +25,26 @@ const displayToStatusCode = (value) => {
 };
 
 const JoiningModal = ({ isOpen, onClose, candidate, onConfirmJoining }) => {
-  const [joiningStatus, setJoiningStatus] = useState("JOINING_PENDING");
-  const [joiningDate, setJoiningDate] = useState("");
-  const [workMode, setWorkMode] = useState("In-Office");
-  const [notes, setNotes] = useState("");
+  const [prevCandidateId, setPrevCandidateId] = useState(candidate?.id || candidate?.applicationId);
+  const [joiningStatus, setJoiningStatus] = useState(() =>
+    candidate ? displayToStatusCode(candidate.joiningStatus || candidate.status) : "JOINING_PENDING"
+  );
+  const [joiningDate, setJoiningDate] = useState(() =>
+    candidate?.joiningDate || new Date().toISOString().split("T")[0]
+  );
+  const [workMode, setWorkMode] = useState(() => candidate?.workMode || "In-Office");
+  const [notes, setNotes] = useState(() => candidate?.notes || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (candidate) {
-      setJoiningStatus(
-        displayToStatusCode(candidate.joiningStatus || candidate.status)
-      );
-      setJoiningDate(candidate.joiningDate || new Date().toISOString().split("T")[0]);
-      setWorkMode(candidate.workMode || "In-Office");
-      setNotes(candidate.notes || "");
-      setIsSubmitting(false);
-    }
-  }, [candidate]);
+  const currentCandidateId = candidate?.id || candidate?.applicationId;
+  if (currentCandidateId !== prevCandidateId) {
+    setPrevCandidateId(currentCandidateId);
+    setJoiningStatus(displayToStatusCode(candidate?.joiningStatus || candidate?.status));
+    setJoiningDate(candidate?.joiningDate || new Date().toISOString().split("T")[0]);
+    setWorkMode(candidate?.workMode || "In-Office");
+    setNotes(candidate?.notes || "");
+    setIsSubmitting(false);
+  }
 
   if (!isOpen || !candidate) return null;
 

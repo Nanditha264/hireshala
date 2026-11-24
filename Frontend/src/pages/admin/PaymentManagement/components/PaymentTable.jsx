@@ -1,18 +1,20 @@
 import { useState, useMemo } from "react";
 import {
-  Search,
   RotateCcw,
   Calendar as CalendarIcon,
-  Download,
-  X,
 } from "lucide-react";
 import {
   mockTransactions,
   serviceFilters,
 } from "../data/mockPaymentData";
 import PaymentDetailModal from "./PaymentDetailModal";
-import ViewButton from "../../../../components/admin/common/ViewButton";
-import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import {
+  ViewButton,
+  CommonPagination,
+  AdminSearchBar,
+  ExportButton,
+  exportToCsv,
+} from "../../../../components/admin/common";
 
 const PaymentTable = ({
   selectedService: propService = "All",
@@ -142,36 +144,27 @@ const PaymentTable = ({
       "Status",
     ];
 
-    const csvRows = [
-      headers.join(","),
-      ...filteredTransactions.map((t, idx) =>
-        [
-          idx + 1,
-          `"${t.hsUniqueId || ""}"`,
-          `"${t.name || ""}"`,
-          `"${t.email || ""}"`,
-          `"${t.mobile || ""}"`,
-          `"${t.transactionId || ""}"`,
-          `"${t.serviceName || ""}"`,
-          `"${t.formattedAmount || ""}"`,
-          `"${t.paymentMethod || ""}"`,
-          `"${t.utrNo || ""}"`,
-          `"${t.paymentDate || ""}"`,
-          `"${t.serviceExpiryDate || ""}"`,
-          `"${t.paymentStatus || ""}"`,
-        ].join(",")
-      ),
-    ];
+    const rows = filteredTransactions.map((t, idx) => [
+      idx + 1,
+      t.hsUniqueId || "",
+      t.name || "",
+      t.email || "",
+      t.mobile || "",
+      t.transactionId || "",
+      t.serviceName || "",
+      t.formattedAmount || "",
+      t.paymentMethod || "",
+      t.utrNo || "",
+      t.paymentDate || "",
+      t.serviceExpiryDate || "",
+      t.paymentStatus || "",
+    ]);
 
-    const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `payment_transactions_${new Date().toISOString().split("T")[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    exportToCsv(
+      `payment_transactions_${new Date().toISOString().split("T")[0]}`,
+      headers,
+      rows
+    );
   };
 
   const filterResetKey = `${selectedService}|${fromDate}|${toDate}|${searchQuery}|${paymentStatus}`;
@@ -259,26 +252,13 @@ const PaymentTable = ({
               <label className="block text-[10px] font-normal text-slate-400 mb-1">
                 Search Transactions
               </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Search by ID, name, email, mobile, UTR, amount..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-9 bg-white border border-slate-200 rounded-lg pl-8 pr-8 text-[11px] text-slate-600 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all shadow-2xs font-normal"
-                />
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5 pointer-events-none" />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    title="Clear search"
-                    className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+              <AdminSearchBar
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onClear={() => setSearchQuery("")}
+                placeholder="Search by ID, name, email, mobile, UTR, amount..."
+                className="rounded-lg h-9"
+              />
             </div>
 
 
@@ -407,14 +387,11 @@ const PaymentTable = ({
 
             {/* Export Button */}
             <div className="shrink-0">
-              <button
-                type="button"
+              <ExportButton
                 onClick={handleExport}
-                className="h-9 px-3.5 rounded-lg bg-[#0A58D0] hover:bg-[#0848AA] text-white text-xs font-normal flex items-center justify-center gap-1.5 shadow-2xs transition-all cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-white" />
-                <span>Export</span>
-              </button>
+                label="Export CSV"
+                variant="primary"
+              />
             </div>
           </div>
         </div>

@@ -1,5 +1,4 @@
-import React from "react";
-import { Sparkles, Briefcase, GraduationCap, Crown, Zap, Check } from "lucide-react";
+import { Briefcase, GraduationCap, Crown } from "lucide-react";
 
 /**
  * PostingPlanSelector — Master-Tier Compact Command Bar

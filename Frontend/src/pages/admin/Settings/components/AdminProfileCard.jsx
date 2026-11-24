@@ -1,7 +1,7 @@
-import { User, Pencil, Mail, Phone, Lock, Key, Info } from "lucide-react";
+import { User, Pencil, Mail, Phone, Lock, Key } from "lucide-react";
 import HireshalaLogo from "../../../../assets/icons/Company/hireshala.svg";
 
-const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword, onManageSecurity }) => {
+const AdminProfileCard = ({ profile, onUpdateProfile, onChangePassword }) => {
   return (
     <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-4 sm:p-6 md:p-7">
       {/* Header */}

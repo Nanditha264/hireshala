@@ -3,14 +3,10 @@ import toast from "react-hot-toast";
 import { AdminPageHeader } from "../../../components/admin/common";
 
 import GeneralSettingsCard from "./components/GeneralSettingsCard";
-import EmailDeliverabilityCard from "./components/EmailDeliverabilityCard";
 import AdminProfileCard from "./components/AdminProfileCard";
-import SecuritySettingsCard from "./components/SecuritySettingsCard";
-import SubAdminSessionsCard from "./components/SubAdminSessionsCard";
 
 import {
   EditGeneralModal,
-  SendTestMailModal,
   UpdateProfileModal,
   ChangePasswordModal,
 } from "./components/SettingsModals";
@@ -35,62 +31,12 @@ const Settings = () => {
     lastPasswordUpdate: "Last updated 14 days ago",
   });
 
-  // State for 2FA
-  const [is2FAEnabled, setIs2FAEnabled] = useState(true);
-
-  // State for Sub-Admin Sessions
-  const [sessions, setSessions] = useState([
-    {
-      id: "sess_1",
-      initial: "R",
-      avatarBg: "bg-[#2563EB]",
-      name: "Rohan Verma",
-      role: "Operations Sub-Admin",
-      deviceType: "laptop",
-      deviceName: "MacBook Pro (16-inch)",
-      browser: "Chrome 126.0 (macOS)",
-      ip: "103.241.228.45",
-      location: "Bengaluru, India",
-      lastActivity: "ACTIVE NOW",
-      isActive: true,
-    },
-    {
-      id: "sess_2",
-      initial: "P",
-      avatarBg: "bg-[#60A5FA]",
-      name: "Priya Nair",
-      role: "Recruiter Manager Sub-Admin",
-      deviceType: "mobile",
-      deviceName: "iPhone 15 Pro",
-      browser: "Mobile Safari 17.4",
-      ip: "106.51.72.18",
-      location: "Mumbai, India",
-      lastActivity: "2 hours ago",
-      isActive: false,
-    },
-    {
-      id: "sess_3",
-      initial: "A",
-      avatarBg: "bg-[#64748B]",
-      name: "Ankit Gupta",
-      role: "Support & Moderation Sub-Admin",
-      deviceType: "desktop",
-      deviceName: "Windows Workstation",
-      browser: "Edge 125.0 (Windows 11)",
-      ip: "49.207.210.92",
-      location: "Delhi, India",
-      lastActivity: "Yesterday, 18:42",
-      isActive: false,
-    },
-  ]);
-
-  // Modal active state: 'edit_general', 'send_test_mail', 'update_profile', 'change_password', null
+  // Modal active state: 'edit_general', 'update_profile', 'change_password', null
   const [activeModal, setActiveModal] = useState(null);
 
   // Modal form states
   const [generalForm, setGeneralForm] = useState({ ...generalSettings });
   const [profileForm, setProfileForm] = useState({ ...adminProfile });
-  const [testMailAddress, setTestMailAddress] = useState("admin@Hireshala.com");
   const [passwordForm, setPasswordForm] = useState({
     current: "",
     newPass: "",
@@ -103,12 +49,6 @@ const Settings = () => {
     setGeneralSettings({ ...generalForm });
     setActiveModal(null);
     toast.success("General settings updated successfully!");
-  };
-
-  const handleSendTestMail = (e) => {
-    e.preventDefault();
-    setActiveModal(null);
-    toast.success(`Test email sent to ${testMailAddress}`);
   };
 
   const handleSaveProfile = (e) => {
@@ -129,20 +69,8 @@ const Settings = () => {
     toast.success("Password changed successfully!");
   };
 
-  const handleRevokeSession = (id, name) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id));
-    toast.success(`Session for ${name} terminated`);
-  };
-
-  const handleToggle2FA = () => {
-    setIs2FAEnabled(!is2FAEnabled);
-    toast.success(
-      `Two-Factor Authentication ${!is2FAEnabled ? "enforced" : "disabled"}`
-    );
-  };
-
   const handleManageSecurity = () => {
-    const el = document.getElementById("security-settings-card");
+    const el = document.getElementById("admin-profile-card");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
