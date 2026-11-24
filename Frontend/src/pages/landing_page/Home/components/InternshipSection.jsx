@@ -1,48 +1,16 @@
-import  { useRef, useState, useEffect, memo } from 'react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import InternshipCard from '../../../../components/cards/InternshipCard/InternshipCard';
+import useHorizontalScroll from '../../../../hooks/useHorizontalScroll';
 
 const InternshipSection = ({ internships = [], onCardClick }) => {
-  const scrollContainerRef = useRef(null);
-  const [hasScrolledLeft, setHasScrolledLeft] = useState(false);
-
-  const checkScroll = () => {
-    if (scrollContainerRef.current) {
-      setHasScrolledLeft(scrollContainerRef.current.scrollLeft > 10);
-    }
-  };
-
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.addEventListener('scroll', checkScroll);
-      checkScroll();
-      return () => container.removeEventListener('scroll', checkScroll);
-    }
-  }, []);
-
-  const scroll = (direction) => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      const cardElement = container.firstElementChild;
-      const cardWidth = cardElement ? cardElement.offsetWidth : 280;
-      const computedGap = parseFloat(window.getComputedStyle(container).gap) || 24;
-      const scrollAmount = cardWidth + computedGap;
-
-      if (direction === 'left') {
-        container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-      } else {
-        container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-      }
-    }
-  };
+  const { scrollContainerRef, hasScrolledLeft, scroll } = useHorizontalScroll();
 
   return (
     <section className="w-full bg-[#EBF4FF] py-12 md:py-16">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
         {/* Header Section */}
         <div className="mb-6 sm:mb-8">
-          {/* Top Row on Mobile: Heading + Button side by side / Desktop: Flex layout */}
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Heading with Underline Accent */}
             <div className="inline-block">
@@ -62,7 +30,6 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
               }}
             >
               <span className="whitespace-nowrap">View All Internships</span>
-
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -85,14 +52,16 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
           </p>
         </div>
 
-        {/* Carousel Wrapper - Responsive container guarantees 4 cards fit cleanly without right-edge cut-off */}
+        {/* Carousel Wrapper */}
         <div className="relative group w-full">
           {/* Left Arrow Button */}
           <button
+            type="button"
             onClick={() => scroll('left')}
             aria-label="Previous internships"
-            className={`absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${hasScrolledLeft ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-              }`}
+            className={`absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
+              hasScrolledLeft ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+            }`}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-5 h-5">
               <polyline points="15 18 9 12 15 6" />
@@ -110,7 +79,7 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
                 internships.map((internship) => (
                   <div
                     key={internship.id}
-                    className="w-full sm:w-[calc((100%-1.25rem)/2)]  lg:w-[calc((100%-3*1.5rem)/4)] flex-shrink-0 flex justify-center snap-center sm:snap-align-none"
+                    className="w-full sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-3*1.5rem)/4)] flex-shrink-0 flex justify-center snap-center sm:snap-align-none"
                   >
                     <div className="w-[280px] sm:w-full max-w-full [&>*]:min-w-0 [&>*]:max-w-full [&>*]:w-full">
                       <InternshipCard
@@ -130,6 +99,7 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
 
           {/* Right Arrow Button */}
           <button
+            type="button"
             onClick={() => scroll('right')}
             aria-label="Next internships"
             className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"
@@ -139,7 +109,6 @@ const InternshipSection = ({ internships = [], onCardClick }) => {
             </svg>
           </button>
         </div>
-
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-import { useMemo, useCallback } from "react";
+import { useMemo } from "react";
 
 /**
  * Utility to dynamically extract unique, non-empty, sorted options for any key

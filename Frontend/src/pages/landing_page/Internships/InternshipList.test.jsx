@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from "@testing-library/react";
-import { vi, describe, it, expect } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { vi, describe, it, expect, beforeEach } from "vitest";
 import InternshipList from "./InternshipList";
 
-const hookState = vi.hoisted(() => ({isLoadingMore: false, hasMore:false}));
+const hookState = vi.hoisted(() => ({ isLoadingMore: false, hasMore: false }));
 
 vi.mock("../../../features/internships/hooks/useInternships", () => ({
   useInternships: () => ({
@@ -27,14 +27,8 @@ vi.mock("../../../components/cards/OpportunityCard/OpportunitySearch", () => ({ 
 vi.mock("../../../components/cards/InternshipCard/SkeletonCard", () => ({ default: () => <div data-testid="skeleton" /> }));
 vi.mock("../../../components/cards/OpportunityCard/OpportunityCard", () => ({
   default: ({ opportunity, onClick }) => (
-    <button data-testid="card" onClick={() => onClick(opportunity)}>card</button>
+    <button data-testid="card" onClick={() => onClick?.(opportunity)}>card</button>
   ),
-}));
-vi.mock("../Home/components/OpportunityDetailModal", () => ({
-  default: ({ isOpen, onClose }) => isOpen ? ( <div data-testid="modal">
-        <button onClick={onClose}>close</button>
-  </div>
-  ) : null,
 }));
 
 describe("InternshipList", () => {

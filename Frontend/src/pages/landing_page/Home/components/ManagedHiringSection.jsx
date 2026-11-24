@@ -1,41 +1,10 @@
-import React, { useRef, useState, useEffect, memo } from 'react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import OpportunityCard from '../../../../components/cards/OpportunityCard/OpportunityCard';
+import useHorizontalScroll from '../../../../hooks/useHorizontalScroll';
 
 const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
-  const scrollContainerRef = useRef(null);
-  const [hasScrolledLeft, setHasScrolledLeft] = useState(false);
-
-  const checkScroll = () => {
-    if (scrollContainerRef.current) {
-      setHasScrolledLeft(scrollContainerRef.current.scrollLeft > 10);
-    }
-  };
-
-  useEffect(() => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      container.addEventListener('scroll', checkScroll);
-      checkScroll();
-      return () => container.removeEventListener('scroll', checkScroll);
-    }
-  }, []);
-
-  const scroll = (direction) => {
-    const container = scrollContainerRef.current;
-    if (container) {
-      const cardElement = container.firstElementChild;
-      const cardWidth = cardElement ? cardElement.offsetWidth : 280;
-      const computedGap = parseFloat(window.getComputedStyle(container).gap) || 24;
-      const scrollAmount = cardWidth + computedGap;
-
-      if (direction === 'left') {
-        container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-      } else {
-        container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-      }
-    }
-  };
+  const { scrollContainerRef, hasScrolledLeft, scroll } = useHorizontalScroll();
 
   return (
     <section className="w-full bg-[#F0F6FF] py-12 md:py-16 border-t border-b border-[#E1EDFF]">
@@ -48,8 +17,8 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
               <h2 className="font-inter text-[18px] min-[400px]:text-[20px] sm:text-[36px] font-bold text-[#0049C5] tracking-tight leading-none flex items-center gap-2.5">
                 <span>Premium Opportunities</span>
                 <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
-  Managed by Hireshala
-</span>
+                  Managed by Hireshala
+                </span>
               </h2>
               <div className="w-full h-[2.5px] sm:h-[3.5px] bg-[#005FF9] rounded-full mt-1.5 sm:mt-2.5"></div>
             </div>
@@ -64,7 +33,6 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
               }}
             >
               <span className="whitespace-nowrap">View All Premium Opportunities</span>
-
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -91,6 +59,7 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
         <div className="relative group w-full">
           {/* Left Arrow Button */}
           <button
+            type="button"
             onClick={() => scroll('left')}
             aria-label="Previous managed opportunities"
             className={`absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 cursor-pointer ${
@@ -134,6 +103,7 @@ const ManagedHiringSection = ({ opportunities = [], onCardClick }) => {
 
           {/* Right Arrow Button */}
           <button
+            type="button"
             onClick={() => scroll('right')}
             aria-label="Next managed opportunities"
             className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"

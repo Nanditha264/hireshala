@@ -4,7 +4,7 @@ import AdminLayout from "../layouts/AdminLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
 
-const NotFound = lazy(() => import("../pages/landing_page/NotFound/NotFound"));
+const NotFound = lazy(() => import("../components/NotFound/NotFound"));
 const Dashboard = lazy(() => import("../pages/admin/Dashboard/Dashboard"));
 const StudentAccounts = lazy(() => import("../pages/admin/StudentAccounts/StudentAccounts"));
 const CareerSupportEnrollments = lazy(() => import("../pages/admin/CareerSupportEnrollments/CareerSupportEnrollments"));
