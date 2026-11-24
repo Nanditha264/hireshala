@@ -1,7 +1,8 @@
 import { memo, useState, useMemo, useEffect } from "react";
-import { Search, Download, ChevronDown, RotateCcw, X } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
+import { AdminSearchBar, AdminSelect, ExportButton } from "../../../../components/admin/common";
 import {
   JOB_CATEGORY_OPTIONS,
   TIME_FILTER_OPTIONS,
@@ -200,133 +201,69 @@ const PaidActivityTable = memo(function PaidActivityTable({
 
         </div>
 
-        <button
-          type="button"
+        <ExportButton
           onClick={() => onExport && onExport(filteredActivity)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 rounded-lg text-xs font-normal text-slate-700 shadow-2xs transition-all cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          <Download className="w-3.5 h-3.5 text-slate-500" />
-          <span>Export Activity</span>
-        </button>
+          label="Export Activity"
+          className="self-start sm:self-auto shrink-0"
+        />
       </div>
 
       {/* Local Filter Toolbar */}
       <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-[#FAFBFD] space-y-3">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5 flex-wrap">
           {/* Search bar */}
-          <div className="relative flex-1 min-w-[240px]">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
+          <div className="flex-1 min-w-[240px]">
+            <AdminSearchBar
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onClear={() => setSearchQuery("")}
               placeholder="Search transaction, student ID, name, email, mobile, job or UPI ID..."
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-                title="Clear search"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
           </div>
 
           {/* Assigned HR filter */}
-          <div className="relative">
-            <select
-              value={selectedHr}
-              onChange={(e) => setSelectedHr(e.target.value)}
-              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${selectedHr !== "All"
-                ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-            >
-              <option value="All">HR: All</option>
-              {hrAccounts.map((hr) => (
-                <option key={hr.id} value={hr.name}>
-                  {hr.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${selectedHr !== "All" ? "text-[#005DF6]" : "text-slate-400"
-                }`}
-            />
-          </div>
+          <AdminSelect
+            value={selectedHr}
+            onChange={setSelectedHr}
+            options={[
+              { value: "All", label: "HR: All" },
+              ...hrAccounts.map((hr) => ({ value: hr.name, label: hr.name })),
+            ]}
+            selectClassName={selectedHr !== "All" ? "!bg-blue-50/70 !border-[#005DF6]/40 !text-[#005DF6] font-medium" : ""}
+          />
 
           {/* Job category filter */}
-          <div className="relative">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${selectedCategory !== "All job categories"
-                ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-            >
-              {JOB_CATEGORY_OPTIONS.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat === "All job categories" ? "Category: All" : cat}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${selectedCategory !== "All job categories"
-                ? "text-[#005DF6]"
-                : "text-slate-400"
-                }`}
-            />
-          </div>
+          <AdminSelect
+            value={selectedCategory}
+            onChange={setSelectedCategory}
+            options={JOB_CATEGORY_OPTIONS.map((cat) => ({
+              value: cat,
+              label: cat === "All job categories" ? "Category: All" : cat,
+            }))}
+            selectClassName={selectedCategory !== "All job categories" ? "!bg-blue-50/70 !border-[#005DF6]/40 !text-[#005DF6] font-medium" : ""}
+          />
 
           {/* Interview status filter */}
-          <div className="relative">
-            <select
-              value={selectedInterviewStatus}
-              onChange={(e) => setSelectedInterviewStatus(e.target.value)}
-              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${selectedInterviewStatus !== "All interview statuses"
-                ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-            >
-              {INTERVIEW_STATUS_OPTIONS.map((st) => (
-                <option key={st} value={st}>
-                  {st === "All interview statuses" ? "Interview Status: All" : st}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${selectedInterviewStatus !== "All interview statuses"
-                ? "text-[#005DF6]"
-                : "text-slate-400"
-                }`}
-            />
-          </div>
+          <AdminSelect
+            value={selectedInterviewStatus}
+            onChange={setSelectedInterviewStatus}
+            options={INTERVIEW_STATUS_OPTIONS.map((st) => ({
+              value: st,
+              label: st === "All interview statuses" ? "Interview Status: All" : st,
+            }))}
+            selectClassName={selectedInterviewStatus !== "All interview statuses" ? "!bg-blue-50/70 !border-[#005DF6]/40 !text-[#005DF6] font-medium" : ""}
+          />
 
           {/* Time filter selector */}
-          <div className="relative">
-            <select
-              value={timeFilter}
-              onChange={(e) => setTimeFilter(e.target.value)}
-              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${timeFilter !== "All time"
-                ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-            >
-              {TIME_FILTER_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt === "All time" ? "Period: All" : opt}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${timeFilter !== "All time" ? "text-[#005DF6]" : "text-slate-400"
-                }`}
-            />
-          </div>
+          <AdminSelect
+            value={timeFilter}
+            onChange={setTimeFilter}
+            options={TIME_FILTER_OPTIONS.map((opt) => ({
+              value: opt,
+              label: opt === "All time" ? "Period: All" : opt,
+            }))}
+            selectClassName={timeFilter !== "All time" ? "!bg-blue-50/70 !border-[#005DF6]/40 !text-[#005DF6] font-medium" : ""}
+          />
 
           {/* Date range picker popover */}
           <DateRangePickerPopover

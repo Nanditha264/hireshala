@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ChevronDown, RotateCcw, Download, X } from "lucide-react";
+import { Search, ChevronDown, RotateCcw, X } from "lucide-react";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 export default function FiltersBar({
   search = "",
@@ -133,15 +134,11 @@ export default function FiltersBar({
         </button>
 
         {/* EXPORT BUTTON */}
-        <button
-          type="button"
+        <ExportButton
           onClick={onExport}
-          className="h-9 px-3.5 rounded-xl bg-[#005DF6] hover:bg-[#0048C0] text-white text-xs font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
-          title="Export CSV"
-        >
-          <Download size={13} />
-          <span>Export</span>
-        </button>
+          label="Export"
+          variant="primary"
+        />
       </div>
     </div>
   );

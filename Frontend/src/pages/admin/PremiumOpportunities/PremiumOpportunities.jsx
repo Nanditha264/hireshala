@@ -1,7 +1,6 @@
 import { useState, useMemo, useCallback } from "react";
 import toast from "react-hot-toast";
-import { Download } from "lucide-react";
-import { exportToCsv } from "../../../components/admin/common";
+import { exportToCsv, ExportButton } from "../../../components/admin/common";
 import OpportunityTabs from "./components/OpportunityTabs";
 import OpportunityKpiCards from "./components/OpportunityKpiCards";
 import OpportunityFilters from "./components/OpportunityFilters";
@@ -205,14 +204,10 @@ export default function PremiumOpportunities() {
             />
 
             {/* Export Report Button inside table header */}
-            <button
-              type="button"
+            <ExportButton
               onClick={handleExportReport}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#CBD5E1] hover:bg-slate-50 text-xs font-semibold text-[#334155] shadow-2xs transition active:scale-[0.98] cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 stroke-[2.2] text-[#64748B]" />
-              <span>Export Report</span>
-            </button>
+              label="Export Report"
+            />
           </div>
         </div>
 

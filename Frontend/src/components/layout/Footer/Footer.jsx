@@ -7,7 +7,6 @@ import igIcon from "../../../assets/icons/ig.svg";
 import LinkedinIcon from "../../../assets/icons/linkedin.svg";
 import WhatsappIcon from "../../../assets/icons/whatsapp.svg";
 import XIcon from "../../../assets/icons/x.svg";
-import { FaWhatsapp } from "react-icons/fa";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -328,7 +327,7 @@ export default function Footer() {
             rel="noopener noreferrer"
             className="mt-5 inline-flex items-center justify-center gap-2.5 rounded-xl border border-white/80 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#012C95] hover:shadow-lg focus:outline-none"
           >
-            <FaWhatsapp className="shrink-0 text-xl " />
+            <img src={WhatsappIcon} alt="WhatsApp" className="w-5 h-5 shrink-0" />
             <span>Join WhatsApp Channel</span>
           </a>
         </div>

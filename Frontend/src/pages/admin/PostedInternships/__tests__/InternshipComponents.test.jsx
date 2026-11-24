@@ -4,17 +4,21 @@ import StatsSection from '../components/StatsSection';
 import ViewInternshipModal from '../components/ViewInternshipModal';
 import InternshipTable from '../components/InternshipTable';
 
-vi.mock('../../../../components/admin/common', () => ({
-  AdminStatsGrid: ({ stats }) => (
-    <div>
-      {stats.map((stat) => (
-        <span key={stat.title} data-testid={stat.title}>
-          {stat.value}
-        </span>
-      ))}
-    </div>
-  ),
-}));
+vi.mock('../../../../components/admin/common', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    AdminStatsGrid: ({ stats }) => (
+      <div>
+        {stats.map((stat) => (
+          <span key={stat.title} data-testid={stat.title}>
+            {stat.value}
+          </span>
+        ))}
+      </div>
+    ),
+  };
+});
 
 describe('StatsSection', () => {
   afterEach(() => {

@@ -1,5 +1,24 @@
 import { memo } from "react";
-import { Search, RotateCcw, ChevronDown } from "lucide-react";
+import { Search, RotateCcw } from "lucide-react";
+import { AdminSelect } from "../../../../components/admin/common";
+
+const STATUS_OPTIONS = ["Pending", "Closed"];
+const AVAILABILITY_OPTIONS = ["10 AM – 12 PM", "12 PM – 2 PM", "2 PM – 4 PM", "4 PM – 6 PM"];
+const LOOKING_FOR_OPTIONS = ["Fresher Job", "Internship", "Both"];
+const PASSING_YEAR_OPTIONS = ["2024", "2025", "2026", "2027"];
+const STATE_OPTIONS = [
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Gujarat",
+  "Karnataka",
+  "Delhi",
+  "Rajasthan",
+  "West Bengal",
+  "Uttar Pradesh",
+  "Tamil Nadu",
+  "Kerala",
+];
+const DEGREE_OPTIONS = ["B.Tech", "MBA", "BCA", "B.Com", "B.Sc", "BBA", "MCA"];
 
 const TicketFilters = ({
   search,
@@ -35,109 +54,67 @@ const TicketFilters = ({
         </div>
 
         {/* Status Dropdown */}
-        <div className="relative">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All Ticket Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Closed">Closed</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={statusFilter}
+          onChange={setStatusFilter}
+          placeholder="All Ticket Statuses"
+          placeholderValue="All"
+          options={STATUS_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
 
         {/* Availability Dropdown */}
-        <div className="relative">
-          <select
-            value={availabilityFilter}
-            onChange={(e) => setAvailabilityFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All Availability Slots</option>
-            <option value="10 AM – 12 PM">10 AM – 12 PM</option>
-            <option value="12 PM – 2 PM">12 PM – 2 PM</option>
-            <option value="2 PM – 4 PM">2 PM – 4 PM</option>
-            <option value="4 PM – 6 PM">4 PM – 6 PM</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={availabilityFilter}
+          onChange={setAvailabilityFilter}
+          placeholder="All Availability Slots"
+          placeholderValue="All"
+          options={AVAILABILITY_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
 
         {/* Looking For Dropdown */}
-        <div className="relative">
-          <select
-            value={lookingForFilter}
-            onChange={(e) => setLookingForFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All Looking For</option>
-            <option value="Fresher Job">Fresher Job</option>
-            <option value="Internship">Internship</option>
-            <option value="Both">Both</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={lookingForFilter}
+          onChange={setLookingForFilter}
+          placeholder="All Looking For"
+          placeholderValue="All"
+          options={LOOKING_FOR_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
       </div>
 
       {/* Row 2 */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Passing Year Dropdown */}
-        <div className="relative">
-          <select
-            value={passingYearFilter}
-            onChange={(e) => setPassingYearFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All Passing Years</option>
-            <option value="2024">2024</option>
-            <option value="2025">2025</option>
-            <option value="2026">2026</option>
-            <option value="2027">2027</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={passingYearFilter}
+          onChange={setPassingYearFilter}
+          placeholder="All Passing Years"
+          placeholderValue="All"
+          options={PASSING_YEAR_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
 
         {/* State Dropdown */}
-        <div className="relative">
-          <select
-            value={stateFilter}
-            onChange={(e) => setStateFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All States</option>
-            <option value="Madhya Pradesh">Madhya Pradesh</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Gujarat">Gujarat</option>
-            <option value="Karnataka">Karnataka</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Rajasthan">Rajasthan</option>
-            <option value="West Bengal">West Bengal</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Tamil Nadu">Tamil Nadu</option>
-            <option value="Kerala">Kerala</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={stateFilter}
+          onChange={setStateFilter}
+          placeholder="All States"
+          placeholderValue="All"
+          options={STATE_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
 
         {/* Degree Dropdown */}
-        <div className="relative">
-          <select
-            value={degreeFilter}
-            onChange={(e) => setDegreeFilter(e.target.value)}
-            className="w-full h-9 px-3 pr-8 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#334155] outline-none appearance-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer"
-          >
-            <option value="All">All Degrees</option>
-            <option value="B.Tech">B.Tech</option>
-            <option value="MBA">MBA</option>
-            <option value="BCA">BCA</option>
-            <option value="B.Com">B.Com</option>
-            <option value="B.Sc">B.Sc</option>
-            <option value="BBA">BBA</option>
-            <option value="MCA">MCA</option>
-          </select>
-          <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] pointer-events-none" />
-        </div>
+        <AdminSelect
+          value={degreeFilter}
+          onChange={setDegreeFilter}
+          placeholder="All Degrees"
+          placeholderValue="All"
+          options={DEGREE_OPTIONS}
+          selectClassName="rounded-md h-9"
+        />
 
         {/* Clear Filters Button */}
         <button
@@ -154,4 +131,3 @@ const TicketFilters = ({
 };
 
 export default memo(TicketFilters);
-

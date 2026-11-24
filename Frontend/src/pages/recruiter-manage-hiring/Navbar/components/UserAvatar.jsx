@@ -1,1 +1,1 @@
-export { default } from "../../../../components/Common_ui/Avatar/UserAvatar";
+export { default } from "../../../recruiter/Navbar/components/UserAvatar";

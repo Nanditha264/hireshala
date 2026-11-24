@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import RecuriterNavbar from "../../Navbar/RecuriterNavbar";
 import BackgroundDesign from "../recruiterInfo/BackgroundDesign";
 import CompanyForm from "./CompanyForm";
@@ -12,16 +12,23 @@ import { CheckCircle2, Check } from "lucide-react";
  */
 const CompanyInfo = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = location.pathname.startsWith('/premium-hr-recruiter')
+    ? '/premium-hr-recruiter'
+    : location.pathname.startsWith('/recruiter-manage-hiring')
+    ? '/recruiter-manage-hiring'
+    : '/recruiter';
+
   const formContainerRef = useRef(null);
   const [submittedData, setSubmittedData] = useState(null);
 
   const handleSuccess = (data) => {
     setSubmittedData(data);
-    navigate("/recruiter/dashboard");
+    navigate(`${basePath}/dashboard`);
   };
 
   const handleCancel = () => {
-    navigate("/recruiter/info");
+    navigate(`${basePath}/info`);
   };
 
   const handleAsideWheel = (e) => {
@@ -67,7 +74,7 @@ const CompanyInfo = () => {
                 {/* Step 1: Completed */}
                 <button
                   type="button"
-                  onClick={() => navigate("/recruiter/info")}
+                  onClick={() => navigate(`${basePath}/info`)}
                   className="flex items-start gap-3 text-left w-full cursor-pointer group"
                 >
                   <div className="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">

@@ -6,7 +6,8 @@ import ProtectedRoute, { GuestRoute } from "./ProtectedRoute";
 import { isTokenValid, getUserRole, getRoleDashboard } from "./authUtils";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
-import CollageTpo from "../pages/landing_page/collage&tpo/CollageTpo";
+
+const CollageTpo = lazy(() => import("../pages/landing_page/collage&tpo/CollageTpo"));
 
 // Helper Guard to redirect logged-in users away from landing pages directly to their portal
 const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
@@ -162,12 +163,12 @@ const PublicRoute = () => {
             element={<PublicRouteGuard element={<Jobs />} targetType="jobs" />}
           />
           <Route
-            path="/jobs/Explore-job"
+            path="/jobs/explore-job"
             element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />}
           />
           <Route
-            path="/jobs/explore-job"
-            element={<PublicRouteGuard element={<JobDetails />} targetType="jobs" />}
+            path="/jobs/Explore-job"
+            element={<Navigate to="/jobs/explore-job" replace />}
           />
           <Route
             path="/jobs/:slug"
@@ -209,14 +210,18 @@ const PublicRoute = () => {
             element={<RecruiterEmailVerification />}
           />
 
-          {/* Candidate Auth */}
-          <Route path="/candidate-login" element={<CandidateLogin />} />
+          {/* Student Auth (Canonical /student-login & /student-signup) */}
           <Route path="/student-login" element={<CandidateLogin />} />
-          <Route path="/candidate-signup" element={<CandidateSignup />} />
+          <Route path="/candidate-login" element={<Navigate to="/student-login" replace />} />
           <Route path="/student-signup" element={<CandidateSignup />} />
+          <Route path="/candidate-signup" element={<Navigate to="/student-signup" replace />} />
+          <Route
+            path="/student-signup/verify"
+            element={<CandidateVerification />}
+          />
           <Route
             path="/candidate-signup/verify"
-            element={<CandidateVerification />}
+            element={<Navigate to="/student-signup/verify" replace />}
           />
           <Route
             path="/student-email-verification"

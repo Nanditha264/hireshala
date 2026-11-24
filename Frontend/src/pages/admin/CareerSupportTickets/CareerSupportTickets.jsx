@@ -265,6 +265,7 @@ export default function CareerSupportTickets() {
             setCurrentPage(1);
           }}
           onSelectTicket={handleSelectTicket}
+          onExport={handleExportTickets}
         />
       </div>
 

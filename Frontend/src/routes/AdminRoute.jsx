@@ -81,18 +81,22 @@ const AdminRouter = () => {
           {/* Premium Jobs Controls */}
           <Route path="premium-jobs-hr-recruiter" element={withSuspense(<PremiumJobsHrRecruiter />)} />
           <Route path="premium-job-manager-management" element={withSuspense(<PremiumJobManagerManagement />)} />
-          <Route path="premium-opportunity" element={withSuspense(<PremiumOpportunities />)} />
           <Route path="premium-opportunities" element={withSuspense(<PremiumOpportunities />)} />
+          <Route path="premium-opportunity" element={<Navigate to="/admin/premium-opportunities" replace />} />
 
           {/* Recruiter Management */}
           <Route path="total-vacancies" element={withSuspense(<TotalVacancies />)} />
           <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
           <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
+
+
           <Route path="under-review" element={withSuspense(<UnderReview />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
+
           <Route path="recruiter-enquiries" element={withSuspense(<RecruiterEnquiries />)} />
+          <Route path="recruiter-enquiry" element={<Navigate to="/admin/recruiter-enquiries" replace />} />
 
           {/* Platform Management */}
           <Route path="partner-companies" element={withSuspense(<PartnerCompanies />)} />
@@ -116,3 +120,4 @@ const AdminRouter = () => {
 };
 
 export default AdminRouter;
+

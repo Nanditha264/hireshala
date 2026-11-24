@@ -1,6 +1,7 @@
-import { Download, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import ViewButton from '../../../../components/admin/common/ViewButton';
+import ExportButton from '../../../../components/admin/common/ExportButton';
 
 export default function RecruiterTable({
   rows = [],
@@ -18,14 +19,10 @@ export default function RecruiterTable({
             Open a profile to review submitted details and approve, reject, edit, blacklist or block access.
           </p>
         </div>
-        <button
-          type="button"
+        <ExportButton
           onClick={onExportFiltered}
-          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-sm transition-colors"
-        >
-          <Download size={14} className="text-slate-500" />
-          Export filtered list
-        </button>
+          label="Export filtered list"
+        />
       </div>
 
       {/* Table Content */}

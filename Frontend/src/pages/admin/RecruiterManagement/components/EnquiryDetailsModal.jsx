@@ -2,8 +2,8 @@ import {
   X,
   Building2,
   CalendarDays,
+  User,
 } from "lucide-react";
-import { FaRegUser } from "react-icons/fa";
 
 
 
@@ -143,7 +143,7 @@ const EnquiryDetailsModal = ({
               {/* Avatar */}
 
               <div className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[20px] bg-[#16449C]">
-                <FaRegUser
+                <User
                   size={40}
                   strokeWidth={2}
                   className="text-white"
@@ -206,7 +206,7 @@ const EnquiryDetailsModal = ({
 
             <div className="border-b border-[#DCE3ED] p-4 sm:border-b-0 sm:border-r">
               <div className="flex items-center gap-3">
-                <FaRegUser
+                <User
                   size={25}
                   strokeWidth={1.8}
                   className="text-[#687991]"

@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
+import { exportToCsv } from "../../../components/admin/common";
 import RecruiterEnquiriesStats from "./components/RecruiterEnquiriesStats";
 import RecruiterEnquiriesFilter from "./components/RecruiterEnquiriesFilter";
 import RecruiterEnquiriesTable from "./components/RecruiterEnquiriesTable";
@@ -67,10 +68,10 @@ export default function RecruiterEnquiries() {
               designation: t.recruiterId?.designation || "Recruiter",
               enquiryDate: t.createdAt
                 ? new Date(t.createdAt).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })
                 : "Recently",
               rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
               category:
@@ -129,10 +130,10 @@ export default function RecruiterEnquiries() {
                 designation: t.recruiterId?.designation || "Recruiter",
                 enquiryDate: t.createdAt
                   ? new Date(t.createdAt).toLocaleDateString("en-GB", {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    })
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })
                   : "Recently",
                 rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
                 category:
@@ -279,9 +280,9 @@ export default function RecruiterEnquiries() {
       setSelectedEnquiry((prev) =>
         prev && prev.id === id
           ? {
-              ...prev,
-              status: nextStatus,
-            }
+            ...prev,
+            status: nextStatus,
+          }
           : prev
       );
 
@@ -303,17 +304,44 @@ export default function RecruiterEnquiries() {
     [enquiries, loadLiveEnquiries]
   );
 
+  const handleExportCsv = useCallback(() => {
+    if (!filteredEnquiries.length) {
+      toast.error("No recruiter enquiries to export");
+      return;
+    }
+    const headers = [
+      "S.No",
+      "Ticket ID",
+      "Recruiter Name",
+      "Company Name",
+      "Email",
+      "Mobile",
+      "Designation",
+      "Enquiry Date",
+      "Category",
+      "Subject",
+      "Status",
+    ];
+    const rows = filteredEnquiries.map((e, idx) => [
+      idx + 1,
+      e.uniqueId || "",
+      e.recruiterName || "",
+      e.companyName || "",
+      e.email || "",
+      e.mobile || "",
+      e.designation || "",
+      e.enquiryDate || "",
+      e.category || "",
+      e.subject || "",
+      e.status || "",
+    ]);
+    exportToCsv("recruiter-enquiries", headers, rows);
+    toast.success("Recruiter enquiries exported successfully");
+  }, [filteredEnquiries]);
+
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
-          Recruiter Enquiries
-        </h1>
-        <p className="text-xs text-[#64748B] mt-1 font-normal">
-          View and manage enquiries submitted by recruiters and companies.
-        </p>
-      </div>
+
 
       {/* 1. Stat Cards */}
       <RecruiterEnquiriesStats stats={stats} />
@@ -344,6 +372,7 @@ export default function RecruiterEnquiries() {
         onPageChange={handlePageChange}
         onRowsPerPageChange={handleRowsPerPageChange}
         onViewDetails={handleViewDetails}
+        onExport={handleExportCsv}
       />
 
       {/* 4. View Details Modal */}

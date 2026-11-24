@@ -1,13 +1,22 @@
 import { useState, useMemo } from 'react';
-import { Search, ChevronDown, X, RotateCcw, Download } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ViewJobModal from './ViewJobModal';
 import JobApplicationsModal from './JobApplicationsModal';
-import CommonPagination from '../../../../components/admin/common/CommonPagination';
-import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
-import ViewButton from '../../../../components/admin/common/ViewButton';
-import ApplicationsCountButton from '../../../../components/admin/common/ApplicationsCountButton';
-import { DECIDED_STATUS_TABS } from '../../../../components/admin/common/opportunityStatusTabs';
+import {
+  CommonPagination,
+  DateRangePickerPopover,
+  ViewButton,
+  ApplicationsCountButton,
+  AdminSelect,
+  AdminSearchBar,
+  ExportButton,
+  exportToCsv,
+} from '../../../../components/admin/common';
+
+const WORK_MODE_OPTIONS = ["Remote", "Hybrid", "On-site"];
+const POST_TYPE_OPTIONS = ["Paid", "Free"];
+const PACKAGE_OPTIONS = ["> 15 LPA", "<= 15 LPA"];
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -285,16 +294,16 @@ export default function JobsTable({
 
       return [
         idx + 1,
-        `"${title.replace(/"/g, '""')}"`,
+        title,
         uniqueId,
-        `"${company.replace(/"/g, '""')}"`,
-        `"${recruiterName.replace(/"/g, '""')}"`,
+        company,
+        recruiterName,
         recruiterID,
         email,
         mobile,
-        `"${packageVal.replace(/"/g, '""')}"`,
+        packageVal,
         mode,
-        `"${location.replace(/"/g, '""')}"`,
+        location,
         postedDate,
         status,
         activity.totalApplications ?? 0,
@@ -304,17 +313,8 @@ export default function JobsTable({
       ];
     });
 
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
     const dateRangeSuffix = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
-    link.setAttribute('download', `job_posts${dateRangeSuffix}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    exportToCsv(`job_posts${dateRangeSuffix}`, headers, rows);
     toast.success(`Exported ${filteredJobs.length} job post(s) successfully`);
   };
 
@@ -409,15 +409,12 @@ export default function JobsTable({
             <span>Reset filters</span>
           </button>
 
-          <button
-            type="button"
+          <ExportButton
             onClick={() => handleExportCSV(false)}
-            className="h-9 px-4 text-xs rounded-xl bg-[#005DF6] hover:bg-[#0048C0] text-white font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            title="Export filtered jobs to CSV"
-          >
-            <Download size={14} />
-            <span>Export Data</span>
-          </button>
+            label="Export Data"
+            variant="primary"
+            size={14}
+          />
         </div>
       </div>
 
@@ -460,118 +457,71 @@ export default function JobsTable({
       <div className="p-4 sm:p-5 border-b border-slate-100 bg-white">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[220px]">
-            <Search
-              size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => {
-                setSearchTerm(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="Search job, company, recruiter, email..."
-              className="w-full h-9 pl-9 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all shadow-2xs font-normal"
-            />
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchTerm('');
-                  setCurrentPage(1);
-                }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
+          <AdminSearchBar
+            className="flex-1 min-w-[220px]"
+            value={searchTerm}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+            onClear={() => {
+              setSearchTerm('');
+              setCurrentPage(1);
+            }}
+            placeholder="Search job, company, recruiter, email..."
+          />
 
           {/* Work Mode Dropdown */}
-          <div className="relative min-w-[130px]">
-            <select
-              value={workModeFilter}
-              onChange={(e) => {
-                setWorkModeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
-            >
-              <option value="All work modes">All work modes</option>
-              <option value="Remote">Remote</option>
-              <option value="Hybrid">Hybrid</option>
-              <option value="On-site">On-site</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[130px]"
+            value={workModeFilter}
+            onChange={(val) => {
+              setWorkModeFilter(val);
+              setCurrentPage(1);
+            }}
+            placeholder="All work modes"
+            placeholderValue="All work modes"
+            options={WORK_MODE_OPTIONS}
+          />
 
           {/* Post Type Dropdown */}
-          <div className="relative min-w-[120px]">
-            <select
-              value={postTypeFilter}
-              onChange={(e) => {
-                setPostTypeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
-            >
-              <option value="All post types">All post types</option>
-              <option value="Paid">Paid</option>
-              <option value="Free">Free</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[120px]"
+            value={postTypeFilter}
+            onChange={(val) => {
+              setPostTypeFilter(val);
+              setCurrentPage(1);
+            }}
+            placeholder="All post types"
+            placeholderValue="All post types"
+            options={POST_TYPE_OPTIONS}
+          />
 
           {/* Location Dropdown */}
-          <div className="relative min-w-[125px]">
-            <select
-              value={locationFilter}
-              onChange={(e) => {
-                setLocationFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
-            >
-              <option value="All locations">All locations</option>
-              {locations.map((loc) => (
-                <option key={loc} value={loc}>
-                  {loc}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[125px]"
+            value={locationFilter}
+            onChange={(val) => {
+              setLocationFilter(val);
+              setCurrentPage(1);
+            }}
+            placeholder="All locations"
+            placeholderValue="All locations"
+            options={locations}
+          />
 
           {/* Package Dropdown */}
-          <div className="relative min-w-[125px]">
-            <select
-              value={packageFilter}
-              onChange={(e) => {
-                setPackageFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full appearance-none h-9 pl-3 pr-8 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#005DF6]/15 focus:border-[#005DF6] transition-all cursor-pointer shadow-2xs font-normal"
-            >
-              <option value="All packages">All packages</option>
-              <option value="> 15 LPA">&gt; 15 LPA</option>
-              <option value="<= 15 LPA">&lt;= 15 LPA</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[125px]"
+            value={packageFilter}
+            onChange={(val) => {
+              setPackageFilter(val);
+              setCurrentPage(1);
+            }}
+            placeholder="All packages"
+            placeholderValue="All packages"
+            options={PACKAGE_OPTIONS}
+          />
 
           {/* Creation Date Range Picker with Presets & Clear */}
           <div className="w-[190px] sm:w-[210px]">

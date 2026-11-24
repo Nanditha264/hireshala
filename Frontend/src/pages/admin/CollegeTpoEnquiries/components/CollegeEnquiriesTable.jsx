@@ -1,5 +1,18 @@
-import { Search, ChevronDown, ArrowDownToLine } from "lucide-react";
-import ViewButton from "../../../../components/admin/common/ViewButton";
+import {
+  ViewButton,
+  AdminSearchBar,
+  AdminSelect,
+  ExportButton,
+} from "../../../../components/admin/common";
+
+const STATUS_OPTIONS = ["New", "In Progress", "Contacted"];
+const REQUIREMENT_OPTIONS = [
+  "Campus Placement",
+  "Internship",
+  "Career Program",
+  "Industry Workshop",
+  "Other",
+];
 
 export default function CollegeEnquiriesTable({
   enquiries = [],
@@ -65,88 +78,51 @@ export default function CollegeEnquiriesTable({
       <div className="p-4 sm:p-5 pt-3">
         <div className="flex flex-wrap lg:flex-nowrap items-center gap-2.5">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[220px]">
-            <Search
-              size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search college, TPO, email or city..."
-              className="w-full h-9 text-xs pl-8 pr-3 rounded-xl border border-slate-200/90 bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all text-slate-700"
-            />
-          </div>
+          <AdminSearchBar
+            className="flex-1 min-w-[220px]"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onClear={() => onSearchChange("")}
+            placeholder="Search college, TPO, email or city..."
+          />
 
           {/* Status Dropdown */}
-          <div className="relative min-w-[130px]">
-            <select
-              value={statusFilter}
-              onChange={(e) => onStatusFilterChange(e.target.value)}
-              className="w-full h-9 appearance-none text-xs pl-3 pr-7 rounded-xl border border-slate-200/90 bg-white text-slate-700 font-normal focus:outline-none focus:border-[#2563EB] cursor-pointer"
-            >
-              <option value="All">All statuses</option>
-              <option value="New">New</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Contacted">Contacted</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[130px]"
+            value={statusFilter}
+            onChange={onStatusFilterChange}
+            placeholder="All statuses"
+            placeholderValue="All"
+            options={STATUS_OPTIONS}
+          />
 
           {/* Requirements Dropdown */}
-          <div className="relative min-w-[150px]">
-            <select
-              value={requirementFilter}
-              onChange={(e) => onRequirementFilterChange(e.target.value)}
-              className="w-full h-9 appearance-none text-xs pl-3 pr-7 rounded-xl border border-slate-200/90 bg-white text-slate-700 font-normal focus:outline-none focus:border-[#2563EB] cursor-pointer"
-            >
-              <option value="All">All requirements</option>
-              <option value="Campus Placement">Campus Placement</option>
-              <option value="Internship">Internship</option>
-              <option value="Career Program">Career Program</option>
-              <option value="Industry Workshop">Industry Workshop</option>
-              <option value="Other">Other</option>
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[150px]"
+            value={requirementFilter}
+            onChange={onRequirementFilterChange}
+            placeholder="All requirements"
+            placeholderValue="All"
+            options={REQUIREMENT_OPTIONS}
+          />
 
           {/* States Dropdown */}
-          <div className="relative min-w-[125px]">
-            <select
-              value={stateFilter}
-              onChange={(e) => onStateFilterChange(e.target.value)}
-              className="w-full h-9 appearance-none text-xs pl-3 pr-7 rounded-xl border border-slate-200/90 bg-white text-slate-700 font-normal focus:outline-none focus:border-[#2563EB] cursor-pointer"
-            >
-              <option value="All">All states</option>
-              {states.map((st) => (
-                <option key={st} value={st}>
-                  {st}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={13}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-            />
-          </div>
+          <AdminSelect
+            className="min-w-[125px]"
+            value={stateFilter}
+            onChange={onStateFilterChange}
+            placeholder="All states"
+            placeholderValue="All"
+            options={states}
+          />
 
           {/* Export CSV Button */}
           {onExportCSV && (
-            <button
-              type="button"
+            <ExportButton
               onClick={onExportCSV}
-              className="flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 transition-colors shrink-0 shadow-2xs cursor-pointer whitespace-nowrap ml-auto"
-            >
-              <ArrowDownToLine size={13} className="text-slate-500" />
-              Export CSV
-            </button>
+              label="Export CSV"
+              className="ml-auto"
+            />
           )}
         </div>
       </div>

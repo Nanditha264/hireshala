@@ -1,7 +1,8 @@
 import { memo, useState, useMemo, useEffect } from "react";
-import { Search, Download, ChevronDown, RotateCcw, X, Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import { AdminSearchBar, AdminSelect, ExportButton } from "../../../../components/admin/common";
 import { HR_STATUS_OPTIONS } from "../data/mockManagedHiringData";
 
 const HrAccountListTable = memo(function HrAccountListTable({
@@ -125,66 +126,37 @@ const HrAccountListTable = memo(function HrAccountListTable({
             </button>
           )}
 
-          <button
-            type="button"
+          <ExportButton
             onClick={() => onExport && onExport(filteredAccounts)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200/90 hover:bg-slate-50 hover:border-slate-300 rounded-lg text-xs font-normal text-slate-700 shadow-2xs transition-all cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span>Export Data</span>
-          </button>
+            label="Export Data"
+          />
         </div>
       </div>
 
       {/* Local Search & Filter Toolbar */}
       <div className="p-3.5 sm:p-4 border-b border-slate-100 bg-[#FAFBFD] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Search bar */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
+        <div className="flex-1 max-w-md">
+          <AdminSearchBar
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery("")}
             placeholder="Search name, HR ID, email or mobile..."
-            className="w-full h-9 pl-9 pr-8 rounded-lg bg-white border border-slate-200 text-xs font-normal text-slate-700 placeholder:text-slate-400 outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all shadow-2xs"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-              title="Clear search"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
         </div>
 
         {/* Filter controls */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Status selector */}
-          <div className="relative">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className={`appearance-none h-9 pl-3 pr-8 rounded-lg text-xs font-normal transition-all shadow-2xs cursor-pointer outline-none ${statusFilter !== "All statuses"
-                  ? "bg-blue-50/70 border border-[#005DF6]/40 text-[#005DF6] font-medium"
-                  : "bg-white border border-slate-200 text-slate-600 hover:border-slate-300"
-                }`}
-            >
-              {HR_STATUS_OPTIONS.map((st) => (
-                <option key={st} value={st} className="text-slate-700 bg-white">
-                  {st === "All statuses" ? "Status: All" : `Status: ${st}`}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className={`w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors ${statusFilter !== "All statuses"
-                  ? "text-[#005DF6]"
-                  : "text-slate-400"
-                }`}
-            />
-          </div>
+          <AdminSelect
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={HR_STATUS_OPTIONS.map((st) => ({
+              value: st,
+              label: st === "All statuses" ? "Status: All" : `Status: ${st}`,
+            }))}
+            selectClassName={statusFilter !== "All statuses" ? "!bg-blue-50/70 !border-[#005DF6]/40 !text-[#005DF6] font-medium" : ""}
+          />
 
           {/* Reset filter button */}
           <button

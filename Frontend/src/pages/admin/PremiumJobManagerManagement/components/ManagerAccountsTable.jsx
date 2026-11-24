@@ -1,12 +1,14 @@
 import { useState, useMemo } from "react";
-import { Search, ChevronDown, X, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import ManagerPagination from "./ManagerPagination";
+import { AdminSearchBar, AdminSelect, ExportButton } from "../../../../components/admin/common";
 
 export default function ManagerAccountsTable({
   managers = [],
   hrAccounts = [],
   onViewManager,
   onEditManager,
+  onExport,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -77,46 +79,34 @@ export default function ManagerAccountsTable({
     <div className="w-full bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden font-['Inter',sans-serif]">
       {/* Top Search & Filter Bar */}
       <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white">
-        <div className="relative w-full sm:max-w-md">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
-          />
-          <input
-            type="text"
-            placeholder="Search manager name, ID, email or mobile..."
+        <div className="w-full sm:max-w-md">
+          <AdminSearchBar
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
+            onClear={() => setSearchTerm("")}
+            placeholder="Search manager name, ID, email or mobile..."
           />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
-              title="Clear search"
-            >
-              <X size={14} />
-            </button>
-          )}
         </div>
 
         <div className="w-full sm:w-auto flex items-center justify-end gap-2.5">
-          <div className="relative w-full sm:w-44">
-            <select
+          <div className="w-full sm:w-44">
+            <AdminSelect
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full appearance-none pl-3 pr-8 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-lg text-slate-700 font-medium focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs"
-            >
-              <option value="all">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-            </select>
-            <ChevronDown
-              size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+              onChange={setStatusFilter}
+              options={[
+                { value: "all", label: "All Statuses" },
+                { value: "active", label: "Active" },
+                { value: "inactive", label: "Inactive" },
+              ]}
             />
           </div>
+
+          {onExport && (
+            <ExportButton
+              onClick={onExport}
+              label="Export CSV"
+            />
+          )}
 
           {hasActiveFilters && (
             <button

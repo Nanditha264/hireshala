@@ -40,9 +40,16 @@ const matchesChoice = (value, filter, allLabel) =>
 
 /** Inclusive YYYY-MM-DD range on the account creation date. */
 export const matchesCreationDate = (recruiter, startDate, endDate) => {
-  const created = recruiter.accountCreationDate || '';
-  if (startDate && created < startDate) return false;
-  if (endDate && created > endDate) return false;
+  const raw = recruiter.accountCreationDate || recruiter.createdAt || recruiter.joiningDate || '';
+  if (!startDate && !endDate) return true;
+  if (!raw) return false;
+
+  const created = String(raw).slice(0, 10);
+  const start = startDate ? String(startDate).slice(0, 10) : '';
+  const end = endDate ? String(endDate).slice(0, 10) : '';
+
+  if (start && created < start) return false;
+  if (end && created > end) return false;
   return true;
 };
 

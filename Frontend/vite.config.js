@@ -54,10 +54,7 @@ export default defineConfig({
               return "vendor-react";
             }
 
-            if (
-              id.includes("lucide-react") ||
-              id.includes("react-icons")
-            ) {
+            if (id.includes("lucide-react")) {
               return "vendor-icons";
             }
 

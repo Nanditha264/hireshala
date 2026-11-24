@@ -1,5 +1,6 @@
 import { memo } from "react";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
+import ExportButton from "../../../../components/admin/common/ExportButton";
 
 const TicketTable = ({
   tickets = [],
@@ -9,11 +10,25 @@ const TicketTable = ({
   onPageChange,
   onRowsPerPageChange,
   onSelectTicket,
+  onExport,
 }) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
   return (
     <div className="font-['Inter',sans-serif]">
+      {/* Table Header Bar with Export */}
+      <div className="flex items-center justify-between pb-3 pt-1 border-b border-[#F1F5F9] mb-3">
+        <h3 className="text-sm font-semibold text-[#0F172A]">
+          Tickets List ({totalItems})
+        </h3>
+        {onExport && (
+          <ExportButton
+            onClick={onExport}
+            label="Export Tickets"
+          />
+        )}
+      </div>
+
       {/* Table Scrollable Container */}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1700px]">

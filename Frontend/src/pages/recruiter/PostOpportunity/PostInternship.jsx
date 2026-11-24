@@ -204,9 +204,13 @@ const saveInternshipOpportunity = async (editItem, isEditing, payload) => {
   return await createInternship(payload);
 };
 
-export default function PostInternship() {
+export default function PostInternship({ isManagedHiring: isManagedProp } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
+  const isManagedHiring = isManagedProp ?? (location.pathname.startsWith('/recruiter-manage-hiring') || location.pathname.startsWith('/premium-hr-recruiter'));
+  const basePath = isManagedHiring
+    ? (location.pathname.startsWith('/premium-hr-recruiter') ? '/premium-hr-recruiter' : '/recruiter-manage-hiring')
+    : '/recruiter';
   const editItem = location.state?.editItem || null;
   const isEditing = Boolean(editItem);
   const postingQuota = usePostingQuota();
@@ -358,7 +362,7 @@ export default function PostInternship() {
 
   const handleTabChange = (tab) => {
     if (tab === 'jobs' || tab === 'job') {
-      navigate('/recruiter/post-job');
+      navigate(isManagedHiring ? `${basePath}/job-post` : '/recruiter/post-job');
     } else {
       setActiveTab('internship');
     }
@@ -376,7 +380,7 @@ export default function PostInternship() {
       const res = await saveInternshipOpportunity(editItem, isEditing, payload);
       if (res.success) {
         toast.success('Internship draft saved successfully!');
-        navigate('/recruiter/internships');
+        navigate(isManagedHiring ? `${basePath}/internships` : '/recruiter/internships');
       } else {
         toast.error(res.message || 'Failed to save draft.');
       }
@@ -434,6 +438,10 @@ export default function PostInternship() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateInternshipForm()) return;
+    if (isManagedHiring) {
+      await handlePublishWithPlan(postingPlan);
+      return;
+    }
     // Open Publishing Plan Modal
     setIsPlanModalOpen(true);
   };
@@ -582,7 +590,7 @@ export default function PostInternship() {
       <RecuriterNavbar toggleSidebar={() => { }} />
 
       <div className="w-full">
-        <BackButton />
+        <BackButton to={isManagedHiring ? `${basePath}/internships` : '/recruiter/internships'} />
 
         <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
@@ -1065,7 +1073,7 @@ export default function PostInternship() {
               opportunityType="Internship"
               postingPlan={postingPlan}
               onSaveDraft={handleSaveDraft}
-              onCancel={() => navigate('/recruiter/internships')}
+              onCancel={() => navigate(isManagedHiring ? `${basePath}/internships` : '/recruiter/internships')}
               isSavingDraft={isSavingDraft}
               isSubmitting={submitting}
               showSummary={false}
@@ -1074,23 +1082,30 @@ export default function PostInternship() {
         </main>
       </div>
 
-      <PublishingPlanModal
-        isOpen={isPlanModalOpen}
-        onClose={() => setIsPlanModalOpen(false)}
-        onSelectPlan={handlePublishWithPlan}
-        opportunityType="internship"
-        isSubmitting={submitting}
-        usedCount={postingQuota.used}
-        remainingCount={postingQuota.remaining}
-        freeLimit={postingQuota.total}
-        selectedPlan={postingPlan}
-      />
+      {!isManagedHiring && (
+        <PublishingPlanModal
+          isOpen={isPlanModalOpen}
+          onClose={() => setIsPlanModalOpen(false)}
+          onSelectPlan={handlePublishWithPlan}
+          opportunityType="internship"
+          isSubmitting={submitting}
+          usedCount={postingQuota.used}
+          remainingCount={postingQuota.remaining}
+          freeLimit={postingQuota.total}
+          selectedPlan={postingPlan}
+        />
+      )}
 
       <UnderReviewModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          navigate(isManagedHiring ? `${basePath}/internships` : '/recruiter/internships');
+        }}
         title={formData.title}
         type="Internship"
+        dashboardPath={isManagedHiring ? `${basePath}/dashboard` : "/recruiter/dashboard"}
+        viewPostingPath={isManagedHiring ? `${basePath}/internships` : "/recruiter/internships"}
       />
     </div>
   );

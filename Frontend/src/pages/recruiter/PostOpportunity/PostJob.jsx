@@ -158,9 +158,13 @@ const getInitialJobData = (editItem) => {
   };
 };
 
-export default function PostJob() {
+export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
+  const isManagedHiring = isManagedProp ?? (location.pathname.startsWith('/recruiter-manage-hiring') || location.pathname.startsWith('/premium-hr-recruiter'));
+  const basePath = isManagedHiring
+    ? (location.pathname.startsWith('/premium-hr-recruiter') ? '/premium-hr-recruiter' : '/recruiter-manage-hiring')
+    : '/recruiter';
 
   // Page & API States
   const postingQuota = usePostingQuota();
@@ -388,7 +392,7 @@ export default function PostJob() {
       const res = await saveJobOpportunity(editingJobId, payload);
       if (res.success) {
         toast.success("Job draft saved successfully!");
-        navigate("/recruiter/jobs");
+        navigate(isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs");
       } else {
         toast.error(res.message || res.error?.message || "Failed to save draft.");
       }
@@ -450,6 +454,10 @@ export default function PostJob() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validateJobForm()) return;
+    if (isManagedHiring) {
+      await handlePublishWithPlan(postingPlan);
+      return;
+    }
     // Open Publishing Plan Modal
     setIsPlanModalOpen(true);
   };
@@ -592,7 +600,7 @@ export default function PostJob() {
       <RecuriterNavbar toggleSidebar={() => {}} />
 
       <div className="w-full">
-        <BackButton />
+        <BackButton to={isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs"} />
 
         <main className="w-full max-w-[430px] sm:max-w-[1142px] mx-auto px-3 sm:px-4 md:px-0 mt-0">
           <PageHeader
@@ -1111,26 +1119,30 @@ export default function PostJob() {
         </main>
       </div>
 
-      <PublishingPlanModal
-        isOpen={isPlanModalOpen}
-        onClose={() => setIsPlanModalOpen(false)}
-        onSelectPlan={handlePublishWithPlan}
-        opportunityType="job"
-        isSubmitting={isSubmitting}
-        usedCount={postingQuota.used}
-        remainingCount={postingQuota.remaining}
-        freeLimit={postingQuota.total}
-        selectedPlan={postingPlan}
-      />
+      {!isManagedHiring && (
+        <PublishingPlanModal
+          isOpen={isPlanModalOpen}
+          onClose={() => setIsPlanModalOpen(false)}
+          onSelectPlan={handlePublishWithPlan}
+          opportunityType="job"
+          isSubmitting={isSubmitting}
+          usedCount={postingQuota.used}
+          remainingCount={postingQuota.remaining}
+          freeLimit={postingQuota.total}
+          selectedPlan={postingPlan}
+        />
+      )}
 
       <UnderReviewModal
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
-          navigate("/recruiter/jobs");
+          navigate(isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs");
         }}
         title={formData.jobTitle}
         type="Job"
+        dashboardPath={isManagedHiring ? `${basePath}/dashboard` : "/recruiter/dashboard"}
+        viewPostingPath={isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs"}
       />
     </div>
   );

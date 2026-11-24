@@ -189,16 +189,16 @@ export default function StudentPortalRoute() {
             {/* 2. Career Support */}
             <Route path="career-support" element={<CareerGuidance />} />
             <Route
-              path="career-support/enrolled"
-              element={<CareerSupportDashboard />}
-            />
-            <Route
               path="career-support/dashboard"
               element={<CareerSupportDashboard />}
             />
             <Route
+              path="career-support/enrolled"
+              element={<Navigate to="../dashboard" replace />}
+            />
+            <Route
               path="career-support/booking"
-              element={<CareerSupportDashboard />}
+              element={<Navigate to="../dashboard" replace />}
             />
 
             {/* 3. Applications */}
@@ -212,22 +212,6 @@ export default function StudentPortalRoute() {
 
             {/* 5. Premium Programs */}
             <Route
-              path="go-premium"
-              element={<PlaceholderBlankPage pageName="go premium" />}
-            />
-            <Route
-              path="go-premium/internship-program"
-              element={<StudentInternshipProgram />}
-            />
-            <Route
-              path="go-premium/internship-program/enrolled"
-              element={<InternshipEnrollmentDashboard />}
-            />
-            <Route
-              path="go-premium/corporate-launchpad"
-              element={<CorporateLaunchpad />}
-            />
-            <Route
               path="internship-program"
               element={<StudentInternshipProgram />}
             />
@@ -237,7 +221,7 @@ export default function StudentPortalRoute() {
             />
             <Route
               path="internship-enrollment"
-              element={<InternshipEnrollmentDashboard />}
+              element={<Navigate to="../internship-program/enrolled" replace />}
             />
             <Route
               path="corporate-launchpad"
@@ -246,6 +230,22 @@ export default function StudentPortalRoute() {
             <Route
               path="premium/internship-program/apply"
               element={<PremiumInternshipApplicationForm />}
+            />
+            <Route
+              path="go-premium"
+              element={<Navigate to="internship-program" replace />}
+            />
+            <Route
+              path="go-premium/internship-program"
+              element={<Navigate to="../internship-program" replace />}
+            />
+            <Route
+              path="go-premium/internship-program/enrolled"
+              element={<Navigate to="../internship-program/enrolled" replace />}
+            />
+            <Route
+              path="go-premium/corporate-launchpad"
+              element={<Navigate to="../corporate-launchpad" replace />}
             />
 
             {/* 6. Canonical Opportunities Routes */}

@@ -566,7 +566,7 @@ export default React.memo(function DateRangePickerPopover({
             openUpward ? "bottom-full mb-2" : "top-full mt-2"
           } ${
             alignRight ? "right-0" : "left-0"
-          } p-3.5 sm:p-4 w-[310px] sm:w-[330px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 select-none z-[999] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
+          } p-3.5 sm:p-4 w-[350px] sm:w-[370px] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 select-none z-[999] max-h-[85vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Header */}
           <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
@@ -594,7 +594,7 @@ export default React.memo(function DateRangePickerPopover({
           </div>
 
           {/* Quick Presets: 4 x 2 Grid */}
-          <div className="grid grid-cols-4 gap-1 mb-1">
+          <div className="grid grid-cols-4 gap-1.5 mb-1.5">
             {presets.slice(0, 4).map((p) => {
               const isActive = tempStart === p.start && tempEnd === p.end;
               return (
@@ -602,10 +602,10 @@ export default React.memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium transition-all cursor-pointer text-center truncate ${
+                  className={`py-1.5 px-1 rounded-lg text-[10.5px] sm:text-[11px] font-medium transition-all cursor-pointer text-center whitespace-nowrap ${
                     isActive
-                      ? "bg-blue-50 text-[#005DF6] border border-[#005DF6] font-semibold shadow-2xs"
-                      : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
+                      ? "bg-[#005DF6] text-white border border-[#005DF6] font-semibold shadow-xs"
+                      : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300 font-medium"
                   }`}
                 >
                   {p.label}
@@ -613,7 +613,7 @@ export default React.memo(function DateRangePickerPopover({
               );
             })}
           </div>
-          <div className="grid grid-cols-4 gap-1 mb-3">
+          <div className="grid grid-cols-4 gap-1.5 mb-3">
             {presets.slice(4).map((p) => {
               const isActive =
                 p.id === "all"
@@ -624,10 +624,10 @@ export default React.memo(function DateRangePickerPopover({
                   key={p.id}
                   type="button"
                   onClick={(ev) => applyPreset(p, ev)}
-                  className={`py-1.5 px-1 rounded-lg text-[10px] sm:text-[11px] font-medium transition-all cursor-pointer text-center truncate ${
+                  className={`py-1.5 px-1 rounded-lg text-[10.5px] sm:text-[11px] font-medium transition-all cursor-pointer text-center whitespace-nowrap ${
                     isActive
-                      ? "bg-blue-50 text-[#005DF6] border border-[#005DF6] font-semibold shadow-2xs"
-                      : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300"
+                      ? "bg-[#005DF6] text-white border border-[#005DF6] font-semibold shadow-xs"
+                      : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 hover:border-slate-300 font-medium"
                   }`}
                 >
                   {p.label}
