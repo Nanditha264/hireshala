@@ -21,15 +21,15 @@ const Badge = memo(function Badge({
         ) : (
           <>
             {/* Posted Directly Purple Clipboard Icon */}
-            <svg viewBox="0 0 24 24" fill="none" className="w-4.5 h-4.5 flex-shrink-0">
+            {/* <svg viewBox="0 0 24 24" fill="none" className="w-4.5 h-4.5 flex-shrink-0">
               <rect x="4" y="5" width="16" height="15" rx="2" stroke="#7368C8" strokeWidth="2" />
               <path d="M16 3H8V6H16V3Z" fill="#7368C8" />
               <path d="M8 10H16" stroke="#7368C8" strokeWidth="2" strokeLinecap="round" />
               <path d="M8 14H14" stroke="#7368C8" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-            <span className="font-inter font-bold text-[10px] text-[#7368C8] uppercase tracking-wide">
+            </svg> */}
+            {/* <span className="font-inter font-bold text-[10px] text-[#7368C8] uppercase tracking-wide">
               Posted Directly by Company
-            </span>
+            </span> */}
           </>
         )}
       </div>

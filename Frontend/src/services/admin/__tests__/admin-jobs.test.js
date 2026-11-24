@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PrivateApi from '../../../utils/privateApi';
-import { getAdminJobs, updateAdminJobStatus } from '../admin-jobs';
+import { getAdminJobs, updateAdminJobStatus, getAdminJobApplicants } from '../admin-jobs';
 
 vi.mock('../../../utils/privateApi', () => ({
   default: {
@@ -65,5 +65,35 @@ describe('admin-jobs service', () => {
       expect(res.success).toBe(false);
       expect(res.message).toBe('Recruiter must be approved first.');
     });
+  });
+});
+
+describe('getAdminJobApplicants', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('requests the applicants of one job and skips the global error toast', async () => {
+    PrivateApi.get.mockResolvedValue({
+      data: { data: { applicants: [{ id: 'a1' }], summary: { total: 1 } } },
+    });
+
+    const res = await getAdminJobApplicants('job1');
+
+    expect(PrivateApi.get).toHaveBeenCalledWith('/admin/jobs/job1/applications', {
+      skipToast: true,
+    });
+    expect(res.success).toBe(true);
+    expect(res.data.data.applicants).toHaveLength(1);
+  });
+
+  it('returns an error response when the request fails', async () => {
+    PrivateApi.get.mockRejectedValue({ response: { data: { message: 'Job not found' } } });
+
+    const res = await getAdminJobApplicants('missing');
+
+    expect(res.success).toBe(false);
+    expect(res.message).toBe('Job not found');
   });
 });

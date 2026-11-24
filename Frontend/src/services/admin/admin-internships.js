@@ -40,3 +40,21 @@ export async function updateAdminInternshipStatus(internshipId, status) {
     return ApiResponseMessage.err(error);
   }
 }
+
+/**
+ * Fetch the real applicants (and status counts) of one internship for the admin.
+ * Endpoint: GET /api/v1/admin/internship-list/:id/applications
+ * @param {string} internshipId
+ */
+export async function getAdminInternshipApplicants(internshipId) {
+  try {
+    const response = await PrivateApi.get(
+      `/admin/internship-list/${internshipId}/applications`,
+      { skipToast: true },
+    );
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to fetch applicants for internship ${internshipId}:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}

@@ -8,6 +8,8 @@ import {
   exportJobDataController,
 } from "../controllers/job-management.controller.js";
 
+import { getJobApplicantsController } from "../controllers/job-applicants.controller.js";
+
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
 import {
@@ -97,6 +99,21 @@ router.get(
   "/:jobId",
   validateJobParams,
   getJobByIdController
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/jobs/{jobId}/applications:
+ *   get:
+ *     summary: Get the real applicants of a job
+ *     tags: [Admin Job Management]
+ *     security:
+ *       - bearerAuth: []
+ */
+router.get(
+  "/:jobId/applications",
+  validateJobParams,
+  getJobApplicantsController
 );
 
 /**

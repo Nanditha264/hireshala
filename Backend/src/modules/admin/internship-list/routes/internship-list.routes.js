@@ -6,6 +6,8 @@ import {
   updateAdminInternshipStatusController,
 } from "../controllers/internship-list.controller.js";
 
+import { getInternshipApplicantsController } from "../controllers/internship-applicants.controller.js";
+
 import {
   validateAdminInternshipListQuery,
   validateAdminInternshipParams,
@@ -181,7 +183,17 @@ router.get(
 );
 
 /* -------------------------------------------------------------------------- */
-/* 3. UPDATE ADMIN INTERNSHIP STATUS                                          */
+/* GET REAL APPLICANTS OF AN INTERNSHIP                                       */
+/* -------------------------------------------------------------------------- */
+
+router.get(
+  "/:id/applications",
+  validateAdminInternshipParams,
+  getInternshipApplicantsController,
+);
+
+/* -------------------------------------------------------------------------- */
+/* 3. UPDATE ADMIN INTERNSHIP STATUS                                         */
 /* -------------------------------------------------------------------------- */
 
 /**

@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PrivateApi from '../../../utils/privateApi';
-import { getAdminInternships, updateAdminInternshipStatus } from '../admin-internships';
+import {
+  getAdminInternships,
+  updateAdminInternshipStatus,
+  getAdminInternshipApplicants,
+} from '../admin-internships';
 
 vi.mock('../../../utils/privateApi', () => ({
   default: {
@@ -65,5 +69,35 @@ describe('admin-internships service', () => {
       expect(res.success).toBe(false);
       expect(res.message).toBe('Recruiter must be approved first.');
     });
+  });
+});
+
+describe('getAdminInternshipApplicants', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('requests the applicants of one internship and skips the global error toast', async () => {
+    PrivateApi.get.mockResolvedValue({
+      data: { data: { applicants: [{ id: 'a1' }], summary: { total: 1 } } },
+    });
+
+    const res = await getAdminInternshipApplicants('int1');
+
+    expect(PrivateApi.get).toHaveBeenCalledWith('/admin/internship-list/int1/applications', {
+      skipToast: true,
+    });
+    expect(res.success).toBe(true);
+    expect(res.data.data.applicants).toHaveLength(1);
+  });
+
+  it('returns an error response when the request fails', async () => {
+    PrivateApi.get.mockRejectedValue({ response: { data: { message: 'Internship not found' } } });
+
+    const res = await getAdminInternshipApplicants('missing');
+
+    expect(res.success).toBe(false);
+    expect(res.message).toBe('Internship not found');
   });
 });

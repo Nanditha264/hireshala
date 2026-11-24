@@ -6,6 +6,7 @@ import ApplicationsModal from './ApplicationsModal';
 import CommonPagination from '../../../../components/admin/common/CommonPagination';
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
 import ViewButton from '../../../../components/admin/common/ViewButton';
+import ApplicationsCountButton from '../../../../components/admin/common/ApplicationsCountButton';
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -266,7 +267,7 @@ export default function InternshipTable({
         item.postType || '',
         item.postedDate || '',
         item.status || '',
-        item.activity?.totalApplications ?? 0,
+        item.application ?? item.activity?.totalApplications ?? 0,
         item.activity?.selected ?? 0,
         item.activity?.rejected ?? 0,
         item.activity?.pendingInterview ?? 0,
@@ -598,7 +599,7 @@ export default function InternshipTable({
               <th className="px-3 py-3 text-center min-w-[90px] whitespace-nowrap">Post Type</th>
               <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">Date Posted</th>
               <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Status</th>
-              <th className="px-3 py-3 text-left min-w-[220px] whitespace-nowrap">Applications / Activity</th>
+              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Applications</th>
               <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">Action</th>
             </tr>
           </thead>
@@ -699,19 +700,11 @@ export default function InternshipTable({
                     </td>
 
                     {/* 14. APPLICATIONS / ACTIVITY */}
-                    <td className="px-3 py-2.5 text-left whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-slate-500 font-normal leading-tight">
-                          {item.activity?.totalApplications ?? 0} apps
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenApplicationsModal(item)}
-                          className="px-2.5 py-1 rounded-lg bg-[#005DF6] hover:bg-[#0048C0] text-white text-[10px] font-normal shadow-2xs transition-colors cursor-pointer"
-                        >
-                          Applications
-                        </button>
-                      </div>
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                      <ApplicationsCountButton
+                        total={item.application ?? item.activity?.totalApplications ?? 0}
+                        onClick={() => handleOpenApplicationsModal(item)}
+                      />
                     </td>
 
                     {/* 15. ACTION */}
