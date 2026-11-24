@@ -6,6 +6,7 @@ import {
   getRecruiterPostedJobs,
   updateJob,
   deleteJob,
+  RecruiterDashboardStats,
 } from "../../../../services/recuriter/recruiter-job";
 import {
   getRecruiterPostedInternships,
@@ -28,6 +29,67 @@ import {
   parseFieldString,
   getItemTimestamp,
 } from "./dashboardHelpers";
+
+const getOpportunityStatus = (item) => {
+  const raw = String(item.status || "").toUpperCase();
+  if (raw === "CLOSED" || raw === "EXPIRED") return "Closed";
+  if (raw.includes("REVIEW")) return "Under Review";
+  if (raw === "DRAFT") return "Draft";
+  if (raw.includes("REJECT")) return "Rejected";
+  return "Active";
+};
+
+const extractList = (result, key) => {
+  if (result.status !== "fulfilled" || !result.value?.success) return [];
+  const data = result.value.data?.data || result.value.data || {};
+  if (Array.isArray(data[key])) return data[key];
+  return Array.isArray(data) ? data : [];
+};
+
+const extractStats = (result) => {
+  if (result.status !== "fulfilled" || !result.value?.success) return null;
+  return result.value.data?.data || result.value.data || null;
+};
+
+const mapOpportunity = (item, isInternship) => ({
+  id: item._id || item.id,
+  _id: item._id || item.id,
+  title: parseFieldString(
+    item.title || (isInternship ? item.roleTitle : item.jobTitle),
+    "Untitled Opportunity"
+  ),
+  type: isInternship ? "Internship" : "Job",
+  status: getOpportunityStatus(item),
+  rawStatus: String(item.status || "").toUpperCase(),
+  department: parseFieldString(item.department || item.category, ""),
+  location: parseLocationString(item.location),
+  workMode: parseFieldString(item.workMode || item.mode, isInternship ? "Remote" : "Hybrid"),
+  applicationsCount:
+    item.applicationsCount ??
+    item.applicationCount ??
+    item.applicantsCount ??
+    item.totalApplicants ??
+    0,
+  isInternship,
+  plan: item.plan || item.postingPlan,
+  isPaid: Boolean(item.isPaid),
+  rawItem: item,
+  createdAt: item.createdAt || item.datePosted || item.updatedAt,
+});
+
+const buildDashboardStats = (opportunities, appStats, dashboardStats) => ({
+  activeOpportunities: opportunities.filter(
+    (o) => String(o.status || "").toLowerCase() === "active"
+  ).length,
+  totalApplications:
+    appStats?.totalApplicant ??
+    appStats?.totalApplicants ??
+    appStats?.totalApplications ??
+    opportunities.reduce((acc, curr) => acc + (curr.applicationsCount || 0), 0),
+  shortlisted: appStats?.shortlisted ?? appStats?.shortlistedApplicants ?? 0,
+  selected: appStats?.selected ?? appStats?.hired ?? appStats?.interview ?? 0,
+  deletedOpportunities: dashboardStats?.deletedOpportunities ?? 0,
+});
 
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
@@ -64,149 +126,27 @@ const RecuriterDashboard = () => {
         setLoading(true);
       }
 
-      const [jobsRes, internshipsRes, appStatsRes] = await Promise.allSettled([
+      const results = await Promise.allSettled([
         getRecruiterPostedJobs({ limit: 20 }),
         getRecruiterPostedInternships({ limit: 20 }),
         getRecruiterApplicationStats(),
+        RecruiterDashboardStats(),
       ]);
+      const jobs = extractList(results[0], "jobs");
+      const internships = extractList(results[1], "internships");
+      const opportunities = [
+        ...jobs.map((item) => mapOpportunity(item, false)),
+        ...internships.map((item) => mapOpportunity(item, true)),
+      ].sort((a, b) => getItemTimestamp(b) - getItemTimestamp(a));
 
-      let jobsList = [];
-      if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
-        const jData = jobsRes.value.data?.data || jobsRes.value.data || {};
-        jobsList = Array.isArray(jData.jobs)
-          ? jData.jobs
-          : Array.isArray(jData)
-            ? jData
-            : [];
-      }
-
-      let internList = [];
-      if (internshipsRes.status === "fulfilled" && internshipsRes.value?.success) {
-        const iData =
-          internshipsRes.value.data?.data || internshipsRes.value.data || {};
-        internList = Array.isArray(iData.internships)
-          ? iData.internships
-          : Array.isArray(iData)
-            ? iData
-            : [];
-      }
-
-      const getOpportunityStatus = (item) => {
-        const raw = String(item.status || "").toUpperCase();
-        if (raw === "CLOSED" || raw === "EXPIRED") return "Closed";
-        if (raw.includes("REVIEW")) return "Under Review";
-        if (raw === "DRAFT") return "Draft";
-        if (raw.includes("REJECT")) return "Rejected";
-        return "Active";
-      };
-
-      const mappedJobs = jobsList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.jobTitle,
-            "Untitled Opportunity"
-          ),
-          type: "Job",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            ""
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicationCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
-          isInternship: false,
-          plan: item.plan || item.postingPlan,
-          isPaid: Boolean(item.isPaid),
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
-      });
-
-      const mappedInternships = internList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.roleTitle,
-            "Untitled Opportunity"
-          ),
-          type: "Internship",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            ""
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Remote"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicationCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
-          isInternship: true,
-          plan: item.plan || item.postingPlan,
-          isPaid: Boolean(item.isPaid),
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
-      });
-
-      const combined = [...mappedJobs, ...mappedInternships].sort(
-        (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
+      setOpportunities(opportunities);
+      setStats(
+        buildDashboardStats(
+          opportunities,
+          extractStats(results[2]),
+          extractStats(results[3])
+        )
       );
-
-      let appStatsData = null;
-      if (appStatsRes.status === "fulfilled" && appStatsRes.value?.success) {
-        appStatsData =
-          appStatsRes.value.data?.data || appStatsRes.value.data || {};
-      }
-
-      // Close/delete status is read from the backend payload only (no local shadow state)
-      const processedOpportunities = combined;
-
-      setOpportunities(processedOpportunities);
-
-      const activeCount = processedOpportunities.filter(
-        (o) => String(o.status || "").toLowerCase() === "active"
-      ).length;
-
-      const totalApps =
-        appStatsData?.totalApplicant ??
-        appStatsData?.totalApplicants ??
-        appStatsData?.totalApplications ??
-        processedOpportunities.reduce(
-          (acc, curr) => acc + (curr.applicationsCount || 0),
-          0
-        );
-
-      const shortlistedCount =
-        appStatsData?.shortlisted ??
-        appStatsData?.shortlistedApplicants ??
-        0;
-
-      const selectedCount =
-        appStatsData?.selected ??
-        appStatsData?.hired ??
-        appStatsData?.interview ??
-        0;
-
-      setStats({
-        activeOpportunities: activeCount,
-        totalApplications: totalApps,
-        shortlisted: shortlistedCount,
-        selected: selectedCount,
-      });
 
       if (isManual) {
         toast.success("Dashboard data updated");
@@ -219,6 +159,7 @@ const RecuriterDashboard = () => {
         totalApplications: 0,
         shortlisted: 0,
         selected: 0,
+        deletedOpportunities: 0,
       });
       if (isManual) {
         toast.error("Failed to refresh data");
@@ -388,12 +329,7 @@ const RecuriterDashboard = () => {
           )
         );
 
-        if (wasActive) {
-          setStats((prev) => ({
-            ...prev,
-            activeOpportunities: Math.max(0, prev.activeOpportunities - 1),
-          }));
-        }
+        setStats((prev) => ({ ...prev, deletedOpportunities: (prev.deletedOpportunities ?? 0) + 1, activeOpportunities: wasActive ? Math.max(0, prev.activeOpportunities - 1) : prev.activeOpportunities }));
 
         toast.success("Opportunity deleted successfully");
       }

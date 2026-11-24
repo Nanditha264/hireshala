@@ -6,6 +6,7 @@ import {
   getRecruiterPostedJobs,
   updateJob,
   deleteJob,
+  RecruiterDashboardStats,
 } from "../../../../../services/recuriter/recruiter-job";
 import {
   getRecruiterPostedInternships,
@@ -28,6 +29,7 @@ vi.mock("../../../../../services/recuriter/recruiter-job", () => ({
   getRecruiterPostedJobs: vi.fn(),
   updateJob: vi.fn(),
   deleteJob: vi.fn(),
+  RecruiterDashboardStats: vi.fn(),
 }));
 
 vi.mock("../../../../../services/recuriter/recruiter-internship", () => ({
@@ -122,6 +124,9 @@ describe("RecuriterDashboard", () => {
     getRecruiterApplicationStats.mockResolvedValue(
       ok({ totalApplicants: 9, shortlisted: 2, selected: 1 })
     );
+    RecruiterDashboardStats.mockResolvedValue(
+      ok({ deletedOpportunities: 2 })
+    );
   });
 
   describe("A. Loading and mapping", () => {
@@ -180,7 +185,14 @@ describe("RecuriterDashboard", () => {
         totalApplications: 9,
         shortlisted: 2,
         selected: 1,
+        deletedOpportunities: 2,
       });
+    });
+
+    it("defaults deleted count when dashboard stats call fails", async () => {
+      RecruiterDashboardStats.mockRejectedValue(new Error("offline"));
+      await renderDashboard();
+      expect(stats.stats.deletedOpportunities).toBe(0);
     });
 
     it("sums listing counts when the stats call fails", async () => {
@@ -300,6 +312,7 @@ describe("RecuriterDashboard", () => {
       expect(deleteJob).toHaveBeenCalledWith("job1");
       expect(recent.opportunities.map((o) => o.id)).toEqual(["int1"]);
       expect(stats.stats.activeOpportunities).toBe(0);
+      expect(stats.stats.deletedOpportunities).toBe(3);
       expect(toast.success).toHaveBeenCalledWith("Opportunity deleted successfully");
     });
 

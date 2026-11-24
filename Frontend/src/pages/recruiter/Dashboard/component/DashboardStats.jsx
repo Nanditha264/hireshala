@@ -5,6 +5,7 @@ import {
   Users,
   UserCheck,
   CheckCircle2,
+  Trash2,
 } from "lucide-react";
 
 const StatCard = memo(
@@ -21,9 +22,11 @@ const StatCard = memo(
     loading,
     onClick,
   }) => (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className="bg-white rounded-xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer hover:border-blue-200 hover:shadow-xs transition-all"
+      disabled={!onClick}
+      className="w-full text-left bg-white rounded-xl border border-slate-200/90 p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group hover:border-blue-200 hover:shadow-xs transition-all cursor-pointer disabled:cursor-default"
     >
       {/* Top Row: Label */}
       <div className="flex items-center justify-between gap-2">
@@ -42,7 +45,7 @@ const StatCard = memo(
           </span>
         )}
       </div>
-    </div>
+    </button>
   )
 );
 StatCard.displayName = "StatCard";
@@ -102,10 +105,11 @@ const DashboardStats = ({ stats, loading }) => {
       accentGradient: "from-[#059669] to-emerald-400",
       onClick: () => navigate("/recruiter/applications?status=Selected"),
     },
+    { label: "Deleted", value: stats?.deletedOpportunities ?? 0, subtext: "Opportunities", icon: Trash2, iconColor: "text-[#DC2626]", iconBg: "bg-rose-50/90", iconBorder: "border-rose-100", badgeBg: "bg-rose-50", accentGradient: "from-[#DC2626] to-rose-400" },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 w-full">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 md:gap-5 w-full">
       {cards.map((card) => (
         <StatCard
           key={card.label}
