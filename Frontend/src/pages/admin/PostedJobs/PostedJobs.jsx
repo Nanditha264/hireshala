@@ -4,6 +4,7 @@ import StatsSection from './components/StatsSection';
 import JobsTable from './components/JobsTable';
 import { getAdminJobs, updateAdminJobStatus } from '../../../services/admin/admin-jobs';
 import { mapBackendJobs, toBackendJobStatus, toUiJobStatus } from './utils/jobMapper';
+import { isInReviewQueue } from '../../../components/admin/common/opportunityStatusTabs';
 
 const JobsPostListing = () => {
     const [jobs, setJobs] = useState([]);
@@ -64,6 +65,9 @@ const JobsPostListing = () => {
         return true;
     };
 
+    // Items still under review or rejected are handled on the Under Review page.
+    const postedJobs = jobs.filter((job) => !isInReviewQueue(job));
+
     return (
         <div className="w-full max-w-full min-w-0 pb-8 space-y-4">
             {/* Mobile Page Title */}
@@ -84,9 +88,9 @@ const JobsPostListing = () => {
                 </div>
             ) : null}
 
-            <StatsSection jobs={jobs} />
+            <StatsSection jobs={postedJobs} />
             <JobsTable
-                jobs={jobs}
+                jobs={postedJobs}
                 onStatusChange={handleStatusChange}
                 isLoading={isLoading}
             />

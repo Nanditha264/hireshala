@@ -7,6 +7,7 @@ import CommonPagination from '../../../../components/admin/common/CommonPaginati
 import DateRangePickerPopover from '../../../../components/admin/common/DateRangePickerPopover';
 import ViewButton from '../../../../components/admin/common/ViewButton';
 import ApplicationsCountButton from '../../../../components/admin/common/ApplicationsCountButton';
+import { DECIDED_STATUS_TABS } from '../../../../components/admin/common/opportunityStatusTabs';
 
 const STATUS_TABS = [
   { key: 'All', label: 'All' },
@@ -36,6 +37,7 @@ export default function JobsTable({
   jobs = [],
   onStatusChange,
   isLoading = false,
+  statusTabs = DECIDED_STATUS_TABS,
 }) {
   const dataSource = jobs;
 
@@ -422,7 +424,7 @@ export default function JobsTable({
       {/* 2. Status Tabs Bar (Horizontal scrolling pills) */}
       <div className="px-4 sm:px-5 py-3 border-b border-slate-100 bg-[#FAFBFD] overflow-x-auto scrollbar-hide">
         <div className="flex items-center gap-2 min-w-max">
-          {STATUS_TABS.map((tab) => {
+          {STATUS_TABS.filter((tab) => statusTabs.includes(tab.key)).map((tab) => {
             const count = statusCounts[tab.key] ?? 0;
             const isActive = statusTab === tab.key;
 

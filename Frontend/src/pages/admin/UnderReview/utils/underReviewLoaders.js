@@ -1,0 +1,92 @@
+import toast from "react-hot-toast";
+import { getAdminJobs } from "../../../../services/admin/admin-jobs";
+import { getAdminInternships } from "../../../../services/admin/admin-internships";
+import { mapBackendJobs } from "../../PostedJobs/utils/jobMapper";
+import { mapBackendInternships } from "../../PostedInternships/utils/internshipMapper";
+
+export {
+  REVIEW_QUEUE_UI_STATUSES,
+  isInReviewQueue,
+} from "../../../../components/admin/common/opportunityStatusTabs";
+
+/**
+ * Backend statuses of opportunities that are waiting on, or were turned down
+ * by, the admin. Approved, closed, expired and on-hold items are not included.
+ */
+export const REVIEW_QUEUE_STATUSES = ["UNDER_REVIEW", "REJECTED"];
+
+const PAGE_SIZE = 50; // backend maximum per request
+
+/** All jobs in the review queue, or an error message. */
+export const loadReviewJobs = async () => {
+  const results = await Promise.all(
+    REVIEW_QUEUE_STATUSES.map((status) => getAdminJobs({ status }))
+  );
+
+  const failed = results.find((result) => !result.success);
+  if (failed) {
+    return { items: [], error: failed.message || "Failed to load jobs" };
+  }
+
+  return { items: mapBackendJobs(results.flatMap((result) => result.data?.data || [])), error: "" };
+};
+
+const loadInternshipPages = async (status) => {
+  const items = [];
+  let page = 1;
+  let totalPages = 1;
+
+  while (page <= totalPages) {
+    const result = await getAdminInternships({ page, limit: PAGE_SIZE, status });
+    if (!result.success) {
+      return { items: [], error: result.message || "Failed to load internships" };
+    }
+    const payload = result.data?.data;
+    items.push(...(payload?.internships || []));
+    totalPages = payload?.pagination?.totalPages || 1;
+    page += 1;
+  }
+
+  return { items, error: "" };
+};
+
+/** All internships in the review queue, or an error message. */
+export const loadReviewInternships = async () => {
+  const results = await Promise.all(REVIEW_QUEUE_STATUSES.map(loadInternshipPages));
+
+  const failed = results.find((result) => result.error);
+  if (failed) {
+    return { items: [], error: failed.error };
+  }
+
+  return { items: mapBackendInternships(results.flatMap((result) => result.items)), error: "" };
+};
+
+/**
+ * Saves a status chosen in the UI. Resolves to the new UI status label, or
+ * null when it was not saved (the reason is shown as a toast).
+ */
+export const saveStatusChange = async ({
+  id,
+  newStatus,
+  label,
+  toBackendStatus,
+  toUiStatus,
+  update,
+}) => {
+  const backendStatus = toBackendStatus(newStatus);
+  if (!backendStatus) {
+    toast.error(`"${newStatus}" is not supported yet`);
+    return null;
+  }
+
+  const result = await update(id, backendStatus);
+  if (!result.success) {
+    toast.error(result.message || `Failed to update ${label.toLowerCase()} status`);
+    return null;
+  }
+
+  const updatedStatus = toUiStatus(result.data?.data?.status) || newStatus;
+  toast.success(`${label} status updated to "${updatedStatus}"`);
+  return updatedStatus;
+};

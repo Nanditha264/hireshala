@@ -24,6 +24,7 @@ const TotalVacancies = lazy(() => import("../pages/admin/TotalVacancies/TotalVac
 const RecruiterAccounts = lazy(() => import("../pages/admin/RecruiterAccounts/RecruiterAccounts"));
 const PostedJobs = lazy(() => import("../pages/admin/PostedJobs/PostedJobs"));
 const PostedInternships = lazy(() => import("../pages/admin/PostedInternships/PostedInternships"));
+const UnderReview = lazy(() => import("../pages/admin/UnderReview/UnderReview"));
 const RecruiterEnquiries = lazy(() => import("../pages/admin/RecruiterEnquiries/RecruiterEnquiries"));
 const PartnerCompanies = lazy(() => import("../pages/admin/PartnerCompanies/PartnerCompanies"));
 const PaymentManagement = lazy(() => import("../pages/admin/PaymentManagement/PaymentManagement"));
@@ -88,6 +89,7 @@ const AdminRouter = () => {
           <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
           <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
+          <Route path="under-review" element={withSuspense(<UnderReview />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
           <Route path="recruiter-enquiries" element={withSuspense(<RecruiterEnquiries />)} />

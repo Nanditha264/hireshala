@@ -35,7 +35,7 @@ vi.mock('../components/JobsTable', () => ({
 const backendJob = (overrides = {}) => ({
   _id: 'j1',
   title: 'Backend Engineer',
-  status: 'UNDER_REVIEW',
+  status: 'ON_HOLD',
   workMode: 'REMOTE',
   ...overrides,
 });
@@ -54,7 +54,7 @@ describe('PostedJobs page', () => {
     render(<PostedJobs />);
 
     await waitFor(() => expect(screen.getByTestId('stats').textContent).toBe('1'));
-    expect(screen.getByTestId('status-j1').textContent).toBe('Under Review');
+    expect(screen.getByTestId('status-j1').textContent).toBe('On Hold');
     expect(screen.getByTestId('loading').textContent).toBe('false');
   });
 
@@ -105,7 +105,7 @@ describe('PostedJobs page', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Recruiter must be approved first.')
     );
-    expect(screen.getByTestId('status-j1').textContent).toBe('Under Review');
+    expect(screen.getByTestId('status-j1').textContent).toBe('On Hold');
   });
 
   it('rejects labels the backend does not support without calling the API', async () => {

@@ -243,6 +243,12 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/internship-posted-list",
         ],
       },
+      {
+        id: "under_review",
+        name: "Under Review",
+        path: "/admin/under-review",
+        matchPaths: ["/admin/under-review"],
+      },
 
     ],
   },
