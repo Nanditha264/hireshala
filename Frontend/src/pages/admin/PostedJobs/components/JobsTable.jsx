@@ -13,6 +13,7 @@ import {
   ExportButton,
   exportToCsv,
 } from '../../../../components/admin/common';
+import { DECIDED_STATUS_TABS } from '../../../../components/admin/common/opportunityStatusTabs';
 
 const WORK_MODE_OPTIONS = ["Remote", "Hybrid", "On-site"];
 const POST_TYPE_OPTIONS = ["Paid", "Free"];

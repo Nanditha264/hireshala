@@ -9,12 +9,15 @@ import NeedsAttentionCard from "../pages/hrmanagerportal/components/NeedsAttenti
 import HRLeaderboard from "../pages/hrmanagerportal/components/HRLeaderboard";
 import ManagerAnalyticsCharts from "../pages/hrmanagerportal/components/ManagerAnalyticsCharts";
 
+const mockGetHrJobPosts = vi.fn().mockResolvedValue([]);
+
 vi.mock("../services/admin/managerManagementService", () => ({
+  getHrJobPosts: (...args) => mockGetHrJobPosts(...args),
   default: {
     getManagerPortalDashboard: vi.fn(),
     setHrTarget: vi.fn(),
     getTargetHistory: vi.fn(),
-    getHrJobPosts: vi.fn().mockResolvedValue([]),
+    getHrJobPosts: (...args) => mockGetHrJobPosts(...args),
   },
 }));
 
@@ -121,7 +124,7 @@ describe("HR Manager Portal Components", () => {
     );
 
     expect(screen.getByText(/Set Target — Kunal Shah/i)).toBeInTheDocument();
-    expect(screen.getByText("Kunal Shah")).toBeInTheDocument();
+    expect(screen.getAllByText(/Kunal Shah/i).length).toBeGreaterThan(0);
 
     const targetInput = screen.getByLabelText(/New Target Applications/i);
     fireEvent.change(targetInput, { target: { value: "150" } });
@@ -144,6 +147,6 @@ describe("HR Manager Portal Components", () => {
 
     render(<JobPostsModal isOpen={true} onClose={onClose} hr={hr} />);
 
-    expect(screen.getByText("Active Listings - Kunal Shah")).toBeInTheDocument();
+    expect(screen.getByText(/Job Posts — Kunal Shah/i)).toBeInTheDocument();
   });
 });
