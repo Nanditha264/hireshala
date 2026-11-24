@@ -91,6 +91,7 @@ const AdminRouter = () => {
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
 
 
+
           <Route path="under-review" element={withSuspense(<UnderReview />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
           <Route path="recruiter-enquiry" element={withSuspense(<RecruiterEnquiries />)} />
