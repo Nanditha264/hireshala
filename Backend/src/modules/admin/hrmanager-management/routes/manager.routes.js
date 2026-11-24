@@ -5,6 +5,7 @@ import {
   validateUpdateManager,
   validateAssignHr,
   validateUnassignHr,
+  validateSetTarget,
 } from "../validations/manager.validation.js";
 
 import {
@@ -17,6 +18,10 @@ import {
   deleteManager,
   assignHr,
   unassignHr,
+  getManagerPortalDashboard,
+  setHrTarget,
+  getTargetHistory,
+  getHrJobPosts,
 } from "../controllers/manager.controller.js";
 
 const router = express.Router();
@@ -30,9 +35,20 @@ router.post("/assign-hr", validateAssignHr, assignHr);
 router.put("/unassign-hr", validateUnassignHr, unassignHr);
 router.post("/unassign-hr", validateUnassignHr, unassignHr);
 
+// HR Manager Portal Dashboard
+router.get("/portal-dashboard", getManagerPortalDashboard);
+
+// Target Setting & Audit History
+router.post("/targets", validateSetTarget, setHrTarget);
+router.get("/targets/history", getTargetHistory);
+
+// HR Posted Opportunities
+router.get("/hr-accounts/:hrId/jobs", getHrJobPosts);
+
 // Manager CRUD
 router.get("/", getAllManagers);
 router.post("/", validateCreateManager, createManager);
+router.get("/:id/portal-dashboard", getManagerPortalDashboard);
 router.get("/:id", getManagerById);
 router.put("/:id", validateUpdateManager, updateManager);
 router.patch("/:id/status", toggleManagerStatus);

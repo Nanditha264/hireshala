@@ -19,6 +19,10 @@ import {
   deleteManager as deleteManagerDocument,
   assignHrToManager as assignHrRepo,
   unassignHrFromManager as unassignHrRepo,
+  getManagerPortalDashboard as getManagerPortalDashboardRepo,
+  setHrTarget as setHrTargetRepo,
+  getTargetHistory as getTargetHistoryRepo,
+  getHrJobPosts as getHrJobPostsRepo,
 } from "../repositories/manager.repository.js";
 
 const createManager = async (data) => {
@@ -182,6 +186,27 @@ const unassignHrFromManager = async (recruiterId) => {
   }
 };
 
+
+const getManagerPortalDashboard = async (managerId, options = {}) => {
+  return getManagerPortalDashboardRepo(managerId, options);
+};
+
+const setHrTarget = async (data) => {
+  try {
+    return await setHrTargetRepo(data);
+  } catch (err) {
+    throw new ApiError(400, err.message, "TARGET_UPDATE_ERROR");
+  }
+};
+
+const getTargetHistory = async (options = {}) => {
+  return getTargetHistoryRepo(options);
+};
+
+const getHrJobPosts = async (hrId) => {
+  return getHrJobPostsRepo(hrId);
+};
+
 export default {
   createManager,
   getAllManagers,
@@ -192,4 +217,8 @@ export default {
   deleteManager,
   assignHrToManager,
   unassignHrFromManager,
+  getManagerPortalDashboard,
+  setHrTarget,
+  getTargetHistory,
+  getHrJobPosts,
 };

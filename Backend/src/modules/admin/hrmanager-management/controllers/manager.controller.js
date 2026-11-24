@@ -73,6 +73,40 @@ export const unassignHr = asyncHandler(async (req, res) => {
   );
 });
 
+
+export const getManagerPortalDashboard = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { period, managerId, from, to } = req.query;
+  const targetId = id || managerId || req.user?.id || req.user?._id;
+  const dashboardData = await managerService.getManagerPortalDashboard(targetId, { period, from, to });
+  return res.status(200).json(
+    new ApiResponse(200, dashboardData, "Manager portal dashboard data fetched successfully")
+  );
+});
+
+export const setHrTarget = asyncHandler(async (req, res) => {
+  const result = await managerService.setHrTarget(req.body);
+  return res.status(201).json(
+    new ApiResponse(201, result, "Target set successfully")
+  );
+});
+
+export const getTargetHistory = asyncHandler(async (req, res) => {
+  const { managerId, limit } = req.query;
+  const history = await managerService.getTargetHistory({ managerId, limit: limit ? Number(limit) : 50 });
+  return res.status(200).json(
+    new ApiResponse(200, history, "Target history fetched successfully")
+  );
+});
+
+export const getHrJobPosts = asyncHandler(async (req, res) => {
+  const { hrId } = req.params;
+  const posts = await managerService.getHrJobPosts(hrId);
+  return res.status(200).json(
+    new ApiResponse(200, posts, "HR job postings fetched successfully")
+  );
+});
+
 export default {
   createManager,
   getAllManagers,
@@ -83,4 +117,8 @@ export default {
   deleteManager,
   assignHr,
   unassignHr,
+  getManagerPortalDashboard,
+  setHrTarget,
+  getTargetHistory,
+  getHrJobPosts,
 };

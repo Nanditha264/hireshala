@@ -15,6 +15,8 @@ import {
   validateUpdateManager,
   validateAssignHr,
   validateUnassignHr,
+  setTargetSchema,
+  validateSetTarget,
 } from "../src/modules/admin/hrmanager-management/validations/manager.validation.js";
 
 // Controllers
@@ -28,6 +30,10 @@ import {
   deleteManager as deleteManagerCtrl,
   assignHr as assignHrCtrl,
   unassignHr as unassignHrCtrl,
+  getManagerPortalDashboard as getManagerPortalDashboardCtrl,
+  setHrTarget as setHrTargetCtrl,
+  getTargetHistory as getTargetHistoryCtrl,
+  getHrJobPosts as getHrJobPostsCtrl,
 } from "../src/modules/admin/hrmanager-management/controllers/manager.controller.js";
 
 // Service
@@ -46,6 +52,7 @@ import Recruiter from "../src/modules/recruiter/models/recruiter.model.js";
 import Application from "../src/modules/application/models/application.model.js";
 import Job from "../src/modules/job/models/job.model.js";
 import Internship from "../src/modules/internship/models/internship.model.js";
+import Target from "../src/modules/admin/hrmanager-management/models/target.model.js";
 import ApiError from "../src/utils/apiError.util.js";
 
 /* =========================================================================
@@ -481,6 +488,7 @@ test("manager.repository findAllManagersWithStats filters and aggregates correct
       populate: () => Promise.resolve(dummyManagerList[0]),
     });
 
+    Recruiter.findOne = async () => null;
     Recruiter.find = () => ({
       select: () => ({
         lean: () => Promise.resolve([
@@ -680,4 +688,486 @@ test("formatHrRecord correctly formats populated manager and computed metrics", 
   assert.equal(record.applicationsToday, 4);
   assert.equal(record.interviewsCompleted, 8);
   assert.equal(record.candidatesSelected, 3);
+});
+
+
+/* =========================================================================
+   6. PORTAL DASHBOARD, TARGETS & JOBS TESTS
+   ========================================================================= */
+
+test("setTargetSchema validates valid target payload and rejects invalid targets", () => {
+  const valid = {
+    recruiterId: new mongoose.Types.ObjectId().toString(),
+    targetApplications: 120,
+    month: "October 2026",
+    note: "Q4 push",
+  };
+  const parsed = setTargetSchema.safeParse(valid);
+  assert.equal(parsed.success, true);
+  assert.equal(parsed.data.targetApplications, 120);
+
+  const invalid = {
+    recruiterId: "",
+    targetApplications: -5,
+  };
+  const invalidParsed = setTargetSchema.safeParse(invalid);
+  assert.equal(invalidParsed.success, false);
+});
+
+test("validateSetTarget middleware passes valid payload and blocks invalid", () => {
+  let nextCalledWith = null;
+  const next = (err) => { nextCalledWith = err; };
+
+  const validReq = {
+    body: {
+      recruiterId: "rec-123",
+      targetApplications: 150,
+      month: "November 2026",
+    },
+  };
+  validateSetTarget(validReq, {}, next);
+  assert.equal(nextCalledWith, undefined);
+
+  let errorCaptured = null;
+  const invalidReq = { body: { targetApplications: "not-a-number" } };
+  validateSetTarget(invalidReq, {}, (err) => { errorCaptured = err; });
+  assert.equal(errorCaptured instanceof ApiError, true);
+  assert.equal(errorCaptured.statusCode, 400);
+});
+
+test("getPeriodDateRange returns expected start and end dates", () => {
+  const { getPeriodDateRange } = managerRepo;
+  const todayRange = getPeriodDateRange("Today");
+  assert.equal(todayRange.start instanceof Date, true);
+  assert.equal(todayRange.end instanceof Date, true);
+
+  const lastMonthRange = getPeriodDateRange("Last month");
+  assert.equal(lastMonthRange.start instanceof Date, true);
+  assert.equal(lastMonthRange.end instanceof Date, true);
+
+  const thisYearRange = getPeriodDateRange("This year");
+  assert.equal(thisYearRange.start instanceof Date, true);
+
+  const allTimeRange = getPeriodDateRange("All time");
+  assert.equal(allTimeRange.start.getTime(), 0);
+
+  const defaultRange = getPeriodDateRange("Unknown");
+  assert.equal(defaultRange.start instanceof Date, true);
+});
+
+test("portal dashboard controller handlers invoke service successfully", async () => {
+  const origDashboard = managerService.getManagerPortalDashboard;
+  const origSetTarget = managerService.setHrTarget;
+  const origGetHistory = managerService.getTargetHistory;
+  const origGetPosts = managerService.getHrJobPosts;
+
+  try {
+    managerService.getManagerPortalDashboard = async () => ({ summaryMetrics: { appsPeriod: 42 } });
+    managerService.setHrTarget = async () => ({ success: true, target: 100 });
+    managerService.getTargetHistory = async () => [{ id: "th-1", newTarget: 100 }];
+    managerService.getHrJobPosts = async () => [{ id: "job-1", title: "Dev" }];
+
+    const resObj = {
+      statusCode: null,
+      body: null,
+      status(code) { this.statusCode = code; return this; },
+      json(data) { this.body = data; return this; },
+    };
+
+    await getManagerPortalDashboardCtrl({ params: {}, query: {} }, resObj, () => {});
+    assert.equal(resObj.statusCode, 200);
+    assert.equal(resObj.body.data.summaryMetrics.appsPeriod, 42);
+
+    await setHrTargetCtrl({ body: {} }, resObj, () => {});
+    assert.equal(resObj.statusCode, 201);
+    assert.equal(resObj.body.data.success, true);
+
+    await getTargetHistoryCtrl({ query: {} }, resObj, () => {});
+    assert.equal(resObj.statusCode, 200);
+    assert.equal(resObj.body.data.length, 1);
+
+    await getHrJobPostsCtrl({ params: { hrId: "rec-1" } }, resObj, () => {});
+    assert.equal(resObj.statusCode, 200);
+    assert.equal(resObj.body.data[0].title, "Dev");
+  } finally {
+    managerService.getManagerPortalDashboard = origDashboard;
+    managerService.setHrTarget = origSetTarget;
+    managerService.getTargetHistory = origGetHistory;
+    managerService.getHrJobPosts = origGetPosts;
+  }
+});
+
+test("manager repository getManagerPortalDashboard and getHrJobPosts handle empty and populated cases", async () => {
+  const origMgrFindOne = Manager.findOne;
+  const origRecFind = Recruiter.find;
+  const origRecFindOne = Recruiter.findOne;
+  const origTargetFind = Target.find;
+  const origJobFind = Job.find;
+  const origInternFind = Internship.find;
+  const origAppAggregate = Application.aggregate;
+
+  try {
+    // 1. When no manager exists
+    Manager.findOne = () => ({
+      populate: () => ({
+        sort: async () => null,
+      }),
+    });
+
+    const emptyResult = await managerRepo.getManagerPortalDashboard();
+    assert.equal(emptyResult.manager, null);
+    assert.equal(emptyResult.assignedHrs.length, 0);
+
+    // 2. When manager and assigned recruiters exist
+    const dummyMgrId = new mongoose.Types.ObjectId();
+    const dummyRecId = new mongoose.Types.ObjectId();
+
+    const dummyManagerObj = {
+      _id: dummyMgrId,
+      managerID: "HSMG-001",
+      fullName: "Vikram Sharma",
+      mobileNumber: "9876543210",
+      userId: { email: "vikram@example.com", isActive: true },
+    };
+    Manager.findOne = () => ({
+      populate: () => ({
+        sort: async () => dummyManagerObj,
+        then: (cb) => Promise.resolve(dummyManagerObj).then(cb),
+      }),
+      then: (cb) => Promise.resolve(dummyManagerObj).then(cb),
+    });
+
+    Recruiter.find = () => ({
+      select: () => ({
+        lean: async () => [
+          {
+            _id: dummyRecId,
+            managedHiringHrId: "HS-HR-101",
+            firstName: "Ananya",
+            lastName: "Sharma",
+            personalEmail: "ananya@example.com",
+            contactNumber: "9123456789",
+          },
+        ],
+      }),
+    });
+
+    Target.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          limit: () => ({
+            lean: async () => [
+              {
+                _id: new mongoose.Types.ObjectId(),
+                recruiterId: { firstName: "Ananya", lastName: "Sharma", managedHiringHrId: "HS-HR-101" },
+                month: "October 2026",
+                targetApplications: 120,
+                previousTarget: 100,
+                createdAt: new Date(),
+              },
+            ],
+          }),
+        }),
+      }),
+      sort: () => ({
+        lean: async () => [
+          {
+            recruiterId: dummyRecId,
+            targetApplications: 120,
+          },
+        ],
+      }),
+    });
+
+    Job.find = () => ({
+      select: () => ({
+        lean: async () => [{ _id: new mongoose.Types.ObjectId(), recruiterId: dummyRecId }],
+      }),
+    });
+
+    Internship.find = () => ({
+      select: () => ({
+        lean: async () => [],
+      }),
+    });
+
+    Application.aggregate = async () => [
+      {
+        _id: { targetId: dummyRecId, dateStr: "2026-10-15" },
+        total: 10,
+        today: 2,
+        inPeriod: 10,
+        interviewsDone: 3,
+        interviewsPending: 1,
+      },
+    ];
+
+    const result = await managerRepo.getManagerPortalDashboard("HSMG-001", { period: "This month" });
+    assert.equal(result.manager.managerID, "HSMG-001");
+    assert.equal(result.assignedHrs.length, 1);
+    assert.equal(result.assignedHrs[0].name, "Ananya Sharma");
+    assert.equal(result.assignedHrs[0].target, 120);
+
+    // 3. Test getHrJobPosts with invalid recruiter
+    const noPosts = await managerRepo.getHrJobPosts("non-existent");
+    assert.equal(Array.isArray(noPosts), true);
+    assert.equal(noPosts.length, 0);
+  } finally {
+    Manager.findOne = origMgrFindOne;
+    Recruiter.find = origRecFind;
+    Recruiter.findOne = origRecFindOne;
+    Target.find = origTargetFind;
+    Job.find = origJobFind;
+    Internship.find = origInternFind;
+    Application.aggregate = origAppAggregate;
+  }
+});
+
+test("manager repository setHrTarget creates target and handles missing manager or recruiter", async () => {
+  const origMgrFindOne = Manager.findOne;
+  const origRecFindById = Recruiter.findById;
+  const origRecFindOne = Recruiter.findOne;
+  const origTargetFindOne = Target.findOne;
+  const origTargetCreate = Target.create;
+
+  try {
+    // 1. Missing manager throws
+    Manager.findOne = () => ({ sort: async () => null });
+    await assert.rejects(
+      async () => {
+        await managerRepo.setHrTarget({
+          recruiterId: "rec-1",
+          targetApplications: 100,
+        });
+      },
+      { message: "Manager account not found" }
+    );
+
+    // 2. Manager exists, missing recruiter throws
+    const mockManager = { _id: new mongoose.Types.ObjectId(), fullName: "Test Manager" };
+    Manager.findOne = () => ({ sort: async () => mockManager });
+    Recruiter.findById = async () => null;
+    Recruiter.findOne = async () => null;
+
+    await assert.rejects(
+      async () => {
+        await managerRepo.setHrTarget({
+          recruiterId: "rec-invalid",
+          targetApplications: 100,
+        });
+      },
+      { message: "HR Recruiter not found" }
+    );
+
+    // 3. Success case with previous target
+    const mockRecruiter = {
+      _id: new mongoose.Types.ObjectId(),
+      managedHiringHrId: "HS-HR-001",
+      firstName: "Jane",
+      lastName: "Doe",
+    };
+    Recruiter.findOne = async () => mockRecruiter;
+    Target.findOne = () => ({
+      sort: async () => ({ targetApplications: 80 }),
+    });
+    Target.create = async (doc) => ({
+      _id: new mongoose.Types.ObjectId(),
+      ...doc,
+      createdAt: new Date(),
+    });
+
+    const created = await managerRepo.setHrTarget({
+      recruiterId: "HS-HR-001",
+      targetApplications: 120,
+      month: "October 2026",
+      note: "Bump target",
+      changedBy: "Admin Manager",
+    });
+
+    assert.equal(created.previousTarget, 80);
+    assert.equal(created.targetApplications, 120);
+    assert.equal(created.hrName, "Jane Doe");
+  } finally {
+    Manager.findOne = origMgrFindOne;
+    Recruiter.findById = origRecFindById;
+    Recruiter.findOne = origRecFindOne;
+    Target.findOne = origTargetFindOne;
+    Target.create = origTargetCreate;
+  }
+});
+
+test("manager repository getTargetHistory retrieves history logs with and without managerId", async () => {
+  const origTargetFind = Target.find;
+  const origMgrFindOne = Manager.findOne;
+
+  try {
+    const mockLogs = [
+      {
+        _id: new mongoose.Types.ObjectId(),
+        recruiterId: { firstName: "Rohit", lastName: "Kumar", managedHiringHrId: "HR-99" },
+        month: "November 2026",
+        previousTarget: 50,
+        targetApplications: 90,
+        changedBy: "Manager",
+        note: "Updated target",
+        createdAt: new Date(),
+      },
+    ];
+
+    Target.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          limit: () => ({
+            lean: async () => mockLogs,
+          }),
+        }),
+      }),
+    });
+
+    const logs = await managerRepo.getTargetHistory({ limit: 10 });
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].hrName, "Rohit Kumar");
+    assert.equal(logs[0].newTarget, 90);
+  } finally {
+    Target.find = origTargetFind;
+    Manager.findOne = origMgrFindOne;
+  }
+});
+
+test("manager repository getHrJobPosts formats jobs and internships with application counts", async () => {
+  const origRecFindOne = Recruiter.findOne;
+  const origJobFind = Job.find;
+  const origInternFind = Internship.find;
+  const origAppAggregate = Application.aggregate;
+
+  try {
+    const recId = new mongoose.Types.ObjectId();
+    const jobId = new mongoose.Types.ObjectId();
+    const internId = new mongoose.Types.ObjectId();
+
+    Recruiter.findOne = async () => ({ _id: recId, managedHiringHrId: "HS-HR-200" });
+
+    Job.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          lean: async () => [
+            {
+              _id: jobId,
+              jobTitle: "Senior Node Engineer",
+              companyName: "Tech Corp",
+              jobType: "Full-time",
+              location: "Bengaluru",
+              workMode: "Hybrid",
+              createdAt: new Date(),
+              isActive: true,
+            },
+          ],
+        }),
+      }),
+    });
+
+    Internship.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          lean: async () => [
+            {
+              _id: internId,
+              internshipTitle: "React Intern",
+              companyName: "Tech Corp",
+              location: "Remote",
+              workMode: "Remote",
+              createdAt: new Date(),
+              isActive: true,
+            },
+          ],
+        }),
+      }),
+    });
+
+    Application.aggregate = async () => [
+      { _id: jobId, count: 25, interviews: 5 },
+      { _id: internId, count: 12, interviews: 2 },
+    ];
+
+    const posts = await managerRepo.getHrJobPosts("HS-HR-200");
+    assert.equal(posts.length, 2);
+    assert.equal(posts[0].title, "Senior Node Engineer");
+    assert.equal(posts[0].applications, 25);
+    assert.equal(posts[0].interviews, 5);
+    assert.equal(posts[1].title, "React Intern");
+    assert.equal(posts[1].applications, 12);
+  } finally {
+    Recruiter.findOne = origRecFindOne;
+    Job.find = origJobFind;
+    Internship.find = origInternFind;
+    Application.aggregate = origAppAggregate;
+  }
+});
+
+test("getPeriodDateRange handles all period options and invalid from/to", () => {
+  const { getPeriodDateRange } = managerRepo;
+  const r2 = getPeriodDateRange("last 2 months");
+  assert.equal(r2.start instanceof Date, true);
+
+  const rTwo = getPeriodDateRange("two");
+  assert.equal(rTwo.start instanceof Date, true);
+
+  const customValid = getPeriodDateRange("custom", "2026-01-01", "2026-01-31");
+  assert.equal(customValid.start.toISOString().startsWith("2026-01-01"), true);
+
+  const customInvalid = getPeriodDateRange("custom", "invalid-date", "also-invalid");
+  assert.equal(customInvalid.start instanceof Date, true);
+});
+
+test("managerService portal methods execute and wrap errors cleanly", async () => {
+  const origMgrFindOne = Manager.findOne;
+  const origRecFindOne = Recruiter.findOne;
+  const origTargetFind = Target.find;
+
+  try {
+    // 1. setHrTarget throws ApiError with TARGET_UPDATE_ERROR when manager is missing
+    Manager.findOne = () => ({
+      populate: () => ({ sort: async () => null }),
+      sort: async () => null,
+    });
+    await assert.rejects(
+      async () => {
+        await managerService.setHrTarget({ recruiterId: "rec-1", targetApplications: 100 });
+      },
+      (err) => {
+        assert.equal(err instanceof ApiError, true);
+        assert.equal(err.statusCode, 400);
+        assert.equal(err.code, "TARGET_UPDATE_ERROR");
+        return true;
+      }
+    );
+
+    // 2. getManagerPortalDashboard delegates
+    const dash = await managerService.getManagerPortalDashboard("default");
+    assert.equal(dash.manager, null);
+    assert.equal(Array.isArray(dash.assignedHrs), true);
+
+    // 3. getTargetHistory delegates
+    Target.find = () => ({
+      populate: () => ({
+        sort: () => ({
+          limit: () => ({
+            lean: async () => [],
+          }),
+        }),
+      }),
+    });
+    const hist = await managerService.getTargetHistory();
+    assert.equal(Array.isArray(hist), true);
+
+    // 4. getHrJobPosts delegates
+    Recruiter.findOne = async () => null;
+    const posts = await managerService.getHrJobPosts("rec-none");
+    assert.equal(Array.isArray(posts), true);
+    assert.equal(posts.length, 0);
+  } finally {
+    Manager.findOne = origMgrFindOne;
+    Recruiter.findOne = origRecFindOne;
+    Target.find = origTargetFind;
+  }
 });
