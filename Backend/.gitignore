@@ -1,45 +1,123 @@
+
+# ==========================================
+# HIRESHALA BACKEND
+# ==========================================
+
 # Dependencies
 node_modules/
+jspm_packages/
+bower_components/
 
 # Environment Variables & Secrets
 .env
 .env.*
 !.env.example
+!.env.template
 *.local
 
-# logger
-src/logs/*
-logs/
-*.log
+# Generated Initialization Files
+/init
+/init.js
+/init.json
+/init.*
 
-# Security & Injection Block List
-*.orc
-*.exe
-*.dll
-*.bin
-*.bat
-*.cmd
-*.vbs
-*.ps1
-init
+# Logs
+logs/
+src/logs/*
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime & Process Files
+pids/
+*.pid
+*.pid.lock
+*.seed
+
+# Build & Compiled Files
+dist/
+build/
+out/
+lib-cov/
+*.tsbuildinfo
+
+# Test & Coverage
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# Cache
+.cache/
+.npm/
+.eslintcache
+.parcel-cache/
+.vite/
+
+# Uploads & Storage
+uploads/*
+!uploads/.gitkeep
+storage/*
+!storage/.gitkeep
+
+# Temporary Files
+tmp/
+temp/
 .tmp/
 *.tmp
+*.temp
 
-# Editor directories and files
-.vscode
-.vscode/*
-.idea
+# Database & Backups
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+backups/
+database-backups/
+
+# Redis Persistence
+dump.rdb
+appendonly.aof
+
+# Certificates & Private Keys
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+certs/
+
+# OS Files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Desktop.ini
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+*.iml
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
 
 # SonarQube / SonarCloud
 .scannerwork/
-sonar-project.properties
-src/logs/*.log
 
-# Test coverage output
-coverage/
+# Archives & Temporary Packages
+*.tgz
+*.tar.gz
+*.zip
+
+# Debug Dumps
+*.stackdump

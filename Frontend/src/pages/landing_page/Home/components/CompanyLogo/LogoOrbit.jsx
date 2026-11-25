@@ -5,7 +5,7 @@ import { fillTrack } from "./logoTrack";
 import { getHomepageCompanyLogos } from "../../../../../services/admin/admin-company";
 
 const LogoOrbitStateMessage = ({ children }) => (
-  <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none flex items-center justify-center">
+  <div className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-64 select-none flex items-center justify-center">
     {children}
   </div>
 );
@@ -138,7 +138,7 @@ const LogoOrbit = () => {
   return (
     <div
       ref={containerRef}
-      className="group/orbit relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+      className="group/orbit relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-64 select-none [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
     >
       {/* Render all logos distributed along the orbit track */}
       {trackLogos.map((logo, index) => (
