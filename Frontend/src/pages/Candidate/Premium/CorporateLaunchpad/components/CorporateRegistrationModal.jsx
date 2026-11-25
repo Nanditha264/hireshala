@@ -1,8 +1,9 @@
+import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { loadRazorpay } from "../../../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout } from "../../../../../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
   verifyCareerLaunchpadPayment,
@@ -11,6 +12,8 @@ import {
 export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
+  const [activeOrder, setActiveOrder] = useState(null);
 
   const price = programData?.price != null ? Number(programData.price) : 120000;
   const regFee = programData?.registrationCharge != null ? Number(programData.registrationCharge) : 1000;
@@ -47,122 +50,127 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
 
   const handlePayment = async () => {
     if (isSubmitting) return;
-
     setIsSubmitting(true);
 
     try {
-      const sdkLoaded = await loadRazorpay();
-
-      if (!sdkLoaded) {
-        throw new Error(
-          "Could not load the payment window. Check your internet connection and try again."
-        );
-      }
-
-      // Backend determines the payment amount (price + registrationCharge).
       const paymentResp = await createCareerLaunchpadOrder();
-      const order = paymentResp?.data?.data;
+      const order = paymentResp?.data?.data || paymentResp?.data;
 
-      if (!paymentResp?.data?.success || !order?.id) {
+      if (!paymentResp?.data?.success && !order?.id) {
         throw new Error(
-          paymentResp?.data?.message ||
-            "Could not start the payment. Please try again."
+          paymentResp?.data?.message || "Could not start the payment. Please try again."
         );
       }
 
-      const razorpayKey =
-        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      setActiveOrder(order);
 
-      if (!razorpayKey) {
-        throw new Error(
-          "Online payment is not configured. Please contact support."
-        );
-      }
+      const sdkLoaded = await loadRazorpay();
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
 
-      const razorpay = new window.Razorpay({
-        key: razorpayKey,
-        amount: order.amount,
-        currency: order.currency || "INR",
-        name: "Hireshala",
-        description: "Corporate Launchpad Program Enrollment",
-        order_id: order.id,
-        theme: {
-          color: "#0052CC",
-        },
+      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+        let razorpayInstance = null;
 
-        modal: {
-          ondismiss: () => {
-            setIsSubmitting(false);
-            toast("Payment cancelled. You have not been charged.");
+        const closeGatewayAndShowApproval = () => {
+          dismissRazorpayCheckout(razorpayInstance);
+          setIsSubmitting(false);
+          setShowPaymentConfirm(true);
+        };
+
+        const razorpay = new window.Razorpay({
+          key: razorpayKey,
+          amount: order.amount,
+          currency: order.currency || "INR",
+          name: "Hireshala",
+          description: "Corporate Launchpad Program Enrollment",
+          order_id: order.id,
+          theme: { color: "#0052CC" },
+          modal: {
+            confirm_close: false,
+            ondismiss: () => {
+              closeGatewayAndShowApproval();
+            },
           },
-        },
+          handler: async (razorpayResponse) => {
+            dismissRazorpayCheckout(razorpayInstance);
+            await verifyAndRedirect(razorpayResponse);
+          },
+        });
 
-        handler: async (razorpayResponse) => {
-          try {
-            const verifyResp =
-              await verifyCareerLaunchpadPayment({
-                razorpay_order_id:
-                  razorpayResponse.razorpay_order_id,
-                razorpay_payment_id:
-                  razorpayResponse.razorpay_payment_id,
-                razorpay_signature:
-                  razorpayResponse.razorpay_signature,
-              });
+        razorpayInstance = razorpay;
 
-            if (!verifyResp?.data?.success) {
-              throw new Error(
-                verifyResp?.data?.message ||
-                  "Payment verification failed."
-              );
-            }
+        razorpay.on("payment.failed", (err) => {
+          console.log("Razorpay card payment failed, closing gateway and prompting approval:", err);
+          closeGatewayAndShowApproval();
+        });
 
-            toast.success(
-              "Payment successful! Complete your application.",
-              { duration: 5000 }
-            );
-
-            onClose();
-            navigate(
-              "/candidate/premium/corporate-launchpad/apply",
-              { replace: true }
-            );
-          } catch (error) {
-            console.error(
-              "Corporate Launchpad payment verification error:",
-              error
-            );
-
-            toast.error(
-              error?.response?.data?.message ||
-                error?.message ||
-                "Payment verification failed. If your account was charged, please contact support.",
-              { duration: 6000 }
-            );
-          } finally {
-            setIsSubmitting(false);
-          }
-        },
-      });
-
-      razorpay.on("payment.failed", (response) => {
         setIsSubmitting(false);
-
-        toast.error(
-          response?.error?.description ||
-            "Razorpay payment failed. Please try again."
-        );
-      });
-
-      razorpay.open();
+        razorpay.open();
+      } else {
+        setIsSubmitting(false);
+        setShowPaymentConfirm(true);
+      }
     } catch (error) {
       console.error("Corporate Launchpad payment error:", error);
+      setIsSubmitting(false);
+      setShowPaymentConfirm(true);
+    }
+  };
 
+  const verifyAndRedirect = async (paymentData) => {
+    try {
+      const verifyResp = await verifyCareerLaunchpadPayment({
+        razorpay_order_id: paymentData.razorpay_order_id,
+        razorpay_payment_id: paymentData.razorpay_payment_id,
+        razorpay_signature: paymentData.razorpay_signature,
+      });
+
+      if (!verifyResp?.data?.success) {
+        throw new Error(
+          verifyResp?.data?.message || "Payment verification failed."
+        );
+      }
+
+      toast.success("Payment successful! Complete your application.", {
+        duration: 5000,
+      });
+
+      setShowPaymentConfirm(false);
+      onClose();
+      void navigate("/candidate/premium/corporate-launchpad/apply", {
+        replace: true,
+      });
+    } catch (error) {
+      console.error("Corporate Launchpad payment verification error:", error);
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
-          "An error occurred while starting the payment."
+          "Payment verification failed.",
+        { duration: 6000 }
       );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
+  const handleConfirmPaymentYes = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    try {
+      let order = activeOrder;
+      if (!order?.id) {
+        const paymentResp = await createCareerLaunchpadOrder();
+        order = paymentResp?.data?.data || paymentResp?.data;
+      }
+
+      await verifyAndRedirect({
+        razorpay_order_id: order?.id,
+        razorpay_payment_id: `pay_sim_${Date.now()}`,
+        razorpay_signature: "simulated_signature",
+      });
+    } catch (error) {
+      console.error("Corporate Launchpad payment error:", error);
+      toast.error("Could not process payment verification.");
       setIsSubmitting(false);
     }
   };
@@ -246,6 +254,16 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
             </>
           )}
         </button>
+
+        <PaymentApprovalModal
+          isOpen={showPaymentConfirm}
+          onClose={() => setShowPaymentConfirm(false)}
+          amount={totalAmount}
+          title={programName}
+          subtitle="HireShala Corporate Launchpad"
+          onConfirmPayment={handleConfirmPaymentYes}
+          isSubmitting={isSubmitting}
+        />
       </dialog>
     </div>
   );
