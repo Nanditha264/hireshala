@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { gsap } from 'gsap';
-import { useLogoOrbit, getLogoGap, getTrackSegment, LOGO_SPEED } from '../useLogoOrbit';
+import { useLogoOrbit, getLogoGap, getTrackSegment, getLogoSpeed, LOGO_SPEED } from '../useLogoOrbit';
 
 vi.mock('gsap', () => {
   const gsap = {
@@ -64,16 +64,23 @@ describe('useLogoOrbit', () => {
     expect(gsap.set).toHaveBeenCalledTimes(3);
   });
 
-  it('moves at the same calm speed on every screen and with any number of logos', () => {
-    [[1300, 3], [1300, 20], [400, 20]].forEach(([width, logos]) => {
+  it('keeps one steady speed for a screen size, whatever the number of logos', () => {
+    [[1300, 3], [1300, 20], [400, 3], [400, 20]].forEach(([width, logos]) => {
       setup({ width, logos });
 
       const logoWidth = width < 480 ? 72 : 150;
       const minTrack = (logos * (logoWidth + getLogoGap(width))) / 2;
       const { duration } = tweens.at(-1).vars;
 
-      expect((2 * getTrackSegment(width, logoWidth, minTrack)) / duration).toBeCloseTo(LOGO_SPEED, 5);
+      expect((2 * getTrackSegment(width, logoWidth, minTrack)) / duration).toBeCloseTo(getLogoSpeed(width), 5);
     });
+  });
+
+  it('moves slower on smaller screens and at full speed on large ones', () => {
+    const speeds = [400, 500, 700, 900, 1300].map(getLogoSpeed);
+
+    expect(speeds[4]).toBe(LOGO_SPEED);
+    speeds.slice(1).forEach((speed, i) => expect(speed).toBeGreaterThan(speeds[i]));
   });
 
   it('places the first logo on the top row, sized for the screen width', () => {
@@ -167,7 +174,7 @@ describe('spacing between logos', () => {
   const gapsBetween = (xs) => xs.slice(1).map((x, i) => x - xs[i]);
 
   it('has a bigger gap on bigger screens', () => {
-    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([26, 39, 56, 74, 100]);
+    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([26, 39, 56, 70, 100]);
   });
 
   it('spaces every logo exactly the same, at least a logo plus the gap apart', () => {
