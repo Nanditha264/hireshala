@@ -1,6 +1,7 @@
-import { useRef, useState, useEffect, memo } from "react";
+import { useRef, useState, useEffect, useMemo, memo } from "react";
 import LogoItem from "./LogoItem";
 import { useLogoOrbit } from "./useLogoOrbit";
+import { fillTrack } from "./logoTrack";
 import { getHomepageCompanyLogos } from "../../../../../services/admin/admin-company";
 
 const LogoOrbitStateMessage = ({ children }) => (
@@ -90,15 +91,18 @@ const LogoOrbit = () => {
     };
   }, []);
 
-  // Initialize refs array length to match companies count
+  // A short list is repeated so the fixed gap between logos can fill the full width
+  const trackLogos = useMemo(() => fillTrack(companies), [companies]);
+
+  // Initialize refs array length to match the number of logos on the track
   useEffect(() => {
     if (logoRefs.current) {
-      logoRefs.current = logoRefs.current.slice(0, companies.length);
+      logoRefs.current = logoRefs.current.slice(0, trackLogos.length);
     }
-  }, [companies.length]);
+  }, [trackLogos.length]);
 
   // Orbit hook handles continuous smooth animation along track
-  useLogoOrbit(containerRef, logoRefs, companies.length);
+  useLogoOrbit(containerRef, logoRefs, trackLogos.length);
 
   if (isLoading) {
     return (
@@ -134,10 +138,10 @@ const LogoOrbit = () => {
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none"
+      className="group/orbit relative w-full overflow-hidden py-1 sm:py-2 h-26 min-[480px]:h-32 sm:h-44 md:h-52 lg:h-56 select-none [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
     >
       {/* Render all logos distributed along the orbit track */}
-      {companies.map((logo, index) => (
+      {trackLogos.map((logo, index) => (
         <LogoItem
           key={`${logo.id || logo.alt}-${index}`}
           logo={logo}

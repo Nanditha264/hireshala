@@ -1,4 +1,6 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
+import { loadTrimmedLogo } from "./logoTrim";
+import { fitLogo } from "./logoFit";
 
 // Individual visual scale adjustments calibrated against the reference design (Screenshot 2)
 // to ensure large, clearly readable logos with uniform visual weight across varying asset aspect ratios and internal padding
@@ -39,28 +41,46 @@ const LogoItem = forwardRef(({ logo }, ref) => {
   const name = logo.alt || logo.organizationName || logo.name || "Company";
   const src = logo.src || logo.logo || logo.logoUrl;
 
-  const scale = getLogoScale(logo, name);
+  // Cut the empty padding off the image so every logo fills the same box.
+  const [trimmed, setTrimmed] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadTrimmedLogo(src).then((result) => {
+      if (active) setTrimmed(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, [src]);
+
+  // If trimming is not possible, fall back to the per-brand zoom used before.
+  const scale = trimmed ? null : getLogoScale(logo, name);
+  const fit = trimmed ? fitLogo(trimmed.aspect) : null;
   const combinedStyle = {
     ...logo.style,
     ...(scale ? { transform: `scale(${scale})` } : {}),
+    ...(fit ? { width: `${fit.widthPct}%`, height: `${fit.heightPct}%` } : {}),
   };
 
   return (
     <div
       ref={ref}
-      className="absolute left-0 top-0 select-none pointer-events-auto flex items-center justify-center w-[90px] min-[480px]:w-[110px] sm:w-[170px] md:w-[210px] lg:w-[260px] h-[34px] min-[480px]:h-[40px] sm:h-[52px] md:h-[60px] lg:h-[68px]"
+      className="absolute left-0 top-0 select-none pointer-events-auto will-change-transform flex items-center justify-center w-[72px] min-[480px]:w-[90px] sm:w-[105px] md:w-[125px] lg:w-[150px] h-[28px] min-[480px]:h-[36px] sm:h-[42px] md:h-[50px] lg:h-[60px]"
     >
       {/* Inner container with responsive spacing */}
-      <div className="w-full h-full flex items-center justify-center px-1.5 min-[480px]:px-2 sm:px-5 md:px-7 transition-transform duration-300 ease-out hover:scale-105">
+      <div className="w-full h-full flex items-center justify-center transition-transform duration-300 ease-out hover:scale-110 hover:-translate-y-1">
         {src && !imgError ? (
-          <img
-            src={src}
-            alt={name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="h-[20px] min-[480px]:h-[24px] sm:h-[38px] md:h-[44px] lg:h-[48px] w-auto max-w-[62px] min-[480px]:max-w-[80px] sm:max-w-[130px] md:max-w-[150px] lg:max-w-[170px] object-contain filter grayscale-0 opacity-100 transition-transform duration-200"
-            style={combinedStyle}
-          />
+          <div className="flex items-center justify-center w-full h-full">
+            <img
+              src={trimmed?.src || src}
+              alt={name}
+              loading="lazy"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-contain filter grayscale-0 opacity-100 transition-transform duration-200"
+              style={combinedStyle}
+            />
+          </div>
         ) : (
           <div className="flex items-center justify-center px-2 py-1 bg-slate-50 border border-slate-200/80 rounded-md shadow-2xs max-w-full">
             <span className="font-inter font-semibold text-[11px] sm:text-[13px] md:text-[14px] text-slate-700 truncate">
