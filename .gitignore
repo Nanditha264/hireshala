@@ -10,8 +10,6 @@ jspm_packages/
 bower_components/
 
 # Environment Variables & Secrets
-.env
-.env.*
 !.env.example
 !.env.template
 *.local
@@ -96,7 +94,6 @@ Thumbs.db
 Desktop.ini
 
 # IDE & Editors
-.vscode/
 .idea/
 *.swp
 *.swo
@@ -125,3 +122,4 @@ Desktop.ini
 *.pfx
 secrets/
 certs/
+config.bat
