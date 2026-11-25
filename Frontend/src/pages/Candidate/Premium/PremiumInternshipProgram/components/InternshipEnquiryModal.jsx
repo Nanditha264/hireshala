@@ -88,16 +88,17 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
+    const cleanPhone = formData.phoneNumber.replace(/\D/g, "").slice(-10);
     if (!formData.phoneNumber.trim()) {
       newErrors.phoneNumber = "Phone number is required";
-    } else if (!/^\d{10}$/.test(formData.phoneNumber.replace(/\D/g, ""))) {
-      newErrors.phoneNumber = "Please enter a valid 10-digit number";
+    } else if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      newErrors.phoneNumber = "Please enter a valid 10-digit Indian mobile number";
     }
-    if (
-      formData.whatsappNumber.trim() &&
-      !/^\d{10}$/.test(formData.whatsappNumber.replace(/\D/g, ""))
-    ) {
-      newErrors.whatsappNumber = "Please enter a valid 10-digit WhatsApp number";
+    if (formData.whatsappNumber.trim()) {
+      const cleanWhatsapp = formData.whatsappNumber.replace(/\D/g, "").slice(-10);
+      if (!/^[6-9]\d{9}$/.test(cleanWhatsapp)) {
+        newErrors.whatsappNumber = "Please enter a valid 10-digit Indian mobile number";
+      }
     }
     if (!formData.profile) {
       newErrors.profile = "Please select your preferred profile";
@@ -113,18 +114,27 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
 
     setLoading(true);
     try {
+      const cleanPhone = formData.phoneNumber.replace(/\D/g, "").slice(-10);
+      const cleanWhatsapp = formData.whatsappNumber.trim()
+        ? formData.whatsappNumber.replace(/\D/g, "").slice(-10)
+        : cleanPhone;
+
+      const profileName = formData.profile.trim();
+      const messageText = formData.message.trim();
+      const defaultDesc = `I would like to enquire about the ${profileName} Internship Program.`;
+      const finalMessage = messageText.length >= 5 ? messageText : defaultDesc;
+
       const payload = {
-        name: formData.fullName.trim(),
         fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phoneNumber.trim(),
-        phoneNumber: formData.phoneNumber.trim(),
-        whatsappNumber: formData.whatsappNumber.trim() || formData.phoneNumber.trim(),
-        program: "Internship Program",
-        topic: formData.profile,
-        profile: formData.profile,
-        question: formData.message.trim() || `Enquiry for ${formData.profile}`,
-        message: formData.message.trim() || `Enquiry for ${formData.profile}`,
+        email: formData.email.trim().toLowerCase(),
+        whatsappNumber: cleanWhatsapp,
+        program: "PREMIUM_INTERNSHIP",
+        supportSubject: profileName,
+        subject: profileName,
+        querySummary: `Enquiry for ${profileName}`,
+        summary: `Enquiry for ${profileName}`,
+        messageDescription: finalMessage,
+        message: finalMessage,
       };
 
       const res = await submitNeedHelp(payload);

@@ -45,7 +45,7 @@ const getLoginRedirectPath = () => {
 };
 
 const PrivateApi = axios.create({
-  baseURL: import.meta.env.VITE_BASE_URL,
+  baseURL: import.meta.env.VITE_BASE_URL || "http://localhost:5000/api/v1",
   withCredentials: true, // Automatically send cookies including refresh token
 });
 
