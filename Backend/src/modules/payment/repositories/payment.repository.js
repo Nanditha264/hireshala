@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Payment, { PAYMENT_STATUSES } from "../models/payment.model.js";
 
 const createPayment = async (paymentData) => {
@@ -17,12 +18,21 @@ const findPaymentByOrderId = async (razorpayOrderId) => {
 };
 
 const findSuccessfulPayment = async ({ userId, moduleType, referenceId }) => {
-  return await Payment.findOne({
-    userId: { $eq: userId },
-    moduleType: { $eq: moduleType },
-    referenceId: { $eq: referenceId },
+  const query = {
     paymentStatus: PAYMENT_STATUSES.SUCCESS,
-  });
+  };
+  if (moduleType) query.moduleType = moduleType;
+  if (userId) {
+    query.userId = mongoose.Types.ObjectId.isValid(userId)
+      ? new mongoose.Types.ObjectId(userId)
+      : userId;
+  }
+  if (referenceId) {
+    query.referenceId = mongoose.Types.ObjectId.isValid(referenceId)
+      ? new mongoose.Types.ObjectId(referenceId)
+      : referenceId;
+  }
+  return await Payment.findOne(query);
 };
 
 const getDashboardStatistics = async () => {
@@ -49,12 +59,15 @@ const getDashboardStatistics = async () => {
     {
       $group: {
         _id: null,
-        total: { $sum: "$amount" },
+        totalRevenue: {
+          $sum: "$amount",
+        },
       },
     },
   ]);
 
-  const totalRevenue = totalRevenueResult.length > 0 ? totalRevenueResult[0].total : 0;
+  const totalRevenue =
+    totalRevenueResult.length > 0 ? totalRevenueResult[0].totalRevenue : 0;
 
   return {
     totalPayments,

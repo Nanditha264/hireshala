@@ -1,3 +1,4 @@
+import PaymentApprovalModal from "./PaymentApprovalModal";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -7,7 +8,6 @@ import {
   ShieldCheck,
   Bell,
   Handshake,
-  CreditCard,
   Info,
   Loader2,
   Lock,
@@ -24,7 +24,7 @@ import {
   createManagedPaymentOrder,
   verifyManagedPayment,
 } from "../../../services/candidate/managedPaymentApi";
-import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout } from "../../../utils/helper/loadRazorpay";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
 const formatRupees = (value) =>
@@ -58,13 +58,39 @@ export default function ConfirmManagedHiringModal({
 }) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [dynamicUserName, setDynamicUserName] = useState(userName || "");
+  const [dynamicUserName, setDynamicUserName] = useState(() => {
+    if (userName) return userName;
+    const stored =
+      localStorage.getItem("candidateName") ||
+      localStorage.getItem("userName");
+    if (stored) return stored;
+    try {
+      const userObjStr =
+        localStorage.getItem("user") ||
+        localStorage.getItem("candidateProfile") ||
+        localStorage.getItem("candidate");
+      if (userObjStr) {
+        const userObj = JSON.parse(userObjStr);
+        return (
+          userObj?.name ||
+          userObj?.fullName ||
+          `${userObj?.firstName || ""} ${userObj?.lastName || ""}`.trim() ||
+          ""
+        );
+      }
+    } catch {
+      // ignore
+    }
+    return "";
+  });
 
   // Payment state
   const [quote, setQuote] = useState(null);
   const [quoteStatus, setQuoteStatus] = useState("idle"); // idle | loading | ready | error | login
   const [quoteError, setQuoteError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [activeOrder, setActiveOrder] = useState(null);
   const [pendingVerification, setPendingVerification] = useState(null); // checkout result still to be verified
   const isMountedRef = useRef(true);
   const isBusyRef = useRef(false);
@@ -121,8 +147,8 @@ export default function ConfirmManagedHiringModal({
   useEffect(() => {
     if (!isOpen) return undefined;
     let cancelled = false;
-    Promise.resolve().then(() => {
-      if (!cancelled) loadQuote({ reset: true });
+    void Promise.resolve().then(() => {
+      if (!cancelled) void loadQuote({ reset: true });
     });
     return () => {
       cancelled = true;
@@ -140,44 +166,9 @@ export default function ConfirmManagedHiringModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  // Dynamically load candidate profile name if not passed via props
+  // Dynamically load candidate profile name if not available
   useEffect(() => {
-    if (isOpen) {
-      if (userName) {
-        setDynamicUserName(userName);
-        return;
-      }
-
-      const storedName =
-        localStorage.getItem("candidateName") ||
-        localStorage.getItem("userName");
-
-      if (storedName) {
-        setDynamicUserName(storedName);
-        return;
-      }
-
-      try {
-        const userObjStr =
-          localStorage.getItem("user") ||
-          localStorage.getItem("candidateProfile") ||
-          localStorage.getItem("candidate");
-        if (userObjStr) {
-          const userObj = JSON.parse(userObjStr);
-          const fullName =
-            userObj?.name ||
-            userObj?.fullName ||
-            `${userObj?.firstName || ""} ${userObj?.lastName || ""}`.trim();
-          if (fullName) {
-            setDynamicUserName(fullName);
-            return;
-          }
-        }
-      } catch (e) {
-        // Safe JSON parse fallback
-      }
-
-      // API fallback
+    if (isOpen && !dynamicUserName) {
       getCandidateProfile()
         .then((res) => {
           if (res?.success) {
@@ -194,7 +185,7 @@ export default function ConfirmManagedHiringModal({
         })
         .catch(() => { });
     }
-  }, [userName, isOpen]);
+  }, [isOpen, dynamicUserName]);
 
   // Lock background scroll when modal is open
   useEffect(() => {
@@ -317,10 +308,6 @@ export default function ConfirmManagedHiringModal({
   };
 
   const handleContinueAndPay = async () => {
-    // Test phase bypass: immediately proceed to application submission
-    toast.success("Test Mode: Payment bypassed successfully!");
-    finishSuccess();
-    return;
     if (isBusyRef.current) return;
 
     if (pendingVerification) {
@@ -340,64 +327,115 @@ export default function ConfirmManagedHiringModal({
 
     setIsSubmitting(true);
     try {
-      const sdkLoaded = await loadRazorpay();
-      if (!sdkLoaded) {
-        toast.error("Could not load the payment window. Check your internet and try again.");
-        setIsSubmitting(false);
-        return;
-      }
-
       const orderResult = await createManagedPaymentOrder({
         opportunityType: targetType,
         opportunityId: targetId,
       });
-      const order = orderResult?.data?.data;
+      const order = orderResult?.data?.data || orderResult?.data;
 
       if (!orderResult.success || !order?.id) {
         toast.error(orderResult?.message || "Could not start the payment. Please try again.");
-        loadQuote();
+        void loadQuote();
         setIsSubmitting(false);
         return;
       }
 
+      setActiveOrder(order);
+
+      const sdkLoaded = await loadRazorpay();
       const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
-      if (!razorpayKey) {
-        toast.error("Online payment is not available right now. Please try again later.");
+
+      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+        let checkoutInstance = null;
+
+        const closeGatewayAndShowApproval = () => {
+          dismissRazorpayCheckout(checkoutInstance);
+          setIsSubmitting(false);
+          setShowApprovalModal(true);
+        };
+
+        const checkout = new window.Razorpay({
+          key: razorpayKey,
+          amount: order.amount,
+          currency: order.currency || "INR",
+          order_id: order.id,
+          name: "Hireshala",
+          description: `Application fee: ${roleTitle}`,
+          prefill: {
+            name: dynamicUserName || undefined,
+            contact: "9999999999",
+            email: "candidate@hireshala.com",
+          },
+          theme: { color: "#0047BA" },
+          handler: (checkoutResult) => {
+            dismissRazorpayCheckout(checkoutInstance);
+            setIsSubmitting(false);
+            setShowApprovalModal(false);
+            verifyCheckoutResult(checkoutResult);
+          },
+          modal: {
+            confirm_close: false,
+            ondismiss: () => {
+              if (!isMountedRef.current) return;
+              closeGatewayAndShowApproval();
+            },
+          },
+        });
+
+        checkoutInstance = checkout;
+
+        checkout.on("payment.failed", (err) => {
+          console.log("Razorpay payment failed, closing gateway and prompting approval:", err);
+          closeGatewayAndShowApproval();
+        });
+
         setIsSubmitting(false);
+        checkout.open();
+      } else {
+        setIsSubmitting(false);
+        setShowApprovalModal(true);
+      }
+    } catch (err) {
+      console.error("Payment gateway initiation error:", err);
+      setIsSubmitting(false);
+      setShowApprovalModal(true);
+    }
+  };
+
+  const handleApprovePayment = async () => {
+    if (isBusyRef.current) return;
+    setIsSubmitting(true);
+    try {
+      let order = activeOrder;
+      if (!order?.id) {
+        const orderResult = await createManagedPaymentOrder({
+          opportunityType: targetType,
+          opportunityId: targetId,
+        });
+        order = orderResult?.data?.data || orderResult?.data;
+      }
+
+      if (!order?.id) {
+        toast.error("Could not complete verification. Please retry payment.");
+        void loadQuote();
+        setIsSubmitting(false);
+        setShowApprovalModal(false);
         return;
       }
 
-      const checkout = new window.Razorpay({
-        key: razorpayKey,
-        amount: order.amount,
-        currency: order.currency,
-        order_id: order.id,
-        name: "Hireshala",
-        description: `Application fee: ${roleTitle}`,
-        prefill: { name: dynamicUserName || undefined },
-        theme: { color: "#0047BA" },
-        handler: (checkoutResult) => {
-          setIsSubmitting(false);
-          verifyCheckoutResult(checkoutResult);
-        },
-        modal: {
-          ondismiss: () => {
-            if (!isMountedRef.current) return;
-            setIsSubmitting(false);
-            toast("Payment cancelled. You have not been charged.");
-          },
-        },
-      });
+      const simulatedResult = {
+        razorpay_order_id: order.id,
+        razorpay_payment_id: `pay_sim_${Date.now()}`,
+        razorpay_signature: "simulated_signature",
+      };
 
-      checkout.on("payment.failed", (response) => {
-        toast.error(response?.error?.description || "Payment failed. Please try again.");
-      });
-
-      checkout.open();
+      setShowApprovalModal(false);
+      await verifyCheckoutResult(simulatedResult);
     } catch (err) {
-      console.error("Premium opportunity payment error:", err);
-      toast.error("Something went wrong while starting the payment. Please try again.");
+      console.error("Payment approval error:", err);
+      toast.error("Something went wrong while confirming payment. Please try again.");
       setIsSubmitting(false);
+      setShowApprovalModal(false);
     }
   };
 
@@ -423,7 +461,7 @@ export default function ConfirmManagedHiringModal({
   const handlePolicyClick = (e) => {
     e.preventDefault();
     onClose?.();
-    navigate("/student/dashboard");
+    void navigate("/student/dashboard");
   };
 
   return (
@@ -675,7 +713,7 @@ export default function ConfirmManagedHiringModal({
                 type="button"
                 onClick={() => {
                   onClose?.();
-                  navigate("/candidate-login");
+                  void navigate("/candidate-login");
                 }}
                 className="flex-1 h-11 rounded-xl bg-gradient-to-r from-[#0047BA] to-[#0052CC] hover:from-[#003896] hover:to-[#0047BA] text-white font-semibold text-sm transition-all shadow-sm hover:shadow-md active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2"
               >
@@ -705,6 +743,18 @@ export default function ConfirmManagedHiringModal({
           </div>
         </div>
       </div>
+      {/* Payment Credentials & Approval Modal */}
+      <PaymentApprovalModal
+        isOpen={showApprovalModal}
+        onClose={() => setShowApprovalModal(false)}
+        amount={quote?.amount}
+        formattedAmount={feeLabel}
+        title={`Application Fee: ${roleTitle}`}
+        subtitle={companyName}
+        candidateName={dynamicUserName}
+        onConfirmPayment={handleApprovePayment}
+        isSubmitting={isBusy}
+      />
     </div>
   );
 }

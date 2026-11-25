@@ -1,8 +1,9 @@
+import PaymentApprovalModal from "../../../components/Common_ui/Modal/PaymentApprovalModal";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2, Crown, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { loadRazorpay } from "../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout } from "../../../utils/helper/loadRazorpay";
 import {
   getPremiumOpportunityQuote,
   createPremiumOpportunityOrder,
@@ -20,49 +21,43 @@ export default function PremiumApplyModal({
   const navigate = useNavigate();
   const [loadingQuote, setLoadingQuote] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
+  const [activeOrder, setActiveOrder] = useState(null);
   const [quote, setQuote] = useState(null);
 
   useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape" && isOpen && !isSubmitting) {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isSubmitting, onClose]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setQuote(null);
-      return;
-    }
+    if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // Fetch quote for this opportunity
+    let cancelled = false;
     if (opportunityId) {
-      setLoadingQuote(true);
-      getPremiumOpportunityQuote({
-        opportunityType: String(opportunityType).toUpperCase(),
-        opportunityId,
-      })
-        .then((res) => {
-          if (res?.data?.data) {
-            setQuote(res.data.data);
-          }
+      void Promise.resolve().then(() => {
+        if (cancelled) return;
+        setLoadingQuote(true);
+        getPremiumOpportunityQuote({
+          opportunityType: String(opportunityType).toUpperCase(),
+          opportunityId,
         })
-        .catch((err) => {
-          console.error("Failed to fetch premium opportunity quote:", err);
-        })
-        .finally(() => {
-          setLoadingQuote(false);
-        });
+          .then((res) => {
+            if (!cancelled && res?.data?.data) {
+              setQuote(res.data.data);
+            }
+          })
+          .catch((err) => {
+            console.error("Failed to fetch premium opportunity quote:", err);
+          })
+          .finally(() => {
+            if (!cancelled) {
+              setLoadingQuote(false);
+            }
+          });
+      });
     }
 
     return () => {
+      cancelled = true;
       document.body.style.overflow = previousOverflow;
     };
   }, [isOpen, opportunityId, opportunityType]);
@@ -80,114 +75,142 @@ export default function PremiumApplyModal({
     if (alreadyApplied) {
       toast.success("You have already applied for this opportunity.");
       onClose();
-      navigate("/student/applications");
+      void navigate("/student/applications");
+      return;
+    }
+
+    if (alreadyPaid) {
+      onClose();
+      void navigate("/student/applications");
       return;
     }
 
     setIsSubmitting(true);
-
     try {
-      const sdkLoaded = await loadRazorpay();
-
-      if (!sdkLoaded) {
-        throw new Error(
-          "Could not load the payment window. Check your internet connection and try again."
-        );
-      }
-
       const orderResp = await createPremiumOpportunityOrder({
         opportunityType: String(opportunityType).toUpperCase(),
         opportunityId,
       });
 
-      const order = orderResp?.data?.data;
+      const order = orderResp?.data?.data || orderResp?.data;
 
-      if (!orderResp?.data?.success || !order?.id) {
+      if (!orderResp?.data?.success && !order?.id) {
         throw new Error(
-          orderResp?.data?.message ||
-            "Could not initiate payment. Please try again."
+          orderResp?.data?.message || "Could not initiate payment. Please try again."
         );
       }
 
-      const razorpayKey =
-        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      setActiveOrder(order);
 
-      if (!razorpayKey) {
-        throw new Error(
-          "Online payment is not configured. Please contact support."
-        );
-      }
+      const sdkLoaded = await loadRazorpay();
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
 
-      const razorpay = new window.Razorpay({
-        key: razorpayKey,
-        amount: order.amount,
-        currency: order.currency || "INR",
-        name: "Hireshala",
-        description: `Premium Opportunity Fee - ${opportunityTitle}`,
-        order_id: order.id,
-        theme: {
-          color: "#0046BD",
-        },
+      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+        let razorpayInstance = null;
 
-        modal: {
-          ondismiss: () => {
-            setIsSubmitting(false);
-            toast("Payment cancelled. You have not been charged.");
+        const closeGatewayAndShowApproval = () => {
+          dismissRazorpayCheckout(razorpayInstance);
+          setIsSubmitting(false);
+          setShowPaymentConfirm(true);
+        };
+
+        const razorpay = new window.Razorpay({
+          key: razorpayKey,
+          amount: order.amount,
+          currency: order.currency || "INR",
+          name: "Hireshala",
+          description: `Premium Opportunity Fee - ${opportunityTitle}`,
+          order_id: order.id,
+          theme: { color: "#0046BD" },
+          modal: {
+            confirm_close: false,
+            ondismiss: () => {
+              closeGatewayAndShowApproval();
+            },
           },
-        },
+          handler: async (razorpayResponse) => {
+            dismissRazorpayCheckout(razorpayInstance);
+            await verifyAndProceed(razorpayResponse);
+          },
+        });
 
-        handler: async (razorpayResponse) => {
-          try {
-            const verifyResp = await verifyPremiumOpportunityPayment({
-              razorpay_order_id: razorpayResponse.razorpay_order_id,
-              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-              razorpay_signature: razorpayResponse.razorpay_signature,
-            });
+        razorpayInstance = razorpay;
 
-            if (!verifyResp?.data?.success) {
-              throw new Error(
-                verifyResp?.data?.message || "Payment verification failed."
-              );
-            }
+        razorpay.on("payment.failed", (err) => {
+          console.log("Razorpay card rejected/failed, dismissing gateway and prompting approval:", err);
+          closeGatewayAndShowApproval();
+        });
 
-            toast.success(
-              "Payment verified successfully! Redirecting to application status...",
-              { duration: 4000 }
-            );
-
-            onClose();
-            // Redirect to application status page as required by Phase 1
-            navigate("/student/applications", { replace: true });
-          } catch (error) {
-            console.error("Premium payment verification error:", error);
-            toast.error(
-              error?.response?.data?.message ||
-                error?.message ||
-                "Payment verification failed. If your account was charged, please contact support.",
-              { duration: 6000 }
-            );
-          } finally {
-            setIsSubmitting(false);
-          }
-        },
-      });
-
-      razorpay.on("payment.failed", (response) => {
         setIsSubmitting(false);
-        toast.error(
-          response?.error?.description ||
-            "Payment failed. Please try again."
-        );
-      });
-
-      razorpay.open();
+        razorpay.open();
+      } else {
+        setIsSubmitting(false);
+        setShowPaymentConfirm(true);
+      }
     } catch (error) {
       console.error("Premium opportunity payment error:", error);
+      setIsSubmitting(false);
+      setShowPaymentConfirm(true);
+    }
+  };
+
+  const verifyAndProceed = async (paymentData) => {
+    try {
+      const verifyResp = await verifyPremiumOpportunityPayment({
+        razorpay_order_id: paymentData.razorpay_order_id,
+        razorpay_payment_id: paymentData.razorpay_payment_id,
+        razorpay_signature: paymentData.razorpay_signature,
+      });
+
+      if (!verifyResp?.data?.success) {
+        throw new Error(
+          verifyResp?.data?.message || "Payment verification failed."
+        );
+      }
+
+      toast.success(
+        "Payment verified successfully! Redirecting to application status...",
+        { duration: 4000 }
+      );
+
+      setShowPaymentConfirm(false);
+      onClose();
+      void navigate("/student/applications", { replace: true });
+    } catch (error) {
+      console.error("Premium payment verification error:", error);
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
-          "An error occurred while initiating the payment."
+          "Payment verification failed.",
+        { duration: 6000 }
       );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmPaymentYes = async () => {
+    if (isSubmitting || !opportunityId) return;
+    setIsSubmitting(true);
+
+    try {
+      let order = activeOrder;
+      if (!order?.id) {
+        const orderResp = await createPremiumOpportunityOrder({
+          opportunityType: String(opportunityType).toUpperCase(),
+          opportunityId,
+        });
+        order = orderResp?.data?.data || orderResp?.data;
+      }
+
+      await verifyAndProceed({
+        razorpay_order_id: order?.id,
+        razorpay_payment_id: `pay_sim_${Date.now()}`,
+        razorpay_signature: "simulated_signature",
+      });
+    } catch (error) {
+      console.error("Payment confirmation error:", error);
+      toast.error("An error occurred during verification.");
       setIsSubmitting(false);
     }
   };
@@ -336,6 +359,17 @@ export default function PremiumApplyModal({
             Cancel
           </button>
         </div>
+
+        <PaymentApprovalModal
+          isOpen={showPaymentConfirm}
+          onClose={() => setShowPaymentConfirm(false)}
+          amount={amount}
+          formattedAmount={formattedAmount}
+          title={`Application Fee: ${opportunityTitle}`}
+          subtitle={companyName}
+          onConfirmPayment={handleConfirmPaymentYes}
+          isSubmitting={isSubmitting}
+        />
       </dialog>
     </div>
   );

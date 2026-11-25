@@ -2,6 +2,19 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap } from "gsap";
 
 /**
+ * Smallest distance between the centres of two neighbouring logos in a row:
+ * the logo cell width plus this much empty space. Every logo is spaced the
+ * same, and the track grows when there are many logos so the space never shrinks.
+ */
+export const getLogoGap = (width) => {
+  if (width < 480) return 24;
+  if (width < 640) return 36;
+  if (width < 768) return 52;
+  if (width < 1024) return 70;
+  return 93;
+};
+
+/**
  * The logo travels on TWO visible horizontal rows.
  *
  * TOP:
@@ -25,7 +38,8 @@ const getCoordinatesForProgress = (
   p,
   width,
   rowHeight,
-  logoWidth
+  logoWidth,
+  minTrack = 0
 ) => {
   /**
    * How far outside the container the logo
@@ -46,7 +60,7 @@ const getCoordinatesForProgress = (
    * and ends after the visible area.
    */
   const xStart = -outside;
-  const xEnd = width + outside;
+  const xEnd = xStart + Math.max(width + outside - xStart, minTrack);
 
   /**
    * Row positions.
@@ -151,7 +165,8 @@ const updateLogosPosition = (
   width,
   rowHeight,
   logoWidth,
-  logoHeight
+  logoHeight,
+  minTrack
 ) => {
   logoRefs.current.forEach(
     (logoEl, i) => {
@@ -174,7 +189,8 @@ const updateLogosPosition = (
         p,
         width,
         rowHeight,
-        logoWidth
+        logoWidth,
+        minTrack
       );
 
       /**
@@ -229,34 +245,43 @@ export const useLogoOrbit = (
      * ========================================
      */
 
-    let logoWidth = 260;
-    let logoHeight = 68;
-    let rowHeight = 96;
+    let logoWidth = 150;
+    let logoHeight = 60;
+    let rowHeight = 100;
 
 
     if (width < 480) {
-      logoWidth = 90;
-      logoHeight = 34;
-      rowHeight = 48;
+      logoWidth = 72;
+      logoHeight = 28;
+      rowHeight = 46;
     }
 
     else if (width < 640) {
-      logoWidth = 110;
-      logoHeight = 40;
-      rowHeight = 54;
+      logoWidth = 90;
+      logoHeight = 36;
+      rowHeight = 56;
     }
 
     else if (width < 768) {
-      logoWidth = 170;
-      logoHeight = 52;
-      rowHeight = 74;
+      logoWidth = 105;
+      logoHeight = 42;
+      rowHeight = 72;
     }
 
     else if (width < 1024) {
-      logoWidth = 210;
-      logoHeight = 60;
+      logoWidth = 125;
+      logoHeight = 50;
       rowHeight = 84;
     }
+
+
+    /**
+     * Each row holds half of the logos, so neighbours are 2 * track / logos
+     * apart. Make the track long enough that this is never less than the
+     * logo cell plus the gap.
+     */
+    const minTrack =
+      (totalLogos * (logoWidth + getLogoGap(width))) / 2;
 
 
     /**
@@ -324,7 +349,8 @@ export const useLogoOrbit = (
             width,
             rowHeight,
             logoWidth,
-            logoHeight
+            logoHeight,
+            minTrack
           );
         },
       }
@@ -345,7 +371,8 @@ export const useLogoOrbit = (
       width,
       rowHeight,
       logoWidth,
-      logoHeight
+      logoHeight,
+      minTrack
     );
   };
 

@@ -64,3 +64,28 @@ export const loadRazorpay = () => {
 
   return loadingPromise;
 };
+
+/**
+ * Closes Razorpay checkout instance and cleanly purges lingering containers,
+ * ensuring failure screens (e.g. international card restriction) are immediately
+ * replaced by the approval confirmation dialog.
+ */
+export const dismissRazorpayCheckout = (checkoutInstance) => {
+  try {
+    if (checkoutInstance && typeof checkoutInstance.close === "function") {
+      checkoutInstance.close();
+    }
+  } catch (err) {
+    console.warn("Failed to close Razorpay checkout instance:", err);
+  }
+
+  try {
+    const containers = document.querySelectorAll(
+      ".razorpay-container, [id^='razorpay'], iframe[src*='razorpay']"
+    );
+    containers.forEach((el) => el.remove());
+    document.body.style.overflow = "";
+  } catch (err) {
+    console.warn("Failed to remove Razorpay containers:", err);
+  }
+};

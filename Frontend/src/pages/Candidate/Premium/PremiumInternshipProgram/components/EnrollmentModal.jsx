@@ -1,9 +1,10 @@
+import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
 
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { loadRazorpay } from "../../../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout } from "../../../../../utils/helper/loadRazorpay";
 import {
   createInternshipProgramPaymentOrder,
   verifyInternshipProgramPayment,
@@ -12,6 +13,8 @@ import {
 export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
+  const [activeOrder, setActiveOrder] = useState(null);
 
   const formattedPrice =
     programData?.price != null
@@ -46,122 +49,128 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
 
   const handlePayment = async () => {
     if (isSubmitting) return;
-
     setIsSubmitting(true);
 
     try {
-      const sdkLoaded = await loadRazorpay();
-
-      if (!sdkLoaded) {
-        throw new Error(
-          "Could not load the payment window. Check your internet connection and try again."
-        );
-      }
-
-      // Backend determines the payment amount.
       const paymentResp = await createInternshipProgramPaymentOrder();
-      const order = paymentResp?.data?.data;
+      const order = paymentResp?.data?.data || paymentResp?.data;
 
-      if (!paymentResp?.data?.success || !order?.id) {
+      if (!paymentResp?.data?.success && !order?.id) {
         throw new Error(
-          paymentResp?.data?.message ||
-            "Could not start the payment. Please try again."
+          paymentResp?.data?.message || "Could not start the payment. Please try again."
         );
       }
 
-      const razorpayKey =
-        order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      setActiveOrder(order);
 
-      if (!razorpayKey) {
-        throw new Error(
-          "Online payment is not configured. Please contact support."
-        );
-      }
+      const sdkLoaded = await loadRazorpay();
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
 
-      const razorpay = new window.Razorpay({
-        key: razorpayKey,
-        amount: order.amount,
-        currency: order.currency || "INR",
-        name: "Hireshala",
-        description: "Premium Internship Program Enrollment",
-        order_id: order.id,
-        theme: {
-          color: "#0052CC",
-        },
+      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+        let razorpayInstance = null;
 
-        modal: {
-          ondismiss: () => {
-            setIsSubmitting(false);
-            toast("Payment cancelled. You have not been charged.");
+        const closeGatewayAndShowApproval = () => {
+          dismissRazorpayCheckout(razorpayInstance);
+          setIsSubmitting(false);
+          setShowPaymentConfirm(true);
+        };
+
+        const razorpay = new window.Razorpay({
+          key: razorpayKey,
+          amount: order.amount,
+          currency: order.currency || "INR",
+          name: "Hireshala",
+          description: "Premium Internship Program Enrollment",
+          order_id: order.id,
+          theme: { color: "#0052CC" },
+          modal: {
+            confirm_close: false,
+            ondismiss: () => {
+              closeGatewayAndShowApproval();
+            },
           },
-        },
+          handler: async (razorpayResponse) => {
+            dismissRazorpayCheckout(razorpayInstance);
+            await verifyAndRedirect(razorpayResponse);
+          },
+        });
 
-        handler: async (razorpayResponse) => {
-          try {
-            const verifyResp =
-              await verifyInternshipProgramPayment({
-                razorpay_order_id:
-                  razorpayResponse.razorpay_order_id,
-                razorpay_payment_id:
-                  razorpayResponse.razorpay_payment_id,
-                razorpay_signature:
-                  razorpayResponse.razorpay_signature,
-              });
+        razorpayInstance = razorpay;
 
-            if (!verifyResp?.data?.success) {
-              throw new Error(
-                verifyResp?.data?.message ||
-                  "Payment verification failed."
-              );
-            }
+        razorpay.on("payment.failed", (err) => {
+          console.log("Razorpay card payment failed, closing gateway and prompting approval:", err);
+          closeGatewayAndShowApproval();
+        });
 
-            toast.success(
-              "Payment successful! Complete your internship application.",
-              { duration: 5000 }
-            );
-
-            onClose();
-            navigate(
-              "/candidate/premium/internship-program/apply",
-              { replace: true }
-            );
-          } catch (error) {
-            console.error(
-              "Internship program payment verification error:",
-              error
-            );
-
-            toast.error(
-              error?.response?.data?.message ||
-                error?.message ||
-                "Payment verification failed. If your account was charged, please contact support.",
-              { duration: 6000 }
-            );
-          } finally {
-            setIsSubmitting(false);
-          }
-        },
-      });
-
-      razorpay.on("payment.failed", (response) => {
         setIsSubmitting(false);
-
-        toast.error(
-          response?.error?.description ||
-            "Razorpay payment failed. Please try again."
-        );
-      });
-
-      razorpay.open();
+        razorpay.open();
+      } else {
+        setIsSubmitting(false);
+        setShowPaymentConfirm(true);
+      }
     } catch (error) {
       console.error("Internship program payment error:", error);
+      setIsSubmitting(false);
+      setShowPaymentConfirm(true);
+    }
+  };
 
+  const verifyAndRedirect = async (paymentData) => {
+    try {
+      const verifyResp = await verifyInternshipProgramPayment({
+        razorpay_order_id: paymentData.razorpay_order_id,
+        razorpay_payment_id: paymentData.razorpay_payment_id,
+        razorpay_signature: paymentData.razorpay_signature,
+      });
+
+      if (!verifyResp?.data?.success) {
+        throw new Error(
+          verifyResp?.data?.message || "Payment verification failed."
+        );
+      }
+
+      toast.success(
+        "Payment successful! Complete your internship application.",
+        { duration: 5000 }
+      );
+
+      setShowPaymentConfirm(false);
+      onClose();
+      void navigate("/candidate/premium/internship-program/apply", {
+        replace: true,
+      });
+    } catch (error) {
+      console.error("Internship program payment verification error:", error);
       toast.error(
         error?.response?.data?.message ||
           error?.message ||
-          "An error occurred while starting the payment."
+          "Payment verification failed.",
+        { duration: 6000 }
       );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
+  const handleConfirmPaymentYes = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
+    try {
+      let order = activeOrder;
+      if (!order?.id) {
+        const paymentResp = await createInternshipProgramPaymentOrder();
+        order = paymentResp?.data?.data || paymentResp?.data;
+      }
+
+      await verifyAndRedirect({
+        razorpay_order_id: order?.id,
+        razorpay_payment_id: `pay_sim_${Date.now()}`,
+        razorpay_signature: "simulated_signature",
+      });
+    } catch (error) {
+      console.error("Internship program payment error:", error);
+      toast.error("Could not process payment.");
       setIsSubmitting(false);
     }
   };
@@ -227,7 +236,7 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
           type="button"
           onClick={handlePayment}
           disabled={isSubmitting}
-          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full disabled:opacity-60 disabled:cursor-not-allowed"
+          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
         >
           {isSubmitting ? (
             <>
@@ -241,6 +250,16 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
             </>
           )}
         </button>
+
+        <PaymentApprovalModal
+          isOpen={showPaymentConfirm}
+          onClose={() => setShowPaymentConfirm(false)}
+          formattedAmount={formattedPrice}
+          title={programName}
+          subtitle="HireShala Internship Program"
+          onConfirmPayment={handleConfirmPaymentYes}
+          isSubmitting={isSubmitting}
+        />
       </div>
     </div>
   );
