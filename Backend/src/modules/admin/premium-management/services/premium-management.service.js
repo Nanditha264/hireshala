@@ -189,12 +189,14 @@ const getPremiumInternshipEnquiryStats = async () => {
 
 const getPremiumInternshipEnquiries = async (
   page = 1,
-  limit = 10
+  limit = 10,
+  filters = {}
 ) => {
   return getEnquiries(
     PROGRAMS.PREMIUM_INTERNSHIP,
     page,
-    limit
+    limit,
+    filters
   );
 };
 
