@@ -7,15 +7,15 @@ import { gsap } from "gsap";
  * same, and the track grows when there are many logos so the space never shrinks.
  */
 export const getLogoGap = (width) => {
-  if (width < 480) return 28;
-  if (width < 640) return 42;
-  if (width < 768) return 60;
-  if (width < 1024) return 80;
-  return 108;
+  if (width < 480) return 26;
+  if (width < 640) return 39;
+  if (width < 768) return 56;
+  if (width < 1024) return 70;
+  return 100;
 };
 
 /** How fast the logos travel, in pixels per second, at every screen size. */
-export const LOGO_SPEED = 60;
+export const LOGO_SPEED = 90;
 
 /** Length of one row of the track: wide enough for the screen and for the logos. */
 export const getTrackSegment = (width, logoWidth, minTrack = 0) => {

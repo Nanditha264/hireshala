@@ -167,7 +167,7 @@ describe('spacing between logos', () => {
   const gapsBetween = (xs) => xs.slice(1).map((x, i) => x - xs[i]);
 
   it('has a bigger gap on bigger screens', () => {
-    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([28, 42, 60, 80, 108]);
+    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([26, 39, 56, 74, 100]);
   });
 
   it('spaces every logo exactly the same, at least a logo plus the gap apart', () => {
@@ -176,13 +176,13 @@ describe('spacing between logos', () => {
     const gaps = gapsBetween(topRowXs(10));
 
     // equal to the pixel (tiny rounding differences are not visible)
-    gaps.forEach((gap) => expect(gap).toBeCloseTo(150 + 108, 5));
+    gaps.forEach((gap) => expect(gap).toBeCloseTo(150 + 100, 5));
   });
 
   it('keeps the same minimum spacing on a small screen', () => {
     setup({ width: 400, logos: 20 });
 
-    expect(gapsBetween(topRowXs(10))[0]).toBe(72 + 28);
+    expect(gapsBetween(topRowXs(10))[0]).toBe(72 + 26);
   });
 
   it('does not squeeze logos closer when there are only a few', () => {
@@ -190,7 +190,7 @@ describe('spacing between logos', () => {
 
     const [first, second] = topRowXs(2);
 
-    expect(second - first).toBeGreaterThan(150 + 108);
+    expect(second - first).toBeGreaterThan(150 + 100);
   });
 });
 
