@@ -14,8 +14,20 @@ export const getLogoGap = (width) => {
   return 100;
 };
 
-/** How fast the logos travel, in pixels per second, at every screen size. */
+/** How fast the logos travel on a large screen, in pixels per second. */
 export const LOGO_SPEED = 90;
+
+/**
+ * Logos are smaller on a phone, so the same pixel speed looks much faster.
+ * Smaller screens move at a share of the large-screen speed.
+ */
+export const getLogoSpeed = (width) => {
+  if (width < 480) return LOGO_SPEED * 0.35;
+  if (width < 640) return LOGO_SPEED * 0.45;
+  if (width < 768) return LOGO_SPEED * 0.55;
+  if (width < 1024) return LOGO_SPEED * 0.75;
+  return LOGO_SPEED;
+};
 
 /** Length of one row of the track: wide enough for the screen and for the logos. */
 export const getTrackSegment = (width, logoWidth, minTrack = 0) => {
@@ -332,7 +344,7 @@ export const useLogoOrbit = (
          * the speed the same on every screen, however many logos there are.
          */
         duration:
-          (2 * getTrackSegment(width, logoWidth, minTrack)) / LOGO_SPEED,
+          (2 * getTrackSegment(width, logoWidth, minTrack)) / getLogoSpeed(width),
 
         /**
          * Constant movement.

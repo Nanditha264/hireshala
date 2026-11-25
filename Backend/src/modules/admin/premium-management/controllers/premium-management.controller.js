@@ -170,14 +170,32 @@ const getPremiumInternshipEnquiryStats =
   );
 
 const getPremiumInternshipEnquiries =
-  getEnquiries(
-    (page, limit) =>
-      premiumManagementService.getPremiumInternshipEnquiries(
-        page,
-        limit
+  asyncHandler(async (req, res) => {
+    const page = Math.max(
+      Number.parseInt(req.query.page, 10) || 1,
+      1
+    );
+
+    const limit = Math.min(
+      Math.max(
+        Number.parseInt(req.query.limit, 10) || 10,
+        1
       ),
-    "Premium internship enquiries fetched successfully"
-  );
+      100
+    );
+
+    const { search, status, fromDate, toDate } = req.query;
+
+    const result = await premiumManagementService.getPremiumInternshipEnquiries(
+      page,
+      limit,
+      { search, status, fromDate, toDate }
+    );
+
+    return res.status(200).json(
+      new ApiResponse(200, result, "Premium internship enquiries fetched successfully")
+    );
+  });
 
 const getPremiumInternshipEnquiryById =
   getEnquiryById(

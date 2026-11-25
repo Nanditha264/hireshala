@@ -141,7 +141,7 @@ export default function CandidateSignup() {
       }));
       
       toast.success("Verification code sent! Please check your email.");
-      navigate("/candidate-signup/verify", { state: { email, fromSignup: true } });
+      await navigate("/student-signup/verify", { state: { email, fromSignup: true } });
       
     } catch (error) {
       console.error("❌ [CANDIDATE SIGNUP] Error:", error);
