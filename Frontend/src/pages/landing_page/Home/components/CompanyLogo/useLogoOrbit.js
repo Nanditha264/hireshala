@@ -7,11 +7,21 @@ import { gsap } from "gsap";
  * same, and the track grows when there are many logos so the space never shrinks.
  */
 export const getLogoGap = (width) => {
-  if (width < 480) return 24;
-  if (width < 640) return 36;
-  if (width < 768) return 52;
-  if (width < 1024) return 70;
-  return 93;
+  if (width < 480) return 28;
+  if (width < 640) return 42;
+  if (width < 768) return 60;
+  if (width < 1024) return 80;
+  return 108;
+};
+
+/** How fast the logos travel, in pixels per second, at every screen size. */
+export const LOGO_SPEED = 60;
+
+/** Length of one row of the track: wide enough for the screen and for the logos. */
+export const getTrackSegment = (width, logoWidth, minTrack = 0) => {
+  const outside = logoWidth / 2 + 20;
+
+  return Math.max(width + 2 * outside, minTrack);
 };
 
 /**
@@ -60,7 +70,7 @@ const getCoordinatesForProgress = (
    * and ends after the visible area.
    */
   const xStart = -outside;
-  const xEnd = xStart + Math.max(width + outside - xStart, minTrack);
+  const xEnd = xStart + getTrackSegment(width, logoWidth, minTrack);
 
   /**
    * Row positions.
@@ -247,31 +257,31 @@ export const useLogoOrbit = (
 
     let logoWidth = 150;
     let logoHeight = 60;
-    let rowHeight = 100;
+    let rowHeight = 130;
 
 
     if (width < 480) {
       logoWidth = 72;
       logoHeight = 28;
-      rowHeight = 46;
+      rowHeight = 54;
     }
 
     else if (width < 640) {
       logoWidth = 90;
       logoHeight = 36;
-      rowHeight = 56;
+      rowHeight = 68;
     }
 
     else if (width < 768) {
       logoWidth = 105;
       logoHeight = 42;
-      rowHeight = 72;
+      rowHeight = 88;
     }
 
     else if (width < 1024) {
       logoWidth = 125;
       logoHeight = 50;
-      rowHeight = 84;
+      rowHeight = 104;
     }
 
 
@@ -318,9 +328,11 @@ export const useLogoOrbit = (
         progress: 1,
 
         /**
-         * Animation speed.
+         * One full trip is two rows long. Taking the length into account keeps
+         * the speed the same on every screen, however many logos there are.
          */
-        duration: 32,
+        duration:
+          (2 * getTrackSegment(width, logoWidth, minTrack)) / LOGO_SPEED,
 
         /**
          * Constant movement.

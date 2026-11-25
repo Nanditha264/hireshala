@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { gsap } from 'gsap';
-import { useLogoOrbit, getLogoGap } from '../useLogoOrbit';
+import { useLogoOrbit, getLogoGap, getTrackSegment, LOGO_SPEED } from '../useLogoOrbit';
 
 vi.mock('gsap', () => {
   const gsap = {
@@ -60,17 +60,29 @@ describe('useLogoOrbit', () => {
     setup({ logos: 3 });
 
     expect(tweens).toHaveLength(1);
-    expect(tweens[0].vars).toMatchObject({ progress: 1, duration: 32, ease: 'none', repeat: -1, paused: false });
+    expect(tweens[0].vars).toMatchObject({ progress: 1, duration: expect.any(Number), ease: 'none', repeat: -1, paused: false });
     expect(gsap.set).toHaveBeenCalledTimes(3);
+  });
+
+  it('moves at the same calm speed on every screen and with any number of logos', () => {
+    [[1300, 3], [1300, 20], [400, 20]].forEach(([width, logos]) => {
+      setup({ width, logos });
+
+      const logoWidth = width < 480 ? 72 : 150;
+      const minTrack = (logos * (logoWidth + getLogoGap(width))) / 2;
+      const { duration } = tweens.at(-1).vars;
+
+      expect((2 * getTrackSegment(width, logoWidth, minTrack)) / duration).toBeCloseTo(LOGO_SPEED, 5);
+    });
   });
 
   it('places the first logo on the top row, sized for the screen width', () => {
     const expectedTop = [
-      [400, 9],
-      [500, 10],
-      [700, 15],
-      [900, 17],
-      [1300, 20],
+      [400, 13],
+      [500, 16],
+      [700, 23],
+      [900, 27],
+      [1300, 35],
     ];
 
     expectedTop.forEach(([width, y]) => {
@@ -85,8 +97,8 @@ describe('useLogoOrbit', () => {
     setup({ width: 1300, logos: 2 });
 
     const [first, second] = gsap.set.mock.calls.map(([, vars]) => vars.y);
-    expect(first).toBe(20); // top row
-    expect(second).toBe(20 + 100); // half-way round the loop: bottom row
+    expect(first).toBe(35); // top row
+    expect(second).toBe(35 + 130); // half-way round the loop: bottom row
   });
 
   it('does nothing without a measurable container or without logos', () => {
@@ -155,7 +167,7 @@ describe('spacing between logos', () => {
   const gapsBetween = (xs) => xs.slice(1).map((x, i) => x - xs[i]);
 
   it('has a bigger gap on bigger screens', () => {
-    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([24, 36, 52, 70, 93]);
+    expect([400, 500, 700, 900, 1300].map(getLogoGap)).toEqual([28, 42, 60, 80, 108]);
   });
 
   it('spaces every logo exactly the same, at least a logo plus the gap apart', () => {
@@ -163,14 +175,14 @@ describe('spacing between logos', () => {
 
     const gaps = gapsBetween(topRowXs(10));
 
-    expect(new Set(gaps).size).toBe(1);
-    expect(gaps[0]).toBe(150 + 93);
+    // equal to the pixel (tiny rounding differences are not visible)
+    gaps.forEach((gap) => expect(gap).toBeCloseTo(150 + 108, 5));
   });
 
   it('keeps the same minimum spacing on a small screen', () => {
     setup({ width: 400, logos: 20 });
 
-    expect(gapsBetween(topRowXs(10))[0]).toBe(72 + 24);
+    expect(gapsBetween(topRowXs(10))[0]).toBe(72 + 28);
   });
 
   it('does not squeeze logos closer when there are only a few', () => {
@@ -178,7 +190,7 @@ describe('spacing between logos', () => {
 
     const [first, second] = topRowXs(2);
 
-    expect(second - first).toBeGreaterThan(150 + 93);
+    expect(second - first).toBeGreaterThan(150 + 108);
   });
 });
 
