@@ -18,6 +18,7 @@ const RecruiterEnquiriesTable = ({
   const getCategoryBadgeClass = (category) => {
     switch (category) {
       case "Job Posting":
+      case "Job Posting Issue":
       case "Managed Hiring":
         return "bg-[#EFF6FF] text-[#2563EB]";
       default:
