@@ -282,6 +282,7 @@ export function useForgotPasswordForm({
       } else {
         const errorMessage =
           response.data?.message ||
+          response.message ||
           "Failed to send OTP";
 
         setEmailError(errorMessage);
@@ -327,6 +328,7 @@ export function useForgotPasswordForm({
       } else {
         const errorMessage =
           response.data?.message ||
+          response.message ||
           "Failed to resend OTP";
 
         toast.error(errorMessage);
