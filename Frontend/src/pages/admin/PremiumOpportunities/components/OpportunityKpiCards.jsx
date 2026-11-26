@@ -41,7 +41,7 @@ const OpportunityKpiCards = ({ stats, loading }) => {
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 font-['Inter',sans-serif]">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 font-inter">
       {statItems.map((item) => (
         <div
           key={item.id}
