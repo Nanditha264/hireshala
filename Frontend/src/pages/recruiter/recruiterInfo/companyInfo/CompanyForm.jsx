@@ -46,6 +46,25 @@ const getInitialCompanyName = () => {
   return "";
 };
 
+// Form field name -> the company record field it is saved to.
+const FORM_TO_COMPANY_FIELD = {
+  organizationName: "organizationName",
+  officeEmail: "officialEmail",
+  contactNo: "contactNumber",
+  whatsappNo: "whatsappNumber",
+  linkedin: "linkedin",
+  instagram: "instagram",
+  websiteUrl: "website",
+  registrationNumber: "registrationNumber",
+  cinNumber: "cinNumber",
+  yearFounded: "yearFounded",
+  companySize: "companySize",
+  headquartersLocation: "headquartersLocation",
+  fullAddress: "fullAddress",
+};
+
+const LOCKED_FIELD_HINT = "Already filled in. Contact the HireShala admin to change it.";
+
 const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
   const initialComp = getInitialCompanyName();
 
@@ -65,6 +84,8 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
 
   const [isApiSubmitting, setIsApiSubmitting] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
+  // Details this recruiter may not change because they already hold a real value.
+  const [lockedFields, setLockedFields] = useState([]);
   const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
   const companyDropdownRef = useRef(null);
   const inputRef = useRef(null);
@@ -146,6 +167,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
         if (rawData && !Array.isArray(rawData)) {
           const apiData = rawData.company || rawData;
           setIsLocked(isCompanyFilled(apiData));
+          setLockedFields(Array.isArray(apiData.lockedFields) ? apiData.lockedFields : []);
           const compName =
             apiData.organizationName ||
             apiData.companyName ||
@@ -262,8 +284,26 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
   };
 
   // Thin, clean 1px border styling with subtle focus ring (never thick/mota)
+  const isFieldLocked = (name) => lockedFields.includes(FORM_TO_COMPANY_FIELD[name]);
+
+  // Already-filled details are shown but cannot be edited; empty ones stay open.
+  const lockProps = (name) =>
+    isFieldLocked(name) ? { readOnly: true, tabIndex: -1, title: LOCKED_FIELD_HINT } : {};
+
+  // A select has no read-only state, so its changes are blocked instead.
+  const selectLockProps = (name) =>
+    isFieldLocked(name)
+      ? {
+          "aria-readonly": true,
+          tabIndex: -1,
+          title: LOCKED_FIELD_HINT,
+          onMouseDown: (e) => e.preventDefault(),
+          onKeyDown: (e) => e.preventDefault(),
+        }
+      : {};
+
   const getInputClass = (hasError) =>
-    `w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#101828] placeholder:text-[#94A3B8] outline-none transition ${
+    `w-full h-11 px-3.5 rounded-lg border bg-white text-sm text-[#101828] placeholder:text-[#94A3B8] outline-none transition read-only:bg-slate-50 read-only:text-slate-500 read-only:cursor-not-allowed aria-readonly:bg-slate-50 aria-readonly:text-slate-500 aria-readonly:cursor-not-allowed ${
       hasError
         ? "border-red-400 focus:border-red-500 focus:ring-1 focus:ring-red-100"
         : "border-[#D0D5DD] focus:border-[#155EEF] focus:ring-1 focus:ring-[#155EEF]/20"
@@ -307,6 +347,16 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
         </div>
       )}
 
+      {!isLocked && lockedFields.length > 0 && (
+        <div
+          role="status"
+          className="mb-6 rounded-lg border border-[#FEDF89] bg-[#FFFAEB] px-4 py-3 text-sm text-[#93370D]"
+        >
+          Some company details were already filled in and can&apos;t be changed here. You can
+          fill in the empty fields. Contact the HireShala admin if something needs to be updated.
+        </div>
+      )}
+
       {/* Fields are read-only once the company details are filled in. */}
       <fieldset disabled={isLocked} className="m-0 min-w-0 border-0 p-0">
       {/* ================= SECTION 01: COMPANY INFORMATION ================= */}
@@ -344,16 +394,18 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
                 autoComplete="off"
                 placeholder="Enter company name"
                 className={`${getInputClass(errors.organizationName)} pr-10`}
+                readOnly={isFieldLocked("organizationName")}
                 value={companyInput}
                 onChange={(e) => {
+                  if (isFieldLocked("organizationName")) return;
                   setValue("organizationName", e.target.value, {
                     shouldValidate: true,
                     shouldDirty: true,
                   });
                   setIsCompanyDropdownOpen(true);
                 }}
-                onFocus={() => setIsCompanyDropdownOpen(true)}
-                onClick={() => setIsCompanyDropdownOpen(true)}
+                onFocus={() => !isFieldLocked("organizationName") && setIsCompanyDropdownOpen(true)}
+                onClick={() => !isFieldLocked("organizationName") && setIsCompanyDropdownOpen(true)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     if (filteredCompanies.length > 0 && companyInput.trim()) {
@@ -379,6 +431,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (isFieldLocked("organizationName")) return;
                   setIsCompanyDropdownOpen((prev) => !prev);
                 }}
                 className="absolute right-0 top-0 bottom-0 px-3 text-slate-400 hover:text-slate-600 flex items-center justify-center transition cursor-pointer"
@@ -482,6 +535,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="email"
               placeholder="hr@company.com"
               className={getInputClass(errors.officeEmail)}
+              {...lockProps("officeEmail")}
               {...register("officeEmail", {
                 required: FIELD_ERROR_MESSAGES.required(
                   "Official Company Email"
@@ -514,6 +568,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               placeholder="+91 98765 43210"
               className={getInputClass(errors.contactNo)}
               onInput={(e) => handlePhoneInput(e, 10)}
+              {...lockProps("contactNo")}
               {...register("contactNo", {
                 required: FIELD_ERROR_MESSAGES.required(
                   "Company Contact Number"
@@ -544,6 +599,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               placeholder="+91 98765 43210"
               className={getInputClass(errors.whatsappNo)}
               onInput={(e) => handlePhoneInput(e, 10)}
+              {...lockProps("whatsappNo")}
               {...register("whatsappNo", {
                 pattern: {
                   value: PHONE_REGEX,
@@ -571,6 +627,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="url"
               placeholder="https://linkedin.com/company/..."
               className={getInputClass(errors.linkedin)}
+              {...lockProps("linkedin")}
               {...register("linkedin")}
             />
           </div>
@@ -588,6 +645,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="url"
               placeholder="https://instagram.com/..."
               className={getInputClass(errors.instagram)}
+              {...lockProps("instagram")}
               {...register("instagram")}
             />
           </div>
@@ -605,6 +663,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="url"
               placeholder="https://www.company.com"
               className={getInputClass(errors.websiteUrl)}
+              {...lockProps("websiteUrl")}
               {...register("websiteUrl")}
             />
           </div>
@@ -643,6 +702,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="text"
               placeholder="Company registration number"
               className={getInputClass(errors.registrationNumber)}
+              {...lockProps("registrationNumber")}
               {...register("registrationNumber")}
             />
           </div>
@@ -660,6 +720,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="text"
               placeholder="Corporate Identity Number"
               className={getInputClass(errors.cinNumber)}
+              {...lockProps("cinNumber")}
               {...register("cinNumber")}
             />
           </div>
@@ -678,6 +739,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               maxLength={4}
               placeholder="e.g. 2018"
               className={getInputClass(errors.yearFounded)}
+              {...lockProps("yearFounded")}
               {...register("yearFounded")}
             />
           </div>
@@ -693,6 +755,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
             <select
               id="companySize"
               className={`${getInputClass(errors.companySize)} cursor-pointer`}
+              {...selectLockProps("companySize")}
               {...register("companySize", {
                 required: FIELD_ERROR_MESSAGES.required("Company Size"),
               })}
@@ -725,6 +788,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               type="text"
               placeholder="City, State, Country"
               className={getInputClass(errors.headquartersLocation)}
+              {...lockProps("headquartersLocation")}
               {...register("headquartersLocation", {
                 required: FIELD_ERROR_MESSAGES.required(
                   "Headquarters Location"
@@ -751,6 +815,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
               rows={3}
               placeholder="Building, street, area, city, state, postal code and country"
               className={getTextareaClass(errors.fullAddress)}
+              {...lockProps("fullAddress")}
               {...register("fullAddress", {
                 required: FIELD_ERROR_MESSAGES.required("Full Company Address"),
               })}

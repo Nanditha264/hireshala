@@ -21,7 +21,7 @@ const VerificationBanner = ({ progress = 70 }) => {
           </div>
 
           <p className="text-amber-700/90 text-xs sm:text-[13px] mt-0.5">
-            Your recruiter profile is currently being reviewed by the Hireshala team. This usually takes up to 24 hours. Full recruiter features will unlock automatically after approval.
+            Your recruiter profile is currently being reviewed by the Hireshala team. This usually takes up to 24 hours. Full recruiter features will unlock automatically after approval. Please make sure your profile is 100% filled in correctly. Approval will not be granted otherwise.
           </p>
         </div>
       </div>

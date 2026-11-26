@@ -40,17 +40,58 @@ export async function getAdminRecruiterById(recruiterId) {
  * Endpoint: PATCH /api/v1/admin/recruiter-management/:recruiterId/status
  * @param {string} recruiterId
  * @param {string} status - under_review | approved | rejected | on_hold
+ * @param {string} [reason] - why (sent to the recruiter when rejecting)
  */
-export async function updateAdminRecruiterStatus(recruiterId, status) {
+export async function updateAdminRecruiterStatus(recruiterId, status, reason) {
   try {
     const response = await PrivateApi.patch(
       `/admin/recruiter-management/${recruiterId}/status`,
-      { status },
+      reason ? { status, reason } : { status },
       { skipToast: true },
     );
     return ApiResponseMessage.success(response.data);
   } catch (error) {
     console.error(`Failed to update recruiter ${recruiterId} status:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Fetch everything the Recruiter Account Details page needs beyond the list row:
+ * full profile, company, post and application counts, and hired candidates.
+ * Endpoint: GET /api/v1/admin/recruiter-management/:recruiterId/overview
+ * @param {string} recruiterId
+ */
+export async function getAdminRecruiterOverview(recruiterId) {
+  try {
+    const response = await PrivateApi.get(
+      `/admin/recruiter-management/${recruiterId}/overview`,
+      { skipToast: true },
+    );
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to fetch recruiter ${recruiterId} overview:`, error);
+    return ApiResponseMessage.err(error);
+  }
+}
+
+/**
+ * Block, unblock, blacklist, remove from blacklist or delete a recruiter account.
+ * Endpoint: PATCH /api/v1/admin/recruiter-management/:recruiterId/access
+ * @param {string} recruiterId
+ * @param {"block"|"unblock"|"blacklist"|"unblacklist"|"delete"} action
+ * @param {string} [reason] - required by the server for block, blacklist and delete
+ */
+export async function updateAdminRecruiterAccess(recruiterId, action, reason) {
+  try {
+    const response = await PrivateApi.patch(
+      `/admin/recruiter-management/${recruiterId}/access`,
+      { action, reason },
+      { skipToast: true },
+    );
+    return ApiResponseMessage.success(response.data);
+  } catch (error) {
+    console.error(`Failed to ${action} recruiter ${recruiterId}:`, error);
     return ApiResponseMessage.err(error);
   }
 }

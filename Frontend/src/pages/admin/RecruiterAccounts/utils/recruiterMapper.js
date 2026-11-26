@@ -40,6 +40,24 @@ const getInitials = (text) =>
     .map((word) => word[0].toUpperCase())
     .join("");
 
+/**
+ * How an access state from the server (active | blocked | blacklisted) shows in
+ * the UI. A blacklisted recruiter is listed under "Blacklist"; any other state
+ * keeps the verification status the recruiter already had.
+ */
+export const toUiAccessFields = (accessState, reason, accountStatus) => {
+  const state = accessState || "active";
+  const closed = state !== "active";
+
+  return {
+    status: state === "blacklisted" ? "Blacklist" : toUiRecruiterStatus(accountStatus),
+    accessStatus: closed ? "Blocked" : "Not blocked",
+    accessBlocked: closed,
+    accessState: state,
+    accessReason: closed ? reason || "" : "",
+  };
+};
+
 export const toBackendRecruiterStatus = (uiStatus) =>
   lookup(UI_TO_BACKEND_STATUS, String(uiStatus || "").trim().toLowerCase());
 
@@ -67,17 +85,16 @@ export const mapBackendRecruiter = (item) => {
     officialCompanyEmail: item.companyEmail || "",
     mobile: item.contactNumber || "",
     contactNo: item.contactNumber || "",
-    accountCreationDate: toDateOnly(item.joiningDate),
+    accountCreationDate: toDateOnly(item.joiningDate || item.accountCreated),
     lastLogin: toDateTime(item.lastLogin),
-    status: toUiRecruiterStatus(item.accountStatus),
     accountStatus: item.accountStatus || "under_review",
-    designation: "",
-    location: "",
-    companySize: "",
-    website: "",
-    industry: "",
-    accessStatus: "Not blocked",
-    accessBlocked: false,
+    designation: item.designation || "",
+    location: item.location || "",
+    companySize: item.companySize || "",
+    website: item.website || "",
+    headquarters: item.headquarters || "",
+    industry: item.industry || "",
+    ...toUiAccessFields(item.accessStatus, item.accessReason, item.accountStatus),
   };
 };
 
@@ -104,5 +121,52 @@ export const mergeRecruiterDetails = (recruiter, details) => {
     websiteUrl: details.website || recruiter.websiteUrl || "",
     location: locationText || recruiter.location || "",
     workLocation: locationText || recruiter.workLocation || "",
+  };
+};
+
+/**
+ * Merge GET /admin/recruiter-management/:id/overview into a list row: the full
+ * personal profile, the company record, the five card counts and the hired
+ * candidates. Nothing here is invented - empty values stay empty.
+ */
+export const mergeRecruiterOverview = (recruiter, overview) => {
+  if (!overview) return recruiter;
+  const { profile = {}, company = {}, stats = null, hiredCandidates = [] } = overview;
+
+  return {
+    ...recruiter,
+    firstName: profile.firstName || "",
+    lastName: profile.lastName || "",
+    designation: profile.designation || "",
+    employeeId: profile.employeeId || "",
+    personalEmail: profile.personalEmail || recruiter.personalEmail || "",
+    loginEmail: profile.loginEmail || "",
+    whatsappNo: profile.whatsappNumber || "",
+    linkedinUrl: profile.linkedinUrl || "",
+    workLocation: profile.workLocation || "",
+    idProofType: profile.idProofType || "",
+    idNumber: profile.idNumber || "",
+    accountType: profile.accountType || "",
+    accountCreationDate: toDateOnly(profile.joinedAt) || recruiter.accountCreationDate,
+    company: company.name || recruiter.company,
+    officialEmail: company.officialEmail || recruiter.officialEmail || "",
+    companyContactNumber: company.contactNumber || "",
+    companyWhatsapp: company.whatsappNumber || "",
+    website: company.website || recruiter.website || "",
+    websiteUrl: company.website || recruiter.websiteUrl || "",
+    linkedinCompanyPage: company.linkedin || "",
+    instagramProfile: company.instagram || "",
+    registrationNumber: company.registrationNumber || "",
+    cinNumber: company.cinNumber || "",
+    yearFounded: company.yearFounded || "",
+    companySize: company.companySize || recruiter.companySize || "",
+    industry: company.industry || recruiter.industry || "",
+    headquarters: company.headquarters || "",
+    fullAddress: company.fullAddress || "",
+    stats,
+    hiredCandidates: Array.isArray(hiredCandidates) ? hiredCandidates : [],
+    accessState: overview.access?.status || recruiter.accessState || "active",
+    accessReason: overview.access?.reason || "",
+    overviewLoaded: true,
   };
 };
