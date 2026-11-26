@@ -25,9 +25,7 @@ const paymentOrderSchema = z.object({
   consultationId: z
     .string()
     .refine((id) => mongoose.Types.ObjectId.isValid(id), "Invalid consultation ID."),
-  planId: z
-    .string()
-    .refine((id) => mongoose.Types.ObjectId.isValid(id), "Invalid plan ID."),
+  planId: z.enum(["oneMonth", "threeMonths", "sixMonths", "oneYear"]),
 });
 
 const paymentVerificationSchema = z.object({
@@ -38,6 +36,16 @@ const paymentVerificationSchema = z.object({
 
 const bookingStatusSchema = z.object({
   bookingStatus: z.enum(Object.values(BOOKING_STATUSES)),
+});
+
+const createTicketSchema = z.object({
+  topic: z.string().trim().min(1).max(120),
+  availability: z.enum(["10 AM–12 PM", "2 PM–4 PM", "4 PM–6 PM", "6 PM–8 PM"]),
+  summary: z.string().trim().max(500).optional().default(""),
+});
+
+const ticketIdSchema = z.object({
+  ticketId: z.string().trim().min(1).max(100),
 });
 
 const validatePart = (schema, part, assign = false) => (req, _res, next) => {
@@ -72,3 +80,9 @@ export const validateBookingStatus = validatePart(
   "body",
   true,
 );
+export const validateCreateTicket = validatePart(
+  createTicketSchema,
+  "body",
+  true,
+);
+export const validateTicketId = validatePart(ticketIdSchema, "params", true);

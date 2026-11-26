@@ -1,4 +1,5 @@
 import careerGuidanceService from "../services/career-guidance.service.js";
+import env from "../../../config/env.config.js";
 
 const sendError = (res, error, fallbackStatus) =>
   res.status(error.statusCode || fallbackStatus).json({
@@ -80,7 +81,10 @@ const createPaymentOrder = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Payment order created successfully.",
-      data: order,
+      data: {
+        ...order,
+        keyId: env.RAZORPAY_KEY_ID,
+      },
     });
   } catch (error) {
     return sendError(res, error, 500);

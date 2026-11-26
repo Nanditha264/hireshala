@@ -9,6 +9,8 @@ import {
   validateCreateConsultation,
   validatePaymentOrder,
   validatePaymentVerification,
+  validateCreateTicket,
+  validateTicketId,
 } from "../validations/career-guidance.validation.js";
 
 const router = express.Router();
@@ -231,6 +233,7 @@ router.post(
   "/tickets",
   authMiddleware,
   requireGuidanceCandidate,
+  validateCreateTicket,
   careerGuidanceController.createTicket
 );
 
@@ -238,6 +241,7 @@ router.patch(
   "/tickets/:ticketId/complete",
   authMiddleware,
   requireGuidanceCandidate,
+  validateTicketId,
   careerGuidanceController.completeTicket
 );
 
