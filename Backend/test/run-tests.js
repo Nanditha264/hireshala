@@ -43,4 +43,5 @@ import "./deleted-opportunities-wiring.test.js";
 import "./admin-manager-management.test.js";
 import "./candidate-management.test.js";
 import "./payment.service.test.js";
+import "./launchpad-enrollment.test.js";
 import "./admin-premium-internship-enquiries.test.js";
