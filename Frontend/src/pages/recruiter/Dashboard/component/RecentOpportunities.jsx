@@ -1,5 +1,6 @@
 import { memo, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
 import {
   ArrowUpRight,
   Layers,
@@ -19,6 +20,8 @@ const RecentOpportunities = ({
   onDelete,
 }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = getRecruiterBasePath(location.pathname);
   const [selectedTab, setSelectedTab] = useState("all"); // "all" | "job" | "internship"
 
   // Base top 5 recent opportunities
@@ -42,6 +45,73 @@ const RecentOpportunities = ({
     });
   }, [recentTop5, selectedTab]);
 
+  let listContent;
+  if (loading) {
+    listContent = (
+      <div className="flex flex-col gap-3">
+        {[1, 2].map((n) => (
+          <div
+            key={n}
+            className="border border-slate-100 rounded-2xl p-5 bg-slate-50/60 animate-pulse flex flex-col gap-3"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-slate-200 rounded-xl" />
+              <div className="flex flex-col gap-2 flex-1">
+                <div className="h-5 bg-slate-200 rounded w-1/3" />
+                <div className="h-4 bg-slate-200 rounded w-1/4" />
+              </div>
+            </div>
+            <div className="h-3 bg-slate-200 rounded w-1/2 mt-1" />
+          </div>
+        ))}
+      </div>
+    );
+  } else if (filteredList.length === 0) {
+    listContent = (
+      <div className="text-center py-12 px-4 bg-slate-50/70 rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
+        <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
+          <Briefcase size={22} />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-slate-800">
+            No recent opportunities in this category
+          </p>
+          <p className="text-xs text-slate-500 max-w-sm mt-1">
+            You haven't posted any listings for this tab yet. Start attracting talented applicants today.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 mt-1">
+          <button
+            type="button"
+            onClick={() => void navigate(`${basePath}/post-job`)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-xs transition-colors cursor-pointer active:scale-95"
+          >
+            <Plus size={14} />
+            <span>Post Job</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void navigate(`${basePath}/post-internship`)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium shadow-2xs transition-colors cursor-pointer active:scale-95"
+          >
+            <Plus size={14} />
+            <span>Post Internship</span>
+          </button>
+        </div>
+      </div>
+    );
+  } else {
+    listContent = filteredList.map((item) => (
+      <OpportunityCard
+        key={item.id}
+        item={item}
+        onApplications={onApplications}
+        onClose={onClose}
+        onDelete={onDelete}
+      />
+    ));
+  }
+
   return (
     <div className="bg-white rounded-xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col gap-4 w-full">
       {/* Header Row: Title & Actions */}
@@ -56,7 +126,7 @@ const RecentOpportunities = ({
         <div className="shrink-0">
           <button
             type="button"
-            onClick={() => navigate("/recruiter/jobs")}
+            onClick={() => void navigate(`${basePath}/jobs`)}
             className="border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-blue-600 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <span>View All Listings</span>
@@ -70,67 +140,7 @@ const RecentOpportunities = ({
 
       {/* List of Opportunities */}
       <div className="flex flex-col gap-3.5">
-        {loading ? (
-          <div className="flex flex-col gap-3">
-            {[1, 2].map((n) => (
-              <div
-                key={n}
-                className="border border-slate-100 rounded-2xl p-5 bg-slate-50/60 animate-pulse flex flex-col gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-slate-200 rounded-xl" />
-                  <div className="flex flex-col gap-2 flex-1">
-                    <div className="h-5 bg-slate-200 rounded w-1/3" />
-                    <div className="h-4 bg-slate-200 rounded w-1/4" />
-                  </div>
-                </div>
-                <div className="h-3 bg-slate-200 rounded w-1/2 mt-1" />
-              </div>
-            ))}
-          </div>
-        ) : filteredList.length === 0 ? (
-          <div className="text-center py-12 px-4 bg-slate-50/70 rounded-xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
-              <Briefcase size={22} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-800">
-                No recent opportunities in this category
-              </p>
-              <p className="text-xs text-slate-500 max-w-sm mt-1">
-                You haven't posted any listings for this tab yet. Start attracting talented applicants today.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 mt-1">
-              <button
-                type="button"
-                onClick={() => navigate("/recruiter/post-job")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium shadow-xs transition-colors cursor-pointer active:scale-95"
-              >
-                <Plus size={14} />
-                <span>Post Job</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/recruiter/post-internship")}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-xs font-medium shadow-2xs transition-colors cursor-pointer active:scale-95"
-              >
-                <Plus size={14} />
-                <span>Post Internship</span>
-              </button>
-            </div>
-          </div>
-        ) : (
-          filteredList.map((item) => (
-            <OpportunityCard
-              key={item.id}
-              item={item}
-              onApplications={onApplications}
-              onClose={onClose}
-              onDelete={onDelete}
-            />
-          ))
-        )}
+        {listContent}
       </div>
     </div>
   );

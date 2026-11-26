@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useMemo, memo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
 import {
   Plus,
   RefreshCw,
@@ -7,6 +8,8 @@ import {
 
 const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = getRecruiterBasePath(location.pathname);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -64,7 +67,7 @@ const DashboardHeader = ({ onRefresh, isRefreshing = false }) => {
         <div className="relative flex-1 sm:flex-initial" ref={dropdownRef}>
           <button
             type="button"
-            onClick={() => navigate("/recruiter/post-job")}
+            onClick={() => navigate(`${basePath}/post-job`)}
             className="w-full sm:w-auto h-9 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
           >
             <Plus size={15} />

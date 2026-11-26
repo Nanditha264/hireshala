@@ -4,7 +4,10 @@ import RecruiterProfile from "../RecruiterProfile";
 
 const h = vi.hoisted(() => ({ navigate: vi.fn() }));
 
-vi.mock("react-router-dom", () => ({ useNavigate: () => h.navigate }));
+vi.mock("react-router-dom", () => ({
+  useNavigate: () => h.navigate,
+  useLocation: () => ({ pathname: "/recruiter/profile" }),
+}));
 
 vi.mock("../../../../services/recuriter/recruiter-profile", () => ({
   recruiterProfile: vi.fn(),
