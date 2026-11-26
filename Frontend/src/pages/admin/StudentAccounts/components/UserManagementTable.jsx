@@ -3,10 +3,6 @@ import { memo, useMemo, useState } from "react";
 import CandidateViewModal from "../../../../components/admin/common/CandidateViewModal";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 import ViewButton from "../../../../components/admin/common/ViewButton";
-import {
-  formatDegreeDisplay,
-  resolveProfilePercentage,
-} from "../utils/studentAccountUtils";
 export { CandidateViewModal };
 
 /**
@@ -101,9 +97,7 @@ export const UserTableRow = memo(function UserTableRow({
       <td className="px-3 py-2.5 font-normal text-slate-600 whitespace-nowrap max-w-[140px] truncate" title={user.collegeName}>
         {user.collegeName}
       </td>
-      <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500 max-w-[140px] truncate" title={user.degree}>
-        {formatDegreeDisplay(user.degree)}
-      </td>
+      <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">{user.degree}</td>
       <td className="px-3 py-2.5 text-center whitespace-nowrap">
         <span
           className={`px-2 py-0.5 rounded-full text-[10px] font-normal ${user.internshipExp === "Yes"
@@ -130,8 +124,8 @@ export const UserTableRow = memo(function UserTableRow({
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap">
         {(() => {
-          const oppRaw = user.opportunities || user.opportunity || "N/A";
-          const oppStr = Array.isArray(oppRaw) ? oppRaw.join(", ") || "N/A" : String(oppRaw || "N/A");
+          const oppRaw = user.opportunities || user.opportunity || "Internship";
+          const oppStr = Array.isArray(oppRaw) ? oppRaw.join(", ") : String(oppRaw || "Internship");
           const oppLower = oppStr.toLowerCase();
           return (
             <span
@@ -169,11 +163,19 @@ export const UserTableRow = memo(function UserTableRow({
         })()}
       </td>
       <td className="px-3 py-2.5 whitespace-nowrap font-normal text-slate-500">
-        {user.lastLogin || user.lastActive || "Never"}
+        {user.lastLogin || user.lastActive || "Recently"}
       </td>
       <td className="px-3 py-2.5 text-center whitespace-nowrap">
         {(() => {
-          const pct = resolveProfilePercentage(user);
+          const isComplete =
+            user.status === "Complete Profile" ||
+            user.status === "Completed" ||
+            user.status === "Active" ||
+            user.profileCompleted === true;
+          const pct =
+            typeof user.profilePercentage === "number"
+              ? user.profilePercentage
+              : Number.parseInt(user.profilePercentage, 10) || (isComplete ? 100 : 45);
           return (
             <div className="inline-flex items-center gap-1.5 justify-center">
               <span

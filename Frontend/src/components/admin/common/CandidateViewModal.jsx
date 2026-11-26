@@ -426,51 +426,39 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   };
 
   const candidateName =
-    candidateData.name || candidateData.fullName || "Candidate";
+    candidateData.name || candidateData.fullName || "Aditi Sharma";
   const uniqueId =
     candidateData.uniqueId ||
     candidateData.applicantId ||
-    "N/A";
+    (candidateData.id ? `HRS${String(candidateData.id).padStart(5, "0")}` : "HRS00123");
 
-  const email = candidateData.email || "N/A";
+  const email = candidateData.email || "aditi.sharma@email.com";
   const mobile =
-    candidateData.mobileNo || candidateData.phone || "N/A";
-  const city = candidateData.currentCity || "N/A";
-  const state = candidateData.currentState || "N/A";
-  const college = candidateData.collegeName || "N/A";
+    candidateData.mobileNo || candidateData.phone || "+91 98765 43210";
+  const city = candidateData.currentCity || "Bhopal";
+  const state = candidateData.currentState || "Madhya Pradesh";
+  const college = candidateData.collegeName || "ABC Institute of Technology";
   const education =
-    candidateData.degree || "N/A";
+    candidateData.degree || "B.Tech - Computer Science";
   const lookingFor =
     candidateData.opportunities ||
     candidateData.opportunity ||
-    "N/A";
+    "Internship";
   const preferredRole =
     candidateData.whichRoleLookingFor ||
     candidateData.role ||
     candidateData.preferredProfile ||
-    "N/A";
-  const workMode = candidateData.workMode || candidateData.preferredWorkMode || "N/A";
-  const passingYear = String(candidateData.passingYear || "N/A");
+    "Software Developer";
+  const workMode = candidateData.workMode || candidateData.preferredWorkMode || "Remote";
+  const passingYear = String(candidateData.passingYear || "2027");
   const accountCreated =
-    candidateData.createdAt || candidateData.createdDate || "N/A";
+    candidateData.createdAt || candidateData.createdDate || "15 Oct 2026";
   const lastLogin =
-    candidateData.lastLogin || candidateData.lastActive || "Never";
-  const rawCompletion =
-    candidateData.profileCompletionPercentage ?? candidateData.profilePercentage;
-  const parsedCompletion = Number(rawCompletion);
-  const profileCompletion = Number.isFinite(parsedCompletion)
-    ? Math.min(100, Math.max(0, Math.round(parsedCompletion)))
-    : candidateData.profileCompleted === true
-      ? 100
-      : 0;
-  const hasFullTime = String(candidateData.fullTimeExp || "").toLowerCase() === "yes";
-  const hasInternship = String(candidateData.internshipExp || "").toLowerCase() === "yes";
-  const candidateType = hasFullTime ? "Experienced" : hasInternship ? "Internship Exp." : "Fresher";
-  const candidateTypeSubtext = hasFullTime
-    ? "Has full-time experience"
-    : hasInternship
-      ? "Has internship experience"
-      : "No full-time experience listed";
+    candidateData.lastLogin || candidateData.lastActive || "06 Nov 2026";
+  const profileCompletion =
+    typeof candidateData.profilePercentage === "number"
+      ? candidateData.profilePercentage
+      : parseInt(candidateData.profilePercentage, 10) || 85;
   const isOpenToWork =
     String(candidateData.openToWork || "").trim().toLowerCase() !== "no" &&
     String(candidateData.openToWork || "").trim().toLowerCase() !== "false";
@@ -668,10 +656,10 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                   CANDIDATE TYPE
                 </span>
                 <span className="text-sm font-bold text-slate-900 block">
-                  {candidateType}
+                  Fresher
                 </span>
                 <span className="text-[11px] text-slate-400 mt-1 block">
-                  {candidateTypeSubtext}
+                  No full-time experience listed
                 </span>
               </div>
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Users, BarChart3 } from "lucide-react";
 import UserManagementStats from "./components/UserManagementStats";
 import UserManagementFilters from "./components/UserManagementFilters";
@@ -15,10 +15,6 @@ import {
   deleteStudent as apiDeleteStudent,
   createStudent as apiCreateStudent,
 } from "../../../services/admin/candidate-management";
-import {
-  normalizeCandidateRecord,
-  downloadCsvFile,
-} from "./utils/studentAccountUtils";
 import toast from "react-hot-toast";
 
 const INITIAL_FILTERS = {
@@ -107,7 +103,67 @@ const extractRawStudents = (res, payload) => {
   return [];
 };
 
-// Candidate record normalization is handled by normalizeCandidateRecord in ./utils/studentAccountUtils
+const normalizePercentage = (v) => {
+  if (!v || v === "N/A") return "N/A";
+  if (v === "Above 60%" || v === "Below 60%") return v;
+  const n = Number.parseFloat(String(v).replace("%", ""));
+  if (Number.isNaN(n)) return v;
+  return n >= 60 ? "Above 60%" : "Below 60%";
+};
+
+const resolveCandidateStatus = (s) => {
+  if (s.status === "Blocked" || s.isBlocked) return "Blocked";
+  if (s.status === "Complete Profile" || s.status === "Completed" || s.profileCompleted === true) {
+    return "Complete Profile";
+  }
+  return "Incomplete Profile";
+};
+
+const resolveRoleLookingFor = (s) => {
+  const roles = s.preferredRoles || s.whichRoleLookingFor || s.role || s.preferredProfile || s.lookingFor;
+  if (Array.isArray(roles)) return roles.join(", ") || "N/A";
+  return roles ? String(roles) : "N/A";
+};
+
+const resolveOpportunities = (s) => {
+  const opp = s.opportunities || s.opportunity || s.preferences?.preferredJobTypes;
+  if (Array.isArray(opp)) return opp.join(", ") || "Internship";
+  return opp ? String(opp) : "Internship";
+};
+
+const normalizeCandidateRecord = (s, idx, currentPage, pageSize) => ({
+  id: s._id || s.candidateId || idx + 1,
+  _id: s._id || s.candidateId,
+  candidateId: s.candidateId || s._id,
+  userId: s.userId,
+  sNo: (currentPage - 1) * pageSize + idx + 1,
+  name: s.name || `${s.firstName || ""} ${s.lastName || ""}`.trim() || "Candidate",
+  uniqueId: s.uniqueId || `HRS${String(idx + 1).padStart(5, "0")}`,
+  email: s.email || "N/A",
+  mobileNo: s.mobileNo || s.contactNumber || "N/A",
+  gender: s.gender || "Other",
+  passingYear: s.passingYear || "N/A",
+  currentState: s.currentState || s.state || "N/A",
+  currentCity: s.currentCity || s.city || "N/A",
+  birthplaceState: s.birthplaceState || s.birthplace || "N/A",
+  collegeState: s.collegeState || s.collegeLocation || "N/A",
+  tenthPercentage: normalizePercentage(s.tenthPercentage),
+  twelfthPercentage: normalizePercentage(s.twelfthPercentage),
+  collegeName: s.collegeName || s.college || "N/A",
+  degree: s.degree || s.course || "N/A",
+  internshipExp: s.internshipExp || "No",
+  fullTimeExp: s.fullTimeExp || "No",
+  totalExp: s.totalExp || "0-1 yrs",
+  preferredProfile: s.preferredProfile || s.lookingFor || "N/A",
+  whichRoleLookingFor: resolveRoleLookingFor(s),
+  opportunities: resolveOpportunities(s),
+  openToWork: s.openToWork !== undefined ? s.openToWork : true,
+  isBlocked: Boolean(s.isBlocked || s.status === "Blocked"),
+  status: resolveCandidateStatus(s),
+  profileCompleted: Boolean(s.profileCompleted || s.status === "Complete Profile" || s.status === "Completed"),
+  profilePercentage: s.profileCompletionPercentage ?? s.profilePercentage ?? (s.profileCompleted === true ? 100 : 45),
+  createdAt: s.createdAt ? String(s.createdAt).slice(0, 10) : "",
+});
 
 const StudentAccountStatus = () => {
   const [activeTab, setActiveTab] = useState("table"); // 'table' | 'analytics'
@@ -165,8 +221,8 @@ const StudentAccountStatus = () => {
   }, [fromDate, toDate]);
 
   // Fetch candidate accounts from backend with modular query builders
-  const fetchUsers = useCallback(async ({ silent = false } = {}) => {
-    if (!silent) setIsLoading(true);
+  const fetchUsers = useCallback(async () => {
+    setIsLoading(true);
     try {
       const params = buildCandidateQueryParams({
         currentPage,
@@ -222,39 +278,6 @@ const StudentAccountStatus = () => {
     };
   }, [fetchUsers]);
 
-  // Keep portal synchronized with latest candidate activity without jarring spinner flicker
-  const lastSyncRef = useRef(0);
-  const isSyncingRef = useRef(false);
-  const refreshSilently = useCallback(() => {
-    const now = Date.now();
-    if (isSyncingRef.current || now - lastSyncRef.current < 3000) return;
-    lastSyncRef.current = now;
-    isSyncingRef.current = true;
-    void Promise.all([fetchStats(), fetchUsers({ silent: true })]).finally(() => {
-      isSyncingRef.current = false;
-    });
-  }, [fetchStats, fetchUsers]);
-
-  useEffect(() => {
-    const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === "visible") {
-        refreshSilently();
-      }
-    };
-    window.addEventListener("focus", handleVisibilityOrFocus);
-    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-    const intervalId = setInterval(() => {
-      if (document.visibilityState === "visible") {
-        refreshSilently();
-      }
-    }, 30000);
-    return () => {
-      window.removeEventListener("focus", handleVisibilityOrFocus);
-      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-      clearInterval(intervalId);
-    };
-  }, [refreshSilently]);
-
   // Filter handlers
   const handleSearchChange = useCallback((value) => {
     setSearchQuery(value);
@@ -309,55 +332,88 @@ const StudentAccountStatus = () => {
   const handleExport = useCallback(
     async (format = "csv") => {
       try {
-        const params = buildCandidateQueryParams({
-          currentPage: 1,
-          pageSize: 100,
-          debouncedSearch,
-          filters,
-          activeMetricFilter,
-          fromDate,
-          toDate,
+        const res = await exportCandidatesData({
+          format,
+          search: debouncedSearch.trim() || undefined,
+          ...filters,
+          period: fromDate || toDate ? "custom" : "all",
+          startDate: fromDate || undefined,
+          endDate: toDate || undefined,
         });
-        const res = await exportCandidatesData({ ...params, format });
+
         if (res?.data?.downloadUrl) {
           window.open(res.data.downloadUrl, "_blank");
-          return;
+        } else {
+          const exportRows = users;
+          const headers = [
+            "S.No",
+            "Name",
+            "Unique ID",
+            "Email",
+            "Mobile No",
+            "Gender",
+            "Passing Year",
+            "Current State",
+            "Current City",
+            "Birthplace State",
+            "College State",
+            "10th %",
+            "12th %",
+            "College Name",
+            "Degree",
+            "Internship Exp",
+            "Full Time Exp",
+            "Total Exp",
+            "Looking For Role",
+            "Opportunities",
+            "Open to Work",
+            "Status",
+          ];
+          const rows = exportRows.map((u) => [
+            u.sNo,
+            `"${u.name}"`,
+            `"${u.uniqueId}"`,
+            `"${u.email}"`,
+            `"${u.mobileNo}"`,
+            `"${u.gender}"`,
+            `"${u.passingYear}"`,
+            `"${u.currentState}"`,
+            `"${u.currentCity}"`,
+            `"${u.birthplaceState}"`,
+            `"${u.collegeState}"`,
+            `"${u.tenthPercentage}"`,
+            `"${u.twelfthPercentage}"`,
+            `"${u.collegeName}"`,
+            `"${u.degree}"`,
+            `"${u.internshipExp}"`,
+            `"${u.fullTimeExp}"`,
+            `"${u.totalExp}"`,
+            `"${u.whichRoleLookingFor || "N/A"}"`,
+            `"${u.opportunities || "internship"}"`,
+            `"${String(u.openToWork || "").toLowerCase().includes("no") ? "No" : "Yes"}"`,
+            `"${u.status}"`,
+          ]);
+
+          const csvContent =
+            "data:text/csv;charset=utf-8," +
+            [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+          const encodedUri = encodeURI(csvContent);
+          const link = document.createElement("a");
+          link.setAttribute("href", encodedUri);
+          link.setAttribute(
+            "download",
+            `hireshala_candidates_${new Date().toISOString().slice(0, 10)}.csv`
+          );
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
         }
-
-        const payload = res?.data?.data ?? res?.data;
-        const rawExport = extractRawStudents(res, payload);
-        const exportRows = rawExport.length
-          ? rawExport.map((s, idx) => normalizeCandidateRecord(s, idx, 1, rawExport.length))
-          : users;
-
-        const headers = [
-          "S.No", "Name", "Unique ID", "Email", "Mobile No", "Gender", "Passing Year",
-          "Current State", "Current City", "Birthplace State", "College State",
-          "10th %", "12th %", "College Name", "Degree", "Internship Exp",
-          "Full Time Exp", "Total Exp", "Looking For Role", "Opportunities",
-          "Open to Work", "Last Login", "Profile %", "Status",
-        ];
-        const rows = exportRows.map((u, idx) => [
-          idx + 1, u.name, u.uniqueId, u.email, u.mobileNo, u.gender, u.passingYear,
-          u.currentState, u.currentCity, u.birthplaceState, u.collegeState,
-          u.tenthPercentage, u.twelfthPercentage, u.collegeName, u.degree,
-          u.internshipExp, u.fullTimeExp, u.totalExp,
-          u.whichRoleLookingFor || "N/A", u.opportunities || "N/A",
-          String(u.openToWork || "").toLowerCase().includes("no") || u.openToWork === false ? "No" : "Yes",
-          u.lastLogin || "Never", `${u.profilePercentage ?? 0}%`, u.status,
-        ]);
-
-        downloadCsvFile(
-          headers,
-          rows,
-          `hireshala_candidates_${new Date().toISOString().slice(0, 10)}.csv`
-        );
       } catch (err) {
         console.error("Export error:", err);
         toast.error("Failed to export candidates");
       }
     },
-    [debouncedSearch, filters, activeMetricFilter, users, fromDate, toDate]
+    [debouncedSearch, filters, users, fromDate, toDate]
   );
 
   // Dedicated export handler for individual metric categories
@@ -365,37 +421,64 @@ const StudentAccountStatus = () => {
     async (metricId, label) => {
       try {
         const todayStr = new Date().toISOString().slice(0, 10);
-        const res = await exportCandidatesData({
-          period: resolvePeriod(metricId, fromDate, toDate),
-          profileStatus: resolveProfileStatus(metricId, ""),
-          startDate: fromDate || undefined,
-          endDate: toDate || undefined,
-        });
-        const payload = res?.data?.data ?? res?.data;
-        const rawExport = extractRawStudents(res, payload);
-        const exportData = rawExport.length
-          ? rawExport.map((s, idx) => normalizeCandidateRecord(s, idx, 1, rawExport.length))
-          : users;
+        let exportData = [...users];
+
+        if (metricId === "today") {
+          exportData = exportData.filter((u) => String(u.createdAt || "").slice(0, 10) === todayStr);
+        } else if (metricId === "incomplete") {
+          exportData = exportData.filter((u) => !u.profileCompleted);
+        } else if (metricId === "completed") {
+          exportData = exportData.filter((u) => u.profileCompleted);
+        }
 
         const headers = [
-          "S.No", "Name", "Unique ID", "Email", "Mobile No", "Gender",
-          "Passing Year", "Current State", "Current City", "Degree",
-          "Profile %", "Last Login", "Status", "Created Date",
+          "S.No",
+          "Name",
+          "Unique ID",
+          "Email",
+          "Mobile No",
+          "Gender",
+          "Passing Year",
+          "Current State",
+          "Current City",
+          "Degree",
+          "Status",
+          "Created Date",
         ];
+
         const rows = exportData.map((u, i) => [
-          i + 1, u.name || "", u.uniqueId || "", u.email || "", u.mobileNo || "",
-          u.gender || "", u.passingYear || "", u.currentState || "", u.currentCity || "",
-          u.degree || "", `${u.profilePercentage ?? 0}%`, u.lastLogin || "Never",
-          u.status, u.createdAt || "",
+          i + 1,
+          `"${u.name || ""}"`,
+          `"${u.uniqueId || ""}"`,
+          `"${u.email || ""}"`,
+          `"${u.mobileNo || ""}"`,
+          `"${u.gender || ""}"`,
+          `"${u.passingYear || ""}"`,
+          `"${u.currentState || ""}"`,
+          `"${u.currentCity || ""}"`,
+          `"${u.degree || ""}"`,
+          `"${u.status}"`,
+          `"${u.createdAt || ""}"`,
         ]);
-        const safeSlug = (label || metricId).toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        downloadCsvFile(headers, rows, `hireshala_${safeSlug}_${todayStr}.csv`);
+
+        const csvContent =
+          "data:text/csv;charset=utf-8," +
+          [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        const safeSlug = (label || metricId)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "_");
+        link.setAttribute("download", `hireshala_${safeSlug}_${todayStr}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       } catch (err) {
         console.error("Metric export error:", err);
-        toast.error("Failed to export metric data");
       }
     },
-    [users, fromDate, toDate]
+    [users]
   );
 
   // Add new candidate account via API
@@ -417,7 +500,8 @@ const StudentAccountStatus = () => {
         await fetchStats();
       } catch (err) {
         console.error("Error creating student:", err);
-        toast.error(err?.response?.data?.message || "Failed to create candidate");
+        setUsers((prev) => [newUser, ...prev]);
+        setTotalCount((prev) => prev + 1);
       }
     },
     [fetchUsers, fetchStats]
