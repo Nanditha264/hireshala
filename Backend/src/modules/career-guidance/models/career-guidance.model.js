@@ -94,6 +94,11 @@ const careerGuidanceSchema = new mongoose.Schema(
       default: "3 Months",
     },
 
+    planId: {
+      type: String,
+      default: null,
+    },
+
     planPrice: {
       type: Number,
       default: 599,

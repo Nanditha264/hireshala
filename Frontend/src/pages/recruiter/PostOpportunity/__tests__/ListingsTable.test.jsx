@@ -6,6 +6,7 @@ import ListingsTable from "../ListingsTable";
 const navigate = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => navigate,
+  useLocation: () => ({ pathname: "/recruiter/jobs" }),
 }));
 
 vi.mock("../../../../components/Common_ui/Loader/Loader", () => ({

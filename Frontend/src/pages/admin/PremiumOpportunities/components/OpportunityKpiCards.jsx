@@ -1,47 +1,47 @@
 import { memo } from "react";
 
-const OpportunityKpiCards = ({ stats }) => {
+const OpportunityKpiCards = ({ stats, loading }) => {
   const statItems = [
     {
       id: "total",
       label: "Total Opportunities",
-      value: stats?.totalOpportunities ?? 248,
+      value: stats?.totalOpportunities ?? 0,
       subtitle: "All posted opportunities",
     },
     {
       id: "month",
       label: "This Month",
-      value: stats?.thisMonth ?? 32,
+      value: stats?.thisMonth ?? 0,
       subtitle: "Posted this month",
     },
     {
       id: "year",
       label: "This Year",
-      value: stats?.thisYear ?? 186,
+      value: stats?.thisYear ?? 0,
       subtitle: "Posted this year",
     },
     {
       id: "active",
       label: "Active",
-      value: stats?.active ?? 196,
+      value: stats?.active ?? 0,
       subtitle: "Currently visible",
     },
     {
       id: "inactive",
       label: "Inactive",
-      value: stats?.inactive ?? 52,
+      value: stats?.inactive ?? 0,
       subtitle: "Not currently visible",
     },
     {
       id: "applications",
       label: "Total Applications",
-      value: stats?.totalApplications ?? "8,426",
+      value: stats?.totalApplications ?? 0,
       subtitle: "Applications received",
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 font-['Inter',sans-serif]">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 font-inter">
       {statItems.map((item) => (
         <div
           key={item.id}
@@ -51,7 +51,7 @@ const OpportunityKpiCards = ({ stats }) => {
             {item.label}
           </p>
           <h3 className="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A] leading-none">
-            {item.value}
+            {loading ? <span className="inline-block h-6 w-12 animate-pulse rounded bg-slate-100" /> : item.value}
           </h3>
           <p className="mt-1 text-[10px] text-[#94A3B8] select-none truncate">
             {item.subtitle}

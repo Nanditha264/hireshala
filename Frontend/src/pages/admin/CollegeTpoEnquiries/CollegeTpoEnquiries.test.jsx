@@ -66,3 +66,89 @@ test("search filters the list", async () => {
   });
   expect(await screen.findByText("1 record")).toBeInTheDocument();
 });
+test("displays contact numbers and student counts from API fields", async () => {
+  getAllCollegeEnquiries.mockResolvedValue({
+    data: {
+      enquiries: [
+        {
+          ...base,
+          _id: "test-1",
+          collegeName: "Test College",
+          collegeContactNumber: "9876543210",
+          tpoContactNumber: "9999999999",
+          coordinatorContactNumber: "8888888888",
+          studentsReadyForPlacement: 34,
+          studentsReadyForInternship: 15,
+          status: "New",
+        },
+      ],
+      total: 1,
+    },
+  });
+
+  render(<CollegeEnquiries />);
+
+  expect(await screen.findByText("9876543210")).toBeInTheDocument();
+  expect(screen.getByText("9999999999")).toBeInTheDocument();
+  expect(screen.getByText("8888888888")).toBeInTheDocument();
+  expect(screen.getByText("34")).toBeInTheDocument();
+  expect(screen.getByText("15")).toBeInTheDocument();
+});
+test("falls back to legacy contact and count fields and renders status/requirement branches", async () => {
+  getAllCollegeEnquiries.mockResolvedValue({
+    data: {
+      enquiries: [
+        {
+          ...base,
+          id: "legacy-1",
+          collegeName: "Legacy College",
+          collegeContact: "7777777777",
+          tpoContact: "6666666666",
+          coordinatorName: "Coord A",
+          coordinatorEmail: "coord@x.com",
+          coordinatorContact: "5555555555",
+          placementStrength: 50,
+          internshipStrength: 25,
+          requirements: ["Internship", "Campus Placement", "Other"],
+          submittedDate: "10 Nov 2026",
+          createdAt: undefined,
+          status: "In Progress",
+        },
+      ],
+    },
+  });
+
+  render(<CollegeEnquiries />);
+
+  expect(await screen.findByText("7777777777")).toBeInTheDocument();
+  expect(screen.getByText("6666666666")).toBeInTheDocument();
+  expect(screen.getByText("5555555555")).toBeInTheDocument();
+  expect(screen.getByText("50")).toBeInTheDocument();
+  expect(screen.getByText("25")).toBeInTheDocument();
+  expect(screen.getByText("+1")).toBeInTheDocument();
+  expect(screen.getByText("10 Nov 2026")).toBeInTheDocument();
+  expect(screen.getAllByText("In Progress").length).toBeGreaterThan(0);
+});
+test("handles missing contact fields, non-array requirements, and default status", async () => {
+  getAllCollegeEnquiries.mockResolvedValue({
+    data: {
+      enquiries: [
+        {
+          ...base,
+          id: "empty-fields-1",
+          collegeName: "Minimal College",
+          requirements: null,
+          createdAt: undefined,
+          status: "Pending",
+        },
+      ],
+    },
+  });
+
+  render(<CollegeEnquiries />);
+
+  expect(await screen.findByText("Minimal College")).toBeInTheDocument();
+  expect(screen.getByText("Pending")).toBeInTheDocument();
+  expect(screen.getByText("—")).toBeInTheDocument();
+});
+

@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Plus, X, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
@@ -10,82 +10,26 @@ import {
 } from "../../../services/candidate/careerGuidanceApi";
 
 export default function CareerSupportDashboard() {
-  const { state } = useLocation();
+  const navigate = useNavigate();
 
+  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-
-  // Dynamic Plan Details
-  const storedPlan = JSON.parse(
-    localStorage.getItem("careerSupportPlan") || "null"
-  );
-  const initialType =
-    state?.selectedPlan?.name ||
-    state?.selectedPlan?.supportDuration ||
-    storedPlan?.name ||
-    storedPlan?.supportDuration ||
-    "3 Months";
-
-  const rawPrice =
-    state?.selectedPlan?.price ||
-    storedPlan?.price ||
-    storedPlan?.amountPaid ||
-    "₹599";
-  const initialAmount = String(rawPrice).startsWith("₹")
-    ? String(rawPrice)
-    : `₹${rawPrice}`;
-
+  const [dashboardError, setDashboardError] = useState("");
+  const [hasActivePlan, setHasActivePlan] = useState(false);
+  const [isPlanActive, setIsPlanActive] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
   const [plan, setPlan] = useState({
-    type: initialType,
-    amount: initialAmount,
-    enrollmentDate: storedPlan?.enrollmentDate || "01 Nov 2026",
-    expiryDate: storedPlan?.expiryDate || "31 Jan 2027",
-    totalSessions:
-      storedPlan?.totalSessions ||
-      (initialType.includes("1 Month")
-        ? 2
-        : initialType.includes("6 Month")
-        ? 10
-        : initialType.includes("1 Year")
-        ? 20
-        : 5),
+    type: "",
+    amount: "",
+    enrollmentDate: "",
+    expiryDate: "",
+    totalSessions: 0,
   });
-
-  // Active Ticket state
   const [activeTicket, setActiveTicket] = useState(null);
+  const [sessionHistory, setSessionHistory] = useState([]);
 
-  // Completed Session History
-  const [sessionHistory, setSessionHistory] = useState([
-    {
-      id: "sh-1",
-      date: "14 Nov 2026",
-      time: "11:00 AM",
-      topic: "Resume review and ATS improvements",
-      status: "Completed",
-    },
-    {
-      id: "sh-2",
-      date: "09 Nov 2026",
-      time: "3:00 PM",
-      topic: "Career direction and role selection",
-      status: "Completed",
-    },
-    {
-      id: "sh-3",
-      date: "04 Nov 2026",
-      time: "12:30 PM",
-      topic: "Interview preparation fundamentals",
-      status: "Completed",
-    },
-  ]);
-
-  // Session History Pagination state
   const [historyPage, setHistoryPage] = useState(1);
   const [historyRowsPerPage, setHistoryRowsPerPage] = useState(5);
-
-  useEffect(() => {
-    setHistoryPage(1);
-  }, [sessionHistory]);
-
   const totalHistoryItems = sessionHistory.length;
   const totalHistoryPages = Math.ceil(totalHistoryItems / historyRowsPerPage) || 0;
   const safeHistoryPage =
@@ -96,86 +40,76 @@ export default function CareerSupportDashboard() {
     return sessionHistory.slice(startIndex, startIndex + historyRowsPerPage);
   }, [sessionHistory, safeHistoryPage, historyRowsPerPage]);
 
-  // Modal State for Raising a New Ticket
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
-  const defaultName =
-    user.fullName ||
-    (user.firstName
-      ? `${user.firstName} ${user.lastName || ""}`.trim()
-      : "") ||
-    "Aarav Kumar";
-  const defaultEmail = user.email || "aarav.kumar@example.com";
-  const defaultMobile = user.mobile || user.phoneNumber || "9876543210";
-
   const [showModal, setShowModal] = useState(false);
   const [ticketForm, setTicketForm] = useState({
-    name: defaultName,
-    mobile: defaultMobile,
-    email: defaultEmail,
     availability: "2 PM–4 PM",
     subject: "",
     summary: "",
   });
 
-  // ================= FETCH DYNAMIC DASHBOARD DATA =================
-  const fetchDashboard = useCallback(async () => {
-    try {
-      const res = await getCareerDashboardData();
-      const data = res?.data?.data || res?.data;
-
-      if (data && data.plan) {
-        setPlan({
-          type: data.plan.type || initialType,
-          amount: data.plan.amount
-            ? String(data.plan.amount).startsWith("₹")
-              ? data.plan.amount
-              : `₹${data.plan.amount}`
-            : initialAmount,
-          enrollmentDate: data.plan.enrollmentDate || "01 Nov 2026",
-          expiryDate: data.plan.expiryDate || "31 Jan 2027",
-          totalSessions: data.plan.totalSessions || 5,
-        });
-
-        if (data.activeTicket) {
-          setActiveTicket(data.activeTicket);
-        } else if (!data.sessionHistory || data.sessionHistory.length === 0) {
-          // Default initial active ticket if fresh plan
-          setActiveTicket({
-            ticketId: "HS-2026-1048",
-            status: "In Progress",
-            topic: "Guidance on interview preparation",
-            raisedDate: "16 Nov 2026",
-            availability: "2 PM–4 PM",
-            summary:
-              "I would like help preparing for upcoming interviews and improving my answers.",
-          });
-        } else {
-          setActiveTicket(null);
-        }
-
-        if (Array.isArray(data.sessionHistory) && data.sessionHistory.length > 0) {
-          setSessionHistory(data.sessionHistory);
-        }
-      } else {
-        // Fallback default state matching target design
-        setActiveTicket({
-          ticketId: "HS-2026-1048",
-          status: "In Progress",
-          topic: "Guidance on interview preparation",
-          raisedDate: "16 Nov 2026",
-          availability: "2 PM–4 PM",
-          summary:
-            "I would like help preparing for upcoming interviews and improving my answers.",
-        });
-      }
-    } catch (err) {
-      console.error("Failed to fetch dashboard data:", err);
-    }
-  }, [initialAmount, initialType]);
-
   useEffect(() => {
-    fetchDashboard();
-  }, [fetchDashboard]);
+    let isMounted = true;
+    const fetchDashboard = async () => {
+      setLoading(true);
+      setDashboardError("");
+
+      try {
+        const response = await getCareerDashboardData();
+        if (!response.success) {
+          throw new Error(
+            response.message || "Could not load Career Support details.",
+          );
+        }
+
+        const data = response.data?.data;
+        if (!isMounted) return;
+        if (!data?.plan) {
+          setHasActivePlan(false);
+          setIsPlanActive(false);
+          setPlan({
+            type: "",
+            amount: "",
+            enrollmentDate: "",
+            expiryDate: "",
+            totalSessions: 0,
+          });
+          setActiveTicket(null);
+          setSessionHistory([]);
+          setHistoryPage(1);
+          return;
+        }
+
+        setHasActivePlan(true);
+        setIsPlanActive(data.plan.isActive === true);
+        setPlan({
+          type: data.plan.type || "",
+          amount: data.plan.amount || "",
+          enrollmentDate: data.plan.enrollmentDate || "",
+          expiryDate: data.plan.expiryDate || "",
+          totalSessions: Number(data.plan.totalSessions) || 0,
+        });
+        setActiveTicket(data.activeTicket || null);
+        setSessionHistory(
+          Array.isArray(data.sessionHistory) ? data.sessionHistory : [],
+        );
+        setHistoryPage(1);
+      } catch (error) {
+        console.error("Failed to fetch Career Support dashboard:", error);
+        if (isMounted) {
+          setDashboardError(
+            error.message || "Could not load Career Support details.",
+          );
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    void fetchDashboard();
+    return () => {
+      isMounted = false;
+    };
+  }, [reloadCount]);
 
   // Dynamic calculations
   const sessionsUsed = sessionHistory.length;
@@ -184,38 +118,48 @@ export default function CareerSupportDashboard() {
     100,
     Math.round((sessionsUsed / (plan.totalSessions || 1)) * 100)
   );
+  let ticketActionContent;
+  if (activeTicket) {
+    ticketActionContent = (
+      <button
+        type="button"
+        disabled
+        className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-400 shadow-2xs cursor-not-allowed"
+      >
+        Ticket Already Open
+      </button>
+    );
+  } else if (isPlanActive && remainingSessions > 0) {
+    ticketActionContent = (
+      <button
+        type="button"
+        onClick={() => setShowModal(true)}
+        className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#012C95] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#001F6B] active:scale-95"
+      >
+        <Plus size={16} />
+        <span>Raise a Ticket</span>
+      </button>
+    );
+  } else {
+    const message = isPlanActive ? "Plan sessions used" : "Plan expired";
+    ticketActionContent = (
+      <span className="text-xs font-medium text-slate-400">{message}</span>
+    );
+  }
 
   // ================= MARK TICKET AS COMPLETED =================
   const handleMarkCompleted = async () => {
     if (!activeTicket) return;
 
     try {
-      // Optimistic update
-      const completedEntry = {
-        id: `sh-${Date.now()}`,
-        date: new Date().toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-        time: new Date().toLocaleTimeString("en-IN", {
-          hour: "numeric",
-          minute: "2-digit",
-          hour12: true,
-        }),
-        topic: activeTicket.topic,
-        status: "Completed",
-      };
-
-      setSessionHistory((prev) => [completedEntry, ...prev]);
-      const currentTicketId = activeTicket.ticketId;
-      setActiveTicket(null);
+      const response = await completeSupportTicket(activeTicket.ticketId);
+      if (!response.success) {
+        throw new Error(response.message || "Could not complete the session.");
+      }
+      setReloadCount((count) => count + 1);
       toast.success("Session completed and recorded in history!");
-
-      // Sync with backend
-      await completeSupportTicket(currentTicketId);
-    } catch (err) {
-      console.warn("Backend ticket sync info:", err);
+    } catch (error) {
+      toast.error(error.message || "Could not complete the session.");
     }
   };
 
@@ -227,46 +171,71 @@ export default function CareerSupportDashboard() {
       return;
     }
 
-    if (!ticketForm.subject.trim()) {
-      toast.error("Please enter a subject.");
+    if (!ticketForm.subject.trim() || !ticketForm.availability) {
+      toast.error("Enter a subject and select your availability.");
       return;
     }
 
     try {
       setSubmitting(true);
-      const generatedId = `HS-${new Date().getFullYear()}-${Math.floor(
-        1000 + Math.random() * 9000
-      )}`;
+      const response = await createSupportTicket({
+        topic: ticketForm.subject.trim(),
+        availability: ticketForm.availability,
+        summary: ticketForm.summary.trim(),
+      });
+      if (!response.success) {
+        throw new Error(response.message || "Could not create the support ticket.");
+      }
 
-      const newTicketData = {
-        ticketId: generatedId,
-        status: "In Progress",
-        topic: ticketForm.subject,
-        raisedDate: new Date().toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-        availability: ticketForm.availability || "2 PM–4 PM",
-        summary:
-          ticketForm.summary.trim() ||
-          "I would like help preparing for upcoming interviews and improving my answers.",
-      };
+      const createdTicket = response.data?.data;
+      if (!createdTicket?.ticketId) {
+        throw new Error("The server did not return the created support ticket.");
+      }
 
-      // Optimistic UI update
-      setActiveTicket(newTicketData);
-      setTicketForm((prev) => ({ ...prev, subject: "", summary: "" }));
+      setActiveTicket(createdTicket);
+      setTicketForm((previous) => ({
+        ...previous,
+        subject: "",
+        summary: "",
+      }));
       setShowModal(false);
       toast.success("Support ticket raised successfully!");
-
-      // Call API
-      await createSupportTicket(newTicketData);
-    } catch (err) {
-      console.warn("Backend ticket creation info:", err);
+    } catch (error) {
+      toast.error(error.message || "Could not create the support ticket.");
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-500">
+        Loading your Career Support plan...
+      </div>
+    );
+  }
+
+  if (dashboardError || !hasActivePlan) {
+    return (
+      <div className="mx-auto my-12 max-w-xl rounded-xl border border-slate-200 bg-white p-6 text-center">
+        <p className="text-sm text-slate-600">
+          {dashboardError ||
+            "There is no active Career Support plan on this account."}
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            dashboardError
+              ? setReloadCount((count) => count + 1)
+              : navigate("/student/career-support")
+          }
+          className="mt-4 rounded-lg bg-[#012C95] px-4 py-2 text-sm font-semibold text-white"
+        >
+          {dashboardError ? "Try again" : "View plans"}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full min-h-screen bg-[#F8FAFD] px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
@@ -420,24 +389,7 @@ export default function CareerSupportDashboard() {
               </p>
             </div>
 
-            {activeTicket ? (
-              <button
-                type="button"
-                disabled
-                className="inline-flex shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-400 shadow-2xs cursor-not-allowed"
-              >
-                Ticket Already Open
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowModal(true)}
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#012C95] px-5 py-2.5 text-xs font-semibold text-white shadow-2xs transition-all hover:bg-[#001F6B] active:scale-95"
-              >
-                <Plus size={16} />
-                <span>Raise a Ticket</span>
-              </button>
-            )}
+            {ticketActionContent}
           </div>
 
           {/* ACTIVE TICKET (YELLOW / AMBER CARD) */}
@@ -610,64 +562,14 @@ export default function CareerSupportDashboard() {
 
             {/* Form */}
             <form onSubmit={handleCreateTicket} className="mt-6 space-y-4">
-              {/* Row 1: Name + Mobile Number */}
+              {/* Availability */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-800">
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={ticketForm.name}
-                    onChange={(e) =>
-                      setTicketForm({ ...ticketForm, name: e.target.value })
-                    }
-                    placeholder="Aarav Kumar"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-800">
-                    Mobile Number
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={ticketForm.mobile}
-                    onChange={(e) =>
-                      setTicketForm({ ...ticketForm, mobile: e.target.value })
-                    }
-                    placeholder="9876543210"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Email ID + Availability */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-800">
-                    Email ID
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={ticketForm.email}
-                    onChange={(e) =>
-                      setTicketForm({ ...ticketForm, email: e.target.value })
-                    }
-                    placeholder="aarav.kumar@example.com"
-                    className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-blue-500 focus:outline-hidden"
-                  />
-                </div>
-
                 <div>
                   <label className="block text-xs font-semibold text-slate-800">
                     Availability
                   </label>
                   <select
+                    required
                     value={ticketForm.availability}
                     onChange={(e) =>
                       setTicketForm({

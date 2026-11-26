@@ -3,87 +3,178 @@ import { Link } from "react-router-dom";
 import { User, Briefcase, Building2, ArrowRight } from "lucide-react";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
-import { getMyBooking } from "../../../../services/candidate/careerGuidanceApi";
+import { getCareerDashboardData } from "../../../../services/candidate/careerGuidanceApi";
 import apiClient from "../../../../utils/api";
 
-export default function HireshalaServices() {
-  const { internshipProgram, corporateLaunchpad } = useProgramPricing();
+const getActiveCareerSupportPlan = async () => {
+  const response = await getCareerDashboardData();
+  if (!response.success) {
+    throw new Error(
+      response.message || "Could not verify Career Support enrollment.",
+    );
+  }
 
-  const [isCareerSupportEnrolled, setIsCareerSupportEnrolled] = useState(() => {
-    try {
-      return localStorage.getItem("careerSupportEnrolled") === "true";
-    } catch {
-      return false;
+  const plan = response.data?.data?.plan;
+  return plan?.isActive === true ? plan : null;
+};
+
+const getInternshipEnrollmentStatus = async () => {
+  const response = await apiClient.get(
+    "/premium/internship-program/payment/quote",
+  );
+  return response?.data?.data?.alreadyPaid;
+};
+
+const cacheInternshipEnrollment = (isEnrolled) => {
+  try {
+    if (isEnrolled) {
+      localStorage.setItem("internshipProgramEnrolled", "true");
+      return;
     }
-  });
 
+    localStorage.removeItem("internshipProgramEnrolled");
+    localStorage.removeItem("internshipEnrollment");
+  } catch (error) {
+    console.error("Could not update cached internship enrollment:", error);
+  }
+};
+
+const isProgramAvailable = (program) => program?.isActive !== false;
+
+const getDisabledDescription = (program, defaultDescription) =>
+  program?.disabledDescription || defaultDescription;
+
+const buildCareerSupportService = ({
+  isEnrolled,
+  plan,
+  startingPrice,
+  program,
+}) => {
+  let priceText = startingPrice;
+  if (isEnrolled) {
+    priceText = plan?.amount ? `${plan.amount} · Active Plan` : "Active Plan";
+  }
+
+  return {
+    id: "career-support",
+    key: "CAREER_SUPPORT",
+    title: "Career Support",
+    description:
+      "Get personalized support to help you find the right job or internship and grow your career.",
+    badge: isEnrolled ? "Enrolled" : "Not Enrolled",
+    badgeColor: isEnrolled
+      ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
+      : "bg-[#F1F5F9] text-[#64748B]",
+    priceText,
+    buttonText: isEnrolled ? "Dashboard" : "Enroll Now",
+    link: "/student/career-support",
+    Icon: User,
+    isAvailable: isProgramAvailable(program),
+    disabledDescription: getDisabledDescription(
+      program,
+      "Career Support plans are currently unavailable for new enrollments.",
+    ),
+  };
+};
+
+const buildInternshipService = ({ isEnrolled, program, price }) => ({
+  id: "internship-program",
+  key: "INTERNSHIP_PROGRAM",
+  title: program?.name || "Internship Program",
+  description:
+    program?.description ||
+    "Build practical experience with internship selection and support.",
+  badge: isEnrolled ? "Enrolled" : "Not Enrolled",
+  badgeColor: isEnrolled
+    ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
+    : "bg-[#F1F5F9] text-[#64748B]",
+  priceText: isEnrolled ? "Active Enrollment" : price,
+  buttonText: isEnrolled ? "Dashboard" : "Explore",
+  link: isEnrolled
+    ? "/student/go-premium/internship-program/enrolled"
+    : "/student/go-premium/internship-program",
+  Icon: Briefcase,
+  isAvailable: isProgramAvailable(program),
+  disabledDescription: getDisabledDescription(
+    program,
+    "Internship program applications are currently closed. New batches will open soon.",
+  ),
+});
+
+const buildCorporateLaunchpadService = ({ program, price }) => ({
+  id: "corporate-launchpad",
+  key: "CAREER_LAUNCHPAD",
+  title: program?.name || "Corporate Launchpad",
+  description:
+    program?.description ||
+    "12-month program for practical skills, projects and corporate exposure.",
+  badge: "Not Enrolled",
+  priceText: price,
+  buttonText: "Explore",
+  link: "/student/go-premium/corporate-launchpad",
+  Icon: Building2,
+  isAvailable: isProgramAvailable(program),
+  disabledDescription: getDisabledDescription(
+    program,
+    "Corporate Launchpad registrations are currently paused for this cohort.",
+  ),
+});
+
+const handleServiceActionClick = (event, service, setDisabledModal) => {
+  if (!service.isAvailable) {
+    event.preventDefault();
+    setDisabledModal({
+      isOpen: true,
+      programName: service.title,
+      message: service.disabledDescription,
+    });
+  }
+};
+
+export default function HireshalaServices() {
+  const { internshipProgram, corporateLaunchpad, careerSupport } =
+    useProgramPricing();
+
+  const [isCareerSupportEnrolled, setIsCareerSupportEnrolled] = useState(false);
+  const [careerSupportPlan, setCareerSupportPlan] = useState(null);
   const [isInternshipEnrolled, setIsInternshipEnrolled] = useState(() => {
     try {
       return (
         localStorage.getItem("internshipProgramEnrolled") === "true" ||
         Boolean(localStorage.getItem("internshipEnrollment"))
       );
-    } catch {
+    } catch (error) {
+      console.error("Could not read cached internship enrollment:", error);
       return false;
     }
   });
 
   useEffect(() => {
     let isMounted = true;
-    if (typeof getMyBooking === "function") {
-      getMyBooking()
-        .then((res) => {
-          if (!isMounted) return;
-          const booking = res?.data?.data || res?.data;
-          const isPaid =
-            booking &&
-            (booking.paymentStatus === "SUCCESS" ||
-              booking.paymentStatus === "PAID" ||
-              booking.paymentStatus === "COMPLETED" ||
-              booking.isPaid === true);
-
-          if (isPaid) {
-            try {
-              localStorage.setItem("careerSupportEnrolled", "true");
-            } catch {
-              // Ignore localStorage errors
-            }
-            setIsCareerSupportEnrolled(true);
-          } else {
-            try {
-              localStorage.removeItem("careerSupportEnrolled");
-              localStorage.removeItem("careerSupportPlan");
-            } catch {
-              // Ignore localStorage errors
-            }
-            setIsCareerSupportEnrolled(false);
-          }
-        })
-        .catch(() => {});
-    }
-
-    apiClient
-      .get("/premium/internship-program/payment/quote")
+    getActiveCareerSupportPlan()
       .then((res) => {
         if (!isMounted) return;
-        if (res?.data?.data?.alreadyPaid) {
-          setIsInternshipEnrolled(true);
-          try {
-            localStorage.setItem("internshipProgramEnrolled", "true");
-          } catch {
-            // Ignore localStorage errors
-          }
-        } else if (res?.data?.data && res?.data?.data?.alreadyPaid === false) {
-          setIsInternshipEnrolled(false);
-          try {
-            localStorage.removeItem("internshipProgramEnrolled");
-            localStorage.removeItem("internshipEnrollment");
-          } catch {
-            // Ignore localStorage errors
-          }
-        }
+        setCareerSupportPlan(res);
+        setIsCareerSupportEnrolled(Boolean(res));
       })
-      .catch(() => {});
+      .catch((error) => {
+        if (!isMounted) return;
+        console.error("Could not verify Career Support enrollment:", error);
+        setCareerSupportPlan(null);
+        setIsCareerSupportEnrolled(false);
+      });
+
+    getInternshipEnrollmentStatus()
+      .then((isEnrolled) => {
+        if (!isMounted || typeof isEnrolled !== "boolean") return;
+        setIsInternshipEnrolled(isEnrolled);
+        cacheInternshipEnrollment(isEnrolled);
+      })
+      .catch((error) => {
+        if (isMounted) {
+          console.error("Could not verify internship enrollment:", error);
+        }
+      });
 
     return () => {
       isMounted = false;
@@ -106,85 +197,32 @@ export default function HireshalaServices() {
       ? `₹${Number(corporateLaunchpad.price).toLocaleString("en-IN")} · ${corporateLaunchpad.programDuration || 12} Months`
       : "₹1,20,000 · 12 Months";
 
-  const storedPlan = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("careerSupportPlan") || "null");
-    } catch {
-      return null;
-    }
-  })();
-
-  const careerSupportPriceText = isCareerSupportEnrolled
-    ? storedPlan?.price
-      ? `${storedPlan.price} · Active Plan`
-      : "Active Plan"
-    : "Starting at just 349";
+  const availableCareerSupportPrices = Object.values(
+    careerSupport?.plans || {},
+  )
+    .filter((plan) => plan?.isAvailable !== false && Number.isFinite(Number(plan?.price)))
+    .map((plan) => Number(plan.price));
+  const careerSupportStartingPrice = availableCareerSupportPrices.length
+    ? `Starting at ₹${Math.min(...availableCareerSupportPrices).toLocaleString("en-IN")}`
+    : "Plans unavailable";
 
   const services = [
-    {
-      id: "career-support",
-      key: "CAREER_SUPPORT",
-      title: "Career Support",
-      description:
-        "Get personalized support to help you find the right job or internship and grow your career.",
-      badge: isCareerSupportEnrolled ? "Enrolled" : "Not Enrolled",
-      badgeColor: isCareerSupportEnrolled
-        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
-        : "bg-[#F1F5F9] text-[#64748B]",
-      priceText: careerSupportPriceText,
-      buttonText: isCareerSupportEnrolled ? "Dashboard" : "Enroll Now",
-      link: "/student/career-support",
-      Icon: User,
-      isAvailable: true,
-    },
-    {
-      id: "internship-program",
-      key: "INTERNSHIP_PROGRAM",
-      title: internshipProgram?.name || "Internship Program",
-      description: internshipProgram?.description || "Build practical experience with internship selection and support.",
-      badge: isInternshipEnrolled ? "Enrolled" : "Not Enrolled",
-      badgeColor: isInternshipEnrolled
-        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80 font-semibold"
-        : "bg-[#F1F5F9] text-[#64748B]",
-      priceText: isInternshipEnrolled ? "Active Enrollment" : internshipPrice,
-      buttonText: isInternshipEnrolled ? "Dashboard" : "Explore",
-      link: isInternshipEnrolled ? "/student/go-premium/internship-program/enrolled" : "/student/go-premium/internship-program",
-      Icon: Briefcase,
-      isAvailable: internshipProgram ? internshipProgram.isActive !== false : true,
-      disabledDescription:
-        internshipProgram?.disabledDescription ||
-        "Internship program applications are currently closed. New batches will open soon.",
-    },
-    {
-      id: "corporate-launchpad",
-      key: "CAREER_LAUNCHPAD",
-      title: corporateLaunchpad?.name || "Corporate Launchpad",
-      description:
-        corporateLaunchpad?.description ||
-        "12-month program for practical skills, projects and corporate exposure.",
-      badge: "Not Enrolled",
-      priceText: launchpadPrice,
-      buttonText: "Explore",
-      link: "/student/go-premium/corporate-launchpad",
-      Icon: Building2,
-      isAvailable: corporateLaunchpad ? corporateLaunchpad.isActive !== false : true,
-      disabledDescription:
-        corporateLaunchpad?.disabledDescription ||
-        "Corporate Launchpad registrations are currently paused for this cohort.",
-    },
+    buildCareerSupportService({
+      isEnrolled: isCareerSupportEnrolled,
+      plan: careerSupportPlan,
+      startingPrice: careerSupportStartingPrice,
+      program: careerSupport,
+    }),
+    buildInternshipService({
+      isEnrolled: isInternshipEnrolled,
+      program: internshipProgram,
+      price: internshipPrice,
+    }),
+    buildCorporateLaunchpadService({
+      program: corporateLaunchpad,
+      price: launchpadPrice,
+    }),
   ];
-
-  const handleActionClick = (e, service) => {
-    if (!service.isAvailable) {
-      e.preventDefault();
-      setDisabledModal({
-        isOpen: true,
-        programName: service.title,
-        message: service.disabledDescription,
-      });
-      
-    }
-  };
 
   return (
     <section className="w-full">
@@ -249,7 +287,9 @@ export default function HireshalaServices() {
 
                 <Link
                   to={service.link}
-                  onClick={(e) => handleActionClick(e, service)}
+                  onClick={(event) =>
+                    handleServiceActionClick(event, service, setDisabledModal)
+                  }
                   className="h-8 px-4 rounded-lg text-[10px] font-semibold bg-[#0052CC] hover:bg-[#0047B3] text-white shadow-2xs hover:shadow-xs active:scale-98 transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <span>{service.isAvailable ? (service.buttonText || "Explore") : "Notice"}</span>

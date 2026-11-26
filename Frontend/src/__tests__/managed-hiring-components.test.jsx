@@ -1,6 +1,30 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+const mockNavigate = vi.fn();
+let mockPathname = "/premium-hr-recruiter/jobs";
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+    useLocation: () => ({ pathname: mockPathname }),
+  };
+});
+
+vi.mock("../services/recuriter/recruiter-job", () => ({
+  getRecruiterPostedJobs: vi.fn(),
+  updateJob: vi.fn(),
+  deleteJob: vi.fn(),
+}));
+
+vi.mock("../services/recuriter/recruiter-internship", () => ({
+  getRecruiterPostedInternships: vi.fn(),
+  updateInternship: vi.fn(),
+  deleteInternship: vi.fn(),
+}));
+
 vi.mock("../services/admin/managed-hiring", () => ({
   getAllManagedHiringEnquiries: vi.fn(),
   getManagedHiringEnquiryById: vi.fn(),
@@ -29,6 +53,13 @@ import CompanyEnquiries from "../pages/admin/ManagedHiringEnquiries/ManagedHirin
 import CompanyEnquiriesFilter from "../pages/admin/ManagedHiringEnquiries/components/CompanyEnquiriesFilter";
 import CompanyEnquiriesTable from "../pages/admin/ManagedHiringEnquiries/components/CompanyEnquiriesTable";
 import CompanyDetailModal from "../pages/admin/ManagedHiringEnquiries/components/CompanyDetailModal";
+import * as recruiterJobService from "../services/recuriter/recruiter-job";
+import * as recruiterInternshipService from "../services/recuriter/recruiter-internship";
+import PostOpportunity from "../pages/recruiter-manage-hiring/PostOpportunity/PostOpportunity";
+import {
+  getRecruiterBasePath,
+  isManagedHiringPortalPath,
+} from "../utils/helper/recruiterBasePath";
 
 const getAll = vi.mocked(managedHiringService.getAllManagedHiringEnquiries);
 const getById = vi.mocked(managedHiringService.getManagedHiringEnquiryById);
@@ -286,5 +317,147 @@ describe("managed hiring enquiries page", () => {
         expect.objectContaining({ search: "acme" })
       )
     );
+  });
+});
+
+describe("recruiterBasePath helper", () => {
+  it("resolves portal base paths and detects managed hiring portals", () => {
+    expect(getRecruiterBasePath("/premium-hr-recruiter/jobs")).toBe("/premium-hr-recruiter");
+    expect(getRecruiterBasePath("/recruiter-manage-hiring/dashboard")).toBe("/recruiter-manage-hiring");
+    expect(getRecruiterBasePath("/recruiter/jobs")).toBe("/recruiter");
+    expect(getRecruiterBasePath("")).toBe("/recruiter");
+
+    expect(isManagedHiringPortalPath("/premium-hr-recruiter/profile")).toBe(true);
+    expect(isManagedHiringPortalPath("/recruiter-manage-hiring/jobs")).toBe(true);
+    expect(isManagedHiringPortalPath("/recruiter/profile")).toBe(false);
+  });
+});
+
+describe("premium hr recruiter PostOpportunity", () => {
+  const getJobs = vi.mocked(recruiterJobService.getRecruiterPostedJobs);
+  const updateJobMock = vi.mocked(recruiterJobService.updateJob);
+  const deleteJobMock = vi.mocked(recruiterJobService.deleteJob);
+  const getInternships = vi.mocked(recruiterInternshipService.getRecruiterPostedInternships);
+  const updateInternshipMock = vi.mocked(recruiterInternshipService.updateInternship);
+  const deleteInternshipMock = vi.mocked(recruiterInternshipService.deleteInternship);
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+    mockPathname = "/premium-hr-recruiter/jobs";
+    getJobs.mockResolvedValue({
+      success: true,
+      data: {
+        jobs: [
+          {
+            _id: "job-1",
+            title: "Senior Frontend Engineer",
+            numberOfOpenings: 3,
+            location: { city: "Bengaluru", state: "KA" },
+            workMode: "Hybrid",
+            applicationCount: 7,
+            status: "PUBLISHED",
+            createdAt: "2026-11-20T10:00:00.000Z",
+          },
+          {
+            _id: "job-2",
+            jobTitle: "Draft Backend Engineer",
+            isRemote: true,
+            applications: ["a1", "a2"],
+            status: "DRAFT",
+            createdAt: "2026-11-18T10:00:00.000Z",
+          },
+        ],
+        pagination: { totalJobs: 2 },
+      },
+    });
+    getInternships.mockResolvedValue({
+      success: true,
+      data: {
+        internships: [
+          {
+            _id: "int-1",
+            internshipTitle: "UI/UX Intern",
+            openings: 2,
+            city: "Mumbai",
+            mode: "Remote",
+            applicantsCount: 4,
+            status: "UNDER_REVIEW",
+            createdAt: "2026-11-21T10:00:00.000Z",
+          },
+          {
+            _id: "int-2",
+            title: "Rejected Intern",
+            status: "REJECTED",
+            totalApplicants: 1,
+            createdAt: "2026-11-17T10:00:00.000Z",
+          },
+        ],
+        pagination: { totalInternships: 2 },
+      },
+    });
+    updateJobMock.mockResolvedValue({ success: true });
+    deleteJobMock.mockResolvedValue({ success: true });
+    updateInternshipMock.mockResolvedValue({ success: true });
+    deleteInternshipMock.mockResolvedValue({ success: true });
+  });
+
+  it("loads and renders synchronized jobs and internships in premium portal", async () => {
+    render(<PostOpportunity listType="all" />);
+
+    expect((await screen.findAllByText("Senior Frontend Engineer")).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("UI/UX Intern").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Draft Backend Engineer").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Rejected Intern").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Applications" })[0]);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      expect.stringContaining("/premium-hr-recruiter/applications?jobId=")
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "View" })[0]);
+    expect(mockNavigate).toHaveBeenCalledWith(
+      "/premium-hr-recruiter/internships/details",
+      expect.any(Object)
+    );
+  });
+
+  it("supports status filtering, closing, and deleting a job", async () => {
+    render(<PostOpportunity listType="jobs" />);
+
+    expect((await screen.findAllByText("Senior Frontend Engineer")).length).toBeGreaterThan(0);
+    expect(getInternships).not.toHaveBeenCalled();
+
+    const moreButtons = screen.getAllByLabelText("More options");
+    fireEvent.click(moreButtons[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, Close" }));
+
+    await waitFor(() =>
+      expect(updateJobMock).toHaveBeenCalledWith("job-1", { status: "CLOSED" })
+    );
+
+    fireEvent.click(screen.getAllByLabelText("More options")[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, Delete" }));
+
+    await waitFor(() => expect(deleteJobMock).toHaveBeenCalledWith("job-1"));
+  });
+
+  it("handles internship listType and API error fallbacks", async () => {
+    getInternships.mockResolvedValueOnce({
+      success: true,
+      data: [{ _id: "int-raw", title: "Array Intern", status: "CLOSED" }],
+    });
+
+    render(<PostOpportunity listType="internships" />);
+    expect((await screen.findAllByText("Array Intern")).length).toBeGreaterThan(0);
+    expect(getJobs).not.toHaveBeenCalled();
+
+    getInternships.mockRejectedValueOnce(new Error("Network fail"));
+    const refreshBtn = screen.queryByRole("button", { name: /Refresh/i });
+    if (refreshBtn) {
+      fireEvent.click(refreshBtn);
+    }
   });
 });

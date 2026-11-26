@@ -255,19 +255,21 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
   const [isOtherDuration, setIsOtherDuration] = useState(false);
   const [customDuration, setCustomDuration] = useState('');
 
+  const canEditListing = (item) => {
+    const statusStr = String(item?.status || item?.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
+    return !statusStr || ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+  };
+
   // Populate form if editing
   useEffect(() => {
-    if (editItem) {
-      const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
-      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
-      if (statusStr && !isAllowedToEdit) {
-        toast.error("Only draft or rejected listings can be edited.");
-        navigate("/recruiter/internships", { replace: true });
-        return;
-      }
-      if (editItem.postingPlan || editItem.plan) {
-        setPostingPlan((editItem.postingPlan || editItem.plan).toLowerCase());
-      }
+    if (editItem && !canEditListing(editItem)) {
+      toast.error("Only draft or rejected listings can be edited.");
+      void navigate(isManagedHiring ? `${basePath}/internships` : "/recruiter/internships", { replace: true });
+      return;
+    }
+    const planValue = editItem?.postingPlan || editItem?.plan;
+    if (planValue) {
+      setPostingPlan(planValue.toLowerCase());
     }
     const initialData = getInitialFormData(editItem);
     if (initialData) {

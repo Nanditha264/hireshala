@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
 import toast from "react-hot-toast";
 import { Clock, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import blueLeftArrow from "../../../assets/icons/blue-left-arrow.svg";
@@ -139,6 +140,8 @@ const TableRow = ({ item, index, isActiveMenu, onToggleMenu, onCloseMenu, onDele
 
 export default function UnderReviewListings({ listType = "jobs" }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = getRecruiterBasePath(location.pathname);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [listings, setListings] = useState([]);
@@ -214,12 +217,45 @@ export default function UnderReviewListings({ listType = "jobs" }) {
     }
   };
 
+  let tableBodyContent;
+  if (loading) {
+    tableBodyContent = (
+      <tr>
+        <td colSpan="5" className="text-center py-12">
+          <Loader size="medium" text="Loading under review jobs..." />
+        </td>
+      </tr>
+    );
+  } else if (listings.length > 0) {
+    tableBodyContent = listings.map((item, index) => (
+      <TableRow
+        key={item.id}
+        item={item}
+        index={index}
+        isActiveMenu={activeMenuId === item.id}
+        onToggleMenu={() => setActiveMenuId(activeMenuId === item.id ? null : item.id)}
+        onCloseMenu={() => setActiveMenuId(null)}
+        onEditRequest={(editItem) => void navigate(listType === "internships" ? `${basePath}/post-internship` : `${basePath}/post-job`, { state: { editItem: editItem.rawJob || editItem } })}
+        onDeleteRequest={(targetItem) => setDeleteModalItem(targetItem)}
+        onClick={() => void navigate(listType === "internships" ? `${basePath}/internships/details` : `${basePath}/jobs/details`, { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
+      />
+    ));
+  } else {
+    tableBodyContent = (
+      <tr>
+        <td colSpan="5" className="text-center py-8 text-sm text-gray-500">
+          No under review listings found.
+        </td>
+      </tr>
+    );
+  }
+
   return (
     <div className="min-h-full space-y-5 md:space-y-6 relative">
       <div className="hidden md:block">
         <button 
           type="button"
-          onClick={() => navigate(listType === "internships" ? "/recruiter/internships" : "/recruiter/jobs")} 
+          onClick={() => void navigate(listType === "internships" ? `${basePath}/internships` : `${basePath}/jobs`)} 
           className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
         >
           <img src={blueLeftArrow} alt="Back" className="w-3.5 h-3.5 object-contain" />
@@ -256,33 +292,7 @@ export default function UnderReviewListings({ listType = "jobs" }) {
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-              {loading ? (
-                <tr>
-                  <td colSpan="5" className="text-center py-12">
-                    <Loader size="medium" text="Loading under review jobs..." />
-                  </td>
-                </tr>
-              ) : listings.length > 0 ? (
-                listings.map((item, index) => (
-                  <TableRow
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    isActiveMenu={activeMenuId === item.id}
-                    onToggleMenu={() => setActiveMenuId(activeMenuId === item.id ? null : item.id)}
-                    onCloseMenu={() => setActiveMenuId(null)}
-                    onEditRequest={(editItem) => navigate(listType === "internships" ? "/recruiter/post-internship" : "/recruiter/post-job", { state: { editItem: editItem.rawJob || editItem } })}
-                    onDeleteRequest={(targetItem) => setDeleteModalItem(targetItem)}
-                    onClick={() => navigate(listType === "internships" ? "/recruiter/internships/details" : "/recruiter/jobs/details", { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
-                  />
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="5" className="text-center py-8 text-sm text-gray-500">
-                    No under review listings found.
-                  </td>
-                </tr>
-              )}
+              {tableBodyContent}
             </tbody>
           </table>
         </div>

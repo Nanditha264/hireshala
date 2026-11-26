@@ -4,6 +4,7 @@ import CommonPagination from "../../../../components/admin/common/CommonPaginati
 
 const OpportunityTable = ({
   opportunities = [],
+  loading = false,
   totalItems = 0,
   totalPages: propTotalPages,
   currentPage = 1,
@@ -43,7 +44,7 @@ const OpportunityTable = ({
             {opportunities.length === 0 ? (
               <tr>
                 <td colSpan={15} className="py-12 text-center text-xs text-[#94A3B8]">
-                  No premium opportunities found matching your filters.
+                  {loading ? "Loading premium opportunities..." : "No premium opportunities found matching your filters."}
                 </td>
               </tr>
             ) : (
@@ -171,7 +172,7 @@ const OpportunityTable = ({
         totalPages={totalPages}
         totalItems={totalItems}
         rowsPerPage={rowsPerPage}
-        pageSizeOptions={[10, 25, 50, 100, 500, 1000]}
+        pageSizeOptions={[10, 25, 50, 100]}
         onPageChange={onPageChange}
         onRowsPerPageChange={onRowsPerPageChange}
         itemLabel="opportunities"

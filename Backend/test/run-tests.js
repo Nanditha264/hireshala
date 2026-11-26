@@ -16,6 +16,8 @@ import "./contact-us-enquiries.test.js";
 
 
 import "./managed-payment.test.js";
+import "./career-guidance-plans.test.js";
+import "./career-guidance.service.test.js";
 import "./recruiter-listing-counts.test.js";
 import "./recruiter-signup.test.js";
 import "./recruiter-profile-completion.test.js";

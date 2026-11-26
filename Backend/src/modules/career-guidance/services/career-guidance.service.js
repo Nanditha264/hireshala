@@ -4,6 +4,12 @@ import paymentService from "../../payment/services/payment.service.js";
 import paymentRepository from "../../payment/repositories/payment.repository.js";
 import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
+import {
+  addCalendarMonths,
+  buildCareerGuidancePlans,
+  getPlanDurationMonths,
+  getPlanSessionLimit,
+} from "../career-guidance-plans.util.js";
 
 const getCandidateProfile = async (userId) => {
   const candidate = await findCandidateByUserId(userId);
@@ -30,7 +36,8 @@ const getConsultationDetailsById = async (id, userId) => {
 };
 
 const getCareerGuidancePlans = async () => {
-  return await careerGuidanceRepository.getCareerGuidancePlans();
+  const pricing = await careerGuidanceRepository.getCareerGuidancePricing();
+  return buildCareerGuidancePlans(pricing);
 };
 
 const createPaymentOrder = async (consultationId, planId, userId) => {
@@ -43,23 +50,42 @@ const createPaymentOrder = async (consultationId, planId, userId) => {
     throw new ApiError(404, "Consultation details not found.");
   }
 
-  const plans = await careerGuidanceRepository.getCareerGuidancePlans();
-
-  const selectedPlan = plans.find(
-    (plan) => plan._id.toString() === planId
+  const pricing = await careerGuidanceRepository.getCareerGuidancePricing();
+  const selectedPlan = buildCareerGuidancePlans(pricing).find(
+    (plan) => plan.planId === planId,
   );
 
   if (!selectedPlan) {
-    throw new ApiError(404, "Selected plan not found.");
+    throw new ApiError(404, "Selected Career Support plan is unavailable.");
   }
 
-  return await paymentService.createPaymentOrder({
+  const order = await paymentService.createPaymentOrder({
     userId,
     amount: selectedPlan.price,
     currency: "INR",
     moduleType: "CareerGuidance",
     referenceId: consultationId,
   });
+
+  const updatedConsultation =
+    await careerGuidanceRepository.updateConsultationPlan(
+      consultation._id,
+      candidate._id,
+      {
+        planId: selectedPlan.planId,
+        planName: selectedPlan.planName,
+        planPrice: selectedPlan.price,
+        planDuration: selectedPlan.duration,
+        totalSessions: selectedPlan.totalSessions,
+        razorpayOrderId: order.id,
+      },
+    );
+
+  if (!updatedConsultation) {
+    throw new ApiError(404, "Consultation details not found.");
+  }
+
+  return order;
 };
 
 const getBookingStatus = async (consultationId, userId) => {
@@ -92,7 +118,7 @@ const getCandidateDashboardData = async (userId) => {
   }
   const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
 
-  if (!booking) {
+  if (booking?.paymentStatus !== PAYMENT_STATUSES.SUCCESS) {
     return null;
   }
 
@@ -103,18 +129,21 @@ const getCandidateDashboardData = async (userId) => {
     year: "numeric",
   });
 
-  const durationMonths = parseInt(booking.planDuration || "3", 10) || 3;
-  const expiryDateObj = new Date(enrollmentDateObj);
-  expiryDateObj.setMonth(expiryDateObj.getMonth() + durationMonths);
+  const durationMonths = getPlanDurationMonths(
+    booking.planId,
+    booking.planDuration,
+  );
+  const expiryDateObj = addCalendarMonths(enrollmentDateObj, durationMonths);
   const expiryDateStr = expiryDateObj.toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 
-  const totalSessions =
-    booking.totalSessions ||
-    (durationMonths === 1 ? 2 : durationMonths === 3 ? 5 : durationMonths === 6 ? 10 : 20);
+  const totalSessions = getPlanSessionLimit(
+    durationMonths,
+    booking.totalSessions,
+  );
 
   const allTickets = booking.tickets || [];
   const activeTicket = allTickets.find((t) => t.status === "In Progress") || null;
@@ -148,6 +177,7 @@ const getCandidateDashboardData = async (userId) => {
       enrollmentDate: enrollmentDateStr,
       expiryDate: expiryDateStr,
       totalSessions,
+      isActive: expiryDateObj > new Date(),
     },
     sessionUsage: {
       totalSessions,
@@ -172,10 +202,35 @@ const getCandidateDashboardData = async (userId) => {
 const createTicket = async (userId, { topic, availability, summary }) => {
   const candidate = await getCandidateProfile(userId);
   const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
-  if (!booking) throw new ApiError(404, "Active plan not found.");
+  if (booking?.paymentStatus !== PAYMENT_STATUSES.SUCCESS) {
+    throw new ApiError(403, "An active Career Support plan is required.");
+  }
+
+  const durationMonths = getPlanDurationMonths(
+    booking.planId,
+    booking.planDuration,
+  );
+  const expiresAt = addCalendarMonths(
+    booking.paymentDate || booking.createdAt,
+    durationMonths,
+  );
+  if (expiresAt <= new Date()) {
+    throw new ApiError(403, "Your Career Support plan has expired.");
+  }
 
   const hasActive = (booking.tickets || []).some((t) => t.status === "In Progress");
   if (hasActive) throw new ApiError(400, "A ticket is already open.");
+
+  const totalSessions = getPlanSessionLimit(
+    durationMonths,
+    booking.totalSessions,
+  );
+  const completedSessions = (booking.tickets || []).filter(
+    (ticket) => ticket.status === "Completed",
+  ).length;
+  if (completedSessions >= totalSessions) {
+    throw new ApiError(403, "You have used all sessions in your plan.");
+  }
 
   const ticketId = `HS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
   const raisedDate = new Date().toLocaleDateString("en-IN", {
@@ -193,9 +248,13 @@ const createTicket = async (userId, { topic, availability, summary }) => {
     summary,
   };
 
-  if (!booking.tickets) booking.tickets = [];
-  booking.tickets.push(newTicket);
-  await booking.save();
+  const updatedBooking = await careerGuidanceRepository.addTicket(
+    booking._id,
+    newTicket,
+  );
+  if (!updatedBooking) {
+    throw new ApiError(409, "A ticket is already open. Refresh and try again.");
+  }
   return newTicket;
 };
 

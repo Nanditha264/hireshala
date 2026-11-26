@@ -1,0 +1,511 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+process.env.SKIP_DB_CONNECTION = "true";
+process.env.JWT_SECRET = "test-secret";
+
+const { default: careerGuidanceService } = await import(
+  "../src/modules/career-guidance/services/career-guidance.service.js"
+);
+const careerGuidanceRepository = await import(
+  "../src/modules/career-guidance/repositories/career-guidance.repository.js"
+);
+const { default: careerGuidanceController } = await import(
+  "../src/modules/career-guidance/controllers/career-guidance.controller.js"
+);
+const { default: Candidate } = await import(
+  "../src/modules/candidate/models/candidate.model.js"
+);
+const {
+  default: CareerGuidance,
+  PAYMENT_STATUSES,
+} = await import("../src/modules/career-guidance/models/career-guidance.model.js");
+const { default: Payment } = await import(
+  "../src/modules/payment/models/payment.model.js"
+);
+const { default: PricingModel, PRICING_KEYS } = await import(
+  "../src/modules/admin/content-management/models/pricing-model.model.js"
+);
+const { default: paymentService } = await import(
+  "../src/modules/payment/services/payment.service.js"
+);
+const { default: env } = await import("../src/config/env.config.js");
+const {
+  validateCreateTicket,
+  validateTicketId,
+  validatePaymentOrder,
+} = await import(
+  "../src/modules/career-guidance/validations/career-guidance.validation.js"
+);
+
+const USER_ID = "user-id";
+const CANDIDATE_ID = "candidate-id";
+const CONSULTATION_ID = "consultation-id";
+
+const overridesByTest = new WeakMap();
+
+const stub = (t, target, key, replacement) => {
+  let overrides = overridesByTest.get(t);
+  if (!overrides) {
+    overrides = [];
+    overridesByTest.set(t, overrides);
+    t.after(() => {
+      for (const { original, target: overriddenTarget, key: overriddenKey } of overrides) {
+        overriddenTarget[overriddenKey] = original;
+      }
+    });
+  }
+
+  if (!overrides.some((entry) => entry.target === target && entry.key === key)) {
+    overrides.push({ target, key, original: target[key] });
+  }
+  target[key] = replacement;
+};
+
+const activeBooking = (overrides = {}) => ({
+  _id: CONSULTATION_ID,
+  paymentStatus: PAYMENT_STATUSES.SUCCESS,
+  paymentDate: new Date(),
+  planId: "threeMonths",
+  planDuration: "3 Months",
+  totalSessions: 5,
+  tickets: [],
+  ...overrides,
+});
+
+const pricing = (plans, isActive = true) => ({ isActive, plans });
+
+const runValidator = (validator, req) => {
+  let nextError;
+  validator(req, {}, (error) => {
+    nextError = error;
+  });
+  return nextError;
+};
+
+test("career guidance plan lookup and order creation use configured pricing", async (t) => {
+  stub(t, Candidate, "findOne", async () => ({ _id: CANDIDATE_ID }));
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getCareerGuidancePricing",
+    async () => pricing({ oneMonth: { price: "99" } }),
+  );
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getConsultationDetailsById",
+    async () => ({ _id: CONSULTATION_ID }),
+  );
+
+  let savedPlan;
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "updateConsultationPlan",
+    async (_id, candidateId, plan) => {
+      savedPlan = { candidateId, ...plan };
+      return { _id: CONSULTATION_ID, ...plan };
+    },
+  );
+
+  let orderOptions;
+  stub(t, paymentService, "createPaymentOrder", async (options) => {
+    orderOptions = options;
+    return { id: "order-1" };
+  });
+
+  assert.equal((await careerGuidanceService.getCareerGuidancePlans()).length, 1);
+  assert.deepEqual(
+    await careerGuidanceService.createPaymentOrder(
+      CONSULTATION_ID,
+      "oneMonth",
+      USER_ID,
+    ),
+    { id: "order-1" },
+  );
+  assert.deepEqual(orderOptions, {
+    userId: USER_ID,
+    amount: 99,
+    currency: "INR",
+    moduleType: "CareerGuidance",
+    referenceId: CONSULTATION_ID,
+  });
+  assert.deepEqual(savedPlan, {
+    candidateId: CANDIDATE_ID,
+    planId: "oneMonth",
+    planName: "1 Month Career Support",
+    planPrice: 99,
+    planDuration: "1 Month",
+    totalSessions: 2,
+    razorpayOrderId: "order-1",
+  });
+});
+
+test("career guidance order creation rejects missing candidate, consultation, plan, or update", async (t) => {
+  stub(t, Candidate, "findOne", async () => null);
+  await assert.rejects(
+    careerGuidanceService.createPaymentOrder(
+      CONSULTATION_ID,
+      "oneMonth",
+      USER_ID,
+    ),
+    (error) => error.statusCode === 404,
+  );
+
+  stub(t, Candidate, "findOne", async () => ({ _id: CANDIDATE_ID }));
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getConsultationDetailsById",
+    async () => null,
+  );
+  await assert.rejects(
+    careerGuidanceService.createPaymentOrder(
+      CONSULTATION_ID,
+      "oneMonth",
+      USER_ID,
+    ),
+    (error) => error.statusCode === 404,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getConsultationDetailsById",
+    async () => ({ _id: CONSULTATION_ID }),
+  );
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getCareerGuidancePricing",
+    async () => pricing({}),
+  );
+  await assert.rejects(
+    careerGuidanceService.createPaymentOrder(
+      CONSULTATION_ID,
+      "oneMonth",
+      USER_ID,
+    ),
+    (error) => error.statusCode === 404,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getCareerGuidancePricing",
+    async () => pricing({ oneMonth: { price: 99 } }),
+  );
+  stub(t, paymentService, "createPaymentOrder", async () => ({ id: "order-2" }));
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "updateConsultationPlan",
+    async () => null,
+  );
+  await assert.rejects(
+    careerGuidanceService.createPaymentOrder(
+      CONSULTATION_ID,
+      "oneMonth",
+      USER_ID,
+    ),
+    (error) => error.statusCode === 404,
+  );
+});
+
+test("career guidance dashboard returns paid-plan activity and usage", async (t) => {
+  stub(t, Candidate, "findOne", async () => null);
+  assert.equal(
+    await careerGuidanceService.getCandidateDashboardData(USER_ID),
+    null,
+  );
+
+  stub(t, Candidate, "findOne", async () => ({ _id: CANDIDATE_ID }));
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () => null,
+  );
+  assert.equal(
+    await careerGuidanceService.getCandidateDashboardData(USER_ID),
+    null,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () => activeBooking({ paymentStatus: PAYMENT_STATUSES.PENDING }),
+  );
+  assert.equal(
+    await careerGuidanceService.getCandidateDashboardData(USER_ID),
+    null,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () =>
+      activeBooking({
+        tickets: [
+          { ticketId: "done", status: "Completed", topic: "Interview" },
+          { ticketId: "active", status: "In Progress", topic: "Resume" },
+        ],
+      }),
+  );
+  const result = await careerGuidanceService.getCandidateDashboardData(USER_ID);
+  assert.equal(result.plan.totalSessions, 5);
+  assert.equal(result.plan.isActive, true);
+  assert.equal(result.sessionUsage.sessionsUsed, 1);
+  assert.equal(result.sessionUsage.remaining, 4);
+  assert.equal(result.activeTicket.ticketId, "active");
+  assert.equal(result.sessionHistory[0].id, "done");
+});
+
+test("career guidance ticket creation enforces expiry, sessions, and active-ticket rules", async (t) => {
+  stub(t, Candidate, "findOne", async () => ({ _id: CANDIDATE_ID }));
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () => null,
+  );
+  await assert.rejects(
+    careerGuidanceService.createTicket(USER_ID, { topic: "Resume" }),
+    (error) => error.statusCode === 403,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () =>
+      activeBooking({ paymentDate: new Date("2020-01-01T00:00:00.000Z") }),
+  );
+  await assert.rejects(
+    careerGuidanceService.createTicket(USER_ID, { topic: "Resume" }),
+    (error) => error.statusCode === 403,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () => activeBooking({ tickets: [{ status: "In Progress" }] }),
+  );
+  await assert.rejects(
+    careerGuidanceService.createTicket(USER_ID, { topic: "Resume" }),
+    (error) => error.statusCode === 400,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () =>
+      activeBooking({
+        totalSessions: 1,
+        tickets: [{ status: "Completed" }],
+      }),
+  );
+  await assert.rejects(
+    careerGuidanceService.createTicket(USER_ID, { topic: "Resume" }),
+    (error) => error.statusCode === 403,
+  );
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () => activeBooking(),
+  );
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "addTicket",
+    async () => null,
+  );
+  await assert.rejects(
+    careerGuidanceService.createTicket(USER_ID, { topic: "Resume" }),
+    (error) => error.statusCode === 409,
+  );
+
+  let inserted;
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "addTicket",
+    async (_id, ticket) => {
+      inserted = ticket;
+      return activeBooking();
+    },
+  );
+  const ticket = await careerGuidanceService.createTicket(USER_ID, {
+    topic: "Resume",
+    availability: "2 PM–4 PM",
+    summary: "Review experience",
+  });
+  assert.match(ticket.ticketId, /^HS-\d{4}-\d{4}$/);
+  assert.deepEqual(inserted, ticket);
+
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getMyBooking",
+    async () =>
+      activeBooking({
+        paymentDate: null,
+        createdAt: new Date(),
+        tickets: null,
+      }),
+  );
+  const fallbackTicket = await careerGuidanceService.createTicket(USER_ID, {
+    topic: "Portfolio",
+    availability: "4 PM–6 PM",
+  });
+  assert.equal(fallbackTicket.topic, "Portfolio");
+});
+
+test("career guidance repository writes pricing, orders, plans, and tickets", async (t) => {
+  let pricingQuery;
+  stub(t, PricingModel, "findOne", (query) => {
+    pricingQuery = query;
+    return { lean: async () => ({ isActive: true }) };
+  });
+  let consultationUpdates = [];
+  stub(t, CareerGuidance, "findOneAndUpdate", async (...args) => {
+    consultationUpdates.push(args);
+    return { _id: CONSULTATION_ID };
+  });
+  let paymentData;
+  stub(t, Payment, "create", async (data) => {
+    paymentData = data;
+    return { _id: "payment-id", ...data };
+  });
+
+  await careerGuidanceRepository.default.getCareerGuidancePricing();
+  assert.deepEqual(pricingQuery, { key: PRICING_KEYS.CAREER_GUIDANCE });
+
+  await careerGuidanceRepository.default.updateConsultationPlan(
+    CONSULTATION_ID,
+    CANDIDATE_ID,
+    { planId: "oneMonth" },
+  );
+  assert.deepEqual(consultationUpdates[0][0], {
+    _id: CONSULTATION_ID,
+    candidateId: CANDIDATE_ID,
+  });
+  assert.deepEqual(consultationUpdates[0][1], {
+    $set: { planId: "oneMonth" },
+  });
+
+  await careerGuidanceRepository.default.createPaymentOrder(
+    USER_ID,
+    99,
+    "INR",
+    "CareerGuidance",
+    CONSULTATION_ID,
+  );
+  assert.deepEqual(paymentData, {
+    userId: USER_ID,
+    amount: 99,
+    currency: "INR",
+    moduleType: "CareerGuidance",
+    referenceId: CONSULTATION_ID,
+    paymentStatus: "PENDING",
+  });
+
+  await careerGuidanceRepository.default.addTicket(CONSULTATION_ID, {
+    ticketId: "ticket-1",
+  });
+  assert.equal(consultationUpdates[1][0].paymentStatus, PAYMENT_STATUSES.SUCCESS);
+  assert.deepEqual(consultationUpdates[1][0].tickets, {
+    $not: { $elemMatch: { status: "In Progress" } },
+  });
+});
+
+test("career guidance ticket and payment validators normalize and reject invalid input", () => {
+  const ticketRequest = {
+    body: { topic: "  Resume review ", availability: "2 PM–4 PM" },
+  };
+  assert.equal(runValidator(validateCreateTicket, ticketRequest), undefined);
+  assert.deepEqual(ticketRequest.body, {
+    topic: "Resume review",
+    availability: "2 PM–4 PM",
+    summary: "",
+  });
+  assert.equal(
+    runValidator(validateCreateTicket, {
+      body: { topic: " ", availability: "invalid" },
+    }).statusCode,
+    400,
+  );
+
+  const ticketIdRequest = { params: { ticketId: " ticket-1 " } };
+  assert.equal(runValidator(validateTicketId, ticketIdRequest), undefined);
+  assert.deepEqual(ticketIdRequest.params, { ticketId: "ticket-1" });
+  assert.equal(
+    runValidator(validateTicketId, { params: { ticketId: " " } }).statusCode,
+    400,
+  );
+
+  const orderRequest = {
+    body: {
+      consultationId: "64b000000000000000000001",
+      planId: "oneMonth",
+    },
+  };
+  assert.equal(runValidator(validatePaymentOrder, orderRequest), undefined);
+  assert.equal(orderRequest.body.planId, "oneMonth");
+  assert.equal(
+    runValidator(validatePaymentOrder, {
+      body: {
+        consultationId: "64b000000000000000000001",
+        planId: "not-a-plan",
+      },
+    }).statusCode,
+    400,
+  );
+});
+
+test("payment-order controller includes the configured public key", async (t) => {
+  const previousKeyId = env.RAZORPAY_KEY_ID;
+  t.after(() => {
+    env.RAZORPAY_KEY_ID = previousKeyId;
+  });
+  env.RAZORPAY_KEY_ID = "rzp_public_key";
+  stub(t, careerGuidanceService, "createPaymentOrder", async () => ({
+    id: "order-1",
+    amount: 9900,
+  }));
+
+  const response = {
+    statusCode: null,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+
+  await careerGuidanceController.createPaymentOrder(
+    {
+      user: { id: USER_ID },
+      body: { consultationId: CONSULTATION_ID, planId: "oneMonth" },
+    },
+    response,
+  );
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body.data, {
+    id: "order-1",
+    amount: 9900,
+    keyId: "rzp_public_key",
+  });
+});

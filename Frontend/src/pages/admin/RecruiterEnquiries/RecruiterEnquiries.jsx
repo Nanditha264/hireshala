@@ -12,13 +12,55 @@ import {
 } from "../../../services/admin/recruiterTicketService";
 
 const CATEGORY_MAP = {
-  JOB_POSTING: "Job Posting",
+  JOB_POSTING: "Job Posting Issue",
   CANDIDATE_APPLICATIONS: "Candidate Applications",
-  CANDIDATE_SCREENING: "Candidate Screening",
-  PROFILE_VERIFICATION: "Account & Profile",
+  CANDIDATE_SCREENING: "Candidate Screening Issue",
+  PROFILE_VERIFICATION: "Profile Verification Issue",
   ACCOUNT_LOGIN: "Account & Profile",
   PAYMENT_BILLING: "Payment",
-  OTHER: "General",
+  OTHER: "Other",
+};
+
+const formatRecruiterTicket = (t, index) => {
+  const isResolved =
+    t.status === "RESOLVED" ||
+    t.status === "resolved" ||
+    t.status === "CLOSED" ||
+    t.status === "closed";
+
+  const fullName = [t.recruiterId?.firstName, t.recruiterId?.lastName]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    id: t._id,
+    sNo: index + 1,
+    uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
+    recruiterName:
+      fullName || t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
+    companyName: t.recruiterId?.companyName || "—",
+    email:
+      t.recruiterId?.userId?.email ||
+      t.recruiterId?.personalEmail ||
+      t.recruiterId?.email ||
+      "—",
+    mobile: t.recruiterId?.contactNumber || t.recruiterId?.phone || "—",
+    designation: t.recruiterId?.designation || "Recruiter",
+    enquiryDate: t.createdAt
+      ? new Date(t.createdAt).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "Recently",
+    rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
+    category:
+      CATEGORY_MAP[t.category] || t.category?.replaceAll("_", " ") || "General",
+    subject: t.subject || "Support Ticket",
+    status: isResolved ? "Resolved" : "Pending",
+    message: t.description || t.message || "No description provided.",
+    _raw: t,
+  };
 };
 
 export default function RecruiterEnquiries() {
@@ -49,41 +91,7 @@ export default function RecruiterEnquiries() {
           (Array.isArray(res.data) ? res.data : []);
 
         if (Array.isArray(rawList) && rawList.length > 0) {
-          const formatted = rawList.map((t, index) => {
-            const isResolved =
-              t.status === "RESOLVED" ||
-              t.status === "resolved" ||
-              t.status === "CLOSED" ||
-              t.status === "closed";
-
-            return {
-              id: t._id,
-              sNo: index + 1,
-              uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
-              recruiterName:
-                t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
-              companyName: t.recruiterId?.companyName || "—",
-              email: t.recruiterId?.email || "—",
-              mobile: t.recruiterId?.phone || "—",
-              designation: t.recruiterId?.designation || "Recruiter",
-              enquiryDate: t.createdAt
-                ? new Date(t.createdAt).toLocaleDateString("en-GB", {
-                  day: "2-digit",
-                  month: "short",
-                  year: "numeric",
-                })
-                : "Recently",
-              rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
-              category:
-                CATEGORY_MAP[t.category] || t.category?.replaceAll("_", " ") || "General",
-              subject: t.subject || "Support Ticket",
-              status: isResolved ? "Resolved" : "Pending",
-              message: t.description || t.message || "No description provided.",
-              _raw: t,
-            };
-          });
-
-          setEnquiries(formatted);
+          setEnquiries(rawList.map((t, index) => formatRecruiterTicket(t, index)));
           return;
         }
       }
@@ -111,39 +119,7 @@ export default function RecruiterEnquiries() {
             (Array.isArray(res.data) ? res.data : []);
 
           if (Array.isArray(rawList) && rawList.length > 0) {
-            const formatted = rawList.map((t, index) => {
-              const isResolved =
-                t.status === "RESOLVED" ||
-                t.status === "resolved" ||
-                t.status === "CLOSED" ||
-                t.status === "closed";
-
-              return {
-                id: t._id,
-                sNo: index + 1,
-                uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
-                recruiterName:
-                  t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
-                companyName: t.recruiterId?.companyName || "—",
-                email: t.recruiterId?.email || "—",
-                mobile: t.recruiterId?.phone || "—",
-                designation: t.recruiterId?.designation || "Recruiter",
-                enquiryDate: t.createdAt
-                  ? new Date(t.createdAt).toLocaleDateString("en-GB", {
-                    day: "2-digit",
-                    month: "short",
-                    year: "numeric",
-                  })
-                  : "Recently",
-                rawDate: t.createdAt ? t.createdAt.split("T")[0] : "",
-                category:
-                  CATEGORY_MAP[t.category] || t.category?.replaceAll("_", " ") || "General",
-                subject: t.subject || "Support Ticket",
-                status: isResolved ? "Resolved" : "Pending",
-                message: t.description || t.message || "No description provided.",
-              };
-            });
-            setEnquiries(formatted);
+            setEnquiries(rawList.map((t, index) => formatRecruiterTicket(t, index)));
             return;
           }
         }

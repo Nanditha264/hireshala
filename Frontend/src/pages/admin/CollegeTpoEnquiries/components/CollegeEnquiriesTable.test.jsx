@@ -73,3 +73,53 @@ test("renders every status badge, including unknown status", () => {
   render(<CollegeEnquiriesTable {...makeProps({ enquiries: rows })} />);
   expect(screen.getByText("Archived")).toBeInTheDocument();
 });
+test("renders contact numbers with correct telephone links", () => {
+  const row = {
+    ...makeRow(1, "New"),
+    collegeContact: "9876543210",
+    tpoContact: "9999999999",
+    coordinatorContact: "8888888888",
+  };
+
+  render(<CollegeEnquiriesTable {...makeProps({ enquiries: [row] })} />);
+
+  expect(screen.getByRole("link", { name: "9876543210" }))
+    .toHaveAttribute("href", "tel:9876543210");
+
+  expect(screen.getByRole("link", { name: "9999999999" }))
+    .toHaveAttribute("href", "tel:9999999999");
+
+  expect(screen.getByRole("link", { name: "8888888888" }))
+    .toHaveAttribute("href", "tel:8888888888");
+});
+test("renders email addresses with correct mailto links", () => {
+  const row = {
+    ...makeRow(1, "New"),
+    collegeEmail: "college@example.com",
+    tpoEmail: "tpo@example.com",
+    coordinatorEmail: "coordinator@example.com",
+  };
+
+  render(<CollegeEnquiriesTable {...makeProps({ enquiries: [row] })} />);
+
+  expect(screen.getByRole("link", { name: "college@example.com" }))
+    .toHaveAttribute("href", "mailto:college@example.com");
+
+  expect(screen.getByRole("link", { name: "tpo@example.com" }))
+    .toHaveAttribute("href", "mailto:tpo@example.com");
+
+  expect(screen.getByRole("link", { name: "coordinator@example.com" }))
+    .toHaveAttribute("href", "mailto:coordinator@example.com");
+});
+test("displays placement and internship student counts", () => {
+  const row = {
+    ...makeRow(1, "New"),
+    placementStrength: 50,
+    internshipStrength: 25,
+  };
+
+  render(<CollegeEnquiriesTable {...makeProps({ enquiries: [row] })} />);
+
+  expect(screen.getByText("50")).toBeInTheDocument();
+  expect(screen.getByText("25")).toBeInTheDocument();
+});

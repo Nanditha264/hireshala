@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
 import toast from "react-hot-toast";
 
 import {
@@ -93,6 +94,8 @@ const buildDashboardStats = (opportunities, appStats, dashboardStats) => ({
 
 const RecuriterDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = getRecruiterBasePath(location.pathname);
   const postingQuota = usePostingQuota();
   const { paidJobPost } = useProgramPricing();
 
@@ -180,7 +183,7 @@ const RecuriterDashboard = () => {
       if (item?.id || item?._id) {
         navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
       } else {
-        navigate("/recruiter/applications");
+        void navigate(`${basePath}/applications`);
       }
     },
     [navigate]
@@ -213,9 +216,9 @@ const RecuriterDashboard = () => {
     if (type === "edit") {
       setActiveModal(null);
       if (item.isInternship) {
-        navigate("/recruiter/post-internship", { state: { editItem: rawData } });
+        void navigate(`${basePath}/post-internship`, { state: { editItem: rawData } });
       } else {
-        navigate("/recruiter/post-job", { state: { editItem: rawData } });
+        void navigate(`${basePath}/post-job`, { state: { editItem: rawData } });
       }
       return;
     }
@@ -362,7 +365,7 @@ const RecuriterDashboard = () => {
         used={postingQuota.used}
         total={postingQuota.total}
         paidPrice={dynamicPaidPrice}
-        onPaidPostClick={() => navigate("/recruiter/post-job", { state: { plan: "starter" } })}
+        onPaidPostClick={() => navigate(`${basePath}/post-job`, { state: { plan: "starter" } })}
       />
 
       {/* 5. Recent Jobs & Internships List (Full Width Clean Layout) */}

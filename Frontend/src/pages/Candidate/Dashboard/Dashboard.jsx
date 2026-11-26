@@ -12,6 +12,7 @@ import { useInternships } from "../../../features/internships/hooks/useInternshi
 import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
 import { Briefcase } from "lucide-react";
 
+
 function CardWrapper({ item, type, isMobile, cardFix }) {
   // cardFix targets the card's <a> as a DIRECT child — no extra div in between
   if (isMobile) {
@@ -44,6 +45,8 @@ function CardCarouselSection({
   const { gridCols, gridGap, cardFix } = getOpportunityGridConfig(isSidebarOpen);
 
   const safeItems = Array.isArray(items) ? items : [];
+  const opportunityLabel =
+    { internship: "internships", job: "jobs" }[type] || "opportunities";
 
   // Sidebar open → 3 cards, sidebar collapsed → 4 cards
   const cardCount = isSidebarOpen ? 3 : 4;
@@ -76,7 +79,7 @@ function CardCarouselSection({
             <Briefcase className="w-5 h-5 text-[#2563EB]" />
           </div>
           <p className="text-[14px] sm:text-[15px] font-semibold text-[#334155]">
-            No {type === "internship" ? "internships" : type === "job" ? "jobs" : "opportunities"} available right now
+            No {opportunityLabel} available right now
           </p>
           <p className="text-[12px] sm:text-[13px] text-[#64748B] mt-1 max-w-[340px]">
             We're constantly updating our listings. Please check back soon or explore our other opportunities.
@@ -85,7 +88,7 @@ function CardCarouselSection({
             to={viewAllLink}
             className="mt-3.5 inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] transition-colors"
           >
-            <span>Explore all {type === "internship" ? "internships" : type === "job" ? "jobs" : "opportunities"}</span>
+            <span>Explore all {opportunityLabel}</span>
             <span aria-hidden="true">&rarr;</span>
           </Link>
         </div>
@@ -159,39 +162,6 @@ export default function StudentPostLoginDashboard() {
     return [...activeInternships, ...activeJobs].filter(isManagedOpportunity);
   }, [activeInternships, activeJobs]);
 
-  const opportunitySections = useMemo(
-    () => [
-      {
-        id: "internships",
-        title: "Internships for you",
-        subtitle: "Explore All Opportunities",
-        viewAllLink: "/student/opportunities/internships",
-        items: candidateInternships,
-        type: "internship",
-        className: "w-full",
-      },
-      {
-        id: "jobs",
-        title: "Jobs for you",
-        subtitle: "Explore All Opportunities",
-        viewAllLink: "/student/opportunities/job-openings",
-        items: candidateJobs,
-        type: "job",
-        className: "w-full mb-6",
-      },
-      {
-        id: "premium",
-        title: "Premium Opportunities for you",
-        subtitle: "Explore All Opportunities",
-        viewAllLink: "/student/premium-opportunities",
-        items: candidateManaged,
-        type: "managed",
-        className: "w-full mb-12",
-      },
-    ],
-    [candidateInternships, candidateJobs, candidateManaged]
-  );
-
   const [dashboardData, setDashboardData] = useState(null);
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [candidateFirstName, setCandidateFirstName] = useState(() => {
@@ -246,8 +216,37 @@ export default function StudentPostLoginDashboard() {
     fetchProgress();
   }, []);
 
+  const isProfileComplete =
+  Boolean(dashboardData?.profileCompleted);
+
   const storedName = typeof tokenStorage?.getUserName === "function" ? tokenStorage.getUserName() : "";
   const firstName = candidateFirstName || (storedName ? storedName.split(" ")[0] : "Candidate");
+
+  const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+const COMPLETED_AT_KEY = "profileCompletedAt";
+
+const [showTopCard, setShowTopCard] = useState(false);
+
+useEffect(() => {
+  if (!dashboardData) return; // wait until data has loaded
+
+  try {
+    if (!isProfileComplete) {
+      localStorage.removeItem(COMPLETED_AT_KEY); // incomplete again, reset
+      setShowTopCard(false);
+      return;
+    }
+    const saved = localStorage.getItem(COMPLETED_AT_KEY);
+    if (!saved) {
+      localStorage.setItem(COMPLETED_AT_KEY, String(Date.now()));
+      setShowTopCard(false);
+    } else {
+      setShowTopCard(Date.now() - Number(saved) >= ONE_MONTH_MS);
+    }
+  } catch {
+    setShowTopCard(false);
+  }
+}, [isProfileComplete, dashboardData]);
 
   return (
     <div className="flex-1 min-h-screen bg-white py-4 sm:py-8 px-4 sm:px-8 lg:px-[48px] w-full flex flex-col items-center overflow-x-hidden">
@@ -265,31 +264,73 @@ export default function StudentPostLoginDashboard() {
       </div>
 
       {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
+      {/* {(!isProfileComplete || showTopCard) && (
       <div className="w-full mb-6">
         <ProfileCompletionCard
           percentage={completionPercentage}
           dashboardData={dashboardData}
         />
       </div>
+      )} */}
 
       {/* Separate Full-Width Stretched Container for Promotional Banner */}
       <div className="w-full mb-6">
         <AnimatedPromoBanner />
       </div>
 
-      {/* Dynamic Opportunity Sections */}
-      {opportunitySections.map((sec) => (
-        <div key={sec.id} className={sec.className}>
-          <CardCarouselSection
-            title={sec.title}
-            subtitle={sec.subtitle}
-            viewAllLink={sec.viewAllLink}
-            items={sec.items}
-            type={sec.type}
-            isSidebarOpen={isSidebarOpen}
-          />
-        </div>
-      ))}
+      {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
+{/* <div className={`w-full mb-6 ${isProfileComplete ? "order-last mt-6" : ""}`}>
+  <ProfileCompletionCard
+    percentage={completionPercentage}
+    dashboardData={dashboardData}
+  />
+</div> */}
+
+      {/* Internships Row */}
+      <div className="w-full">
+        <CardCarouselSection
+          title="Internships for you"
+          subtitle="Explore All Opportunities"
+          viewAllLink="/student/opportunities/internships"
+          items={candidateInternships}
+          type="internship"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+
+      {/* Jobs Row */}
+      <div className="w-full mb-6">
+        <CardCarouselSection
+          title="Jobs for you"
+          subtitle="Explore All Opportunities"
+          viewAllLink="/student/opportunities/job-openings"
+          items={candidateJobs}
+          type="job"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+
+      {/* Premium Opportunities Row */}
+      <div className="w-full mb-12">
+        <CardCarouselSection
+          title="Premium Opportunities for you"
+          subtitle="Explore All Opportunities"
+          viewAllLink="/student/premium-opportunities"
+          items={candidateManaged}
+          type="managed"
+          isSidebarOpen={isSidebarOpen}
+        />
+      </div>
+
+       {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
+       {isProfileComplete && !showTopCard && (
+<div className={`w-full mb-6 ${isProfileComplete ? "order-last mt-6" : ""}`}>
+  <ProfileCompletionCard
+    percentage={completionPercentage}
+    dashboardData={dashboardData}
+  />
+</div>
+       )}
     </div>
   );
 }

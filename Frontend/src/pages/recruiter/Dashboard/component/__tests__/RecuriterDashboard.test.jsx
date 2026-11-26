@@ -19,6 +19,7 @@ import toast from "react-hot-toast";
 const navigate = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => navigate,
+  useLocation: () => ({ pathname: "/recruiter/dashboard" }),
 }));
 
 vi.mock("react-hot-toast", () => ({

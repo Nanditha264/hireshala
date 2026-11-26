@@ -1,0 +1,132 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import PremiumOpportunities from "../PremiumOpportunities";
+
+const h = vi.hoisted(() => ({
+  getPremiumOpportunities: vi.fn(),
+  toastSuccess: vi.fn(),
+}));
+
+vi.mock("react-hot-toast", () => ({ default: { success: h.toastSuccess, error: vi.fn() } }));
+vi.mock("../../../../services/admin/premiumOpportunitiesService", () => ({
+  getPremiumOpportunities: h.getPremiumOpportunities,
+}));
+
+describe("PremiumOpportunities", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.getPremiumOpportunities.mockResolvedValue({
+      success: true,
+      data: {
+        data: {
+          stats: {
+            totalOpportunities: 3,
+            thisMonth: 1,
+            thisYear: 2,
+            active: 2,
+            inactive: 1,
+            totalApplications: 42,
+          },
+          opportunities: [
+            {
+              id: "j1",
+              jobId: "JOB-1",
+              profile: "Frontend Engineer",
+              type: "Job",
+              recruiterName: "Asha",
+              recruiterId: "REC-1",
+              mobile: "9876543210",
+              email: "asha@acme.com",
+              postedDate: "Nov 2026",
+              totalApplications: 10,
+              status: "Active",
+            },
+          ],
+          pagination: { page: 1, limit: 10, total: 3, totalPages: 1 },
+        },
+      },
+    });
+  });
+
+  it("renders live stats and opportunities from the API", async () => {
+    render(<PremiumOpportunities />);
+
+    expect(await screen.findByText("Frontend Engineer")).toBeDefined();
+    expect(screen.getAllByText("3").length).toBeGreaterThan(0);
+    expect(screen.getByText("42")).toBeDefined();
+    expect(screen.getByText(/3 records shown/)).toBeDefined();
+    expect(h.getPremiumOpportunities).toHaveBeenCalledWith({
+      search: "",
+      type: "All",
+      status: "All",
+      page: 1,
+      limit: 10,
+    });
+  });
+
+  it("refetches with filters and resets the page", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+
+    fireEvent.change(screen.getByPlaceholderText("Search profile, ID, recruiter..."), {
+      target: { value: "acme" },
+    });
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({ search: "acme", page: 1 })
+      )
+    );
+  });
+
+  it("handles a rejected request", async () => {
+    h.getPremiumOpportunities.mockRejectedValue(new Error("Network down"));
+    render(<PremiumOpportunities />);
+    expect(await screen.findByText("Network down")).toBeDefined();
+  });
+
+  it("handles a successful response with no data", async () => {
+    h.getPremiumOpportunities.mockResolvedValue({ success: true, data: {} });
+    render(<PremiumOpportunities />);
+    expect(await screen.findByText(/0 records shown/)).toBeDefined();
+  });
+
+  it("sends status, type and tab filters to the API", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+
+    fireEvent.click(screen.getByRole("button", { name: "Internships" }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "Internship", page: 1 })
+      )
+    );
+  });
+
+  it("opens and closes the detail modal", async () => {
+    render(<PremiumOpportunities />);
+    const row = await screen.findByText("Frontend Engineer");
+    fireEvent.click(row);
+    expect((await screen.findAllByText("JOB-1")).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole("button", { name: /close/i })[0]);
+    await waitFor(() => expect(screen.getAllByText("JOB-1").length).toBe(1));
+  });
+
+  it("exports the loaded rows", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+    fireEvent.click(screen.getByRole("button", { name: "Export Report" }));
+    expect(h.toastSuccess).toHaveBeenCalledWith("Premium opportunities report exported successfully");
+  });
+
+  it("shows an API error", async () => {
+    h.getPremiumOpportunities.mockResolvedValue({ success: false, message: "Server down" });
+    render(<PremiumOpportunities />);
+    expect(await screen.findByText("Server down")).toBeDefined();
+  });
+
+  it("shows a loading state", () => {
+    h.getPremiumOpportunities.mockReturnValue(new Promise(() => {}));
+    render(<PremiumOpportunities />);
+    expect(screen.getByText("Loading premium opportunities...")).toBeDefined();
+  });
+});

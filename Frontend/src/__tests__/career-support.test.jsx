@@ -8,9 +8,11 @@ vi.mock("react-router-dom", () => ({
 }));
 
 import CareerSupportDetails from "../pages/Candidate/CareerGuidance/Components/CareerSupportDetails";
-import CareerSupportPlanCards, { buildDynamicPlans } from "../pages/Candidate/CareerGuidance/Components/CareerSupportPlanCards";
+import CareerSupportPlanCards from "../pages/Candidate/CareerGuidance/Components/CareerSupportPlanCards";
 import CareerSupportEnrollBanner from "../pages/Candidate/CareerGuidance/Components/CareerSupportEnrollBanner";
 import ConsultationForm from "../pages/Candidate/CareerGuidance/Components/ConsultationForm";
+import CareerGuidancePopup from "../pages/Candidate/CareerGuidance/Components/CareerGuidancePopup";
+import { buildDynamicPlans } from "../pages/Candidate/CareerGuidance/Components/careerSupportPlans";
 
 describe("CareerGuidance components", () => {
   beforeEach(() => {
@@ -19,29 +21,46 @@ describe("CareerGuidance components", () => {
   });
 
   describe("CareerSupportPlanCards", () => {
-    const plans = buildDynamicPlans();
+    const plans = buildDynamicPlans([
+      { planId: "oneMonth", name: "1 Month Plan", durationMonths: 1, price: 349 },
+      { planId: "threeMonths", name: "3 Months Plan", durationMonths: 3, price: 899 },
+    ]);
 
     it("renders plans and allows selecting a plan", () => {
       const onSelectPlan = vi.fn();
-      render(<CareerSupportPlanCards plans={plans} selectedPlanId="1-month" onSelectPlan={onSelectPlan} />);
+      render(<CareerSupportPlanCards plans={plans} selectedPlan={plans[0]} onSelectPlan={onSelectPlan} />);
       expect(screen.getByText("1 Month Plan")).toBeInTheDocument();
       fireEvent.click(screen.getByText("3 Months Plan"));
       expect(onSelectPlan).toHaveBeenCalledWith(
-        expect.objectContaining({ id: "3-months" })
+        expect.objectContaining({ id: "threeMonths" })
       );
+    });
+
+    it("filters invalid and unavailable plans", () => {
+      expect(buildDynamicPlans([
+        { planId: "valid", durationMonths: 1, price: 349 },
+        { planId: "unavailable", durationMonths: 3, price: 899, isAvailable: false },
+        { planId: "invalid-price", durationMonths: 3, price: 0 },
+      ])).toHaveLength(1);
+      expect(buildDynamicPlans(null)).toEqual([]);
     });
   });
 
   describe("CareerSupportDetails", () => {
     it("renders details for selected plan", () => {
-      render(<CareerSupportDetails selectedPlanKey="oneMonth" />);
-      expect(screen.getByText(/What's Included/i)).toBeInTheDocument();
+      render(<CareerSupportDetails selectedPlan={{ name: "One Month", journeyText: "1-month" }} />);
+      expect(screen.getByText(/What's Included in One Month/i)).toBeInTheDocument();
       expect(screen.getByText(/Free vs Career Support/i)).toBeInTheDocument();
     });
 
     it("renders placement plan details", () => {
-      render(<CareerSupportDetails selectedPlanKey="sixMonths" />);
-      expect(screen.getByText(/What's Included/i)).toBeInTheDocument();
+      render(<CareerSupportDetails selectedPlan={{
+        name: "Placement Plan",
+        features: ["Resume review"],
+        supportDuration: "6 Months",
+      }} />);
+      expect(screen.getByText("Resume review")).toBeInTheDocument();
+      expect(screen.getByText("6 Months")).toBeInTheDocument();
     });
   });
 
@@ -52,6 +71,8 @@ describe("CareerGuidance components", () => {
       const btn = screen.getByRole("button", { name: /enroll/i });
       fireEvent.click(btn);
       expect(screen.getByText(/Proceed to Payment/i)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /close modal/i }));
+      expect(screen.queryByText(/Proceed to Payment/i)).not.toBeInTheDocument();
     });
   });
 
@@ -60,5 +81,23 @@ describe("CareerGuidance components", () => {
       render(<ConsultationForm onClose={vi.fn()} />);
       expect(screen.getByText(/Proceed to Payment/i)).toBeInTheDocument();
     });
+  });
+
+  it("closes the confirmation dialog when its native cancel event fires", () => {
+    HTMLDialogElement.prototype.showModal = vi.fn(function () {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function () {
+      this.removeAttribute("open");
+    });
+    const onClose = vi.fn();
+    render(<CareerGuidancePopup onClose={onClose} />);
+
+    const dialog = screen.getByRole("dialog");
+    const cancelEvent = new Event("cancel", { cancelable: true });
+    fireEvent(dialog, cancelEvent);
+
+    expect(cancelEvent.defaultPrevented).toBe(true);
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
