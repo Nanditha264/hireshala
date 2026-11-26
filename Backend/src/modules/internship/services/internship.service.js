@@ -71,6 +71,9 @@ const buildPagination = (page, limit, total) => ({
 export const RECRUITER_POSTING_SELECT = [
   "_id",
   "isAdminManaged",
+  "isManagedHiringHr",
+  "managedHiringHrId",
+  "companyEmail",
   "personalEmail",
   ...RECRUITER_COMPLETION_FIELDS.flatMap(({ keys }) => keys),
 ]
@@ -371,9 +374,9 @@ export const updateInternshipService = async (
       );
     }
 
-    const isAdminManaged =
-      recruiter.isAdminManaged === true ||
-      recruiter.personalEmail === "recruiter@hireshala.com";
+    const isAdminManaged = isManagedHiringRecruiter(recruiter);
+
+
 
     if (
       !isAdminManaged &&
