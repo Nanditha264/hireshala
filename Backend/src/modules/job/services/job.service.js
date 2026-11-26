@@ -217,7 +217,7 @@ export const updateJobService = async (jobId, updateData, user) => {
   try {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id isAdminManaged isManagedHiringHr managedHiringHrId personalEmail companyEmail");
+    }).select("_id isAdminManaged personalEmail");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
