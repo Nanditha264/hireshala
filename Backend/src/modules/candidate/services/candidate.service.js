@@ -379,7 +379,10 @@ const deleteCandidateResume = async (userId) => {
 
 // Candidate Dashboard
 const getCandidateDashboard = async (userId) => {
-  const profile = await candidateRepository.getDashboardData(userId);
+  const [profile] = await Promise.all([
+    candidateRepository.getDashboardData(userId),
+    User.updateOne({ _id: userId }, { $set: { lastLogin: new Date() } }),
+  ]);
 
   if (!profile) {
     throw new ApiError(404, "Candidate profile not found");

@@ -1,4 +1,4 @@
-const getDateRange = (startDate, endDate,period = "today") => {
+const getDateRange = (startDate, endDate, period = "today") => {
   const now = new Date();
 
   let start;
@@ -23,6 +23,33 @@ const getDateRange = (startDate, endDate,period = "today") => {
       end = new Date(now);
       end.setDate(end.getDate() - 1);
       end.setHours(23, 59, 59, 999);
+
+      break;
+    }
+
+    case "this_week": {
+      const dayOfWeek = now.getDay(); // 0 (Sun) - 6 (Sat)
+      const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+      start = new Date(now);
+      start.setDate(now.getDate() - diffToMonday);
+      start.setHours(0, 0, 0, 0);
+
+      end = new Date(now);
+      end.setHours(23, 59, 59, 999);
+
+      break;
+    }
+
+    case "this_month": {
+      start = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+      end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+      break;
+    }
+
+    case "this_year": {
+      start = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
+      end = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
 
       break;
     }
@@ -76,16 +103,16 @@ const getDateRange = (startDate, endDate,period = "today") => {
     }
 
     case "custom": {
-      if (!startDate || !endDate) {
+      if (!startDate && !endDate) {
         throw new Error(
-          "startDate and endDate are required for custom period"
+          "startDate or endDate is required for custom period"
         );
       }
 
-      start = new Date(startDate);
+      start = new Date(startDate || endDate);
       start.setHours(0, 0, 0, 0);
 
-      end = new Date(endDate);
+      end = new Date(endDate || startDate);
       end.setHours(23, 59, 59, 999);
 
       break;
