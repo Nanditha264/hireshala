@@ -63,16 +63,7 @@ export default function StudentAccountsAnalytics({
   // Monthly Registration Trend Data
   const monthlyTrends = useMemo(() => {
     const list = analyticsData?.registrationsByMonth || [];
-    if (list.length === 0) {
-      return [
-        { label: "Jun", count: 0 },
-        { label: "Jul", count: 0 },
-        { label: "Aug", count: 0 },
-        { label: "Sep", count: 0 },
-        { label: "Oct", count: 0 },
-        { label: "Nov", count: 0 },
-      ];
-    }
+    if (list.length === 0) return [];
     return list.map((item) => ({
       label: item._id,
       count: item.count,
@@ -223,7 +214,9 @@ export default function StudentAccountsAnalytics({
             </div>
 
             <div className="relative h-44 flex items-end gap-2 pt-6 pb-2 px-1">
-              {monthlyTrends.map((item, idx) => {
+              {monthlyTrends.length === 0 ? (
+                <p className="w-full text-xs text-slate-400 text-center self-center">No registration trend data available</p>
+              ) : monthlyTrends.map((item, idx) => {
                 const heightPct = Math.max(8, Math.round((item.count / maxMonthlyCount) * 100));
                 const isHovered = hoveredPoint === idx;
 
