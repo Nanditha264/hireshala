@@ -20,7 +20,7 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
               {opportunity.profile} · {opportunity.jobId}
             </h2>
             <p className="text-xs text-[#64748B] mt-1">
-              {opportunity.companyName || "Hireshala Partner"} · {opportunity.type}
+              {opportunity.companyName || "—"} · {opportunity.type}
             </p>
           </div>
           <button
@@ -69,12 +69,12 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
               </div>
               <div>
                 <label className="block text-[11px] font-medium text-[#64748B] mb-1">Location</label>
-                <p className="text-xs font-bold text-[#0F172A]">{opportunity.location || "Remote"}</p>
+                <p className="text-xs font-bold text-[#0F172A]">{opportunity.location || "—"}</p>
               </div>
               <div className="sm:col-span-3">
                 <label className="block text-[11px] font-medium text-[#64748B] mb-1">Job Description</label>
                 <p className="text-xs text-[#475569] leading-relaxed">
-                  {opportunity.description || "Premium verified role with dedicated recruiter support and fast-tracked interview rounds."}
+                  {opportunity.description || "—"}
                 </p>
               </div>
             </div>
