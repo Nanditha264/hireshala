@@ -1,3 +1,4 @@
+import React from "react";
 import { Check } from "lucide-react";
 
 const comparisonRows = [
@@ -197,7 +198,7 @@ const CareerSupportDetails = ({ selectedPlan }) => {
 
             {/* Table Rows */}
             <div className="divide-y divide-[#F0F4FA]">
-              {comparisonRows.map((row) => (
+              {comparisonRows.map((row, index) => (
                 <div
                   key={row.feature}
                   className="grid grid-cols-[1fr_80px_100px] items-center py-2.5 px-2 transition-colors hover:bg-[#F8FAFD] sm:grid-cols-[1fr_90px_120px]"

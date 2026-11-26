@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
@@ -18,61 +18,206 @@ vi.mock("../utils/helper/loadRazorpay", () => ({
 }));
 
 import ConsultationForm from "../pages/Candidate/CareerGuidance/Components/ConsultationForm";
-import { createConsultationDetails, createPaymentOrder } from "../services/candidate/careerGuidanceApi";
+import {
+  createConsultationDetails,
+  createPaymentOrder,
+  verifyPayment,
+} from "../services/candidate/careerGuidanceApi";
+import { loadRazorpay } from "../utils/helper/loadRazorpay";
+
+const fillValidForm = () => {
+  fireEvent.change(screen.getByPlaceholderText("Harsh Kanojiya"), {
+    target: { name: "fullName", value: "John Doe" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("9876543210"), {
+    target: { name: "mobile", value: "9876543210" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("harsh.kanojiya@example.com"), {
+    target: { name: "email", value: "john@example.com" },
+  });
+  fireEvent.change(screen.getByPlaceholderText(/guidance on skills/i), {
+    target: { name: "goals", value: "Looking for career transition advice." },
+  });
+};
 
 describe("ConsultationForm full coverage", () => {
   beforeEach(() => {
     cleanup();
     vi.clearAllMocks();
+    window.Razorpay = undefined;
+    HTMLDialogElement.prototype.showModal = vi.fn(function () {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function () {
+      this.removeAttribute("open");
+    });
   });
 
-  it("handles form inputs, validation errors, and submission", async () => {
-    render(<ConsultationForm selectedPlan={{ id: "1-month", price: "₹199" }} />);
+  it("validates details and completes the payment flow", async () => {
+    const selectedPlan = {
+      planId: "oneMonth",
+      name: "One Month",
+      price: "₹349",
+    };
+    const onSuccess = vi.fn().mockResolvedValue(undefined);
+    createConsultationDetails.mockResolvedValue({
+      success: true,
+      data: { data: { _id: "c123" } },
+    });
+    createPaymentOrder.mockResolvedValue({
+      success: true,
+      data: { data: { id: "order_123", amount: 34900, currency: "INR", keyId: "rzp_test" } },
+    });
+    verifyPayment.mockResolvedValue({ success: true });
 
-    const submitBtn = screen.getByRole("button", { name: /proceed to payment/i });
-    fireEvent.click(submitBtn);
+    let razorpayOptions;
+    const razorpayOpen = vi.fn();
+    const razorpayOn = vi.fn();
+    window.Razorpay = vi.fn(function (options) {
+      razorpayOptions = options;
+      this.open = razorpayOpen;
+      this.on = razorpayOn;
+    });
 
+    render(<ConsultationForm selectedPlan={selectedPlan} onSuccess={onSuccess} />);
+
+    const submitButton = screen.getByRole("button", { name: /proceed to payment/i });
+    fireEvent.click(submitButton);
     expect(await screen.findByText(/full name is required/i)).toBeInTheDocument();
 
-    const nameInput = screen.getByPlaceholderText("Harsh Kanojiya");
-    const phoneInput = screen.getByPlaceholderText("9876543210");
-    const emailInput = screen.getByPlaceholderText("harsh.kanojiya@example.com");
-    const goalsInput = screen.getByPlaceholderText(/guidance on skills/i);
+    fillValidForm();
+    fireEvent.click(submitButton);
 
-    fireEvent.change(nameInput, { target: { name: "fullName", value: "John Doe" } });
-    fireEvent.change(phoneInput, { target: { name: "mobile", value: "9876543210" } });
-    fireEvent.change(emailInput, { target: { name: "email", value: "john@example.com" } });
-    fireEvent.change(goalsInput, { target: { name: "goals", value: "Looking for career transition advice." } });
-
-    createConsultationDetails.mockResolvedValue({
-      status: "success",
-      data: { _id: "c123" },
+    await waitFor(() => expect(razorpayOpen).toHaveBeenCalled());
+    expect(loadRazorpay).toHaveBeenCalled();
+    expect(createConsultationDetails).toHaveBeenCalledWith({
+      fullName: "John Doe",
+      mobileNumber: "9876543210",
+      emailAddress: "john@example.com",
+      goalsAndChallenges: "Looking for career transition advice.",
     });
+    expect(createPaymentOrder).toHaveBeenCalledWith("c123", "oneMonth");
 
-    createPaymentOrder.mockResolvedValue({
-      status: "success",
-      data: { order: { id: "order_123", amount: 19900, currency: "INR", key: "rzp_test" } },
-    });
+    const failedHandler = razorpayOn.mock.calls.find(
+      ([eventName]) => eventName === "payment.failed",
+    )[1];
+    act(() => failedHandler({ error: { description: "Card declined" } }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Card declined");
 
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(createConsultationDetails).toHaveBeenCalled();
-    });
+    act(() => razorpayOptions.handler({
+      razorpay_order_id: "order_123",
+      razorpay_payment_id: "payment_123",
+      razorpay_signature: "signature",
+    }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const cancelEvent = new Event("cancel", { cancelable: true });
+    fireEvent(screen.getByRole("dialog"), cancelEvent);
+    expect(cancelEvent.defaultPrevented).toBe(true);
+    razorpayOptions.modal.ondismiss();
+    await waitFor(() => expect(verifyPayment).toHaveBeenCalledWith({
+      razorpay_order_id: "order_123",
+      razorpay_payment_id: "payment_123",
+      razorpay_signature: "signature",
+    }), { timeout: 3000 });
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith(
+      "/student/career-support/dashboard",
+      { replace: true },
+    ));
+    expect(onSuccess).toHaveBeenCalled();
   });
 
-  it("handles invalid email and mobile inputs properly", () => {
+  it("rejects invalid email and mobile input", () => {
     render(<ConsultationForm />);
     const phoneInput = screen.getByPlaceholderText("9876543210");
-    const emailInput = screen.getByPlaceholderText("harsh.kanojiya@example.com");
-
     fireEvent.change(phoneInput, { target: { name: "mobile", value: "123" } });
     expect(phoneInput.value).toBe("");
 
-    fireEvent.change(emailInput, { target: { name: "email", value: "invalid-email" } });
-    const submitBtn = screen.getByRole("button", { name: /proceed to payment/i });
-    fireEvent.click(submitBtn);
-
+    fireEvent.change(screen.getByPlaceholderText("harsh.kanojiya@example.com"), {
+      target: { name: "email", value: "invalid-email" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
     expect(screen.getByText(/valid email address/i)).toBeInTheDocument();
+  });
+
+  it("requires a selected plan before starting payment", async () => {
+    render(<ConsultationForm />);
+    fillValidForm();
+    fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/select an available/i);
+    expect(createConsultationDetails).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["payment SDK failure", () => loadRazorpay.mockResolvedValueOnce(false), /could not load the payment window/i],
+    ["consultation save failure", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: false, message: "Save failed" });
+    }, "Save failed"],
+    ["missing consultation reference", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: {} } });
+    }, /consultation reference/i],
+    ["payment order failure", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: { _id: "c123" } } });
+      createPaymentOrder.mockResolvedValueOnce({ success: false, message: "Order failed" });
+    }, "Order failed"],
+    ["missing order id", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: { _id: "c123" } } });
+      createPaymentOrder.mockResolvedValueOnce({ success: true, data: { data: { keyId: "rzp_test" } } });
+    }, /payment order/i],
+    ["missing payment key", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: { _id: "c123" } } });
+      createPaymentOrder.mockResolvedValueOnce({ success: true, data: { data: { id: "order_1" } } });
+    }, /razorpay is not configured/i],
+    ["missing checkout", () => {
+      createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: { _id: "c123" } } });
+      createPaymentOrder.mockResolvedValueOnce({
+        success: true,
+        data: { data: { id: "order_1", keyId: "rzp_test" } },
+      });
+    }, /checkout did not load/i],
+  ])("shows an explicit message for %s", async (_scenario, configure, expectedMessage) => {
+    configure();
+    if (_scenario === "missing checkout") {
+      window.Razorpay = undefined;
+    }
+
+    render(<ConsultationForm selectedPlan={{ planId: "oneMonth", name: "One Month" }} />);
+    fillValidForm();
+    fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(expectedMessage);
+  });
+
+  it("reports failed payment verification", async () => {
+    createConsultationDetails.mockResolvedValue({
+      success: true,
+      data: { data: { _id: "c123" } },
+    });
+    createPaymentOrder.mockResolvedValue({
+      success: true,
+      data: { data: { id: "order_123", amount: 34900, currency: "INR", keyId: "rzp_test" } },
+    });
+    verifyPayment.mockResolvedValue({ success: false, message: "Verification failed" });
+
+    let razorpayOptions;
+    window.Razorpay = vi.fn(function (options) {
+      razorpayOptions = options;
+      this.open = vi.fn();
+      this.on = vi.fn();
+    });
+    render(<ConsultationForm selectedPlan={{ planId: "oneMonth", name: "One Month" }} />);
+    fillValidForm();
+    fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+    await waitFor(() => expect(razorpayOptions).toBeDefined());
+
+    act(() => razorpayOptions.handler({
+      razorpay_order_id: "order_123",
+      razorpay_payment_id: "payment_123",
+      razorpay_signature: "signature",
+    }));
+    expect(await screen.findByText(/career guidance session booked/i)).toBeInTheDocument();
+    expect(await screen.findByRole("alert", {}, { timeout: 3000 })).toHaveTextContent(
+      "Verification failed",
+    );
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });

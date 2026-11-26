@@ -1,4 +1,3 @@
-import PaymentApprovalModal from "../../../../components/Common_ui/Modal/PaymentApprovalModal";
 import { useState } from "react";
 import {
   ClipboardList,
@@ -9,22 +8,17 @@ import {
   ArrowRight,
   Loader2,
 } from "lucide-react";
-import toast from "react-hot-toast";
-import { loadRazorpay, dismissRazorpayCheckout } from "../../../../utils/helper/loadRazorpay";
 
 import CareerGuidancePopup from "./CareerGuidancePopup";
 import { useNavigate } from "react-router-dom";
-import { createConsultationDetails } from "../../../../services/candidate/careerGuidanceApi";
 import {
-  createPaymentOrder,  verifyPayment,
+  createConsultationDetails,
+  createPaymentOrder,
+  verifyPayment,
 } from "../../../../services/candidate/careerGuidanceApi";
+import { loadRazorpay } from "../../../../utils/helper/loadRazorpay";
 
-// Only these domain endings are accepted. Any provider is fine
-// (gmail, yahoo, a company domain) as long as it ends in one of these.
-// A Set rather than an array — .has() is a direct lookup instead of a scan.
-const ALLOWED_TLDS = new Set(["com", "in"]);
-
-const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
+const ConsultationForm = ({ selectedPlan, onSuccess }) => {
   const [formData, setFormData] = useState({
     fullName: "",
     mobile: "",
@@ -33,11 +27,9 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
   });
 
   const [errors, setErrors] = useState({});
+  const [paymentError, setPaymentError] = useState("");
   const [showPopup, setShowPopup] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-  const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
-  const [activeOrder, setActiveOrder] = useState(null);
-  const [activeConsultationId, setActiveConsultationId] = useState(null);
 
   const navigate = useNavigate();
 
@@ -104,12 +96,6 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
       )
     ) {
       newErrors.email = "Enter a valid email address.";
-    } else {
-      // Everything after the last dot — "com" in mail.yahoo.com, "in" in company.in
-      const tld = formData.email.trim().split("@")[1]?.toLowerCase().split(".").pop();
-      if (!ALLOWED_TLDS.has(tld)) {
-        newErrors.email = "Email must end in .com or .in";
-      }
     }
 
     // Goals
@@ -126,275 +112,293 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
 
   // ================= PAYMENT =================
 
-  const handlePayment = async () => {
-    const isValid = validateForm();
-    if (!isValid) {
-      toast.error("Please fill in all required fields correctly.");
-      return;
+const handlePayment = async () => {
+  if (isProcessingPayment || !validateForm()) return;
+  if (!selectedPlan?.planId) {
+    setPaymentError("Select an available Career Support plan before continuing.");
+    return;
+  }
+
+  setPaymentError("");
+  setIsProcessingPayment(true);
+
+  try {
+    const sdkLoaded = await loadRazorpay();
+    if (!sdkLoaded) {
+      throw new Error(
+        "Could not load the payment window. Check your internet connection and try again.",
+      );
     }
 
-    setIsProcessingPayment(true);
-
-    const resolvedCandidateId =
-      candidateId ||
-      (() => {
-        try {
-          const u = JSON.parse(localStorage.getItem("user") || "{}");
-          return u?._id || u?.id || u?.candidateId;
-        } catch {
-          return null;
-        }
-      })();
-
-    try {
-      const response = await createConsultationDetails({
-        candidateId: resolvedCandidateId,
-        fullName: formData.fullName,
-        mobileNumber: formData.mobile,
-        emailAddress: formData.email,
-        goalsAndChallenges: formData.goals,
-      });
-
-      if (!response.success) {
-        toast.error(response?.message || "Failed to submit consultation details.");
-        setIsProcessingPayment(false);
-        return;
-      }
-
-      const consultationId = response.data?.data?._id;
-      if (!consultationId) {
-        toast.error("Could not generate consultation request. Please try again.");
-        setIsProcessingPayment(false);
-        return;
-      }
-
-      setActiveConsultationId(consultationId);
-
-      const paymentResponse = await createPaymentOrder(
-        consultationId,
-        selectedPlan?.planId || selectedPlan?._id
+    const consultationResponse = await createConsultationDetails({
+      fullName: formData.fullName.trim(),
+      mobileNumber: formData.mobile,
+      emailAddress: formData.email.trim(),
+      goalsAndChallenges: formData.goals.trim(),
+    });
+    if (!consultationResponse.success) {
+      throw new Error(
+        consultationResponse.message ||
+          "Could not save your consultation details.",
       );
+    }
 
-      if (!paymentResponse.success) {
-        toast.error(paymentResponse?.message || "Payment initiation failed. Please try again.");
-        setIsProcessingPayment(false);
-        return;
-      }
+    const consultationId = consultationResponse.data?.data?._id;
+    if (!consultationId) {
+      throw new Error("The server did not return your consultation reference.");
+    }
 
-      const order = paymentResponse.data?.data || paymentResponse.data;
-      if (!order?.id) {
-        toast.error("Failed to generate payment order. Please try again.");
-        setIsProcessingPayment(false);
-        return;
-      }
+    const paymentResponse = await createPaymentOrder(
+      consultationId,
+      selectedPlan.planId,
+    );
+    if (!paymentResponse.success) {
+      throw new Error(paymentResponse.message || "Could not start your payment.");
+    }
 
-      setActiveOrder(order);
+    const order = paymentResponse.data?.data;
+    if (!order?.id) {
+      throw new Error("The server did not return a payment order.");
+    }
 
-      const sdkLoaded = await loadRazorpay();
-      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+    const razorpayKey =
+      order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID || order.key;
+    if (!razorpayKey) {
+      throw new Error("Razorpay is not configured. Please contact support.");
+    }
+    if (!window.Razorpay) {
+      throw new Error("Payment checkout did not load. Please try again.");
+    }
 
-      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
-        let razorpayInstance = null;
-
-        const closeGatewayAndShowApproval = () => {
-          dismissRazorpayCheckout(razorpayInstance);
-          setIsProcessingPayment(false);
-          setShowPaymentConfirm(true);
-        };
-
-        const options = {
-          key: razorpayKey,
-          amount: order.amount,
-          currency: order.currency || "INR",
-          name: "Hireshala",
-          description: `1-on-1 Consultation - ${selectedPlan?.title || selectedPlan?.name || "Career Plan"}`,
-          order_id: order.id,
-          theme: { color: "#0868ED" },
-          prefill: {
-            name: formData.fullName || "",
-            email: formData.email || "",
-            contact: formData.mobileNumber || "",
-          },
-          modal: {
-            confirm_close: false,
-            ondismiss: () => {
-              closeGatewayAndShowApproval();
-            },
-          },
-          handler: async (response) => {
-            dismissRazorpayCheckout(razorpayInstance);
-            await completeVerification(response);
-          },
-        };
-
-        const razorpay = new window.Razorpay(options);
-        razorpayInstance = razorpay;
-
-        razorpay.on("payment.failed", (err) => {
-          console.log("Razorpay card payment failed, closing gateway and prompting approval:", err);
-          closeGatewayAndShowApproval();
+    const navigateToDashboard = async (razorpayResponse) => {
+      try {
+        const verificationResponse = await verifyPayment({
+          razorpay_order_id: razorpayResponse.razorpay_order_id,
+          razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+          razorpay_signature: razorpayResponse.razorpay_signature,
         });
+        if (!verificationResponse.success) {
+          throw new Error(
+            verificationResponse.message || "Payment verification failed.",
+          );
+        }
 
+        if (typeof onSuccess === "function") {
+          await onSuccess();
+        }
+        setShowPopup(false);
+        await navigate("/student/career-support/dashboard", { replace: true });
+      } catch (error) {
+        console.error("Career Support payment verification failed:", error);
+        setPaymentError(error.message || "Payment verification failed.");
         setIsProcessingPayment(false);
-        razorpay.open();
-      } else {
-        setIsProcessingPayment(false);
-        setShowPaymentConfirm(true);
       }
-    } catch (err) {
-      console.error("Consultation payment error:", err);
-      setIsProcessingPayment(false);
-      setShowPaymentConfirm(true);
-    }
-  };
+    };
 
-  const completeVerification = async (verifyPayload) => {
-    const verificationResponse = await verifyPayment(verifyPayload);
+    const razorpay = new window.Razorpay({
+      key: razorpayKey,
+      amount: order.amount,
+      currency: order.currency,
+      name: "Hireshala",
+      description: selectedPlan.name || "Career Support",
+      order_id: order.id,
+      prefill: {
+        name: formData.fullName,
+        email: formData.email,
+        contact: formData.mobile,
+      },
+      handler: (razorpayResponse) => {
+        setShowPopup(true);
+        window.setTimeout(() => {
+          void navigateToDashboard(razorpayResponse).catch((error) => {
+            console.error("Career Support payment handler failed:", error);
+            setPaymentError(
+              error.message || "Payment verification failed. Please try again.",
+            );
+            setIsProcessingPayment(false);
+          });
+        }, 1200);
+      },
+      modal: {
+        ondismiss: () => setIsProcessingPayment(false),
+      },
+      theme: { color: "#0055FF" },
+    });
 
-    if (!verificationResponse.success) {
-      toast.error(
-        verificationResponse?.message ||
-          "Payment verification failed. If amount was deducted, please contact support."
+    razorpay.on("payment.failed", (response) => {
+      setPaymentError(
+        response.error?.description || "Payment failed. Please try again.",
       );
       setIsProcessingPayment(false);
-      return;
-    }
-
-    toast.success("Payment verified! Welcome to Career Support.");
-    localStorage.setItem("careerSupportEnrolled", "true");
-    if (selectedPlan) {
-      localStorage.setItem("careerSupportPlan", JSON.stringify(selectedPlan));
-    }
-
-    if (typeof onSuccess === "function") {
-      onSuccess();
-    }
-
-    setShowPaymentConfirm(false);
-    setShowPopup(true);
-
-    setTimeout(() => {
-      setShowPopup(false);
-      void navigate("/student/career-support", {
-        replace: true,
-        state: {
-          bookedAt: new Date().toISOString(),
-          formData,
-          consultationId: verifyPayload.consultationId,
-          selectedPlan,
-        },
-      });
-    }, 1500);
-  };
-
-  const handleConfirmPaymentYes = async () => {
-    setIsProcessingPayment(true);
-    try {
-      await completeVerification({
-        consultationId: activeConsultationId,
-        razorpay_order_id: activeOrder?.id,
-        razorpay_payment_id: `pay_sim_${Date.now()}`,
-        razorpay_signature: "simulated_signature",
-      });
-    } catch (err) {
-      console.error("Consultation payment confirmation error:", err);
-      toast.error("An error occurred during verification.");
-      setIsProcessingPayment(false);
-    }
-  };
-
+    });
+    razorpay.open();
+  } catch (error) {
+    console.error("Career Support payment flow failed:", error);
+    setPaymentError(error.message || "Could not start payment. Please try again.");
+    setIsProcessingPayment(false);
+  }
+};
   return (
     <>
-      <div className="w-full rounded-2xl bg-white p-6 shadow-md sm:p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0055FF]">
-            <ClipboardList size={22} />
+      {/* ================= FORM CARD ================= */}
+
+      <div className="rounded-[24px] border border-[#C7D0E0] bg-white p-5">
+
+        {/* ================= HEADER ================= */}
+
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E2E9FF] text-[#0048B5]">
+            <ClipboardList size={23} />
           </div>
+
           <div>
-            <h2 className="text-lg font-bold text-[#1E293B]">
-              Consultation Registration
-            </h2>
-            <p className="text-xs text-[#64748B]">
-              Fill in your details below to schedule your session
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-xl font-semibold text-[#172033]">
+                Consultation Details
+              </h2>
+              {selectedPlan && (
+                <span className="rounded-full bg-[#E2E9FF] px-2.5 py-0.5 text-xs font-semibold text-[#0048B5]">
+                  {selectedPlan.name} • {selectedPlan.price}
+                </span>
+              )}
+            </div>
+
+            <p className="mt-1 text-xs text-[#667085]">
+              Provide your profile coordinates and schedule your preferred
+              timeline below.
             </p>
           </div>
         </div>
 
-        <div className="space-y-4">
+        {/* ================= NAME + MOBILE ================= */}
+
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+
           <InputField
-            label="Full Name *"
-            icon={<UserRound size={18} />}
+            label="FULL NAME"
             name="fullName"
             value={formData.fullName}
             onChange={handleChange}
-            placeholder="John Doe"
+            placeholder="Harsh Kanojiya"
+            icon={<UserRound size={17} />}
             error={errors.fullName}
           />
 
           <InputField
-            label="Mobile Number *"
-            icon={<Phone size={18} />}
+            label="MOBILE NUMBER"
             name="mobile"
-            type="tel"
             value={formData.mobile}
             onChange={handleChange}
             placeholder="9876543210"
+            icon={<Phone size={17} />}
             error={errors.mobile}
+            type="tel"
           />
 
+        </div>
+
+        {/* ================= EMAIL ================= */}
+
+        <div className="mt-4">
           <InputField
-            label="Email Address *"
-            icon={<Mail size={18} />}
+            label="EMAIL ADDRESS"
             name="email"
             type="email"
             value={formData.email}
             onChange={handleChange}
-            placeholder="john@example.com"
+            placeholder="harsh.kanojiya@example.com"
+            icon={<Mail size={17} />}
             error={errors.email}
           />
-
-          <div>
-            <label
-              htmlFor="goals"
-              className="mb-2 block text-xs font-semibold tracking-wide text-[#526078]"
-            >
-              Goals & Challenges *
-            </label>
-            <div className="relative">
-              <span className="absolute left-4 top-4 text-[#72798A]">
-                <FileText size={18} />
-              </span>
-              <textarea
-                id="goals"
-                name="goals"
-                rows={3}
-                value={formData.goals}
-                onChange={handleChange}
-                placeholder="Share what you hope to achieve or any challenges you face..."
-                className={`
-                  w-full rounded-xl border
-                  ${errors.goals ? "border-red-500" : "border-[#BCC6DA]"}
-                  bg-[#F4F5FF] py-3.5 pl-12 pr-4 text-sm outline-none focus:border-[#0055FF]
-                `}
-              />
-            </div>
-            {errors.goals && (
-              <p className="mt-1.5 text-xs font-medium text-red-500">
-                {errors.goals}
-              </p>
-            )}
-          </div>
         </div>
 
-        {/* ================= PAYMENT & CONFIRMATION ================= */}
+        {/* ================= GOALS ================= */}
+
+        <div className="mt-4">
+
+          <label
+            htmlFor="goals"
+            className="mb-2 block text-xs font-semibold tracking-wide text-[#526078]"
+          >
+            TELL US ABOUT YOUR GOALS & CHALLENGES
+          </label>
+
+          <div className="relative">
+
+            <FileText
+              size={18}
+              className="absolute left-4 top-4 text-[#72798A]"
+            />
+
+            <textarea
+              id="goals"
+              name="goals"
+              value={formData.goals}
+              onChange={handleChange}
+              maxLength={500}
+              placeholder="I am a 2nd-year student looking for guidance on skills, projects, internships, and career planning."
+              className={`
+                min-h-[145px]
+                w-full
+                resize-none
+                rounded-xl
+                border
+                ${
+                  errors.goals
+                    ? "border-red-500"
+                    : "border-[#BCC6DA]"
+                }
+                bg-[#F4F5FF]
+                py-4 pl-12 pr-4
+                text-sm
+                text-[#667085]
+                outline-none
+                focus:border-[#0055FF]
+              `}
+            />
+
+            <span className="absolute bottom-3 right-4 text-[10px] text-[#667085]">
+              {formData.goals.length} / 500
+            </span>
+
+          </div>
+
+          {errors.goals && (
+            <p className="mt-1.5 text-xs font-medium text-red-500">
+              {errors.goals}
+            </p>
+          )}
+
+        </div>
+
+        {/* ================= PAYMENT ================= */}
+
+        {paymentError && (
+          <p role="alert" className="mt-3 text-sm font-medium text-red-600">
+            {paymentError}
+          </p>
+        )}
+
         <button
           type="button"
-          onClick={handlePayment}
+          onClick={() => {
+            void handlePayment();
+          }}
           disabled={isProcessingPayment}
           className="
-            mt-5 flex w-full items-center justify-center gap-4 rounded-xl
-            bg-gradient-to-r from-[#0868ED] to-[#0036A7] px-6 py-4 text-base
-            font-medium text-white transition hover:opacity-90
+            mt-5
+            flex w-full
+            items-center justify-center
+            gap-4
+            rounded-xl
+            bg-gradient-to-r
+            from-[#0868ED]
+            to-[#0036A7]
+            px-6 py-4
+            text-base font-medium
+            text-white
+            transition
+            hover:opacity-90
             disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer
           "
         >
@@ -411,25 +415,22 @@ const ConsultationForm = ({ candidateId, selectedPlan, onSuccess }) => {
           )}
         </button>
 
-        <PaymentApprovalModal
-          isOpen={showPaymentConfirm}
-          onClose={() => setShowPaymentConfirm(false)}
-          amount={selectedPlan?.price || 499}
-          formattedAmount={selectedPlan?.price ? `₹${selectedPlan.price}` : "₹499"}
-          title="1-on-1 Career Consultation"
-          subtitle={selectedPlan?.title || selectedPlan?.name || "Career Support Plan"}
-          candidateName={formData.fullName}
-          onConfirmPayment={handleConfirmPaymentYes}
-          isSubmitting={isProcessingPayment}
-        />
       </div>
 
+      {/* ================= POPUP ================= */}
+
       {showPopup && (
-        <CareerGuidancePopup onClose={() => setShowPopup(false)} />
+        <CareerGuidancePopup
+          onClose={() => setShowPopup(false)}
+        />
       )}
     </>
   );
 };
+
+/* =========================================================
+   INPUT COMPONENT
+========================================================= */
 
 const InputField = ({
   label,

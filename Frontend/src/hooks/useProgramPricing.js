@@ -75,11 +75,13 @@ export default function useProgramPricing() {
 
   const internshipProgram = programs["INTERNSHIP_PROGRAM"] || null;
   const corporateLaunchpad = programs["CAREER_LAUNCHPAD"] || null;
+  const careerSupport = programs["CAREER_GUIDANCE"] || null;
 
   return {
     programs,
     internshipProgram,
     corporateLaunchpad,
+    careerSupport,
     loading,
     refresh: () => fetchProgramPricingData(true),
   };
