@@ -9,6 +9,41 @@ import CollegeEnquiriesTable from "./components/CollegeEnquiriesTable";
 import CollegeDetailModal from "./components/CollegeDetailModal";
 import CollegeEnquiryModal from "../../../services/admin/CollegeEnquiryModal";
 import {getAllCollegeEnquiries} from "../../../services/college/collegeEnquiry";
+const normalizeCollegeEnquiry = (item) => ({
+  ...item,
+  id: item.id ?? item._id,
+
+  // Contact numbers
+  collegeContact:
+    item.collegeContactNumber ?? item.collegeContact ?? "",
+
+  tpoContact:
+    item.tpoContactNumber ?? item.tpoContact ?? "",
+
+  coordinatorContact:
+    item.coordinatorContactNumber ?? item.coordinatorContact ?? "",
+
+  // Student counts
+  placementStrength:
+    item.studentsReadyForPlacement ?? item.placementStrength ?? "",
+
+  internshipStrength:
+    item.studentsReadyForInternship ?? item.internshipStrength ?? "",
+
+  // Ensure requirements are always an array
+  requirements: Array.isArray(item.requirements)
+    ? item.requirements
+    : [],
+});
+
+const extractEnquiriesPayload = (data) => {
+  const result = data?.data?.enquiries || data?.enquiries || data?.data || [];
+  const list = Array.isArray(result) ? result : [];
+  return {
+    items: list.map(normalizeCollegeEnquiry),
+    total: data?.data?.total ?? data?.total ?? list.length,
+  };
+};
 
 export default function CollegeEnquiries() {
   const [totalCount, setTotalCount] = useState(0);
@@ -18,10 +53,9 @@ export default function CollegeEnquiries() {
     const fetchEnquiries = useCallback(async () => {
       try {
         const data = await getAllCollegeEnquiries();
-        const result = data?.data?.enquiries || data?.enquiries || data?.data || [];
-        const list = Array.isArray(result) ? result : [];
-        setEnquiries(list.map((item) => ({...item, id: item.id ?? item._id})));
-        setTotalCount(data?.data?.total ?? data?.total ?? list.length);
+        const { items, total } = extractEnquiriesPayload(data);
+        setEnquiries(items);
+        setTotalCount(total);
       } catch (error) {
         console.error("Failed to load enquiries",error);
       // } finally {
@@ -35,10 +69,9 @@ export default function CollegeEnquiries() {
         try {
           const data = await getAllCollegeEnquiries();
           if (!isMounted) return;
-          const result = data?.data?.enquiries || data?.enquiries || data?.data || [];
-          const list = Array.isArray(result) ? result : [];
-          setEnquiries(list.map((item) => ({ ...item, id: item.id ?? item._id })));
-          setTotalCount(data?.data?.total ?? data?.total ?? list.length);
+          const { items, total } = extractEnquiriesPayload(data);
+          setEnquiries(items);
+          setTotalCount(total);
         } catch (error) {
           if (isMounted) console.error("Failed to load enquiries", error);
         }
