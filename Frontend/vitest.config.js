@@ -13,6 +13,12 @@ export default defineConfig({
       reporter: ["text", "lcov"],
       reportsDirectory: "coverage",
       reportOnFailure: true,
+       include: [
+      "src/services/college/**",
+      "src/services/admin/CollegeEnquiryModal.jsx",
+      "src/pages/admin/CollegeTpoEnquiries/**",
+      "src/pages/Candidate/Dashboard/**",
+    ],
       exclude: [
         "**/__tests__/**",
         "**/*.test.js",

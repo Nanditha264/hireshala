@@ -75,13 +75,24 @@ const getSectionRoute = (secKeyOrLabel) => {
   return "/student/profile";
 };
 
+const DEFAULT_BADGES = [
+  { key: "personal", label: "Personal Info", completed: false },
+  { key: "academics", label: "Education", completed: false },
+  { key: "preferences", label: "Preferences", completed: false },
+  { key: "experience", label: "Work Experience", completed: false },
+  { key: "resume", label: "Resume", completed: false },
+];
+
 export default function ProfileCompletionCard({
   percentage: propPercentage,
   dashboardData: propDashboardData,
 }) {
   const navigate = useNavigate();
   const [completionPercentage, setCompletionPercentage] = useState(propPercentage ?? 0);
-  const [profileCompleted, setProfileCompleted] = useState(false);
+  // const [profileCompleted, setProfileCompleted] = useState(false);
+  const [profileCompleted, setProfileCompleted] = useState(
+  Boolean(propDashboardData?.profileCompleted) || (propPercentage ?? 0) >= 100
+);
   const [incompleteSections, setIncompleteSections] = useState([
     "personal",
     "academics",
@@ -89,13 +100,27 @@ export default function ProfileCompletionCard({
     "experience",
     "resume",
   ]);
-  const [badges, setBadges] = useState([
-    { key: "personal", label: "Personal Info", completed: false },
-    { key: "academics", label: "Education", completed: false },
-    { key: "preferences", label: "Preferences", completed: false },
-    { key: "experience", label: "Work Experience", completed: false },
-    { key: "resume", label: "Resume", completed: false },
-  ]);
+  // const [badges, setBadges] = useState([
+  //   { key: "personal", label: "Personal Info", completed: false },
+  //   { key: "academics", label: "Education", completed: false },
+  //   { key: "preferences", label: "Preferences", completed: false },
+  //   { key: "experience", label: "Work Experience", completed: false },
+  //   { key: "resume", label: "Resume", completed: false },
+  // ]);
+
+  const [badges, setBadges] = useState(() =>
+  (propPercentage ?? 0) >= 100
+    ? DEFAULT_BADGES.map((b) => ({ ...b, completed: true }))
+    : DEFAULT_BADGES
+);
+
+  useEffect(() => {
+  const allDone = profileCompleted || completionPercentage >= 100;
+  if (allDone && badges.some((b) => !b.completed)) {
+    setBadges((prev) => prev.map((b) => ({ ...b, completed: true })));
+    setIncompleteSections([]);
+  }
+}, [profileCompleted, completionPercentage, badges]);
 
   const applyDashboardData = (data) => {
     if (!data) return;
@@ -225,6 +250,7 @@ export default function ProfileCompletionCard({
 
   const handleActionClick = () => {
     if (isComplete) {
+      localStorage.setItem("profileCompletedAt", String(Date.now()));
       navigate("/student/profile");
       return;
     }

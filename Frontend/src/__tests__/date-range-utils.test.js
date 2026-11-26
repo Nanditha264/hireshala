@@ -7,6 +7,9 @@ import {
   getDynamicPresets,
 } from "../components/admin/common/dateRangeUtils";
 
+const toLocalISO = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 describe("formatDateDisplay", () => {
   it("returns an empty string for an empty value", () => {
     expect(formatDateDisplay("")).toBe("");
@@ -274,8 +277,8 @@ describe("getDynamicPresets", () => {
     const today = presets.find((preset) => preset.id === "today");
 
     expect(today.start).toBe(today.end);
-    expect(today.start >= before.toISOString().slice(0, 10)).toBe(true);
-    expect(today.start <= after.toISOString().slice(0, 10)).toBe(true);
+    expect(today.start >= toLocalISO(before)).toBe(true);
+    expect(today.start <= toLocalISO(after)).toBe(true);
   });
 });
 
