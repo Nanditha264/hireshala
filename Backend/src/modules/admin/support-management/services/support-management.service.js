@@ -5,6 +5,12 @@ const escapeRegex = (string) => {
   return string.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, String.raw`\$&`);
 };
 
+const RECRUITER_POPULATE = {
+  path: "recruiterId",
+  select: "firstName lastName personalEmail contactNumber designation companyName userId",
+  populate: { path: "userId", select: "email" },
+};
+
 export const getTicketsService = async ({ search, status, category, page = 1, limit = 10 }) => {
   const query = {};
 
@@ -29,7 +35,7 @@ export const getTicketsService = async ({ search, status, category, page = 1, li
 
   const [tickets, totalRecords] = await Promise.all([
     Ticket.find(query)
-      .populate("recruiterId", "name email phone companyName")
+      .populate(RECRUITER_POPULATE)
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(Number(limit))
@@ -52,7 +58,7 @@ export const getTicketsService = async ({ search, status, category, page = 1, li
 
 export const getTicketByIdService = async (id) => {
   const ticket = await Ticket.findById(id)
-    .populate("recruiterId", "name email phone companyName")
+    .populate(RECRUITER_POPULATE)
     .lean();
 
   if (!ticket) {
