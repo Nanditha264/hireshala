@@ -24,7 +24,7 @@ export const forgotPasswordService = async (email) => {
   const user = await findUserForPasswordReset(email);
 
   if (!user) {
-    throw new ApiError(404, "User not found");
+    throw new ApiError(404, "Email is not registered");
   }
 
   // Prevent Google users from resetting password
