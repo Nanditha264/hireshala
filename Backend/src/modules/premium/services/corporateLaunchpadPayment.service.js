@@ -11,6 +11,9 @@ import PricingModel, {
 } from "../../admin/content-management/models/pricing-model.model.js";
 import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
+import CorporateLaunchpadApplication from "../models/corporateLaunchpadApplication.model.js";
+import LaunchpadEnrollment from "../../admin/enrollment-management/models/launchpad-enrollment.model.js";
+import LaunchpadEnrollmentCounter from "../../admin/enrollment-management/models/launchpadEnrollmentCounter.model.js";
 
 /**
  * Get the Corporate Launchpad price from admin-managed pricing.
@@ -176,6 +179,69 @@ const createOrder = async (userId) => {
 };
 
 /**
+ * Generate a unique Launchpad Enrollment ID (LPE-YYYY-NNNN).
+ */
+const generateEnrollmentId = async () => {
+  const year = new Date().getFullYear();
+  const counter = await LaunchpadEnrollmentCounter.findOneAndUpdate(
+    { year },
+    { $inc: { sequence: 1 } },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+  if (!counter) throw new ApiError(500, "Unable to generate enrollment ID.");
+  if (counter.sequence > 9999)
+    throw new ApiError(400, `Launchpad enrollment limit reached for ${year}`);
+  const sequence = String(counter.sequence).padStart(4, "0");
+  return `LPE-${year}-${sequence}`;
+};
+
+/**
+ * After a successful payment, automatically create (or find) the
+ * CorporateLaunchpadApplication and LaunchpadEnrollment so that
+ * the candidate immediately appears in the admin Enrollments table.
+ */
+const autoCreateEnrollmentOnPayment = async (candidateId) => {
+  // 1. Find OR create application via collection.insertOne to bypass the
+  //    applicationId unique-null conflict (findOneAndUpdate upsert also fails).
+  let application = await CorporateLaunchpadApplication.findOne({ candidateId });
+
+  if (!application) {
+    // Use a unique string applicationId so the unique index won't conflict with null
+    const uniqueAppId = `AUTO-${String(candidateId)}-${Date.now()}`;
+    const result = await CorporateLaunchpadApplication.collection.insertOne({
+      candidateId,
+      applicationId: uniqueAppId,
+      applicationStatus: "SUBMITTED",
+      reviewStatus: "UNDER_REVIEW",
+      submittedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    application = await CorporateLaunchpadApplication.findById(result.insertedId);
+  } else if (application.applicationStatus !== "SUBMITTED") {
+    application.applicationStatus = "SUBMITTED";
+    application.submittedAt = application.submittedAt || new Date();
+    await application.save();
+  }
+
+  // 2. Skip if enrollment already exists for this application
+  const existing = await LaunchpadEnrollment.findOne({ applicationId: application._id });
+  if (existing) return existing;
+
+  // 3. Create the enrollment (status = PENDING — admin will approve)
+  const enrollmentId = await generateEnrollmentId();
+  return LaunchpadEnrollment.create({
+    enrollmentId,
+    candidateId,
+    applicationId: application._id,
+    companyId: null,
+    status: "PENDING",
+    startDate: null,
+    completedAt: null,
+  });
+};
+
+/**
  * Verify Corporate Launchpad Razorpay payment.
  */
 const verifyPayment = async (
@@ -234,6 +300,15 @@ const verifyPayment = async (
       existing.razorpayPaymentId ===
       payload.razorpay_payment_id
     ) {
+      // Also ensure enrollment exists for already-paid candidates
+      const candidateForExisting = await findCandidateByUserId(userId);
+      if (candidateForExisting) {
+        try {
+          await autoCreateEnrollmentOnPayment(candidateForExisting._id);
+        } catch (_) {
+          // Non-fatal
+        }
+      }
       return {
         paymentStatus: existing.paymentStatus,
         razorpayOrderId:
@@ -270,6 +345,17 @@ const verifyPayment = async (
       message,
       "PAYMENT_VERIFICATION_FAILED"
     );
+  }
+
+  // Auto-create enrollment so candidate appears in admin table immediately
+  const candidate = await findCandidateByUserId(userId);
+  if (candidate) {
+    try {
+      await autoCreateEnrollmentOnPayment(candidate._id);
+    } catch (enrollErr) {
+      // Non-fatal: enrollment creation failure should not block payment confirmation
+      console.error("Auto-enrollment failed after payment:", enrollErr?.message);
+    }
   }
 
   return {

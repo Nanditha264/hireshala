@@ -9,18 +9,29 @@ import CommonPagination from '../../../components/admin/common/CommonPagination'
 import {
   getAdminRecruiters,
   getAdminRecruiterById,
+  getAdminRecruiterOverview,
   updateAdminRecruiterStatus,
+  updateAdminRecruiterAccess,
 } from '../../../services/admin/admin-recruiters';
 import {
   mapBackendRecruiters,
   mergeRecruiterDetails,
+  mergeRecruiterOverview,
+  toUiAccessFields,
   toBackendRecruiterStatus,
   toUiRecruiterStatus,
 } from './utils/recruiterMapper';
 import { filterRecruiters, formatDate } from './utils/recruiterFilters';
-import { recruiters as mockRecruiters } from './Components/recruiterData';
 
 const PAGE_SIZE = 100; // backend maximum per request
+
+const ACCESS_ACTION_MESSAGES = {
+  block: 'Recruiter blocked. Their live posts are hidden.',
+  unblock: 'Recruiter unblocked. Their hidden posts are live again.',
+  blacklist: 'Recruiter blacklisted. Their live posts are hidden.',
+  unblacklist: 'Recruiter removed from the blacklist.',
+  delete: 'Recruiter account deleted.',
+};
 
 // Walks every backend page (the API caps a page at PAGE_SIZE) and returns all recruiters.
 const fetchAllRecruiters = async () => {
@@ -166,22 +177,24 @@ export default function RecruiterAccountStatus() {
     setPage(1);
   };
 
-  // Status and Access Update Handlers.
+  // Shows an updated row in the list and, if it is open, on the details page.
+  const showUpdatedRow = (updated) => {
+    setData((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+    setSelectedRecruiter((current) => (current && current.id === updated.id ? updated : current));
+  };
+
   // Persists the verification status through the API and resolves to true on success.
-  const handleUpdateStatus = async (id, newStatus, newAccessStatus) => {
+  // A reason is sent with a rejection so the recruiter is told why.
+  const handleUpdateStatus = async (id, newStatus, _unusedAccess, reason) => {
     const current = data.find((r) => r.id === id);
     const backendStatus = toBackendRecruiterStatus(newStatus);
 
     if (!backendStatus || (current && newStatus === current.status)) {
-      toast.error(
-        newAccessStatus
-          ? 'Blocking or unblocking access is not supported yet'
-          : `"${newStatus}" is not supported yet`
-      );
+      toast.error(`"${newStatus}" is not supported yet`);
       return false;
     }
 
-    const res = await updateAdminRecruiterStatus(id, backendStatus);
+    const res = await updateAdminRecruiterStatus(id, backendStatus, reason);
     if (!res.success) {
       toast.error(res.message || 'Failed to update recruiter status');
       return false;
@@ -189,23 +202,34 @@ export default function RecruiterAccountStatus() {
 
     const savedStatus = res.data?.data?.accountStatus || backendStatus;
     const uiStatus = toUiRecruiterStatus(savedStatus);
-    setData((prev) =>
-      prev.map((r) => {
-        if (r.id !== id) return r;
-        const updated = {
-          ...r,
-          status: uiStatus,
-          accountStatus: savedStatus,
-          accessStatus: newAccessStatus || r.accessStatus,
-          accessBlocked: false,
-        };
-        if (selectedRecruiter && selectedRecruiter.id === id) {
-          setSelectedRecruiter(updated);
-        }
-        return updated;
-      })
-    );
+    if (current) {
+      showUpdatedRow({ ...current, status: uiStatus, accountStatus: savedStatus });
+    }
     toast.success(`Recruiter status updated to "${uiStatus}"`);
+    return true;
+  };
+
+  // Block, unblock, blacklist, remove from blacklist and delete. Resolves to true on success.
+  const handleAccessAction = async (id, action, reason) => {
+    const current = data.find((r) => r.id === id);
+
+    const res = await updateAdminRecruiterAccess(id, action, reason);
+    if (!res.success) {
+      toast.error(res.message || `Failed to ${action} the recruiter`);
+      return false;
+    }
+
+    if (action === 'delete') {
+      setData((prev) => prev.filter((r) => r.id !== id));
+    } else if (current) {
+      const saved = res.data?.data || {};
+      showUpdatedRow({
+        ...current,
+        ...toUiAccessFields(saved.accessStatus, saved.accessReason, current.accountStatus),
+      });
+    }
+
+    toast.success(ACCESS_ACTION_MESSAGES[action] || 'Recruiter access updated');
     return true;
   };
 
@@ -217,24 +241,29 @@ export default function RecruiterAccountStatus() {
     setSelectedRecruiter(updatedRecruiter);
   };
 
-  // The backend has no recruiter delete endpoint, so nothing is removed.
-  const handleDeleteRecruiter = () => {
-    toast.error('Deleting a recruiter account is not supported yet');
-  };
+  const handleDeleteRecruiter = (id, reason) => handleAccessAction(id, 'delete', reason);
 
   const handleView = async (recruiter) => {
     setSelectedRecruiter(recruiter);
     setViewMode('details');
 
-    // Enrich the list row with company details (location, industry, ...).
-    const res = await getAdminRecruiterById(recruiter.id);
-    if (res.success) {
-      const enriched = mergeRecruiterDetails(recruiter, res.data?.data);
-      setData((prev) => prev.map((r) => (r.id === enriched.id ? enriched : r)));
-      setSelectedRecruiter((current) =>
-        current && current.id === enriched.id ? { ...current, ...enriched, status: current.status } : current
-      );
-    }
+    // Enrich the list row with the full profile, company, counts and hired candidates.
+    const [detailsRes, overviewRes] = await Promise.all([
+      getAdminRecruiterById(recruiter.id),
+      getAdminRecruiterOverview(recruiter.id),
+    ]);
+
+    let enriched = detailsRes.success
+      ? mergeRecruiterDetails(recruiter, detailsRes.data?.data)
+      : recruiter;
+    enriched = overviewRes.success
+      ? mergeRecruiterOverview(enriched, overviewRes.data?.data)
+      : { ...enriched, overviewFailed: true };
+
+    setData((prev) => prev.map((r) => (r.id === enriched.id ? enriched : r)));
+    setSelectedRecruiter((current) =>
+      current && current.id === enriched.id ? { ...current, ...enriched, status: current.status } : current
+    );
   };
 
   // CSV Export handler
@@ -301,6 +330,7 @@ export default function RecruiterAccountStatus() {
           setSelectedRecruiter(null);
         }}
         onUpdateStatus={handleUpdateStatus}
+        onAccessAction={handleAccessAction}
         onUpdateRecruiter={handleUpdateRecruiter}
         onDelete={handleDeleteRecruiter}
       />

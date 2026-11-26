@@ -1,6 +1,7 @@
  import Recruiter from "../../../recruiter/models/recruiter.model.js";
 import Job from "../../../job/models/job.model.js";
 import Internship from "../../../internship/models/internship.model.js";
+import { findDeletedRecruiterIds } from "./recruiter-access.repository.js";
 
 // ==========================================
 // UPDATE RECRUITER STATUS
@@ -100,7 +101,7 @@ export const exportRecruiters = async ({
   status,
   dateRange,
 }) => {
-  const filter = {};
+  const filter = { _id: { $nin: await findDeletedRecruiterIds() } };
 
   // Status filter
   if (status) {

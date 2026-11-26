@@ -5,7 +5,9 @@ import RecruiterAccounts from '../RecruiterAccounts';
 import {
   getAdminRecruiters,
   getAdminRecruiterById,
+  getAdminRecruiterOverview,
   updateAdminRecruiterStatus,
+  updateAdminRecruiterAccess,
 } from '../../../../services/admin/admin-recruiters';
 
 vi.mock('react-hot-toast', () => ({
@@ -15,7 +17,9 @@ vi.mock('react-hot-toast', () => ({
 vi.mock('../../../../services/admin/admin-recruiters', () => ({
   getAdminRecruiters: vi.fn(),
   getAdminRecruiterById: vi.fn(),
+  getAdminRecruiterOverview: vi.fn(),
   updateAdminRecruiterStatus: vi.fn(),
+  updateAdminRecruiterAccess: vi.fn(),
 }));
 
 vi.mock('../Components/StatsOverview', () => ({
@@ -62,14 +66,22 @@ vi.mock('../Components/RecruiterTable', () => ({
 }));
 
 vi.mock('../Components/RecruiterAccountDetails', () => ({
-  default: ({ recruiter, onUpdateStatus, onDelete, onBack }) => (
+  default: ({ recruiter, onUpdateStatus, onAccessAction, onDelete, onBack }) => (
     <div>
       <span data-testid="detail-status">{recruiter.status}</span>
       <span data-testid="detail-industry">{recruiter.industry}</span>
+      <span data-testid="detail-posts">{recruiter.stats?.totalPosts}</span>
+      <span data-testid="detail-failed">{String(Boolean(recruiter.overviewFailed))}</span>
       <button onClick={() => onUpdateStatus(recruiter.id, 'Verified', 'Not blocked')}>verify</button>
-      <button onClick={() => onUpdateStatus(recruiter.id, 'Blacklist', 'Blocked')}>blacklist</button>
-      <button onClick={() => onUpdateStatus(recruiter.id, recruiter.status, 'Blocked')}>block</button>
-      <button onClick={() => onDelete(recruiter.id)}>delete</button>
+      <button onClick={() => onUpdateStatus(recruiter.id, 'Rejected', undefined, 'Docs unclear')}>reject</button>
+      <button onClick={() => onUpdateStatus(recruiter.id, 'Blacklist')}>unsupported</button>
+      <button onClick={() => onAccessAction(recruiter.id, 'block', 'Spam')}>block</button>
+      <button onClick={() => onAccessAction(recruiter.id, 'unblock')}>unblock</button>
+      <button onClick={() => onAccessAction(recruiter.id, 'blacklist', 'Fraud')}>blacklist</button>
+      <button onClick={() => onAccessAction(recruiter.id, 'unblacklist')}>unblacklist</button>
+      <button onClick={() => onDelete(recruiter.id, 'Left')}>delete</button>
+      <span data-testid="detail-access">{recruiter.accessState}</span>
+      <span data-testid="detail-blocked">{String(recruiter.accessBlocked)}</span>
       <button onClick={onBack}>back</button>
     </div>
   ),
@@ -101,6 +113,8 @@ describe('RecruiterAccounts page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     getAdminRecruiterById.mockResolvedValue({ success: false });
+    getAdminRecruiterOverview.mockResolvedValue({ success: false });
+    updateAdminRecruiterAccess.mockResolvedValue({ success: false });
   });
 
   it('loads recruiters from the API', async () => {
@@ -154,6 +168,30 @@ describe('RecruiterAccounts page', () => {
     expect(getAdminRecruiterById).toHaveBeenCalledWith('rec1');
   });
 
+  it('adds the real profile, counts and hired candidates from the overview', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    getAdminRecruiterOverview.mockResolvedValue({
+      success: true,
+      data: { data: { profile: {}, company: {}, stats: { totalPosts: 7 }, hiredCandidates: [] } },
+    });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    await waitFor(() => expect(screen.getByTestId('detail-posts').textContent).toBe('7'));
+    expect(getAdminRecruiterOverview).toHaveBeenCalledWith('rec1');
+    expect(screen.getByTestId('detail-failed').textContent).toBe('false');
+  });
+
+  it('marks the overview as failed when it cannot be loaded', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    await waitFor(() => expect(screen.getByTestId('detail-failed').textContent).toBe('true'));
+  });
+
   it('saves a verification through the API and updates the status', async () => {
     getAdminRecruiters.mockResolvedValue(listResponse([row()]));
     updateAdminRecruiterStatus.mockResolvedValue({
@@ -167,7 +205,7 @@ describe('RecruiterAccounts page', () => {
     fireEvent.click(screen.getByText('verify'));
 
     await waitFor(() => expect(screen.getByTestId('detail-status').textContent).toBe('Verified'));
-    expect(updateAdminRecruiterStatus).toHaveBeenCalledWith('rec1', 'approved');
+    expect(updateAdminRecruiterStatus).toHaveBeenCalledWith('rec1', 'approved', undefined);
     expect(toast.success).toHaveBeenCalled();
   });
 
@@ -190,25 +228,148 @@ describe('RecruiterAccounts page', () => {
     render(<RecruiterAccounts />);
     await openFirstRecruiter();
 
-    fireEvent.click(screen.getByText('blacklist'));
-    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    fireEvent.click(screen.getByText('unsupported'));
 
-    fireEvent.click(screen.getByText('block'));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
-
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('"Blacklist" is not supported yet'));
     expect(updateAdminRecruiterStatus).not.toHaveBeenCalled();
   });
 
-  it('does not delete a recruiter because the backend has no delete endpoint', async () => {
+  it('sends the reason when rejecting a recruiter', async () => {
     getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterStatus.mockResolvedValue({
+      success: true,
+      data: { data: { accountStatus: 'rejected' } },
+    });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('reject'));
+
+    await waitFor(() => expect(screen.getByTestId('detail-status').textContent).toBe('Rejected'));
+    expect(updateAdminRecruiterStatus).toHaveBeenCalledWith('rec1', 'rejected', 'Docs unclear');
+  });
+
+  it('blocks and unblocks a recruiter through the access endpoint', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValueOnce({
+      success: true,
+      data: { data: { accessStatus: 'blocked', accessReason: 'Spam' } },
+    });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('block'));
+
+    await waitFor(() => expect(screen.getByTestId('detail-access').textContent).toBe('blocked'));
+    expect(updateAdminRecruiterAccess).toHaveBeenCalledWith('rec1', 'block', 'Spam');
+    expect(screen.getByTestId('detail-blocked').textContent).toBe('true');
+    expect(screen.getByTestId('detail-status').textContent).toBe('Pending Verification');
+
+    updateAdminRecruiterAccess.mockResolvedValueOnce({
+      success: true,
+      data: { data: { accessStatus: 'active', accessReason: '' } },
+    });
+    fireEvent.click(screen.getByText('unblock'));
+
+    await waitFor(() => expect(screen.getByTestId('detail-access').textContent).toBe('active'));
+    expect(screen.getByTestId('detail-blocked').textContent).toBe('false');
+    expect(toast.success).toHaveBeenCalledTimes(2);
+  });
+
+  it('lists a blacklisted recruiter under Blacklist and restores the old status when removed', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValueOnce({
+      success: true,
+      data: { data: { accessStatus: 'blacklisted', accessReason: 'Fraud' } },
+    });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('blacklist'));
+    await waitFor(() => expect(screen.getByTestId('detail-status').textContent).toBe('Blacklist'));
+    expect(updateAdminRecruiterAccess).toHaveBeenCalledWith('rec1', 'blacklist', 'Fraud');
+
+    updateAdminRecruiterAccess.mockResolvedValueOnce({
+      success: true,
+      data: { data: { accessStatus: 'active', accessReason: '' } },
+    });
+    fireEvent.click(screen.getByText('unblacklist'));
+
+    await waitFor(() => expect(screen.getByTestId('detail-status').textContent).toBe('Pending Verification'));
+  });
+
+  it('keeps everything as it was and shows the server message when an access change fails', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValue({ success: false, message: 'Already blocked' });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('block'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Already blocked'));
+    expect(screen.getByTestId('detail-access').textContent).toBe('active');
+  });
+
+  it('falls back to a plain message when the server gives none', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValue({ success: false });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('block'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Failed to block the recruiter'));
+  });
+
+  it('deletes a recruiter through the access endpoint and drops them from the list', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValue({
+      success: true,
+      data: { data: { accessStatus: 'deleted' } },
+    });
 
     render(<RecruiterAccounts />);
     await openFirstRecruiter();
 
     fireEvent.click(screen.getByText('delete'));
 
-    expect(toast.error).toHaveBeenCalledWith('Deleting a recruiter account is not supported yet');
+    await waitFor(() => expect(updateAdminRecruiterAccess).toHaveBeenCalledWith('rec1', 'delete', 'Left'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Recruiter account deleted.'));
+
+    fireEvent.click(screen.getByText('back'));
+    expect(screen.queryByText('Asha Rao - Pending Verification')).toBeNull();
+  });
+
+  it('keeps the recruiter when a delete fails', async () => {
+    getAdminRecruiters.mockResolvedValue(listResponse([row()]));
+    updateAdminRecruiterAccess.mockResolvedValue({ success: false, message: 'Nope' });
+
+    render(<RecruiterAccounts />);
+    await openFirstRecruiter();
+
+    fireEvent.click(screen.getByText('delete'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nope'));
     expect(screen.getByTestId('detail-status')).toBeTruthy();
+  });
+
+  it('shows blocked and blacklisted recruiters from the list with the right status', async () => {
+    getAdminRecruiters.mockResolvedValue(
+      listResponse([
+        row({ id: 'a', recruiterName: 'Blocked Person', accessStatus: 'blocked', accessReason: 'Spam' }),
+        row({ id: 'b', recruiterName: 'Listed Person', accessStatus: 'blacklisted', accessReason: 'Fraud' }),
+      ])
+    );
+
+    render(<RecruiterAccounts />);
+
+    expect(await screen.findByText('Blocked Person - Pending Verification')).toBeTruthy();
+    expect(screen.getByText('Listed Person - Blacklist')).toBeTruthy();
   });
 
   describe('derived values from real dates', () => {

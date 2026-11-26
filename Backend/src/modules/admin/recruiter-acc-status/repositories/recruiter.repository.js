@@ -1,7 +1,11 @@
 import Recruiter from "../../../recruiter/models/recruiter.model.js";
+import { findDeletedRecruiterIds } from "../../recruiter-management/repositories/recruiter-access.repository.js";
 
 export const getRecruiterStats = async () => {
+  const deletedIds = await findDeletedRecruiterIds();
+
   const stats = await Recruiter.aggregate([
+    { $match: { _id: { $nin: deletedIds } } },
     {
       $group: {
         _id: "$accountStatus",
@@ -38,7 +42,7 @@ export const getRecruiterStats = async () => {
     }
   });
 
-  result.total = await Recruiter.countDocuments();
+  result.total = await Recruiter.countDocuments({ _id: { $nin: deletedIds } });
 
   return result;
 };
@@ -52,7 +56,7 @@ export const findRecruiters = async ({
 }) => {
   const skip = (page - 1) * limit;
 
-  const query = {};
+  const query = { _id: { $nin: await findDeletedRecruiterIds() } };
 
   // Search recruiter name or company name
   if (search) {
@@ -100,6 +104,10 @@ if (dateRange === "30") {
       .populate({
         path: "userId",
         select: "email lastLogin",
+      })
+      .populate({
+        path: "companyId",
+        select: "industry companySize website location headquartersLocation",
       })
       .sort({ createdAt: -1 })
       .skip(skip)

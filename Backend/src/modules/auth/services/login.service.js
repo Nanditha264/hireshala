@@ -17,6 +17,7 @@ import Recruiter from "../../recruiter/models/recruiter.model.js";
 import { isManagedHiringRecruiter } from "../../recruiter/services/managedHiringLimits.service.js";
 
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
+import { getAccessBlockMessage } from "../../admin/recruiter-management/services/recruiter-access.service.js";
 
 export const loginUser = async (data, requestMeta = {}) => {
   const { email, password } = data;
@@ -49,9 +50,10 @@ export const loginUser = async (data, requestMeta = {}) => {
   // ==========================================
 
   if (!user.isActive) {
+    // A recruiter closed by an admin is told why; anyone else gets the plain message.
     throw new ApiError(
       403,
-      "Account is disabled",
+      (await getAccessBlockMessage(user._id)) || "Account is disabled",
     );
   }
 

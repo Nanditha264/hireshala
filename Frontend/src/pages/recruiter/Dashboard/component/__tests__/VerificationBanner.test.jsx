@@ -44,6 +44,25 @@ describe("VerificationBanner", () => {
     expect(screen.queryByText("Verified")).toBeNull();
   });
 
+  it("tells the recruiter the profile must be 100% filled in correctly or approval is refused", async () => {
+    recruiterProfile.mockResolvedValue(profileResponse("under_review"));
+
+    render(<VerificationBanner />);
+
+    expect(
+      await screen.findByText(/make sure your profile is 100% filled in correctly\. Approval will not be granted otherwise\./i)
+    ).toBeTruthy();
+  });
+
+  it("does not show that warning once the profile is verified", async () => {
+    recruiterProfile.mockResolvedValue(profileResponse("approved"));
+
+    render(<VerificationBanner />);
+
+    await screen.findByText("Profile Verified");
+    expect(screen.queryByText(/100% filled in correctly/i)).toBeNull();
+  });
+
   it("shows the on-hold state", async () => {
     recruiterProfile.mockResolvedValue(profileResponse("on_hold"));
 

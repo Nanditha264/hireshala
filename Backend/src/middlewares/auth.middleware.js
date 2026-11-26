@@ -10,6 +10,7 @@ import asyncHandler from "../utils/asyncHandler.util.js";
 import ROLES from "../constants/roles.constant.js";
 import Session from "../modules/admin/settings/models/session.model.js";
 import jwtConfig from "../config/jwt.config.js";
+import { getAccessBlockMessage } from "../modules/admin/recruiter-management/services/recruiter-access.service.js";
 
 export const authMiddleware = asyncHandler(async (req, res, next) => {
   // Extract token from cookie first, fall back to Authorization header
@@ -50,7 +51,11 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
   }
 
   if (!user.isActive) {
-    throw new ApiError(403, "Account is disabled", "ACCOUNT_DISABLED");
+    throw new ApiError(
+      403,
+      (await getAccessBlockMessage(user._id)) || "Account is disabled",
+      "ACCOUNT_DISABLED"
+    );
   }
 
   // For admin/sub-admin: Validate session

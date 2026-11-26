@@ -23,7 +23,7 @@ const VERIFICATION_VIEWS = {
   under_review: {
     title: "Profile Verification Under Review",
     message:
-      "Your recruiter profile is currently being reviewed by the Hireshala team. This usually takes up to 24 hours. Full recruiter features will unlock automatically after approval.",
+      "Your recruiter profile is currently being reviewed by the Hireshala team. This usually takes up to 24 hours. Full recruiter features will unlock automatically after approval. Please make sure your profile is 100% filled in correctly. Approval will not be granted otherwise.",
     Icon: Clock,
     badge: null,
     container: "bg-amber-50/50 border-amber-200/70",

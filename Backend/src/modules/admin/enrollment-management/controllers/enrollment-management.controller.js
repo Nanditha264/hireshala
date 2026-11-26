@@ -10,6 +10,11 @@ import {
   syncRefundRequests,
   updateRefundStatusService,
   getInternshipEnrollmentProfileService,
+  createLaunchpadEnrollment as createLaunchpadEnrollmentService,
+  updateLaunchpadApplicationReviewStatus as updateLaunchpadApplicationReviewStatusService,
+  getLaunchpadEnrollmentStats as getLaunchpadEnrollmentStatsService,
+  getLaunchpadEnrollments as getLaunchpadEnrollmentsService,
+  getLaunchpadEnrollmentProfile as getLaunchpadEnrollmentProfileService,
 } from "../services/enrollment-management.service.js";
 
 
@@ -21,7 +26,7 @@ const createLaunchpadEnrollment = asyncHandler(async (req, res) => {
   }
 
   const enrollment =
-    await enrollmentService.createLaunchpadEnrollment(applicationId);
+    await createLaunchpadEnrollmentService(applicationId);
 
   return res.status(201).json({
     success: true,
@@ -44,7 +49,7 @@ const updateLaunchpadApplicationReviewStatus = asyncHandler(
     }
 
     const updatedApplication =
-      await enrollmentService.updateLaunchpadApplicationReviewStatus(
+      await updateLaunchpadApplicationReviewStatusService(
         applicationId,
         reviewStatus
       );
@@ -60,7 +65,7 @@ const updateLaunchpadApplicationReviewStatus = asyncHandler(
 const getLaunchpadEnrollmentStats = asyncHandler(
   async (req, res) => {
     const stats =
-      await enrollmentService.getLaunchpadEnrollmentStats();
+      await getLaunchpadEnrollmentStatsService();
 
     return res.status(200).json({
       success: true,
@@ -83,7 +88,7 @@ const getLaunchpadEnrollments = asyncHandler(async (req, res) => {
   } = req.query;
 
   const result =
-    await enrollmentService.getLaunchpadEnrollments({
+    await getLaunchpadEnrollmentsService({
       page,
       limit,
       search,
@@ -106,7 +111,7 @@ const getLaunchpadEnrollmentProfile = asyncHandler(
     const { enrollmentId } = req.params;
 
     const profile =
-      await enrollmentService.getLaunchpadEnrollmentProfile(
+      await getLaunchpadEnrollmentProfileService(
         enrollmentId
       );
 

@@ -12,10 +12,75 @@ import EditRecruiterProfileModal from './modals/EditRecruiterProfileModal';
 import EditCompanyDetailsModal from './modals/EditCompanyDetailsModal';
 import CustomCreditPlanModal from './modals/CustomCreditPlanModal';
 
+const NOT_PROVIDED = 'Not provided';
+const NOT_LOADED = '—';
+
+/** Real value, or "Not provided" - never an invented placeholder. */
+const show = (value) => {
+  if (value === undefined || value === null) return NOT_PROVIDED;
+  const text = String(value).trim();
+  return text || NOT_PROVIDED;
+};
+
+const formatLocation = (location) => {
+  if (location && typeof location === 'object') {
+    return [location.city, location.state, location.country].filter(Boolean).join(', ');
+  }
+  return location || '';
+};
+
+const formatDate = (value) => {
+  if (!value) return NOT_LOADED;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return NOT_LOADED;
+  return date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
+
+const statValue = (stats, key) => (stats ? stats[key] : NOT_LOADED);
+
+const VERIFICATION_BY_ACCOUNT_STATUS = { approved: 'verified', rejected: 'rejected' };
+
+const HIRED_DONE_STATUSES = new Set(['Selected', 'Joined']);
+
+const uniqueOptions = (items, key) => [...new Set(items.map((item) => item[key]).filter(Boolean))];
+
+/** A link to the real address, or "Not provided" when there is none. */
+function LinkValue({ href, label, className }) {
+  if (!href) {
+    return <p className="font-medium text-slate-700 mt-0.5">{NOT_PROVIDED}</p>;
+  }
+  return (
+    <a href={href} target="_blank" rel="noreferrer" className={className}>
+      {label}
+      <ExternalLink size={11} />
+    </a>
+  );
+}
+
+function StepMarker({ done, number }) {
+  return (
+    <div
+      className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0 mt-0.5 border ${
+        done
+          ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+          : 'bg-slate-50 text-slate-400 border-slate-200'
+      }`}
+    >
+      {done ? <Check size={11} strokeWidth={2.5} /> : number}
+    </div>
+  );
+}
+
 export default function RecruiterAccountDetails({
   recruiter,
   onBack,
   onUpdateStatus,
+  onAccessAction,
   onUpdateRecruiter,
   onDelete,
 }) {
@@ -111,18 +176,16 @@ export default function RecruiterAccountDetails({
   // Handlers for Edit Recruiter Profile
   const handleOpenEditProfile = () => {
     const parts = (recruiter?.name || '').trim().split(' ');
-    const first = recruiter?.firstName || parts[0] || 'Kajal';
-    const last = recruiter?.lastName || (parts.length > 1 ? parts.slice(1).join(' ') : first);
     setProfileForm({
-      firstName: first,
-      lastName: last,
-      workEmail: recruiter?.email || 'callmemisskajal@gmail.com',
-      phone: recruiter?.mobile || '9576767654',
-      whatsapp: recruiter?.whatsappNo || recruiter?.mobile || '9576767654',
-      designation: recruiter?.designation || 'tester',
-      employeeId: recruiter?.employeeId || '12',
-      location: recruiter?.location || 'Mumbai / Hybrid',
-      linkedinUrl: recruiter?.linkedinUrl || 'https://www.linkedin.com/feed/',
+      firstName: recruiter?.firstName || parts[0] || '',
+      lastName: recruiter?.lastName || parts.slice(1).join(' '),
+      workEmail: recruiter?.email || '',
+      phone: recruiter?.mobile || '',
+      whatsapp: recruiter?.whatsappNo || '',
+      designation: recruiter?.designation || '',
+      employeeId: recruiter?.employeeId || '',
+      location: formatLocation(recruiter?.workLocation || recruiter?.location),
+      linkedinUrl: recruiter?.linkedinUrl || '',
     });
     setIsEditProfileOpen(true);
   };
@@ -149,19 +212,19 @@ export default function RecruiterAccountDetails({
   // Handlers for Edit Company Information
   const handleOpenEditCompany = () => {
     setCompanyForm({
-      company: recruiter?.company || 'edunova',
-      officialEmail: recruiter?.officialEmail || recruiter?.email || 'callmemisskajal@gmail.com',
-      contactNumber: recruiter?.contactNumber || recruiter?.mobile || '9576767654',
-      whatsappNumber: recruiter?.whatsappNo || '',
-      websiteUrl: recruiter?.website || 'http://localhost:5173/recruiter/company-info',
-      linkedinCompanyPage: recruiter?.linkedinCompanyPage || 'https://www.linkedin.com/feed/',
+      company: recruiter?.company || '',
+      officialEmail: recruiter?.officialEmail || '',
+      contactNumber: recruiter?.companyContactNumber || '',
+      whatsappNumber: recruiter?.companyWhatsapp || '',
+      websiteUrl: recruiter?.website || '',
+      linkedinCompanyPage: recruiter?.linkedinCompanyPage || '',
       instagramProfile: recruiter?.instagramProfile || '',
-      registrationNumber: recruiter?.registrationNumber || '30/09/2026',
+      registrationNumber: recruiter?.registrationNumber || '',
       cinNumber: recruiter?.cinNumber || '',
       yearFounded: recruiter?.yearFounded || '',
-      companySize: recruiter?.companySize || 'Not provided',
-      headquarters: recruiter?.headquarters || recruiter?.location || 'Mumbai / Hybrid',
-      fullCompanyAddress: recruiter?.fullAddress || 'hgfdsfghkjhgfdfghj ygutrdftgyhujikoiuytfrdtgyhu',
+      companySize: recruiter?.companySize || '',
+      headquarters: recruiter?.headquarters || formatLocation(recruiter?.location),
+      fullCompanyAddress: recruiter?.fullAddress || '',
     });
     setIsEditCompanyOpen(true);
   };
@@ -171,11 +234,9 @@ export default function RecruiterAccountDetails({
     const updated = {
       ...recruiter,
       company: companyForm.company,
-      email: companyForm.officialEmail,
       officialEmail: companyForm.officialEmail,
-      mobile: companyForm.contactNumber,
-      contactNumber: companyForm.contactNumber,
-      whatsappNo: companyForm.whatsappNumber,
+      companyContactNumber: companyForm.contactNumber,
+      companyWhatsapp: companyForm.whatsappNumber,
       website: companyForm.websiteUrl,
       linkedinCompanyPage: companyForm.linkedinCompanyPage,
       instagramProfile: companyForm.instagramProfile,
@@ -223,11 +284,25 @@ export default function RecruiterAccountDetails({
   if (!recruiter) return null;
 
   // Status checks
-  const normStatus = (recruiter.status || '').toLowerCase();
+  const isBlacklisted =
+    recruiter.accessState === 'blacklisted' || (recruiter.status || '').toLowerCase().includes('blacklist');
+  // A blacklisted recruiter is listed as "Blacklist", so the verification badges
+  // come from the account status that was saved before.
+  const normStatus = isBlacklisted
+    ? VERIFICATION_BY_ACCOUNT_STATUS[recruiter.accountStatus] || 'pending'
+    : (recruiter.status || '').toLowerCase();
   const isVerified = normStatus.includes('verified') || normStatus.includes('approved');
   const isRejected = normStatus.includes('rejected');
-  const isBlacklisted = normStatus.includes('blacklist');
   const isBlocked = recruiter.accessStatus === 'Blocked' || recruiter.accessBlocked || isBlacklisted;
+  const accessBadge = (() => {
+    if (isBlacklisted) {
+      return { label: 'Blacklisted Account', classes: 'bg-purple-50 text-purple-700 border border-purple-200' };
+    }
+    if (isBlocked) {
+      return { label: 'Blocked Account', classes: 'bg-rose-50 text-rose-700 border border-rose-200' };
+    }
+    return { label: 'Active Account', classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+  })();
 
   const triggerConfirmation = (actionType, onConfirm, targetStatus = '') => {
     setLocalConfirmation({
@@ -238,42 +313,15 @@ export default function RecruiterAccountDetails({
     });
   };
 
-  // Mock hired candidates list for this recruiter
-  const hiredCandidates = [
-    {
-      id: 1,
-      name: 'Aarav Sharma',
-      email: 'aarav@email.com',
-      candidateId: 'HS-CAN-2041',
-      role: 'Frontend Developer Intern',
-      type: 'Internship',
-      selectedDate: '18 Oct 2026',
-      joiningDate: '02 Nov 2026',
-      status: 'Selected',
-    },
-    {
-      id: 2,
-      name: 'Priya Verma',
-      email: 'priya@email.com',
-      candidateId: 'HS-CAN-2188',
-      role: 'Software Developer',
-      type: 'Full-Time',
-      selectedDate: '21 Oct 2026',
-      joiningDate: '10 Nov 2026',
-      status: 'Joining Pending',
-    },
-    {
-      id: 3,
-      name: 'Rahul Singh',
-      email: 'rahul@email.com',
-      candidateId: 'HS-CAN-2250',
-      role: 'Backend Developer',
-      type: 'Full-Time',
-      selectedDate: '24 Oct 2026',
-      joiningDate: '05 Nov 2026',
-      status: 'Selected',
-    },
-  ];
+  // Real hired candidates for this recruiter (loaded with the page)
+  const hiredCandidates = recruiter.hiredCandidates || [];
+  const candidateTypes = uniqueOptions(hiredCandidates, 'type');
+  const candidateStatuses = uniqueOptions(hiredCandidates, 'status');
+  const hiredEmptyMessage = (() => {
+    if (recruiter.overviewFailed) return 'Could not load hired candidates';
+    if (!recruiter.overviewLoaded) return 'Loading hired candidates...';
+    return 'No hired candidates yet';
+  })();
 
   const filteredCandidates = hiredCandidates.filter((c) => {
     if (candidateTypeFilter !== 'All types' && c.type !== candidateTypeFilter) return false;
@@ -289,7 +337,7 @@ export default function RecruiterAccountDetails({
         .concat(
           filteredCandidates.map(
             (c) =>
-              `"${c.name}","${c.email}","${c.candidateId}","${c.role}","${c.type}","${c.selectedDate}","${c.joiningDate}","${c.status}"`
+              `"${c.name}","${c.email}","${c.candidateId}","${c.role}","${c.type}","${formatDate(c.selectedDate)}","${formatDate(c.joiningDate)}","${c.status}"`
           )
         )
         .join('\n');
@@ -302,9 +350,15 @@ export default function RecruiterAccountDetails({
     document.body.removeChild(link);
   };
 
+  // Profile Verification steps reflect what the recruiter really submitted
+  const recruiterInfoDone = Boolean(recruiter.name && (recruiter.mobile || recruiter.email));
+  const companyInfoDone = Boolean(
+    recruiter.company && (recruiter.officialEmail || recruiter.website || recruiter.fullAddress)
+  );
+
   // Avatar Initials
   const getInitials = (name) => {
-    if (!name) return 'KK';
+    if (!name) return '?';
     const parts = name.trim().split(' ');
     if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
     return name.slice(0, 2).toUpperCase();
@@ -380,8 +434,8 @@ export default function RecruiterAccountDetails({
               onClick={() =>
                 triggerConfirmation(
                   'reject',
-                  () => {
-                    onUpdateStatus?.(recruiter.id, 'Rejected');
+                  (reason) => {
+                    onUpdateStatus?.(recruiter.id, 'Rejected', undefined, reason);
                   },
                   'Rejected'
                 )
@@ -393,52 +447,52 @@ export default function RecruiterAccountDetails({
           )}
 
           {/* Block / Unblock Access Button:
+              - If blacklisted -> show 'Remove from Blacklist'
               - If blocked -> show 'Unblock Access'
-              - If not blocked -> show 'Block Access' */}
+              - Otherwise -> show 'Block Access' */}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              const action = isBlacklisted ? 'unblacklist' : isBlocked ? 'unblock' : 'block';
               triggerConfirmation(
-                isBlocked ? 'unblock' : 'block',
-                () => {
-                  onUpdateStatus?.(
-                    recruiter.id,
-                    isBlacklisted && isBlocked ? 'Verified' : recruiter.status,
-                    isBlocked ? 'Not blocked' : 'Blocked'
-                  );
+                action,
+                (reason) => {
+                  onAccessAction?.(recruiter.id, action, reason);
                 },
-                isBlocked ? 'Not blocked' : 'Blocked'
-              )
-            }
+                action === 'block' ? 'Blocked' : 'Not blocked'
+              );
+            }}
             className="inline-flex items-center justify-center border border-amber-300 text-[#B45309] hover:bg-amber-50/60 text-xs font-normal px-4 py-1.5 rounded-full transition-all cursor-pointer bg-white"
           >
-            {isBlocked ? 'Unblock Access' : 'Block Access'}
+            {isBlacklisted ? 'Remove from Blacklist' : isBlocked ? 'Unblock Access' : 'Block Access'}
           </button>
 
-          {/* Blacklist Button */}
-          <button
-            type="button"
-            onClick={() =>
-              triggerConfirmation(
-                'blacklist',
-                () => {
-                  onUpdateStatus?.(recruiter.id, 'Blacklist', 'Blocked');
-                },
-                'Blacklist'
-              )
-            }
-            className="inline-flex items-center justify-center border border-purple-300 text-purple-600 hover:bg-purple-50/60 text-xs font-normal px-4 py-1.5 rounded-full transition-all cursor-pointer bg-white"
-          >
-            Blacklist
-          </button>
+          {/* Blacklist Button (a blacklisted account is removed with the button above) */}
+          {!isBlacklisted && (
+            <button
+              type="button"
+              onClick={() =>
+                triggerConfirmation(
+                  'blacklist',
+                  (reason) => {
+                    onAccessAction?.(recruiter.id, 'blacklist', reason);
+                  },
+                  'Blacklist'
+                )
+              }
+              className="inline-flex items-center justify-center border border-purple-300 text-purple-600 hover:bg-purple-50/60 text-xs font-normal px-4 py-1.5 rounded-full transition-all cursor-pointer bg-white"
+            >
+              Blacklist
+            </button>
+          )}
 
           {/* Delete Button */}
           <button
             type="button"
             onClick={() =>
-              triggerConfirmation('delete', () => {
-                onDelete?.(recruiter.id);
-                onBack?.();
+              triggerConfirmation('delete', async (reason) => {
+                const deleted = await onDelete?.(recruiter.id, reason);
+                if (deleted) onBack?.();
               })
             }
             className="inline-flex items-center justify-center border border-rose-300 text-rose-500 hover:bg-rose-50/60 text-xs font-normal px-4 py-1.5 rounded-full transition-all cursor-pointer bg-white"
@@ -455,27 +509,27 @@ export default function RecruiterAccountDetails({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <div className="bg-white border border-slate-200/70 rounded-xl p-3 shadow-none">
           <p className="text-[11px] font-normal text-slate-400">Total Applications Received</p>
-          <p className="text-xl font-semibold text-slate-800 mt-0.5">684</p>
+          <p className="text-xl font-semibold text-slate-800 mt-0.5">{statValue(recruiter.stats, 'totalApplications')}</p>
           <p className="text-[10px] text-slate-400 mt-0.5 font-normal">All job posts combined</p>
         </div>
         <div className="bg-white border border-slate-200/70 rounded-xl p-3 shadow-none">
           <p className="text-[11px] font-normal text-slate-400">Total Hired Candidates</p>
-          <p className="text-xl font-semibold text-slate-800 mt-0.5">3</p>
+          <p className="text-xl font-semibold text-slate-800 mt-0.5">{statValue(recruiter.stats, 'totalHired')}</p>
           <p className="text-[10px] text-slate-400 mt-0.5 font-normal">Selected / joining</p>
         </div>
         <div className="bg-white border border-slate-200/70 rounded-xl p-3 shadow-none">
           <p className="text-[11px] font-normal text-slate-400">Total Posts</p>
-          <p className="text-xl font-semibold text-slate-800 mt-0.5">24</p>
+          <p className="text-xl font-semibold text-slate-800 mt-0.5">{statValue(recruiter.stats, 'totalPosts')}</p>
           <p className="text-[10px] text-slate-400 mt-0.5 font-normal">Jobs and internships</p>
         </div>
         <div className="bg-white border border-slate-200/70 rounded-xl p-3 shadow-none">
           <p className="text-[11px] font-normal text-slate-400">Free Posts</p>
-          <p className="text-xl font-semibold text-slate-800 mt-0.5">18</p>
+          <p className="text-xl font-semibold text-slate-800 mt-0.5">{statValue(recruiter.stats, 'freePosts')}</p>
           <p className="text-[10px] text-slate-400 mt-0.5 font-normal">Published using Free Plan</p>
         </div>
         <div className="bg-white border border-slate-200/70 rounded-xl p-3 shadow-none">
           <p className="text-[11px] font-normal text-slate-400">Paid Posts</p>
-          <p className="text-xl font-semibold text-slate-800 mt-0.5">6</p>
+          <p className="text-xl font-semibold text-slate-800 mt-0.5">{statValue(recruiter.stats, 'paidPosts')}</p>
           <p className="text-[10px] text-slate-400 mt-0.5 font-normal">Premium posts</p>
         </div>
       </div>
@@ -507,12 +561,12 @@ export default function RecruiterAccountDetails({
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-slate-800 leading-tight">
-                  {recruiter.name || 'Kajal Kajal'}
+                  {show(recruiter.name)}
                 </h4>
                 <p className="text-xs text-slate-500 mt-0.5 font-normal">
-                  {recruiter.designation || 'tester'} · {recruiter.company || 'edunova'}
+                  {[recruiter.designation, recruiter.company].filter(Boolean).join(' · ') || NOT_PROVIDED}
                 </p>
-                <p className="text-[11px] text-slate-400 mt-0.5 font-normal">{recruiter.email || 'callmemisskajal@gmail.com'}</p>
+                <p className="text-[11px] text-slate-400 mt-0.5 font-normal">{show(recruiter.email)}</p>
                 <div className="flex items-center gap-2 mt-1.5">
                   <span
                     className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal ${isVerified
@@ -525,14 +579,16 @@ export default function RecruiterAccountDetails({
                     {isVerified ? 'Verified Account' : isRejected ? 'Rejected' : 'Verification Under Review'}
                   </span>
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal ${isBlocked
-                      ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      }`}
+                    className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal ${accessBadge.classes}`}
                   >
-                    {isBlocked ? 'Blocked Account' : 'Active Account'}
+                    {accessBadge.label}
                   </span>
                 </div>
+                {isBlocked && recruiter.accessReason && (
+                  <p className="text-[11px] text-slate-500 mt-1.5 font-normal">
+                    Reason: {recruiter.accessReason}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -543,81 +599,75 @@ export default function RecruiterAccountDetails({
               <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Unique ID</p>
-                  <p className="font-medium text-slate-700 mt-0.5">{recruiter.uniqueId || 'HSR-001'}</p>
+                  <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.uniqueId)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Account Type</p>
-                  <p className="font-medium text-slate-700 mt-0.5">Recruiter</p>
+                  <p className="font-medium text-slate-700 mt-0.5 capitalize">
+                    {recruiter.accountType ? `${recruiter.accountType} recruiter` : 'Recruiter'}
+                  </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">First Name</p>
                   <p className="font-medium text-slate-700 mt-0.5">
-                    {recruiter.firstName || (recruiter.name ? recruiter.name.split(' ')[0] : 'Kajal')}
+                    {show(recruiter.firstName || recruiter.name?.split(' ')[0])}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Last Name</p>
                   <p className="font-medium text-slate-700 mt-0.5">
-                    {recruiter.lastName || (recruiter.name && recruiter.name.split(' ').length > 1
-                      ? recruiter.name.split(' ').slice(1).join(' ')
-                      : 'Kajal')}
+                    {show(recruiter.lastName || recruiter.name?.split(' ').slice(1).join(' '))}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Personal / Work Email</p>
-                  <p className="font-medium text-slate-700 mt-0.5 truncate" title={recruiter.email}>
-                    {recruiter.email || 'callmemisskajal@gmail.com'}
+                  <p className="font-medium text-slate-700 mt-0.5 truncate" title={recruiter.personalEmail || recruiter.email}>
+                    {show(recruiter.personalEmail || recruiter.email)}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Login Email</p>
-                  <p className="font-medium text-slate-700 mt-0.5 truncate" title={recruiter.email}>
-                    {recruiter.email || 'callmemisskajal@gmail.com'}
+                  <p className="font-medium text-slate-700 mt-0.5 truncate" title={recruiter.loginEmail}>
+                    {show(recruiter.loginEmail)}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Phone Number</p>
-                  <p className="font-medium text-slate-700 mt-0.5">{recruiter.mobile || '9576767654'}</p>
+                  <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.mobile)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">WhatsApp Number</p>
                   <p className="font-medium text-slate-700 mt-0.5">
-                    {recruiter.whatsappNo || recruiter.mobile || '9576767654'}
+                    {show(recruiter.whatsappNo)}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Designation</p>
-                  <p className="font-medium text-slate-700 mt-0.5">{recruiter.designation || 'tester'}</p>
+                  <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.designation)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Employee ID</p>
-                  <p className="font-medium text-slate-700 mt-0.5">{recruiter.employeeId || '12'}</p>
+                  <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.employeeId)}</p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Work Location</p>
                   <p className="font-medium text-slate-700 mt-0.5">
-                    {typeof recruiter.location === 'object'
-                      ? ([recruiter.location?.city, recruiter.location?.state, recruiter.location?.country].filter(Boolean).join(', ') || 'Mumbai / Hybrid')
-                      : (recruiter.location || 'Mumbai / Hybrid')}
+                    {show(formatLocation(recruiter.workLocation || recruiter.location))}
                   </p>
                 </div>
                 <div>
                   <p className="text-slate-400 text-[11px] font-normal">Joined</p>
                   <p className="font-medium text-slate-700 mt-0.5">
-                    {recruiter.accountCreationDate || '30 Sep 2026'}
+                    {formatDate(recruiter.accountCreationDate)}
                   </p>
                 </div>
                 <div className="col-span-2">
                   <p className="text-slate-400 text-[11px] font-normal">LinkedIn Profile</p>
-                  <a
-                    href={recruiter.linkedinUrl || "https://www.linkedin.com/feed/"}
-                    target="_blank"
-                    rel="noreferrer"
+                  <LinkValue
+                    href={recruiter.linkedinUrl}
+                    label="Open LinkedIn profile"
                     className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline mt-0.5 text-xs"
-                  >
-                    Open LinkedIn profile
-                    <ExternalLink size={11} />
-                  </a>
+                  />
                 </div>
               </div>
             </div>
@@ -664,11 +714,11 @@ export default function RecruiterAccountDetails({
             {/* Company Header */}
             <div className="flex items-center gap-3 py-3">
               <div className="w-9 h-9 rounded-xl bg-blue-50/70 text-blue-600 border border-blue-100 font-semibold text-sm flex items-center justify-center shrink-0">
-                {recruiter.companyInitials || recruiter.company?.[0]?.toLowerCase() || 'e'}
+                {recruiter.companyInitials || recruiter.company?.[0]?.toUpperCase() || '?'}
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-slate-800 leading-tight">
-                  {recruiter.company || 'edunova'}
+                  {show(recruiter.company)}
                 </h4>
                 <p className="text-xs text-slate-400 mt-0.5 font-normal">Registered organization</p>
               </div>
@@ -678,84 +728,76 @@ export default function RecruiterAccountDetails({
             <div className="grid grid-cols-2 gap-y-2.5 gap-x-4 text-xs pt-2 border-t border-slate-100">
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Company Name</p>
-                <p className="font-medium text-slate-700 mt-0.5">{recruiter.company || 'edunova'}</p>
+                <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.company)}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Official Email</p>
-                <p className="font-medium text-slate-700 mt-0.5 truncate">{recruiter.officialEmail || recruiter.email || 'callmemisskajal@gmail.com'}</p>
+                <p className="font-medium text-slate-700 mt-0.5 truncate">{show(recruiter.officialEmail)}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Contact Number</p>
-                <p className="font-medium text-slate-700 mt-0.5">{recruiter.contactNumber || recruiter.mobile || '9576767654'}</p>
+                <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.companyContactNumber)}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">WhatsApp Number</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.whatsappNo || 'Not provided'}
+                  {show(recruiter.companyWhatsapp)}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Website</p>
-                <a
-                  href={recruiter.website || 'http://localhost:5173/recruiter/company-info'}
-                  target="_blank"
-                  rel="noreferrer"
+                <LinkValue
+                  href={recruiter.website}
+                  label="Visit website"
                   className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline mt-0.5"
-                >
-                  Visit website
-                  <ExternalLink size={11} />
-                </a>
+                />
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">LinkedIn Company Page</p>
-                <a
-                  href={recruiter.linkedinCompanyPage || "https://www.linkedin.com/feed/"}
-                  target="_blank"
-                  rel="noreferrer"
+                <LinkValue
+                  href={recruiter.linkedinCompanyPage}
+                  label="Open company page"
                   className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline mt-0.5"
-                >
-                  Open company page
-                  <ExternalLink size={11} />
-                </a>
+                />
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Instagram Profile</p>
-                <p className="font-medium text-slate-700 mt-0.5">{recruiter.instagramProfile || 'Not provided'}</p>
+                <p className="font-medium text-slate-700 mt-0.5">{show(recruiter.instagramProfile)}</p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Registration Number</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.registrationNumber || '30/09/2026'}
+                  {show(recruiter.registrationNumber)}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">CIN Number</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.cinNumber || 'Not provided'}
+                  {show(recruiter.cinNumber)}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Year Founded</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.yearFounded || 'Not provided'}
+                  {show(recruiter.yearFounded)}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Company Size</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.companySize || 'Not provided'}
+                  {show(recruiter.companySize)}
                 </p>
               </div>
               <div>
                 <p className="text-slate-400 text-[11px] font-normal">Headquarters / Work Mode</p>
                 <p className="font-medium text-slate-700 mt-0.5">
-                  {recruiter.headquarters || recruiter.location || 'Mumbai / Hybrid'}
+                  {show(recruiter.headquarters || formatLocation(recruiter.location))}
                 </p>
               </div>
               <div className="col-span-2">
                 <p className="text-slate-400 text-[11px] font-normal">Full Company Address</p>
                 <p className="font-medium text-slate-700 mt-0.5 break-all">
-                  {recruiter.fullAddress || 'hgfdsfghkjhgfdfghj ygutrdftgyhujikoiuytfrdtgyhu'}
+                  {show(recruiter.fullAddress)}
                 </p>
               </div>
             </div>
@@ -777,8 +819,9 @@ export default function RecruiterAccountDetails({
                   className="px-2 py-1 text-xs border border-slate-200 rounded-lg text-slate-600 bg-white hover:bg-slate-50 cursor-pointer outline-none font-normal"
                 >
                   <option value="All types">All types</option>
-                  <option value="Internship">Internship</option>
-                  <option value="Full-Time">Full-Time</option>
+                  {candidateTypes.map((type) => (
+                    <option key={type} value={type}>{type}</option>
+                  ))}
                 </select>
                 <select
                   value={candidateStatusFilter}
@@ -786,8 +829,9 @@ export default function RecruiterAccountDetails({
                   className="px-2 py-1 text-xs border border-slate-200 rounded-lg text-slate-600 bg-white hover:bg-slate-50 cursor-pointer outline-none font-normal"
                 >
                   <option value="All statuses">All statuses</option>
-                  <option value="Selected">Selected</option>
-                  <option value="Joining Pending">Joining Pending</option>
+                  {candidateStatuses.map((status) => (
+                    <option key={status} value={status}>{status}</option>
+                  ))}
                 </select>
                 <button
                   type="button"
@@ -814,6 +858,13 @@ export default function RecruiterAccountDetails({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100/70">
+                  {filteredCandidates.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="py-6 text-center text-xs text-slate-400 font-normal">
+                        {hiredCandidates.length === 0 ? hiredEmptyMessage : 'No candidates match these filters'}
+                      </td>
+                    </tr>
+                  )}
                   {filteredCandidates.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50/50 transition-colors">
                       <td className="py-2.5">
@@ -825,11 +876,11 @@ export default function RecruiterAccountDetails({
                         <p className="font-normal text-slate-700">{c.role}</p>
                         <p className="text-[10px] text-slate-400">{c.type}</p>
                       </td>
-                      <td className="py-2.5 text-slate-500 font-normal">{c.selectedDate}</td>
-                      <td className="py-2.5 text-slate-500 font-normal">{c.joiningDate}</td>
+                      <td className="py-2.5 text-slate-500 font-normal">{formatDate(c.selectedDate)}</td>
+                      <td className="py-2.5 text-slate-500 font-normal">{formatDate(c.joiningDate)}</td>
                       <td className="py-2.5">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal ${c.status === 'Selected'
+                          className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-normal ${HIRED_DONE_STATUSES.has(c.status)
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}
@@ -873,22 +924,22 @@ export default function RecruiterAccountDetails({
             {/* Steps Checklist */}
             <div className="space-y-3 py-3 text-xs">
               <div className="flex items-start gap-2.5">
-                <div className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
-                  <Check size={11} strokeWidth={2.5} />
-                </div>
+                <StepMarker done={recruiterInfoDone} number="1" />
                 <div>
                   <p className="font-medium text-slate-700">Recruiter Information</p>
-                  <p className="text-[11px] text-slate-400 font-normal">Personal details submitted</p>
+                  <p className="text-[11px] text-slate-400 font-normal">
+                    {recruiterInfoDone ? 'Personal details submitted' : 'Personal details missing'}
+                  </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <div className="w-4 h-4 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5 border border-emerald-100">
-                  <Check size={11} strokeWidth={2.5} />
-                </div>
+                <StepMarker done={companyInfoDone} number="2" />
                 <div>
                   <p className="font-medium text-slate-700">Company Information</p>
-                  <p className="text-[11px] text-slate-400 font-normal">Organization details submitted</p>
+                  <p className="text-[11px] text-slate-400 font-normal">
+                    {companyInfoDone ? 'Organization details submitted' : 'Organization details missing'}
+                  </p>
                 </div>
               </div>
 
@@ -942,8 +993,8 @@ export default function RecruiterAccountDetails({
                   onClick={() =>
                     triggerConfirmation(
                       'reject',
-                      () => {
-                        onUpdateStatus?.(recruiter.id, 'Rejected');
+                      (reason) => {
+                        onUpdateStatus?.(recruiter.id, 'Rejected', undefined, reason);
                       },
                       'Rejected'
                     )

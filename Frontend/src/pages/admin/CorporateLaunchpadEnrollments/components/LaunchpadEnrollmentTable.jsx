@@ -54,8 +54,6 @@ export const StatusBadge = memo(function StatusBadge({ status }) {
  */
 export const LaunchpadTableRow = memo(function LaunchpadTableRow({
   student,
-  isSelected,
-  onToggleSelect,
   onViewStudent,
 }) {
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
@@ -131,16 +129,6 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
 
   return (
     <tr className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal text-slate-600">
-      {/* Checkbox */}
-      <td className="px-3 py-2.5 text-center">
-        <input
-          type="checkbox"
-          checked={isSelected}
-          onChange={() => onToggleSelect(student.id)}
-          className="w-4 h-4 rounded text-[#0A58D0] border-slate-300 focus:ring-[#0A58D0] cursor-pointer"
-        />
-      </td>
-
       {/* S.No */}
       <td className="px-3 py-2.5 text-center font-normal text-slate-400">
         {student.sNo}
@@ -268,25 +256,6 @@ export default memo(function LaunchpadEnrollmentTable({
   onViewStudent,
   onSort,
 }) {
-  const [selectedIds, setSelectedIds] = useState([]);
-
-  const isAllSelected =
-    students.length > 0 && selectedIds.length === students.length;
-
-  const handleToggleSelectAll = () => {
-    if (isAllSelected) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(students.map((s) => s.id));
-    }
-  };
-
-  const handleToggleSelect = (id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
-    );
-  };
-
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   return (
@@ -296,14 +265,6 @@ export default memo(function LaunchpadEnrollmentTable({
         <table className="w-full text-left border-collapse min-w-[1200px]">
           <thead>
             <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
-              <th className="px-3.5 py-3 text-center w-10">
-                <input
-                  type="checkbox"
-                  checked={isAllSelected}
-                  onChange={handleToggleSelectAll}
-                  className="w-4 h-4 rounded text-[#0A58D0] border-slate-300 focus:ring-[#0A58D0] cursor-pointer"
-                />
-              </th>
               <th className="px-3 py-3 text-center w-12 font-medium text-slate-400">S.No</th>
               <th
                 onClick={() => onSort && onSort("uniqueId")}
@@ -410,7 +371,7 @@ export default memo(function LaunchpadEnrollmentTable({
           <tbody>
             {students.length === 0 ? (
               <tr>
-                <td colSpan={14} className="py-12 text-center text-slate-400 text-sm">
+                <td colSpan={13} className="py-12 text-center text-slate-400 text-sm">
                   No students found matching your selected filters.
                 </td>
               </tr>
@@ -419,8 +380,6 @@ export default memo(function LaunchpadEnrollmentTable({
                 <LaunchpadTableRow
                   key={student.id}
                   student={student}
-                  isSelected={selectedIds.includes(student.id)}
-                  onToggleSelect={handleToggleSelect}
                   onViewStudent={onViewStudent}
                 />
               ))

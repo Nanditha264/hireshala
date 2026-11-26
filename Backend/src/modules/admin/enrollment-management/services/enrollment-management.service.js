@@ -65,7 +65,7 @@ const generateEnrollmentId = async () => {
   return `LPE-${year}-${sequence}`;
 };
 
-const createLaunchpadEnrollment = async (applicationId) => {
+export const createLaunchpadEnrollment = async (applicationId) => {
   const application =
     await enrollmentRepository.findApplicationById(applicationId);
 
@@ -117,7 +117,7 @@ const createLaunchpadEnrollment = async (applicationId) => {
 };
 
 
-const updateLaunchpadApplicationReviewStatus = async (
+export const updateLaunchpadApplicationReviewStatus = async (
   applicationId,
   reviewStatus
 ) => {
@@ -152,19 +152,29 @@ const updateLaunchpadApplicationReviewStatus = async (
     );
 
   if (reviewStatus === "ACCEPTED") {
-    await createLaunchpadEnrollment(applicationId);
+    // If enrollment already exists (created on payment), just activate it
+    const existingEnrollment =
+      await enrollmentRepository.findEnrollmentByApplicationId(applicationId);
+
+    if (existingEnrollment) {
+      // Start the 60-day countdown from approval
+      await enrollmentRepository.activateLaunchpadEnrollment(existingEnrollment._id);
+    } else {
+      // Legacy flow: create enrollment now
+      await createLaunchpadEnrollment(applicationId);
+    }
   }
 
   return updatedApplication;
 };
 
-const getLaunchpadEnrollmentStats = async () => {
+export const getLaunchpadEnrollmentStats = async () => {
   return enrollmentRepository.getLaunchpadEnrollmentStats();
 };
 
 
 
-const getLaunchpadEnrollments = async ({
+export const getLaunchpadEnrollments = async ({
   page = 1,
   limit = 10,
   search = "",
@@ -233,7 +243,7 @@ const getLaunchpadEnrollments = async ({
   });
 };
 
-const getLaunchpadEnrollmentProfile = async (enrollmentId) => {
+export const getLaunchpadEnrollmentProfile = async (enrollmentId) => {
   if (!enrollmentId?.trim()) {
     throw new ApiError(
       400,

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   CheckCircle2,
   XCircle,
@@ -18,8 +19,9 @@ const ACTION_CONFIG = {
     confirmText: 'Yes, Approve & Verify',
   },
   reject: {
+    needsReason: true,
     title: 'Reject Recruiter Account',
-    subtitle: 'The recruiter profile will be marked as rejected and access restricted.',
+    subtitle: 'The recruiter profile is marked as rejected. They can fix their details and resubmit.',
     icon: XCircle,
     iconColor: 'text-rose-600',
     iconBg: 'bg-rose-50 border-rose-200',
@@ -27,8 +29,9 @@ const ACTION_CONFIG = {
     confirmText: 'Yes, Reject Account',
   },
   block: {
+    needsReason: true,
     title: 'Block Recruiter Access',
-    subtitle: 'The recruiter will be blocked from logging in until unblocked by an admin.',
+    subtitle: 'The recruiter cannot log in and their live posts are hidden until you unblock them.',
     icon: AlertTriangle,
     iconColor: 'text-amber-600',
     iconBg: 'bg-amber-50 border-amber-200',
@@ -44,9 +47,20 @@ const ACTION_CONFIG = {
     confirmBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
     confirmText: 'Yes, Unblock Access',
   },
+  unblacklist: {
+    title: 'Remove from Blacklist',
+    subtitle: 'Login is restored and the posts that were hidden go live again.',
+    icon: CheckCircle2,
+    iconColor: 'text-emerald-600',
+    iconBg: 'bg-emerald-50 border-emerald-200',
+    confirmBtn: 'bg-emerald-600 hover:bg-emerald-700 text-white',
+    confirmText: 'Yes, Remove from Blacklist',
+  },
   blacklist: {
+    needsReason: true,
+    typeToConfirm: true,
     title: 'Blacklist Recruiter Account',
-    subtitle: 'This recruiter and company will be permanently blacklisted and blocked.',
+    subtitle: 'This recruiter will be permanently restricted and their live posts taken down.',
     icon: ShieldAlert,
     iconColor: 'text-purple-600',
     iconBg: 'bg-purple-50 border-purple-200',
@@ -54,13 +68,15 @@ const ACTION_CONFIG = {
     confirmText: 'Yes, Blacklist Account',
   },
   delete: {
+    needsReason: true,
+    typeToConfirm: true,
     title: 'Delete Recruiter Account',
-    subtitle: 'This will permanently remove the recruiter account. This action cannot be undone.',
+    subtitle: 'The recruiter account is removed and can no longer log in. Candidates\' application history is kept.',
     icon: Trash2,
     iconColor: 'text-rose-600',
     iconBg: 'bg-rose-50 border-rose-200',
     confirmBtn: 'bg-rose-600 hover:bg-rose-700 text-white',
-    confirmText: 'Yes, Delete Permanently',
+    confirmText: 'Yes, Delete Account',
   },
   reapprove: {
     title: 'Re-Approve Recruiter Account',
@@ -91,18 +107,40 @@ const ACTION_CONFIG = {
   },
 };
 
-export default function StatusConfirmationModal({
-  isOpen,
+const MIN_REASON_LENGTH = 3;
+
+export default function StatusConfirmationModal(props) {
+  const { isOpen, recruiter, actionType } = props;
+
+  if (!isOpen || !recruiter) return null;
+
+  // Remounted per action so the reason and the typed name always start empty.
+  return (
+    <ConfirmationDialog
+      key={`${recruiter.id}-${actionType}`}
+      {...props}
+    />
+  );
+}
+
+function ConfirmationDialog({
   onClose,
   onConfirm,
   actionType = 'approve',
   recruiter,
   targetStatus,
 }) {
-  if (!isOpen || !recruiter) return null;
+  const [reason, setReason] = useState('');
+  const [typedName, setTypedName] = useState('');
 
   const config = ACTION_CONFIG[actionType] || ACTION_CONFIG.approve;
   const IconComponent = config.icon;
+
+  const companyName = (recruiter.company || '').trim();
+  const needsTypedName = Boolean(config.typeToConfirm && companyName);
+  const reasonOk = !config.needsReason || reason.trim().length >= MIN_REASON_LENGTH;
+  const nameOk = !needsTypedName || typedName.trim().toLowerCase() === companyName.toLowerCase();
+  const canConfirm = reasonOk && nameOk;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs font-['Inter',sans-serif]">
@@ -160,6 +198,37 @@ export default function StatusConfirmationModal({
             )}
           </div>
 
+          {config.needsReason && (
+            <div className="mb-4">
+              <label htmlFor="action-reason" className="block text-xs font-medium text-slate-700 mb-1.5">
+                Reason <span className="text-rose-500">*</span>
+              </label>
+              <textarea
+                id="action-reason"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                rows={3}
+                maxLength={300}
+                placeholder="Explain why. The recruiter will see this."
+                className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#005DF6] resize-none"
+              />
+            </div>
+          )}
+
+          {needsTypedName && (
+            <div className="mb-4">
+              <label htmlFor="action-company" className="block text-xs font-medium text-slate-700 mb-1.5">
+                Type <span className="font-semibold">{companyName}</span> to confirm
+              </label>
+              <input
+                id="action-company"
+                value={typedName}
+                onChange={(e) => setTypedName(e.target.value)}
+                className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#005DF6]"
+              />
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-2.5">
             <button
@@ -171,11 +240,12 @@ export default function StatusConfirmationModal({
             </button>
             <button
               type="button"
+              disabled={!canConfirm}
               onClick={() => {
-                onConfirm();
+                onConfirm(reason.trim());
                 onClose();
               }}
-              className={`px-4 py-2 text-xs font-medium rounded-xl shadow-xs transition-colors cursor-pointer ${config.confirmBtn}`}
+              className={`px-4 py-2 text-xs font-medium rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${config.confirmBtn}`}
             >
               {config.confirmText}
             </button>

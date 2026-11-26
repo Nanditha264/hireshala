@@ -373,6 +373,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   user,
   onClose,
   onBlock,
+  onDelete,
   onUpdateUser,
 }) {
   const [activeTab, setActiveTab] = useState("Overview");
@@ -528,7 +529,7 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                 <div className="flex items-center gap-2.5 flex-wrap self-start">
                   <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() => onDelete?.(candidateData)}
                     className="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-xl shadow-2xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
                     Delete

@@ -242,6 +242,7 @@ const getLaunchpadEnrollments = async ({
               _id: 0,
               enrollmentId: 1,
               candidateId: 1,
+              applicationId: 1,
               companyId: 1,
               status: 1,
               startDate: 1,
@@ -251,6 +252,7 @@ const getLaunchpadEnrollments = async ({
               firstName: "$candidate.firstName",
               lastName: "$candidate.lastName",
               email: "$user.email",
+              phone: "$candidate.personal.contactNumber",
             },
           },
         ],
@@ -460,10 +462,24 @@ export const findEnrollments = async ({
 };
 
 
+const activateLaunchpadEnrollment = async (enrollmentMongoId) => {
+  return LaunchpadEnrollment.findByIdAndUpdate(
+    enrollmentMongoId,
+    {
+      $set: {
+        status: "ONGOING",
+        startDate: new Date(),
+      },
+    },
+    { new: true }
+  );
+};
+
 export default {
   findApplicationById,
   findEnrollmentByApplicationId,
   createLaunchpadEnrollment,
+  activateLaunchpadEnrollment,
   updateApplicationReviewStatus,
   getLaunchpadEnrollments,
   findLaunchpadEnrollmentById,

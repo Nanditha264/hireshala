@@ -9,11 +9,12 @@ import {
   exportRecruitersService,
   provisionManagedRecruiterService,
 } from "../services/recruiter-management.service.js";
+import { recordRecruiterRejection } from "../services/recruiter-access.service.js";
 
 export const updateRecruiterStatusController = asyncHandler(
   async (req, res) => {
     const { recruiterId } = req.params;
-    const { status } = req.body;
+    const { status, reason } = req.body;
 
     if (!recruiterId) {
       throw new ApiError(
@@ -54,6 +55,15 @@ export const updateRecruiterStatusController = asyncHandler(
         404,
         "Recruiter not found"
       );
+    }
+
+    if (status === "rejected") {
+      await recordRecruiterRejection({
+        recruiterId: recruiter._id,
+        userId: recruiter.userId,
+        reason,
+        adminId: req.user?.id,
+      });
     }
 
     return res.status(200).json(

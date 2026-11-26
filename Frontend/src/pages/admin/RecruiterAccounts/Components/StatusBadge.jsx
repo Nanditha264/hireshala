@@ -1,5 +1,5 @@
 
-export default function StatusBadge({ status }) {
+function BaseBadge({ status }) {
   const norm = (status || '').toLowerCase();
 
   if (norm.includes('pending')) {
@@ -49,5 +49,20 @@ export default function StatusBadge({ status }) {
     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-normal bg-slate-100 text-slate-700 border border-slate-200">
       {status}
     </span>
+  );
+}
+
+export default function StatusBadge({ status, accessBlocked }) {
+  const isBlacklisted = (status || '').toLowerCase().includes('blacklist');
+
+  if (!accessBlocked || isBlacklisted) {
+    return <BaseBadge status={status} />;
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-0.5">
+      <BaseBadge status={status} />
+      <span className="text-[10px] text-slate-400 font-normal">Access blocked</span>
+    </div>
   );
 }
