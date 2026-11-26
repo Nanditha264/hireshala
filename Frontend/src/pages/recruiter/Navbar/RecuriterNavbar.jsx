@@ -1,5 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
+import { Link } from "react-router-dom";
 import { Menu } from "lucide-react";
 
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
@@ -18,8 +17,6 @@ import { useRecruiterNavbar } from "./hooks/useRecruiterNavbar";
  * @param {boolean} [props.isSidebarCollapsed] - Current collapse state of sidebar
  */
 export default function RecuriterNavbar({ toggleSidebar, isSidebarCollapsed = false }) {
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
   const {
     recruiterInfo,
     unreadCount,
@@ -50,7 +47,7 @@ export default function RecuriterNavbar({ toggleSidebar, isSidebarCollapsed = fa
 
       {/* Brand Logo */}
       <Link
-        to={`${basePath}/dashboard`}
+        to="/recruiter/dashboard"
         className="absolute left-1/2 -translate-x-1/2 -ml-10 md:static md:translate-x-0 shrink-0"
       >
         <img

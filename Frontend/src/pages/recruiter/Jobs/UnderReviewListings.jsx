@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Clock, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import blueLeftArrow from "../../../assets/icons/blue-left-arrow.svg";
@@ -140,8 +139,6 @@ const TableRow = ({ item, index, isActiveMenu, onToggleMenu, onCloseMenu, onDele
 
 export default function UnderReviewListings({ listType = "jobs" }) {
   const navigate = useNavigate();
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [listings, setListings] = useState([]);
@@ -222,7 +219,7 @@ export default function UnderReviewListings({ listType = "jobs" }) {
       <div className="hidden md:block">
         <button 
           type="button"
-          onClick={() => navigate(listType === "internships" ? `${basePath}/internships` : `${basePath}/jobs`)} 
+          onClick={() => navigate(listType === "internships" ? "/recruiter/internships" : "/recruiter/jobs")} 
           className="h-9 px-3 rounded-lg border border-slate-200/90 bg-white text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-medium transition-colors"
         >
           <img src={blueLeftArrow} alt="Back" className="w-3.5 h-3.5 object-contain" />
@@ -274,9 +271,9 @@ export default function UnderReviewListings({ listType = "jobs" }) {
                     isActiveMenu={activeMenuId === item.id}
                     onToggleMenu={() => setActiveMenuId(activeMenuId === item.id ? null : item.id)}
                     onCloseMenu={() => setActiveMenuId(null)}
-                    onEditRequest={(editItem) => navigate(listType === "internships" ? `${basePath}/post-internship` : `${basePath}/post-job`, { state: { editItem: editItem.rawJob || editItem } })}
+                    onEditRequest={(editItem) => navigate(listType === "internships" ? "/recruiter/post-internship" : "/recruiter/post-job", { state: { editItem: editItem.rawJob || editItem } })}
                     onDeleteRequest={(targetItem) => setDeleteModalItem(targetItem)}
-                    onClick={() => navigate(listType === "internships" ? `${basePath}/internships/details` : `${basePath}/jobs/details`, { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
+                    onClick={() => navigate(listType === "internships" ? "/recruiter/internships/details" : "/recruiter/jobs/details", { state: { [listType === "internships" ? "internshipData" : "jobData"]: item.rawJob || item, [listType === "internships" ? "internshipId" : "jobId"]: item._id } })}
                   />
                 ))
               ) : (

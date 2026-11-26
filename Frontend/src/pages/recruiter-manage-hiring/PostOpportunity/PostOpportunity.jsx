@@ -3,24 +3,20 @@ import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import ListingsTable from "./ListingsTable";
 import {
+  getRecruiterDashboardStats,
   getRecruiterPostedJobs,
   updateJob,
   deleteJob,
 } from "../../../services/recuriter/recruiter-job";
 import {
   getRecruiterPostedInternships,
+  getRecruiterInternshipStats,
   updateInternship,
   deleteInternship,
 } from "../../../services/recuriter/recruiter-internship";
 
 import { isDeadlineExpired } from "../../../utils/helper/opportunityFormatter";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
-import {
-  addStoredDeletedId,
-  getStoredDeletedIds,
-  parseLocationString,
-  parseFieldString,
-} from "../Dashboard/component/dashboardHelpers";
+import { addStoredDeletedId } from "../Dashboard/component/dashboardHelpers";
 
 const STATUS_FILTER_MAP = {
   "Under Review": "UNDER_REVIEW",
@@ -43,13 +39,6 @@ const DISPLAY_STATUS_MAP = {
   CLOSED: "Closed",
   EXPIRED: "Closed",
   UNDER_REVIEW: "Under Review",
-};
-
-const extractList = (res, key) => {
-  const data = res?.data?.data || res?.data || {};
-  if (Array.isArray(data[key])) return { items: data[key], pagination: data.pagination };
-  if (Array.isArray(data)) return { items: data, pagination: null };
-  return { items: [], pagination: data.pagination || null };
 };
 
 const formatListingItem = (item, isInternship) => {
@@ -88,22 +77,10 @@ const formatListingItem = (item, isInternship) => {
   }
 
   let applicantsCount = 0;
-  if (item.applicationCount != null) applicantsCount = Number(item.applicationCount);
-  else if (item.applicationsCount != null) applicantsCount = Number(item.applicationsCount);
+  if (item.applicationsCount != null) applicantsCount = Number(item.applicationsCount);
   else if (item.applicantsCount != null) applicantsCount = Number(item.applicantsCount);
   else if (item.totalApplicants != null) applicantsCount = Number(item.totalApplicants);
   else if (Array.isArray(item.applications)) applicantsCount = item.applications.length;
-
-  const rawLocation = item.location || item.city || item.workLocation;
-  let location = "—";
-  if (item.isRemote) location = "Remote";
-  else if (rawLocation) location = parseLocationString(rawLocation);
-
-  const locStrLower = typeof location === "string" ? location.toLowerCase() : "";
-  const mode = parseFieldString(
-    item.workMode || item.mode || item.jobType || item.employmentType,
-    item.isRemote || locStrLower.includes("remote") ? "Remote" : "—"
-  );
 
   return {
     id: item._id || item.id,
@@ -111,8 +88,8 @@ const formatListingItem = (item, isInternship) => {
     jobTitle: item.title || item.jobTitle || item.internshipTitle || "Untitled Opportunity",
     openings: item.numberOfOpenings || item.openings || 1,
     isInternship: Boolean(isInternship),
-    location,
-    mode,
+    location: item.location?.city || item.location || "Bengaluru",
+    mode: item.workMode || item.mode || "Hybrid",
     applicationsCount: applicantsCount,
     status: displayStatus,
     rawStatus: item.status,
@@ -122,7 +99,9 @@ const formatListingItem = (item, isInternship) => {
 
 const PostOpportunity = ({ listType = "all" }) => {
   const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
+  const basePath = location.pathname.startsWith("/premium-hr-recruiter")
+    ? "/premium-hr-recruiter"
+    : "/recruiter-manage-hiring";
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("All");
@@ -130,7 +109,7 @@ const PostOpportunity = ({ listType = "all" }) => {
   const [pagination, setPagination] = useState({
     total: 0,
     page: 1,
-    limit: 50,
+    limit: 10,
     totalPages: 1,
   });
 
@@ -140,57 +119,67 @@ const PostOpportunity = ({ listType = "all" }) => {
 
       const params = {
         page: currentPage,
-        limit: 50,
+        limit: 10,
       };
 
       if (statusFilter && statusFilter !== "All") {
-        params.status = STATUS_FILTER_MAP[statusFilter] || statusFilter;
+        const backendStatus = STATUS_FILTER_MAP[statusFilter] || statusFilter;
+        params.status = backendStatus;
       }
 
-      const deletedSet = new Set(getStoredDeletedIds().map(String));
+      if (listType === "internships") {
+        const [internRes] = await Promise.allSettled([
+          getRecruiterPostedInternships(params),
+        ]);
 
-      const [jobsRes, internRes] = await Promise.allSettled([
-        listType === "internships" ? Promise.resolve(null) : getRecruiterPostedJobs(params),
-        listType === "jobs" ? Promise.resolve(null) : getRecruiterPostedInternships(params),
-      ]);
+        if (internRes.status === "fulfilled" && internRes.value?.success) {
+          const iData = internRes.value.data?.data || internRes.value.data || {};
+          const internList = Array.isArray(iData.internships)
+            ? iData.internships
+            : Array.isArray(iData)
+            ? iData
+            : [];
 
-      const combined = [];
-      let totalCount = 0;
+          const formatted = internList.map((item) => formatListingItem(item, true)).filter(Boolean);
+          setListings(formatted);
+          if (iData.pagination) {
+            setPagination(iData.pagination);
+          } else {
+            setPagination({
+              total: formatted.length,
+              page: currentPage,
+              limit: 10,
+              totalPages: Math.max(1, Math.ceil(formatted.length / 10)),
+            });
+          }
+        } else {
+          setListings([]);
+        }
+      } else {
+        const [jobsRes, internRes] = await Promise.allSettled([
+          getRecruiterPostedJobs(params),
+          listType === "all" ? getRecruiterPostedInternships(params) : Promise.resolve(null),
+        ]);
 
-      if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
-        const { items, pagination: jPage } = extractList(jobsRes.value, "jobs");
-        const formatted = items
-          .map((item) => formatListingItem(item, false))
-          .filter((item) => item && !deletedSet.has(String(item.id)));
-        combined.push(...formatted);
-        totalCount += jPage?.totalJobs ?? jPage?.total ?? formatted.length;
+        let combined = [];
+
+        if (jobsRes.status === "fulfilled" && jobsRes.value?.success) {
+          const jData = jobsRes.value.data?.data || jobsRes.value.data || {};
+          const jList = Array.isArray(jData.jobs) ? jData.jobs : Array.isArray(jData) ? jData : [];
+          combined.push(...jList.map((item) => formatListingItem(item, false)).filter(Boolean));
+          if (jData.pagination) setPagination(jData.pagination);
+        }
+
+        if (internRes && internRes.status === "fulfilled" && internRes.value?.success) {
+          const iData = internRes.value.data?.data || internRes.value.data || {};
+          const iList = Array.isArray(iData.internships) ? iData.internships : Array.isArray(iData) ? iData : [];
+          combined.push(...iList.map((item) => formatListingItem(item, true)).filter(Boolean));
+        }
+
+        setListings(combined);
       }
-
-      if (internRes.status === "fulfilled" && internRes.value?.success) {
-        const { items, pagination: iPage } = extractList(internRes.value, "internships");
-        const formatted = items
-          .map((item) => formatListingItem(item, true))
-          .filter((item) => item && !deletedSet.has(String(item.id)));
-        combined.push(...formatted);
-        totalCount += iPage?.totalInternships ?? iPage?.total ?? formatted.length;
-      }
-
-      combined.sort((a, b) => {
-        const timeA = new Date(a.rawJob?.createdAt || a.rawJob?.publishedAt || 0).getTime();
-        const timeB = new Date(b.rawJob?.createdAt || b.rawJob?.publishedAt || 0).getTime();
-        return timeB - timeA;
-      });
-
-      setListings(combined);
-      setPagination({
-        total: totalCount,
-        page: currentPage,
-        limit: 50,
-        totalPages: Math.max(1, Math.ceil(totalCount / 50)),
-      });
     } catch (err) {
       console.error("Error fetching opportunities:", err);
-      toast.error("Failed to load opportunities. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -203,7 +192,12 @@ const PostOpportunity = ({ listType = "all" }) => {
   const handleDeleteJob = async (id, isInternship) => {
     try {
       addStoredDeletedId(id);
-      const res = isInternship ? await deleteInternship(id) : await deleteJob(id);
+      let res;
+      if (isInternship) {
+        res = await deleteInternship(id);
+      } else {
+        res = await deleteJob(id);
+      }
 
       if (res?.success) {
         toast.success("Opportunity deleted successfully");
@@ -219,9 +213,12 @@ const PostOpportunity = ({ listType = "all" }) => {
   const handleToggleCloseJob = async (id, isInternship, currentStatus) => {
     try {
       const newStatus = currentStatus === "Closed" ? "PUBLISHED" : "CLOSED";
-      const res = isInternship
-        ? await updateInternship(id, { status: newStatus })
-        : await updateJob(id, { status: newStatus });
+      let res;
+      if (isInternship) {
+        res = await updateInternship(id, { status: newStatus });
+      } else {
+        res = await updateJob(id, { status: newStatus });
+      }
 
       if (res?.success) {
         toast.success(
@@ -255,8 +252,8 @@ const PostOpportunity = ({ listType = "all" }) => {
         onRefresh={fetchJobs}
         newOpportunityPath={
           listType === "internships"
-            ? `${basePath}/post-internship`
-            : `${basePath}/post-job`
+? `${basePath}/internship-post`
+            : `${basePath}/job-post`
         }
         listingDetailsPath={
           listType === "internships"

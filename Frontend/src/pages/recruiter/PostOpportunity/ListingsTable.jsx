@@ -1,6 +1,5 @@
 import { useMemo, useState, useRef, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
+import { useNavigate } from "react-router-dom";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import ConfirmationModal from "../Dashboard/component/ConfirmationModal";
@@ -59,8 +58,6 @@ const ListingsTable = ({
   positionOptions: propPositionOptions,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
 
   // Local states
   const [searchTerm, setSearchTerm] = useState("");
@@ -176,15 +173,15 @@ const ListingsTable = ({
 
   // The Applications page filters by jobId (it matches jobs and internships).
   const handleViewApplications = (item) => {
-    void navigate(`${basePath}/applications?jobId=${item.id || item._id}`);
+    void navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
   };
 
   const [activeConfirmModal, setActiveConfirmModal] = useState(null);
 
   const handleViewListing = (item) => {
     const targetPath = item.isInternship
-      ? `${basePath}/internships/details`
-      : `${basePath}/jobs/details`;
+      ? "/recruiter/internships/details"
+      : "/recruiter/jobs/details";
 
     navigate(targetPath, {
       state: {
@@ -216,8 +213,8 @@ const ListingsTable = ({
     if (type === "edit") {
       const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
       const targetPath = isIntern
-        ? `${basePath}/post-internship`
-        : `${basePath}/post-job`;
+        ? "/recruiter/post-internship"
+        : "/recruiter/post-job";
 
       navigate(targetPath, {
         state: {
@@ -255,7 +252,7 @@ const ListingsTable = ({
         <div className="relative" ref={postRef}>
           <button
             type="button"
-            onClick={() => navigate(newOpportunityPath && newOpportunityPath !== "/recruiter/post-job" ? newOpportunityPath : `${basePath}/post-job`)}
+            onClick={() => navigate("/recruiter/post-job")}
             className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-lg flex items-center justify-center gap-2 text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={16} />

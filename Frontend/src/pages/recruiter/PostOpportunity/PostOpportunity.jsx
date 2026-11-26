@@ -1,6 +1,4 @@
 import { useEffect, useState, useCallback } from "react";
-import { useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
 import toast from "react-hot-toast";
 import VerificationPending from "./VerificationPending";
 import ListingsTable from "./ListingsTable";
@@ -171,8 +169,6 @@ const processListingResult = (result) => {
 };
 
 const PostOpportunity = ({ listType = "all" }) => {
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("All");
@@ -298,8 +294,8 @@ const PostOpportunity = ({ listType = "all" }) => {
         onDeleteJob={handleDeleteJob}
         onToggleCloseJob={handleToggleCloseJob}
         onRefresh={fetchJobs}
-        newOpportunityPath={listType === "internships" ? `${basePath}/post-internship` : `${basePath}/post-job`}
-        listingDetailsPath={listType === "internships" ? `${basePath}/internships/details` : `${basePath}/jobs/details`}
+        newOpportunityPath={listType === "internships" ? "/recruiter/post-internship" : "/recruiter/post-job"}
+        listingDetailsPath={listType === "internships" ? "/recruiter/internships/details" : "/recruiter/jobs/details"}
       />
     </div>
   );

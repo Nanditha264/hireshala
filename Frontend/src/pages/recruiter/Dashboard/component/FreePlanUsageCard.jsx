@@ -1,5 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
+import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
 /**
@@ -13,14 +12,12 @@ const FreePlanUsageCard = ({
   onPaidPostClick,
 }) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
 
   const handleAction = () => {
     if (onPaidPostClick) {
       onPaidPostClick();
     } else {
-      navigate(`${basePath}/post-job`, { state: { plan: "starter" } });
+      navigate("/recruiter/post-job", { state: { plan: "starter" } });
     }
   };
 

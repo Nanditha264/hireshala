@@ -1,6 +1,5 @@
 import { memo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
+import { useNavigate } from "react-router-dom";
 import {
   Briefcase,
   Users,
@@ -53,8 +52,6 @@ StatCard.displayName = "StatCard";
 
 const DashboardStats = ({ stats, loading }) => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const basePath = getRecruiterBasePath(location.pathname);
 
   const cards = [
     {
@@ -82,7 +79,7 @@ const DashboardStats = ({ stats, loading }) => {
       iconBorder: "border-purple-100",
       badgeBg: "bg-purple-50",
       accentGradient: "from-[#7C3AED] to-purple-500",
-      onClick: () => navigate(`${basePath}/applications`),
+      onClick: () => navigate("/recruiter/applications"),
     },
     {
       label: "Shortlisted",
@@ -94,7 +91,7 @@ const DashboardStats = ({ stats, loading }) => {
       iconBorder: "border-amber-100",
       badgeBg: "bg-amber-50",
       accentGradient: "from-[#EA580C] to-amber-500",
-      onClick: () => navigate(`${basePath}/shortlisted`),
+      onClick: () => navigate("/recruiter/shortlisted"),
     },
     {
       label: "Selected",
@@ -106,7 +103,7 @@ const DashboardStats = ({ stats, loading }) => {
       iconBorder: "border-emerald-100",
       badgeBg: "bg-emerald-50",
       accentGradient: "from-[#059669] to-emerald-400",
-      onClick: () => navigate(`${basePath}/applications?status=Selected`),
+      onClick: () => navigate("/recruiter/applications?status=Selected"),
     },
     { label: "Deleted", value: stats?.deletedOpportunities ?? 0, subtext: "Opportunities", icon: Trash2, iconColor: "text-[#DC2626]", iconBg: "bg-rose-50/90", iconBorder: "border-rose-100", badgeBg: "bg-rose-50", accentGradient: "from-[#DC2626] to-rose-400" },
   ];
