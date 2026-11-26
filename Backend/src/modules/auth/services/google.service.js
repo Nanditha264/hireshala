@@ -16,7 +16,6 @@ import {
 import ApiError from "../../../utils/apiError.util.js";
 
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
-import User from "../models/user.model.js";
 
 import { ROLES } from "../../../constants/roles.constant.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
@@ -136,10 +135,7 @@ export const googleLoginService = async (token) => {
 
   const refreshToken = generateRefreshToken(user);
 
-  await Promise.all([
-    storeRefreshToken(user._id.toString(), refreshToken),
-    User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } }),
-  ]);
+  await storeRefreshToken(user._id.toString(), refreshToken);
 
   return {
     user: {
