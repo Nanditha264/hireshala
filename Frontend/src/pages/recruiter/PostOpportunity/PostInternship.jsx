@@ -262,7 +262,7 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
       const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
-        navigate("/recruiter/internships", { replace: true });
+        navigate(isManagedHiring ? `${basePath}/internships` : "/recruiter/internships", { replace: true });
         return;
       }
       if (editItem.postingPlan || editItem.plan) {

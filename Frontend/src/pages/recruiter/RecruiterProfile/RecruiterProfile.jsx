@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
 import { Pencil } from "lucide-react";
 
 import RecruiterHeroCard from "./components/RecruiterHeroCard";
@@ -131,6 +132,8 @@ const RecruiterProfile = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const basePath = getRecruiterBasePath(location.pathname);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -208,15 +211,15 @@ const RecruiterProfile = () => {
   }, []);
 
   const handleEditRecruiterDetails = () => {
-    navigate("/recruiter/info");
+    navigate(`${basePath}/info`);
   };
 
   const handleEditCompanyDetails = () => {
-    navigate("/recruiter/company-info");
+    navigate(`${basePath}/company-info`);
   };
 
   const handleHelpSupport = () => {
-    navigate("/recruiter/help-support");
+    navigate(`${basePath}/help-support`);
     window.scrollTo(0, 0);
     const mainEl = document.querySelector("main");
     if (mainEl) {

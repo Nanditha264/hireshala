@@ -223,7 +223,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
       const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
-        navigate("/recruiter/jobs", { replace: true });
+        navigate(isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs", { replace: true });
         return;
       }
     }
@@ -302,7 +302,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
   // Tab Switching
   const handleTabChange = (tab) => {
     if (tab === "internship" || tab === "internships") {
-      navigate("/recruiter/post-internship");
+      navigate(isManagedHiring ? `${basePath}/post-internship` : "/recruiter/post-internship");
     } else {
       setActiveTab("jobs");
     }
@@ -1110,7 +1110,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
               opportunityType="Job"
               postingPlan={postingPlan}
               onSaveDraft={handleSaveDraft}
-              onCancel={() => navigate("/recruiter/jobs")}
+              onCancel={() => navigate(isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs")}
               isSavingDraft={isSavingDraft}
               isSubmitting={isSubmitting}
               showSummary={false}
