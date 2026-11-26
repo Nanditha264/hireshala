@@ -1,32 +1,138 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
 import LaunchpadStats from "./components/LaunchpadStats";
 import LaunchpadToolbar, { LaunchpadStatusTabs } from "./components/LaunchpadToolbar";
 import LaunchpadEnrollmentTable from "./components/LaunchpadEnrollmentTable";
 import ViewProfileModal from "./components/ViewProfileModal";
-import { generateFullLaunchpadData } from "./data/launchpadEnrollmentsData";
+import { AVATAR_COLORS } from "./data/launchpadEnrollmentsData";
+import {
+  getCorporateLaunchpadEnrollments,
+  getCorporateLaunchpadEnrollmentProfile,
+} from "../../../services/admin/corporate-launchpad-enrollments";
+
+const mapBackendToStudent = (item, idx = 0) => {
+  const firstName = item.firstName || item.candidate?.firstName || "Candidate";
+  const lastName = item.lastName || item.candidate?.lastName || "";
+  const fullName = `${firstName} ${lastName}`.trim();
+  const initials = `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase() || "C";
+  const email = item.email || item.candidate?.email || item.user?.email || "—";
+  const phone = item.candidate?.personal?.contactNumber || item.phone || "—";
+  const jobRole =
+    item.application?.careerPreferences?.preferredJobRole ||
+    item.candidate?.preferences?.preferredJobRole ||
+    item.jobRole ||
+    "Software Developer";
+
+  const rawStatus = item.status || "PENDING";
+  let currentStatus = "Not Approved";
+  if (rawStatus === "COMPLETED") currentStatus = "Payment Completed";
+  else if (rawStatus === "ONGOING") currentStatus = "Approved/Payment Due"; // countdown active
+  else if (rawStatus === "REJECTED") currentStatus = "Rejected";
+  else if (rawStatus === "PAYMENT_DUE") currentStatus = "Approved/Payment Due";
+  else if (rawStatus === "PENDING") currentStatus = "Not Approved";
+
+  const createdAt = item.createdAt ? new Date(item.createdAt) : new Date();
+  const registrationDate = createdAt.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const uniqueId = item.enrollmentId || `HLCP${String(idx + 1).padStart(5, "0")}`;
+
+  return {
+    id: item._id || item.enrollmentId || idx + 1,
+    sNo: idx + 1,
+    uniqueId,
+    enrollmentId: item.enrollmentId || uniqueId,
+    name: fullName,
+    fullName,
+    avatar: initials,
+    avatarColor: AVATAR_COLORS[idx % AVATAR_COLORS.length],
+    email,
+    phone,
+    jobRole,
+    registrationDate,
+    approvedDate: item.startDate
+      ? new Date(item.startDate).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "—",
+    paymentCompleteDate: item.completedAt
+      ? new Date(item.completedAt).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "—",
+    currentStatus,
+    paidAmount:
+      currentStatus === "Payment Completed" || currentStatus === "Onboarded"
+        ? "₹1,20,000"
+        : "₹1,000",
+    totalAmount:
+      currentStatus === "Payment Completed" || currentStatus === "Onboarded"
+        ? "₹1,20,000"
+        : "₹1,19,000",
+    fee: 120000,
+    program: "Corporate Launchpad",
+    college: item.candidate?.academics?.highestEducation?.college || "University",
+    degree: item.candidate?.academics?.highestEducation?.course || "Degree",
+    payments: item.payments || [],
+    rawBackendData: item,
+  };
+};
 
 export default function EnrollLaunchpadProgram() {
-  // All 248 students generated with exact top 10 matching screenshot (normalizing any legacy "Registration Completed" to "Not Approved")
-  const [allStudents, setAllStudents] = useState(() =>
-    generateFullLaunchpadData().map((s) =>
-      s.currentStatus === "Registration Completed"
-        ? { ...s, currentStatus: "Not Approved" }
-        : s
-    )
-  );
+  const [allStudents, setAllStudents] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeStatus, setActiveStatus] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRole, setSelectedRole] = useState("All Roles");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [sortConfig, setSortConfig] = useState({ key: "sNo", direction: "asc" });
 
   // Detail Modal state
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const fetchEnrollments = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const enrollmentRes = await getCorporateLaunchpadEnrollments({
+        page: 1,
+        limit: 100,
+      });
+
+      let liveStudents = [];
+      if (
+        enrollmentRes?.success &&
+        Array.isArray(enrollmentRes?.data?.data || enrollmentRes?.data)
+      ) {
+        const rawList = enrollmentRes?.data?.data || enrollmentRes?.data;
+        if (rawList.length > 0) {
+          liveStudents = rawList.map((item, idx) => mapBackendToStudent(item, idx));
+        }
+      }
+
+      setAllStudents(liveStudents);
+    } catch {
+      setAllStudents([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchEnrollments();
+  }, [fetchEnrollments]);
 
   // Dynamic counts for status pills and stats cards
   const stats = useMemo(() => {
@@ -41,8 +147,13 @@ export default function EnrollLaunchpadProgram() {
 
     allStudents.forEach((s) => {
       if (s.currentStatus === "Rejected") counts.rejected += 1;
-      else if (s.currentStatus === "Not Approved" || s.currentStatus === "Approved") counts.approved += 1;
-      else if (s.currentStatus === "Approved/Payment Due" || s.currentStatus === "Payment Due") counts.paymentDue += 1;
+      else if (s.currentStatus === "Not Approved" || s.currentStatus === "Approved")
+        counts.approved += 1;
+      else if (
+        s.currentStatus === "Approved/Payment Due" ||
+        s.currentStatus === "Payment Due"
+      )
+        counts.paymentDue += 1;
       else if (s.currentStatus === "Payment Completed") counts.paymentCompleted += 1;
       else if (s.currentStatus === "Onboarded") counts.onboarded += 1;
     });
@@ -111,7 +222,10 @@ export default function EnrollLaunchpadProgram() {
           return s.currentStatus === "Not Approved" || s.currentStatus === "Approved";
         }
         if (activeStatus === "Approved/Payment Due") {
-          return s.currentStatus === "Approved/Payment Due" || s.currentStatus === "Payment Due";
+          return (
+            s.currentStatus === "Approved/Payment Due" ||
+            s.currentStatus === "Payment Due"
+          );
         }
         return s.currentStatus === activeStatus;
       });
@@ -180,19 +294,41 @@ export default function EnrollLaunchpadProgram() {
     }
 
     return list;
-  }, [allStudents, activeStatus, selectedRole, searchQuery, fromDate, toDate, sortConfig]);
+  }, [
+    allStudents,
+    activeStatus,
+    selectedRole,
+    searchQuery,
+    fromDate,
+    toDate,
+    sortConfig,
+  ]);
 
   // Paginated chunk
-  const [pageSize, setPageSize] = useState(10);
   const paginatedStudents = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
     return filteredStudents.slice(start, start + pageSize);
   }, [filteredStudents, currentPage, pageSize]);
 
-  // Open Details Modal
-  const handleViewStudent = (student) => {
+  // Open Details Modal with live profile lookup if available
+  const handleViewStudent = async (student) => {
     setSelectedStudent(student);
     setIsModalOpen(true);
+    if (student.enrollmentId && !String(student.enrollmentId).startsWith("HLCP")) {
+      try {
+        const res = await getCorporateLaunchpadEnrollmentProfile(student.enrollmentId);
+        if (res.success && res.data) {
+          // Backend returns { success, message, data: { ...enrollment } }
+          const profileData = res.data?.data || res.data;
+          setSelectedStudent((prev) => ({
+            ...prev,
+            ...profileData,
+          }));
+        }
+      } catch {
+        // Fallback to local student object
+      }
+    }
   };
 
   const handleExportCsv = useCallback(() => {
@@ -216,7 +352,7 @@ export default function EnrollLaunchpadProgram() {
       s.enrollmentId || s.id || "",
       s.fullName || s.name || "",
       s.email || "",
-      s.mobile || s.contactNumber || "",
+      s.mobile || s.contactNumber || s.phone || "",
       s.jobRole || s.role || "",
       `${s.college || ""} (${s.degree || ""})`,
       s.enrolledDate || s.registrationDate || "",
@@ -226,11 +362,16 @@ export default function EnrollLaunchpadProgram() {
     toast.success("Launchpad enrollments exported successfully");
   }, [filteredStudents]);
 
+  if (isLoading) {
+    return (
+      <div className="flex min-h-90 items-center justify-center text-sm text-slate-500">
+        Loading Corporate Launchpad enrollments...
+      </div>
+    );
+  }
+
   return (
     <div className="w-full space-y-6 pb-12 animate-in fade-in duration-300">
-
-
-
       {/* 2. Top 6 Metric Stat Cards */}
       <LaunchpadStats
         stats={stats}
@@ -293,6 +434,7 @@ export default function EnrollLaunchpadProgram() {
           );
           setSelectedStudent(updatedStudent);
         }}
+        onRefresh={() => { void fetchEnrollments(); }}
       />
     </div>
   );

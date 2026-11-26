@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { X, CalendarDays, Plus, Pencil, Trash2 } from "lucide-react";
+import toast from "react-hot-toast";
+import { reviewLaunchpadApplication, getCorporateLaunchpadEnrollmentProfile } from "../../../../services/admin/corporate-launchpad-enrollments";
 
 const money = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -42,6 +44,7 @@ export default function ViewProfileModal({
   onClose,
   student,
   onUpdateStudent,
+  onRefresh,
 }) {
   const safeStudent = student || {};
   const fee = safeStudent.fee || 120000;
@@ -324,14 +327,68 @@ export default function ViewProfileModal({
     });
   };
 
-  const handleSaveApproval = (e) => {
+  const handleSaveApproval = async (e) => {
     e.preventDefault();
+
+    // Try to get applicationId from already-loaded profile data
+    let appId =
+      safeStudent.application?._id?.toString?.() ||
+      (typeof safeStudent.applicationId === "object"
+        ? safeStudent.applicationId?.toString?.()
+        : safeStudent.applicationId) ||
+      safeStudent.rawBackendData?.applicationId?.toString?.();
+
+    // If not found (profile not yet loaded), fetch on-demand using enrollmentId
+    if (!appId && safeStudent.enrollmentId && !String(safeStudent.enrollmentId).startsWith("HLCP")) {
+      try {
+        const profileRes = await getCorporateLaunchpadEnrollmentProfile(safeStudent.enrollmentId);
+        if (profileRes?.success && profileRes?.data) {
+          // Backend wraps response as { success, message, data: { ...enrollment } }
+          const enrollmentData = profileRes.data?.data || profileRes.data;
+          appId =
+            enrollmentData?.application?._id?.toString?.() ||
+            (enrollmentData?.applicationId != null
+              ? String(enrollmentData.applicationId)
+              : undefined);
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    if (approval === "Approved" || approval === "Approved/Payment Due") {
+      if (!appId) {
+        toast.error("Could not find application. Try again.");
+        return;
+      }
+      try {
+        await reviewLaunchpadApplication(appId, "ACCEPTED");
+        toast.success("Approved! 60-day countdown started.");
+      } catch (err) {
+        const msg = err?.response?.data?.message || "Could not approve. Try again.";
+        toast.error(msg);
+        return;
+      }
+    } else if (approval === "Rejected") {
+      if (appId) {
+        try {
+          await reviewLaunchpadApplication(appId, "REJECTED");
+          toast.success("Application rejected.");
+        } catch {
+          toast.error("Could not reject. Try again.");
+          return;
+        }
+      }
+    }
+
     setCurrentStatus(approval);
 
     if (onUpdateStudent) {
       onUpdateStudent({
         ...student,
-        currentStatus: approval,
+        // Map "Approved" → "Approved/Payment Due" so the 60-day countdown shows in the table
+        currentStatus:
+          approval === "Approved" ? "Approved/Payment Due" : approval,
         approvedDate:
           approval === "Approved" || approval === "Approved/Payment Due"
             ? new Date().toLocaleDateString("en-IN", {
@@ -344,6 +401,7 @@ export default function ViewProfileModal({
     }
 
     setShowApproval(false);
+    if (onRefresh) onRefresh();
   };
 
   const handleReject = () => {
