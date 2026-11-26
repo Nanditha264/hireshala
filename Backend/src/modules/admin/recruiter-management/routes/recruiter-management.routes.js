@@ -7,6 +7,8 @@ import {
   exportRecruitersController,
   provisionManagedRecruiterController,
 } from "../controllers/recruiter-management.controller.js";
+import { getRecruiterOverviewController } from "../controllers/recruiter-overview.controller.js";
+import { updateRecruiterAccessController } from "../controllers/recruiter-access.controller.js";
 
 import {
   getManagedHrAccountsController,
@@ -403,6 +405,25 @@ router.patch(
   authMiddleware,
   // adminMiddleware,
   updateRecruiterStatusController
+);
+
+/** Full profile, company, post counts and hired candidates for one recruiter. */
+router.get(
+  "/:recruiterId/overview",
+  authMiddleware,
+  // adminMiddleware,
+  getRecruiterOverviewController
+);
+
+/**
+ * Block, unblock, blacklist, remove from blacklist or delete a recruiter account.
+ * Body: { action: "block" | "unblock" | "blacklist" | "unblacklist" | "delete", reason }
+ */
+router.patch(
+  "/:recruiterId/access",
+  authMiddleware,
+  // adminMiddleware,
+  updateRecruiterAccessController
 );
 
 router.post(

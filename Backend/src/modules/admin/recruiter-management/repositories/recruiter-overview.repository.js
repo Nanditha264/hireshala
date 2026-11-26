@@ -1,0 +1,43 @@
+import Recruiter from "../../../recruiter/models/recruiter.model.js";
+import Company from "../../../company/models/company.model.js";
+import Job from "../../../job/models/job.model.js";
+import Internship from "../../../internship/models/internship.model.js";
+import Application from "../../../application/models/application.model.js";
+
+export const findRecruiterWithLogin = async (recruiterId) =>
+  Recruiter.findById(recruiterId)
+    .populate({ path: "userId", select: "email" })
+    .lean();
+
+/** The recruiter's company: the linked one, otherwise the one that points back at them. */
+export const findRecruiterCompany = async (recruiter) => {
+  if (recruiter.companyId) {
+    const linked = await Company.findById(recruiter.companyId).lean();
+    if (linked) return linked;
+  }
+
+  return Company.findOne({ recruiterId: recruiter._id }).lean();
+};
+
+export const findRecruiterJobs = async (recruiterId) =>
+  Job.find({ recruiterId })
+    .select("title status plan postingPlan isPaid employmentType")
+    .lean();
+
+export const findRecruiterInternships = async (recruiterId) =>
+  Internship.find({ recruiterId })
+    .select("title status plan postingPlan isPaid")
+    .lean();
+
+const forPosts = ({ jobIds, internshipIds }) => ({
+  $or: [{ jobId: { $in: jobIds } }, { internshipId: { $in: internshipIds } }],
+});
+
+export const countApplicationsForPosts = async (postIds) =>
+  Application.countDocuments(forPosts(postIds));
+
+export const findApplicationsWithStatus = async (postIds, statuses) =>
+  Application.find({ status: { $in: statuses }, ...forPosts(postIds) })
+    .sort({ updatedAt: -1 })
+    .populate("candidateId", "firstName lastName email")
+    .lean();

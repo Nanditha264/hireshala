@@ -63,7 +63,7 @@ const toTotalExperience = (experience = {}) => {
   return "Fresher";
 };
 
-const toUniqueId = (userId) => `HS${String(userId || "").slice(-6).toUpperCase()}`;
+export const toUniqueId = (userId) => `HS${String(userId || "").slice(-6).toUpperCase()}`;
 
 export const mapJobApplicant = (application, candidate, jobTitle) => {
   const user = application.candidateId || {};

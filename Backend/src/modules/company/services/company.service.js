@@ -412,6 +412,25 @@ const isCompanyCreator = (company, recruiter) =>
   String(company.createdBy) === String(recruiter?._id);
 
 /*
+ * The details this recruiter may NOT change on their company screen. A recruiter who
+ * did not create the company can only fill the empty fields, so every field that
+ * already holds a real value is locked for them. The creator is not restricted here.
+ */
+export const getLockedCompanyFields = (company, recruiter) => {
+  if (!company || !recruiter || isCompanyCreator(company, recruiter)) return [];
+
+  const filled = FILLABLE_COMPANY_FIELDS.filter((field) => !isBlank(company[field], field));
+
+  return ["organizationName", ...filled];
+};
+
+const findViewingRecruiter = async (recruiterIdOrUserId) => {
+  const { default: Recruiter } = await import("../../recruiter/models/recruiter.model.js");
+
+  return Recruiter.findOne({ userId: recruiterIdOrUserId }).select("_id").lean();
+};
+
+/*
  * Save the details a recruiter typed for a company, following the lock rule:
  *  - filled company        -> nothing changes (admin only)
  *  - the recruiter who created it, still incomplete -> may complete and correct it
@@ -588,7 +607,14 @@ export const createCompanyService = async (companyData, recruiterId) => {
 
 export const getMyCompanyService = async (recruiterId) => {
   const company = await findCompanyByRecruiterId(recruiterId);
-  return company ? formatCompanyDetails(company) : null;
+  if (!company) return null;
+
+  const recruiter = await findViewingRecruiter(recruiterId);
+
+  return {
+    ...formatCompanyDetails(company),
+    lockedFields: getLockedCompanyFields(company, recruiter),
+  };
 };
 
 /* -------------------------------------------------------------------------- */
@@ -639,6 +665,18 @@ export const updateCompanyService = async (
      * Company current recruiter ki hai ya nahi.
      */
     validateCompanyOwner(company, recruiterId);
+
+    /*
+     * A company whose required details are all filled is locked: not even the
+     * recruiter who created it may change it. Only an admin can.
+     */
+    if (isCompanyDetailsLocked(company)) {
+      throw new ApiError(
+        403,
+        "This company's details are locked. Please contact the HireShala admin to change them.",
+        "COMPANY_LOCKED",
+      );
+    }
 
     /*
      * Ownership verify hone ke baad update.
