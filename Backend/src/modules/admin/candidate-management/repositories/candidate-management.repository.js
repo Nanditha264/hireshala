@@ -81,12 +81,25 @@ const getAccountStats = async (dateFilter = {}) => {
   };
 };
 
+const buildSafeDateMatch = (dateFilter = {}) => {
+  const createdAt = dateFilter?.createdAt;
+  if (!createdAt || typeof createdAt !== "object") return {};
+  const range = {};
+  if (createdAt.$gte instanceof Date && !Number.isNaN(createdAt.$gte.getTime())) {
+    range.$gte = createdAt.$gte;
+  }
+  if (createdAt.$lte instanceof Date && !Number.isNaN(createdAt.$lte.getTime())) {
+    range.$lte = createdAt.$lte;
+  }
+  return Object.keys(range).length > 0 ? { createdAt: range } : {};
+};
+
 /* STUDENT ANALYTICS (BATCH AGGREGATION FOR INTERACTIVE DASHBOARD) */
 const getStudentAnalytics = async (dateFilter = {}) => {
-  const safeDateFilter = mongoose.sanitizeFilter(dateFilter || {});
+  const safeDateFilter = buildSafeDateMatch(dateFilter);
 
   const pipeline = [
-    { $match: safeDateFilter },
+    ...(Object.keys(safeDateFilter).length > 0 ? [{ $match: safeDateFilter }] : []),
     {
       $facet: {
         registrationsByMonth: [
@@ -247,11 +260,12 @@ const buildDemographicConditions = ({ gender, passingYear, currentState, birthpl
   }
 
   if (degree) {
+    const degreePattern = escapeSearchTerm(String(degree).replace(/\.+$/, ""));
     conditions.push({
       $or: [
-        { "academics.higherEducation.degree": { $regex: degree, $options: "i" } },
-        { degree: { $regex: degree, $options: "i" } },
-        { course: { $regex: degree, $options: "i" } },
+        { "academics.higherEducation.degree": { $regex: degreePattern, $options: "i" } },
+        { degree: { $regex: degreePattern, $options: "i" } },
+        { course: { $regex: degreePattern, $options: "i" } },
       ],
     });
   }
@@ -479,10 +493,24 @@ const STUDENT_PROJECTION = {
   },
   lookingFor: "$preferences.preferredJobTypes",
   preferredProfile: "$preferences.preferredJobTypes",
+  preferredRoles: "$preferences.preferredRoles",
+  preferredDomains: "$preferences.preferredDomains",
   whichRoleLookingFor: "$preferences.preferredJobTypes",
   opportunities: "$preferences.preferredJobTypes",
+  workMode: "$preferences.workMode",
+  branch: "$academics.higherEducation.branch",
   openToWork: { $ifNull: ["$preferences.openToWork", true] },
   profileCompleted: 1,
+  profileCompletionPercentage: {
+    $ifNull: [
+      "$profileCompletionPercentage",
+      { $cond: [{ $eq: ["$profileCompleted", true] }, 100, 0] },
+    ],
+  },
+  lastLogin: "$user.lastLogin",
+  lastActivityAt: {
+    $max: ["$user.lastLogin", "$updatedAt", "$createdAt"],
+  },
   createdAt: 1,
 };
 
@@ -510,8 +538,9 @@ const buildStudentPipeline = (filters = {}) => {
 
   const pipeline = [];
 
-  if (dateFilter && Object.keys(dateFilter).length > 0) {
-    pipeline.push({ $match: mongoose.sanitizeFilter(dateFilter) });
+  const safeDateMatch = buildSafeDateMatch(dateFilter);
+  if (Object.keys(safeDateMatch).length > 0) {
+    pipeline.push({ $match: safeDateMatch });
   }
 
   pipeline.push(
@@ -563,49 +592,33 @@ const buildStudentPipeline = (filters = {}) => {
     });
   }
 
-  pipeline.push(
-    {
-      $lookup: {
-        from: InternshipProgram.collection.name,
-        localField: "_id",
-        foreignField: "candidateId",
-        as: "internshipProgram",
-      },
-    },
-    {
-      $lookup: {
-        from: CorporateLaunchpad.collection.name,
-        localField: "_id",
-        foreignField: "candidateId",
-        as: "corporateLaunchpad",
-      },
-    },
-    {
-      $lookup: {
-        from: CareerGuidance.collection.name,
-        localField: "_id",
-        foreignField: "candidateId",
-        as: "careerGuidance",
-      },
-    }
-  );
-
-  const programMap = {
-    internship: "internshipProgram",
-    corporate_launchpad: "corporateLaunchpad",
-    career_guidance: "careerGuidance",
+  const programCollectionMap = {
+    internship: { from: InternshipProgram.collection.name, as: "internshipProgram" },
+    corporate_launchpad: { from: CorporateLaunchpad.collection.name, as: "corporateLaunchpad" },
+    career_guidance: { from: CareerGuidance.collection.name, as: "careerGuidance" },
   };
 
-  const programField = programMap[program];
+  const programLookup = programCollectionMap[program];
 
-  if (programField) {
-    pipeline.push({
-      $match: {
-        $expr: {
-          $gt: [{ $size: `$${programField}` }, 0],
+  // Join only the requested program collection to avoid 3 unused collection lookups per query.
+  if (programLookup) {
+    pipeline.push(
+      {
+        $lookup: {
+          from: programLookup.from,
+          localField: "_id",
+          foreignField: "candidateId",
+          as: programLookup.as,
         },
       },
-    });
+      {
+        $match: {
+          $expr: {
+            $gt: [{ $size: `${programLookup.as}` }, 0],
+          },
+        },
+      }
+    );
   }
 
   pipeline.push({ $project: STUDENT_PROJECTION });
@@ -662,6 +675,7 @@ const getStudents = async ({
       students: [
         {
           $sort: {
+            lastActivityAt: -1,
             createdAt: -1,
           },
         },
@@ -729,6 +743,13 @@ const getStudentsForExport = async ({
     internshipExp,
     fullTimeExp,
     openToWork,
+  });
+
+  pipeline.push({
+    $sort: {
+      lastActivityAt: -1,
+      createdAt: -1,
+    },
   });
 
   return Candidate.aggregate(pipeline);
