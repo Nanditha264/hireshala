@@ -26,6 +26,9 @@ const paymentOrderSchema = z.object({
     .string()
     .refine((id) => mongoose.Types.ObjectId.isValid(id), "Invalid consultation ID."),
   planId: z.enum(["oneMonth", "threeMonths", "sixMonths", "oneYear"]),
+  // The price the candidate was looking at. When given, the order is only created
+  // if it is still the current price.
+  expectedAmount: z.number().positive().finite().optional(),
 });
 
 const paymentVerificationSchema = z.object({

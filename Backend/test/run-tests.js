@@ -30,6 +30,7 @@ import "./admin-job-query.test.js";
 import "./admin-recruiter-overview.test.js";
 import "./admin-recruiter-list.test.js";
 import "./admin-recruiter-access.test.js";
+import "./premium-program-pricing.test.js";
 import "./admin-job-applicants.test.js";
 import "./admin-internship-applicants.test.js";
 import "./company-lookup-by-name.test.js";
