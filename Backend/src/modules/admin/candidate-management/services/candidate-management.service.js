@@ -340,6 +340,7 @@ const toggleStudentStatus = async (candidateId, { isBlocked, reason = "" } = {})
   return {
     candidateId: candidate._id,
     userId: user._id,
+    uniqueId: `HS${String(user._id).slice(-6).toUpperCase()}`,
     email: user.email,
     firstName: candidate.firstName,
     lastName: candidate.lastName,
@@ -389,7 +390,16 @@ const getStudentFullProfile = async (candidateId) => {
     throw new ApiError(404, "Candidate profile not found");
   }
 
-  return candidate;
+  const plain = typeof candidate.toObject === "function" ? candidate.toObject() : { ...candidate };
+  if (!plain.uniqueId) {
+    const rawUserId = plain.userId && typeof plain.userId === "object" ? plain.userId._id : plain.userId;
+    const refId = rawUserId || plain._id;
+    if (refId) {
+      plain.uniqueId = `HS${String(refId).slice(-6).toUpperCase()}`;
+    }
+  }
+
+  return plain;
 };
 
 /* MANUAL STUDENT CREATION BY ADMIN */

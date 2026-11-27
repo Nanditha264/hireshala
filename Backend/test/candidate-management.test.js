@@ -154,7 +154,10 @@ test("candidateManagementRepository.getStudents and getStudentsForExport build c
     const lookupStages = capturedPipeline.filter((stage) => stage.$lookup);
     assert.strictEqual(lookupStages.length, 1);
     assert.strictEqual(lookupStages[0].$lookup.from, "users");
+    const addFieldsStage = capturedPipeline.find((stage) => stage.$addFields);
+    assert.ok(addFieldsStage.$addFields.computedUniqueId);
     const projectStage = capturedPipeline.find((stage) => stage.$project);
+    assert.strictEqual(projectStage.$project.uniqueId, "$computedUniqueId");
     assert.ok(projectStage.$project.profileCompletionPercentage);
     assert.strictEqual(projectStage.$project.lastLogin, "$user.lastLogin");
 
@@ -459,6 +462,7 @@ test("candidateManagementService.getStudentFullProfile fetches populated candida
     const profile = await candidateManagementService.getStudentFullProfile("c1");
     assert.strictEqual(profile.firstName, "Neha");
     assert.strictEqual(profile.userId.email, "neha@example.com");
+    assert.strictEqual(profile.uniqueId, "HSC1");
   } finally {
     Candidate.findById = originalFindById;
   }
