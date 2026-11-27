@@ -116,6 +116,18 @@ export const resolveWorkMode = (s) => {
   return mode ? String(mode) : "N/A";
 };
 
+export const resolveUniqueId = (s = {}) => {
+  if (s.uniqueId && String(s.uniqueId).trim() !== "" && s.uniqueId !== "N/A") {
+    return String(s.uniqueId).trim();
+  }
+  const rawUserId = s.userId && typeof s.userId === "object" ? s.userId._id : s.userId;
+  const refId = rawUserId || s.candidateId || s._id || s.id;
+  if (refId) {
+    return `HS${String(refId).slice(-6).toUpperCase()}`;
+  }
+  return "N/A";
+};
+
 export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10) => ({
   id: s._id || s.candidateId || idx + 1,
   _id: s._id || s.candidateId,
@@ -123,7 +135,7 @@ export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10)
   userId: s.userId,
   sNo: (currentPage - 1) * pageSize + idx + 1,
   name: s.name || `${s.firstName || ""} ${s.lastName || ""}`.trim() || "Candidate",
-  uniqueId: s.uniqueId || "N/A",
+  uniqueId: resolveUniqueId(s),
   email: s.email || "N/A",
   mobileNo: s.mobileNo || s.contactNumber || "N/A",
   gender: s.gender || "N/A",

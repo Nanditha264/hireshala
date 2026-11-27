@@ -427,10 +427,15 @@ export const CandidateViewModal = memo(function CandidateViewModal({
 
   const candidateName =
     candidateData.name || candidateData.fullName || "Candidate";
+  const rawRefId =
+    (candidateData.userId && typeof candidateData.userId === "object" ? candidateData.userId._id : candidateData.userId) ||
+    candidateData.candidateId ||
+    candidateData._id ||
+    candidateData.id;
   const uniqueId =
-    candidateData.uniqueId ||
+    (candidateData.uniqueId && candidateData.uniqueId !== "N/A" ? candidateData.uniqueId : null) ||
     candidateData.applicantId ||
-    "N/A";
+    (rawRefId ? `HS${String(rawRefId).slice(-6).toUpperCase()}` : "N/A");
 
   const email = candidateData.email || "N/A";
   const mobile =

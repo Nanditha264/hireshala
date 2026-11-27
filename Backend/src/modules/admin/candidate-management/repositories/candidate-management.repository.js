@@ -182,6 +182,7 @@ const buildSearchConditions = (search) => {
     { userEmail: { $regex: term, $options: "i" } },
     { "user.email": { $regex: term, $options: "i" } },
     { uniqueId: { $regex: term, $options: "i" } },
+    { computedUniqueId: { $regex: term, $options: "i" } },
     { "personal.contactNumber": { $regex: term, $options: "i" } },
     { "academics.higherEducation.collegeName": { $regex: term, $options: "i" } },
     { "personal.currentAddress.city": { $regex: term, $options: "i" } },
@@ -408,7 +409,7 @@ const STUDENT_PROJECTION = {
   candidateId: { $toString: "$_id" },
   id: { $toString: "$_id" },
   userId: { $toString: "$userId" },
-  uniqueId: 1,
+  uniqueId: "$computedUniqueId",
   firstName: 1,
   lastName: 1,
   name: { $concat: ["$firstName", " ", "$lastName"] },
@@ -572,6 +573,25 @@ const buildStudentPipeline = (filters = {}) => {
           },
         },
         userEmail: { $ifNull: ["$user.email", ""] },
+        computedUniqueId: {
+          $ifNull: [
+            "$uniqueId",
+            {
+              $concat: [
+                "HS",
+                {
+                  $toUpper: {
+                    $substrCP: [
+                      { $toString: { $ifNull: ["$userId", "$_id"] } },
+                      18,
+                      6,
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+        },
       },
     }
   );
