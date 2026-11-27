@@ -4,10 +4,7 @@ import { tokenStorage } from "../../../utils/helper/tokenStorage";
 import { safeSetItem, clearAuthStorage } from "../../../utils/helper/storageHelper";
 import ApiResponseMessage from "../../../utils/helper/apiResponseMessage";
 
-/**
- * Helper to fetch candidate profile percentage post-authentication
- * and attach it to the response object and local storage session.
- */
+
 async function attachProfilePercentage(responseData) {
   try {
     let pct =
