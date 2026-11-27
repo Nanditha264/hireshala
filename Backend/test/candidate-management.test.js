@@ -149,8 +149,14 @@ test("candidateManagementRepository.getStudents and getStudentsForExport build c
       });
     }
 
-    // Verify single-word search condition branch
+    // Verify single-word search condition branch without extra program lookups
     await candidateManagementRepository.getStudents({ search: "Developer" });
+    const lookupStages = capturedPipeline.filter((stage) => stage.$lookup);
+    assert.strictEqual(lookupStages.length, 1);
+    assert.strictEqual(lookupStages[0].$lookup.from, "users");
+    const projectStage = capturedPipeline.find((stage) => stage.$project);
+    assert.ok(projectStage.$project.profileCompletionPercentage);
+    assert.strictEqual(projectStage.$project.lastLogin, "$user.lastLogin");
 
     // Test getStudentsForExport
     Candidate.aggregate = async (pipeline) => {
@@ -182,9 +188,13 @@ test("candidateManagementService.getAccountStats handles period ranges", async (
     assert.deepStrictEqual(capturedFilter, {});
     assert.strictEqual(stats.totalAccounts, 100);
 
-    // "today"
-    stats = await candidateManagementService.getAccountStats({ period: "today" });
-    assert.ok(capturedFilter.createdAt);
+    // "today", "this_week", "this_month", "this_year"
+    for (const pName of ["today", "this_week", "this_month", "this_year"]) {
+      stats = await candidateManagementService.getAccountStats({ period: pName });
+      assert.ok(capturedFilter.createdAt.$gte instanceof Date);
+      assert.ok(capturedFilter.createdAt.$lte instanceof Date);
+      assert.strictEqual(capturedFilter.createdAt.$eq, undefined);
+    }
 
     // "yesterday"
     stats = await candidateManagementService.getAccountStats({ period: "yesterday" });

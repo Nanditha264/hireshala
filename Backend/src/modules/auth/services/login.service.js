@@ -17,6 +17,7 @@ import Recruiter from "../../recruiter/models/recruiter.model.js";
 import { isManagedHiringRecruiter } from "../../recruiter/services/managedHiringLimits.service.js";
 
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
+import User from "../models/user.model.js";
 import { getAccessBlockMessage } from "../../admin/recruiter-management/services/recruiter-access.service.js";
 
 export const loginUser = async (data, requestMeta = {}) => {
@@ -232,6 +233,8 @@ export const loginUser = async (data, requestMeta = {}) => {
       user._id.toString(),
     );
   }
+
+  await User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } });
 
   // ==========================================
   // Return Login Response
