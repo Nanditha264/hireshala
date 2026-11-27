@@ -2,12 +2,6 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
-vi.mock("react-router-dom", async (importOriginal) => ({
-  ...(await importOriginal()),
-  useNavigate: () => navigateMock,
-}));
-
 import UpdateEmail from "../pages/auth/UpdateEmail/UpdateEmail";
 
 const createProps = (overrides = {}) => ({
@@ -16,6 +10,8 @@ const createProps = (overrides = {}) => ({
   currentUserEmail: "current@example.com",
   onSendOtp: vi.fn().mockResolvedValue(undefined),
   onVerifyOtp: vi.fn().mockResolvedValue(true),
+  onSendNewOtp: vi.fn().mockResolvedValue(undefined),
+  onVerifyNewOtp: vi.fn().mockResolvedValue(true),
   onSubmit: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
@@ -23,9 +19,7 @@ const createProps = (overrides = {}) => ({
 const renderModal = (props) => render(<UpdateEmail {...props} />);
 
 const sendOtp = async () => {
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Send OTP" }));
-  });
+  fireEvent.click(screen.getByRole("button", { name: "Send OTP" }));
 };
 
 const verifyCurrentEmail = async () => {
@@ -37,17 +31,25 @@ const verifyCurrentEmail = async () => {
     });
   }
 
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Verify E-mail Id" }));
-  });
+  fireEvent.click(screen.getByRole("button", { name: "Verify E-mail Id" }));
+};
+
+const verifyNewEmail = async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Send OTP" }));
+
+  for (let digit = 1; digit <= 6; digit += 1) {
+    fireEvent.change(screen.getByLabelText(`OTP digit ${digit}`), {
+      target: { value: String(digit) },
+    });
+  }
+
+  fireEvent.click(screen.getByRole("button", { name: "Verify OTP" }));
 };
 
 const submitForm = async () => {
-  await act(async () => {
-    fireEvent.submit(
-      screen.getByRole("button", { name: "UPDATE E-MAIL ID" }).closest("form")
-    );
-  });
+  fireEvent.submit(
+    screen.getByRole("button", { name: "UPDATE E-MAIL ID" }).closest("form")
+  );
 };
 
 afterEach(() => {
@@ -135,28 +137,28 @@ describe("UpdateEmail", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  it("submits and navigates to email verification after success", async () => {
+  it("verifies the new email in the modal before saving", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    renderModal(createProps({ onSubmit }));
+    const onSendNewOtp = vi.fn().mockResolvedValue(undefined);
+    const onVerifyNewOtp = vi.fn().mockResolvedValue(true);
+    renderModal(createProps({ onSubmit, onSendNewOtp, onVerifyNewOtp }));
     await verifyCurrentEmail();
     fireEvent.change(screen.getByLabelText("NEW E-MAIL ID"), {
       target: { value: "new@example.com" },
     });
+    await verifyNewEmail();
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "UPDATE E-MAIL ID" }));
+    fireEvent.click(screen.getByRole("button", { name: "UPDATE E-MAIL ID" }));
+
+    expect(onSendNewOtp).toHaveBeenCalledWith("new@example.com");
+    expect(onVerifyNewOtp).toHaveBeenCalledWith({
+      email: "new@example.com",
+      otp: "123456",
     });
-
     expect(onSubmit).toHaveBeenCalledWith({
       currentEmail: "current@example.com",
       newEmail: "new@example.com",
     });
-    expect(navigateMock).toHaveBeenCalledWith("/student-email-verification", {
-      state: { email: "new@example.com" },
-    });
-    expect(onSubmit.mock.invocationCallOrder[0]).toBeLessThan(
-      navigateMock.mock.invocationCallOrder[0]
-    );
   });
 
   it("shows the error when submit fails", async () => {
@@ -168,10 +170,10 @@ describe("UpdateEmail", () => {
     fireEvent.change(screen.getByLabelText("NEW E-MAIL ID"), {
       target: { value: "new@example.com" },
     });
+    await verifyNewEmail();
 
     await submitForm();
 
     expect(screen.getByText("Email update failed")).toBeInTheDocument();
-    expect(navigateMock).not.toHaveBeenCalled();
   });
 });

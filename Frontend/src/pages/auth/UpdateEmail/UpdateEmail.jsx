@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { ShieldCheck, X, Loader2 } from "lucide-react";
 import OtpInputGroup from "../components/OtpInputGroup";
 import { useOtp } from "../hooks/useOtp";
 
-const CANDIDATE_EMAIL_VERIFICATION_ROUTE = "/student-email-verification";
 // Only these domain endings are accepted. Any provider is fine
 // (gmail, yahoo, a company domain) as long as it ends in one of these.
 // A Set rather than an array — .has() is a direct lookup instead of a scan.
@@ -19,17 +17,103 @@ const inputClass =
   "w-full h-[46px] rounded-xl border border-slate-200 bg-slate-50 px-[31px] text-[15px] font-semibold leading-6 text-slate-700 placeholder-slate-400 outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400";
 const labelClass = "mb-[7px] block text-[15px] font-semibold leading-6 text-[#434655]";
 
-const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUserEmail }) => {
-  const navigate = useNavigate();
+const CurrentOtpButtonContent = ({
+  isSendingOtp,
+  otpVerified,
+  sendOtpButtonText,
+}) => {
+  if (isSendingOtp) {
+    return (
+      <>
+        <Loader2 size={16} className="animate-spin text-white shrink-0" />
+        <span>Sending...</span>
+      </>
+    );
+  }
 
+  if (otpVerified) return <span>Verified ✓</span>;
+  return <span>{sendOtpButtonText}</span>;
+};
+
+const NewOtpButtonContent = ({ isVerifyingNewOtp, newOtpVerified }) => {
+  if (isVerifyingNewOtp) {
+    return (
+      <span className="inline-flex items-center gap-2">
+        <Loader2 size={16} className="animate-spin" />
+        Verifying...
+      </span>
+    );
+  }
+
+  if (newOtpVerified) return <span>Verified ✓</span>;
+  return <span>Verify OTP</span>;
+};
+
+const getNewEmailOtpValidationError = ({
+  otpVerified,
+  isNewEmailValid,
+  normalizedNewEmail,
+  currentEmail,
+}) => {
+  if (!otpVerified) {
+    return "Please verify your current e-mail id first.";
+  }
+  if (!isNewEmailValid) {
+    return "Please enter a valid e-mail id ending in .com or .in.";
+  }
+  if (normalizedNewEmail.toLowerCase() === currentEmail.toLowerCase()) {
+    return "The new e-mail id must be different from your current e-mail id.";
+  }
+  return "";
+};
+
+const getEmailSubmitValidationError = ({
+  otpVerified,
+  normalizedNewEmail,
+  newEmailTld,
+  newOtpVerified,
+}) => {
+  if (!otpVerified) {
+    return "Please verify your current e-mail id first.";
+  }
+  if (!normalizedNewEmail) {
+    return "Please enter your new e-mail id.";
+  }
+  if (!EMAIL_RE.test(normalizedNewEmail)) {
+    return "Please enter a valid e-mail id.";
+  }
+  if (!ALLOWED_TLDS.has(newEmailTld)) {
+    return "E-mail must end in .com or .in";
+  }
+  if (!newOtpVerified) {
+    return "Please verify the OTP sent to your new e-mail id.";
+  }
+  return "";
+};
+
+const UpdateEmailModal = ({
+  onClose,
+  onSendOtp,
+  onVerifyOtp,
+  onSendNewOtp,
+  onVerifyNewOtp,
+  onSubmit,
+  currentUserEmail,
+}) => {
   const currentEmail = currentUserEmail || "";
   const [newEmail, setNewEmail] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
+  const [newOtpSent, setNewOtpSent] = useState(false);
+  const [newOtpVerified, setNewOtpVerified] = useState(false);
+  const [newEmailLocked, setNewEmailLocked] = useState(false);
   const [error, setError] = useState("");
   const [showToast, setShowToast] = useState(false);
+  const [toastEmail, setToastEmail] = useState("");
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isSendingNewOtp, setIsSendingNewOtp] = useState(false);
+  const [isVerifyingNewOtp, setIsVerifyingNewOtp] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
@@ -43,6 +127,23 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
     handlePaste,
     formatTime,
     isComplete: otpComplete,
+  } = useOtp({
+    length: 6,
+    initialExpiry: 0,
+    initialResend: 0,
+  });
+
+  const {
+    otp: newEmailOtp,
+    setOtp: setNewEmailOtp,
+    inputRefs: newEmailInputRefs,
+    resendCountdown: newEmailCooldown,
+    setResendCountdown: setNewEmailResendCountdown,
+    setOtpExpiry: setNewEmailOtpExpiry,
+    handleChange: handleNewEmailOtpChange,
+    handleKeyDown: handleNewEmailOtpKeyDown,
+    handlePaste: handleNewEmailOtpPaste,
+    isComplete: newEmailOtpComplete,
   } = useOtp({
     length: 6,
     initialExpiry: 0,
@@ -63,6 +164,14 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
   if (cooldown > 0) {
     sendOtpButtonText = `Resend OTP in ${formatTime(cooldown)}`;
   }
+  const submitButtonContent = isSubmitting ? (
+    <>
+      <Loader2 size={16} className="animate-spin text-white shrink-0" />
+      <span>UPDATING...</span>
+    </>
+  ) : (
+    <span>UPDATE E-MAIL ID</span>
+  );
 
   const handleSendOtp = async () => {
     setError("");
@@ -83,6 +192,7 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
       setOtp(new Array(6).fill(""));
       setOtpSent(true);
       setResendCountdown(60);
+      setToastEmail(currentEmail);
       setShowToast(true);
     } catch (err) {
       console.error("onSendOtp failed:", err);
@@ -94,6 +204,45 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
       );
     } finally {
       setIsSendingOtp(false);
+    }
+  };
+
+  const handleSendNewOtp = async () => {
+    setError("");
+
+    const validationError = getNewEmailOtpValidationError({
+      otpVerified,
+      isNewEmailValid,
+      normalizedNewEmail,
+      currentEmail,
+    });
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    if (newEmailCooldown > 0) {
+      return;
+    }
+
+    setIsSendingNewOtp(true);
+    try {
+      await onSendNewOtp?.(normalizedNewEmail);
+      setNewEmailOtp(new Array(6).fill(""));
+      setNewEmailOtpExpiry(300);
+      setNewEmailResendCountdown(60);
+      setNewOtpSent(true);
+      setNewOtpVerified(false);
+      setNewEmailLocked(true);
+      setToastEmail(normalizedNewEmail);
+      setShowToast(true);
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        "Failed to send OTP to the new e-mail id."
+      );
+    } finally {
+      setIsSendingNewOtp(false);
     }
   };
 
@@ -126,6 +275,49 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
       setIsVerifyingOtp(false);
     }
   };
+
+  const handleVerifyNewOtp = async () => {
+    setError("");
+    const otpValue = newEmailOtp.join("");
+
+    if (otpValue.length < 6) {
+      setError("Please enter the complete OTP for your new e-mail id.");
+      return;
+    }
+
+    setIsVerifyingNewOtp(true);
+    try {
+      const verified = await onVerifyNewOtp?.({
+        email: normalizedNewEmail,
+        otp: otpValue,
+      });
+
+      if (!verified) {
+        throw new Error("OTP verification failed.");
+      }
+
+      setNewOtpVerified(true);
+    } catch (err) {
+      setError(
+        err?.response?.data?.message ||
+        err?.message ||
+        "OTP verification failed."
+      );
+    } finally {
+      setIsVerifyingNewOtp(false);
+    }
+  };
+
+  const handleChangeNewEmail = () => {
+    setNewEmailLocked(false);
+    setNewOtpSent(false);
+    setNewOtpVerified(false);
+    setNewEmailOtp(new Array(6).fill(""));
+    setNewEmailOtpExpiry(0);
+    setNewEmailResendCountdown(0);
+    setError("");
+  };
+
   const handleCancel = () => {
     void onClose?.();
   };
@@ -134,36 +326,25 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
     e.preventDefault();
     setError("");
 
-    if (!otpVerified) {
-      setError("Please verify your current e-mail id first.");
-      return;
-    }
-    if (!normalizedNewEmail) {
-      setError("Please enter your new e-mail id.");
-      return;
-    }
-    if (!EMAIL_RE.test(normalizedNewEmail)) {
-      setError("Please enter a valid e-mail id.");
-      return;
-    }
-
-    // Everything after the last dot — "com" in mail.yahoo.com, "in" in company.in
-    if (!ALLOWED_TLDS.has(newEmailTld)) {
-      setError("E-mail must end in .com or .in");
+    const validationError = getEmailSubmitValidationError({
+      otpVerified,
+      normalizedNewEmail,
+      newEmailTld,
+      newOtpVerified,
+    });
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
     setIsSubmitting(true);
     try {
       await onSubmit?.({ currentEmail, newEmail: normalizedNewEmail });
-
-      void navigate(CANDIDATE_EMAIL_VERIFICATION_ROUTE, {
-        state: { email: normalizedNewEmail },
-      });
+      await onClose?.();
     } catch (err) {
       setError(
-        err.response?.data?.message ||
-        err.message ||
+        err?.response?.data?.message ||
+        err?.message ||
         "Failed to update email."
       );
     } finally {
@@ -175,7 +356,14 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
       <div
         className="relative flex flex-col bg-white p-[30px] shadow-xl"
-        style={{ width: 683, minHeight: 480, maxWidth: "100%", borderRadius: 15 }}
+        style={{
+          width: 760,
+          minHeight: 560,
+          maxHeight: "90vh",
+          maxWidth: "100%",
+          overflowY: "auto",
+          borderRadius: 15,
+        }}
       >
         {showToast && (
           <div
@@ -198,7 +386,7 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
               <X className="h-[18px] w-[18px]" />
             </button>
             <p className="pr-6 text-[15px] font-medium leading-[22px] text-[#101828]">
-              We've sent a 6-digit verification code to {currentEmail || "your e-mail id"}
+              We've sent a 6-digit verification code to {toastEmail || "your e-mail id"}
             </p>
           </div>
         )}
@@ -228,104 +416,197 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
                   placeholder="Enter your current e-mail id"
                   className={inputClass}
                 />
-      <button
-        type="button"
-        onClick={handleSendOtp}
-        disabled={cooldown > 0 || isSendingOtp}
-        style={{
-          minWidth: 129,
-          height: 46,
-          borderRadius: 10,
-          background:
-            cooldown > 0 || isSendingOtp
-              ? "#CBD5E1"
-              : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
-        }}
-        className={`shrink-0 px-3 text-[14px] font-semibold text-white flex items-center justify-center gap-1.5 transition ${
-          cooldown > 0 || isSendingOtp
-            ? "cursor-not-allowed opacity-75"
-            : "cursor-pointer"
-        }`}
-      >
-        {isSendingOtp ? (
-          <>
-            <Loader2 size={16} className="animate-spin text-white shrink-0" />
-            <span>Sending...</span>
-          </>
-        ) : (
-          <span>{sendOtpButtonText}</span>
-        )}
-      </button>
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={cooldown > 0 || isSendingOtp || otpVerified}
+                  style={{
+                    minWidth: 129,
+                    height: 46,
+                    borderRadius: 10,
+                    background:
+                      cooldown > 0 || isSendingOtp || otpVerified
+                        ? "#CBD5E1"
+                        : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+                  }}
+                  className="shrink-0 px-3 text-[14px] font-semibold text-white flex items-center justify-center gap-1.5 transition disabled:cursor-not-allowed disabled:opacity-75"
+                >
+                  <CurrentOtpButtonContent
+                    isSendingOtp={isSendingOtp}
+                    otpVerified={otpVerified}
+                    sendOtpButtonText={sendOtpButtonText}
+                  />
+                </button>
               </div>
             </div>
 
             {/* The OTP is six separate inputs, so a single htmlFor can't cover it.
                 fieldset + legend is the native way to label a set of controls.
                 border-0 p-0 m-0 strips the browser's default fieldset chrome. */}
-            <fieldset className="border-0 p-0 m-0">
-              <legend className={labelClass}>ENTER OTP</legend>
-              <div
-                style={{
-                  width: 624,
-                  height: 44,
-                  maxWidth: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 151,
-                }}
-              >
-                <OtpInputGroup
-                  otp={otp}
-                  inputRefs={inputRefs}
-                  disabled={!otpSent}
-                  handleChange={handleChange}
-                  handleKeyDown={handleKeyDown}
-                  handlePaste={handlePaste}
-                  containerClassName="flex gap-3"
-                  inputClassName="w-[44px] h-[44px] rounded-[8px] border border-black text-center text-lg font-semibold outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
-                />
-
-                <div className="relative shrink-0" style={{ height: 44 }}>
-                  <button
-                    type="button"
-                    onClick={handleVerifyOtp}
-                    disabled={!otpSent || !otpComplete || otpVerified || isVerifyingOtp}
-                    style={{
-                      minWidth: 160,
-                      height: 44,
-                      borderRadius: 10,
-                      background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
-                    }}
-                    className="text-[14px] font-semibold text-white px-3 flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer transition"
-                  >
-                    {isVerifyingOtp ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin text-white shrink-0" />
-                        <span>Verifying...</span>
-                      </>
-                    ) : otpVerified ? (
-                      "Verified ✓"
-                    ) : (
-                      "Verify E-mail Id"
-                    )}
-                  </button>
+            {!otpVerified && (
+              <fieldset className="border-0 p-0 m-0">
+                <legend className={labelClass}>ENTER OTP</legend>
+                <div
+                  style={{
+                    width: 624,
+                    height: 44,
+                    maxWidth: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 151,
+                  }}
+                >
+                  <OtpInputGroup
+                    otp={otp}
+                    inputRefs={inputRefs}
+                    disabled={!otpSent}
+                    handleChange={handleChange}
+                    handleKeyDown={handleKeyDown}
+                    handlePaste={handlePaste}
+                    containerClassName="flex gap-3"
+                    inputClassName="w-[44px] h-[44px] rounded-[8px] border border-black text-center text-lg font-semibold outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                  />
+                  <div className="relative shrink-0" style={{ height: 44 }}>
+                    <button
+                      type="button"
+                      onClick={handleVerifyOtp}
+                      disabled={!otpSent || !otpComplete || otpVerified || isVerifyingOtp}
+                      style={{
+                        minWidth: 160,
+                        height: 44,
+                        borderRadius: 10,
+                        background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+                      }}
+                      className="text-[14px] font-semibold text-white px-3 flex items-center justify-center gap-1.5 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer transition"
+                    >
+                      {isVerifyingOtp ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin text-white shrink-0" />
+                          <span>Verifying...</span>
+                        </>
+                      ) : (
+                        "Verify E-mail Id"
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </fieldset>
+              </fieldset>
+            )}
+
+            {otpVerified && (
+              <p className="text-sm font-medium text-emerald-700">
+                Current e-mail verified.
+              </p>
+            )}
 
             <div>
               <label htmlFor="newEmail" className={labelClass}>NEW E-MAIL ID</label>
-              <input
-                id="newEmail"
-                type="email"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                disabled={!otpVerified}
-                placeholder="Enter your new e-mail id"
-                className={inputClass}
-              />
+              <div className="flex items-center gap-[15px]">
+                <input
+                  id="newEmail"
+                  type="email"
+                  value={newEmail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  disabled={
+                    !otpVerified ||
+                    newEmailLocked ||
+                    isSendingNewOtp ||
+                    isSubmitting
+                  }
+                  placeholder="Enter your new e-mail id"
+                  className={inputClass}
+                />
+                {newEmailLocked ? (
+                  <button
+                    type="button"
+                    onClick={handleChangeNewEmail}
+                    disabled={isSubmitting || isSendingNewOtp || isVerifyingNewOtp}
+                    className="shrink-0 rounded-[10px] border border-[#001D54] px-3 text-[13px] font-semibold text-[#001D54] disabled:opacity-50"
+                    style={{ height: 46 }}
+                  >
+                    Change email
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSendNewOtp}
+                    disabled={!otpVerified || !isNewEmailValid || isSendingNewOtp}
+                    style={{
+                      minWidth: 129,
+                      height: 46,
+                      borderRadius: 10,
+                      background:
+                        !otpVerified || !isNewEmailValid || isSendingNewOtp
+                          ? "#CBD5E1"
+                          : "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+                    }}
+                    className="shrink-0 px-3 text-[14px] font-semibold text-white flex items-center justify-center gap-1.5 transition disabled:cursor-not-allowed disabled:opacity-75"
+                  >
+                    {isSendingNewOtp ? (
+                      <>
+                        <Loader2 size={16} className="animate-spin text-white shrink-0" />
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <span>Send OTP</span>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
+
+            {newOtpSent && (
+              <fieldset className="border-0 p-0 m-0">
+                <legend className={labelClass}>OTP FOR NEW E-MAIL ID</legend>
+                <p className="mb-3 text-sm text-slate-600">
+                  Enter the 6-digit code sent to {normalizedNewEmail}.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <OtpInputGroup
+                    otp={newEmailOtp}
+                    inputRefs={newEmailInputRefs}
+                    disabled={newOtpVerified || isVerifyingNewOtp}
+                    handleChange={handleNewEmailOtpChange}
+                    handleKeyDown={handleNewEmailOtpKeyDown}
+                    handlePaste={handleNewEmailOtpPaste}
+                    containerClassName="flex gap-3"
+                    inputClassName="w-[44px] h-[44px] rounded-[8px] border border-black text-center text-lg font-semibold outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+                  />
+                  <div className="flex items-center gap-3">
+                    {!newOtpVerified && (
+                      <button
+                        type="button"
+                        onClick={handleSendNewOtp}
+                        disabled={newEmailCooldown > 0 || isSendingNewOtp || isVerifyingNewOtp}
+                        className="text-sm font-semibold text-[#005DF6] disabled:cursor-not-allowed disabled:text-slate-400"
+                      >
+                        {newEmailCooldown > 0
+                          ? `Resend OTP in ${formatTime(newEmailCooldown)}`
+                          : "Resend OTP"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleVerifyNewOtp}
+                      disabled={!newEmailOtpComplete || newOtpVerified || isVerifyingNewOtp}
+                      style={{
+                        minWidth: 150,
+                        height: 44,
+                        borderRadius: 10,
+                        background: "linear-gradient(180deg, #003996 0%, #005DF6 100%)",
+                      }}
+                      className="px-3 text-[14px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <NewOtpButtonContent
+                        isVerifyingNewOtp={isVerifyingNewOtp}
+                        newOtpVerified={newOtpVerified}
+                      />
+                    </button>
+                  </div>
+                </div>
+              </fieldset>
+            )}
 
             {error && <p className="text-sm font-medium text-red-600">{error}</p>}
           </div>
@@ -342,7 +623,12 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || !otpVerified || !isNewEmailValid}
+              disabled={
+                isSubmitting ||
+                !otpVerified ||
+                !newOtpVerified ||
+                !isNewEmailValid
+              }
               style={{
                 minWidth: 180,
                 height: 44,
@@ -351,14 +637,7 @@ const UpdateEmailModal = ({ onClose, onSendOtp, onVerifyOtp, onSubmit, currentUs
               }}
               className="text-[13px] font-semibold text-white px-4 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed transition-all"
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 size={16} className="animate-spin text-white shrink-0" />
-                  <span>UPDATING...</span>
-                </>
-              ) : (
-                <span>UPDATE E-MAIL ID</span>
-              )}
+              {submitButtonContent}
             </button>
           </div>
         </form>
