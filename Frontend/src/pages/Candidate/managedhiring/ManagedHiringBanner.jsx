@@ -5,8 +5,12 @@ import {
   FileCheck2,
   UserRound,
 } from "lucide-react";
+import usePremiumOpportunityPrice from "../../../hooks/usePremiumOpportunityPrice";
 
 const ManagedHiring = () => {
+  // The application fee the admin has set, kept up to date while the page is open.
+  const { formatted: applicationFee } = usePremiumOpportunityPrice();
+
   const supportFeatures = [
     {
       text: "100% Interview Support",
@@ -48,12 +52,14 @@ const ManagedHiring = () => {
               </span>
             </div>
 
-            {/* Price */}
-            <div className="inline-flex h-9 items-center rounded-full bg-[#FACC15] px-4 shadow-md sm:h-10 sm:px-5">
-              <span className="text-[12px] font-extrabold tracking-tight text-[#173B86] sm:text-[14px]">
-                ₹199
-              </span>
-            </div>
+            {/* Price (hidden until the real fee is known, or while it is switched off) */}
+            {applicationFee && (
+              <div className="inline-flex h-9 items-center rounded-full bg-[#FACC15] px-4 shadow-md sm:h-10 sm:px-5">
+                <span className="text-[12px] font-extrabold tracking-tight text-[#173B86] sm:text-[14px]">
+                  {applicationFee}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* =========================

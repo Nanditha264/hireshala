@@ -13,6 +13,7 @@ import UpdateEmail from "../../auth/UpdateEmail/UpdateEmail";
 import {
   sendEmailOtp,
   verifyEmailOtp,
+  changeEmail,
   getCurrentUser,
 } from "../../../services/candidate/candidate-auth/candidate-change";
 
@@ -36,7 +37,7 @@ export default function Settings() {
       }
     };
 
-    fetchCurrentUser();
+    void fetchCurrentUser();
   }, []);
 
   const userInitial =
@@ -295,33 +296,62 @@ export default function Settings() {
           onSendOtp={async (email) => {
             const response = await sendEmailOtp({
               email,
-              purpose: "FORGOT_PASSWORD",
+              purpose: "CHANGE_EMAIL_CURRENT",
             });
             if (!response.success) {
-              throw new Error(response.message);
+              throw new Error(response.error?.message || response.message);
             }
           }}
           onVerifyOtp={async ({ email, otp }) => {
             const response = await verifyEmailOtp({
               email,
               otp,
-              purpose: "FORGOT_PASSWORD",
+              purpose: "CHANGE_EMAIL_CURRENT",
             });
             if (!response.success) {
-              throw new Error(response.message);
+              throw new Error(response.error?.message || response.message);
             }
             return true;
           }}
-          // in onSubmit -> after verifing form Update.jsx file
-          onSubmit={async ({ newEmail }) => {
-            const response = await sendEmailOtp({ 
-              email: newEmail,
+          onSendNewOtp={async (email) => {
+            const response = await sendEmailOtp({
+              email,
               purpose: "CHANGE_EMAIL",
             });
             if (!response.success) {
-              throw new Error(response.message || "Failed to send email OTP.");
+              throw new Error(
+                response.error?.message ||
+                response.message ||
+                "Failed to send email OTP."
+              );
             }
-            toast.success("Verification OTP sent to your new email!");
+          }}
+          onVerifyNewOtp={async ({ email, otp }) => {
+            const response = await verifyEmailOtp({
+              email,
+              otp,
+              purpose: "CHANGE_EMAIL",
+            });
+            if (!response.success) {
+              throw new Error(
+                response.error?.message ||
+                response.message ||
+                "OTP verification failed."
+              );
+            }
+            return true;
+          }}
+          onSubmit={async ({ newEmail }) => {
+            const response = await changeEmail(newEmail);
+            if (!response.success) {
+              throw new Error(
+                response.error?.message ||
+                response.message ||
+                "Failed to update email."
+              );
+            }
+            setCurrentUser((user) => ({ ...user, email: newEmail }));
+            toast.success("Email updated successfully!");
             return true;
           }}
         />

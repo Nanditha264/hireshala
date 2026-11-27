@@ -509,3 +509,170 @@ test("payment-order controller includes the configured public key", async (t) =>
     keyId: "rzp_public_key",
   });
 });
+
+// ---------------------------------------------------------------------------
+// The price the candidate saw must be the price that is charged
+// ---------------------------------------------------------------------------
+
+const stubOrderFlow = (t, plans) => {
+  stub(t, Candidate, "findOne", async () => ({ _id: CANDIDATE_ID }));
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getCareerGuidancePricing",
+    async () => pricing(plans),
+  );
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "getConsultationDetailsById",
+    async () => ({ _id: CONSULTATION_ID }),
+  );
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "updateConsultationPlan",
+    async (_id, _candidateId, plan) => ({ _id: CONSULTATION_ID, ...plan }),
+  );
+
+  const orders = [];
+  stub(t, paymentService, "createPaymentOrder", async (options) => {
+    orders.push(options);
+    return { id: "order-x" };
+  });
+  return orders;
+};
+
+test("an order is refused, and nothing is charged, when the admin changed the price after the candidate saw it", async (t) => {
+  const orders = stubOrderFlow(t, { oneMonth: { price: "349" } });
+
+  await assert.rejects(
+    () => careerGuidanceService.createPaymentOrder(CONSULTATION_ID, "oneMonth", USER_ID, 299),
+    (error) => {
+      assert.equal(error.statusCode, 409);
+      assert.equal(error.code, "PRICE_CHANGED");
+      assert.match(error.message, /changed to ₹349/);
+      return true;
+    },
+  );
+  assert.equal(orders.length, 0);
+});
+
+test("an order is created when the price the candidate saw is still the current price", async (t) => {
+  const orders = stubOrderFlow(t, { oneMonth: { price: "349" } });
+
+  await careerGuidanceService.createPaymentOrder(CONSULTATION_ID, "oneMonth", USER_ID, 349);
+
+  assert.equal(orders.length, 1);
+  assert.equal(orders[0].amount, 349);
+});
+
+test("a request without the seen price still works, as older pages send none", async (t) => {
+  const orders = stubOrderFlow(t, { oneMonth: { price: "349" } });
+
+  await careerGuidanceService.createPaymentOrder(CONSULTATION_ID, "oneMonth", USER_ID);
+  await careerGuidanceService.createPaymentOrder(CONSULTATION_ID, "oneMonth", USER_ID, null);
+
+  assert.equal(orders.length, 2);
+});
+
+test("a refused price change does not touch the saved consultation plan", async (t) => {
+  stubOrderFlow(t, { oneMonth: { price: "349" } });
+  const saved = [];
+  stub(
+    t,
+    careerGuidanceRepository.default,
+    "updateConsultationPlan",
+    async (...args) => {
+      saved.push(args);
+      return { _id: CONSULTATION_ID };
+    },
+  );
+
+  await assert.rejects(
+    () => careerGuidanceService.createPaymentOrder(CONSULTATION_ID, "oneMonth", USER_ID, 299),
+    { statusCode: 409 },
+  );
+  assert.equal(saved.length, 0);
+});
+
+test("the payment-order controller passes the seen price on and reports a price change with its code", async (t) => {
+  const { default: ApiError } = await import("../src/utils/apiError.util.js");
+  const received = [];
+  stub(t, careerGuidanceService, "createPaymentOrder", async (...args) => {
+    received.push(args);
+    throw new ApiError(409, "The price of this plan has changed to ₹349.", "PRICE_CHANGED");
+  });
+
+  const response = {
+    statusCode: null,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+
+  await careerGuidanceController.createPaymentOrder(
+    {
+      user: { id: USER_ID },
+      body: { consultationId: CONSULTATION_ID, planId: "oneMonth", expectedAmount: 299 },
+    },
+    response,
+  );
+
+  assert.deepEqual(received[0], [CONSULTATION_ID, "oneMonth", USER_ID, 299]);
+  assert.equal(response.statusCode, 409);
+  assert.deepEqual(response.body, {
+    success: false,
+    message: "The price of this plan has changed to ₹349.",
+    code: "PRICE_CHANGED",
+  });
+});
+
+test("an error without a code is reported without one", async (t) => {
+  const { default: ApiError } = await import("../src/utils/apiError.util.js");
+  stub(t, careerGuidanceService, "createPaymentOrder", async () => {
+    throw new ApiError(404, "Selected Career Support plan is unavailable.");
+  });
+
+  const response = {
+    body: null,
+    status() {
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    },
+  };
+
+  await careerGuidanceController.createPaymentOrder(
+    { user: { id: USER_ID }, body: { consultationId: CONSULTATION_ID, planId: "oneMonth" } },
+    response,
+  );
+
+  assert.deepEqual(response.body, {
+    success: false,
+    message: "Selected Career Support plan is unavailable.",
+  });
+});
+
+test("the seen price in a payment-order request must be a positive number", () => {
+  const base = { consultationId: "64b000000000000000000001", planId: "oneMonth" };
+
+  assert.equal(runValidator(validatePaymentOrder, { body: base }), undefined);
+  assert.equal(runValidator(validatePaymentOrder, { body: { ...base, expectedAmount: 299 } }), undefined);
+
+  for (const expectedAmount of ["299", 0, -5, Number.POSITIVE_INFINITY]) {
+    assert.equal(
+      runValidator(validatePaymentOrder, { body: { ...base, expectedAmount } }).statusCode,
+      400,
+      `expectedAmount ${String(expectedAmount)} should be rejected`,
+    );
+  }
+});

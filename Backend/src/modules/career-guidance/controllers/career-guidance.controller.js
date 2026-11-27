@@ -5,6 +5,7 @@ const sendError = (res, error, fallbackStatus) =>
   res.status(error.statusCode || fallbackStatus).json({
     success: false,
     message: error.message,
+    ...(error.code ? { code: error.code } : {}),
   });
 
 const createConsultationDetails = async (req, res) => {
@@ -65,7 +66,7 @@ const getCareerGuidancePlans = async (req, res) => {
 
 const createPaymentOrder = async (req, res) => {
   try {
-    const { consultationId, planId } = req.body;
+    const { consultationId, planId, expectedAmount } = req.body;
     const userId = req.user.id;
 
     if (!consultationId || !planId) {
@@ -76,7 +77,12 @@ const createPaymentOrder = async (req, res) => {
     }
 
     const order =
-      await careerGuidanceService.createPaymentOrder(consultationId, planId, userId);
+      await careerGuidanceService.createPaymentOrder(
+        consultationId,
+        planId,
+        userId,
+        expectedAmount,
+      );
 
     return res.status(200).json({
       success: true,

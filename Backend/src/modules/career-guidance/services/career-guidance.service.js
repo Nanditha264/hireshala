@@ -40,7 +40,7 @@ const getCareerGuidancePlans = async () => {
   return buildCareerGuidancePlans(pricing);
 };
 
-const createPaymentOrder = async (consultationId, planId, userId) => {
+const createPaymentOrder = async (consultationId, planId, userId, expectedAmount) => {
   const candidate = await getCandidateProfile(userId);
   const consultation = await careerGuidanceRepository.getConsultationDetailsById(
     consultationId,
@@ -57,6 +57,20 @@ const createPaymentOrder = async (consultationId, planId, userId) => {
 
   if (!selectedPlan) {
     throw new ApiError(404, "Selected Career Support plan is unavailable.");
+  }
+
+  // The admin may have changed the price after the candidate opened the page. Never
+  // charge a different amount than the one they agreed to: stop and show the new price.
+  if (
+    expectedAmount !== undefined &&
+    expectedAmount !== null &&
+    Number(expectedAmount) !== Number(selectedPlan.price)
+  ) {
+    throw new ApiError(
+      409,
+      `The price of this plan has changed to ₹${Number(selectedPlan.price).toLocaleString("en-IN")}. Please review the new price and try again.`,
+      "PRICE_CHANGED",
+    );
   }
 
   const order = await paymentService.createPaymentOrder({

@@ -6,12 +6,12 @@ import toast from "react-hot-toast";
 import doodleGirl from "../../../assets/images/Doodle girl.svg";
 import LeftPanel from "../CandidateLogin/components/LeftPanel";
 import { sendOtpHandler, verifyOtpHandler } from "../../../services/constants/constantServices";
-import { candidateSignup } from "../../../services/candidate/candidate-auth/candidate-authentication";
+import { candidateLogin, candidateSignup } from "../../../services/candidate/candidate-auth/candidate-authentication";
 
 
 const OTP_LENGTH = 6;
-const OTP_EXPIRY_SECONDS = 300;
-const RESEND_COOLDOWN_SECONDS = 9;
+const OTP_EXPIRY_SECONDS = 600;
+const RESEND_COOLDOWN_SECONDS = 60;
 const OTP_POSITION_KEYS = Array.from({ length: OTP_LENGTH }, (_, i) => `position-${i}`);
 
 function OtpInput({
@@ -220,14 +220,23 @@ export default function CandidateVerification() {
           
           if (signupResult.success) {
             console.log("✅ [CANDIDATE VERIFICATION] Account created successfully!");
-            
+
+            // Establish authenticated session only when registering in this signup page session
+            const loginResult = await candidateLogin({
+              email: signupData.email,
+              password: signupData.password,
+            });
+
             // Clear temporary data
             sessionStorage.removeItem('pendingCandidateSignup');
-            
-            toast.success("Account created successfully! You can now login.");
-            
-            // Redirect to login page
-            navigate("/candidate-login");
+
+            if (loginResult.success) {
+              toast.success("Account created successfully!");
+              navigate("/student/dashboard", { replace: true });
+            } else {
+              toast.success("Account created successfully! You can now login.");
+              navigate("/candidate-login");
+            }
           } else {
             console.error("❌ [CANDIDATE VERIFICATION] Signup failed:", signupResult.message);
             toast.error(signupResult.message || "Failed to create account. Please try signing up again.");

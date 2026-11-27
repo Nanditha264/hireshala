@@ -58,6 +58,7 @@ describe("ConsultationForm full coverage", () => {
       planId: "oneMonth",
       name: "One Month",
       price: "₹349",
+      priceAmount: 349,
     };
     const onSuccess = vi.fn().mockResolvedValue(undefined);
     createConsultationDetails.mockResolvedValue({
@@ -96,7 +97,8 @@ describe("ConsultationForm full coverage", () => {
       emailAddress: "john@example.com",
       goalsAndChallenges: "Looking for career transition advice.",
     });
-    expect(createPaymentOrder).toHaveBeenCalledWith("c123", "oneMonth");
+    // The price the candidate was looking at is sent along, so the server can refuse a stale one.
+    expect(createPaymentOrder).toHaveBeenCalledWith("c123", "oneMonth", 349);
 
     const failedHandler = razorpayOn.mock.calls.find(
       ([eventName]) => eventName === "payment.failed",
@@ -185,6 +187,68 @@ describe("ConsultationForm full coverage", () => {
     fillValidForm();
     fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(expectedMessage);
+  });
+
+  describe("when the admin changed the price after the page loaded", () => {
+    const stalePlan = { planId: "oneMonth", name: "One Month", price: "₹299", priceAmount: 299 };
+
+    beforeEach(() => {
+      createConsultationDetails.mockResolvedValue({
+        success: true,
+        data: { data: { _id: "c123" } },
+      });
+      window.Razorpay = vi.fn(function () {
+        this.open = vi.fn();
+        this.on = vi.fn();
+      });
+    });
+
+    it("shows the new price message, refreshes the plans and starts no payment", async () => {
+      const onPriceChanged = vi.fn();
+      createPaymentOrder.mockResolvedValue({
+        success: false,
+        message: "The price of this plan has changed to ₹349. Please review the new price and try again.",
+        error: { code: "PRICE_CHANGED" },
+      });
+
+      render(<ConsultationForm selectedPlan={stalePlan} onPriceChanged={onPriceChanged} />);
+      fillValidForm();
+      fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/changed to ₹349/i);
+      expect(onPriceChanged).toHaveBeenCalledTimes(1);
+      expect(window.Razorpay).not.toHaveBeenCalled();
+    });
+
+    it("does not refresh the plans for any other payment error", async () => {
+      const onPriceChanged = vi.fn();
+      createPaymentOrder.mockResolvedValue({
+        success: false,
+        message: "Selected Career Support plan is unavailable.",
+        error: { code: "NO_CODE" },
+      });
+
+      render(<ConsultationForm selectedPlan={stalePlan} onPriceChanged={onPriceChanged} />);
+      fillValidForm();
+      fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/unavailable/i);
+      expect(onPriceChanged).not.toHaveBeenCalled();
+    });
+
+    it("still shows the message when the page gave no refresh callback", async () => {
+      createPaymentOrder.mockResolvedValue({
+        success: false,
+        message: "The price of this plan has changed to ₹349.",
+        error: { code: "PRICE_CHANGED" },
+      });
+
+      render(<ConsultationForm selectedPlan={stalePlan} />);
+      fillValidForm();
+      fireEvent.click(screen.getByRole("button", { name: /proceed to payment/i }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/changed to ₹349/i);
+    });
   });
 
   it("reports failed payment verification", async () => {

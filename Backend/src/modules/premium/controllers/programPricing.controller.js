@@ -28,6 +28,10 @@ export const getProgramPricingController = asyncHandler(
       (a, b) => (programOrder[a.key] || 99) - (programOrder[b.key] || 99)
     );
 
+    // Prices are edited by the admin at any time. Never let a browser or a proxy
+    // keep an old copy, or students would keep seeing the previous price.
+    res.set("Cache-Control", "no-store");
+
     return res.status(200).json(
       new ApiResponse(
         200,

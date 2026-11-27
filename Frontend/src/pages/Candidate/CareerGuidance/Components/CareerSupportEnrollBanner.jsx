@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import ConsultationForm from "./ConsultationForm";
 
-const CareerSupportEnrollBanner = ({ selectedPlan, onEnrollSuccess }) => {
+const CareerSupportEnrollBanner = ({ selectedPlan, onEnrollSuccess, onPriceChanged }) => {
   const [showModal, setShowModal] = useState(false);
 
   const bannerText =
@@ -78,6 +78,7 @@ const CareerSupportEnrollBanner = ({ selectedPlan, onEnrollSuccess }) => {
             <ConsultationForm
               selectedPlan={selectedPlan}
               onSuccess={onEnrollSuccess}
+              onPriceChanged={onPriceChanged}
             />
           </div>
         </div>

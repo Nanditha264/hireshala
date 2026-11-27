@@ -1,9 +1,9 @@
-﻿import ApiError from "./apiError.util.js";
+import ApiError from "./apiError.util.js";
 import { getRedisClient } from "../config/redis.config.js";
 import { OTP_PURPOSE } from "../constants/otp.constant.js";
 
 const OTP_TTL = 5 * 60; // 5 minutes for other OTP purposes
-const REGISTER_OTP_TTL = 5 * 60; // 5 minutes for registration
+const REGISTER_OTP_TTL = 10 * 60; // 10 minutes for registration
 const MAX_OTP_ATTEMPTS = 5;
 
 /**
@@ -187,6 +187,37 @@ export const deleteOtp = async (
   await redis.del(key);
 
   return true;
+};
+
+export const consumeVerifiedOtps = async (emailPurposePairs) => {
+  const redis = getRedisClient();
+
+  if (!redis?.isOpen) {
+    throw new ApiError(503, "Redis service is unavailable");
+  }
+
+  const keys = emailPurposePairs.map(({ email, purpose }) =>
+    getOtpKey(email, purpose)
+  );
+  const result = await redis.eval(
+    `
+      for _, key in ipairs(KEYS) do
+        local value = redis.call("GET", key)
+        if not value then
+          return 0
+        end
+        local ok, otpData = pcall(cjson.decode, value)
+        if not ok or not otpData.isVerified then
+          return 0
+        end
+      end
+      redis.call("DEL", unpack(KEYS))
+      return 1
+    `,
+    { keys, arguments: [] }
+  );
+
+  return result === 1;
 };
 
 /**
