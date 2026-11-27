@@ -1,9 +1,9 @@
-﻿import ApiError from "./apiError.util.js";
+import ApiError from "./apiError.util.js";
 import { getRedisClient } from "../config/redis.config.js";
 import { OTP_PURPOSE } from "../constants/otp.constant.js";
 
 const OTP_TTL = 5 * 60; // 5 minutes for other OTP purposes
-const REGISTER_OTP_TTL = 5 * 60; // 5 minutes for registration
+const REGISTER_OTP_TTL = 10 * 60; // 10 minutes for registration
 const MAX_OTP_ATTEMPTS = 5;
 
 /**

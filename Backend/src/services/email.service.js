@@ -26,8 +26,8 @@ export const sendMail = async ({ to, subject, html, text, attachments = [] }) =>
   return result;
 };
 
-export const sendOtpEmail = async (to, otp) => {
-  const template = otpTemplate(otp);
+export const sendOtpEmail = async (to, otp, expiryMinutes = 5) => {
+  const template = otpTemplate(otp, expiryMinutes);
 
   return sendMail({
     to,

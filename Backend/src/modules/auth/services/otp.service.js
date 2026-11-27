@@ -93,8 +93,10 @@ export const sendOtp = async ({ email, phone, purpose }) => {
       console.log("Purpose:", purpose);
       console.log("==============================");
     } else {
+      const expiryMinutes = purpose === OTP_PURPOSE.REGISTER ? 10 : 5;
+
       // Run email sending in background
-      sendOtpEmail(identifier, otp).catch((err) => {
+      sendOtpEmail(identifier, otp, expiryMinutes).catch((err) => {
         logger.error("Failed to send OTP email in background", {
           email: identifier,
           error: err.message,
