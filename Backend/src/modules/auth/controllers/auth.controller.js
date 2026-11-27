@@ -17,9 +17,12 @@ import {
 import jwtConfig from "../../../config/jwt.config.js";
 
 import ApiResponse from "../../../utils/apiResponse.util.js";
+import ApiError from "../../../utils/apiError.util.js";
 import asyncHandler from "../../../utils/asyncHandler.util.js";
 import { changePasswordService } from "../services/changepassword.service.js";
 import { changeEmailService } from "../services/changeemail.service.js";
+import { OTP_PURPOSE } from "../../../constants/otp.constant.js";
+import { getOtp } from "../../../utils/otpRedis.util.js";
 
 // ===============================
 // Register Controller
@@ -32,6 +35,22 @@ import { changeEmailService } from "../services/changeemail.service.js";
 
 export const sendOtpController = asyncHandler(async (req, res) => {
   const { email, phone, purpose } = req.body;
+
+  if (purpose === OTP_PURPOSE.CHANGE_EMAIL_CURRENT) {
+    if (email.toLowerCase().trim() !== req.user.email.toLowerCase().trim()) {
+      throw new ApiError(403, "Current email does not match the account");
+    }
+  }
+
+  if (purpose === OTP_PURPOSE.CHANGE_EMAIL) {
+    const currentOtp = await getOtp(
+      req.user.email,
+      OTP_PURPOSE.CHANGE_EMAIL_CURRENT,
+    );
+    if (!currentOtp?.isVerified) {
+      throw new ApiError(400, "Verify your current email before requesting a new email OTP");
+    }
+  }
 
   await sendOtp({
     email,
@@ -73,6 +92,24 @@ export const loginController = asyncHandler(async (req, res) => {
 // ===============================
 
 export const verifyOtp = asyncHandler(async (req, res) => {
+  const { email, purpose } = req.body;
+
+  if (purpose === OTP_PURPOSE.CHANGE_EMAIL_CURRENT) {
+    if (email.toLowerCase().trim() !== req.user.email.toLowerCase().trim()) {
+      throw new ApiError(403, "Current email does not match the account");
+    }
+  }
+
+  if (purpose === OTP_PURPOSE.CHANGE_EMAIL) {
+    const currentOtp = await getOtp(
+      req.user.email,
+      OTP_PURPOSE.CHANGE_EMAIL_CURRENT,
+    );
+    if (!currentOtp?.isVerified) {
+      throw new ApiError(400, "Verify your current email before verifying the new email OTP");
+    }
+  }
+
   const result = await verifyOtpService(req.body);
 
   return res

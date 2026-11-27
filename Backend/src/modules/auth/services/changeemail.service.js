@@ -8,8 +8,7 @@ import {
 } from "../repositories/auth.repository.js";
 
 import {
-    getOtp,
-    deleteOtp
+    consumeVerifiedOtps
 } from "../../../utils/otpRedis.util.js";
 
 
@@ -23,6 +22,10 @@ export const changeEmailService = async (userId, newEmail) => {
         throw new ApiError(404, "User not found");
     }
 
+    if (newEmail === user.email.toLowerCase().trim()) {
+        throw new ApiError(400, "New email must be different from the current email");
+    }
+
     // Check whether new email is already registered
     const emailExists = await findUserByEmailWithoutPassword(newEmail);
 
@@ -30,26 +33,35 @@ export const changeEmailService = async (userId, newEmail) => {
         throw new ApiError(409, "Email already registered");
     }
 
-    // Check OTP verified for NEW email
-    const otpRecord = await getOtp(
-        newEmail,
-        OTP_PURPOSE.CHANGE_EMAIL
-    );
+    const otpRecordsConsumed = await consumeVerifiedOtps([
+        {
+            email: user.email,
+            purpose: OTP_PURPOSE.CHANGE_EMAIL_CURRENT,
+        },
+        {
+            email: newEmail,
+            purpose: OTP_PURPOSE.CHANGE_EMAIL,
+        },
+    ]);
 
-    if (!otpRecord?.isVerified) {
+    if (!otpRecordsConsumed) {
         throw new ApiError(
             400,
-            "Please verify OTP for your new email first"
+            "Please verify the OTPs sent to your current and new email addresses first"
         );
     }
 
-    await updateEmail(userId, newEmail);
-
-    // Delete OTP for NEW email
-    await deleteOtp(
-        newEmail,
-        OTP_PURPOSE.CHANGE_EMAIL
-    );
+    try {
+        const updatedUser = await updateEmail(userId, newEmail);
+        if (!updatedUser) {
+            throw new ApiError(404, "User not found");
+        }
+    } catch (error) {
+        if (error.code === 11000) {
+            throw new ApiError(409, "Email already registered");
+        }
+        throw error;
+    }
 
     return true;
 };

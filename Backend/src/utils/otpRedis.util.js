@@ -189,6 +189,37 @@ export const deleteOtp = async (
   return true;
 };
 
+export const consumeVerifiedOtps = async (emailPurposePairs) => {
+  const redis = getRedisClient();
+
+  if (!redis?.isOpen) {
+    throw new ApiError(503, "Redis service is unavailable");
+  }
+
+  const keys = emailPurposePairs.map(({ email, purpose }) =>
+    getOtpKey(email, purpose)
+  );
+  const result = await redis.eval(
+    `
+      for _, key in ipairs(KEYS) do
+        local value = redis.call("GET", key)
+        if not value then
+          return 0
+        end
+        local ok, otpData = pcall(cjson.decode, value)
+        if not ok or not otpData.isVerified then
+          return 0
+        end
+      end
+      redis.call("DEL", unpack(KEYS))
+      return 1
+    `,
+    { keys, arguments: [] }
+  );
+
+  return result === 1;
+};
+
 /**
  * Get remaining OTP TTL in seconds.
  */

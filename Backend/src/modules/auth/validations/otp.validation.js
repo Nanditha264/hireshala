@@ -5,7 +5,7 @@ export const sendOtpSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .email("Please provide a valid email address.")
+    .pipe(z.email({ error: "Please provide a valid email address." }))
     .optional(),
 
   phone: z
@@ -19,6 +19,7 @@ export const sendOtpSchema = z.object({
       "REGISTER",
       "LOGIN",
       "FORGOT_PASSWORD",
+      "CHANGE_EMAIL_CURRENT",
       "CHANGE_EMAIL",
       "PHONE_VERIFICATION",
     ],
@@ -32,6 +33,14 @@ export const sendOtpSchema = z.object({
   (data) => !!data.email || !!data.phone,
   {
     message: "Provide at least one of email or phone.",
+    path: ["email"],
+  }
+).refine(
+  (data) =>
+    !["CHANGE_EMAIL_CURRENT", "CHANGE_EMAIL"].includes(data.purpose) ||
+    !!data.email,
+  {
+    message: "Email is required for email change verification.",
     path: ["email"],
   }
 );

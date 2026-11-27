@@ -38,7 +38,20 @@ import {
 import {
     googleLoginSchema
 } from "../validations/google.validation.js";
+import { OTP_PURPOSE } from "../../../constants/otp.constant.js";
 
+const authenticateChangeEmailOtp = (req, res, next) => {
+    if (
+        [
+            OTP_PURPOSE.CHANGE_EMAIL_CURRENT,
+            OTP_PURPOSE.CHANGE_EMAIL,
+        ].includes(req.body?.purpose)
+    ) {
+        return authMiddleware(req, res, next);
+    }
+
+    return next();
+};
 
 const router = express.Router();
 
@@ -84,6 +97,7 @@ const router = express.Router();
  *                   - REGISTER
  *                   - LOGIN
  *                   - FORGOT_PASSWORD
+ *                   - CHANGE_EMAIL_CURRENT
  *                   - CHANGE_EMAIL
  *                   - PHONE_VERIFICATION
  *                 example: REGISTER
@@ -103,6 +117,7 @@ const router = express.Router();
 router.post(
     "/send-otp",
     validate(sendOtpSchema),
+    authenticateChangeEmailOtp,
     sendOtpController
 );
 
@@ -154,6 +169,7 @@ router.post(
 router.post(
     "/verify-otp",
     validate(verifyOtpSchema),
+    authenticateChangeEmailOtp,
     verifyOtp
 );
 /**
@@ -603,7 +619,7 @@ router.patch(
  * /api/v1/auth/change-email:
  *   patch:
  *     summary: Change user email
- *     description: Update email after verifying old email OTP
+ *     description: Update email after verifying OTPs for the current and new email addresses
  *     tags: [Auth]
  *     security:
  *       - bearerAuth: []

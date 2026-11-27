@@ -7,7 +7,7 @@ export const verifyOtpSchema = z.object({
         .string()
         .trim()
         .toLowerCase()
-        .email("Invalid email format")
+        .pipe(z.email({ error: "Invalid email format" }))
         .optional(),
 
     phone: z
@@ -28,6 +28,7 @@ export const verifyOtpSchema = z.object({
             "REGISTER",
             "LOGIN",
             "FORGOT_PASSWORD",
+            "CHANGE_EMAIL_CURRENT",
             "CHANGE_EMAIL",
             "PHONE_VERIFICATION"
         ])
@@ -36,6 +37,14 @@ export const verifyOtpSchema = z.object({
     (data) => !!data.email || !!data.phone,
     {
         message: "Provide at least one of email or phone.",
+        path: ["email"],
+    }
+).refine(
+    (data) =>
+        !["CHANGE_EMAIL_CURRENT", "CHANGE_EMAIL"].includes(data.purpose) ||
+        !!data.email,
+    {
+        message: "Email is required for email change verification.",
         path: ["email"],
     }
 );
