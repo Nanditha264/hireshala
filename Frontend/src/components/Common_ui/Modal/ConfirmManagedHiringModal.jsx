@@ -24,7 +24,7 @@ import {
   createManagedPaymentOrder,
   verifyManagedPayment,
 } from "../../../services/candidate/managedPaymentApi";
-import { loadRazorpay, dismissRazorpayCheckout } from "../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../utils/helper/loadRazorpay";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
 const formatRupees = (value) =>
@@ -114,6 +114,7 @@ export default function ConfirmManagedHiringModal({
   const loadQuote = useCallback(async ({ reset = false } = {}) => {
     if (reset) {
       setPendingVerification(null);
+      setActiveOrder(null);
       setQuote(null);
     }
     if (!targetId) {
@@ -307,13 +308,14 @@ export default function ConfirmManagedHiringModal({
     finishSuccess();
   };
 
-  const handleContinueAndPay = async () => {
+  const handleContinueAndPay = async ({ forceNewOrder = false } = {}) => {
     if (isBusyRef.current) return;
 
-    if (pendingVerification) {
+    if (pendingVerification && !forceNewOrder) {
       await verifyCheckoutResult(pendingVerification);
       return;
     }
+    if (forceNewOrder) setPendingVerification(null);
 
     if (quote?.alreadyApplied) {
       toast.success("You have already applied for this opportunity.");
@@ -327,28 +329,38 @@ export default function ConfirmManagedHiringModal({
 
     setIsSubmitting(true);
     try {
-      const orderResult = await createManagedPaymentOrder({
-        opportunityType: targetType,
-        opportunityId: targetId,
-      });
-      const order = orderResult?.data?.data || orderResult?.data;
+      let order = forceNewOrder ? null : activeOrder;
+      if (!order?.id || String(order.id).startsWith("order_sim_")) {
+        const orderResult = await createManagedPaymentOrder({
+          opportunityType: targetType,
+          opportunityId: targetId,
+        });
+        order = orderResult?.data?.data || orderResult?.data;
 
-      if (!orderResult.success || !order?.id) {
-        toast.error(orderResult?.message || "Could not start the payment. Please try again.");
-        void loadQuote();
+        if (!orderResult.success || !order?.id) {
+          toast.error(orderResult?.message || "Could not start the payment. Please try again.");
+          void loadQuote();
+          setIsSubmitting(false);
+          return;
+        }
+
+        setActiveOrder(order);
+      }
+
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (shouldUseApprovalBypass(order, razorpayKey)) {
         setIsSubmitting(false);
+        setShowApprovalModal(true);
         return;
       }
 
-      setActiveOrder(order);
-
       const sdkLoaded = await loadRazorpay();
-      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
-
-      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+      if (sdkLoaded && razorpayKey && window.Razorpay) {
         let checkoutInstance = null;
+        let paymentFailed = false;
 
         const closeGatewayAndShowApproval = () => {
+          paymentFailed = true;
           dismissRazorpayCheckout(checkoutInstance);
           setIsSubmitting(false);
           setShowApprovalModal(true);
@@ -366,6 +378,9 @@ export default function ConfirmManagedHiringModal({
             contact: "9999999999",
             email: "candidate@hireshala.com",
           },
+          // Return control to the app after a failed attempt so the
+          // Payment Process Approval prompt can be shown.
+          retry: { enabled: false },
           theme: { color: "#0047BA" },
           handler: (checkoutResult) => {
             dismissRazorpayCheckout(checkoutInstance);
@@ -377,7 +392,8 @@ export default function ConfirmManagedHiringModal({
             confirm_close: false,
             ondismiss: () => {
               if (!isMountedRef.current) return;
-              closeGatewayAndShowApproval();
+              setIsSubmitting(false);
+              if (!paymentFailed) setActiveOrder(null);
             },
           },
         });
@@ -746,7 +762,12 @@ export default function ConfirmManagedHiringModal({
       {/* Payment Credentials & Approval Modal */}
       <PaymentApprovalModal
         isOpen={showApprovalModal}
-        onClose={() => setShowApprovalModal(false)}
+        onClose={() => {
+          setShowApprovalModal(false);
+          setActiveOrder(null);
+          setPendingVerification(null);
+          void handleContinueAndPay({ forceNewOrder: true });
+        }}
         amount={quote?.amount}
         formattedAmount={feeLabel}
         title={`Application Fee: ${roleTitle}`}
@@ -754,6 +775,7 @@ export default function ConfirmManagedHiringModal({
         candidateName={dynamicUserName}
         onConfirmPayment={handleApprovePayment}
         isSubmitting={isBusy}
+        cancelLabel="No, Try Again"
       />
     </div>
   );

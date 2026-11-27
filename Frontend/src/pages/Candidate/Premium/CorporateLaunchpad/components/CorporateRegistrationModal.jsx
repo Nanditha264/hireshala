@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { loadRazorpay, dismissRazorpayCheckout } from "../../../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../../../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
   verifyCareerLaunchpadPayment,
@@ -64,10 +64,15 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
 
       setActiveOrder(order);
 
-      const sdkLoaded = await loadRazorpay();
       const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (shouldUseApprovalBypass(order, razorpayKey)) {
+        setIsSubmitting(false);
+        setShowPaymentConfirm(true);
+        return;
+      }
 
-      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+      const sdkLoaded = await loadRazorpay();
+      if (sdkLoaded && razorpayKey && window.Razorpay) {
         let razorpayInstance = null;
 
         const closeGatewayAndShowApproval = () => {
@@ -87,7 +92,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
           modal: {
             confirm_close: false,
             ondismiss: () => {
-              closeGatewayAndShowApproval();
+              setIsSubmitting(false);
             },
           },
           handler: async (razorpayResponse) => {
@@ -257,7 +262,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
 
         <PaymentApprovalModal
           isOpen={showPaymentConfirm}
-          onClose={() => setShowPaymentConfirm(false)}
+          onClose={() => {
+            setShowPaymentConfirm(false);
+            setActiveOrder(null);
+          }}
           amount={totalAmount}
           title={programName}
           subtitle="HireShala Corporate Launchpad"

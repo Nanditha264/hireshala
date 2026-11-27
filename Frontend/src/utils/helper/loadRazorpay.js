@@ -65,11 +65,7 @@ export const loadRazorpay = () => {
   return loadingPromise;
 };
 
-/**
- * Closes Razorpay checkout instance and cleanly purges lingering containers,
- * ensuring failure screens (e.g. international card restriction) are immediately
- * replaced by the approval confirmation dialog.
- */
+/** Close the checkout through Razorpay's SDK and let it manage its iframe. */
 export const dismissRazorpayCheckout = (checkoutInstance) => {
   try {
     if (checkoutInstance && typeof checkoutInstance.close === "function") {
@@ -78,14 +74,22 @@ export const dismissRazorpayCheckout = (checkoutInstance) => {
   } catch (err) {
     console.warn("Failed to close Razorpay checkout instance:", err);
   }
+};
 
-  try {
-    const containers = document.querySelectorAll(
-      ".razorpay-container, [id^='razorpay'], iframe[src*='razorpay']"
-    );
-    containers.forEach((el) => el.remove());
-    document.body.style.overflow = "";
-  } catch (err) {
-    console.warn("Failed to remove Razorpay containers:", err);
-  }
+/**
+ * Returns true ONLY when the backend could not reach Razorpay at all and
+ * returned a simulated order (order_sim_*), or when there is literally no
+ * key configured.
+ *
+ * rzp_test_* keys are REAL Razorpay test-mode keys — they open the full
+ * credential entry screen (Cards / Netbanking / UPI).  Do NOT bypass them.
+ * payment.failed fires immediately in test mode; that is what triggers the
+ * PaymentApprovalModal, not the bypass path.
+ */
+export const shouldUseApprovalBypass = (order = {}, keyId = "") => {
+  const orderId = String(order?.id || "");
+  const resolvedKey = String(keyId || "");
+  // Bypass only when no Razorpay key is configured at all, or the backend
+  // fell back to a simulated order because it couldn't reach Razorpay.
+  return !resolvedKey || orderId.startsWith("order_sim_");
 };

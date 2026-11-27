@@ -10,6 +10,7 @@ export default function PaymentApprovalModal({
   onConfirmPayment,
   isSubmitting = false,
   currency = "₹",
+  cancelLabel = "No, Cancel",
 }) {
   if (!isOpen) return null;
 
@@ -19,6 +20,9 @@ export default function PaymentApprovalModal({
     <div
       className="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200"
       style={{ zIndex: 2147483647 }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !isSubmitting) onClose?.();
+      }}
     >
       <div className="relative w-full max-w-[420px] bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-150 text-center animate-in zoom-in-95 duration-200 font-sans">
         <button
@@ -77,7 +81,7 @@ export default function PaymentApprovalModal({
             onClick={onClose}
             className="flex-1 h-11 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center disabled:opacity-50"
           >
-            No, Cancel
+            {cancelLabel}
           </button>
           <button
             type="button"

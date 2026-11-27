@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2, Crown, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { loadRazorpay, dismissRazorpayCheckout } from "../../../utils/helper/loadRazorpay";
+import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../utils/helper/loadRazorpay";
 import usePremiumOpportunityPrice, { formatRupees } from "../../../hooks/usePremiumOpportunityPrice";
 import {
   getPremiumOpportunityQuote,
@@ -31,6 +31,9 @@ export default function PremiumApplyModal({
 
   useEffect(() => {
     if (!isOpen) return;
+
+    setActiveOrder(null);
+    setShowPaymentConfirm(false);
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -80,7 +83,7 @@ export default function PremiumApplyModal({
   const alreadyPaid = quote?.alreadyPaid;
   const alreadyApplied = quote?.alreadyApplied;
 
-  const handlePayment = async () => {
+  const handlePayment = async ({ forceNewOrder = false } = {}) => {
     if (isSubmitting || !opportunityId) return;
 
     if (alreadyApplied) {
@@ -98,28 +101,38 @@ export default function PremiumApplyModal({
 
     setIsSubmitting(true);
     try {
-      const orderResp = await createPremiumOpportunityOrder({
-        opportunityType: String(opportunityType).toUpperCase(),
-        opportunityId,
-      });
+      let order = forceNewOrder ? null : activeOrder;
+      if (!order?.id || String(order.id).startsWith("order_sim_")) {
+        const orderResp = await createPremiumOpportunityOrder({
+          opportunityType: String(opportunityType).toUpperCase(),
+          opportunityId,
+        });
 
-      const order = orderResp?.data?.data || orderResp?.data;
+        order = orderResp?.data?.data || orderResp?.data;
 
-      if (!orderResp?.data?.success && !order?.id) {
-        throw new Error(
-          orderResp?.data?.message || "Could not initiate payment. Please try again."
-        );
+        if (!orderResp?.data?.success && !order?.id) {
+          throw new Error(
+            orderResp?.data?.message || "Could not initiate payment. Please try again."
+          );
+        }
+
+        setActiveOrder(order);
       }
 
-      setActiveOrder(order);
+      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
+      if (shouldUseApprovalBypass(order, razorpayKey)) {
+        setIsSubmitting(false);
+        setShowPaymentConfirm(true);
+        return;
+      }
 
       const sdkLoaded = await loadRazorpay();
-      const razorpayKey = order.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID;
-
-      if (sdkLoaded && razorpayKey && !String(order.id).startsWith("order_sim_") && window.Razorpay) {
+      if (sdkLoaded && razorpayKey && window.Razorpay) {
         let razorpayInstance = null;
+        let paymentFailed = false;
 
         const closeGatewayAndShowApproval = () => {
+          paymentFailed = true;
           dismissRazorpayCheckout(razorpayInstance);
           setIsSubmitting(false);
           setShowPaymentConfirm(true);
@@ -132,11 +145,15 @@ export default function PremiumApplyModal({
           name: "Hireshala",
           description: `Premium Opportunity Fee - ${opportunityTitle}`,
           order_id: order.id,
+          // Return control to the app after a failed attempt so the
+          // Payment Process Approval prompt can be shown.
+          retry: { enabled: false },
           theme: { color: "#0046BD" },
           modal: {
             confirm_close: false,
             ondismiss: () => {
-              closeGatewayAndShowApproval();
+              setIsSubmitting(false);
+              if (!paymentFailed) setActiveOrder(null);
             },
           },
           handler: async (razorpayResponse) => {
@@ -385,13 +402,18 @@ export default function PremiumApplyModal({
 
         <PaymentApprovalModal
           isOpen={showPaymentConfirm}
-          onClose={() => setShowPaymentConfirm(false)}
+          onClose={() => {
+            setShowPaymentConfirm(false);
+            setActiveOrder(null);
+            void handlePayment({ forceNewOrder: true });
+          }}
           amount={amount}
           formattedAmount={formattedAmount}
           title={`Application Fee: ${opportunityTitle}`}
           subtitle={companyName}
           onConfirmPayment={handleConfirmPaymentYes}
           isSubmitting={isSubmitting}
+          cancelLabel="No, Try Again"
         />
       </dialog>
     </div>
