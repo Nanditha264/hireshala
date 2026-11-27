@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { X, ArrowRight, Loader2, Crown, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { loadRazorpay, dismissRazorpayCheckout } from "../../../utils/helper/loadRazorpay";
+import usePremiumOpportunityPrice, { formatRupees } from "../../../hooks/usePremiumOpportunityPrice";
 import {
   getPremiumOpportunityQuote,
   createPremiumOpportunityOrder,
@@ -24,6 +25,9 @@ export default function PremiumApplyModal({
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
   const [quote, setQuote] = useState(null);
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const { amount: livePrice } = usePremiumOpportunityPrice();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -36,17 +40,22 @@ export default function PremiumApplyModal({
       void Promise.resolve().then(() => {
         if (cancelled) return;
         setLoadingQuote(true);
+        setQuoteFailed(false);
         getPremiumOpportunityQuote({
           opportunityType: String(opportunityType).toUpperCase(),
           opportunityId,
         })
           .then((res) => {
-            if (!cancelled && res?.data?.data) {
+            if (cancelled) return;
+            if (res?.data?.data) {
               setQuote(res.data.data);
+            } else {
+              setQuoteFailed(true);
             }
           })
           .catch((err) => {
             console.error("Failed to fetch premium opportunity quote:", err);
+            if (!cancelled) setQuoteFailed(true);
           })
           .finally(() => {
             if (!cancelled) {
@@ -60,12 +69,14 @@ export default function PremiumApplyModal({
       cancelled = true;
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, opportunityId, opportunityType]);
+  }, [isOpen, opportunityId, opportunityType, quoteAttempt]);
 
   if (!isOpen) return null;
 
-  const amount = quote?.amount != null ? Number(quote.amount) : 199;
-  const formattedAmount = `₹${amount.toLocaleString("en-IN")}`;
+  // The server's quote is the fee that will be charged. Until it arrives, show the fee the
+  // admin has set; if neither is known, show nothing instead of a made-up number.
+  const amount = quote?.amount != null ? Number(quote.amount) : livePrice;
+  const formattedAmount = amount === null ? "—" : formatRupees(amount);
   const alreadyPaid = quote?.alreadyPaid;
   const alreadyApplied = quote?.alreadyApplied;
 
@@ -258,6 +269,18 @@ export default function PremiumApplyModal({
             )}
           </div>
         </div>
+        {amount === null && !loadingQuote && (
+          <p className="mt-2 text-xs text-slate-600">
+            {quoteFailed ? "We could not load the fee. " : "The fee is not available yet. "}
+            <button
+              type="button"
+              onClick={() => setQuoteAttempt((attempt) => attempt + 1)}
+              className="font-semibold text-[#0046BD] underline cursor-pointer"
+            >
+              Try again
+            </button>
+          </p>
+        )}
       </>
     );
   };
@@ -344,7 +367,7 @@ export default function PremiumApplyModal({
           <button
             type="button"
             onClick={handlePayment}
-            disabled={isSubmitting || loadingQuote}
+            disabled={isSubmitting || loadingQuote || (amount === null && !alreadyPaid && !alreadyApplied)}
             className="w-full flex items-center justify-center gap-2 bg-[#0046BD] hover:bg-[#003796] active:scale-[0.99] text-white font-bold px-5 py-3 rounded-full shadow-[0_4px_14px_rgba(0,70,189,0.25)] hover:shadow-[0_6px_20px_rgba(0,70,189,0.35)] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {buttonContent}

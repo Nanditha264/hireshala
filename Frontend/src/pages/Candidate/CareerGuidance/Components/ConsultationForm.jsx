@@ -18,7 +18,7 @@ import {
 } from "../../../../services/candidate/careerGuidanceApi";
 import { loadRazorpay } from "../../../../utils/helper/loadRazorpay";
 
-const ConsultationForm = ({ selectedPlan, onSuccess }) => {
+const ConsultationForm = ({ selectedPlan, onSuccess, onPriceChanged }) => {
   const [formData, setFormData] = useState({
     fullName: "",
     mobile: "",
@@ -151,8 +151,11 @@ const handlePayment = async () => {
     const paymentResponse = await createPaymentOrder(
       consultationId,
       selectedPlan.planId,
+      selectedPlan.priceAmount,
     );
     if (!paymentResponse.success) {
+      // The admin changed the price after this page loaded: show the new price, charge nothing.
+      if (paymentResponse.error?.code === "PRICE_CHANGED") onPriceChanged?.();
       throw new Error(paymentResponse.message || "Could not start your payment.");
     }
 

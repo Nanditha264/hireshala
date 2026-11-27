@@ -7,13 +7,14 @@ import {
   } from "lucide-react";
   import { useNavigate } from "react-router-dom";
   import useProgramPricing from "../../../../hooks/useProgramPricing";
+  import usePremiumOpportunityPrice from "../../../../hooks/usePremiumOpportunityPrice";
   const ForCandidates = () => {
     const navigate = useNavigate();
     const { premiumOpportunity, careerSupport } = useProgramPricing();
 
-    const premiumPrice = premiumOpportunity?.price != null
-      ? `₹${Number(premiumOpportunity.price).toLocaleString("en-IN")}`
-      : "₹199";
+    // The fee the admin has set. Empty while it is loading or switched off,
+    // so the card never shows a made-up price.
+    const { formatted: premiumPrice } = usePremiumOpportunityPrice();
 
     const premiumDescription =
       premiumOpportunity?.description?.trim() ||
@@ -125,9 +126,11 @@ import {
                     <User className="h-5 w-5" />
                   </div>
   
-                  <span className="rounded-md bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
-                    {premiumPrice}
-                  </span>
+                  {premiumPrice && (
+                    <span className="rounded-md bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800">
+                      {premiumPrice}
+                    </span>
+                  )}
                 </div>
   
                 <h3 className="text-lg font-bold text-slate-900">

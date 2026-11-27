@@ -24,12 +24,16 @@ async function getCareerGuidancePlans() {
   }
 }
 
-async function createPaymentOrder(consultationId, planId) {
+// `expectedAmount` is the price the candidate is looking at. The server refuses to
+// create the order if the admin has changed it since, instead of charging another amount.
+async function createPaymentOrder(consultationId, planId, expectedAmount) {
   try {
-    const response = await PrivateApi.post("/career-guidance/payment/order", {
-      consultationId,
-      planId,
-    });
+    const body = { consultationId, planId };
+    if (Number.isFinite(expectedAmount) && expectedAmount > 0) {
+      body.expectedAmount = expectedAmount;
+    }
+
+    const response = await PrivateApi.post("/career-guidance/payment/order", body);
 
     return ApiResponseMessage.success(response.data);
   } catch (err) {

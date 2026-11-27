@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import toast from "react-hot-toast";
 import MentorshipSpotlight from "./Components/MentorshipSpotlight";
 import CareerSupportPlanCards from "./Components/CareerSupportPlanCards";
 import { buildDynamicPlans } from "./Components/careerSupportPlans";
@@ -10,6 +11,10 @@ import {
   getMyBooking,
   getCareerDashboardData,
 } from "../../../services/candidate/careerGuidanceApi";
+import { subscribeToPricingUpdates } from "../../../hooks/useProgramPricing";
+
+const pickDefaultPlan = (plans) =>
+  plans.find((plan) => plan.planId === "oneYear") || plans[0] || null;
 
 const CareerGuidance = () => {
   const [isEnrolled, setIsEnrolled] = useState(false);
@@ -65,11 +70,7 @@ const CareerGuidance = () => {
 
         if (!isMounted) return;
         setPlans(dynamicPlans);
-        setSelectedPlan(
-          dynamicPlans.find((plan) => plan.planId === "oneYear") ||
-            dynamicPlans[0] ||
-            null,
-        );
+        setSelectedPlan(pickDefaultPlan(dynamicPlans));
         setIsEnrolled(isPaid && isPlanActive);
       } catch (error) {
         console.error("Failed to load Career Support:", error);
@@ -89,6 +90,50 @@ const CareerGuidance = () => {
       isMounted = false;
     };
   }, [reloadCount]);
+
+  // Re-reads the plans only. The candidate keeps their selected plan, which now shows
+  // its latest price, and the list follows plans the admin switches on or off.
+  const refreshPlans = useCallback(async () => {
+    try {
+      const response = await getCareerGuidancePlans();
+      const apiPlans = response.data?.data;
+      if (!response.success || !Array.isArray(apiPlans)) return; // keep what is on screen
+
+      const nextPlans = buildDynamicPlans(apiPlans);
+      setPlans(nextPlans);
+      setSelectedPlan(
+        (current) =>
+          nextPlans.find((plan) => plan.planId === current?.planId) ||
+          pickDefaultPlan(nextPlans),
+      );
+    } catch (error) {
+      console.error("Could not refresh Career Support plans:", error);
+    }
+  }, []);
+
+  // While the plans are on screen, keep their prices up to date.
+  const showsPlans = !isEnrolled && !isLoading && !loadError;
+  useEffect(() => {
+    if (!showsPlans) return undefined;
+    return subscribeToPricingUpdates(() => void refreshPlans());
+  }, [showsPlans, refreshPlans]);
+
+  // Tell the candidate when the plan they are looking at changes price.
+  const quotedPlan = useRef(null);
+  useEffect(() => {
+    const previous = quotedPlan.current;
+    if (
+      previous &&
+      selectedPlan &&
+      previous.planId === selectedPlan.planId &&
+      previous.amount !== selectedPlan.priceAmount
+    ) {
+      toast(`The price of ${selectedPlan.name} is now ${selectedPlan.price}.`);
+    }
+    quotedPlan.current = selectedPlan
+      ? { planId: selectedPlan.planId, amount: selectedPlan.priceAmount }
+      : null;
+  }, [selectedPlan]);
 
   if (isEnrolled) {
     return <CareerSupportDashboard />;
@@ -148,6 +193,7 @@ const CareerGuidance = () => {
             <CareerSupportEnrollBanner
               selectedPlan={selectedPlan}
               onEnrollSuccess={() => setReloadCount((count) => count + 1)}
+              onPriceChanged={refreshPlans}
             />
           )}
         </main>

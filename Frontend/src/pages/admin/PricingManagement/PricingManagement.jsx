@@ -8,7 +8,7 @@ import {
   getAdminPricingModels,
   updateAdminPricingModel,
 } from "../../../services/programPricing.service";
-import { fetchProgramPricingData } from "../../../hooks/useProgramPricing";
+import { announceProgramPricingChange } from "../../../hooks/useProgramPricing";
 
 const PROGRAM_KEYS = {
   internshipProgram: "INTERNSHIP_PROGRAM",
@@ -241,7 +241,7 @@ export default function PricingControls() {
           const payload = buildApiPayload(sectionId, updatedSection);
 
           await updateAdminPricingModel(pricingId, payload);
-          void fetchProgramPricingData(true);
+          announceProgramPricingChange();
 
           setPricingData((prev) => ({
             ...prev,
@@ -287,7 +287,7 @@ export default function PricingControls() {
           await updateAdminPricingModel(pricingId, {
             isActive: nextAvailability,
           });
-          void fetchProgramPricingData(true);
+          announceProgramPricingChange();
         }
 
         setPricingData((prev) => {

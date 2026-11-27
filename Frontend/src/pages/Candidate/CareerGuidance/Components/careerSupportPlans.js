@@ -29,6 +29,7 @@ export const buildDynamicPlans = (apiPlans) => {
         planId,
         name: plan.name || plan.planName || `${duration} Career Support`,
         price: formattedPrice,
+        priceAmount: price,
         billingText: durationMonths === 1 ? "/month" : "/plan",
         journeyText: `${durationMonths}-month`,
         accessTitle: `${duration} Access`,
