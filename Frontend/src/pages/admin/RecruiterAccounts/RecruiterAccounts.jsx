@@ -201,7 +201,7 @@ export default function RecruiterAccountStatus() {
     }
 
     const savedStatus = res.data?.data?.accountStatus || backendStatus;
-    const uiStatus = toUiRecruiterStatus(savedStatus);
+    const uiStatus = toUiRecruiterStatus(savedStatus, current?.profileCompleted);
     if (current) {
       showUpdatedRow({ ...current, status: uiStatus, accountStatus: savedStatus });
     }
@@ -225,7 +225,12 @@ export default function RecruiterAccountStatus() {
       const saved = res.data?.data || {};
       showUpdatedRow({
         ...current,
-        ...toUiAccessFields(saved.accessStatus, saved.accessReason, current.accountStatus),
+        ...toUiAccessFields(
+          saved.accessStatus,
+          saved.accessReason,
+          current.accountStatus,
+          current.profileCompleted
+        ),
       });
     }
 

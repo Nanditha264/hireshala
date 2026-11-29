@@ -34,9 +34,51 @@ export const matchesStatus = (recruiter, statusFilter) => {
   return STATUS_MATCHERS[statusFilter]((recruiter.status || '').toLowerCase());
 };
 
-// Equality filter with an "all" sentinel (used for location and company size).
+// Equality filter with an "all" sentinel (used for location).
 const matchesChoice = (value, filter, allLabel) =>
   filter === allLabel || value === filter;
+
+const normalizeSizeText = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(/\bemployees?\b/g, '')
+    .replace(/\s+/g, '')
+    .trim();
+
+const parseSizeRange = (norm) => {
+  const rangeMatch = /^(\d+)-(\d+)$/.exec(norm);
+  if (rangeMatch) {
+    return { min: Number(rangeMatch[1]), max: Number(rangeMatch[2]) };
+  }
+  const plusMatch = /^(\d+)\+$/.exec(norm);
+  if (plusMatch) {
+    return { min: Number(plusMatch[1]), max: Infinity };
+  }
+  const singleMatch = /^(\d+)$/.exec(norm);
+  if (singleMatch) {
+    const n = Number(singleMatch[1]);
+    return { min: n, max: n };
+  }
+  return null;
+};
+
+export const matchesCompanySize = (value, filter) => {
+  if (!filter || filter === ALL_COMPANY_SIZES) return true;
+  const normVal = normalizeSizeText(value);
+  const normFilter = normalizeSizeText(filter);
+  if (!normVal) return false;
+  if (normVal === normFilter) return true;
+
+  const valRange = parseSizeRange(normVal);
+  const filterRange = parseSizeRange(normFilter);
+  if (!valRange || !filterRange) return false;
+
+  if (filterRange.max === Infinity) {
+    return valRange.min >= filterRange.min;
+  }
+  return valRange.min === filterRange.min && valRange.max === filterRange.max;
+};
 
 /** Inclusive YYYY-MM-DD range on the account creation date. */
 export const matchesCreationDate = (recruiter, startDate, endDate) => {
@@ -89,7 +131,7 @@ export const filterRecruiters = (recruiters, filters, now = new Date()) => {
     (recruiter) =>
       matchesStatus(recruiter, statusFilter) &&
       matchesChoice(recruiter.location, locationFilter, ALL_LOCATIONS) &&
-      matchesChoice(recruiter.companySize, sizeFilter, ALL_COMPANY_SIZES) &&
+      matchesCompanySize(recruiter.companySize, sizeFilter) &&
       matchesCreationDate(recruiter, startDate, endDate) &&
       matchesLastLogin(recruiter, lastLoginFilter, now) &&
       matchesSearch(recruiter, search)

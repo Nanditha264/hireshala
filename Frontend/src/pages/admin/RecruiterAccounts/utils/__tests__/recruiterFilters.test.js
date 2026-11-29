@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   filterRecruiters,
   formatDate,
+  matchesCompanySize,
   matchesCreationDate,
   matchesLastLogin,
   matchesSearch,
@@ -174,5 +175,22 @@ describe('filterRecruiters', () => {
 
   it('defaults to the real current date', () => {
     expect(filterRecruiters(list, defaults)).toHaveLength(3);
+  });
+});
+
+describe('matchesCompanySize', () => {
+  it('matches across hyphen, en-dash, and missing employees suffix', () => {
+    expect(matchesCompanySize('11-50', '11–50 employees')).toBe(true);
+    expect(matchesCompanySize('11-50 employees', '11–50 employees')).toBe(true);
+    expect(matchesCompanySize('11–50 employees', '11–50 employees')).toBe(true);
+    expect(matchesCompanySize('500+', '500+ employees')).toBe(true);
+    expect(matchesCompanySize('501-1000', '500+ employees')).toBe(true);
+    expect(matchesCompanySize('1000+ employees', '500+ employees')).toBe(true);
+  });
+
+  it('rejects non-matching or empty sizes when a specific filter is selected', () => {
+    expect(matchesCompanySize('11-50', '51–200 employees')).toBe(false);
+    expect(matchesCompanySize('', '11–50 employees')).toBe(false);
+    expect(matchesCompanySize('', 'All company sizes')).toBe(true);
   });
 });

@@ -25,7 +25,10 @@ const row = (overrides = {}) => ({
 describe('recruiter status mapping', () => {
   it('maps backend statuses to UI labels', () => {
     expect(toUiRecruiterStatus('under_review')).toBe('Pending Verification');
+    expect(toUiRecruiterStatus('under_review', true)).toBe('Pending Verification');
+    expect(toUiRecruiterStatus('under_review', false)).toBe('Incomplete Profile');
     expect(toUiRecruiterStatus('approved')).toBe('Verified');
+    expect(toUiRecruiterStatus('approved', false)).toBe('Verified');
     expect(toUiRecruiterStatus('rejected')).toBe('Rejected');
     expect(toUiRecruiterStatus('on_hold')).toBe('Pending Verification');
   });
@@ -69,6 +72,11 @@ describe('mapBackendRecruiter', () => {
 
   it('falls back to the personal email when there is no company email', () => {
     expect(mapBackendRecruiter(row({ companyEmail: null })).email).toBe('asha@gmail.com');
+  });
+
+  it('shows Incomplete Profile when profileCompleted is false and Pending Verification when true', () => {
+    expect(mapBackendRecruiter(row({ profileCompleted: false })).status).toBe('Incomplete Profile');
+    expect(mapBackendRecruiter(row({ profileCompleted: true })).status).toBe('Pending Verification');
   });
 
   it('never produces undefined text fields used by search and CSV export', () => {

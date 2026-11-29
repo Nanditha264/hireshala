@@ -45,12 +45,15 @@ const getInitials = (text) =>
  * the UI. A blacklisted recruiter is listed under "Blacklist"; any other state
  * keeps the verification status the recruiter already had.
  */
-export const toUiAccessFields = (accessState, reason, accountStatus) => {
+export const toUiAccessFields = (accessState, reason, accountStatus, profileCompleted) => {
   const state = accessState || "active";
   const closed = state !== "active";
 
   return {
-    status: state === "blacklisted" ? "Blacklist" : toUiRecruiterStatus(accountStatus),
+    status:
+      state === "blacklisted"
+        ? "Blacklist"
+        : toUiRecruiterStatus(accountStatus, profileCompleted),
     accessStatus: closed ? "Blocked" : "Not blocked",
     accessBlocked: closed,
     accessState: state,
@@ -61,8 +64,14 @@ export const toUiAccessFields = (accessState, reason, accountStatus) => {
 export const toBackendRecruiterStatus = (uiStatus) =>
   lookup(UI_TO_BACKEND_STATUS, String(uiStatus || "").trim().toLowerCase());
 
-export const toUiRecruiterStatus = (backendStatus) =>
-  lookup(BACKEND_TO_UI_STATUS, backendStatus) || BACKEND_TO_UI_STATUS.under_review;
+export const toUiRecruiterStatus = (backendStatus, profileCompleted) => {
+  const mapped =
+    lookup(BACKEND_TO_UI_STATUS, backendStatus) || BACKEND_TO_UI_STATUS.under_review;
+  if (mapped === "Pending Verification" && profileCompleted === false) {
+    return "Incomplete Profile";
+  }
+  return mapped;
+};
 
 /**
  * Convert one row of GET /admin/recruiters into the shape the Recruiter
@@ -88,13 +97,19 @@ export const mapBackendRecruiter = (item) => {
     accountCreationDate: toDateOnly(item.joiningDate || item.accountCreated),
     lastLogin: toDateTime(item.lastLogin),
     accountStatus: item.accountStatus || "under_review",
+    profileCompleted: item.profileCompleted,
     designation: item.designation || "",
     location: item.location || "",
     companySize: item.companySize || "",
     website: item.website || "",
     headquarters: item.headquarters || "",
     industry: item.industry || "",
-    ...toUiAccessFields(item.accessStatus, item.accessReason, item.accountStatus),
+    ...toUiAccessFields(
+      item.accessStatus,
+      item.accessReason,
+      item.accountStatus,
+      item.profileCompleted
+    ),
   };
 };
 
