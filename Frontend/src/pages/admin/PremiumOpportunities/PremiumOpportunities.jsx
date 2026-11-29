@@ -178,7 +178,7 @@ export default function PremiumOpportunities() {
     ];
 
     const rows = paginatedOpportunities.map((op, idx) => [
-    const rows = opportunities.map((op, idx) => [
+    
       idx + 1,
       op.jobId,
       op.profile,
