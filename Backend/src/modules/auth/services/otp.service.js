@@ -76,9 +76,9 @@ const logPhoneOtp = (otp, identifier, purpose) => {
   console.log("==============================");
 };
 
-const sendEmailChangeOtp = async (identifier, otp, purpose) => {
+const sendEmailChangeOtp = async (identifier, otp, purpose, expiryMinutes) => {
   try {
-    await sendOtpEmail(identifier, otp);
+    await sendOtpEmail(identifier, otp, expiryMinutes);
   } catch (error) {
     try {
       await deleteOtp(identifier, purpose);
@@ -98,25 +98,31 @@ const sendEmailChangeOtp = async (identifier, otp, purpose) => {
   logger.info("OTP sent successfully", { purpose });
 };
 
-const deliverOtp = async ({ identifier, isPhoneOtp, otp, purpose }) => {
+const deliverOtp = async ({ identifier, isPhoneOtp, otp, purpose, expiryMinutes }) => {
   if (isPhoneOtp) {
     logPhoneOtp(otp, identifier, purpose);
     return;
   }
 
   if (isEmailChangePurpose(purpose)) {
-    await sendEmailChangeOtp(identifier, otp, purpose);
+    await sendEmailChangeOtp(identifier, otp, purpose, expiryMinutes);
     return;
   }
 
-  sendOtpEmail(identifier, otp).catch((error) => {
+  sendOtpEmail(identifier, otp, expiryMinutes).catch((error) => {
     logger.error("Failed to send OTP email in background", {
       purpose,
       error: error.message,
     });
   });
 
-  logger.info("OTP generated successfully", { purpose });
+  console.log("==============================");
+  console.log("Generated OTP:", otp);
+  console.log("Email:", identifier);
+  console.log("Purpose:", purpose);
+  console.log("==============================");
+
+  logger.info("OTP generated successfully", { email: identifier, purpose });
 };
 
 export const sendOtp = async ({ email, phone, purpose }) => {
@@ -144,41 +150,8 @@ export const sendOtp = async ({ email, phone, purpose }) => {
       isVerified: false,
     });
 
-    // Phone OTP
-    if (isPhoneOtp) {
-      logger.info(
-        `[SMS MOCK] Phone OTP generated successfully: ${otp} for ${identifier}`,
-      );
-
-      // Development mode only
-      console.log("==============================");
-      console.log("Generated Phone OTP:", otp);
-      console.log("Phone:", identifier);
-      console.log("Purpose:", purpose);
-      console.log("==============================");
-    } else {
-      const expiryMinutes = purpose === OTP_PURPOSE.REGISTER ? 10 : 5;
-
-      // Run email sending in background
-      sendOtpEmail(identifier, otp, expiryMinutes).catch((err) => {
-        logger.error("Failed to send OTP email in background", {
-          email: identifier,
-          error: err.message,
-        });
-      });
-
-      // Development mode only
-      console.log("==============================");
-      console.log("Generated OTP:", otp);
-      console.log("Email:", identifier);
-      console.log("Purpose:", purpose);
-      console.log("==============================");
-
-      logger.info("OTP generated successfully", {
-        email: identifier,
-        purpose,
-      });
-    }
+    const expiryMinutes = purpose === OTP_PURPOSE.REGISTER ? 10 : 5;
+    await deliverOtp({ identifier, isPhoneOtp, otp, purpose, expiryMinutes });
 
     return true;
   } catch (error) {
