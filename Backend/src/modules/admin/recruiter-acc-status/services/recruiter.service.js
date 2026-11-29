@@ -69,6 +69,8 @@ export const getRecruiters = async ({
 
     accountStatus: recruiter.accountStatus || "under_review",
 
+    profileCompleted: Boolean(recruiter.profileCompleted),
+
     accessStatus: accessOf(recruiter._id).status,
 
     accessReason: accessOf(recruiter._id).reason,
