@@ -18,6 +18,7 @@ export default defineConfig({
       "src/services/admin/CollegeEnquiryModal.jsx",
       "src/pages/admin/CollegeTpoEnquiries/**",
       "src/pages/Candidate/Dashboard/**",
+      "src/pages/Candidate/Premium/CorporateLaunchpad/components/CorporateRegistrationModal.jsx",
     ],
       exclude: [
         "**/__tests__/**",

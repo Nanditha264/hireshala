@@ -158,6 +158,9 @@ function PremiumProgramSection({
               pathname.includes(subLink.to) ||
               (subLink.to.includes("internship-program") &&
                 (pathname.includes("internship-program") ||
+                pathname.includes(subLink.to) ||
+              (subLink.to.includes("corporate-launchpad") &&
+                pathname.includes("corporate-launchpad")) ||
                   pathname.includes("/student/internship-enrollment")));
 
             return (
@@ -192,12 +195,14 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     path.includes("/internship-program") ||
     path.includes("/student/premium/internship-program") ||
     path.includes("/candidate/premium/internship-program");
+    path.includes("/candidate/premium/internship-program") ||
+    path.includes("/corporate-launchpad");
 
   const isPremiumTheme =
     path.includes("/internship-program") ||
     path.includes("/student/premium/internship-program/apply") ||
     path.includes("/candidate/premium/internship-program/apply") ||
-    path.includes("/student/go-premium/corporate-launchpad") ||
+    path.includes("corporate-launchpad") ||
     path.includes("/student/internship-enrollment");
 
   const [disabledModalState, setDisabledModalState] = React.useState({
@@ -232,6 +237,8 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
       path.includes("/internship-program") ||
       path.includes("/student/premium/internship-program") ||
       path.includes("/candidate/premium/internship-program");
+      path.includes("/candidate/premium/internship-program") ||
+      path.includes("/corporate-launchpad");
     if (isPrem) {
       setIsGoPremiumOpen(true);
     } else {

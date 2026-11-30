@@ -1,13 +1,67 @@
 import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, ArrowRight, Loader2 } from "lucide-react";
+// import { X, ArrowRight, Loader2 } from "lucide-react";
+import {Loader2} from "lucide-react"
 import toast from "react-hot-toast";
+import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
 import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../../../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
   verifyCareerLaunchpadPayment,
 } from "../../../../../services/student/corporateLaunchpadPayment.service";
+
+const LAUNCHPAD_PROFILES = {
+  "Full-Stack Software Engineer": {
+    pills: ["12 Months", "Hybrid / On-site", "Bengaluru, Pune, Hyderabad"],
+    overview:
+      "Hybrid and on-site deployment across Bengaluru, Pune, and Hyderabad partner engineering teams. Includes intensive full-stack training followed by guaranteed 60-day deployment.",
+    eligibility: "B.Tech / B.E., BCA, MCA, B.Sc CS/IT (2024–2026 graduates & working professionals).",
+  },
+  "Backend & Cloud Engineer": {
+    pills: ["12 Months", "On-site", "Bengaluru, Hyderabad, Delhi NCR"],
+    overview:
+      "On-site placement across Bengaluru, Hyderabad, and Delhi NCR technology hubs. Covers scalable APIs, databases, cloud deployment, and production system architecture.",
+    eligibility: "B.Tech / B.E. (CS/IT/ECE), MCA, M.Sc Computer Science.",
+  },
+  "Data Analytics & AI Engineer": {
+    pills: ["12 Months", "Hybrid / Remote", "Pan India & Mumbai"],
+    overview:
+      "Hybrid roles in Mumbai and Bengaluru alongside select Pan India remote cohorts. Focuses on SQL, Python analytics, BI dashboards, and applied ML pipelines.",
+    eligibility: "B.Tech, B.Sc, BCA, B.Com, MBA (Analytics) or quantitative backgrounds.",
+  },
+  "Product & Business Analyst": {
+    pills: ["12 Months", "Hybrid / On-site", "Bengaluru, Mumbai, Pune"],
+    overview:
+      "Hybrid and on-site deployment across Bengaluru, Mumbai, and Pune product teams. Covers requirement gathering, agile sprint execution, user metrics, and stakeholder delivery.",
+    eligibility: "Any Graduate, BBA, B.Tech, MBA (0–2 years experience).",
+  },
+  "Human Resources & Talent Partner": {
+    pills: ["12 Months", "On-site / Hybrid", "Bhopal, Indore, Delhi NCR"],
+    overview:
+      "On-site and hybrid roles based out of Bhopal, Indore, and Delhi NCR corporate offices. Covers end-to-end tech recruitment, HR operations, onboarding, and employee engagement.",
+    eligibility: "BBA, MBA (HR), B.Com, or any graduate with strong communication skills.",
+  },
+};
+
+const CANDIDATE_TYPES = ["Student", "Fresher", "Experienced"];
+
+const inputCls =
+  "w-full px-4 py-2.5 text-sm bg-slate-50 text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-[#083D9B] focus:ring-2 focus:ring-[#083D9B]/15 transition";
+const errCls = "text-[11.5px] font-medium text-rose-600 mt-1";
+
+const isValidEmail = (value) => {
+  const email = value.trim();
+  const at = email.indexOf("@");
+  const dot = email.lastIndexOf(".");
+  return (
+    at > 0 &&
+    !email.slice(at + 1).includes("@") &&
+    dot > at + 1 &&
+    dot < email.length - 1 &&
+    !/\s/.test(email)
+  );
+};
 
 export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
@@ -17,12 +71,56 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
 
   const price = programData?.price != null ? Number(programData.price) : 120000;
   const regFee = programData?.registrationCharge != null ? Number(programData.registrationCharge) : 1000;
-  const totalAmount = price + regFee;
+  
+    // Only the registration charge is payable now; it is adjusted against the program fee
+  const totalAmount = regFee;
+  const remainingFee = Math.max(0, price - regFee);
 
   const formattedTotal = `₹${totalAmount.toLocaleString("en-IN")}`;
   const formattedPrice = `₹${price.toLocaleString("en-IN")}`;
   const formattedReg = `₹${regFee.toLocaleString("en-IN")}`;
+  const formattedRemaining = `₹${remainingFee.toLocaleString("en-IN")}`;
   const programName = programData?.name || "Corporate Launchpad";
+
+    const [form, setForm] = useState({
+    fullName: "",
+    mobileNo: "",
+    emailId: "",
+    candidateType: "",
+    profile: "",
+    terms: false,
+  });
+  const [errors, setErrors] = useState({});
+
+  const setField = (name, value) => {
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: undefined }));
+  };
+
+  const validateForm = () => {
+    const next = {};
+    if (form.fullName.trim().length < 2) next.fullName = "Please enter your full name (minimum 2 characters).";
+    if (!/^[6-9]\d{9}$/.test(form.mobileNo)) next.mobileNo = "Please enter a valid 10-digit Indian mobile number.";
+    if (!isValidEmail(form.emailId)) next.emailId = "Please enter a valid email address.";
+    if (!form.candidateType) next.candidateType = "Please select your candidate type.";
+    if (!LAUNCHPAD_PROFILES[form.profile]) next.profile = "Please select a profile to continue.";
+    if (!form.terms) next.terms = "Please accept the Terms & Conditions to proceed.";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const profileMeta = LAUNCHPAD_PROFILES[form.profile];
+    const prefillName = tokenStorage.getUserName();
+  const prefillEmail = tokenStorage.getUserEmail();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setForm((prev) => ({
+      ...prev,
+      fullName: prev.fullName || prefillName,
+      emailId: prev.emailId || prefillEmail,
+    }));
+  }, [isOpen, prefillName, prefillEmail]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -121,6 +219,11 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     }
   };
 
+    const handleProceed = () => {
+    if (!validateForm()) return;
+    void handlePayment();
+  };
+
   const verifyAndRedirect = async (paymentData) => {
     try {
       const verifyResp = await verifyCareerLaunchpadPayment({
@@ -189,76 +292,233 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
         className="fixed inset-0 bg-slate-950/65 backdrop-blur-sm cursor-default border-0"
         onClick={!isSubmitting ? onClose : undefined}
       />
-      <dialog
+            <dialog
         open
-        className="relative w-full max-w-[520px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70 m-0 z-10"
+        className="relative w-full max-w-2xl bg-white text-slate-900 [color-scheme:light] rounded-3xl p-0 overflow-hidden shadow-2xl border border-slate-200 m-0 z-10"
         aria-labelledby="corporate-enrollment-title"
       >
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EEF4FF] border border-blue-100 text-[#0052CC] font-bold text-[11px] tracking-wider uppercase">
-            CORPORATE LAUNCHPAD
-          </span>
-
+        {/* Header */}
+        <div className="bg-gradient-to-r from-[#062873] to-[#083D9B] px-6 sm:px-8 py-5 text-white flex items-start justify-between gap-4">
+          <div>
+            <h2 id="corporate-enrollment-title" className="text-xl sm:text-2xl font-extrabold tracking-tight">
+              Corporate Launchpad 
+            </h2>
+            <p className="text-xs sm:text-[13px] text-blue-100/90 mt-1">
+              Complete your details to reserve your seat and begin deployment onboarding.
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center disabled:opacity-50 transition-colors"
             aria-label="Close modal"
+            className="shrink-0 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition disabled:opacity-50 cursor-pointer"
           >
-            <X className="w-4 h-4 stroke-[2.5]" />
+            Close
           </button>
         </div>
 
-        <h2
-          id="corporate-enrollment-title"
-          className="font-black text-2xl sm:text-[28px] text-[#0F172A] tracking-[-0.025em] leading-tight mt-5"
-        >
-          Complete Your Registration
-        </h2>
-
-        <p className="mt-3 text-sm text-[#475569] leading-relaxed">
-          Enroll in the <strong className="text-slate-900">{programName}</strong>. Total payment includes the registration fee and program fee.
-        </p>
-
-        {/* Breakdown box */}
-        <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs sm:text-sm">
-          <div className="flex justify-between text-slate-600">
-            <span>Program Fee</span>
-            <span className="font-semibold text-slate-900">{formattedPrice}</span>
+                {/* Fee strip */}
+        <div className="bg-blue-50/90 border-b border-blue-100 px-6 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+              REGISTRATION FEE (PAYABLE NOW)
+            </p>
+            <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
+              <span className="text-base sm:text-lg font-extrabold text-[#083D9B]">{formattedReg}</span>
+              <span className="text-xs font-medium text-slate-600">
+                Adjusted against {formattedPrice} total program fee
+              </span>
+            </div>
           </div>
-          <div className="flex justify-between text-slate-600">
-            <span>Registration Charge</span>
-            <span className="font-semibold text-slate-900">{formattedReg}</span>
-          </div>
-          <div className="border-t border-slate-200 pt-2 flex justify-between font-bold text-slate-900">
-            <span>Total Payable Now</span>
-            <span className="text-[#0052CC] text-base">{formattedTotal}</span>
+
+          <div className="text-left sm:text-right">
+            <span className="inline-block px-3 py-1 rounded-full bg-white border border-blue-200 text-[11.5px] font-semibold text-slate-700">
+              Remaining Fee: {formattedRemaining} (Payable post-selection)
+            </span>
           </div>
         </div>
 
-        <p className="mt-3 text-xs sm:text-sm text-[#64748B] leading-relaxed">
-          After successful payment, you will be redirected to the application form to complete your onboarding details.
-        </p>
+        {/* Form */}
+        <div className="px-6 sm:px-8 py-6 space-y-5 max-h-[55vh] overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="cl-fullName" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Full Name <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="cl-fullName"
+                type="text"
+                value={form.fullName}
+                onChange={(e) => setField("fullName", e.target.value)}
+                placeholder="Enter your full name"
+                className={`${inputCls} ${errors.fullName ? "border-rose-500" : ""}`}
+              />
+              {errors.fullName && <p className={errCls}>{errors.fullName}</p>}
+            </div>
 
-        <button
-          type="button"
-          onClick={handlePayment}
-          disabled={isSubmitting}
-          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full shadow-[0_4px_14px_rgba(0,82,204,0.25)] hover:shadow-[0_6px_20px_rgba(0,82,204,0.35)] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" size={19} />
-              Processing Payment...
-            </>
-          ) : (
-            <>
-              Proceed to Pay {formattedTotal}
-              <ArrowRight size={17} />
-            </>
+            <div>
+              <label htmlFor="cl-mobileNo" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Mobile No <span className="text-rose-600">*</span>
+              </label>
+              <div
+                className={`flex rounded-xl border bg-slate-50 focus-within:bg-white focus-within:border-[#083D9B] focus-within:ring-2 focus-within:ring-[#083D9B]/15 overflow-hidden transition ${
+                  errors.mobileNo ? "border-rose-500" : "border-slate-300"
+                }`}
+              >
+                <span className="px-3.5 py-2.5 text-sm font-semibold text-slate-600 bg-slate-100 border-r border-slate-300 select-none">
+                  +91
+                </span>
+                <input
+                  id="cl-mobileNo"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={form.mobileNo}
+                  onChange={(e) => setField("mobileNo", e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="10-digit mobile number"
+                  className="w-full px-3.5 py-2.5 text-sm text-slate-900 bg-transparent focus:outline-none"
+                />
+              </div>
+              {errors.mobileNo && <p className={errCls}>{errors.mobileNo}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="cl-emailId" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Email ID <span className="text-rose-600">*</span>
+              </label>
+              <input
+                id="cl-emailId"
+                type="email"
+                value={form.emailId}
+                onChange={(e) => setField("emailId", e.target.value)}
+                placeholder="you@example.com"
+                className={`${inputCls} ${errors.emailId ? "border-rose-500" : ""}`}
+              />
+              {errors.emailId && <p className={errCls}>{errors.emailId}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="cl-candidateType" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Candidate Type <span className="text-rose-600">*</span>
+              </label>
+              <div className="relative">
+                <select
+                  id="cl-candidateType"
+                  value={form.candidateType}
+                  onChange={(e) => setField("candidateType", e.target.value)}
+                  className={`${inputCls} appearance-none pr-10 ${errors.candidateType ? "border-rose-500" : ""}`}
+                >
+                  <option value="" disabled>Select candidate type</option>
+                  {CANDIDATE_TYPES.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 border-x-[5px] border-x-transparent border-t-[6px] border-t-slate-600" />
+              </div>
+              {errors.candidateType && <p className={errCls}>{errors.candidateType}</p>}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="cl-profile" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Profile <span className="text-rose-600">*</span>
+            </label>
+            <div className="relative">
+              <select
+                id="cl-profile"
+                value={form.profile}
+                onChange={(e) => setField("profile", e.target.value)}
+                className={`${inputCls} appearance-none pr-10 ${errors.profile ? "border-rose-500" : ""}`}
+              >
+                <option value="" disabled>Choose a Corporate Launchpad profile to view deployment details</option>
+                {Object.keys(LAUNCHPAD_PROFILES).map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 border-x-[5px] border-x-transparent border-t-[6px] border-t-slate-600" />
+            </div>
+            {errors.profile && <p className={errCls}>{errors.profile}</p>}
+          </div>
+
+          {profileMeta && (
+            <div className="bg-[#F8FAFC] border border-slate-200/90 border-l-[3px] border-l-[#0B2E7A] rounded-r-2xl rounded-l-md px-4 sm:px-5 py-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">{form.profile}</h3>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {profileMeta.pills.map((tag, i) => (
+                    <span
+                      key={tag}
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight ${
+                        i === 0
+                          ? "bg-[#0B2E7A] text-white"
+                          : "bg-blue-100/80 text-[#0B2E7A] border border-blue-200/80"
+                      }`}
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="text-xs text-slate-600 leading-relaxed">{profileMeta.overview}</p>
+              <p className="text-[11.5px] font-medium text-slate-500 pt-1 border-t border-slate-200/75">
+                <span className="font-semibold text-slate-700">Eligible:</span> {profileMeta.eligibility}
+              </p>
+            </div>
           )}
-        </button>
+
+          <div>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.terms}
+                onChange={(e) => setField("terms", e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 accent-[#083D9B] cursor-pointer shrink-0"
+              />
+              <span className="text-xs text-slate-600 leading-relaxed">
+                I agree to the Corporate Launchpad <strong className="font-semibold text-slate-800">Terms &amp; Conditions</strong> and
+                understand that <strong className="font-semibold text-slate-800">{formattedReg}</strong> is an adjustable registration
+                charge towards the <strong className="font-semibold text-slate-800">{formattedPrice}</strong> total program fee.
+              </span>
+            </label>
+            {errors.terms && <p className={errCls}>{errors.terms}</p>}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="bg-slate-50 border-t border-slate-200 px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Due Today</p>
+            <p className="text-sm sm:text-base font-extrabold text-slate-950">
+              Registration Charge: <span className="text-[#083D9B]">{formattedTotal}</span>
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isSubmitting}
+              className="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs sm:text-sm transition disabled:opacity-50 cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleProceed}
+              disabled={isSubmitting}
+              className="px-6 py-2.5 rounded-xl bg-[#083D9B] hover:bg-[#062f7a] text-white font-bold text-xs sm:text-sm shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="animate-spin" size={16} />
+                  Processing Payment...
+                </>
+              ) : (
+                <>Proceed to Pay {formattedTotal}</>
+              )}
+            </button>
+          </div>
+        </div>
 
         <PaymentApprovalModal
           isOpen={showPaymentConfirm}
@@ -273,6 +533,8 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
           isSubmitting={isSubmitting}
         />
       </dialog>
+
+      
     </div>
   );
 }
