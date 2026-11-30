@@ -10,6 +10,7 @@ export {
   toBackendStatus,
   formatDisplayDate,
   formatDateISO,
+  formatOpportunityCompensation,
   mapRecruiterApplication,
 } from "./applicationHelper";
 

@@ -92,6 +92,126 @@ export const formatDateISO = (dateStr) => {
   }
 };
 
+const toFiniteNumber = (value) => {
+  if (value === null || value === undefined || value === "") return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+};
+
+const formatRupees = (amount) => `₹${Number(amount).toLocaleString("en-IN")}`;
+
+/**
+ * Formats compensation from the linked job (`package`) or internship (`stipend`, `internshipType`).
+ */
+export const formatOpportunityCompensation = (
+  opportunity,
+  isIntern,
+  fallbackSalary = "",
+) => {
+  const opp = opportunity && typeof opportunity === "object" ? opportunity : {};
+
+  if (isIntern) {
+    if (String(opp.internshipType || "").trim().toLowerCase() === "unpaid") {
+      return "Unpaid";
+    }
+
+    const stipend = opp.stipend;
+    if (stipend !== undefined && stipend !== null && stipend !== "") {
+      if (typeof stipend !== "object") {
+        const str = String(stipend).trim();
+        const num = toFiniteNumber(str);
+        if (num !== null) return num === 0 ? "Unpaid" : `${formatRupees(num)}/month`;
+        return str || fallbackSalary || "";
+      }
+      if (stipend.isNotDisclosed) return "Not Disclosed";
+
+      const min = toFiniteNumber(stipend.min ?? stipend.minCTC);
+      const max = toFiniteNumber(stipend.max ?? stipend.maxCTC);
+
+      if (min === 0 && (max === 0 || max === null)) return "Unpaid";
+      if (min !== null && max !== null && max > 0) {
+        if (min === 0) return `${formatRupees(max)}/month`;
+        if (min === max || max < min) return `${formatRupees(min)}/month`;
+        return `${formatRupees(min)} - ${formatRupees(max)}/month`;
+      }
+      const single =
+        min !== null && min > 0 ? min : max !== null && max > 0 ? max : null;
+      if (single !== null) return `${formatRupees(single)}/month`;
+      return "Not Disclosed";
+    }
+
+    return fallbackSalary || "";
+  }
+
+  const pkg = opp.package;
+  if (pkg !== undefined && pkg !== null && pkg !== "") {
+    if (typeof pkg !== "object") {
+      const str = String(pkg).trim();
+      if (!str || str.toLowerCase() === "not disclosed") return "Not Disclosed";
+      if (str.includes("₹") || str.toLowerCase().includes("lpa")) return str;
+      const num = toFiniteNumber(str);
+      return num !== null && num > 0 ? formatRupees(num) : str;
+    }
+    if (pkg.isNotDisclosed) return "Not Disclosed";
+
+    const min = toFiniteNumber(pkg.minCTC ?? pkg.min);
+    const max = toFiniteNumber(pkg.maxCTC ?? pkg.max);
+
+    if (min !== null && max !== null && max > 0) {
+      if (min === 0) return formatRupees(max);
+      if (min === max || max < min) return formatRupees(min);
+      return `${formatRupees(min)} - ${formatRupees(max)}`;
+    }
+    const single =
+      min !== null && min > 0 ? min : max !== null && max > 0 ? max : null;
+    if (single !== null) return formatRupees(single);
+    return "Not Disclosed";
+  }
+
+  return fallbackSalary || "";
+};
+
+const extractCandidatePhone = (candidateInfo = {}, item = {}) => {
+  const personal = candidateInfo.personal || item.personal || {};
+  return (
+    candidateInfo.phone ||
+    candidateInfo.mobile ||
+    candidateInfo.contactNumber ||
+    personal.contactNumber ||
+    personal.whatsappNumber ||
+    personal.phone ||
+    personal.mobile ||
+    item.phone ||
+    item.mobile ||
+    item.contactNumber ||
+    ""
+  );
+};
+
+const extractCandidateSkills = (candidateInfo = {}, item = {}) => {
+  const rawSkills =
+    (Array.isArray(candidateInfo.skills) && candidateInfo.skills.length > 0
+      ? candidateInfo.skills
+      : null) ||
+    (Array.isArray(candidateInfo.preferences?.skills) &&
+    candidateInfo.preferences.skills.length > 0
+      ? candidateInfo.preferences.skills
+      : null) ||
+    (typeof candidateInfo.skills === "string" && candidateInfo.skills.trim()
+      ? candidateInfo.skills
+      : null) ||
+    item.skills ||
+    [];
+
+  if (Array.isArray(rawSkills)) {
+    return rawSkills
+      .map((s) => (typeof s === "string" ? s : s?.name || s?.label || "").trim())
+      .filter(Boolean)
+      .join(", ");
+  }
+  return typeof rawSkills === "string" ? rawSkills.trim() : "";
+};
+
 /**
  * Maps raw backend application item into standard candidate UI object
  */
@@ -100,20 +220,28 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
 
   const candidateInfo =
     item.candidate || item.candidateId || item.applicant || item.user || {};
-  const jobInfo =
-    item.job ||
-    item.jobId ||
-    item.internship ||
-    item.internshipId ||
-    item.opportunity ||
-    item.opportunityId ||
-    {};
 
   const isIntern =
     item.applicationType === "INTERNSHIP" ||
     Boolean(item.internship) ||
     Boolean(item.internshipId) ||
     (item.type || "").toLowerCase() === "internship";
+
+  const jobInfo = isIntern
+    ? item.internship ||
+      item.internshipId ||
+      item.opportunity ||
+      item.opportunityId ||
+      item.job ||
+      item.jobId ||
+      {}
+    : item.job ||
+      item.jobId ||
+      item.opportunity ||
+      item.opportunityId ||
+      item.internship ||
+      item.internshipId ||
+      {};
 
   const rawStatus = item.status || defaultStatus;
   const normalizedStatus = normalizeStatus(rawStatus);
@@ -139,9 +267,13 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
     item.role ||
     "";
 
-  const displaySalary = jobInfo.package?.maxCTC
-    ? `₹${jobInfo.package.minCTC || 4}–${jobInfo.package.maxCTC} LPA`
-    : item.salary || "";
+  const displaySalary = formatOpportunityCompensation(
+    jobInfo,
+    isIntern,
+    item.salary || "",
+  );
+  const phoneVal = extractCandidatePhone(candidateInfo, item);
+  const skillsVal = extractCandidateSkills(candidateInfo, item);
 
   return {
     id: item._id || item.id || `app-${idx}`,
@@ -149,26 +281,14 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
     candidateId: candidateInfo._id || candidateInfo.id || item.candidateId,
     name: candidateName,
     email: candidateInfo.email || item.email || "",
-    phone:
-      candidateInfo.phone ||
-      candidateInfo.mobile ||
-      item.phone ||
-      item.mobile ||
-      "",
-    mobile:
-      candidateInfo.phone ||
-      candidateInfo.mobile ||
-      item.phone ||
-      item.mobile ||
-      "",
+    phone: phoneVal,
+    mobile: phoneVal,
     location: candidateInfo.location || item.location || "",
     role: roleName,
     department: jobInfo.department || item.department || "",
     type: isIntern ? "Internship" : "Full Time",
     experience: candidateInfo.experience || item.experience || "",
-    skills: Array.isArray(candidateInfo.skills)
-      ? candidateInfo.skills.join(", ")
-      : item.skills || "",
+    skills: skillsVal,
     salary: displaySalary,
     salarySubtext: isIntern ? "Stipend / Month" : "Salary",
     status: normalizedStatus,
@@ -216,14 +336,14 @@ export const mapRecruiterApplication = (item, idx = 0, defaultStatus = "New") =>
             url: formattedUrl || rawResume.url || rawResume.secureUrl || "",
             secureUrl: formattedUrl || rawResume.secureUrl || rawResume.url || "",
             email: candidateInfo.email || item.email || rawResume.email,
-            phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile || rawResume.phone,
+            phone: phoneVal || rawResume.phone,
             location: candidateInfo.location || item.location || rawResume.location,
           }
         : {
             url: formattedUrl,
             secureUrl: formattedUrl,
             email: candidateInfo.email || item.email,
-            phone: candidateInfo.phone || candidateInfo.mobile || item.phone || item.mobile,
+            phone: phoneVal,
             location: candidateInfo.location || item.location,
           };
     })(),

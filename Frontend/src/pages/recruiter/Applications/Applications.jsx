@@ -227,9 +227,27 @@ const Applications = () => {
       const res = await getCandidateApplicationProfile(targetId);
       if (res.success && res.data) {
         const fullProfile = res.data.data || res.data;
+        const detailCandidate = fullProfile.candidate || {};
+        const detailSkills =
+          Array.isArray(detailCandidate.skills) && detailCandidate.skills.length > 0
+            ? detailCandidate.skills.join(", ")
+            : Array.isArray(detailCandidate.preferences?.skills) &&
+                detailCandidate.preferences.skills.length > 0
+              ? detailCandidate.preferences.skills.join(", ")
+              : "";
+        const detailPhone =
+          detailCandidate.phone ||
+          detailCandidate.personal?.contactNumber ||
+          detailCandidate.personal?.whatsappNumber ||
+          "";
+
         setSelectedCandidate((prev) => ({
           ...prev,
           ...fullProfile,
+          phone: detailPhone || prev?.phone || prev?.mobile || "",
+          mobile: detailPhone || prev?.mobile || prev?.phone || "",
+          skills: detailSkills || prev?.skills || "",
+          salary: prev?.salary || "",
           resume: fullProfile.resume || prev?.resume,
           resumeUrl: fullProfile.resume?.url || fullProfile.resume?.secureUrl || prev?.resumeUrl,
         }));

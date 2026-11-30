@@ -13,7 +13,7 @@ import {
   Link2,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { StatusBadge } from "../common";
+import { StatusBadge, formatOpportunityCompensation } from "../common";
 
 const CandidateProfilePanel = ({
   candidate,
@@ -90,24 +90,76 @@ const CandidateProfilePanel = ({
     "";
 
   // Application details
-  const appliedOnDate = candidate.appliedOn || candidate.shortlistedOn || candidate.selectedOn || "";
+  const appliedOnDate = candidate.appliedOn || candidate.appliedDate || candidate.shortlistedOn || candidate.selectedOn || "";
   const profileType = candidate.type || "Full-Time";
+  const isIntern =
+    profileType.toLowerCase().includes("intern") ||
+    candidate.applicationType === "INTERNSHIP" ||
+    Boolean(candidate.internshipId || candidate.internship);
+  const oppInfo = isIntern
+    ? candidate.internship ||
+      candidate.internshipId ||
+      candidate.opportunity ||
+      candidate.opportunityId ||
+      candidate.rawItem?.internship ||
+      candidate.rawItem?.internshipId
+    : candidate.job ||
+      candidate.jobId ||
+      candidate.opportunity ||
+      candidate.opportunityId ||
+      candidate.rawItem?.job ||
+      candidate.rawItem?.jobId;
 
   const stipendOrSalaryValue =
     candidate.salary ||
-    (profileType.toLowerCase().includes("intern") ? "" : "Not applicable");
+    formatOpportunityCompensation(oppInfo, isIntern, "") ||
+    "—";
 
   // Skills
-  const skillsList = Array.isArray(candidate.skills)
-    ? candidate.skills
-    : typeof candidate.skills === "string" && candidate.skills.trim()
-    ? candidate.skills.split(",").map((s) => s.trim()).filter(Boolean)
-    : [];
+  const rawSkills =
+    (Array.isArray(candidate.skills) && candidate.skills.length > 0
+      ? candidate.skills
+      : null) ||
+    (typeof candidate.skills === "string" && candidate.skills.trim()
+      ? candidate.skills
+      : null) ||
+    (Array.isArray(candidate.candidate?.skills) &&
+    candidate.candidate.skills.length > 0
+      ? candidate.candidate.skills
+      : null) ||
+    (Array.isArray(candidate.preferences?.skills) &&
+    candidate.preferences.skills.length > 0
+      ? candidate.preferences.skills
+      : null) ||
+    (Array.isArray(candidate.candidate?.preferences?.skills) &&
+    candidate.candidate.preferences.skills.length > 0
+      ? candidate.candidate.preferences.skills
+      : null) ||
+    [];
+  const skillsList = Array.isArray(rawSkills)
+    ? rawSkills
+        .map((s) => (typeof s === "string" ? s : s?.name || s?.label || "").trim())
+        .filter(Boolean)
+    : typeof rawSkills === "string"
+      ? rawSkills.split(",").map((s) => s.trim()).filter(Boolean)
+      : [];
 
   // Contact
   const resume = candidate.resume || {};
-  const candidateEmail = candidate.email || resume.email || "";
-  const candidatePhone = candidate.phone || candidate.mobile || resume.phone || "";
+  const candidateEmail = candidate.email || candidate.candidate?.email || resume.email || "";
+  const candidatePhone =
+    candidate.phone ||
+    candidate.mobile ||
+    candidate.contactNumber ||
+    candidate.personal?.contactNumber ||
+    candidate.personal?.whatsappNumber ||
+    candidate.candidate?.phone ||
+    candidate.candidate?.mobile ||
+    candidate.candidate?.contactNumber ||
+    candidate.candidate?.personal?.contactNumber ||
+    candidate.candidate?.personal?.whatsappNumber ||
+    resume.phone ||
+    "";
 
   // Resume URL resolution
   const rawResumeUrl =
@@ -338,7 +390,7 @@ const CandidateProfilePanel = ({
 
               <div className="min-w-0">
                 <p className="text-[11px] sm:text-xs text-slate-400 font-medium mb-0.5 truncate">
-                  Monthly Stipend
+                  {isIntern ? "Monthly Stipend" : "Salary / CTC"}
                 </p>
                 <p className="text-xs sm:text-[13px] font-semibold text-slate-800 leading-snug break-words">
                   {stipendOrSalaryValue}
@@ -434,7 +486,7 @@ const CandidateProfilePanel = ({
                   Email address
                 </p>
                 <p className="text-xs sm:text-[13px] font-semibold text-slate-900 break-words">
-                  {candidateEmail}
+                  {candidateEmail || "—"}
                 </p>
               </div>
 
@@ -443,7 +495,7 @@ const CandidateProfilePanel = ({
                   Phone number
                 </p>
                 <p className="text-xs sm:text-[13px] font-semibold text-slate-900 break-words">
-                  {candidatePhone}
+                  {candidatePhone || "—"}
                 </p>
               </div>
             </div>
