@@ -7,21 +7,6 @@ import OpportunityKpiCards from "./components/OpportunityKpiCards";
 import OpportunityFilters from "./components/OpportunityFilters";
 import OpportunityTable from "./components/OpportunityTable";
 import OpportunityDetailModal from "./components/OpportunityDetailModal";
-import { getPremiumOpportunities } from "../../../services/admin/premium-opportunities";
-
-export default function PremiumOpportunities() {
-  const [opportunities, setOpportunities] = useState([]);
-  const [dynamicStats, setDynamicStats] = useState({
-    totalOpportunities: 0,
-    thisMonth: 0,
-    thisYear: 0,
-    active: 0,
-    inactive: 0,
-    totalApplications: 0,
-  });
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Tab, filter, and pagination state
 import { getPremiumOpportunities } from "../../../services/admin/premiumOpportunitiesService";
 
 const EMPTY_STATS = {
@@ -69,53 +54,10 @@ export default function PremiumOpportunities() {
   const [typeFilter, setTypeFilter] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [totalCount, setTotalCount] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
 
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const fetchOpportunities = useCallback(async () => {
-    setIsLoading(true);
-    const response = await getPremiumOpportunities({
-      page: currentPage,
-      limit: rowsPerPage,
-      search: search.trim(),
-      type: typeFilter !== "All" ? typeFilter : activeTab,
-      status: statusFilter,
-    });
-
-    if (!response.success) {
-      toast.error(response.message || "Failed to fetch premium opportunities");
-      setOpportunities([]);
-      setIsLoading(false);
-      return;
-    }
-
-    const payload = response.data?.data || response.data || {};
-    setOpportunities(payload.opportunities || []);
-    setDynamicStats(payload.stats || {
-      totalOpportunities: 0,
-      thisMonth: 0,
-      thisYear: 0,
-      active: 0,
-      inactive: 0,
-      totalApplications: 0,
-    });
-    setTotalCount(payload.pagination?.total || 0);
-    setTotalPages(payload.pagination?.totalPages || 1);
-    setIsLoading(false);
-  }, [activeTab, currentPage, rowsPerPage, search, statusFilter, typeFilter]);
-
-  useEffect(() => {
-    void fetchOpportunities();
-  }, [fetchOpportunities]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [activeTab, typeFilter, statusFilter, search]);
-
-  const paginatedOpportunities = opportunities;
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -157,27 +99,7 @@ export default function PremiumOpportunities() {
     return () => { isActive = false; };
   }, [activeTab, debouncedSearch, statusFilter, typeFilter, currentPage, rowsPerPage]);
 
-
   const handleExportReport = useCallback(() => {
-    const headers = [
-      "S.NO.",
-      "JOB ID",
-      "PROFILE",
-      "TYPE",
-      "RECRUITER NAME",
-      "RECRUITER ID",
-      "MOBILE NO.",
-      "EMAIL ID",
-      "POSTED DATE",
-      "TOTAL APPLICATIONS",
-      "TODAY",
-      "THIS MONTH",
-      "PENDING INTERVIEWS",
-      "COMPLETED INTERVIEWS",
-      "STATUS",
-    ];
-
-    const rows = paginatedOpportunities.map((op, idx) => [
     const rows = opportunities.map((op, idx) => [
       idx + 1,
       op.jobId,
@@ -197,15 +119,6 @@ export default function PremiumOpportunities() {
     ]);
     exportToCsv("premium_opportunities_report", EXPORT_HEADERS, rows);
     toast.success("Premium opportunities report exported successfully");
-
-  const handlePageChange = useCallback((newPage) => {
-    setCurrentPage(newPage);
-  }, []);
-
-  const handleRowsPerPageChange = useCallback((newSize) => {
-    setRowsPerPage(newSize);
-    setCurrentPage(1);
-  }, []);
   }, [opportunities]);
 
   const handlePageChange = useCallback((newPage) => setCurrentPage(newPage), []);
@@ -219,23 +132,6 @@ export default function PremiumOpportunities() {
     setSelectedOpportunity(null);
   }, []);
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-90 items-center justify-center text-sm text-slate-500">
-        Loading premium opportunities...
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-inter">
-      {/* 2. Top Navigation Tabs: All Opportunities | Jobs | Internships */}
-      <OpportunityTabs activeTab={activeTab} onTabChange={setActiveTab} />
-
-      {/* 3. 6 Stat KPI Cards */}
-      <OpportunityKpiCards stats={dynamicStats} />
-
-      {/* 4. Opportunity Listing Container with Table Controls & Export Button */}
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
       <OpportunityTabs activeTab={activeTab} onTabChange={(value) => {
@@ -283,9 +179,6 @@ export default function PremiumOpportunities() {
         )}
 
         <OpportunityTable
-          opportunities={paginatedOpportunities}
-          totalItems={totalCount}
-          totalPages={totalPages}
           opportunities={opportunities}
           loading={loading}
           totalItems={pagination.total}
