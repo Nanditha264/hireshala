@@ -5,6 +5,7 @@ import "./offer.validation.test.js";
 import "./notification.service.test.js";
 import "./candidate-security-fixes.test.js";
 import "./application.candidate-fixes.test.js";
+import "./recruiter-applications.test.js";
 import "./candidate.profile-fixes.test.js";
 import "./email.test.js";
 import "./cloudinary.test.js";

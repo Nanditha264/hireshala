@@ -324,15 +324,15 @@ const getRecruiterApplications = async ({
       .skip(skip)
       .limit(safeLimit)
       .populate("candidateId", "firstName lastName email profilePicture")
-      .populate("jobId", "title companyName location workMode")
-      .populate("internshipId", "title companyName location workMode")
+      .populate("jobId", "title department companyName location workMode package")
+      .populate("internshipId", "title department companyName location workMode stipend internshipType")
       .lean(),
     Application.countDocuments(query),
   ]);
 
   const userIds = applications.map(a => a.candidateId?._id || a.candidateId).filter(Boolean);
   const candidateProfiles = await Candidate.find({ userId: { $in: userIds } })
-    .select("userId resume firstName lastName personal academics experience skills")
+    .select("userId resume firstName lastName personal academics experience preferences.skills")
     .lean();
   const candidateMap = {};
   candidateProfiles.forEach(c => {
@@ -343,19 +343,32 @@ const getRecruiterApplications = async ({
     const userIdStr = app.candidateId?._id ? app.candidateId._id.toString() : app.candidateId?.toString();
     const candidateProfile = userIdStr ? candidateMap[userIdStr] : null;
     const resumeObj = app.resume || (candidateProfile ? candidateProfile.resume : null);
+    const candidatePhone =
+      candidateProfile?.personal?.contactNumber ||
+      candidateProfile?.personal?.whatsappNumber ||
+      "";
+    const candidateSkills = Array.isArray(candidateProfile?.preferences?.skills)
+      ? candidateProfile.preferences.skills
+      : Array.isArray(candidateProfile?.skills)
+        ? candidateProfile.skills
+        : [];
 
     const candidateObj = app.candidateId && typeof app.candidateId === "object" ? {
       ...app.candidateId,
       firstName: app.candidateId.firstName || candidateProfile?.firstName || "",
       lastName: app.candidateId.lastName || candidateProfile?.lastName || "",
+      phone: candidatePhone,
       personal: candidateProfile?.personal || {},
-      skills: candidateProfile?.skills || [],
+      skills: candidateSkills,
+      preferences: { skills: candidateSkills },
     } : {
       _id: app.candidateId,
       firstName: candidateProfile?.firstName || "",
       lastName: candidateProfile?.lastName || "",
+      phone: candidatePhone,
       personal: candidateProfile?.personal || {},
-      skills: candidateProfile?.skills || [],
+      skills: candidateSkills,
+      preferences: { skills: candidateSkills },
     };
 
     return {
@@ -388,8 +401,8 @@ const getCandidateProfile = async (applicationId) => {
   const data = await Application
     .findById(applicationId)
     .populate("candidateId", "firstName lastName email profilePicture")
-    .populate("jobId", "title companyName location workMode")
-    .populate("internshipId", "title companyName location workMode")
+    .populate("jobId", "title department companyName location workMode package")
+    .populate("internshipId", "title department companyName location workMode stipend internshipType")
     .populate("resumeId", "url publicId")
     .lean();
 
@@ -399,12 +412,25 @@ const getCandidateProfile = async (applicationId) => {
 
   let cand = null;
   if (data.candidateId?._id) {
-    cand = await Candidate.findOne({ userId: data.candidateId._id }).lean();
+    cand = await Candidate.findOne({ userId: data.candidateId._id })
+      .select("userId firstName lastName personal academics experience preferences.skills resume")
+      .lean();
   }
 
   const resObj = data.resume || data.resumeId || cand?.resume;
   const candName = cand ? `${cand.firstName || ''} ${cand.lastName || ''}`.trim() : '';
   const fallbackName = `${data.candidateId?.firstName || ''} ${data.candidateId?.lastName || ''}`.trim();
+  const candidatePhone =
+    cand?.personal?.contactNumber ||
+    cand?.personal?.whatsappNumber ||
+    cand?.personal?.phone ||
+    cand?.personal?.mobile ||
+    null;
+  const candidateSkills = Array.isArray(cand?.preferences?.skills)
+    ? cand.preferences.skills
+    : Array.isArray(cand?.skills)
+      ? cand.skills
+      : [];
 
   return {
     ...data,
@@ -413,11 +439,12 @@ const getCandidateProfile = async (applicationId) => {
       firstName: cand?.firstName || data.candidateId?.firstName || "",
       lastName: cand?.lastName || data.candidateId?.lastName || "",
       email: data.candidateId?.email || null,
-      phone: cand?.personal?.phone || cand?.personal?.mobile || null,
+      phone: candidatePhone,
       personal: cand?.personal || null,
       academics: cand?.academics || [],
       experience: cand?.experience || [],
-      skills: cand?.skills || [],
+      skills: candidateSkills,
+      preferences: { skills: candidateSkills },
     },
     resume: {
       url: typeof resObj === "object" ? resObj?.url || resObj?.secureUrl : (resObj || null),
