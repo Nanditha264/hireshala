@@ -16,6 +16,7 @@ export default defineConfig({
         "src/services/college/**",
         "src/services/admin/CollegeEnquiryModal.jsx",
         "src/pages/admin/CollegeTpoEnquiries/**",
+        "src/pages/Candidate/Dashboard/**",
       ],
       exclude: [
         "**/*.test.*",
