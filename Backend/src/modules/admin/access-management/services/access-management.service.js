@@ -1,6 +1,7 @@
 import ApiError from "../../../../utils/apiError.util.js";
 import { ROLES } from "../../../../constants/roles.constant.js";
 import * as repository from "../repositories/access-management.repository.js";
+import Session from "../../settings/models/session.model.js";
 
 export const ACCESS_MODULES = [
   ["dashboard", "Dashboard"], 
@@ -19,7 +20,12 @@ export const ACCESS_MODULES = [
     ["recruiter-account-management", "Recruiter Account Management"],
      ["roles-and-permissions", "Roles and Permission"], 
      ["settings", "Settings"],
-
+  ["audit-logs", "Audit Logs"],
+  ["reports", "Reports"],
+  ["support-management", "Support Management"],
+  ["interview-management", "Interview Management"],
+  ["industry-partner-management", "Industry Partner Management"],
+  ["subscription-management", "Subscription Management"],
 ].map(([key, label]) => (
   { key, label, 
     actions: ["view", "create", "edit", "delete"] 
@@ -59,7 +65,13 @@ const normalisePermissions = (permissions) => {
     if (seen.has(module)) 
       throw new ApiError(400, `Permission module '${module}' was supplied more than once`);
     seen.add(module);
-    return { module, actions: [...new Set(actions)] };
+    const uniqueActions = [...new Set(actions)];
+    uniqueActions.forEach((action) => {
+      if (!accessActions.has(action)) {
+        throw new ApiError(400, `Unsupported permission action: ${action}`);
+      }
+    });
+    return { module, actions: uniqueActions };
   });
 };
 
@@ -153,10 +165,13 @@ export const editRole = async (id, payload) =>
   const existing = payload.name && await repository.findRoleByName(payload.name);
   if (existing && existing._id.toString() !== id) 
   throw new ApiError(409, "A role with this name already exists");
-  return repository.updateRoleById(id, {
+  const normalised = payload.permissions ? normalisePermissions(payload.permissions) : undefined;
+  const role = await repository.updateRoleById(id, {
     ...payload,
-    ...(payload.permissions ? { permissions: normalisePermissions(payload.permissions) } : {}),
+    ...(normalised ? { permissions: normalised } : {}),
   });
+  if (normalised) await repository.updateProfilesPermissionsByRole(id, normalised);
+  return role;
 };
 
 export const removeRole = async (id) => 
@@ -168,13 +183,22 @@ export const removeRole = async (id) =>
   await repository.deleteRoleById(id);
 };
 
+const revokeUserSessions = async (userId) => {
+  if (!userId) return;
+  await Session.updateMany(
+    { userId, userType: ROLES.SUB_ADMIN, isActive: true },
+    { $set: { isActive: false, loggedOutAt: new Date(), expiresAt: new Date(Date.now() + 60_000) } },
+  );
+};
+
 export const addSubAdmin = async (payload, createdBy) => {
   await ensureDefaultRoles();
   const role = await ensureRole(payload.roleId);
-  if (await repository.findUserByEmail(payload.email))
+  const email = String(payload.email || "").trim().toLowerCase();
+  if (await repository.findUserByEmail(email))
    throw new ApiError(409, "An account with this email already exists");
   const user = await repository.createUser({ 
-    email: payload.email, 
+    email, 
     password: payload.password, 
     role: ROLES.SUB_ADMIN, 
     isActive: payload.isActive ?? true,
@@ -218,22 +242,22 @@ export const editSubAdmin = async (id, payload) =>
   if (!profile)
   throw new ApiError(404, "Sub-admin not found");
   if (payload.roleId) await ensureRole(payload.roleId);
-  if (payload.email && payload.email !== profile.user.email) 
-    {
-    if (await repository.findUserByEmail(payload.email)) 
-      throw new ApiError(409, "An account with this email already exists");
-    await repository.updateUserById(profile.user._id, 
-      { email: payload.email });
+  if (payload.email) {
+    const email = String(payload.email).trim().toLowerCase();
+    if (email !== profile.user.email) {
+      if (await repository.findUserByEmail(email))
+        throw new ApiError(409, "An account with this email already exists");
+      await repository.updateUserById(profile.user._id, { email });
+    }
   }
-  if (payload.password) await repository.updateUserById(profile.user._id, 
-    {
-     password: payload.password
-     });
-  if (payload.isActive !== undefined) 
-    await repository.updateUserById(profile.user._id, 
-  { 
-    isActive: payload.isActive 
-  });
+  if (payload.password) {
+    await repository.updateUserById(profile.user._id, { password: payload.password });
+    await revokeUserSessions(profile.user._id);
+  }
+  if (payload.isActive !== undefined) {
+    await repository.updateUserById(profile.user._id, { isActive: payload.isActive });
+    if (!payload.isActive) await revokeUserSessions(profile.user._id);
+  }
   const updates = {};
 
   ["fullName", "expiryDate", "isActive"].forEach((key) => 
@@ -251,6 +275,7 @@ export const removeSubAdmin = async (id) => {
   const profile = await repository.findProfileById(id);
   if (!profile) throw new ApiError(404, "Sub-admin not found");
  
+  await revokeUserSessions(profile.user._id);
   await repository.deleteProfileById(id);
   await repository.deleteUserById(profile.user._id);
 };

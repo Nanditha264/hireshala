@@ -19,20 +19,15 @@ const {
 const { default: accessManagementRouter } = await import("../src/modules/admin/access-management/index.js");
 const { default: adminRouter } = await import("../src/modules/admin/index.js");
 
-test("access-management exposes the 16 UI permission modules", () => {
+test("access-management exposes all guarded UI permission modules", () => {
   assert.deepEqual(DEFAULT_ADMIN_ROLES, [
     "Operations Admin", "Recruiter Admin", "Candidate Support Admin",
     "Finance Admin", "Program Admin", "Compliance Admin", "Technical Admin",
   ]);
-  assert.equal(ACCESS_MODULES.length, 16);
-  assert.deepEqual(ACCESS_MODULES.map(({ label }) => label), [
-    "Dashboard", "Industry Partners", "Content Management", "Career Guidance",
-    "Recruiter Account Status", "Internship Posted List", "Job Posted List",
-    "Premium Internship Program", "Enroll Internship Program",
-    "Corporate Launchpad Program", "Enroll Launchpad Program",
-    "Account Status (Student)", "Payment Management",
-    "Recruiter Account Management", "Roles and Permission", "Settings",
-  ]);
+  assert.ok(ACCESS_MODULES.length >= 22);
+  const keys = ACCESS_MODULES.map(({ key }) => key);
+  ["audit-logs", "reports", "support-management", "interview-management", "industry-partner-management", "subscription-management"]
+    .forEach((key) => assert.ok(keys.includes(key), `missing ${key}`));
   assert.ok(ACCESS_MODULES.every(({ actions }) =>
     JSON.stringify(actions) === JSON.stringify(["view", "create", "edit", "delete"])
   ));

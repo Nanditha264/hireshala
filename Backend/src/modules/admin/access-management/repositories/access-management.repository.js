@@ -27,10 +27,11 @@ export const getAccessStats = async () => {
       { $count: "total" }]),
   ]);
   return { totalRoles, activeSubAdmins, inactiveSubAdmins, 
+    totalSubAdmins: activeSubAdmins + inactiveSubAdmins,
     totalPermissionAssignments: permissionCounts[0]?.total || 0 };
 };
 export const createUser = (payload) => User.create(payload);
-export const findUserByEmail = (email) => User.findOne({ email });
+export const findUserByEmail = (email) => User.findOne({ email: String(email || "").toLowerCase() });
 export const updateUserById = async (id, payload) =>
    {
   const user = await User.findById(id).select("+password");
@@ -62,10 +63,19 @@ export const findProfiles = async ({ search, role, status, page, limit }) => {
   if (role) query.role = role;
   if (typeof status === "boolean") 
     query.isActive = status;
-  if (search) query.fullName = { 
-    $regex: search.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`),
-     $options: "i"
-  };
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+    const regex = new RegExp(escaped, "i");
+    const [roles, users] = await Promise.all([
+      Role.find({ name: regex }).select("_id").lean(),
+      User.find({ email: regex }).select("_id").lean(),
+    ]);
+    query.$or = [
+      { fullName: regex },
+      { role: { $in: roles.map((r) => r._id) } },
+      { user: { $in: users.map((u) => u._id) } },
+    ];
+  }
  
   const skip = (page - 1) * limit;
   const [profiles, total] = await Promise.all([
@@ -78,3 +88,6 @@ export const findProfiles = async ({ search, role, status, page, limit }) => {
  
   return { profiles, total };
 };
+
+export const updateProfilesPermissionsByRole = (roleId, permissions) =>
+  SubAdminProfile.updateMany({ role: roleId }, { $set: { permissions } });
