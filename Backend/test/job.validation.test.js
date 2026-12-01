@@ -8,6 +8,7 @@ const { publicJobQuerySchema, validatePublicJobQuery } = await import("../src/mo
 const { validateCreateJobBody } = await import("../src/modules/job/validations/job.validation.js");
 const { createJobController } = await import("../src/modules/job/controllers/job.controller.js");
 const { default: Job } = await import("../src/modules/job/models/job.model.js");
+const { default: JobCounter } = await import("../src/modules/job/models/jobCounter.model.js");
 const { default: Recruiter } = await import("../src/modules/recruiter/models/recruiter.model.js");
 const { default: Company } = await import("../src/modules/company/models/company.model.js");
 const { findPublicJobs } = await import("../src/modules/job/repositories/job.repository.js");
@@ -109,6 +110,9 @@ test("public job query middleware stores parsed data without replacing Express 5
 
 test("job creation uses validated values and the validated draft default", async () => {
   const originalCreate = Job.create;
+  const originalJobFind = Job.find;
+  const originalCounterUpdateOne = JobCounter.updateOne;
+  const originalCounterFindOneAndUpdate = JobCounter.findOneAndUpdate;
   const originalRecruiterFindOne = Recruiter.findOne;
   const originalCompanyFindOne = Company.findOne;
   const recruiterId = "recruiter-id";
@@ -119,6 +123,9 @@ test("job creation uses validated values and the validated draft default", async
     createdJob = data;
     return { _id: "job-id", ...data };
   };
+  Job.find = () => ({ select: () => ({ lean: async () => [] }) });
+  JobCounter.updateOne = async () => ({ acknowledged: true });
+  JobCounter.findOneAndUpdate = async () => ({ sequence: 1 });
   Recruiter.findOne = () => ({
     select: async () => ({
       _id: recruiterId,
@@ -193,6 +200,9 @@ test("job creation uses validated values and the validated draft default", async
     assert.equal(createdJob.status, "DRAFT");
   } finally {
     Job.create = originalCreate;
+    Job.find = originalJobFind;
+    JobCounter.updateOne = originalCounterUpdateOne;
+    JobCounter.findOneAndUpdate = originalCounterFindOneAndUpdate;
     Recruiter.findOne = originalRecruiterFindOne;
     Company.findOne = originalCompanyFindOne;
   }

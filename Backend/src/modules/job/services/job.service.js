@@ -17,6 +17,8 @@ import {
   expireJobs,
 } from "../repositories/job.repository.js";
 
+import { generateJobId } from "../utils/jobId.util.js";
+
 import ApiError from "../../../utils/apiError.util.js";
 
 import { ROLES } from "../../../constants/roles.constant.js";
@@ -208,6 +210,8 @@ export const createJobService = async (jobData, user) => {
     }
   }
 
+  jobData.jobId = await generateJobId();
+
   return await createJob(jobData);
 };
 
@@ -275,6 +279,8 @@ export const updateJobService = async (jobId, updateData, user) => {
       updateData.badge = "Managed by Hireshala";
       updateData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     }
+
+    delete updateData.jobId;
 
     return await updateJob(jobId, updateData);
   } catch (error) {

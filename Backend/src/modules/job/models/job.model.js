@@ -43,6 +43,13 @@ const jobSchema = new mongoose.Schema(
       index: true,
     },
 
+    jobId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
+
     employmentType: {
       type: String,
       required: [true, "Employment type is required"],

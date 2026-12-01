@@ -73,7 +73,8 @@ export const createJobController = asyncHandler(async (req, res) => {
   const newJob = await createJobService(req.validatedBody, req.user);
 
   const data = {
-    jobId: newJob._id,
+    jobId: newJob.jobId,
+    jobObjectId: newJob._id,
     status: newJob.status,
   };
 
@@ -102,7 +103,8 @@ export const updateJobController = asyncHandler(async (req, res) => {
   const updatedJob = await updateJobService(req.validatedParams.id, req.validatedBody, req.user);
 
   const data = {
-    jobId: updatedJob._id,
+    jobId: updatedJob.jobId,
+    jobObjectId: updatedJob._id,
     status: updatedJob.status,
   };
 

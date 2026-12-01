@@ -13,6 +13,7 @@ import Company from "../../company/models/company.model.js";
 /* -------------------------------------------------------------------------- */
 
 const CandidateJobBaseSelect = `
+  jobId
   title
   companyId
   recruiterId
@@ -47,6 +48,7 @@ const CandidateJobDetailSelect = `
 `;
 
 const RecruiterJobBaseSelect = `
+  jobId
   title
   companyId
   recruiterId

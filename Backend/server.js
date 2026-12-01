@@ -6,6 +6,7 @@ import env from "./src/config/env.config.js";
 import logger from "./src/config/logger.config.js";
 import { connectRedis, disconnectRedis } from "./src/config/redis.config.js";
 import { syncManagedOpportunities } from "./src/modules/recruiter/services/managedSync.service.js";
+import { backfillLegacyJobIds } from "./src/modules/job/utils/jobId.util.js";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 dns.setDefaultResultOrder("ipv4first");
@@ -17,6 +18,7 @@ const startServer = async () => {
     } else {
       await connectDB();
       await syncManagedOpportunities();
+      await backfillLegacyJobIds();
     }
 
     await connectRedis();
