@@ -548,11 +548,12 @@ export default function JobsTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1550px] text-left border-collapse text-[11px]">
+        <table className="w-full min-w-[1680px] text-left border-collapse text-[11px]">
           <thead>
             <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="px-3 py-3 text-center w-[50px]">S.No</th>
               <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">Job Profile</th>
+              <th className="px-3 py-3 text-left min-w-[130px] whitespace-nowrap">Job ID</th>
               <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter Name</th>
               <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter ID</th>
               <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">Company Name</th>
@@ -571,7 +572,7 @@ export default function JobsTable({
             {paginatedJobs.length === 0 ? (
               <tr>
                 <td
-                  colSpan={14}
+                  colSpan={15}
                   className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
                 >
                   {isLoading
@@ -625,6 +626,10 @@ export default function JobsTable({
                     {/* 2. JOB PROFILE */}
                     <td className="px-3 py-2.5 text-left font-normal text-slate-700 whitespace-nowrap">
                       {title}
+                    </td>
+                    {/* JOB ID */}
+                    <td className="px-3 py-2.5 text-left text-blue-600 font-normal whitespace-nowrap">
+                      {item.uniqueId || "-"}
                     </td>
 
                     {/* 3. RECRUITER NAME */}

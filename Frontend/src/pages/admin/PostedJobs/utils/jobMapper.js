@@ -60,6 +60,7 @@ export const mapBackendJob = (job) => {
   return {
     id,
     job_id: id,
+    uniqueId: job.jobId || "",
     jobTitle: job.title || "",
     company: company.organizationName || company.name || job.company || "",
     mode: lookup(WORK_MODE_TO_UI, job.workMode) || "",

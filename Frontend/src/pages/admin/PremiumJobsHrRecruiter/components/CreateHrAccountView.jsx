@@ -1,5 +1,11 @@
 import { memo, useState } from "react";
-import { ArrowLeft, ChevronDown, Calendar } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import ExpiryDatePicker from "./ExpiryDatePicker";
+
+const getDefaultExpiry = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 
 const CreateHrAccountView = memo(function CreateHrAccountView({
   onBack,
@@ -11,7 +17,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
     email: "",
     mobile: "",
     jobPostingLimit: "",
-    portalExpiry: "2026-12-31",
+    portalExpiry: getDefaultExpiry(),
     status: "Active",
     password: "",
     confirmPassword: "",
@@ -24,7 +30,6 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
   // Custom role and expiry states
   const [isCustomRole, setIsCustomRole] = useState(false);
   const [customRoleText, setCustomRoleText] = useState("");
-  const [isCustomExpiry, setIsCustomExpiry] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,6 +42,11 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       setError("Please fill in all required personal and contact details.");
       return;
     }
+
+    if (!formData.portalExpiry) {
+  setError("Please select a portal expiry date.");
+  return;
+}
 
     if (!formData.password || formData.password.length < 8) {
       setError("Password must be at least 8 characters long.");
@@ -302,72 +312,23 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
             </div>
 
             {/* Portal Expiry Date - Selectable */}
-            <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
-                Portal Expiry Date <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative">
-                <select
-                  defaultValue="12"
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    if (val === "custom") {
-                      setIsCustomExpiry(true);
-                      return;
-                    }
-                    setIsCustomExpiry(false);
-                    const months = Number(val);
-                    const d = new Date();
-                    d.setMonth(d.getMonth() + months);
-                    setFormData((p) => ({
-                      ...p,
-                      portalExpiry: d.toISOString().slice(0, 10),
-                    }));
-                  }}
-                  className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer bg-white appearance-none"
-                >
-                  <option value="1">1 Month (Valid for 30 days)</option>
-                  <option value="3">3 Months (Valid for 90 days)</option>
-                  <option value="6">6 Months (Valid for 180 days)</option>
-                  <option value="12">1 Year (Valid for 365 days)</option>
-                  <option value="24">2 Years Validity</option>
-                  <option value="120">Lifetime / No Expiry</option>
-                  <option value="custom">Custom Date (Pick from calendar)</option>
-                </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
+<div>
+  <label className="text-xs font-normal text-slate-600 block mb-1.5">
+    Portal Expiry Date <span className="text-rose-500">*</span>
+  </label>
+  <ExpiryDatePicker
+    value={formData.portalExpiry}
+    onChange={(date) =>
+      setFormData((p) => ({ ...p, portalExpiry: date }))
+    }
+  />
+  <span className="text-[11px] text-slate-400 font-normal block mt-1.5">
+    HR login stops working after this date.
+  </span>
+</div>
+</div>
 
-              {/* Interactive Calendar Date Picker when "Custom Date" is selected */}
-              {isCustomExpiry && (
-                <div className="mt-2.5 p-3 rounded-xl bg-blue-50/50 border border-blue-200/80 animate-in fade-in duration-150">
-                  <label className="text-[11px] font-medium text-slate-700 block mb-1.5 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#005DF6]" />
-                    <span>Choose custom expiry date from calendar:</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    min={new Date().toISOString().slice(0, 10)}
-                    value={formData.portalExpiry || ""}
-                    onChange={(e) =>
-                      setFormData((p) => ({ ...p, portalExpiry: e.target.value }))
-                    }
-                    className="w-full h-10 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-800 font-medium bg-white outline-none focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all cursor-pointer"
-                  />
-                </div>
-              )}
-
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-normal mt-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#005DF6]" />
-                <span>
-                  Expiry Date:{" "}
-                  <strong className="font-medium text-slate-700">
-                    {formData.portalExpiry || "Not set"}
-                  </strong>
-                </span>
-              </div>
-            </div>
-          </div>
+              
 
           {/* Account Status Radio Cards */}
           <div>

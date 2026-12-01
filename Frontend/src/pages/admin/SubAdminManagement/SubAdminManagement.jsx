@@ -1,5 +1,5 @@
 import { memo, useState, useCallback } from "react";
-import { Plus, Eye, EyeOff, User, Check, Ban } from "lucide-react";
+import { Plus, User, Check, Ban } from "lucide-react";
 import toast from "react-hot-toast";
 import {
   AdminPageHeader,
@@ -56,37 +56,9 @@ const StatCard = memo(function StatCard({
   );
 });
 
-const PasswordCell = memo(function PasswordCell({
-  adminId,
-  password,
-  isVisible,
-  onToggle,
-}) {
-  return (
-    <td className="px-4 py-3.5 whitespace-nowrap">
-      <div className="flex items-center gap-2.5 text-[13px] text-slate-600">
-        <span className="min-w-[68px] font-mono tracking-wider text-slate-700">
-          {isVisible ? password : "••••••••"}
-        </span>
-        <button
-          type="button"
-          onClick={() => onToggle(adminId)}
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EFF5FF] text-[#1565D8] transition hover:bg-[#DBEAFE] cursor-pointer"
-          aria-label={isVisible ? "Hide password" : "Show password"}
-          title={isVisible ? "Hide password" : "Show password"}
-        >
-          {isVisible ? <Eye size={14} /> : <EyeOff size={14} />}
-        </button>
-      </div>
-    </td>
-  );
-});
-
 const SubAdminRow = memo(function SubAdminRow({
   admin,
   serialNo,
-  isPasswordVisible,
-  onTogglePassword,
   onView,
 }) {
   const pagesCount = countGrantedPages(admin.permissions);
@@ -104,12 +76,10 @@ const SubAdminRow = memo(function SubAdminRow({
         <div className="text-[12px] text-slate-500 mt-0.5">{admin.email}</div>
       </td>
 
-      <PasswordCell
-        adminId={admin.id}
-        password={admin.password}
-        isVisible={isPasswordVisible}
-        onToggle={onTogglePassword}
-      />
+      {/* TODO: Password display pending backend decision; API never returns passwords */}
+      <td className="px-4 py-3.5 whitespace-nowrap font-mono text-slate-400">
+        --
+      </td>
 
       <td className="px-4 py-3.5 whitespace-nowrap text-slate-700">
         {admin.role}
@@ -151,6 +121,10 @@ export default function SubAdminManagement() {
     admins = [],
     filteredAdmins = [],
     stats,
+    roles = [],
+    rolesLoading = false,
+    loading = false,
+    error = "",
     totalItems,
     totalPages,
     currentPage,
@@ -162,6 +136,7 @@ export default function SubAdminManagement() {
     handleStatusFilterChange,
     handleRowsPerPageChange,
     saveSubAdmin,
+    retryFetch,
   } = useSubAdmins();
 
   const [modalState, setModalState] = useState({
@@ -169,14 +144,6 @@ export default function SubAdminManagement() {
     mode: "create",
     selectedAdmin: null,
   });
-  const [visiblePasswords, setVisiblePasswords] = useState({});
-
-  const togglePassword = useCallback((id) => {
-    setVisiblePasswords((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  }, []);
 
   const openCreateModal = useCallback(() => {
     setModalState({ open: true, mode: "create", selectedAdmin: null });
@@ -191,9 +158,7 @@ export default function SubAdminManagement() {
   }, []);
 
   const handleSave = useCallback(
-    (savedData) => {
-      saveSubAdmin(savedData, modalState.mode);
-    },
+    (savedData) => saveSubAdmin(savedData, modalState.mode),
     [saveSubAdmin, modalState.mode]
   );
 
@@ -315,7 +280,32 @@ export default function SubAdminManagement() {
             </thead>
 
             <tbody className="divide-y divide-slate-100 text-[13px] text-slate-700">
-              {admins.length === 0 ? (
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={TABLE_HEADERS.length}
+                    className="py-12 text-center text-slate-500 text-[13.5px]"
+                  >
+                    Loading sub-admin accounts...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td
+                    colSpan={TABLE_HEADERS.length}
+                    className="py-12 text-center text-[13.5px]"
+                  >
+                    <p className="text-rose-600 mb-3">{error}</p>
+                    <button
+                      type="button"
+                      onClick={retryFetch}
+                      className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium transition cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </td>
+                </tr>
+              ) : admins.length === 0 ? (
                 <tr>
                   <td
                     colSpan={TABLE_HEADERS.length}
@@ -330,8 +320,6 @@ export default function SubAdminManagement() {
                     key={admin.id}
                     admin={admin}
                     serialNo={(currentPage - 1) * rowsPerPage + index + 1}
-                    isPasswordVisible={Boolean(visiblePasswords[admin.id])}
-                    onTogglePassword={togglePassword}
                     onView={openEditModal}
                   />
                 ))
@@ -366,6 +354,8 @@ export default function SubAdminManagement() {
           isOpen={modalState.open}
           mode={modalState.mode}
           initialData={modalState.selectedAdmin}
+          roles={roles}
+          rolesLoading={rolesLoading}
           onClose={closeModal}
           onSave={handleSave}
         />

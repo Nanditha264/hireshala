@@ -274,24 +274,36 @@ export default function CreateSubAdminModal({
   isOpen = true,
   mode = "create",
   initialData = null,
+  roles = [],
+  rolesLoading = false,
   onClose,
   onSave,
 }) {
   const isEdit = mode === "edit";
 
-  const [formData, setFormData] = useState(() => ({
-    fullName: initialData?.name || "",
-    email: initialData?.email || "",
-    mobile: initialData?.mobile || "",
-    role: initialData?.role || "",
-    password: "",
-    confirmPassword: "",
-    expiryDate: initialData?.date || "",
-    accountStatus: initialData?.status || "Active",
-  }));
+  const [formData, setFormData] = useState(() => {
+    const matchedRole =
+      !initialData?.roleId && initialData?.role
+        ? roles.find((r) => r.name === initialData.role)
+        : null;
+
+    return {
+      fullName: initialData?.name || "",
+      email: initialData?.email || "",
+      mobile: initialData?.mobile || "",
+      roleId: initialData?.roleId || matchedRole?.id || "",
+      password: "",
+      confirmPassword: "",
+      expiryDate: initialData?.date || "",
+      accountStatus: initialData
+        ? (initialData.isActive ? "Active" : "Inactive")
+        : "Active",
+    };
+  });
 
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [permissions, setPermissions] = useState(() =>
     normalizePermissions(initialData?.permissions)
   );
@@ -365,8 +377,9 @@ export default function CreateSubAdminModal({
     setPermissions(updated);
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e?.preventDefault();
+    if (isSubmitting) return;
     const newErrors = {};
 
     if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
@@ -375,8 +388,7 @@ export default function CreateSubAdminModal({
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
-    if (!formData.mobile.trim()) newErrors.mobile = "Mobile number is required";
-    if (!formData.role.trim()) newErrors.role = "Role is required";
+    if (!formData.roleId) newErrors.roleId = "Role is required";
 
     if (!isEdit || formData.password) {
       if (!formData.password) {
@@ -400,14 +412,24 @@ export default function CreateSubAdminModal({
       return;
     }
 
-    onSave?.({
-      ...formData,
-      id: initialData?.id,
-      permissions,
-      accessSummary: computeAccessSummary(permissions),
-    });
+    setIsSubmitting(true);
+    try {
+      const ok = onSave
+        ? await onSave({
+            ...formData,
+            id: initialData?.id,
+            rawPermissions: initialData?.rawPermissions,
+            permissions,
+            accessSummary: computeAccessSummary(permissions),
+          })
+        : true;
 
-    onClose?.();
+      if (ok) {
+        onClose?.();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const isStatusActive = formData.accountStatus === "Active";
@@ -417,16 +439,24 @@ export default function CreateSubAdminModal({
       <button
         type="button"
         onClick={onClose}
-        className="px-4 py-2 text-[13.5px] font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer"
+        disabled={isSubmitting}
+        className="px-4 py-2 text-[13.5px] font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
       >
         Cancel
       </button>
       <button
         type="button"
         onClick={handleSubmit}
-        className="px-5 py-2 text-[13.5px] font-semibold text-white bg-[#012C95] hover:bg-[#002068] rounded-xl shadow-xs transition cursor-pointer active:scale-[0.98]"
+        disabled={isSubmitting}
+        className="px-5 py-2 text-[13.5px] font-semibold text-white bg-[#012C95] hover:bg-[#002068] rounded-xl shadow-xs transition cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        {isEdit ? "Save Changes" : "Create Account"}
+        {isSubmitting
+          ? isEdit
+            ? "Saving..."
+            : "Creating..."
+          : isEdit
+            ? "Save Changes"
+            : "Create Account"}
       </button>
     </>
   );
@@ -467,7 +497,7 @@ export default function CreateSubAdminModal({
               />
             </FormField>
 
-            <FormField label="Mobile Number" required error={errors.mobile}>
+            <FormField label="Mobile Number" error={errors.mobile}>
               <input
                 type="tel"
                 value={formData.mobile}
@@ -477,14 +507,29 @@ export default function CreateSubAdminModal({
               />
             </FormField>
 
-            <FormField label="Role" required error={errors.role}>
-              <input
-                type="text"
-                value={formData.role}
-                onChange={(e) => handleChange("role", e.target.value)}
-                placeholder="e.g. Operations Executive"
-                className={getInputClass(errors.role)}
-              />
+            <FormField label="Role" required error={errors.roleId}>
+              <select
+                value={formData.roleId}
+                onChange={(e) => handleChange("roleId", e.target.value)}
+                disabled={rolesLoading && roles.length === 0}
+                className={`${getInputClass(errors.roleId)} cursor-pointer`}
+              >
+                <option value="">
+                  {rolesLoading ? "Loading roles..." : "Select a role"}
+                </option>
+                {initialData?.roleId &&
+                  initialData?.role &&
+                  !roles.some((r) => r.id === initialData.roleId) && (
+                    <option value={initialData.roleId}>
+                      {initialData.role}
+                    </option>
+                  )}
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
             </FormField>
 
             <FormField
