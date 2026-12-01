@@ -13,12 +13,12 @@ export const LaunchpadStatusTabs = memo(function LaunchpadStatusTabs({
   stats = {},
 }) {
   const tabs = [
-    { id: "All", label: "All", count: stats.all ?? 248 },
-    { id: "Rejected", label: "Rejected", count: stats.rejected ?? 49 },
-    { id: "Not Approved", label: "Not Approved", count: stats.approved ?? 51 },
-    { id: "Approved/Payment Due", label: "Approved/Payment Due", count: stats.paymentDue ?? 51 },
-    { id: "Payment Completed", label: "Payment Completed", count: stats.paymentCompleted ?? 49 },
-    { id: "Onboarded", label: "Onboarded", count: stats.onboarded ?? 48 },
+    { id: "All", label: "All", count: stats.all ?? 0 },
+    { id: "Rejected", label: "Rejected", count: stats.rejected ?? 0 },
+    { id: "Not Approved", label: "Not Approved", count: stats.approved ?? 0 },
+    { id: "Approved/Payment Due", label: "Approved/Payment Due", count: stats.paymentDue ?? 0 },
+    { id: "Payment Completed", label: "Payment Completed", count: stats.paymentCompleted ?? 0 },
+    { id: "Onboarded", label: "Onboarded", count: stats.onboarded ?? 0 },
   ];
 
   return (
@@ -63,6 +63,7 @@ export default memo(function LaunchpadToolbar({
   onSelectStatus,
   selectedRole = "All Roles",
   onRoleChange,
+  roles = JOB_ROLES,
   fromDate = "",
   onFromDateChange,
   toDate = "",
@@ -195,8 +196,8 @@ export default memo(function LaunchpadToolbar({
           </button>
 
           {showRoleMenu && (
-            <div className="absolute left-0 xl:left-auto xl:right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
-              {JOB_ROLES.map((role) => (
+            <div className="absolute left-0 xl:left-auto xl:right-0 mt-1.5 w-52 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-40 animate-in fade-in slide-in-from-top-1 duration-150">
+              {roles.map((role) => (
                 <button
                   key={role}
                   type="button"

@@ -20,6 +20,10 @@ export default defineConfig({
       "src/pages/Candidate/Dashboard/**",
       "src/pages/Candidate/Premium/CorporateLaunchpad/components/CorporateRegistrationModal.jsx",
       'src/pages/admin/PremiumJobsHrRecruiter/components/ExpiryDatePicker.jsx',
+      "src/services/admin/corporate-launchpad-enrollments.js",
+      "src/pages/admin/CorporateLaunchpadEnrollments/CorporateLaunchpadEnrollments.jsx",
+      "src/pages/admin/CorporateLaunchpadEnrollments/components/**",
+      "src/pages/admin/CorporateLaunchpadEnrollments/data/launchpadHelpers.js",
     ],
       exclude: [
         "**/__tests__/**",

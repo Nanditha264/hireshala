@@ -49,32 +49,32 @@ export default memo(function LaunchpadStats({
     {
       id: "All",
       label: "All",
-      value: stats.all ?? 248,
+      value: stats.all ?? 0,
     },
     {
       id: "Not Approved",
       label: "Not Approved",
-      value: stats.approved ?? 51,
+      value: stats.approved ?? 0,
     },
     {
       id: "Approved/Payment Due",
       label: "Approved/Payment Due",
-      value: stats.paymentDue ?? 51,
+      value: stats.paymentDue ?? 0,
     },
     {
       id: "Payment Completed",
       label: "Payment Completed",
-      value: stats.paymentCompleted ?? 49,
+      value: stats.paymentCompleted ?? 0,
     },
     {
       id: "Onboarded",
       label: "Onboarded",
-      value: stats.onboarded ?? 48,
+      value: stats.onboarded ?? 0,
     },
     {
       id: "Rejected",
       label: "Rejected",
-      value: stats.rejected ?? 49,
+      value: stats.rejected ?? 0,
     },
   ];
 
