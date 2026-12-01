@@ -10,7 +10,10 @@ import asyncHandler from "../utils/asyncHandler.util.js";
 import ROLES from "../constants/roles.constant.js";
 import Session from "../modules/admin/settings/models/session.model.js";
 import jwtConfig from "../config/jwt.config.js";
-import { getAccessBlockMessage } from "../modules/admin/recruiter-management/services/recruiter-access.service.js";
+import {
+  getAccessBlockMessage,
+  verifyRecruiterPortalExpiry,
+} from "../modules/admin/recruiter-management/services/recruiter-access.service.js";
 
 export const authMiddleware = asyncHandler(async (req, res, next) => {
   // Extract token from cookie first, fall back to Authorization header
@@ -63,6 +66,12 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
     if (!decoded.sessionId) {
       throw new ApiError(401, "Invalid session", "SESSION_INVALID");
     }
+
+  // For recruiter: Auto-logout if Managed Hiring portal access has expired
+  if (user.role === ROLES.RECRUITER) {
+    await verifyRecruiterPortalExpiry(user._id);
+  }
+
 
     const session = await Session.findOne({
       _id: decoded.sessionId,

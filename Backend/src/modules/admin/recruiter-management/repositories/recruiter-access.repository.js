@@ -12,7 +12,7 @@ export const findRecruiterForAccess = async (recruiterId) =>
     .lean();
 
 export const findRecruiterByUserId = async (userId) =>
-  Recruiter.findOne({ userId }).select("_id").lean();
+  Recruiter.findOne({ userId }).select("_id portalExpiry").lean();
 
 export const createAccessAction = async (data) => RecruiterAccessAction.create(data);
 

@@ -17,6 +17,7 @@ import {
 } from "../../../utils/refreshTokenRedis.util.js";
 
 import ROLES from "../../../constants/roles.constant.js";
+import { verifyRecruiterPortalExpiry } from "../../admin/recruiter-management/services/recruiter-access.service.js";
 
 import Session from "../../admin/settings/models/session.model.js";
 
@@ -194,7 +195,14 @@ export const refreshTokenService = async (refreshToken) => {
       "ACCOUNT_DISABLED",
     );
   }
-
+  if (user.role === ROLES.RECRUITER) {
+    try {
+      await verifyRecruiterPortalExpiry(user._id);
+    } catch (error) {
+      await deleteRefreshToken(user._id.toString());
+      throw error;
+    }
+  }
   if (
     user.role === ROLES.ADMIN ||
     user.role === ROLES.SUB_ADMIN

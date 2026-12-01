@@ -224,3 +224,18 @@ export const getAccessBlockMessage = async (userId) => {
 
   return latest ? buildAccessMessage(latest.resultingStatus, latest.reason) : null;
 };
+/** Throws 401 if a Managed Hiring HR's portal access has expired so active sessions auto-logout. */
+export const verifyRecruiterPortalExpiry = async (userId) => {
+  const recruiter = await findRecruiterByUserId(userId);
+
+  if (recruiter?.portalExpiry) {
+    const expiryDate = new Date(recruiter.portalExpiry);
+    if (!Number.isNaN(expiryDate.getTime()) && expiryDate <= new Date()) {
+      throw new ApiError(
+        401,
+        "Managed Hiring portal access has expired. Please contact the administrator.",
+        "PORTAL_ACCESS_EXPIRED"
+      );
+    }
+  }
+};
