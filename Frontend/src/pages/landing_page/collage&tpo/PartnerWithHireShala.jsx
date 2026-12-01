@@ -284,7 +284,7 @@ const FieldError = ({ message }) => {
    CUSTOM STATE SELECTOR UI
 ========================================================= */
 
-const StateSelect = ({ value, onChange, error }) => {
+const StateSelect = ({ value, onChange }) => {
   return (
     <Select
       value={value}
@@ -292,7 +292,6 @@ const StateSelect = ({ value, onChange, error }) => {
       options={INDIAN_STATES}
       placeholder="Select State"
       searchable={true}
-      error={error}
     />
   );
 };
@@ -579,7 +578,6 @@ export default function PartnerWithHireshalaForm({
                         shouldDirty: true,
                       })
                     }
-                    error={errors.state}
                   />
 
                   <FieldError

@@ -19,8 +19,11 @@ export default defineConfig({
       "src/pages/admin/CollegeTpoEnquiries/**",
       "src/pages/Candidate/Dashboard/**",
       "src/pages/Candidate/Premium/CorporateLaunchpad/components/CorporateRegistrationModal.jsx",
-      "src/pages/admin/InternshipProgramEnrollments/**",
-      "src/services/admin/internship-program-enrollments.js",
+      'src/pages/admin/PremiumJobsHrRecruiter/components/ExpiryDatePicker.jsx',
+      "src/components/Common_ui/Select/**",
+"src/pages/admin/InternshipProgramEnrollments/**",
+"src/services/admin/internship-program-enrollments.js",
+
     ],
       exclude: [
         "**/__tests__/**",
