@@ -8,6 +8,8 @@ import {
   syncRefundRequestsController,
   updateRefundStatusController,
   getInternshipEnrollmentProfileController,
+  updateEnrollmentStatusController,
+  reconcileEnrollmentsController,
 } from "../controllers/enrollment-management.controller.js";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { adminMiddleware } from "../../../../middlewares/admin.middleware.js";
@@ -15,6 +17,8 @@ import {
   validateEnrollmentsQuery,
   validateRefundsQuery,
   validateRefundStatusUpdate,
+  validateUpdateEnrollmentStatus,
+  validateReconcileQuery,
 } from "../validations/enrollment-management.validation.js";
 import enrollmentController from "../controllers/enrollment-management.controller.js";
 import { validate } from "../../../../middlewares/validate.middleware.js";
@@ -613,5 +617,81 @@ router.patch("/refunds/:id/status", validateRefundStatusUpdate, updateRefundStat
  *         description: Internship enrollment profile fetched successfully
  */
 router.get("/internships/:id", getInternshipEnrollmentProfileController);
+
+/**
+ * @swagger
+ * /api/v1/admin/enrollment-management/internships/{id}/status:
+ *   patch:
+ *     summary: Update internship enrollment status
+ *     description: Updates the status of an internship enrollment to any of the 6 allowed statuses.
+ *     tags:
+ *       - Admin - Enrollment Management
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB ID of the internship enrollment
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - status
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [PENDING, SELECTED, REFUND, ONGOING, RUNNING, COMPLETED]
+ *     responses:
+ *       200:
+ *         description: Enrollment status updated successfully
+ *       400:
+ *         description: Invalid status or enrollment ID format
+ *       404:
+ *         description: Internship enrollment not found
+ */
+router.patch(
+  "/internships/:id/status",
+  validateUpdateEnrollmentStatus,
+  updateEnrollmentStatusController
+);
+
+router.patch(
+  "/:id/status",
+  validateUpdateEnrollmentStatus,
+  updateEnrollmentStatusController
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/enrollment-management/reconcile:
+ *   post:
+ *     summary: Reconcile payments and internship enrollments
+ *     description: Identifies successful payments without enrollments and unlinked applications, safely recovering them.
+ *     tags:
+ *       - Admin - Enrollment Management
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: dryRun
+ *         schema:
+ *           type: boolean
+ *           default: false
+ *         description: When true, simulates reconciliation without writing changes
+ *     responses:
+ *       200:
+ *         description: Reconciliation completed successfully
+ */
+router.post(
+  "/reconcile",
+  validateReconcileQuery,
+  reconcileEnrollmentsController
+);
 
 export default router;

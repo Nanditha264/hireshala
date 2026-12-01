@@ -2,6 +2,10 @@ import premiumRepository from "../repositories/premium.repository.js";
 import candidateRepository from "../../candidate/repositories/candidate.repository.js";
 import {findUserById} from "../../auth/repositories/auth.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
+import paymentRepository from "../../payment/repositories/payment.repository.js";
+import { PAYMENT_MODULES } from "../../payment/models/payment.model.js";
+import { ensureEnrollmentAtomic } from "./internshipProgramPayment.service.js";
+import logger from "../../../config/logger.config.js";
 
 /* -------------------------------------------------------------------------- */
 /*                         GET PREMIUM APPLICATION                            */
@@ -153,10 +157,33 @@ const updatePremiumApplication = async (userId, action, data) => {
     submittedAt: new Date(),
   };
 
-  return premiumRepository.updateApplication(
+  const savedApplication = await premiumRepository.updateApplication(
     candidate._id,
     updateData,
   );
+
+  if (action === "SUBMIT") {
+    // Check if candidate has completed payment for the Internship Program
+    const paid = await paymentRepository.findSuccessfulPayment({
+      userId,
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      referenceId: candidate._id,
+    });
+
+    if (paid) {
+      try {
+        await ensureEnrollmentAtomic(candidate._id, savedApplication._id);
+      } catch (enrollErr) {
+        logger.error("Failed to ensure enrollment during application submission:", {
+          candidateId: candidate._id,
+          applicationId: savedApplication._id,
+          stack: enrollErr?.stack || enrollErr?.message,
+        });
+      }
+    }
+  }
+
+  return savedApplication;
 };
 
 export default {

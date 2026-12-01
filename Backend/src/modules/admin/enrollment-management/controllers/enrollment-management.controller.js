@@ -10,6 +10,8 @@ import {
   syncRefundRequests,
   updateRefundStatusService,
   getInternshipEnrollmentProfileService,
+  updateEnrollmentStatusService,
+  reconcileEnrollmentsService,
   createLaunchpadEnrollment as createLaunchpadEnrollmentService,
   updateLaunchpadApplicationReviewStatus as updateLaunchpadApplicationReviewStatusService,
   getLaunchpadEnrollmentStats as getLaunchpadEnrollmentStatsService,
@@ -304,6 +306,43 @@ export const getInternshipEnrollmentProfileController = asyncHandler(async (req,
   );
 });
 
+export const updateEnrollmentStatusController = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+
+  if (!id) {
+    throw new ApiError(400, "Internship enrollment ID is required.");
+  }
+
+  const updatedEnrollment = await updateEnrollmentStatusService(id, status);
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      updatedEnrollment,
+      `Enrollment status updated to ${status.toUpperCase()} successfully`
+    )
+  );
+});
+
+export const reconcileEnrollmentsController = asyncHandler(async (req, res) => {
+  const query = req.validatedQuery || req.query || {};
+  const dryRun = query.dryRun === true || String(query.dryRun).toLowerCase() === "true";
+  const batchSize = typeof query.batchSize === "number" ? query.batchSize : (Number(query.batchSize) || 100);
+
+  const summary = await reconcileEnrollmentsService({ dryRun, batchSize });
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      summary,
+      dryRun
+        ? "Enrollment reconciliation dry run completed successfully"
+        : "Enrollment reconciliation completed successfully"
+    )
+  );
+});
+
 export default {
   createLaunchpadEnrollment,
   updateLaunchpadApplicationReviewStatus,
@@ -319,5 +358,7 @@ export default {
   syncRefundRequestsController,
   updateRefundStatusController,
   getInternshipEnrollmentProfileController,
+  updateEnrollmentStatusController,
+  reconcileEnrollmentsController,
 };
 

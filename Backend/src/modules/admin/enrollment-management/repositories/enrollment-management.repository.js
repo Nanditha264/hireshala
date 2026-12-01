@@ -159,11 +159,11 @@ const updateApplicationReviewStatus = async (
 const buildEnrollmentIdQuery = (enrollmentId) =>
   mongoose.Types.ObjectId.isValid(enrollmentId)
     ? {
-        $or: [
-          { enrollmentId },
-          { _id: new mongoose.Types.ObjectId(enrollmentId) },
-        ],
-      }
+      $or: [
+        { enrollmentId },
+        { _id: new mongoose.Types.ObjectId(enrollmentId) },
+      ],
+    }
     : { enrollmentId };
 
 const LAUNCHPAD_LOOKUP_STAGES = [
@@ -255,33 +255,33 @@ const getLaunchpadEnrollments = async ({
 
   const searchStage = search
     ? {
-        $or: [
-          {
-            enrollmentId: {
-              $regex: search,
-              $options: "i",
-            },
+      $or: [
+        {
+          enrollmentId: {
+            $regex: search,
+            $options: "i",
           },
-          {
-            "candidate.firstName": {
-              $regex: search,
-              $options: "i",
-            },
+        },
+        {
+          "candidate.firstName": {
+            $regex: search,
+            $options: "i",
           },
-          {
-            "candidate.lastName": {
-              $regex: search,
-              $options: "i",
-            },
+        },
+        {
+          "candidate.lastName": {
+            $regex: search,
+            $options: "i",
           },
-          {
-            "user.email": {
-              $regex: search,
-              $options: "i",
-            },
+        },
+        {
+          "user.email": {
+            $regex: search,
+            $options: "i",
           },
-        ],
-      }
+        },
+      ],
+    }
     : null;
 
   const pipeline = [
@@ -436,51 +436,92 @@ const findLaunchpadEnrollmentById = async (enrollmentId) => {
 
 // intership part 
 export const getEnrollmentStats = async () => {
-  const [totalCandidates, totalCompanies, ongoingCount, completedCount, pendingCount] = await Promise.all([
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+
+  const [
+    totalCandidates,
+    totalCompanies,
+    pendingCount,
+    selectedCount,
+    refundCount,
+    ongoingCount,
+    runningCount,
+    completedCount,
+    todayCount,
+    monthCount,
+    yearCount,
+  ] = await Promise.all([
     InternshipEnrollment.countDocuments(),
     Company.countDocuments(),
-    InternshipEnrollment.countDocuments({ status: { $in: ["ONGOING", "RUNNING"] } }),
-    InternshipEnrollment.countDocuments({ status: "COMPLETED" }),
     InternshipEnrollment.countDocuments({ status: "PENDING" }),
+    InternshipEnrollment.countDocuments({ status: "SELECTED" }),
+    InternshipEnrollment.countDocuments({ status: "REFUND" }),
+    InternshipEnrollment.countDocuments({ status: "ONGOING" }),
+    InternshipEnrollment.countDocuments({ status: "RUNNING" }),
+    InternshipEnrollment.countDocuments({ status: "COMPLETED" }),
+    InternshipEnrollment.countDocuments({ createdAt: { $gte: startOfToday } }),
+    InternshipEnrollment.countDocuments({ createdAt: { $gte: startOfMonth } }),
+    InternshipEnrollment.countDocuments({ createdAt: { $gte: startOfYear } }),
   ]);
 
   return {
     totalCandidates,
     totalCompanies,
-    ongoingInternships: ongoingCount,
+    ongoingInternships: ongoingCount + runningCount,
     completedInternships: completedCount,
     pendingInternships: pendingCount,
+    selectedInternships: selectedCount,
+    refundInternships: refundCount,
+    runningInternships: runningCount,
+    byStatus: {
+      PENDING: pendingCount,
+      SELECTED: selectedCount,
+      REFUND: refundCount,
+      ONGOING: ongoingCount,
+      RUNNING: runningCount,
+      COMPLETED: completedCount,
+    },
+    enrolledToday: todayCount,
+    enrolledThisMonth: monthCount,
+    enrolledThisYear: yearCount,
   };
 };
 
 export const findEnrollments = async ({
   search,
   status,
+  startDate,
+  endDate,
   page,
   limit,
 }) => {
   const query = {};
 
   if (search) {
-    // 1. Find candidates by first or last name matching search
+    const trimmed = search.trim();
+    // 1. Find candidates by first or last name or phone matching search
     const candidatesByName = await Candidate.find({
       $or: [
-        { firstName: { $regex: search, $options: "i" } },
-        { lastName: { $regex: search, $options: "i" } },
+        { firstName: { $regex: trimmed, $options: "i" } },
+        { lastName: { $regex: trimmed, $options: "i" } },
+        { "personal.contactNumber": { $regex: trimmed, $options: "i" } },
       ],
     }).select("_id");
     let candidateIds = candidatesByName.map((c) => c._id);
 
     // 2. Find users by email matching search
     const users = await User.find({
-      email: { $regex: search, $options: "i" },
+      email: { $regex: trimmed, $options: "i" },
     }).select("_id");
 
     if (users.length > 0) {
       const candidatesByEmail = await Candidate.find({
         userId: { $in: users.map((u) => u._id) },
       }).select("_id");
-      
+
       const emailIds = candidatesByEmail.map((c) => c._id);
       candidateIds = [...new Set([...candidateIds, ...emailIds])];
     }
@@ -492,14 +533,47 @@ export const findEnrollments = async ({
     query.status = status;
   }
 
+  if (startDate || endDate) {
+    query.createdAt = {};
+    if (startDate) {
+      if (typeof startDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+        const [sY, sM, sD] = startDate.split("-").map(Number);
+        query.createdAt.$gte = new Date(Date.UTC(sY, sM - 1, sD, 0, 0, 0, 0));
+      } else {
+        const start = new Date(startDate);
+        if (!isNaN(start.getTime())) {
+          query.createdAt.$gte = start;
+        }
+      }
+    }
+    if (endDate) {
+      if (typeof endDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+        const [eY, eM, eD] = endDate.split("-").map(Number);
+        // Safe exclusive upper boundary: midnight at start of next day (UTC)
+        query.createdAt.$lt = new Date(Date.UTC(eY, eM - 1, eD + 1, 0, 0, 0, 0));
+      } else {
+        const end = new Date(endDate);
+        if (!isNaN(end.getTime())) {
+          query.createdAt.$lt = end;
+        }
+      }
+    }
+    if (Object.keys(query.createdAt).length === 0) {
+      delete query.createdAt;
+    }
+  }
+
   let dbQuery = InternshipEnrollment.find(query)
     .populate({
       path: "candidateId",
       populate: {
         path: "userId",
-        select: "email",
+        select: "email firstName lastName",
       },
     })
+    .populate("applicationId")
+    .populate("companyId")
+    .populate("internshipId")
     .sort({ createdAt: -1 });
 
   if (page && limit) {
@@ -518,6 +592,28 @@ export const findEnrollments = async ({
   };
 };
 
+export const updateEnrollmentStatus = async (enrollmentId, status) => {
+  return InternshipEnrollment.findByIdAndUpdate(
+    enrollmentId,
+    { $set: { status } },
+    { returnDocument: "after", new: true, runValidators: true }
+  );
+};
+
+export const findEnrollmentByIdWithDetails = async (enrollmentId) => {
+  return InternshipEnrollment.findById(enrollmentId)
+    .populate({
+      path: "candidateId",
+      populate: {
+        path: "userId",
+        select: "-password",
+      },
+    })
+    .populate("applicationId")
+    .populate("companyId")
+    .populate("internshipId")
+    .lean();
+};
 
 const activateLaunchpadEnrollment = async (enrollmentMongoId) => {
   return LaunchpadEnrollment.findByIdAndUpdate(
@@ -566,5 +662,9 @@ export default {
   getLaunchpadEnrollments,
   findLaunchpadEnrollmentById,
   getLaunchpadEnrollmentStats,
+  getEnrollmentStats,
+  findEnrollments,
+  updateEnrollmentStatus,
+  findEnrollmentByIdWithDetails,
 };
 

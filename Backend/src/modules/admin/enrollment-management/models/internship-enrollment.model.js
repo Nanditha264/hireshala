@@ -11,9 +11,21 @@ const internshipEnrollmentSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["PENDING", "ONGOING", "RUNNING", "COMPLETED"],
+      enum: [
+        "PENDING",
+        "SELECTED",
+        "REFUND",
+        "ONGOING",
+        "RUNNING",
+        "COMPLETED",
+      ],
       default: "PENDING",
       index: true,
+    },
+    applicationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "PremiumApplication",
+      default: null,
     },
     timeCycle: {
       type: Number,

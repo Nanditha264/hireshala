@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import Razorpay from "razorpay";
+import mongoose from "mongoose";
 import env from "../../../../config/env.config.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import LaunchpadEnrollmentCounter from "../models/launchpadEnrollmentCounter.model.js";
@@ -8,12 +9,20 @@ import { Parser } from "json2csv";
 import {
   getEnrollmentStats,
   findEnrollments,
+  updateEnrollmentStatus,
+  findEnrollmentByIdWithDetails,
 } from "../repositories/enrollment-management.repository.js";
 import Refund from "../models/refund.model.js";
 import InternshipEnrollment from "../models/internship-enrollment.model.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
-import Payment from "../../../payment/models/payment.model.js";
+import Payment, {
+  PAYMENT_MODULES,
+  PAYMENT_STATUSES,
+} from "../../../payment/models/payment.model.js";
+import PremiumApplication from "../../../premium/models/premiumApplication.model.js";
+import { ensureEnrollmentAtomic } from "../../../premium/services/internshipProgramPayment.service.js";
+import logger from "../../../../config/logger.config.js";
 
 const isRazorpayConfigured = Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 
@@ -648,27 +657,60 @@ export const deleteLaunchpadOfflinePayment = async (
 
 // internship
 
-const formatEnrollmentFields = (enrollment) => {
+const formatEnrollmentFields = (enrollment, payment = null) => {
   const candidate = enrollment.candidateId;
-  const name = candidate ? `${candidate.firstName} ${candidate.lastName}` : "N/A";
-  const email = candidate?.userId?.email || "N/A";
+  const name = candidate
+    ? `${candidate.firstName || ""} ${candidate.lastName || ""}`.trim() || "N/A"
+    : "N/A";
+  const email = candidate?.userId?.email || candidate?.email || "N/A";
   const phone = candidate?.personal?.contactNumber || "N/A";
+  const uniqueId =
+    candidate?.uniqueId ||
+    (candidate?._id
+      ? "HS" + String(candidate.userId?._id || candidate._id).slice(-6).toUpperCase()
+      : "N/A");
 
   let displayStatus = enrollment.status || "PENDING";
   if (displayStatus === "ONGOING") displayStatus = "Ongoing Internship";
   else if (displayStatus === "RUNNING") displayStatus = "Running Internship";
   else if (displayStatus === "PENDING") displayStatus = "Pending";
+  else if (displayStatus === "SELECTED") displayStatus = "Selected";
+  else if (displayStatus === "REFUND") displayStatus = "Refund";
   else if (displayStatus === "COMPLETED") displayStatus = "Completed";
 
   const days = enrollment.timeCycle || 0;
   const timeCycle = `${days.toString().padStart(2, "0")} Days`;
 
+  const feePaid = payment?.amount != null ? `₹${payment.amount.toLocaleString("en-IN")}` : null;
+  const internshipProfile =
+    enrollment.applicationId?.internshipProgramSelection?.internshipProgram ||
+    enrollment.internshipId?.title ||
+    "Internship Program";
+
   return {
     name,
     email,
     phone,
+    mobile: phone,
+    uniqueId,
     status: displayStatus,
+    rawStatus: enrollment.status || "PENDING",
     timeCycle,
+    feePaid,
+    internshipProfile,
+    college: candidate?.academics?.higherEducation?.collegeName || null,
+    branch: candidate?.academics?.higherEducation?.stream || null,
+    degree: candidate?.academics?.higherEducation?.degree || null,
+    yearOfPassing: candidate?.academics?.higherEducation?.passingYear || null,
+    enrollmentDate: enrollment.createdAt
+      ? new Date(enrollment.createdAt).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : null,
+    applicationId: enrollment.applicationId?._id || enrollment.applicationId || null,
+    candidateId: candidate?._id || null,
   };
 };
 
@@ -679,20 +721,43 @@ export const getEnrollmentStatsService = async () => {
 export const getEnrollmentsService = async ({
   search,
   status,
+  startDate,
+  endDate,
   page = 1,
   limit = 10,
 }) => {
   const { enrollments, totalRecords } = await findEnrollments({
     search,
     status,
+    startDate,
+    endDate,
     page,
     limit,
   });
 
+  const candidateIds = enrollments
+    .map((e) => e.candidateId?._id)
+    .filter(Boolean);
+
+  let paymentMap = new Map();
+  if (candidateIds.length > 0) {
+    const payments = await Payment.find({
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      paymentStatus: PAYMENT_STATUSES.SUCCESS,
+      referenceId: { $in: candidateIds },
+    }).lean();
+
+    for (const p of payments) {
+      paymentMap.set(String(p.referenceId), p);
+    }
+  }
+
   const totalPages = Math.ceil(totalRecords / limit);
 
   const formattedStudents = enrollments.map((enrollment, index) => {
-    const formatted = formatEnrollmentFields(enrollment);
+    const candidateId = enrollment.candidateId?._id;
+    const payment = candidateId ? paymentMap.get(String(candidateId)) : null;
+    const formatted = formatEnrollmentFields(enrollment, payment);
     return {
       sNo: (page - 1) * limit + index + 1,
       id: enrollment._id,
@@ -711,11 +776,13 @@ export const getEnrollmentsService = async ({
   };
 };
 
-export const exportEnrollmentsCsvService = async ({ search, status }) => {
+export const exportEnrollmentsCsvService = async ({ search, status, startDate, endDate }) => {
   // Query all matching enrollments (no pagination limits)
   const { enrollments } = await findEnrollments({
     search,
     status,
+    startDate,
+    endDate,
   });
 
   const flatData = enrollments.map((enrollment, index) => {
@@ -968,22 +1035,256 @@ export const updateRefundStatusService = async (refundId, status) => {
 };
 
 export const getInternshipEnrollmentProfileService = async (enrollmentId) => {
-  const enrollment = await InternshipEnrollment.findById(enrollmentId)
-    .populate({
-      path: "candidateId",
-      populate: {
-        path: "userId",
-        select: "-password",
-      },
-    })
-    .populate("companyId")
-    .populate("internshipId");
+  if (!enrollmentId || !mongoose.Types.ObjectId.isValid(enrollmentId)) {
+    throw new ApiError(400, "Invalid internship enrollment ID format.");
+  }
+
+  const enrollment = await findEnrollmentByIdWithDetails(enrollmentId);
 
   if (!enrollment) {
     throw new ApiError(404, "Internship enrollment not found.");
   }
 
-  return enrollment;
+  let payment = null;
+  if (enrollment.candidateId?._id) {
+    payment = await Payment.findOne({
+      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+      paymentStatus: PAYMENT_STATUSES.SUCCESS,
+      referenceId: enrollment.candidateId._id,
+    }).lean();
+  }
+
+  const formatted = formatEnrollmentFields(enrollment, payment);
+
+  return {
+    ...enrollment,
+    formatted,
+    feePaid: formatted.feePaid,
+    paymentDetails: payment
+      ? {
+          orderId: payment.razorpayOrderId,
+          paymentId: payment.razorpayPaymentId,
+          amount: payment.amount,
+          currency: payment.currency,
+          paymentDate: payment.paymentDate || payment.createdAt,
+        }
+      : null,
+  };
+};
+
+export const updateEnrollmentStatusService = async (enrollmentId, status) => {
+  if (!enrollmentId || !mongoose.Types.ObjectId.isValid(enrollmentId)) {
+    throw new ApiError(400, "Invalid internship enrollment ID format.");
+  }
+
+  const allowedStatuses = [
+    "PENDING",
+    "SELECTED",
+    "REFUND",
+    "ONGOING",
+    "RUNNING",
+    "COMPLETED",
+  ];
+
+  const normalizedStatus =
+    typeof status === "string" ? status.trim().toUpperCase() : "";
+
+  if (!allowedStatuses.includes(normalizedStatus)) {
+    throw new ApiError(
+      400,
+      `Invalid status. Allowed values are: ${allowedStatuses.join(", ")}.`
+    );
+  }
+
+  const updatedEnrollment = await updateEnrollmentStatus(
+    enrollmentId,
+    normalizedStatus
+  );
+
+  if (!updatedEnrollment) {
+    throw new ApiError(404, "Internship enrollment not found.");
+  }
+
+  return updatedEnrollment;
+};
+
+const execSelectLean = async (query, fields) => {
+  if (!query) return null;
+  if (typeof query.select === "function") {
+    const selected = query.select(fields);
+    return typeof selected?.lean === "function" ? await selected.lean() : await selected;
+  }
+  if (typeof query.lean === "function") {
+    return await query.lean();
+  }
+  return await query;
+};
+
+/**
+ * Verifies that a successful InternshipProgram payment points to an existing
+ * Candidate document whose userId matches the payment user and exists in User.
+ */
+const verifyPaymentCandidate = async (payment) => {
+  const refId = payment?.referenceId;
+  if (!refId || !mongoose.Types.ObjectId.isValid(String(refId))) {
+    return { valid: false, reason: "Payment is missing a valid Candidate referenceId" };
+  }
+
+  const candidate = await execSelectLean(
+    Candidate.findOne({ _id: refId }),
+    "_id userId"
+  );
+
+  if (!candidate?._id) {
+    return { valid: false, reason: "Candidate document not found for payment.referenceId" };
+  }
+
+  if (!candidate.userId) {
+    return { valid: false, reason: "Candidate document is missing userId link" };
+  }
+
+  if (payment.userId && String(candidate.userId) !== String(payment.userId)) {
+    return { valid: false, reason: "Candidate userId does not match payment userId" };
+  }
+
+  const user = await execSelectLean(
+    User.findOne({ _id: candidate.userId }),
+    "_id"
+  );
+
+  if (!user?._id) {
+    return { valid: false, reason: "Linked User document not found for Candidate" };
+  }
+
+  return { valid: true, candidateId: candidate._id };
+};
+
+export const reconcileEnrollmentsService = async ({
+  dryRun = false,
+  batchSize = 100,
+} = {}) => {
+  const summary = {
+    totalPaymentsScanned: 0,
+    eligiblePayments: 0,
+    skippedMissingCandidate: 0,
+    enrollmentsCreated: 0,
+    applicationsLinked: 0,
+    linkableApplications: 0,
+    alreadyConsistent: 0,
+    conflictsDetected: 0,
+    duplicatePayments: 0,
+    errors: 0,
+    dryRun: Boolean(dryRun),
+    sampleSkipped: [],
+    sampleErrors: [],
+  };
+
+  const seenCandidateIds = new Set();
+
+  const paymentCursor = Payment.find({
+    moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+    paymentStatus: PAYMENT_STATUSES.SUCCESS,
+  })
+    .batchSize(batchSize)
+    .cursor();
+
+  for await (const payment of paymentCursor) {
+    summary.totalPaymentsScanned++;
+
+    try {
+      const verification = await verifyPaymentCandidate(payment);
+
+      if (!verification.valid) {
+        summary.skippedMissingCandidate++;
+        if (summary.sampleSkipped.length < 20) {
+          summary.sampleSkipped.push({
+            paymentId: payment._id,
+            orderId: payment.razorpayOrderId,
+            referenceId: payment.referenceId || null,
+            reason: verification.reason,
+          });
+        }
+        continue;
+      }
+
+      const candidateId = verification.candidateId;
+      const candidateIdStr = String(candidateId);
+
+      summary.eligiblePayments++;
+
+      if (seenCandidateIds.has(candidateIdStr)) {
+        summary.duplicatePayments++;
+        summary.alreadyConsistent++;
+        continue;
+      }
+      seenCandidateIds.add(candidateIdStr);
+
+      // Look up if an application exists for this candidate
+      const application = await execSelectLean(
+        PremiumApplication.findOne({ candidateId }),
+        "_id"
+      );
+      const applicationId = application?._id || null;
+
+      if (dryRun) {
+        const existingEnrollment = await execSelectLean(
+          InternshipEnrollment.findOne({ candidateId }),
+          "_id applicationId status"
+        );
+
+        if (!existingEnrollment) {
+          summary.enrollmentsCreated++;
+          if (applicationId) {
+            summary.linkableApplications++;
+          }
+        } else if (!existingEnrollment.applicationId && applicationId) {
+          summary.applicationsLinked++;
+          summary.linkableApplications++;
+        } else if (
+          String(existingEnrollment.applicationId) === String(applicationId) ||
+          (!existingEnrollment.applicationId && !applicationId)
+        ) {
+          summary.alreadyConsistent++;
+        } else {
+          summary.conflictsDetected++;
+        }
+      } else {
+        const result = await ensureEnrollmentAtomic(
+          candidateId,
+          applicationId
+        );
+
+        if (result.linkStatus === "CREATED") {
+          summary.enrollmentsCreated++;
+          if (applicationId) {
+            summary.linkableApplications++;
+          }
+        } else if (result.linkStatus === "LINKED") {
+          summary.applicationsLinked++;
+          summary.linkableApplications++;
+        } else if (result.linkStatus === "IDEMPOTENT") {
+          summary.alreadyConsistent++;
+        } else if (result.linkStatus === "CONFLICT") {
+          summary.conflictsDetected++;
+        }
+      }
+    } catch (err) {
+      summary.errors++;
+      logger.error("Error reconciling payment record:", {
+        paymentId: payment._id,
+        orderId: payment.razorpayOrderId,
+        error: err.message,
+      });
+      if (summary.sampleErrors.length < 20) {
+        summary.sampleErrors.push({
+          orderId: payment.razorpayOrderId,
+          reason: err.message,
+        });
+      }
+    }
+  }
+
+  return summary;
 };
 
 export default {
@@ -997,4 +1298,6 @@ export default {
   getRefundStatsService,
   updateRefundStatusService,
   getInternshipEnrollmentProfileService,
+  updateEnrollmentStatusService,
+  reconcileEnrollmentsService,
 };

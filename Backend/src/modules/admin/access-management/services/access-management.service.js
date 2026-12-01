@@ -4,22 +4,22 @@ import * as repository from "../repositories/access-management.repository.js";
 import Session from "../../settings/models/session.model.js";
 
 export const ACCESS_MODULES = [
-  ["dashboard", "Dashboard"], 
+  ["dashboard", "Dashboard"],
   ["industry-partners", "Industry Partners"],
-   ["content-management", "Content Management"], 
-   ["career-guidance", "Career Guidance"],
-    ["recruiter-account-status", "Recruiter Account Status"], 
-    ["internship-posted-list", "Internship Posted List"], 
-    ["job-posted-list", "Job Posted List"], 
-    ["premium-internship-program", "Premium Internship Program"], 
-    ["enroll-internship-program", "Enroll Internship Program"], 
-    ["corporate-launchpad-program", "Corporate Launchpad Program"], 
-    ["enroll-launchpad-program", "Enroll Launchpad Program"], 
-    ["student-account-status", "Account Status (Student)"], 
-    ["payment-management", "Payment Management"], 
-    ["recruiter-account-management", "Recruiter Account Management"],
-     ["roles-and-permissions", "Roles and Permission"], 
-     ["settings", "Settings"],
+  ["content-management", "Content Management"],
+  ["career-guidance", "Career Guidance"],
+  ["recruiter-account-status", "Recruiter Account Status"],
+  ["internship-posted-list", "Internship Posted List"],
+  ["job-posted-list", "Job Posted List"],
+  ["premium-internship-program", "Premium Internship Program"],
+  ["enroll-internship-program", "Enroll Internship Program"],
+  ["corporate-launchpad-program", "Corporate Launchpad Program"],
+  ["enroll-launchpad-program", "Enroll Launchpad Program"],
+  ["student-account-status", "Account Status (Student)"],
+  ["payment-management", "Payment Management"],
+  ["recruiter-account-management", "Recruiter Account Management"],
+  ["roles-and-permissions", "Roles and Permission"],
+  ["settings", "Settings"],
   ["audit-logs", "Audit Logs"],
   ["reports", "Reports"],
   ["support-management", "Support Management"],
@@ -27,8 +27,9 @@ export const ACCESS_MODULES = [
   ["industry-partner-management", "Industry Partner Management"],
   ["subscription-management", "Subscription Management"],
 ].map(([key, label]) => (
-  { key, label, 
-    actions: ["view", "create", "edit", "delete"] 
+  {
+    key, label,
+    actions: ["view", "create", "edit", "delete"]
   }));
 
 const rolePermission = (module) => ({
@@ -58,11 +59,10 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze(
 
 const normalisePermissions = (permissions) => {
   const seen = new Set();
-  return permissions.map(({ module, actions }) => 
-    {
-    if (!moduleKeys.has(module)) 
+  return permissions.map(({ module, actions }) => {
+    if (!moduleKeys.has(module))
       throw new ApiError(400, `Unsupported permission module: ${module}`);
-    if (seen.has(module)) 
+    if (seen.has(module))
       throw new ApiError(400, `Permission module '${module}' was supplied more than once`);
     seen.add(module);
     const uniqueActions = [...new Set(actions)];
@@ -92,18 +92,18 @@ const ensureRole = async (roleId) => {
 };
 
 const formatProfile = (profile) => ({
-  id: profile._id, 
+  id: profile._id,
   fullName: profile.fullName,
-   email: profile.user?.email,
-  role: profile.role ? { 
+  email: profile.user?.email,
+  role: profile.role ? {
     id: profile.role._id,
-     name: profile.role.name 
-    } : null,
-  permissions: profile.permissions, 
-  expiryDate: profile.expiryDate, 
+    name: profile.role.name
+  } : null,
+  permissions: profile.permissions,
+  expiryDate: profile.expiryDate,
   isActive: profile.isActive,
   lastLogin: profile.user?.lastLogin || null,
-   createdAt: profile.createdAt, 
+  createdAt: profile.createdAt,
   createdBy: profile.createdBy,
 });
 
@@ -140,18 +140,18 @@ export const assertSubAdminPermission = (profile, module, action) => {
   return profile;
 };
 
-export const getRoles = async () => { 
-  await ensureDefaultRoles(); 
-  return repository.findRoles(); };
+export const getRoles = async () => {
+  await ensureDefaultRoles();
+  return repository.findRoles();
+};
 
 export const getAccessStats = async () => {
   await ensureDefaultRoles();
   return repository.getAccessStats();
 };
 
-export const addRole = async (payload) =>
-   {
-  if (await repository.findRoleByName(payload.name)) 
+export const addRole = async (payload) => {
+  if (await repository.findRoleByName(payload.name))
     throw new ApiError(409, "A role with this name already exists");
   return repository.createRole({
     ...payload,
@@ -159,12 +159,11 @@ export const addRole = async (payload) =>
   });
 };
 
-export const editRole = async (id, payload) =>
-   {
+export const editRole = async (id, payload) => {
   await ensureRole(id);
   const existing = payload.name && await repository.findRoleByName(payload.name);
-  if (existing && existing._id.toString() !== id) 
-  throw new ApiError(409, "A role with this name already exists");
+  if (existing && existing._id.toString() !== id)
+    throw new ApiError(409, "A role with this name already exists");
   const normalised = payload.permissions ? normalisePermissions(payload.permissions) : undefined;
   const role = await repository.updateRoleById(id, {
     ...payload,
@@ -174,12 +173,11 @@ export const editRole = async (id, payload) =>
   return role;
 };
 
-export const removeRole = async (id) => 
-  {
+export const removeRole = async (id) => {
   const role = await ensureRole(id);
   if (role.isSystemRole) throw new ApiError(400, "Default roles cannot be deleted");
-  if (await repository.countProfilesByRole(id)) 
-  throw new ApiError(409, "This role is assigned to one or more sub-admins");
+  if (await repository.countProfilesByRole(id))
+    throw new ApiError(409, "This role is assigned to one or more sub-admins");
   await repository.deleteRoleById(id);
 };
 
@@ -196,51 +194,54 @@ export const addSubAdmin = async (payload, createdBy) => {
   const role = await ensureRole(payload.roleId);
   const email = String(payload.email || "").trim().toLowerCase();
   if (await repository.findUserByEmail(email))
-   throw new ApiError(409, "An account with this email already exists");
-  const user = await repository.createUser({ 
-    email, 
-    password: payload.password, 
-    role: ROLES.SUB_ADMIN, 
+    throw new ApiError(409, "An account with this email already exists");
+  const user = await repository.createUser({
+    email,
+    password: payload.password,
+    role: ROLES.SUB_ADMIN,
     isActive: payload.isActive ?? true,
-    isEmailVerified: true });
+    isEmailVerified: true
+  });
 
   try {
-    const profile = await repository.createProfile({ 
-      fullName: payload.fullName, 
-      user: user._id, 
-      role: payload.roleId, 
-      permissions: normalisePermissions(payload.permissions?.length ? payload.permissions : role.permissions || []), 
-      expiryDate: payload.expiryDate || null, 
-      isActive: payload.isActive ?? true, 
-      createdBy });
+    const profile = await repository.createProfile({
+      fullName: payload.fullName,
+      user: user._id,
+      role: payload.roleId,
+      permissions: normalisePermissions(payload.permissions?.length ? payload.permissions : role.permissions || []),
+      expiryDate: payload.expiryDate || null,
+      isActive: payload.isActive ?? true,
+      createdBy
+    });
 
     return formatProfile(await repository.findProfileById(profile._id));
   } catch (error) { await repository.deleteUserById(user._id); throw error; }
 };
-export const getSubAdmins = async ({ 
+export const getSubAdmins = async ({
   search, role, status, page, limit }) => {
   if (role) await ensureRole(role);
 
   const { profiles, total } = await repository.findProfiles({ search, role, status, page, limit });
-  return { 
-    subAdmins: profiles.map(formatProfile), 
-    pagination: { 
-      currentPage: page, limit, 
-      totalRecords: total, 
-      totalPages: Math.ceil(total / limit) } };
+  return {
+    subAdmins: profiles.map(formatProfile),
+    pagination: {
+      currentPage: page, limit,
+      totalRecords: total,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
 };
 
 export const getSubAdmin = async (id) => {
   const profile = await repository.findProfileById(id);
   if (!profile)
-  throw new ApiError(404, "Sub-admin not found");
+    throw new ApiError(404, "Sub-admin not found");
   return formatProfile(profile);
 };
-export const editSubAdmin = async (id, payload) =>
-   {
+export const editSubAdmin = async (id, payload) => {
   const profile = await repository.findProfileById(id);
   if (!profile)
-  throw new ApiError(404, "Sub-admin not found");
+    throw new ApiError(404, "Sub-admin not found");
   if (payload.roleId) await ensureRole(payload.roleId);
   if (payload.email) {
     const email = String(payload.email).trim().toLowerCase();
@@ -260,21 +261,21 @@ export const editSubAdmin = async (id, payload) =>
   }
   const updates = {};
 
-  ["fullName", "expiryDate", "isActive"].forEach((key) => 
-    { 
-      if (payload[key] !== undefined) 
-      updates[key] = payload[key]; });
+  ["fullName", "expiryDate", "isActive"].forEach((key) => {
+    if (payload[key] !== undefined)
+      updates[key] = payload[key];
+  });
 
   if (payload.roleId) updates.role = payload.roleId;
   if (payload.permissions) updates.permissions = normalisePermissions(payload.permissions);
   return formatProfile(await repository.updateProfileById(id, updates));
 };
-export const setSubAdminStatus = (id, isActive) => 
+export const setSubAdminStatus = (id, isActive) =>
   editSubAdmin(id, { isActive });
 export const removeSubAdmin = async (id) => {
   const profile = await repository.findProfileById(id);
   if (!profile) throw new ApiError(404, "Sub-admin not found");
- 
+
   await revokeUserSessions(profile.user._id);
   await repository.deleteProfileById(id);
   await repository.deleteUserById(profile.user._id);

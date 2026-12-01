@@ -11,6 +11,139 @@ import PricingModel, {
 } from "../../admin/content-management/models/pricing-model.model.js";
 import { findCandidateByUserId } from "../../candidate/repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
+import InternshipEnrollment from "../../admin/enrollment-management/models/internship-enrollment.model.js";
+import logger from "../../../config/logger.config.js";
+
+/**
+ * Atomically ensures an InternshipEnrollment exists for a candidate
+ * and safely links their PremiumApplication using conditional compare-and-set.
+ *
+ * @param {import("mongoose").Types.ObjectId|string} candidateId - Candidate ObjectId
+ * @param {import("mongoose").Types.ObjectId|string|null} [applicationId=null] - PremiumApplication ObjectId
+ * @returns {Promise<{ enrollment: import("mongoose").Document, linkStatus: "CREATED"|"LINKED"|"IDEMPOTENT"|"CONFLICT" }>}
+ */
+export const ensureEnrollmentAtomic = async (candidateId, applicationId = null) => {
+  let enrollment;
+  let wasNewlyCreated = false;
+
+  try {
+    const rawResult = await InternshipEnrollment.findOneAndUpdate(
+      { candidateId },
+      {
+        $setOnInsert: {
+          candidateId,
+          status: "PENDING",
+          timeCycle: 0,
+          internshipId: null,
+          companyId: null,
+          applicationId: applicationId || null,
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+        returnDocument: "after",
+        setDefaultsOnInsert: true,
+        includeResultMetadata: true,
+      }
+    );
+
+    if (rawResult && rawResult.value) {
+      enrollment = rawResult.value;
+      wasNewlyCreated = Boolean(rawResult.lastErrorObject?.upserted) || rawResult.lastErrorObject?.updatedExisting === false;
+    } else {
+      enrollment = rawResult;
+    }
+
+    if (!enrollment) {
+      throw new ApiError(
+        500,
+        "Failed to create or retrieve internship enrollment.",
+        "ENROLLMENT_CREATION_FAILED"
+      );
+    }
+  } catch (err) {
+    if (err.code === 11000) {
+      enrollment = await InternshipEnrollment.findOne({ candidateId });
+      if (!enrollment) {
+        throw new ApiError(
+          500,
+          "Failed to retrieve enrollment after duplicate key conflict.",
+          "ENROLLMENT_RETRIEVAL_FAILED"
+        );
+      }
+    } else {
+      throw err;
+    }
+  }
+
+  // If no applicationId supplied or newly created with supplied applicationId
+  if (!applicationId) {
+    return {
+      enrollment,
+      linkStatus: wasNewlyCreated ? "CREATED" : "IDEMPOTENT",
+    };
+  }
+
+  if (wasNewlyCreated && enrollment?.applicationId) {
+    return {
+      enrollment,
+      linkStatus: "CREATED",
+    };
+  }
+
+  const incomingAppIdStr = String(applicationId);
+  const currentAppIdStr = enrollment?.applicationId ? String(enrollment.applicationId) : null;
+
+  // Case 1: Already linked to the exact same application
+  if (currentAppIdStr === incomingAppIdStr) {
+    return {
+      enrollment,
+      linkStatus: "IDEMPOTENT",
+    };
+  }
+
+  // Case 2: Enrollment exists and applicationId is null -> conditional compare-and-set
+  if (!currentAppIdStr) {
+    const updated = await InternshipEnrollment.findOneAndUpdate(
+      { candidateId, applicationId: null },
+      { $set: { applicationId } },
+      { new: true }
+    );
+
+    if (updated) {
+      return {
+        enrollment: updated,
+        linkStatus: "LINKED",
+      };
+    }
+
+    // Concurrent update may have modified applicationId right before us. Re-read to verify.
+    enrollment = await InternshipEnrollment.findOne({ candidateId });
+  }
+
+  // Re-check after re-read
+  const postReadAppIdStr = enrollment?.applicationId ? String(enrollment.applicationId) : null;
+  if (postReadAppIdStr === incomingAppIdStr) {
+    return {
+      enrollment,
+      linkStatus: "IDEMPOTENT",
+    };
+  }
+
+  // Case 3: A different applicationId is already permanently linked -> CONFLICT (never overwrite)
+  logger.warn("Application ID conflict detected for enrollment:", {
+    enrollmentId: enrollment?._id,
+    candidateId,
+    existingApplicationId: postReadAppIdStr,
+    rejectedApplicationId: incomingAppIdStr,
+  });
+
+  return {
+    enrollment,
+    linkStatus: "CONFLICT",
+  };
+};
 
 /**
  * Get the Internship Program price from admin-managed pricing.
@@ -233,6 +366,20 @@ const verifyPayment = async (
       existing.razorpayPaymentId ===
       payload.razorpay_payment_id
     ) {
+      // Repeat verification of already-successful payment: ensure enrollment exists
+      const candidateForExisting = await findCandidateByUserId(userId);
+      if (candidateForExisting) {
+        try {
+          await ensureEnrollmentAtomic(candidateForExisting._id);
+        } catch (enrollErr) {
+          logger.error("Failed to ensure enrollment on idempotent payment retry:", {
+            candidateId: candidateForExisting._id,
+            orderId: payload.razorpay_order_id,
+            stack: enrollErr?.stack || enrollErr?.message,
+          });
+        }
+      }
+
       return {
         paymentStatus: existing.paymentStatus,
         razorpayOrderId:
@@ -271,6 +418,21 @@ const verifyPayment = async (
     );
   }
 
+  // After payment is confirmed SUCCESS, ensure an enrollment exists
+  const candidate = await findCandidateByUserId(userId);
+  if (candidate) {
+    try {
+      await ensureEnrollmentAtomic(candidate._id);
+    } catch (enrollErr) {
+      logger.error("Failed to ensure enrollment after payment verification:", {
+        candidateId: candidate._id,
+        orderId: payload.razorpay_order_id,
+        stack: enrollErr?.stack || enrollErr?.message,
+      });
+      // Do not reverse or invalidate a successful payment because enrollment creation failed
+    }
+  }
+
   return {
     paymentStatus: payment.paymentStatus,
     razorpayOrderId: payment.razorpayOrderId,
@@ -285,4 +447,5 @@ export default {
   createOrder,
   verifyPayment,
   findSuccessfulPayment,
+  ensureEnrollmentAtomic,
 };

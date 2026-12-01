@@ -1,4 +1,4 @@
-import "./swagger.test.js";
+﻿import "./swagger.test.js";
 import "./job.validation.test.js";
 import "./notification.validation.test.js";
 import "./offer.validation.test.js";
@@ -47,3 +47,5 @@ import "./candidate-management.test.js";
 import "./payment.service.test.js";
 import "./launchpad-enrollment.test.js";
 import "./admin-premium-internship-enquiries.test.js";
+import "./internship-enrollment-stage1.test.js";
+import "./internship-enrollment-stage2.test.js";
