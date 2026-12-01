@@ -15,7 +15,7 @@ import ApplicationTable from "./ApplicationTable";
 import CandidateProfilePanel from "./CandidateProfilePanel";
 import ScheduleInterviewCalendarModal from "./ScheduleInterviewCalendarModal";
 import JoiningModal from "../selected/JoiningModal";
-import { mapRecruiterApplication, toBackendStatus } from "../common";
+import { mapRecruiterApplication, normalizeStatus, toBackendStatus } from "../common";
 
 
 const pickNumberOr = (...values) => {
@@ -244,6 +244,7 @@ const Applications = () => {
         setSelectedCandidate((prev) => ({
           ...prev,
           ...fullProfile,
+          status: fullProfile.status ? normalizeStatus(fullProfile.status) : prev?.status,
           phone: detailPhone || prev?.phone || prev?.mobile || "",
           mobile: detailPhone || prev?.mobile || prev?.phone || "",
           skills: detailSkills || prev?.skills || "",
@@ -316,6 +317,11 @@ const Applications = () => {
             return c;
           })
         );
+        setSelectedCandidate((prev) => {
+          if (!prev) return prev;
+          const id = prev.applicationId || prev.id || prev._id;
+          return id === targetId ? { ...prev, status: newStatusLabel } : prev;
+        });
         setRefreshTrigger((prev) => prev + 1);
       } else {
         toast.error(res.message || "Failed to update status");

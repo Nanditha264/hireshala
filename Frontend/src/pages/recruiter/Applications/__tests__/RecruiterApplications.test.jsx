@@ -18,6 +18,7 @@ import {
   getRecruiterApplicationStats,
   getRecruiterApplications,
   getCandidateApplicationProfile,
+  updateRecruiterApplicationStatus,
 } from "../../../../services/recuriter/recruiter-candidate&interview";
 import {
   mapRecruiterApplication,
@@ -364,6 +365,204 @@ describe("Recruiter Applications mapping & rendering", () => {
       expect(screen.getAllByText("9111222333").length).toBeGreaterThanOrEqual(2);
       expect(screen.getByText("JavaScript")).toBeInTheDocument();
       expect(screen.getByText("CSS")).toBeInTheDocument();
+    });
+
+    it("keeps Shortlist visible for Applied candidates and keeps Reject and Select Candidate functional", async () => {
+      const appliedCandidate = mapRecruiterApplication({
+        _id: "app-applied",
+        applicationType: "JOB",
+        status: "APPLIED",
+        candidateId: {
+          firstName: "Asha",
+          lastName: "Rao",
+          email: "asha@example.com",
+          personal: { contactNumber: "9876543210" },
+          preferences: { skills: ["React"] },
+        },
+        jobId: {
+          title: "Frontend Engineer",
+          department: "Engineering",
+          package: { minCTC: 600000, maxCTC: 900000 },
+        },
+      });
+
+      const onUpdateStatus = vi.fn().mockResolvedValue(undefined);
+      const onClose = vi.fn();
+
+      render(
+        <CandidateProfilePanel
+          candidate={appliedCandidate}
+          isOpen={true}
+          onClose={onClose}
+          onUpdateStatus={onUpdateStatus}
+        />
+      );
+
+      const shortlistBtn = screen.getByRole("button", { name: /^Shortlist$/i });
+      expect(shortlistBtn).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Reject$/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Select Candidate$/i })).toBeInTheDocument();
+
+      fireEvent.click(shortlistBtn);
+      await waitFor(() => {
+        expect(onUpdateStatus).toHaveBeenCalledWith(appliedCandidate, "SHORTLISTED", "Shortlisted");
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /^Reject$/i }));
+      await waitFor(() => {
+        expect(onUpdateStatus).toHaveBeenCalledWith(appliedCandidate, "REJECTED", "Rejected");
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /^Select Candidate$/i }));
+      await waitFor(() => {
+        expect(onUpdateStatus).toHaveBeenCalledWith(appliedCandidate, "ACCEPTED", "Selected");
+      });
+    });
+
+    it.each(["Shortlisted", "SHORTLISTED", "shortlisted"])(
+      "hides Shortlist in CandidateProfilePanel when status is %s and preserves Reject and Select Candidate",
+      async (rawStatus) => {
+        const shortlistedCandidate = {
+          id: "app-shortlisted",
+          applicationId: "app-shortlisted",
+          name: "Asha Rao",
+          email: "asha@example.com",
+          role: "Frontend Engineer",
+          department: "Engineering",
+          type: "Full Time",
+          status: rawStatus,
+        };
+
+        const onUpdateStatus = vi.fn().mockResolvedValue(undefined);
+        const onClose = vi.fn();
+
+        render(
+          <CandidateProfilePanel
+            candidate={shortlistedCandidate}
+            isOpen={true}
+            onClose={onClose}
+            onUpdateStatus={onUpdateStatus}
+          />
+        );
+
+        expect(screen.queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
+        expect(screen.getByText("Shortlisted")).toBeInTheDocument();
+
+        const rejectBtn = screen.getByRole("button", { name: /^Reject$/i });
+        const selectBtn = screen.getByRole("button", { name: /^Select Candidate$/i });
+        expect(rejectBtn).toBeInTheDocument();
+        expect(selectBtn).toBeInTheDocument();
+
+        fireEvent.click(rejectBtn);
+        await waitFor(() => {
+          expect(onUpdateStatus).toHaveBeenCalledWith(shortlistedCandidate, "REJECTED", "Rejected");
+        });
+
+        fireEvent.click(selectBtn);
+        await waitFor(() => {
+          expect(onUpdateStatus).toHaveBeenCalledWith(shortlistedCandidate, "ACCEPTED", "Selected");
+        });
+      }
+    );
+
+    it("keeps main table Shortlist functional and hides Shortlist in View panel after shortlisting", async () => {
+      getRecruiterApplicationStats.mockResolvedValue({
+        success: true,
+        data: { total: 1, applied: 1, shortlisted: 0, selected: 0 },
+      });
+
+      const baseApp = {
+        _id: "app-20",
+        applicationType: "JOB",
+        candidateId: {
+          _id: "u-20",
+          firstName: "Asha",
+          lastName: "Rao",
+          email: "asha@example.com",
+          personal: { contactNumber: "9876543210" },
+          preferences: { skills: ["React", "TypeScript"] },
+        },
+        jobId: {
+          _id: "j-20",
+          title: "Frontend Engineer",
+          department: "Engineering",
+          package: { minCTC: 600000, maxCTC: 900000 },
+        },
+      };
+
+      getRecruiterApplications
+        .mockResolvedValueOnce({
+          success: true,
+          data: {
+            applications: [{ ...baseApp, status: "APPLIED" }],
+            pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+          },
+        })
+        .mockResolvedValue({
+          success: true,
+          data: {
+            applications: [{ ...baseApp, status: "SHORTLISTED" }],
+            pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+          },
+        });
+
+      updateRecruiterApplicationStatus.mockResolvedValue({
+        success: true,
+        data: { status: "SHORTLISTED" },
+      });
+
+      getCandidateApplicationProfile.mockResolvedValue({
+        success: true,
+        data: {
+          _id: "app-20",
+          applicationType: "JOB",
+          status: "SHORTLISTED",
+          candidate: {
+            name: "Asha Rao",
+            email: "asha@example.com",
+            phone: "9876543210",
+            skills: ["React", "TypeScript"],
+          },
+          jobId: baseApp.jobId,
+          resume: { url: "https://example.com/asha.pdf" },
+        },
+      });
+
+      render(
+        <MemoryRouter>
+          <Applications />
+        </MemoryRouter>
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText("Asha Rao")).toBeInTheDocument();
+      });
+
+      const tableShortlistBtn = screen.getByRole("button", { name: /^Shortlist$/i });
+      fireEvent.click(tableShortlistBtn);
+
+      const confirmShortlistBtn = await screen.findByRole("button", { name: /Yes, Shortlist/i });
+      fireEvent.click(confirmShortlistBtn);
+
+      await waitFor(() => {
+        expect(updateRecruiterApplicationStatus).toHaveBeenCalledWith("app-20", "SHORTLISTED");
+      });
+
+      await waitFor(() => {
+        expect(screen.queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: /View/i }));
+
+      await waitFor(() => {
+        expect(getCandidateApplicationProfile).toHaveBeenCalledWith("app-20");
+        expect(screen.getByText("Candidate Application")).toBeInTheDocument();
+      });
+
+      expect(screen.queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Reject$/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /^Select Candidate$/i })).toBeInTheDocument();
     });
   });
 });

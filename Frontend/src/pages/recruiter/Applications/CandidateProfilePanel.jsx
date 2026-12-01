@@ -13,7 +13,7 @@ import {
   Link2,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { StatusBadge, formatOpportunityCompensation } from "../common";
+import { StatusBadge, formatOpportunityCompensation, normalizeStatus } from "../common";
 
 const CandidateProfilePanel = ({
   candidate,
@@ -58,6 +58,9 @@ const CandidateProfilePanel = ({
       .toUpperCase() || "C";
 
   const rawStatus = candidate.joiningStatus || candidate.status || "Pending Interview";
+  const normalizedStatus = normalizeStatus(rawStatus);
+  const isShortlisted =
+    String(normalizedStatus || "").trim().toLowerCase() === "shortlisted";
 
   const role =
     candidate.role ||
@@ -242,6 +245,7 @@ const CandidateProfilePanel = ({
   };
 
   const handleShortlist = async () => {
+    if (isShortlisted) return;
     if (onShortlistCandidate) {
       await onShortlistCandidate(candidate);
       onClose?.();
@@ -316,7 +320,7 @@ const CandidateProfilePanel = ({
                   </h2>
 
                   {/* Status Badge */}
-                  <StatusBadge status={rawStatus} />
+                  <StatusBadge status={normalizedStatus} />
                 </div>
 
                 <p className="text-xs sm:text-[13px] text-slate-500 font-medium mt-0.5 truncate">
@@ -600,13 +604,15 @@ const CandidateProfilePanel = ({
             >
               Reject
             </button>
-            <button
-              type="button"
-              onClick={handleShortlist}
-              className="h-8 px-3.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Shortlist
-            </button>
+            {!isShortlisted && (
+              <button
+                type="button"
+                onClick={handleShortlist}
+                className="h-8 px-3.5 rounded-lg border border-blue-200 text-blue-600 hover:bg-blue-50 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Shortlist
+              </button>
+            )}
             <button
               type="button"
               onClick={handleSelect}
