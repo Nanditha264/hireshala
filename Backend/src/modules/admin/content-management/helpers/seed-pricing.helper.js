@@ -129,6 +129,66 @@ const defaultPricingModels = [
   },
 ];
 
+// The profiles candidates could pick before they became editable. Used to fill an
+// existing Corporate Launchpad record that has never had profiles, so nothing
+// disappears from the candidate form. Admin edits are never overwritten.
+export const DEFAULT_LAUNCHPAD_CANDIDATE_TYPE = "Student / Fresher / Experienced";
+export const DEFAULT_LAUNCHPAD_PROFILES = [
+  {
+    profileName: "Full-Stack Software Engineer",
+    locationAndWorkmode: "Hybrid, On-site | Bengaluru, Pune, Hyderabad",
+    description:
+      "Hybrid and on-site deployment across Bengaluru, Pune, and Hyderabad partner engineering teams. Includes intensive full-stack training followed by guaranteed 60-day deployment.",
+  },
+  {
+    profileName: "Backend & Cloud Engineer",
+    locationAndWorkmode: "On-site | Bengaluru, Hyderabad, Delhi NCR",
+    description:
+      "On-site placement across Bengaluru, Hyderabad, and Delhi NCR technology hubs. Covers scalable APIs, databases, cloud deployment, and production system architecture.",
+  },
+  {
+    profileName: "Data Analytics & AI Engineer",
+    locationAndWorkmode: "Hybrid, Remote | Pan India, Mumbai",
+    description:
+      "Hybrid roles in Mumbai and Bengaluru alongside select Pan India remote cohorts. Focuses on SQL, Python analytics, BI dashboards, and applied ML pipelines.",
+  },
+  {
+    profileName: "Product & Business Analyst",
+    locationAndWorkmode: "Hybrid, On-site | Bengaluru, Mumbai, Pune",
+    description:
+      "Hybrid and on-site deployment across Bengaluru, Mumbai, and Pune product teams. Covers requirement gathering, agile sprint execution, user metrics, and stakeholder delivery.",
+  },
+  {
+    profileName: "Human Resources & Talent Partner",
+    locationAndWorkmode: "On-site, Hybrid | Bhopal, Indore, Delhi NCR",
+    description:
+      "On-site and hybrid roles based out of Bhopal, Indore, and Delhi NCR corporate offices. Covers end-to-end tech recruitment, HR operations, onboarding, and employee engagement.",
+  },
+];
+
+const backfillLaunchpadProfiles = async () => {
+  await PricingModel.updateOne(
+    { key: PRICING_KEYS.CAREER_LAUNCHPAD, profiles: { $exists: false } },
+    { $set: { profiles: DEFAULT_LAUNCHPAD_PROFILES } }
+  );
+  // Profiles saved before descriptions existed get the text candidates used to see.
+  // A profile that already has a description (even an empty one) is never touched.
+  for (const profile of DEFAULT_LAUNCHPAD_PROFILES) {
+    await PricingModel.updateOne(
+      { key: PRICING_KEYS.CAREER_LAUNCHPAD, "profiles.profileName": profile.profileName },
+      { $set: { "profiles.$[p].description": profile.description } },
+      { arrayFilters: [{ "p.profileName": profile.profileName, "p.description": { $exists: false } }] }
+    );
+  }
+  await PricingModel.updateOne(
+    {
+      key: PRICING_KEYS.CAREER_LAUNCHPAD,
+      $or: [{ candidateType: { $exists: false } }, { candidateType: null }],
+    },
+    { $set: { candidateType: DEFAULT_LAUNCHPAD_CANDIDATE_TYPE } }
+  );
+};
+
 export const seedPricingModels = async () => {
   try {
     const count = await PricingModel.countDocuments();
@@ -139,6 +199,7 @@ export const seedPricingModels = async () => {
       );
 
       await PricingModel.insertMany(defaultPricingModels);
+      await backfillLaunchpadProfiles();
 
       logger.info("Default pricing models seeded successfully.");
       return;
@@ -165,6 +226,8 @@ export const seedPricingModels = async () => {
           .join(", ")}`
       );
     }
+
+    await backfillLaunchpadProfiles();
   } catch (error) {
     logger.error("Error seeding default pricing models:", error);
   }

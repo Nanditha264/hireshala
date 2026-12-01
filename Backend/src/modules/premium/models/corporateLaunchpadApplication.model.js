@@ -2,6 +2,12 @@ import mongoose from "mongoose";
 
 // Career Preferences
 
+// Chosen in the registration form; shown as Job Role in the admin enrollments table.
+const launchpadSelectionFields = {
+  selectedProfile: { type: String, trim: true, maxlength: 150, default: null },
+  selectedCandidateType: { type: String, trim: true, maxlength: 50, default: null },
+};
+
 const careerPreferencesSchema = new mongoose.Schema(
   {
     preferredCareerDomain: {
@@ -224,6 +230,8 @@ reviewStatus: {
       type: Date,
       default: null,
     },
+
+    ...launchpadSelectionFields,
   },
   {
     timestamps: true,

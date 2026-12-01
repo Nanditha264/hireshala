@@ -137,6 +137,27 @@ const pricingModelSchema = new mongoose.Schema(
       default: "Set a limit",
     },
 
+    // Corporate Launchpad: who can join, and the profiles a candidate can pick.
+    candidateType: {
+      type: String,
+      trim: true,
+      maxlength: 200,
+    },
+
+    profiles: {
+      type: [
+        new mongoose.Schema(
+          {
+            profileName: { type: String, required: true, trim: true, maxlength: 150 },
+            locationAndWorkmode: { type: String, trim: true, maxlength: 400, default: "" },
+            description: { type: String, trim: true, maxlength: 1000, default: "" },
+          },
+          { _id: false }
+        ),
+      ],
+      default: undefined,
+    },
+
     // Multi-plan configurations (e.g. Career Support)
     plans: {
       type: mongoose.Schema.Types.Mixed,

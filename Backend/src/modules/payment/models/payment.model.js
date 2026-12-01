@@ -96,6 +96,19 @@ const paymentSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    // Corporate Launchpad: what the candidate chose in the registration form.
+    selectedProfile: {
+      type: String,
+      trim: true,
+      maxlength: 150,
+      default: null,
+    },
+    selectedCandidateType: {
+      type: String,
+      trim: true,
+      maxlength: 50,
+      default: null,
+    },
   },
   {
     timestamps: true,

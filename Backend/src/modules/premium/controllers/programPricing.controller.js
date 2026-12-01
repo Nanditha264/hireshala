@@ -10,7 +10,7 @@ export const getProgramPricingController = asyncHandler(
   async (req, res) => {
     const programs = await PricingModel.find()
       .select(
-        "key name description price currency selectionTimeline programDuration registrationCharge candidateWaitlist deploymentCommitment features isActive disabledDescription jobPostsPerMonth applicationsPerJob postLiveDuration visibilityDuration applicationCapacity plans"
+        "key name description price currency selectionTimeline programDuration registrationCharge candidateWaitlist deploymentCommitment features isActive disabledDescription jobPostsPerMonth applicationsPerJob postLiveDuration visibilityDuration applicationCapacity plans candidateType profiles"
       )
       .lean();
 

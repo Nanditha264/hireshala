@@ -14,6 +14,21 @@ import ApiError from "../../../utils/apiError.util.js";
 import CorporateLaunchpadApplication from "../models/corporateLaunchpadApplication.model.js";
 import LaunchpadEnrollment from "../../admin/enrollment-management/models/launchpad-enrollment.model.js";
 import LaunchpadEnrollmentCounter from "../../admin/enrollment-management/models/launchpadEnrollmentCounter.model.js";
+import Payment from "../../payment/models/payment.model.js";
+
+/**
+ * Clean what the registration form sent about the candidate's choice.
+ * Anything that is not plain text becomes null, and it never blocks a payment.
+ */
+export const cleanLaunchpadSelection = (input = {}) => {
+  const text = (value, max) =>
+    typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+
+  return {
+    selectedProfile: text(input?.profile, 150),
+    selectedCandidateType: text(input?.candidateType, 50),
+  };
+};
 
 /**
  * Get the Corporate Launchpad price from admin-managed pricing.
@@ -108,7 +123,7 @@ const getPaymentQuote = async (userId) => {
 /**
  * Create Razorpay order for Corporate Launchpad enrollment.
  */
-const createOrder = async (userId) => {
+const createOrder = async (userId, selection = {}) => {
   const candidate = await findCandidateByUserId(userId);
 
   if (!candidate) {
@@ -166,6 +181,23 @@ const createOrder = async (userId) => {
     );
   }
 
+  /*
+   * Remember the profile and candidate type the candidate chose, so the admin
+   * enrollments table can show them. This never changes the price or the order,
+   * and a failure here must not stop the payment.
+   */
+  const { selectedProfile, selectedCandidateType } = cleanLaunchpadSelection(selection);
+  if (selectedProfile || selectedCandidateType) {
+    try {
+      await Payment.updateOne(
+        { razorpayOrderId: order.id, userId },
+        { $set: { selectedProfile, selectedCandidateType } }
+      );
+    } catch (error) {
+      console.error("Could not save the Launchpad profile choice:", error?.message);
+    }
+  }
+
   return {
     id: order.id,
     amount: order.amount,
@@ -202,7 +234,10 @@ const generateEnrollmentId = async () => {
  * CorporateLaunchpadApplication and LaunchpadEnrollment so that
  * the candidate immediately appears in the admin Enrollments table.
  */
-const autoCreateEnrollmentOnPayment = async (candidateId) => {
+const autoCreateEnrollmentOnPayment = async (candidateId, selection = {}) => {
+  const selectedProfile = selection?.selectedProfile || null;
+  const selectedCandidateType = selection?.selectedCandidateType || null;
+
   // 1. Find OR create application via collection.insertOne to bypass the
   //    applicationId unique-null conflict (findOneAndUpdate upsert also fails).
   let application = await CorporateLaunchpadApplication.findOne({ candidateId });
@@ -215,6 +250,8 @@ const autoCreateEnrollmentOnPayment = async (candidateId) => {
       applicationId: uniqueAppId,
       applicationStatus: "SUBMITTED",
       reviewStatus: "UNDER_REVIEW",
+      selectedProfile,
+      selectedCandidateType,
       submittedAt: new Date(),
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -224,6 +261,14 @@ const autoCreateEnrollmentOnPayment = async (candidateId) => {
     application.applicationStatus = "SUBMITTED";
     application.submittedAt = application.submittedAt || new Date();
     await application.save();
+  }
+
+  // An application the candidate already filled in earlier still gets the choice.
+  if (application && (selectedProfile || selectedCandidateType)) {
+    await CorporateLaunchpadApplication.updateOne(
+      { _id: application._id },
+      { $set: { selectedProfile, selectedCandidateType } }
+    );
   }
 
   // 2. Skip if enrollment already exists for this application
@@ -306,7 +351,10 @@ const verifyPayment = async (
       const candidateForExisting = await findCandidateByUserId(userId);
       if (candidateForExisting) {
         try {
-          await autoCreateEnrollmentOnPayment(candidateForExisting._id);
+          await autoCreateEnrollmentOnPayment(candidateForExisting._id, {
+            selectedProfile: existing.selectedProfile,
+            selectedCandidateType: existing.selectedCandidateType,
+          });
         } catch (_) {
           // Non-fatal
         }
@@ -353,7 +401,10 @@ const verifyPayment = async (
   const candidate = await findCandidateByUserId(userId);
   if (candidate) {
     try {
-      await autoCreateEnrollmentOnPayment(candidate._id);
+      await autoCreateEnrollmentOnPayment(candidate._id, {
+        selectedProfile: existing.selectedProfile,
+        selectedCandidateType: existing.selectedCandidateType,
+      });
     } catch (enrollErr) {
       // Non-fatal: enrollment creation failure should not block payment confirmation
       console.error("Auto-enrollment failed after payment:", enrollErr?.message);

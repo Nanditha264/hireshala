@@ -6,6 +6,7 @@ import {
   findUserById,
 } from "../../auth/repositories/auth.repository.js";
 import { randomInt } from "node:crypto";
+import { buildLaunchpadStatus } from "../utils/launchpadStatus.util.js";
 
 const getCorporateLaunchpadApplication = async (userId) => {
   const candidate =
@@ -346,8 +347,42 @@ const updatePersonalInformation = async (
   };
 };
 
+const getCorporateLaunchpadStatus = async (userId) => {
+  const candidate = await candidateRepository.getProfile(userId);
+
+  if (!candidate) {
+    throw new ApiError(404, "Candidate profile not found.");
+  }
+
+  // Loaded here, not at the top of the file, so that importing this service does not
+  // load the payment modules early; test files that configure Razorpay before their
+  // own imports break when those modules are loaded first.
+  const [
+    { default: paymentRepository },
+    { PAYMENT_MODULES },
+    { default: LaunchpadEnrollment },
+  ] = await Promise.all([
+    import("../../payment/repositories/payment.repository.js"),
+    import("../../payment/models/payment.model.js"),
+    import("../../admin/enrollment-management/models/launchpad-enrollment.model.js"),
+  ]);
+
+  const [application, enrollment, payment] = await Promise.all([
+    corporateLaunchpadRepository.findByCandidateId(candidate._id),
+    LaunchpadEnrollment.findOne({ candidateId: candidate._id }).lean(),
+    paymentRepository.findSuccessfulPayment({
+      userId,
+      moduleType: PAYMENT_MODULES.CORPORATE_LAUNCHPAD,
+      referenceId: candidate._id,
+    }),
+  ]);
+
+  return buildLaunchpadStatus({ payment, application, enrollment });
+};
+
 export default {
   getCorporateLaunchpadApplication,
+  getCorporateLaunchpadStatus,
   updateCorporateLaunchpadApplication,
   updatePersonalInformation,
 };

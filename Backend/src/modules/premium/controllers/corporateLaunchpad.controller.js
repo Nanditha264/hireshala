@@ -19,6 +19,20 @@ const getCorporateLaunchpadApplication = asyncHandler(
   },
 );
 
+const getCorporateLaunchpadStatus = asyncHandler(async (req, res) => {
+  const status = await corporateLaunchpadService.getCorporateLaunchpadStatus(
+    req.user.id,
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      status,
+      "Corporate Launchpad status fetched successfully.",
+    ),
+  );
+});
+
 const updateCorporateLaunchpadApplication = asyncHandler(
   async (req, res) => {
     const userId = req.user.id;
@@ -69,6 +83,7 @@ const updatePersonalInformation = asyncHandler(
 
 export default {
   getCorporateLaunchpadApplication,
+  getCorporateLaunchpadStatus,
   updateCorporateLaunchpadApplication,
   updatePersonalInformation,
 };

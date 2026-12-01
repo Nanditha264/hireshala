@@ -447,6 +447,30 @@ router.get(
 
 /**
  * @swagger
+ * /api/v1/premium/corporate-launchpad/status:
+ *   get:
+ *     summary: Get the candidate's Corporate Launchpad status
+ *     description: Returns whether the logged-in candidate has registered, the profile they chose, their enrollment status and the history of steps so far.
+ *     tags:
+ *       - Premium - Corporate Launchpad
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Status fetched successfully.
+ *       401:
+ *         description: Unauthorized.
+ *       404:
+ *         description: Candidate profile not found.
+ */
+router.get(
+  "/corporate-launchpad/status",
+  authMiddleware,
+  corporateLaunchpadController.getCorporateLaunchpadStatus,
+);
+
+/**
+ * @swagger
  * /api/v1/premium/corporate-launchpad/application/personal-information:
  *   patch:
  *     summary: Update Corporate Launchpad personal information

@@ -246,6 +246,33 @@ const updatePricingSchema = z.object({
   applicationCapacity: z.string().trim().optional(),
 
   plans: z.record(z.any()).optional(),
+
+  candidateType: z.string().trim().max(200, "Candidate type cannot exceed 200 characters").optional(),
+
+  profiles: z
+    .array(
+      z.object({
+        profileName: z
+          .string()
+          .trim()
+          .min(1, "Profile name cannot be empty")
+          .max(150, "Profile name cannot exceed 150 characters"),
+        locationAndWorkmode: z
+          .string()
+          .trim()
+          .max(400, "Location & workmode cannot exceed 400 characters")
+          .optional()
+          .default(""),
+        description: z
+          .string()
+          .trim()
+          .max(1000, "Profile description cannot exceed 1000 characters")
+          .optional()
+          .default(""),
+      })
+    )
+    .max(30, "Maximum 30 profiles are allowed")
+    .optional(),
 });
 
 export const validatePricingParams = parseRequestPart(

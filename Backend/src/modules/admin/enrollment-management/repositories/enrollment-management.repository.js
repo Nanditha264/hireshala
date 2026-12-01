@@ -331,6 +331,17 @@ const getLaunchpadEnrollments = async ({
               lastName: "$candidate.lastName",
               email: "$user.email",
               phone: "$candidate.personal.contactNumber",
+
+              // What the candidate chose in the registration form; falls back to the
+              // career preference they filled in later. Never a made-up default.
+              selectedProfile: "$application.selectedProfile",
+              selectedCandidateType: "$application.selectedCandidateType",
+              jobRole: {
+                $ifNull: [
+                  "$application.selectedProfile",
+                  "$application.careerPreferences.preferredJobRole",
+                ],
+              },
               candidate: {
                 _id: "$candidate._id",
                 firstName: "$candidate.firstName",

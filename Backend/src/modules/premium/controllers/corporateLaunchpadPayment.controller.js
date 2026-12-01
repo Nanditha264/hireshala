@@ -24,7 +24,8 @@ const getQuote = asyncHandler(async (req, res) => {
 const createOrder = asyncHandler(async (req, res) => {
   const order =
     await corporateLaunchpadPaymentService.createOrder(
-      req.user.id
+      req.user.id,
+      req.body
     );
 
   return res
