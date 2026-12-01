@@ -1,4 +1,5 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
 import EnrollStatsCards from "./Components/EnrollStatsCards";
 import EnrollFilterTabs from "./Components/EnrollFilterTabs";
@@ -6,14 +7,164 @@ import EnrollTableToolbar from "./Components/EnrollTableToolbar";
 import EnrollInternshipTable from "./Components/EnrollInternshipTable";
 import CandidateDetailModal from "./Components/CandidateDetailModal";
 import {
-  INITIAL_STATS,
-  TAB_COUNTS,
-  INITIAL_ENROLLMENTS,
-} from "./data/mockEnrollInternship";
+  getInternshipEnrollments,
+  getInternshipEnrollmentStats,
+  getInternshipEnrollmentProfile,
+  updateInternshipEnrollmentStatus,
+} from "../../../services/admin/internship-program-enrollments";
+
+const CLOSED_STATUSES = new Set(["SELECTED", "REFUND", "COMPLETED"]);
+
+const isClosedStatus = (status) =>
+  CLOSED_STATUSES.has(String(status || "").toUpperCase());
+
+// Helper date parser (normalizes both YYYY-MM-DD and DD Mon YYYY strings to local timestamps)
+const parseDateToTime = (dateStr, isEndOfDay = false) => {
+  if (!dateStr) return null;
+  if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return isEndOfDay
+      ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
+      : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  }
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return null;
+  return isEndOfDay
+    ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
+    : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+};
+
+const resolveStudentsList = (payload) => {
+  if (Array.isArray(payload?.students)) return payload.students;
+  if (Array.isArray(payload)) return payload;
+  return [];
+};
+
+const getTimeCycleSortValue = (candidate) => {
+  if (isClosedStatus(candidate?.status)) return 9999;
+  const num = Number.parseInt(candidate?.timeCycle, 10);
+  if (Number.isNaN(num)) return 999;
+  return num;
+};
+
+const resolveSortValue = (candidate, key) => {
+  if (key === "enrollmentDate") {
+    return parseDateToTime(candidate[key]) || 0;
+  }
+  if (key === "timeCycle") {
+    return getTimeCycleSortValue(candidate);
+  }
+  if (key === "sNo" || key === "id") {
+    return Number(candidate[key]) || 0;
+  }
+  const raw = candidate[key] ?? "";
+  if (typeof raw === "string") {
+    return raw.toLowerCase();
+  }
+  return raw;
+};
+
+const compareByColumn = (a, b, sortConfig) => {
+  const aVal = resolveSortValue(a, sortConfig.key);
+  const bVal = resolveSortValue(b, sortConfig.key);
+  if (aVal === bVal) return 0;
+  const order = aVal < bVal ? -1 : 1;
+  return sortConfig.direction === "asc" ? order : -order;
+};
+
+const compareByTimeCycleOldest = (a, b) => {
+  const isClosedA = isClosedStatus(a.status);
+  const isClosedB = isClosedStatus(b.status);
+
+  if (isClosedA !== isClosedB) {
+    return isClosedA ? 1 : -1;
+  }
+
+  if (!isClosedA && !isClosedB) {
+    const daysA = getTimeCycleSortValue(a);
+    const daysB = getTimeCycleSortValue(b);
+    if (daysA !== daysB) {
+      return daysA - daysB;
+    }
+  }
+
+  const timeA = parseDateToTime(a.enrollmentDate) || 0;
+  const timeB = parseDateToTime(b.enrollmentDate) || 0;
+  return timeA - timeB;
+};
+
+const compareByDateDesc = (a, b) => {
+  const timeA = parseDateToTime(a.enrollmentDate) || 0;
+  const timeB = parseDateToTime(b.enrollmentDate) || 0;
+  return timeB - timeA;
+};
+
+const sortCandidatesList = (candidates, sortConfig, timeCycle) => {
+  const result = [...candidates];
+  if (sortConfig.key) {
+    return result.sort((a, b) => compareByColumn(a, b, sortConfig));
+  }
+  if (timeCycle === "Oldest") {
+    return result.sort(compareByTimeCycleOldest);
+  }
+  return result.sort(compareByDateDesc);
+};
+
+const mergeCandidateProfile = (prev, profileData) => {
+  const formatted = profileData.formatted || {};
+  let resolvedFeePaid = prev?.feePaid ?? null;
+  if (formatted.feePaid !== undefined) {
+    resolvedFeePaid = formatted.feePaid;
+  }
+
+  let resolvedStatus = prev?.status;
+  if (formatted.status) {
+    resolvedStatus = formatted.status;
+  } else if (profileData.status) {
+    resolvedStatus = profileData.status;
+  }
+
+  return {
+    ...prev,
+    ...profileData,
+    ...formatted,
+    id: profileData._id || prev?.id,
+    status: resolvedStatus,
+    feePaid: resolvedFeePaid,
+  };
+};
+
+const applyCandidateStatusUpdate = (list, id, status, rawStatus) =>
+  list.map((c) => {
+    const isMatch = c.id === id || c._id === id || c.uniqueId === id;
+    if (!isMatch) return c;
+    return { ...c, status, rawStatus };
+  });
+
+const formatExportRow = (candidate, index, currentPage, rowsPerPage) => {
+  const cycleValue = isClosedStatus(candidate.status)
+    ? "Close"
+    : candidate.timeCycle || "0 Days";
+
+  return [
+    (currentPage - 1) * rowsPerPage + index + 1,
+    candidate.name || "",
+    candidate.uniqueId || "",
+    candidate.email || "",
+    candidate.mobile || candidate.phone || "",
+    candidate.enrollmentDate || "",
+    cycleValue,
+    candidate.internshipProfile || "",
+    candidate.status || "",
+  ];
+};
 
 export default function EnrollInternshipProgram() {
-  const [candidates, setCandidates] = useState(INITIAL_ENROLLMENTS);
-  const [stats] = useState(INITIAL_STATS);
+  const [candidates, setCandidates] = useState([]);
+  const [statsData, setStatsData] = useState(null);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   // Filter states
   const [activeTab, setActiveTab] = useState("All");
@@ -31,151 +182,129 @@ export default function EnrollInternshipProgram() {
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Helper date parser (normalizes both YYYY-MM-DD and DD Mon YYYY strings to local timestamps)
-  const parseDateToTime = (dateStr, isEndOfDay = false) => {
-    if (!dateStr) return null;
-    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-      const [y, m, d] = dateStr.split("-").map(Number);
-      return isEndOfDay
-        ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
-        : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  // Fetch Dashboard Statistics
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await getInternshipEnrollmentStats();
+      if (res?.success) {
+        setStatsData(res.data?.data || res.data);
+      }
+    } catch {
+      // Keep existing stats on failure
     }
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return null;
-    return isEndOfDay
-      ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
-      : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
-  };
+  }, []);
 
-  // Filtered dataset
-  const filteredCandidates = useMemo(() => {
-    return candidates.filter((item) => {
-      // 1. Tab filter (All, Selected, Pending, Refund)
-      if (activeTab === "Selected" && item.status !== "Selected") return false;
-      if (activeTab === "Pending" && item.status !== "Pending") return false;
-      if (activeTab === "Refund" && item.status !== "Refund") return false;
+  // Fetch Paginated Enrollments
+  const fetchEnrollments = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const params = {
+        page: currentPage,
+        limit: rowsPerPage,
+      };
 
-      // 2. Search query filter
       if (search.trim()) {
-        const query = search.toLowerCase().trim();
-        const matchesName = item.name?.toLowerCase().includes(query);
-        const matchesUniqueId = item.uniqueId?.toLowerCase().includes(query);
-        const matchesEmail = item.email?.toLowerCase().includes(query);
-        const matchesMobile = item.mobile?.toLowerCase().includes(query);
-        const matchesProfile = item.internshipProfile?.toLowerCase().includes(query);
-
-        if (!matchesName && !matchesUniqueId && !matchesEmail && !matchesMobile && !matchesProfile) {
-          return false;
-        }
+        params.search = search.trim();
       }
 
-      // 3. Enrollment Date range
-      if (startDate || endDate) {
-        const itemTime = parseDateToTime(item.enrollmentDate, false);
-        if (itemTime !== null) {
-          if (startDate) {
-            const start = parseDateToTime(startDate, false);
-            if (start && itemTime < start) return false;
-          }
-          if (endDate) {
-            const end = parseDateToTime(endDate, true);
-            if (end && itemTime > end) return false;
-          }
-        }
+      if (activeTab !== "All") {
+        params.status = activeTab.toUpperCase();
       }
 
-      return true;
-    });
-  }, [candidates, activeTab, search, startDate, endDate]);
+      if (startDate) {
+        params.startDate = startDate;
+      }
 
-  // Sorted dataset
-  const sortedCandidates = useMemo(() => {
-    let result = [...filteredCandidates];
+      if (endDate) {
+        params.endDate = endDate;
+      }
 
-    // 1. Column header sort (if user clicked any table column)
-    if (sortConfig.key) {
-      return result.sort((a, b) => {
-        let aVal = a[sortConfig.key] ?? "";
-        let bVal = b[sortConfig.key] ?? "";
-
-        if (sortConfig.key === "enrollmentDate") {
-          aVal = parseDateToTime(aVal) || 0;
-          bVal = parseDateToTime(bVal) || 0;
-        } else if (sortConfig.key === "timeCycle") {
-          const isClosedA = a.status === "Selected" || a.status === "Refund";
-          const isClosedB = b.status === "Selected" || b.status === "Refund";
-          const numA = parseInt(a.timeCycle, 10);
-          const numB = parseInt(b.timeCycle, 10);
-          const valA = isClosedA ? 9999 : (Number.isNaN(numA) ? 999 : numA);
-          const valB = isClosedB ? 9999 : (Number.isNaN(numB) ? 999 : numB);
-          aVal = valA;
-          bVal = valB;
-        } else if (sortConfig.key === "sNo" || sortConfig.key === "id") {
-          aVal = Number(aVal) || 0;
-          bVal = Number(bVal) || 0;
-        } else if (typeof aVal === "string") {
-          aVal = aVal.toLowerCase();
-          bVal = String(bVal).toLowerCase();
-        }
-
-        if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
-        if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
-        return 0;
-      });
+      const res = await getInternshipEnrollments(params);
+      if (res?.success) {
+        const payload = res.data?.data || res.data || {};
+        const studentsList = resolveStudentsList(payload);
+        const serverTotal = payload.pagination?.totalRecords;
+        setCandidates(studentsList);
+        setTotalRecords(serverTotal === undefined ? studentsList.length : serverTotal);
+      } else {
+        setCandidates([]);
+        setTotalRecords(0);
+      }
+    } catch (err) {
+      setCandidates([]);
+      setTotalRecords(0);
+      toast.error(err?.message || "Failed to fetch enrollments");
+    } finally {
+      setIsLoading(false);
     }
+  }, [currentPage, rowsPerPage, search, activeTab, startDate, endDate]);
 
-    // 2. Default sorting controlled by Time Cycle dropdown
-    // "Oldest": Overdue/negative days (-6, -4, -2) and smallest days remaining (4, 5, 7 days left) come first; Selected and Refund candidates are "Close"
-    if (timeCycle === "Oldest") {
-      return result.sort((a, b) => {
-        const isClosedA = a.status === "Selected" || a.status === "Refund";
-        const isClosedB = b.status === "Selected" || b.status === "Refund";
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchStats();
+  }, [fetchStats]);
 
-        if (isClosedA !== isClosedB) {
-          return isClosedA ? 1 : -1; // Active candidates with remaining days first
-        }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchEnrollments();
+  }, [fetchEnrollments]);
 
-        if (!isClosedA && !isClosedB) {
-          const numA = parseInt(a.timeCycle, 10);
-          const numB = parseInt(b.timeCycle, 10);
-          const daysA = Number.isNaN(numA) ? 999 : numA;
-          const daysB = Number.isNaN(numB) ? 999 : numB;
-          if (daysA !== daysB) {
-            return daysA - daysB; // Smallest / most overdue first (-6, -4, -2, 4, 7...)
-          }
-        }
+  // Dynamic stats cards based on actual backend stats
+  const statsCards = useMemo(() => {
+    return [
+      {
+        id: "total",
+        label: "Total Candidates Enrolled",
+        value: (statsData?.totalCandidates ?? 0).toLocaleString("en-IN"),
+        type: "user",
+        iconBg: "bg-[#EBF3FF]",
+        iconColor: "text-[#1E60F2]",
+      },
+      {
+        id: "today",
+        label: "Enrolled Today",
+        value: (statsData?.enrolledToday ?? 0).toLocaleString("en-IN"),
+        type: "calendar-green",
+        iconBg: "bg-[#E6F9F0]",
+        iconColor: "text-[#059669]",
+      },
+      {
+        id: "month",
+        label: "Enrolled This Month",
+        value: (statsData?.enrolledThisMonth ?? 0).toLocaleString("en-IN"),
+        type: "calendar-purple",
+        iconBg: "bg-[#F3E8FF]",
+        iconColor: "text-[#9333EA]",
+      },
+      {
+        id: "year",
+        label: "Enrolled This Year",
+        value: (statsData?.enrolledThisYear ?? 0).toLocaleString("en-IN"),
+        type: "calendar-blue",
+        iconBg: "bg-[#EFF6FF]",
+        iconColor: "text-[#2563EB]",
+      },
+    ];
+  }, [statsData]);
 
-        // If both are Closed (e.g., in Selected tab or Refund tab) or equal days, sort by enrollment date oldest first
-        const timeA = parseDateToTime(a.enrollmentDate) || 0;
-        const timeB = parseDateToTime(b.enrollmentDate) || 0;
-        return timeA - timeB;
-      });
-    }
+  // Tab counts for all 6 statuses + All
+  const tabCounts = useMemo(() => {
+    return {
+      All: statsData?.totalCandidates ?? 0,
+      Selected: statsData?.byStatus?.SELECTED ?? statsData?.selectedInternships ?? 0,
+      Pending: statsData?.byStatus?.PENDING ?? statsData?.pendingInternships ?? 0,
+      Ongoing: statsData?.byStatus?.ONGOING ?? 0,
+      Running: statsData?.byStatus?.RUNNING ?? 0,
+      Completed: statsData?.byStatus?.COMPLETED ?? statsData?.completedInternships ?? 0,
+      Refund: statsData?.byStatus?.REFUND ?? statsData?.refundInternships ?? 0,
+    };
+  }, [statsData]);
 
-    // "Newest": Most recently enrolled / newest candidate at the top
-    return result.sort((a, b) => {
-      const timeA = parseDateToTime(a.enrollmentDate) || 0;
-      const timeB = parseDateToTime(b.enrollmentDate) || 0;
-      return timeB - timeA;
-    });
-  }, [filteredCandidates, sortConfig, timeCycle]);
-
-  // Paginated records
-  const paginatedCandidates = useMemo(() => {
-    const startIndex = (currentPage - 1) * rowsPerPage;
-    return sortedCandidates.slice(startIndex, startIndex + rowsPerPage);
-  }, [sortedCandidates, currentPage, rowsPerPage]);
-
-  // Display Total Count (matching 1,248 or filtered count)
-  const displayTotalCount = useMemo(() => {
-    if (activeTab === "All" && !search.trim() && !startDate && !endDate) {
-      return 1248;
-    }
-    if (activeTab === "Selected" && !search.trim()) return 642;
-    if (activeTab === "Pending" && !search.trim()) return 428;
-    if (activeTab === "Refund" && !search.trim()) return 178;
-    return filteredCandidates.length;
-  }, [activeTab, search, startDate, endDate, filteredCandidates.length]);
+  // Sorted dataset for current view (server handles date and status filtering)
+  const sortedCandidates = useMemo(
+    () => sortCandidatesList(candidates, sortConfig, timeCycle),
+    [candidates, sortConfig, timeCycle]
+  );
 
   // Handlers
   const handleSort = useCallback((key) => {
@@ -190,21 +319,63 @@ export default function EnrollInternshipProgram() {
     setCurrentPage(1);
   }, []);
 
-  const handleView = useCallback((candidate) => {
+  const handleView = useCallback(async (candidate) => {
     setSelectedCandidate(candidate);
     setIsModalOpen(true);
+
+    const enrollmentId = candidate.id || candidate._id;
+    if (!enrollmentId) return;
+
+    try {
+      const res = await getInternshipEnrollmentProfile(enrollmentId);
+      const profileData = res?.success ? res.data?.data || res.data : null;
+      if (profileData) {
+        setSelectedCandidate((prev) => mergeCandidateProfile(prev, profileData));
+      }
+    } catch {
+      // Fallback gracefully to list candidate row data already set
+    }
   }, []);
 
-  const handleUpdateStatus = useCallback((id, nextStatus) => {
-    setCandidates((prev) =>
-      prev.map((c) =>
-        c.uniqueId === id || c.id === id ? { ...c, status: nextStatus } : c
-      )
-    );
-    setSelectedCandidate((prev) =>
-      prev ? { ...prev, status: nextStatus } : null
-    );
-  }, []);
+  const handleUpdateStatus = useCallback(
+    async (id, nextStatus) => {
+      if (!id) return;
+      const previousCandidate = selectedCandidate;
+      const upperStatus = String(nextStatus).toUpperCase();
+
+      // Safe optimistic update
+      setCandidates((prev) => applyCandidateStatusUpdate(prev, id, nextStatus, upperStatus));
+      setSelectedCandidate((prev) =>
+        prev ? { ...prev, status: nextStatus, rawStatus: upperStatus } : null
+      );
+
+      setIsUpdatingStatus(true);
+      try {
+        const res = await updateInternshipEnrollmentStatus(id, upperStatus);
+        if (!res?.success) {
+          throw new Error(res?.message || "Failed to update enrollment status");
+        }
+        toast.success(`Enrollment status updated to ${nextStatus} successfully`);
+        void fetchStats();
+        void fetchEnrollments();
+      } catch (err) {
+        // Rollback on failure
+        setCandidates((prev) =>
+          applyCandidateStatusUpdate(
+            prev,
+            id,
+            previousCandidate?.status,
+            previousCandidate?.rawStatus
+          )
+        );
+        setSelectedCandidate(previousCandidate);
+        toast.error(err?.message || "Failed to update enrollment status");
+      } finally {
+        setIsUpdatingStatus(false);
+      }
+    },
+    [selectedCandidate, fetchStats, fetchEnrollments]
+  );
 
   const handleResetFilters = useCallback(() => {
     setActiveTab("All");
@@ -217,7 +388,10 @@ export default function EnrollInternshipProgram() {
   }, []);
 
   const handleExport = useCallback(() => {
-    if (!sortedCandidates.length) return;
+    if (!sortedCandidates.length) {
+      toast.error("No enrollments to export");
+      return;
+    }
 
     const headers = [
       "S.No.",
@@ -231,35 +405,28 @@ export default function EnrollInternshipProgram() {
       "Status",
     ];
 
-    const rows = sortedCandidates.map((c, idx) => [
-      idx + 1,
-      c.name,
-      c.uniqueId,
-      c.email,
-      c.mobile,
-      c.enrollmentDate,
-      c.status === "Selected" || c.status === "Refund" ? "Close" : c.timeCycle,
-      c.internshipProfile,
-      c.status,
-    ]);
+    const rows = sortedCandidates.map((c, idx) =>
+      formatExportRow(c, idx, currentPage, rowsPerPage)
+    );
 
     exportToCsv(
       `enroll-internship-program-${new Date().toISOString().split("T")[0]}.csv`,
       headers,
       rows
     );
-  }, [sortedCandidates]);
+    toast.success("Enrollments exported successfully");
+  }, [sortedCandidates, currentPage, rowsPerPage]);
 
   return (
     <div className="w-full space-y-6 pb-10">
       {/* ================= 4 STAT CARDS ================= */}
-      <EnrollStatsCards stats={stats} />
+      <EnrollStatsCards stats={statsCards} />
 
       {/* ================= FILTER TABS BAR ================= */}
       <EnrollFilterTabs
         activeTab={activeTab}
         onTabChange={handleTabChange}
-        counts={TAB_COUNTS}
+        counts={tabCounts}
       />
 
       {/* ================= MAIN TABLE CARD ================= */}
@@ -281,7 +448,7 @@ export default function EnrollInternshipProgram() {
           timeCycle={timeCycle}
           onTimeCycleChange={(val) => {
             setTimeCycle(val);
-            setSortConfig({ key: null, direction: "asc" }); // Clear column sort so dropdown takes effect
+            setSortConfig({ key: null, direction: "asc" });
             setCurrentPage(1);
           }}
           onReset={handleResetFilters}
@@ -290,14 +457,15 @@ export default function EnrollInternshipProgram() {
 
         {/* CANDIDATES DATA TABLE */}
         <EnrollInternshipTable
-          candidates={paginatedCandidates}
+          candidates={sortedCandidates}
           onView={handleView}
           sortConfig={sortConfig}
           onSort={handleSort}
           currentPage={currentPage}
-          totalItems={displayTotalCount}
+          totalItems={totalRecords}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
+          isLoading={isLoading}
         />
       </div>
 
@@ -307,6 +475,7 @@ export default function EnrollInternshipProgram() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onUpdateStatus={handleUpdateStatus}
+        isUpdating={isUpdatingStatus}
       />
     </div>
   );

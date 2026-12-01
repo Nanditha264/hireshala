@@ -1,42 +1,53 @@
-import { useState } from "react";
 import { X, Mail, Phone, Award } from "lucide-react";
+
+const STATUS_BUTTONS = [
+  { status: "Selected", label: "Mark as Selected", activeClass: "bg-[#059669] text-white shadow-xs" },
+  { status: "Pending", label: "Mark as Pending", activeClass: "bg-[#D97706] text-white shadow-xs" },
+  { status: "Ongoing", label: "Mark as Ongoing", activeClass: "bg-[#2563EB] text-white shadow-xs" },
+  { status: "Running", label: "Mark as Running", activeClass: "bg-[#4F46E5] text-white shadow-xs" },
+  { status: "Completed", label: "Mark as Completed", activeClass: "bg-[#0D9488] text-white shadow-xs" },
+  { status: "Refund", label: "Mark as Refund", activeClass: "bg-[#DC2626] text-white shadow-xs" },
+];
 
 export default function CandidateDetailModal({
   candidate,
   isOpen,
   onClose,
   onUpdateStatus,
+  isUpdating = false,
 }) {
-  const candidateKey = candidate ? `${candidate.uniqueId || candidate.id}-${candidate.status}` : null;
-  const [prevCandidateKey, setPrevCandidateKey] = useState(null);
-  const [currentStatus, setCurrentStatus] = useState(candidate?.status || "Pending");
-
-  if (candidateKey && candidateKey !== prevCandidateKey) {
-    setPrevCandidateKey(candidateKey);
-    setCurrentStatus(candidate?.status || "Pending");
-  }
+  const currentStatus = candidate?.status || "Pending";
 
   if (!isOpen || !candidate) return null;
 
   const handleStatusChange = (newStatus) => {
-    setCurrentStatus(newStatus);
+    if (isUpdating || newStatus === currentStatus) return;
     if (onUpdateStatus) {
-      onUpdateStatus(candidate.uniqueId || candidate.id, newStatus);
+      onUpdateStatus(candidate.id || candidate._id || candidate.uniqueId, newStatus);
     }
   };
 
   const getStatusBadge = (st) => {
-    switch (st) {
-      case "Selected":
+    const s = String(st || "").toUpperCase();
+    switch (s) {
+      case "SELECTED":
         return "bg-emerald-50 text-emerald-600 border border-emerald-200";
-      case "Pending":
+      case "PENDING":
         return "bg-amber-50 text-amber-600 border border-amber-200";
-      case "Refund":
+      case "REFUND":
         return "bg-red-50 text-red-600 border border-red-200";
+      case "ONGOING":
+        return "bg-blue-50 text-blue-600 border border-blue-200";
+      case "RUNNING":
+        return "bg-indigo-50 text-indigo-600 border border-indigo-200";
+      case "COMPLETED":
+        return "bg-teal-50 text-teal-600 border border-teal-200";
       default:
         return "bg-slate-100 text-slate-600 border border-slate-200";
     }
   };
+
+  const isClosed = ["SELECTED", "REFUND", "COMPLETED"].includes(String(currentStatus).toUpperCase());
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
@@ -47,19 +58,21 @@ export default function CandidateDetailModal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-[#F8FAFC]">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EEF4FF] text-[#165DF5] flex items-center justify-center font-bold text-base border border-[#D0E2FF]">
-              {candidate.name ? candidate.name.charAt(0) : "C"}
+              {candidate.name ? candidate.name.charAt(0).toUpperCase() : "C"}
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-[#0F172A]">
-                  {candidate.name}
+                  {candidate.name || "Enrolled Candidate"}
                 </h3>
-                <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700 font-semibold">
-                  {candidate.uniqueId}
-                </span>
+                {candidate.uniqueId && (
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-200/70 text-slate-700 font-semibold">
+                    {candidate.uniqueId}
+                  </span>
+                )}
               </div>
               <p className="text-xs text-[#64748B] mt-0.5">
-                ₹10,000 Internship Program Enrollment
+                {candidate.internshipProfile || "Premium Internship Program"}
               </p>
             </div>
           </div>
@@ -81,8 +94,8 @@ export default function CandidateDetailModal({
               <span className="text-[11px] text-slate-500 font-medium block">
                 Internship Profile
               </span>
-              <span className="text-sm font-bold text-[#0F172A] mt-0.5 block">
-                {candidate.internshipProfile}
+              <span className="text-sm font-bold text-[#0F172A] mt-0.5 block truncate">
+                {candidate.internshipProfile || "Internship Program"}
               </span>
             </div>
             <div>
@@ -90,7 +103,7 @@ export default function CandidateDetailModal({
                 Enrollment Date
               </span>
               <span className="text-sm font-semibold text-[#0F172A] mt-0.5 block">
-                {candidate.enrollmentDate}
+                {candidate.enrollmentDate || "—"}
               </span>
             </div>
             <div>
@@ -99,7 +112,7 @@ export default function CandidateDetailModal({
               </span>
               <span
                 className={`text-sm font-semibold mt-0.5 block ${
-                  currentStatus === "Selected" || currentStatus === "Refund"
+                  isClosed
                     ? "text-slate-600"
                     : String(candidate.timeCycle).includes("-") ||
                       parseInt(candidate.timeCycle, 10) <= 7
@@ -107,9 +120,7 @@ export default function CandidateDetailModal({
                     : "text-[#165DF5]"
                 }`}
               >
-                {currentStatus === "Selected" || currentStatus === "Refund"
-                  ? "Close"
-                  : candidate.timeCycle}
+                {isClosed ? "Close" : candidate.timeCycle || "0 Days"}
               </span>
             </div>
             <div>
@@ -134,15 +145,20 @@ export default function CandidateDetailModal({
               </h4>
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
                 <Mail size={15} className="text-[#165DF5] shrink-0" />
-                <span className="font-medium">{candidate.email}</span>
+                <span className="font-medium truncate">{candidate.email || "—"}</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
                 <Phone size={15} className="text-[#165DF5] shrink-0" />
-                <span className="font-medium">{candidate.mobile}</span>
+                <span className="font-medium">{candidate.mobile || candidate.phone || "—"}</span>
               </div>
               <div className="flex items-center gap-2.5 text-xs text-slate-700">
                 <Award size={15} className="text-[#165DF5] shrink-0" />
-                <span>Program Fee: <strong className="text-slate-900">{candidate.feePaid || "₹10,000"}</strong></span>
+                <span>
+                  Program Fee:{" "}
+                  <strong className="text-slate-900">
+                    {candidate.feePaid || "—"}
+                  </strong>
+                </span>
               </div>
             </div>
 
@@ -151,25 +167,15 @@ export default function CandidateDetailModal({
                 Candidate Profile
               </h4>
               <p className="text-xs text-slate-700">
-                <strong className="text-slate-900">College:</strong> {candidate.college || "Delhi Technological University"}
+                <strong className="text-slate-900">College:</strong> {candidate.college || "—"}
               </p>
               <p className="text-xs text-slate-700">
-                <strong className="text-slate-900">Branch:</strong> {candidate.branch || "Engineering / Management"}
+                <strong className="text-slate-900">Branch:</strong> {candidate.branch || "—"}
               </p>
               <p className="text-xs text-slate-700">
-                <strong className="text-slate-900">Batch / Passing Year:</strong> {candidate.yearOfPassing || "2025"}
+                <strong className="text-slate-900">Batch / Passing Year:</strong> {candidate.yearOfPassing || "—"}
               </p>
             </div>
-          </div>
-
-          {/* MENTOR DETAILS */}
-          <div className="p-4 rounded-xl border border-slate-100 bg-[#FAFBFD] space-y-2">
-            <h4 className="text-xs font-semibold text-slate-500">
-              Assigned Industry Mentor
-            </h4>
-            <p className="text-xs font-semibold text-slate-800">
-              {candidate.mentor || "Senior Industry Mentor @ Hireshala"}
-            </p>
           </div>
 
           {/* STATUS UPDATE ACTION BUTTONS */}
@@ -178,39 +184,24 @@ export default function CandidateDetailModal({
               Update Candidate Program Status
             </h4>
             <div className="flex items-center gap-2 pt-1 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleStatusChange("Selected")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "Selected"
-                    ? "bg-[#059669] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                Mark as Selected
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStatusChange("Pending")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "Pending"
-                    ? "bg-[#D97706] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                Mark as Pending
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStatusChange("Refund")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "Refund"
-                    ? "bg-[#DC2626] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                Mark as Refund
-              </button>
+              {STATUS_BUTTONS.map((btn) => {
+                const isSelected = String(currentStatus).toUpperCase() === btn.status.toUpperCase();
+                return (
+                  <button
+                    key={btn.status}
+                    type="button"
+                    disabled={isUpdating}
+                    onClick={() => handleStatusChange(btn.status)}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                      isSelected
+                        ? btn.activeClass
+                        : "border border-slate-200 text-slate-600 hover:bg-slate-50"
+                    } ${isUpdating ? "opacity-60 cursor-not-allowed" : ""}`}
+                  >
+                    {btn.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

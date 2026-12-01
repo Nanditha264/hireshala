@@ -1,14 +1,22 @@
-
 export default function EnrollFilterTabs({
   activeTab = "All",
   onTabChange,
   counts = {},
 }) {
+  const formatCount = (val) => {
+    if (val === undefined || val === null) return "0";
+    if (typeof val === "number") return val.toLocaleString("en-IN");
+    return String(val);
+  };
+
   const tabs = [
-    { id: "All", label: "All", count: counts.All || "1,248" },
-    { id: "Selected", label: "Selected", count: counts.Selected || "642" },
-    { id: "Pending", label: "Pending", count: counts.Pending || "428" },
-    { id: "Refund", label: "Refund", count: counts.Refund || "178" },
+    { id: "All", label: "All", count: formatCount(counts.All) },
+    { id: "Selected", label: "Selected", count: formatCount(counts.Selected) },
+    { id: "Pending", label: "Pending", count: formatCount(counts.Pending) },
+    { id: "Ongoing", label: "Ongoing", count: formatCount(counts.Ongoing) },
+    { id: "Running", label: "Running", count: formatCount(counts.Running) },
+    { id: "Completed", label: "Completed", count: formatCount(counts.Completed) },
+    { id: "Refund", label: "Refund", count: formatCount(counts.Refund) },
   ];
 
   return (
