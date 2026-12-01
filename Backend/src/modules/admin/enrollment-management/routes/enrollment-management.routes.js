@@ -18,7 +18,12 @@ import {
 } from "../validations/enrollment-management.validation.js";
 import enrollmentController from "../controllers/enrollment-management.controller.js";
 import { validate } from "../../../../middlewares/validate.middleware.js";
-import { reviewApplicationSchema } from "../validations/enrollment-management.validation.js";
+import {
+  reviewApplicationSchema,
+  updateLaunchpadStatusSchema,
+  recordLaunchpadPaymentSchema,
+  updateLaunchpadPaymentSchema,
+} from "../validations/enrollment-management.validation.js";
 
 
 
@@ -470,6 +475,29 @@ router.get(
 router.get(
   "/corporate-launchpad/:enrollmentId",
   enrollmentController.getLaunchpadEnrollmentProfile
+);
+
+router.patch(
+  "/corporate-launchpad/:enrollmentId/status",
+  validate(updateLaunchpadStatusSchema),
+  enrollmentController.updateLaunchpadEnrollmentStatus
+);
+
+router.post(
+  "/corporate-launchpad/:enrollmentId/payments",
+  validate(recordLaunchpadPaymentSchema),
+  enrollmentController.recordLaunchpadOfflinePayment
+);
+
+router.patch(
+  "/corporate-launchpad/:enrollmentId/payments/:paymentId",
+  validate(updateLaunchpadPaymentSchema),
+  enrollmentController.updateLaunchpadOfflinePayment
+);
+
+router.delete(
+  "/corporate-launchpad/:enrollmentId/payments/:paymentId",
+  enrollmentController.deleteLaunchpadOfflinePayment
 );
 
 /**

@@ -15,6 +15,10 @@ import {
   getLaunchpadEnrollmentStats as getLaunchpadEnrollmentStatsService,
   getLaunchpadEnrollments as getLaunchpadEnrollmentsService,
   getLaunchpadEnrollmentProfile as getLaunchpadEnrollmentProfileService,
+  updateLaunchpadEnrollmentStatus as updateLaunchpadEnrollmentStatusService,
+  recordLaunchpadOfflinePayment as recordLaunchpadOfflinePaymentService,
+  updateLaunchpadOfflinePayment as updateLaunchpadOfflinePaymentService,
+  deleteLaunchpadOfflinePayment as deleteLaunchpadOfflinePaymentService,
 } from "../services/enrollment-management.service.js";
 
 
@@ -38,7 +42,7 @@ const createLaunchpadEnrollment = asyncHandler(async (req, res) => {
 const updateLaunchpadApplicationReviewStatus = asyncHandler(
   async (req, res) => {
     const { applicationId } = req.params;
-    const { reviewStatus } = req.body;
+    const { reviewStatus, rejectionReason } = req.body;
 
     if (!applicationId) {
       throw new ApiError(400, "Application ID is required.");
@@ -51,7 +55,8 @@ const updateLaunchpadApplicationReviewStatus = asyncHandler(
     const updatedApplication =
       await updateLaunchpadApplicationReviewStatusService(
         applicationId,
-        reviewStatus
+        reviewStatus,
+        rejectionReason
       );
 
     return res.status(200).json({
@@ -120,6 +125,79 @@ const getLaunchpadEnrollmentProfile = asyncHandler(
       message:
         "Corporate Launchpad enrollment profile fetched successfully.",
       data: profile,
+    });
+  }
+);
+
+const updateLaunchpadEnrollmentStatus = asyncHandler(
+  async (req, res) => {
+    const { enrollmentId } = req.params;
+    const { status, rejectionReason } = req.body;
+
+    const updatedProfile = await updateLaunchpadEnrollmentStatusService(
+      enrollmentId,
+      { status, rejectionReason }
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Corporate Launchpad enrollment status updated successfully.",
+      data: updatedProfile,
+    });
+  }
+);
+
+const getAdminActorName = (req) =>
+  req.user?.fullName || req.user?.name || req.user?.email || "Admin";
+
+const recordLaunchpadOfflinePayment = asyncHandler(
+  async (req, res) => {
+    const { enrollmentId } = req.params;
+    const updatedProfile = await recordLaunchpadOfflinePaymentService(
+      enrollmentId,
+      req.body,
+      getAdminActorName(req)
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Offline payment recorded successfully.",
+      data: updatedProfile,
+    });
+  }
+);
+
+const updateLaunchpadOfflinePayment = asyncHandler(
+  async (req, res) => {
+    const { enrollmentId, paymentId } = req.params;
+    const updatedProfile = await updateLaunchpadOfflinePaymentService(
+      enrollmentId,
+      paymentId,
+      req.body,
+      getAdminActorName(req)
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Offline payment updated successfully.",
+      data: updatedProfile,
+    });
+  }
+);
+
+const deleteLaunchpadOfflinePayment = asyncHandler(
+  async (req, res) => {
+    const { enrollmentId, paymentId } = req.params;
+
+    const updatedProfile = await deleteLaunchpadOfflinePaymentService(
+      enrollmentId,
+      paymentId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Offline payment deleted successfully.",
+      data: updatedProfile,
     });
   }
 );
@@ -232,6 +310,10 @@ export default {
   getLaunchpadEnrollmentStats,
   getLaunchpadEnrollments,
   getLaunchpadEnrollmentProfile,
+  updateLaunchpadEnrollmentStatus,
+  recordLaunchpadOfflinePayment,
+  updateLaunchpadOfflinePayment,
+  deleteLaunchpadOfflinePayment,
   getRefundsController,
   getRefundStatsController,
   syncRefundRequestsController,

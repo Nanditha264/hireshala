@@ -13,6 +13,7 @@ import {
   PAYMENT_STATUSES,
 } from "../src/modules/payment/models/payment.model.js";
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
+import PricingModel from "../src/modules/admin/content-management/models/pricing-model.model.js";
 import CorporateLaunchpadApplication from "../src/modules/premium/models/corporateLaunchpadApplication.model.js";
 import LaunchpadEnrollment from "../src/modules/admin/enrollment-management/models/launchpad-enrollment.model.js";
 import LaunchpadEnrollmentCounter from "../src/modules/admin/enrollment-management/models/launchpadEnrollmentCounter.model.js";
@@ -23,8 +24,20 @@ import {
   getLaunchpadEnrollmentStats,
   getLaunchpadEnrollments,
   getLaunchpadEnrollmentProfile,
+  enrichLaunchpadEnrollment,
+  updateLaunchpadEnrollmentStatus,
+  recordLaunchpadOfflinePayment,
+  updateLaunchpadOfflinePayment,
+  deleteLaunchpadOfflinePayment,
 } from "../src/modules/admin/enrollment-management/services/enrollment-management.service.js";
 import enrollmentController from "../src/modules/admin/enrollment-management/controllers/enrollment-management.controller.js";
+import enrollmentRoutes from "../src/modules/admin/enrollment-management/routes/enrollment-management.routes.js";
+import {
+  reviewApplicationSchema,
+  updateLaunchpadStatusSchema,
+  recordLaunchpadPaymentSchema,
+  updateLaunchpadPaymentSchema,
+} from "../src/modules/admin/enrollment-management/validations/enrollment-management.validation.js";
 
 const createMockRes = () => {
   const res = {
@@ -330,4 +343,491 @@ test("enrollment-management service & controller handle Launchpad enrollment lif
     enrollmentRepository.findLaunchpadEnrollmentById = origFindById;
     LaunchpadEnrollmentCounter.findOneAndUpdate = origCounterUpdate;
   }
+});
+
+test("enrichLaunchpadEnrollment computes portal, offline, remainingDue, lastOfflinePayment, and latestPaymentMode", () => {
+  const enrichedPortalOnly = enrichLaunchpadEnrollment({
+    enrollmentId: "LPE-2026-0006",
+    createdAt: "2026-11-28T00:00:00.000Z",
+    portalPayments: [
+      {
+        amount: 1000,
+        razorpayPaymentId: "RZP-908412771",
+        paymentDate: "2026-11-28T00:00:00.000Z",
+      },
+    ],
+    payments: [],
+  });
+
+  assert.strictEqual(enrichedPortalOnly.totalFee, 120000);
+  assert.strictEqual(enrichedPortalOnly.portalPaid, 1000);
+  assert.strictEqual(enrichedPortalOnly.offlinePaid, 0);
+  assert.strictEqual(enrichedPortalOnly.totalPaid, 1000);
+  assert.strictEqual(enrichedPortalOnly.remainingDue, 119000);
+  assert.strictEqual(enrichedPortalOnly.lastOfflinePayment, null);
+  assert.strictEqual(enrichedPortalOnly.latestPaymentMode, "Portal Online");
+  assert.strictEqual(enrichedPortalOnly.portalTxnId, "RZP-908412771");
+
+  const enrichedWithOffline = enrichLaunchpadEnrollment({
+    enrollmentId: "LPE-2026-0005",
+    createdAt: "2026-11-26T00:00:00.000Z",
+    payments: [
+      {
+        date: "2026-11-28T00:00:00.000Z",
+        amount: 40000,
+        mode: "Bank Transfer / NEFT / IMPS",
+        reference: "NEFT-AXIS-88392011",
+        remarks: "1st installment",
+        recordedBy: "Admin",
+        isOffline: true,
+      },
+    ],
+  });
+
+  assert.strictEqual(enrichedWithOffline.portalPaid, 1000);
+  assert.strictEqual(enrichedWithOffline.offlinePaid, 40000);
+  assert.strictEqual(enrichedWithOffline.totalPaid, 41000);
+  assert.strictEqual(enrichedWithOffline.remainingDue, 79000);
+  assert.strictEqual(enrichedWithOffline.lastOfflinePayment.amount, 40000);
+  assert.strictEqual(enrichedWithOffline.latestPaymentMode, "Bank Transfer / NEFT / IMPS");
+});
+
+test("recordLaunchpadOfflinePayment and updateLaunchpadEnrollmentStatus persist payments, completion, and lifecycle transitions", async () => {
+  const origFindDoc = enrollmentRepository.findLaunchpadEnrollmentDocById;
+  const origFindById = enrollmentRepository.findLaunchpadEnrollmentById;
+  const origUpdateById = enrollmentRepository.updateLaunchpadEnrollmentById;
+  const origUpdateReview = enrollmentRepository.updateApplicationReviewStatus;
+
+  try {
+    const enrollMongoId = new mongoose.Types.ObjectId();
+    const appId = new mongoose.Types.ObjectId();
+
+    const doc = {
+      _id: enrollMongoId,
+      enrollmentId: "LPE-2026-0010",
+      applicationId: appId,
+      status: "ONGOING",
+      totalFee: 120000,
+      payments: [],
+      completedAt: null,
+      createdAt: new Date("2026-11-26T00:00:00.000Z"),
+      async save() {
+        return this;
+      },
+    };
+
+    enrollmentRepository.findLaunchpadEnrollmentDocById = async () => doc;
+    enrollmentRepository.findLaunchpadEnrollmentById = async () => ({
+      enrollmentId: doc.enrollmentId,
+      status: doc.status,
+      totalFee: doc.totalFee,
+      payments: doc.payments,
+      completedAt: doc.completedAt,
+      createdAt: doc.createdAt,
+    });
+
+    // Exceeding remaining balance fails
+    await assert.rejects(
+      () =>
+        recordLaunchpadOfflinePayment("LPE-2026-0010", {
+          amount: 120000,
+          date: "2026-11-30",
+          mode: "UPI / QR",
+          reference: "UPI-ERR",
+        }),
+      /cannot exceed remaining balance/i
+    );
+
+    // Partial payment keeps status ONGOING
+    const partialRes = await recordLaunchpadOfflinePayment(
+      "LPE-2026-0010",
+      {
+        amount: 50000,
+        date: "2026-11-29",
+        mode: "UPI / QR",
+        reference: "UPI-12345",
+        remarks: "1st installment",
+      },
+      "Admin User"
+    );
+    assert.strictEqual(partialRes.totalPaid, 51000);
+    assert.strictEqual(partialRes.remainingDue, 69000);
+    assert.strictEqual(doc.status, "ONGOING");
+
+    // Final payment completes full fee and moves status to COMPLETED
+    const finalRes = await recordLaunchpadOfflinePayment("LPE-2026-0010", {
+      amount: 69000,
+      date: "2026-11-30",
+      mode: "Bank Transfer / NEFT / IMPS",
+      reference: "NEFT-99999",
+    });
+    assert.strictEqual(finalRes.totalPaid, 120000);
+    assert.strictEqual(finalRes.remainingDue, 0);
+    assert.strictEqual(doc.status, "COMPLETED");
+    assert.ok(doc.completedAt instanceof Date);
+
+    // Status update to ONBOARDED via controller & service
+    let updatedStatusSet = null;
+    enrollmentRepository.updateLaunchpadEnrollmentById = async (_id, updateSet) => {
+      updatedStatusSet = updateSet;
+      doc.status = updateSet.status;
+      return doc;
+    };
+    enrollmentRepository.updateApplicationReviewStatus = async () => ({});
+
+    const onboardRes = createMockRes();
+    await enrollmentController.updateLaunchpadEnrollmentStatus(
+      { params: { enrollmentId: "LPE-2026-0010" }, body: { status: "ONBOARDED" } },
+      onboardRes,
+      () => {}
+    );
+    assert.strictEqual(onboardRes.statusCode, 200);
+    assert.strictEqual(updatedStatusSet.status, "ONBOARDED");
+
+    const payCtrlRes = createMockRes();
+    doc.status = "ONGOING";
+    doc.payments = [];
+    await enrollmentController.recordLaunchpadOfflinePayment(
+      {
+        params: { enrollmentId: "LPE-2026-0010" },
+        body: {
+          amount: 10000,
+          date: "2026-11-30",
+          mode: "Cash",
+          account: "Cash Counter",
+          verification: "Verified — Receipt confirmed",
+          reference: "CASH-001",
+        },
+        user: { fullName: "Super Admin" },
+      },
+      payCtrlRes,
+      () => {}
+    );
+    assert.strictEqual(payCtrlRes.statusCode, 201);
+    assert.strictEqual(payCtrlRes.body.data.offlinePaid, 10000);
+    assert.strictEqual(payCtrlRes.body.data.payments[1].account, "Cash Counter");
+    assert.strictEqual(
+      payCtrlRes.body.data.payments[1].verification,
+      "Verified — Receipt confirmed"
+    );
+
+    // Pending verification payment does not reduce remainingDue until verified, then edit & delete work
+    const pendingPayId = new mongoose.Types.ObjectId();
+    doc.payments = [
+      {
+        _id: pendingPayId,
+        date: new Date("2026-11-30"),
+        amount: 119000,
+        mode: "UPI / QR",
+        account: "Company UPI",
+        verification: "Pending",
+        reference: "UPI-PEND-1",
+        remarks: "Awaiting bank confirmation",
+        recordedBy: "Admin",
+        isOffline: true,
+      },
+    ];
+    const beforeVerify = await getLaunchpadEnrollmentProfile("LPE-2026-0010");
+    assert.strictEqual(beforeVerify.offlinePaid, 0);
+    assert.strictEqual(beforeVerify.remainingDue, 119000);
+
+    // Update payment to Verified — completes full fee
+    const updateCtrlRes = createMockRes();
+    await enrollmentController.updateLaunchpadOfflinePayment(
+      {
+        params: {
+          enrollmentId: "LPE-2026-0010",
+          paymentId: String(pendingPayId),
+        },
+        body: {
+          amount: 119000,
+          date: "2026-11-30",
+          mode: "UPI / QR",
+          account: "Company UPI",
+          verification: "Verified — Receipt confirmed",
+          reference: "UPI-PEND-1",
+          remarks: "Confirmed",
+        },
+        user: { fullName: "Super Admin" },
+      },
+      updateCtrlRes,
+      () => {}
+    );
+    assert.strictEqual(updateCtrlRes.statusCode, 200);
+    assert.strictEqual(updateCtrlRes.body.data.totalPaid, 120000);
+    assert.strictEqual(updateCtrlRes.body.data.remainingDue, 0);
+    assert.strictEqual(doc.status, "COMPLETED");
+
+    // Delete payment reverts COMPLETED -> ONGOING and restores remainingDue
+    const delCtrlRes = createMockRes();
+    await enrollmentController.deleteLaunchpadOfflinePayment(
+      {
+        params: {
+          enrollmentId: "LPE-2026-0010",
+          paymentId: String(pendingPayId),
+        },
+      },
+      delCtrlRes,
+      () => {}
+    );
+    assert.strictEqual(delCtrlRes.statusCode, 200);
+    assert.strictEqual(delCtrlRes.body.data.totalPaid, 1000);
+    assert.strictEqual(delCtrlRes.body.data.remainingDue, 119000);
+    assert.strictEqual(doc.status, "ONGOING");
+    assert.strictEqual(doc.completedAt, null);
+  } finally {
+    enrollmentRepository.findLaunchpadEnrollmentDocById = origFindDoc;
+    enrollmentRepository.findLaunchpadEnrollmentById = origFindById;
+    enrollmentRepository.updateLaunchpadEnrollmentById = origUpdateById;
+    enrollmentRepository.updateApplicationReviewStatus = origUpdateReview;
+  }
+});
+
+test("corporateLaunchpadPaymentService.getPaymentQuote charges registrationCharge (1000) when configured alongside 120000 program price", async () => {
+  const origCandFindOne = Candidate.findOne;
+  const origPricingFindOne = PricingModel.findOne;
+  const origFindSuccess = paymentRepository.findSuccessfulPayment;
+
+  try {
+    const userId = new mongoose.Types.ObjectId();
+    const candidateId = new mongoose.Types.ObjectId();
+
+    Candidate.findOne = async () => ({ _id: candidateId, userId });
+    PricingModel.findOne = () => ({
+      lean: async () => ({
+        key: "CAREER_LAUNCHPAD",
+        price: 120000,
+        registrationCharge: 1000,
+        currency: "INR",
+      }),
+    });
+    paymentRepository.findSuccessfulPayment = async () => null;
+
+    const quote = await corporateLaunchpadPaymentService.getPaymentQuote(userId);
+    assert.strictEqual(quote.amount, 1000);
+    assert.strictEqual(quote.currency, "INR");
+    assert.strictEqual(quote.paymentRequired, true);
+
+    PricingModel.findOne = () => ({
+      lean: async () => ({
+        key: "CAREER_LAUNCHPAD",
+        price: 120000,
+        registrationCharge: 0,
+        currency: "INR",
+      }),
+    });
+    const fallbackQuote = await corporateLaunchpadPaymentService.getPaymentQuote(userId);
+    assert.strictEqual(fallbackQuote.amount, 120000);
+  } finally {
+    Candidate.findOne = origCandFindOne;
+    PricingModel.findOne = origPricingFindOne;
+    paymentRepository.findSuccessfulPayment = origFindSuccess;
+  }
+});
+
+test("enrollmentRepository Launchpad queries and updates build proper Mongoose operations", async () => {
+  const origAgg = LaunchpadEnrollment.aggregate;
+  const origFindOne = LaunchpadEnrollment.findOne;
+  const origFindOneAndUpdate = LaunchpadEnrollment.findOneAndUpdate;
+  const origFindByIdAndUpdate = LaunchpadEnrollment.findByIdAndUpdate;
+
+  try {
+    const validObjId = new mongoose.Types.ObjectId();
+
+    LaunchpadEnrollment.aggregate = async (pipeline) => {
+      if (pipeline[0]?.$group) {
+        return [{ totalCandidates: 3, totalCompanies: 1, ongoingLaunchpad: 1, completedLaunchpad: 1, pendingLaunchpad: 1, onboardedLaunchpad: 0, rejectedLaunchpad: 0 }];
+      }
+      if (pipeline.some((stage) => stage.$facet)) {
+        return [{ data: [{ enrollmentId: "LPE-2026-0001" }], total: [{ count: 1 }] }];
+      }
+      return [{ enrollmentId: "LPE-2026-0001" }];
+    };
+
+    const stats = await enrollmentRepository.getLaunchpadEnrollmentStats();
+    assert.strictEqual(stats.totalCandidates, 3);
+
+    LaunchpadEnrollment.aggregate = async () => [];
+    const emptyStats = await enrollmentRepository.getLaunchpadEnrollmentStats();
+    assert.strictEqual(emptyStats.onboardedLaunchpad, 0);
+
+    LaunchpadEnrollment.aggregate = async () => [
+      { data: [{ enrollmentId: "LPE-2026-0001" }], total: [{ count: 1 }] },
+    ];
+    const listRes = await enrollmentRepository.getLaunchpadEnrollments({
+      page: 1,
+      limit: 10,
+      search: "Aarav",
+      status: "ONGOING",
+      companyId: String(validObjId),
+      sortBy: "createdAt",
+      sortOrder: "asc",
+    });
+    assert.strictEqual(listRes.pagination.total, 1);
+
+    LaunchpadEnrollment.aggregate = async () => [{ enrollmentId: "LPE-2026-0001" }];
+    const byCode = await enrollmentRepository.findLaunchpadEnrollmentById("LPE-2026-0001");
+    assert.strictEqual(byCode.enrollmentId, "LPE-2026-0001");
+
+    LaunchpadEnrollment.aggregate = async () => [];
+    const byObj = await enrollmentRepository.findLaunchpadEnrollmentById(String(validObjId));
+    assert.strictEqual(byObj, null);
+
+    let capturedQuery = null;
+    LaunchpadEnrollment.findOne = async (q) => {
+      capturedQuery = q;
+      return { enrollmentId: "LPE-2026-0001" };
+    };
+    await enrollmentRepository.findLaunchpadEnrollmentDocById("LPE-2026-0001");
+    assert.deepStrictEqual(capturedQuery, { enrollmentId: "LPE-2026-0001" });
+    await enrollmentRepository.findLaunchpadEnrollmentDocById(String(validObjId));
+    assert.ok(Array.isArray(capturedQuery.$or));
+
+    LaunchpadEnrollment.findOneAndUpdate = async (_q, update) => update.$set;
+    const appUpdate = await enrollmentRepository.updateLaunchpadEnrollmentStatusByApplicationId(
+      validObjId,
+      { status: "REJECTED", rejectionReason: "Deferred" }
+    );
+    assert.strictEqual(appUpdate.status, "REJECTED");
+
+    LaunchpadEnrollment.findByIdAndUpdate = async (_id, update) => update.$set;
+    const idUpdate = await enrollmentRepository.updateLaunchpadEnrollmentById(validObjId, {
+      status: "COMPLETED",
+    });
+    assert.strictEqual(idUpdate.status, "COMPLETED");
+  } finally {
+    LaunchpadEnrollment.aggregate = origAgg;
+    LaunchpadEnrollment.findOne = origFindOne;
+    LaunchpadEnrollment.findOneAndUpdate = origFindOneAndUpdate;
+    LaunchpadEnrollment.findByIdAndUpdate = origFindByIdAndUpdate;
+  }
+});
+
+test("enrollment-management Launchpad service & validation error paths", async () => {
+  const origFindAppById = enrollmentRepository.findApplicationById;
+  const origUpdateReview = enrollmentRepository.updateApplicationReviewStatus;
+  const origStatusByApp = enrollmentRepository.updateLaunchpadEnrollmentStatusByApplicationId;
+  const origFindDoc = enrollmentRepository.findLaunchpadEnrollmentDocById;
+  const origFindById = enrollmentRepository.findLaunchpadEnrollmentById;
+  const origUpdateById = enrollmentRepository.updateLaunchpadEnrollmentById;
+
+  try {
+    const appId = new mongoose.Types.ObjectId();
+    enrollmentRepository.findApplicationById = async () => ({
+      _id: appId,
+      applicationStatus: "SUBMITTED",
+    });
+    enrollmentRepository.updateApplicationReviewStatus = async () => ({
+      _id: appId,
+      reviewStatus: "REJECTED",
+    });
+    let syncedRejection = null;
+    enrollmentRepository.updateLaunchpadEnrollmentStatusByApplicationId = async (_id, set) => {
+      syncedRejection = set;
+      return set;
+    };
+
+    await updateLaunchpadApplicationReviewStatus(String(appId), "REJECTED", "Not eligible");
+    assert.strictEqual(syncedRejection.status, "REJECTED");
+    assert.strictEqual(syncedRejection.rejectionReason, "Not eligible");
+
+    await assert.rejects(() => updateLaunchpadEnrollmentStatus("", { status: "ONGOING" }), /Enrollment ID is required/i);
+
+    enrollmentRepository.findLaunchpadEnrollmentDocById = async () => null;
+    await assert.rejects(() => updateLaunchpadEnrollmentStatus("LPE-MISSING", { status: "ONGOING" }), /not found/i);
+
+    const portalId = new mongoose.Types.ObjectId();
+    const offlineId = new mongoose.Types.ObjectId();
+    const doc = {
+      _id: new mongoose.Types.ObjectId(),
+      enrollmentId: "LPE-2026-0099",
+      applicationId: appId,
+      status: "PENDING",
+      totalFee: 120000,
+      startDate: null,
+      completedAt: null,
+      payments: [
+        { _id: portalId, amount: 1000, mode: "Portal Online", isOffline: false },
+        { _id: offlineId, amount: 20000, mode: "Cash", account: "Cash Counter", verification: "Verified — Receipt confirmed", isOffline: true },
+      ],
+      async save() {
+        return this;
+      },
+    };
+    enrollmentRepository.findLaunchpadEnrollmentDocById = async () => doc;
+    enrollmentRepository.findLaunchpadEnrollmentById = async () => ({
+      enrollmentId: doc.enrollmentId,
+      status: doc.status,
+      totalFee: doc.totalFee,
+      payments: doc.payments,
+      createdAt: new Date("2026-11-26"),
+    });
+    enrollmentRepository.updateLaunchpadEnrollmentById = async (_id, set) => {
+      Object.assign(doc, set);
+      return doc;
+    };
+
+    // Lifecycle transitions: ONGOING, REJECTED, COMPLETED, PENDING
+    await updateLaunchpadEnrollmentStatus("LPE-2026-0099", { status: "ONGOING" });
+    assert.strictEqual(doc.status, "ONGOING");
+    await updateLaunchpadEnrollmentStatus("LPE-2026-0099", { status: "REJECTED", rejectionReason: "Test" });
+    assert.strictEqual(doc.status, "REJECTED");
+    await assert.rejects(() => recordLaunchpadOfflinePayment("LPE-2026-0099", { amount: 1000, date: "2026-11-30", mode: "Cash", account: "Cash Counter" }), /rejected enrollment/i);
+
+    await updateLaunchpadEnrollmentStatus("LPE-2026-0099", { status: "COMPLETED" });
+    assert.ok(doc.completedAt instanceof Date);
+    await updateLaunchpadEnrollmentStatus("LPE-2026-0099", { status: "PENDING" });
+    assert.strictEqual(doc.completedAt, null);
+    await assert.rejects(() => recordLaunchpadOfflinePayment("LPE-2026-0099", { amount: 1000, date: "2026-11-30", mode: "Cash", account: "Cash Counter" }), /approved before recording/i);
+
+    doc.status = "ONGOING";
+    await assert.rejects(() => recordLaunchpadOfflinePayment("LPE-2026-0099", { amount: -5, date: "2026-11-30", mode: "Cash", account: "Cash Counter" }), /greater than 0/i);
+    await assert.rejects(() => recordLaunchpadOfflinePayment("LPE-2026-0099", { amount: 1000, date: "bad-date", mode: "Cash", account: "Cash Counter" }), /Invalid payment date/i);
+
+    await assert.rejects(() => updateLaunchpadOfflinePayment("LPE-2026-0099", "", {}), /Payment ID is required/i);
+    await assert.rejects(() => updateLaunchpadOfflinePayment("LPE-2026-0099", String(new mongoose.Types.ObjectId()), {}), /Payment record not found/i);
+    await assert.rejects(() => updateLaunchpadOfflinePayment("LPE-2026-0099", String(portalId), { amount: 1000, date: "2026-11-30", mode: "Cash", account: "Cash Counter" }), /cannot be modified/i);
+    await assert.rejects(() => updateLaunchpadOfflinePayment("LPE-2026-0099", String(offlineId), { amount: 200000, date: "2026-11-30", mode: "Cash", account: "Cash Counter" }), /cannot exceed remaining balance/i);
+    await assert.rejects(() => deleteLaunchpadOfflinePayment("LPE-2026-0099", String(portalId)), /cannot be deleted/i);
+  } finally {
+    enrollmentRepository.findApplicationById = origFindAppById;
+    enrollmentRepository.updateApplicationReviewStatus = origUpdateReview;
+    enrollmentRepository.updateLaunchpadEnrollmentStatusByApplicationId = origStatusByApp;
+    enrollmentRepository.findLaunchpadEnrollmentDocById = origFindDoc;
+    enrollmentRepository.findLaunchpadEnrollmentById = origFindById;
+    enrollmentRepository.updateLaunchpadEnrollmentById = origUpdateById;
+  }
+});
+
+test("enrollment-management validation schemas and routes expose Launchpad status and payment endpoints", () => {
+  const reviewOk = reviewApplicationSchema.parse({
+    reviewStatus: "REJECTED",
+    rejectionReason: "Incomplete docs",
+  });
+  assert.strictEqual(reviewOk.reviewStatus, "REJECTED");
+
+  const statusOk = updateLaunchpadStatusSchema.parse({
+    status: "ONBOARDED",
+  });
+  assert.strictEqual(statusOk.status, "ONBOARDED");
+
+  const payOk = recordLaunchpadPaymentSchema.parse({
+    amount: "50000",
+    date: "2026-11-30",
+    mode: "UPI / QR",
+    account: "Company UPI",
+    verification: "Verified — Receipt confirmed",
+    reference: "UTR123",
+  });
+  assert.strictEqual(payOk.amount, 50000);
+  assert.ok(updateLaunchpadPaymentSchema);
+
+  const routePaths = enrollmentRoutes.stack
+    .filter((layer) => layer.route)
+    .map((layer) => `${Object.keys(layer.route.methods).join(",").toUpperCase()} ${layer.route.path}`);
+
+  assert.ok(routePaths.includes("PATCH /corporate-launchpad/:enrollmentId/status"));
+  assert.ok(routePaths.includes("POST /corporate-launchpad/:enrollmentId/payments"));
+  assert.ok(routePaths.includes("PATCH /corporate-launchpad/:enrollmentId/payments/:paymentId"));
+  assert.ok(routePaths.includes("DELETE /corporate-launchpad/:enrollmentId/payments/:paymentId"));
 });

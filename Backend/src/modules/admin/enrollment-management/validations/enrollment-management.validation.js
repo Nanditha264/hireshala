@@ -31,7 +31,29 @@ export const getEnrollmentsQuerySchema = z.object({
 
 const reviewApplicationSchema = z.object({
   reviewStatus: z.enum(["ACCEPTED", "REJECTED"]),
+  rejectionReason: z.string().trim().max(500).optional(),
 });
+
+export const updateLaunchpadStatusSchema = z.object({
+  status: z.enum(["PENDING", "ONGOING", "COMPLETED", "ONBOARDED", "REJECTED"]),
+  rejectionReason: z.string().trim().max(500).optional(),
+});
+
+export const recordLaunchpadPaymentSchema = z.object({
+  amount: z.coerce.number().positive("Amount must be greater than 0."),
+  date: z.string().trim().min(1, "Payment date is required."),
+  mode: z.string().trim().min(1, "Payment mode is required."),
+  account: z.string().trim().min(1, "Payment Received In account is required."),
+  verification: z
+    .string()
+    .trim()
+    .min(1, "Verification status is required.")
+    .default("Verified — Receipt confirmed"),
+  reference: z.string().trim().max(200).optional().default(""),
+  remarks: z.string().trim().max(500).optional().default(""),
+});
+
+export const updateLaunchpadPaymentSchema = recordLaunchpadPaymentSchema;
 
 
 

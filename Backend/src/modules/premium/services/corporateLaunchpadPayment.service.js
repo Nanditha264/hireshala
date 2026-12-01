@@ -48,9 +48,11 @@ const getCorporateLaunchpadFee = async () => {
     );
   }
 
+  const regCharge = Number(pricing.registrationCharge || 0);
+  const programPrice = Number(pricing.price || 0);
+
   return {
-    amount:
-      Number(pricing.price) + Number(pricing.registrationCharge || 0),
+    amount: regCharge > 0 ? regCharge : programPrice,
     currency: pricing.currency || "INR",
   };
 };

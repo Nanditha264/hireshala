@@ -68,6 +68,26 @@ const getLaunchpadEnrollmentStats = async () => {
             ],
           },
         },
+
+        onboardedLaunchpad: {
+          $sum: {
+            $cond: [
+              { $eq: ["$status", "ONBOARDED"] },
+              1,
+              0,
+            ],
+          },
+        },
+
+        rejectedLaunchpad: {
+          $sum: {
+            $cond: [
+              { $eq: ["$status", "REJECTED"] },
+              1,
+              0,
+            ],
+          },
+        },
       },
     },
 
@@ -94,6 +114,8 @@ const getLaunchpadEnrollmentStats = async () => {
         ongoingLaunchpad: 1,
         completedLaunchpad: 1,
         pendingLaunchpad: 1,
+        onboardedLaunchpad: 1,
+        rejectedLaunchpad: 1,
       },
     },
   ]);
@@ -105,6 +127,8 @@ const getLaunchpadEnrollmentStats = async () => {
       ongoingLaunchpad: 0,
       completedLaunchpad: 0,
       pendingLaunchpad: 0,
+      onboardedLaunchpad: 0,
+      rejectedLaunchpad: 0,
     }
   );
 };
@@ -131,6 +155,82 @@ const updateApplicationReviewStatus = async (
     }
   );
 };
+
+const buildEnrollmentIdQuery = (enrollmentId) =>
+  mongoose.Types.ObjectId.isValid(enrollmentId)
+    ? {
+        $or: [
+          { enrollmentId },
+          { _id: new mongoose.Types.ObjectId(enrollmentId) },
+        ],
+      }
+    : { enrollmentId };
+
+const LAUNCHPAD_LOOKUP_STAGES = [
+  {
+    $lookup: {
+      from: "candidates",
+      localField: "candidateId",
+      foreignField: "_id",
+      as: "candidate",
+    },
+  },
+  {
+    $unwind: {
+      path: "$candidate",
+      preserveNullAndEmptyArrays: false,
+    },
+  },
+  {
+    $lookup: {
+      from: "users",
+      localField: "candidate.userId",
+      foreignField: "_id",
+      as: "user",
+    },
+  },
+  {
+    $unwind: {
+      path: "$user",
+      preserveNullAndEmptyArrays: false,
+    },
+  },
+  {
+    $lookup: {
+      from: "corporatelaunchpadapplications",
+      localField: "applicationId",
+      foreignField: "_id",
+      as: "application",
+    },
+  },
+  {
+    $unwind: {
+      path: "$application",
+      preserveNullAndEmptyArrays: true,
+    },
+  },
+  {
+    $lookup: {
+      from: "payments",
+      let: { candId: "$candidateId" },
+      pipeline: [
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$referenceId", "$$candId"] },
+                { $eq: ["$moduleType", "CorporateLaunchpad"] },
+                { $eq: ["$paymentStatus", "SUCCESS"] },
+              ],
+            },
+          },
+        },
+        { $sort: { paymentDate: 1, createdAt: 1 } },
+      ],
+      as: "portalPayments",
+    },
+  },
+];
 
 const getLaunchpadEnrollments = async ({
   page,
@@ -189,33 +289,7 @@ const getLaunchpadEnrollments = async ({
       $match: matchStage,
     },
 
-    // Candidate lookup
-    {
-      $lookup: {
-        from: "candidates",
-        localField: "candidateId",
-        foreignField: "_id",
-        as: "candidate",
-      },
-    },
-
-    {
-      $unwind: "$candidate",
-    },
-
-    // User lookup
-    {
-      $lookup: {
-        from: "users",
-        localField: "candidate.userId",
-        foreignField: "_id",
-        as: "user",
-      },
-    },
-
-    {
-      $unwind: "$user",
-    },
+    ...LAUNCHPAD_LOOKUP_STAGES,
 
     // Search
     ...(searchStage ? [{ $match: searchStage }] : []),
@@ -239,12 +313,16 @@ const getLaunchpadEnrollments = async ({
 
           {
             $project: {
-              _id: 0,
+              _id: 1,
               enrollmentId: 1,
               candidateId: 1,
               applicationId: 1,
               companyId: 1,
               status: 1,
+              totalFee: 1,
+              rejectionReason: 1,
+              payments: 1,
+              portalPayments: 1,
               startDate: 1,
               completedAt: 1,
               createdAt: 1,
@@ -253,6 +331,20 @@ const getLaunchpadEnrollments = async ({
               lastName: "$candidate.lastName",
               email: "$user.email",
               phone: "$candidate.personal.contactNumber",
+              candidate: {
+                _id: "$candidate._id",
+                firstName: "$candidate.firstName",
+                lastName: "$candidate.lastName",
+                personal: "$candidate.personal",
+                academics: "$candidate.academics",
+                preferences: "$candidate.preferences",
+              },
+              application: {
+                _id: "$application._id",
+                applicationId: "$application.applicationId",
+                reviewStatus: "$application.reviewStatus",
+                careerPreferences: "$application.careerPreferences",
+              },
             },
           },
         ],
@@ -285,68 +377,22 @@ const getLaunchpadEnrollments = async ({
 const findLaunchpadEnrollmentById = async (enrollmentId) => {
   const [enrollment] = await LaunchpadEnrollment.aggregate([
     {
-      $match: {
-        enrollmentId,
-      },
+      $match: buildEnrollmentIdQuery(enrollmentId),
     },
 
-    // Candidate lookup
-    {
-      $lookup: {
-        from: "candidates",
-        localField: "candidateId",
-        foreignField: "_id",
-        as: "candidate",
-      },
-    },
-
-    {
-      $unwind: {
-        path: "$candidate",
-        preserveNullAndEmptyArrays: false,
-      },
-    },
-
-    // User lookup
-    {
-      $lookup: {
-        from: "users",
-        localField: "candidate.userId",
-        foreignField: "_id",
-        as: "user",
-      },
-    },
-
-    {
-      $unwind: {
-        path: "$user",
-        preserveNullAndEmptyArrays: false,
-      },
-    },
-
-    // Corporate Launchpad application lookup
-    {
-      $lookup: {
-        from: "corporatelaunchpadapplications",
-        localField: "applicationId",
-        foreignField: "_id",
-        as: "application",
-      },
-    },
-
-    {
-      $unwind: {
-        path: "$application",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
+    ...LAUNCHPAD_LOOKUP_STAGES,
 
     {
       $project: {
-        _id: 0,
+        _id: 1,
 
         enrollmentId: 1,
+        candidateId: 1,
         status: 1,
+        totalFee: 1,
+        rejectionReason: 1,
+        payments: 1,
+        portalPayments: 1,
         startDate: 1,
         completedAt: 1,
         createdAt: 1,
@@ -475,14 +521,39 @@ const activateLaunchpadEnrollment = async (enrollmentMongoId) => {
   );
 };
 
+const findLaunchpadEnrollmentDocById = async (enrollmentId) =>
+  LaunchpadEnrollment.findOne(buildEnrollmentIdQuery(enrollmentId));
+
+const updateLaunchpadEnrollmentStatusByApplicationId = async (
+  applicationId,
+  updateSet
+) => {
+  return LaunchpadEnrollment.findOneAndUpdate(
+    { applicationId },
+    { $set: updateSet },
+    { new: true }
+  );
+};
+
+const updateLaunchpadEnrollmentById = async (enrollmentMongoId, updateSet) => {
+  return LaunchpadEnrollment.findByIdAndUpdate(
+    enrollmentMongoId,
+    { $set: updateSet },
+    { new: true }
+  );
+};
+
 export default {
   findApplicationById,
   findEnrollmentByApplicationId,
   createLaunchpadEnrollment,
   activateLaunchpadEnrollment,
+  findLaunchpadEnrollmentDocById,
+  updateLaunchpadEnrollmentStatusByApplicationId,
+  updateLaunchpadEnrollmentById,
   updateApplicationReviewStatus,
   getLaunchpadEnrollments,
   findLaunchpadEnrollmentById,
-    getLaunchpadEnrollmentStats,
+  getLaunchpadEnrollmentStats,
 };
 

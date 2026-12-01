@@ -1,5 +1,56 @@
 import mongoose from "mongoose";
 
+const launchpadPaymentEntrySchema = new mongoose.Schema(
+  {
+    date: {
+      type: Date,
+      required: true,
+    },
+    amount: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+    mode: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    account: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    verification: {
+      type: String,
+      trim: true,
+      default: "Verified — Receipt confirmed",
+    },
+    reference: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    remarks: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    recordedBy: {
+      type: String,
+      trim: true,
+      default: "Admin",
+    },
+    isOffline: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
 const launchpadEnrollmentSchema = new mongoose.Schema(
   {
     enrollmentId: {
@@ -37,9 +88,28 @@ const launchpadEnrollmentSchema = new mongoose.Schema(
         "PENDING",
         "ONGOING",
         "COMPLETED",
+        "ONBOARDED",
+        "REJECTED",
       ],
       default: "PENDING",
       index: true,
+    },
+
+    totalFee: {
+      type: Number,
+      default: 120000,
+      min: 0,
+    },
+
+    rejectionReason: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    payments: {
+      type: [launchpadPaymentEntrySchema],
+      default: [],
     },
 
     startDate: {

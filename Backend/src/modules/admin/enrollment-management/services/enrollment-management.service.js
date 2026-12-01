@@ -117,9 +117,118 @@ export const createLaunchpadEnrollment = async (applicationId) => {
 };
 
 
+const DEFAULT_TOTAL_PROGRAM_FEE = 120000;
+const DEFAULT_PORTAL_REG_FEE = 1000;
+
+const isVerifiedPaymentEntry = (payment) => {
+  if (!payment) return false;
+  if (payment.isOffline === false) return true;
+  const status = String(payment.verification || "Verified — Receipt confirmed")
+    .trim()
+    .toLowerCase();
+  return status.startsWith("verified");
+};
+
+export const enrichLaunchpadEnrollment = (enrollment) => {
+  if (!enrollment) return enrollment;
+
+  const totalFee = Number(enrollment.totalFee) > 0 ? Number(enrollment.totalFee) : DEFAULT_TOTAL_PROGRAM_FEE;
+  const storedPayments = Array.isArray(enrollment.payments) ? enrollment.payments : [];
+  const portalPaymentDocs = Array.isArray(enrollment.portalPayments) ? enrollment.portalPayments : [];
+
+  const hasStoredPortalEntry = storedPayments.some((p) => p && p.isOffline === false);
+
+  let portalEntries = [];
+  if (portalPaymentDocs.length > 0 && !hasStoredPortalEntry) {
+    portalEntries = portalPaymentDocs.map((p) => ({
+      _id: p._id,
+      date: p.paymentDate || p.createdAt || enrollment.createdAt || new Date(),
+      amount: Number(p.amount) || DEFAULT_PORTAL_REG_FEE,
+      mode: p.transactionMode || "Portal Online",
+      account: "Portal Gateway",
+      verification: "Verified — Receipt confirmed",
+      reference: p.razorpayPaymentId || p.transactionId || p.razorpayOrderId || enrollment.enrollmentId || "PORTAL-REG",
+      remarks: "Initial registration fee paid on portal",
+      recordedBy: "Portal System",
+      isOffline: false,
+    }));
+  } else if (!hasStoredPortalEntry) {
+    portalEntries = [
+      {
+        date: enrollment.createdAt || new Date(),
+        amount: DEFAULT_PORTAL_REG_FEE,
+        mode: "Portal Online",
+        account: "Portal Gateway",
+        verification: "Verified — Receipt confirmed",
+        reference: enrollment.enrollmentId || "PORTAL-REG",
+        remarks: "Initial registration fee paid on portal",
+        recordedBy: "Portal System",
+        isOffline: false,
+      },
+    ];
+  }
+
+  const normalizedStored = storedPayments.map((p) => {
+    const isOffline = p.isOffline !== false;
+    return {
+      _id: p._id,
+      date: p.date || p.createdAt || enrollment.createdAt || new Date(),
+      amount: Number(p.amount) || 0,
+      mode: p.mode || (isOffline ? "Offline" : "Portal Online"),
+      account: p.account || (isOffline ? "Company Bank Account" : "Portal Gateway"),
+      verification: p.verification || "Verified — Receipt confirmed",
+      reference: p.reference || "—",
+      remarks: p.remarks || "",
+      recordedBy: p.recordedBy || "Admin",
+      isOffline,
+    };
+  });
+
+  const payments = [...portalEntries, ...normalizedStored].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
+  );
+
+  const portalPaid = payments
+    .filter((p) => !p.isOffline)
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const offlinePaid = payments
+    .filter((p) => p.isOffline && isVerifiedPaymentEntry(p))
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+  const totalPaid = portalPaid + offlinePaid;
+  const remainingDue = Math.max(0, totalFee - totalPaid);
+
+  const verifiedOfflineEntries = payments.filter(
+    (p) => p.isOffline && isVerifiedPaymentEntry(p)
+  );
+  const lastOfflinePayment = verifiedOfflineEntries.length
+    ? verifiedOfflineEntries[verifiedOfflineEntries.length - 1]
+    : null;
+  const latestPaymentMode = lastOfflinePayment
+    ? lastOfflinePayment.mode
+    : payments.find((p) => !p.isOffline)?.mode || payments[0]?.mode || "Portal Online";
+  const portalEntry = payments.find((p) => !p.isOffline);
+  const portalTxnId = portalEntry?.reference || enrollment.enrollmentId || "—";
+
+  const { portalPayments: _omitPortalPayments, ...rest } = enrollment;
+
+  return {
+    ...rest,
+    totalFee,
+    portalPaid,
+    offlinePaid,
+    totalPaid,
+    remainingDue,
+    lastOfflinePayment,
+    latestPaymentMode,
+    portalTxnId,
+    payments,
+  };
+};
+
 export const updateLaunchpadApplicationReviewStatus = async (
   applicationId,
-  reviewStatus
+  reviewStatus,
+  rejectionReason = ""
 ) => {
   const application =
     await enrollmentRepository.findApplicationById(applicationId);
@@ -163,6 +272,14 @@ export const updateLaunchpadApplicationReviewStatus = async (
       // Legacy flow: create enrollment now
       await createLaunchpadEnrollment(applicationId);
     }
+  } else if (reviewStatus === "REJECTED") {
+    await enrollmentRepository.updateLaunchpadEnrollmentStatusByApplicationId(
+      applicationId,
+      {
+        status: "REJECTED",
+        rejectionReason: rejectionReason || "",
+      }
+    );
   }
 
   return updatedApplication;
@@ -208,6 +325,8 @@ export const getLaunchpadEnrollments = async ({
     "PENDING",
     "ONGOING",
     "COMPLETED",
+    "ONBOARDED",
+    "REJECTED",
   ];
 
   if (status && !allowedStatuses.includes(status)) {
@@ -232,7 +351,7 @@ export const getLaunchpadEnrollments = async ({
     );
   }
 
-  return enrollmentRepository.getLaunchpadEnrollments({
+  const result = await enrollmentRepository.getLaunchpadEnrollments({
     page: parsedPage,
     limit: parsedLimit,
     search: search.trim(),
@@ -241,6 +360,11 @@ export const getLaunchpadEnrollments = async ({
     sortBy,
     sortOrder,
   });
+
+  return {
+    ...result,
+    enrollments: (result?.enrollments || []).map(enrichLaunchpadEnrollment),
+  };
 };
 
 export const getLaunchpadEnrollmentProfile = async (enrollmentId) => {
@@ -263,7 +387,262 @@ export const getLaunchpadEnrollmentProfile = async (enrollmentId) => {
     );
   }
 
-  return enrollment;
+  return enrichLaunchpadEnrollment(enrollment);
+};
+
+const requireLaunchpadDoc = async (enrollmentId) => {
+  if (!enrollmentId?.trim()) {
+    throw new ApiError(400, "Enrollment ID is required.");
+  }
+  const doc = await enrollmentRepository.findLaunchpadEnrollmentDocById(
+    enrollmentId.trim()
+  );
+  if (!doc) {
+    throw new ApiError(404, "Corporate Launchpad enrollment not found.");
+  }
+  return doc;
+};
+
+const findOfflinePaymentEntry = (doc, paymentId, actionVerb) => {
+  if (!paymentId?.trim()) {
+    throw new ApiError(400, "Payment ID is required.");
+  }
+  const index = (doc.payments || []).findIndex(
+    (p) => String(p._id || p.id) === String(paymentId.trim())
+  );
+  if (index === -1) {
+    throw new ApiError(404, "Payment record not found.");
+  }
+  const entry = doc.payments[index];
+  if (entry.isOffline === false) {
+    throw new ApiError(400, `Portal registration payment cannot be ${actionVerb}.`);
+  }
+  return { entry, index };
+};
+
+const validateAndParseOfflinePayment = (
+  {
+    amount,
+    date,
+    mode,
+    account,
+    verification = "Verified — Receipt confirmed",
+    reference = "",
+    remarks = "",
+  },
+  maxBalance,
+  defaultRemarks = ""
+) => {
+  const numericAmount = Number(amount);
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new ApiError(400, "Payment amount must be greater than 0.");
+  }
+  const isVerified = isVerifiedPaymentEntry({ verification, isOffline: true });
+  if (isVerified && numericAmount > maxBalance) {
+    throw new ApiError(
+      400,
+      `Amount cannot exceed remaining balance of ₹${maxBalance.toLocaleString("en-IN")}.`
+    );
+  }
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) {
+    throw new ApiError(400, "Invalid payment date.");
+  }
+  return {
+    isVerified,
+    parsedDate,
+    normalized: {
+      date: parsedDate,
+      amount: numericAmount,
+      mode: String(mode).trim(),
+      account: String(account).trim(),
+      verification: String(verification).trim(),
+      reference: String(reference || "").trim() || "—",
+      remarks: String(remarks || "").trim() || defaultRemarks,
+    },
+  };
+};
+
+export const updateLaunchpadEnrollmentStatus = async (
+  enrollmentId,
+  { status, rejectionReason = "" }
+) => {
+  const doc = await requireLaunchpadDoc(enrollmentId);
+  const updateSet = { status };
+
+  if (status === "ONGOING") {
+    updateSet.startDate = doc.startDate || new Date();
+    updateSet.rejectionReason = "";
+    if (doc.applicationId) {
+      await enrollmentRepository.updateApplicationReviewStatus(
+        doc.applicationId,
+        "ACCEPTED"
+      );
+    }
+  } else if (status === "REJECTED") {
+    updateSet.rejectionReason = rejectionReason || "";
+    if (doc.applicationId) {
+      await enrollmentRepository.updateApplicationReviewStatus(
+        doc.applicationId,
+        "REJECTED"
+      );
+    }
+  } else if (status === "COMPLETED" || status === "ONBOARDED") {
+    updateSet.completedAt = doc.completedAt || new Date();
+  } else if (status === "PENDING") {
+    updateSet.rejectionReason = "";
+    updateSet.startDate = null;
+    updateSet.completedAt = null;
+    if (doc.applicationId) {
+      await enrollmentRepository.updateApplicationReviewStatus(
+        doc.applicationId,
+        "UNDER_REVIEW"
+      );
+    }
+  }
+
+  await enrollmentRepository.updateLaunchpadEnrollmentById(doc._id, updateSet);
+
+  return getLaunchpadEnrollmentProfile(doc.enrollmentId || enrollmentId.trim());
+};
+
+const syncEnrollmentStatusAfterPaymentChange = (
+  doc,
+  totalPaid,
+  totalFee,
+  paymentDate
+) => {
+  if (totalPaid >= totalFee) {
+    if (doc.status === "ONGOING") {
+      doc.status = "COMPLETED";
+      doc.completedAt = doc.completedAt || paymentDate || new Date();
+    }
+  } else if (doc.status === "COMPLETED") {
+    doc.status = "ONGOING";
+    doc.completedAt = null;
+    doc.startDate = doc.startDate || new Date();
+  }
+};
+
+export const recordLaunchpadOfflinePayment = async (
+  enrollmentId,
+  payload,
+  recordedBy = "Admin"
+) => {
+  const doc = await requireLaunchpadDoc(enrollmentId);
+
+  if (doc.status === "PENDING") {
+    throw new ApiError(
+      400,
+      "Enrollment must be approved before recording offline payments."
+    );
+  }
+  if (doc.status === "REJECTED") {
+    throw new ApiError(
+      400,
+      "Cannot record payment for a rejected enrollment."
+    );
+  }
+
+  const profile = await getLaunchpadEnrollmentProfile(
+    doc.enrollmentId || enrollmentId.trim()
+  );
+  const { isVerified, parsedDate, normalized } = validateAndParseOfflinePayment(
+    payload,
+    profile.remainingDue,
+    "Offline payment recorded by admin"
+  );
+
+  doc.payments.push({
+    ...normalized,
+    recordedBy: recordedBy || "Admin",
+    isOffline: true,
+  });
+
+  const newTotalPaid =
+    profile.totalPaid + (isVerified ? normalized.amount : 0);
+  syncEnrollmentStatusAfterPaymentChange(
+    doc,
+    newTotalPaid,
+    profile.totalFee,
+    parsedDate
+  );
+
+  await doc.save();
+
+  return getLaunchpadEnrollmentProfile(doc.enrollmentId || enrollmentId.trim());
+};
+
+export const updateLaunchpadOfflinePayment = async (
+  enrollmentId,
+  paymentId,
+  payload,
+  recordedBy = "Admin"
+) => {
+  const doc = await requireLaunchpadDoc(enrollmentId);
+  const { entry } = findOfflinePaymentEntry(doc, paymentId, "modified");
+
+  const profile = await getLaunchpadEnrollmentProfile(
+    doc.enrollmentId || enrollmentId.trim()
+  );
+  const previousVerifiedAmount = isVerifiedPaymentEntry(entry)
+    ? Number(entry.amount) || 0
+    : 0;
+  const effectiveBalance = profile.remainingDue + previousVerifiedAmount;
+
+  const { isVerified, parsedDate, normalized } = validateAndParseOfflinePayment(
+    payload,
+    effectiveBalance,
+    ""
+  );
+
+  Object.assign(entry, normalized, {
+    recordedBy: entry.recordedBy || recordedBy || "Admin",
+  });
+
+  const newTotalPaid =
+    profile.totalPaid -
+    previousVerifiedAmount +
+    (isVerified ? normalized.amount : 0);
+  syncEnrollmentStatusAfterPaymentChange(
+    doc,
+    newTotalPaid,
+    profile.totalFee,
+    parsedDate
+  );
+
+  await doc.save();
+
+  return getLaunchpadEnrollmentProfile(doc.enrollmentId || enrollmentId.trim());
+};
+
+export const deleteLaunchpadOfflinePayment = async (
+  enrollmentId,
+  paymentId
+) => {
+  const doc = await requireLaunchpadDoc(enrollmentId);
+  const { entry, index } = findOfflinePaymentEntry(doc, paymentId, "deleted");
+
+  const profile = await getLaunchpadEnrollmentProfile(
+    doc.enrollmentId || enrollmentId.trim()
+  );
+  const removedVerifiedAmount = isVerifiedPaymentEntry(entry)
+    ? Number(entry.amount) || 0
+    : 0;
+
+  doc.payments.splice(index, 1);
+
+  const newTotalPaid = Math.max(0, profile.totalPaid - removedVerifiedAmount);
+  syncEnrollmentStatusAfterPaymentChange(
+    doc,
+    newTotalPaid,
+    profile.totalFee,
+    null
+  );
+
+  await doc.save();
+
+  return getLaunchpadEnrollmentProfile(doc.enrollmentId || enrollmentId.trim());
 };
 
 
