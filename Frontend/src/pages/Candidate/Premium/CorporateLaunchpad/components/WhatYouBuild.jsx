@@ -38,17 +38,19 @@ export default function WhatYouBuild({ programData }) {
   return (
     <div className="w-full">
       {/* 60-day deployment commitment alert banner */}
-      <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 sm:p-4 flex items-start gap-3 mb-6 sm:mb-8 shadow-2xs">
-        <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
-          <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="relative overflow-hidden rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 via-white to-emerald-50/40 p-4 sm:p-5 flex items-start gap-3.5 mb-6 sm:mb-8 shadow-[0_10px_30px_-18px_rgba(5,150,105,0.45)]">
+        <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-emerald-400 to-emerald-600" />
+        <span className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-emerald-200/30 blur-2xl" />
+        <span className="ml-1 w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/30">
+          <svg aria-hidden="true" className="w-4 h-4 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
         </span>
-        <div>
-          <h4 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
+        <div className="relative">
+          <h4 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
             {deploymentCommitment}-Day Deployment Commitment
           </h4>
-          <p className="mt-0.5 text-xs text-slate-600 leading-relaxed font-normal">
+          <p className="mt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed font-normal">
             Hireshala commits to deploying eligible registered candidates to a partner company within {deploymentCommitment} days of the defined registration start date. If deployment does not occur within that period, the published refund policy applies. Review the written eligibility, start-date and refund terms before paying.
           </p>
         </div>
@@ -72,9 +74,10 @@ export default function WhatYouBuild({ programData }) {
         {benefits.map((item) => (
           <div
             key={item.num}
-            className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xs hover:border-blue-200 transition-all duration-200 flex flex-col justify-start group"
+            className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,82,204,0.45)] hover:border-blue-200 transition-all duration-300 flex flex-col justify-start group"
           >
-            <span className="inline-block px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0052CC] font-bold text-xs tracking-wide mb-3 w-fit">
+            <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0052CC] to-sky-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <span className="inline-flex items-center justify-center h-9 min-w-9 px-2.5 rounded-xl bg-gradient-to-br from-[#0B2E7A] to-[#0052CC] text-white font-bold text-xs tracking-wide mb-4 w-fit shadow-md shadow-blue-900/20 group-hover:scale-105 transition-transform duration-300">
               {item.num}
             </span>
             <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-[#0052CC] transition-colors">

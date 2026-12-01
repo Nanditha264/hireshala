@@ -6,6 +6,7 @@ import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
 /* Modal components matching exact preview screenshots */
 import CorporateHelpModal from "./components/CorporateHelpModal";
 import CorporateRegistrationModal from "./components/CorporateRegistrationModal";
+import LaunchpadStatusCard from "./components/LaunchpadStatusCard";
 
 /* Page sections */
 import CorporateHeroBanner from "./components/CorporateHeroBanner";
@@ -52,6 +53,9 @@ export default function CorporateLaunchpad() {
           onApply={handleOpenReg}
           programData={corporateLaunchpad}
         />
+
+        {/* Registration status and history (only once the candidate has registered) */}
+        <LaunchpadStatusCard />
 
         {/* 2. Deployment Commitment & Program Benefits */}
         <div id="program-benefits" className="scroll-mt-6">

@@ -32,7 +32,8 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
   return (
     <div className="w-full">
       {/* Outer Single White Card wrapping the entire Transparent Pricing section */}
-      <div className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/80 p-6 sm:p-8 lg:p-9 shadow-2xs">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-br from-white via-white to-blue-50/40 border border-slate-200/80 p-6 sm:p-8 lg:p-9 shadow-[0_20px_50px_-28px_rgba(1,44,149,0.35)]">
+        <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-blue-100/40 blur-3xl" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
           {/* Left Column: Heading and 3 numbered items */}
           <div className="lg:col-span-7 flex flex-col justify-start">
@@ -46,13 +47,14 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
               The registration fee is part of the total program fee, not an extra charge.
             </p>
 
-            <div className="mt-6 sm:mt-7 space-y-5">
+            <div className="relative mt-6 sm:mt-7 space-y-5">
+              <span className="absolute bottom-3 left-[17px] top-3 w-px bg-gradient-to-b from-blue-200 via-blue-100 to-transparent" />
               {steps.map((s) => (
-                <div key={s.num} className="flex items-start gap-3">
-                  <span className="w-6 h-6 rounded-md bg-blue-50 text-[#0052CC] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                <div key={s.num} className="relative flex items-start gap-3.5 rounded-xl p-2 -m-2 hover:bg-white/80 transition-colors">
+                  <span className="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#0B2E7A] to-[#0052CC] text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-md shadow-blue-900/20 ring-4 ring-white">
                     {s.num}
                   </span>
-                  <div>
+                  <div className="pt-0.5">
                     <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-snug">
                       {s.title}
                     </h3>
@@ -66,7 +68,8 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
           </div>
 
           {/* Right Column: Your Fee Summary Box */}
-          <div className="lg:col-span-5 w-full bg-[#F8FAFC] border border-slate-200/80 rounded-xl sm:rounded-2xl p-5 sm:p-6">
+          <div className="lg:col-span-5 relative overflow-hidden w-full bg-white border border-slate-200/80 rounded-xl sm:rounded-2xl p-5 sm:p-6 shadow-[0_14px_36px_-22px_rgba(15,23,42,0.35)]">
+            <span className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0B2E7A] via-[#0052CC] to-sky-400" />
             <h3 className="font-bold text-sm sm:text-base text-slate-900">
               Your Fee Summary
             </h3>
@@ -88,17 +91,17 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
 
             <div className="border-t border-slate-200/80 my-4" />
 
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-50 to-slate-50 px-4 py-3 ring-1 ring-inset ring-blue-100">
               <span className="font-bold text-xs sm:text-sm text-slate-900">
                 Remaining fee
               </span>
-              <span className="font-semibold text-xl sm:text-2xl text-slate-900 tracking-tight">
+              <span className="font-bold text-xl sm:text-2xl text-[#0B2E7A] tracking-tight tabular-nums">
                 {formattedRemaining}
               </span>
             </div>
 
             {/* Refund Commitment Note */}
-            <div className="mt-4 rounded-lg bg-white border border-slate-200/60 p-3 text-[11px] text-slate-500 leading-relaxed font-normal">
+            <div className="mt-4 rounded-lg bg-emerald-50/60 border border-emerald-200/70 border-l-[3px] border-l-emerald-500 p-3 text-[11px] text-slate-600 leading-relaxed font-normal">
               <strong className="font-bold text-slate-800">Refund commitment:</strong> If deployment is not completed within {deploymentCommitment} days, the applicable refund will be processed under the written program policy.
             </div>
 

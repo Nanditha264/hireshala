@@ -1,5 +1,5 @@
 import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 // import { X, ArrowRight, Loader2 } from "lucide-react";
 import {Loader2} from "lucide-react"
@@ -11,40 +11,37 @@ import {
   verifyCareerLaunchpadPayment,
 } from "../../../../../services/student/corporateLaunchpadPayment.service";
 
-const LAUNCHPAD_PROFILES = {
-  "Full-Stack Software Engineer": {
-    pills: ["12 Months", "Hybrid / On-site", "Bengaluru, Pune, Hyderabad"],
-    overview:
-      "Hybrid and on-site deployment across Bengaluru, Pune, and Hyderabad partner engineering teams. Includes intensive full-stack training followed by guaranteed 60-day deployment.",
-    eligibility: "B.Tech / B.E., BCA, MCA, B.Sc CS/IT (2024–2026 graduates & working professionals).",
-  },
-  "Backend & Cloud Engineer": {
-    pills: ["12 Months", "On-site", "Bengaluru, Hyderabad, Delhi NCR"],
-    overview:
-      "On-site placement across Bengaluru, Hyderabad, and Delhi NCR technology hubs. Covers scalable APIs, databases, cloud deployment, and production system architecture.",
-    eligibility: "B.Tech / B.E. (CS/IT/ECE), MCA, M.Sc Computer Science.",
-  },
-  "Data Analytics & AI Engineer": {
-    pills: ["12 Months", "Hybrid / Remote", "Pan India & Mumbai"],
-    overview:
-      "Hybrid roles in Mumbai and Bengaluru alongside select Pan India remote cohorts. Focuses on SQL, Python analytics, BI dashboards, and applied ML pipelines.",
-    eligibility: "B.Tech, B.Sc, BCA, B.Com, MBA (Analytics) or quantitative backgrounds.",
-  },
-  "Product & Business Analyst": {
-    pills: ["12 Months", "Hybrid / On-site", "Bengaluru, Mumbai, Pune"],
-    overview:
-      "Hybrid and on-site deployment across Bengaluru, Mumbai, and Pune product teams. Covers requirement gathering, agile sprint execution, user metrics, and stakeholder delivery.",
-    eligibility: "Any Graduate, BBA, B.Tech, MBA (0–2 years experience).",
-  },
-  "Human Resources & Talent Partner": {
-    pills: ["12 Months", "On-site / Hybrid", "Bhopal, Indore, Delhi NCR"],
-    overview:
-      "On-site and hybrid roles based out of Bhopal, Indore, and Delhi NCR corporate offices. Covers end-to-end tech recruitment, HR operations, onboarding, and employee engagement.",
-    eligibility: "BBA, MBA (HR), B.Com, or any graduate with strong communication skills.",
-  },
+// Used only when the admin has not set a candidate type yet.
+const DEFAULT_CANDIDATE_TYPES = ["Student", "Fresher", "Experienced"];
+
+// "Student / Fresher / Experienced" -> ["Student", "Fresher", "Experienced"]
+const splitCandidateTypes = (value) => {
+  const list = String(value || "")
+    .split("/")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return list.length > 0 ? list : DEFAULT_CANDIDATE_TYPES;
 };
 
-const CANDIDATE_TYPES = ["Student", "Fresher", "Experienced"];
+// The profiles the admin set up in Pricing Management.
+const readProfiles = (programData) =>
+  (Array.isArray(programData?.profiles) ? programData.profiles : [])
+    .map((profile) => ({
+      name: String(profile?.profileName || "").trim(),
+      locationAndWorkmode: String(profile?.locationAndWorkmode || "").trim(),
+      description: String(profile?.description || "").trim(),
+    }))
+    .filter((profile) => profile.name);
+
+// "Hybrid, On-site | Bengaluru, Pune" -> ["12 Months", "Hybrid, On-site", "Bengaluru, Pune"]
+const buildProfilePills = (profile, programData) => {
+  const [workmode, places] = profile.locationAndWorkmode
+    .split("|")
+    .map((part) => part.trim());
+  const duration = Number(programData?.programDuration);
+
+  return [duration > 0 ? `${duration} Months` : "", workmode, places].filter(Boolean);
+};
 
 const inputCls =
   "w-full px-4 py-2.5 text-sm bg-slate-50 text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:bg-white focus:border-[#083D9B] focus:ring-2 focus:ring-[#083D9B]/15 transition";
@@ -81,6 +78,11 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
   const formattedReg = `₹${regFee.toLocaleString("en-IN")}`;
   const formattedRemaining = `₹${remainingFee.toLocaleString("en-IN")}`;
   const programName = programData?.name || "Corporate Launchpad";
+  const profiles = useMemo(() => readProfiles(programData), [programData]);
+  const candidateTypes = useMemo(
+    () => splitCandidateTypes(programData?.candidateType),
+    [programData?.candidateType]
+  );
 
     const [form, setForm] = useState({
     fullName: "",
@@ -103,13 +105,13 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     if (!/^[6-9]\d{9}$/.test(form.mobileNo)) next.mobileNo = "Please enter a valid 10-digit Indian mobile number.";
     if (!isValidEmail(form.emailId)) next.emailId = "Please enter a valid email address.";
     if (!form.candidateType) next.candidateType = "Please select your candidate type.";
-    if (!LAUNCHPAD_PROFILES[form.profile]) next.profile = "Please select a profile to continue.";
+    if (profiles.length > 0 && !profiles.some((p) => p.name === form.profile)) next.profile = "Please select a profile to continue.";
     if (!form.terms) next.terms = "Please accept the Terms & Conditions to proceed.";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
 
-  const profileMeta = LAUNCHPAD_PROFILES[form.profile];
+  const selectedProfile = profiles.find((p) => p.name === form.profile);
     const prefillName = tokenStorage.getUserName();
   const prefillEmail = tokenStorage.getUserEmail();
 
@@ -151,7 +153,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     setIsSubmitting(true);
 
     try {
-      const paymentResp = await createCareerLaunchpadOrder();
+      const paymentResp = await createCareerLaunchpadOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
       const order = paymentResp?.data?.data || paymentResp?.data;
 
       if (!paymentResp?.data?.success && !order?.id) {
@@ -267,7 +272,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     try {
       let order = activeOrder;
       if (!order?.id) {
-        const paymentResp = await createCareerLaunchpadOrder();
+        const paymentResp = await createCareerLaunchpadOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
         order = paymentResp?.data?.data || paymentResp?.data;
       }
 
@@ -410,7 +418,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
                   className={`${inputCls} appearance-none pr-10 ${errors.candidateType ? "border-rose-500" : ""}`}
                 >
                   <option value="" disabled>Select candidate type</option>
-                  {CANDIDATE_TYPES.map((t) => (
+                  {candidateTypes.map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
@@ -420,33 +428,35 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
             </div>
           </div>
 
-          <div>
-            <label htmlFor="cl-profile" className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Profile <span className="text-rose-600">*</span>
-            </label>
-            <div className="relative">
-              <select
-                id="cl-profile"
-                value={form.profile}
-                onChange={(e) => setField("profile", e.target.value)}
-                className={`${inputCls} appearance-none pr-10 ${errors.profile ? "border-rose-500" : ""}`}
-              >
-                <option value="" disabled>Choose a Corporate Launchpad profile to view deployment details</option>
-                {Object.keys(LAUNCHPAD_PROFILES).map((p) => (
-                  <option key={p} value={p}>{p}</option>
-                ))}
-              </select>
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 border-x-[5px] border-x-transparent border-t-[6px] border-t-slate-600" />
+          {profiles.length > 0 && (
+            <div>
+              <label htmlFor="cl-profile" className="block text-xs font-semibold text-slate-700 mb-1.5">
+                Profile <span className="text-rose-600">*</span>
+              </label>
+              <div className="relative">
+                <select
+                  id="cl-profile"
+                  value={form.profile}
+                  onChange={(e) => setField("profile", e.target.value)}
+                  className={`${inputCls} appearance-none pr-10 ${errors.profile ? "border-rose-500" : ""}`}
+                >
+                  <option value="" disabled>Choose a Corporate Launchpad profile to view deployment details</option>
+                  {profiles.map((p) => (
+                    <option key={p.name} value={p.name}>{p.name}</option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 border-x-[5px] border-x-transparent border-t-[6px] border-t-slate-600" />
+              </div>
+              {errors.profile && <p className={errCls}>{errors.profile}</p>}
             </div>
-            {errors.profile && <p className={errCls}>{errors.profile}</p>}
-          </div>
+          )}
 
-          {profileMeta && (
+          {selectedProfile && (
             <div className="bg-[#F8FAFC] border border-slate-200/90 border-l-[3px] border-l-[#0B2E7A] rounded-r-2xl rounded-l-md px-4 sm:px-5 py-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">{form.profile}</h3>
+                <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">{selectedProfile.name}</h3>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {profileMeta.pills.map((tag, i) => (
+                  {buildProfilePills(selectedProfile, programData).map((tag, i) => (
                     <span
                       key={tag}
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight ${
@@ -460,10 +470,14 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
                   ))}
                 </div>
               </div>
-              <p className="text-xs text-slate-600 leading-relaxed">{profileMeta.overview}</p>
-              <p className="text-[11.5px] font-medium text-slate-500 pt-1 border-t border-slate-200/75">
-                <span className="font-semibold text-slate-700">Eligible:</span> {profileMeta.eligibility}
-              </p>
+              {selectedProfile.description && (
+                <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">{selectedProfile.description}</p>
+              )}
+              {programData?.candidateType && (
+                <p className="text-[11.5px] font-medium text-slate-500 pt-1 border-t border-slate-200/75">
+                  <span className="font-semibold text-slate-700">Eligible:</span> {programData.candidateType}
+                </p>
+              )}
             </div>
           )}
 

@@ -47,14 +47,19 @@ export default function TwelveMonthJourney({ programData }) {
       </div>
 
       {/* 4 Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5 sm:mt-6">
-        {steps.map((item) => (
+      <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-5 sm:mt-6">
+        {steps.map((item, index) => (
           <div
             key={item.step}
-            className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:shadow-xs hover:border-blue-200 transition-all duration-200 flex flex-col justify-between"
+            className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-2xs hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(0,82,204,0.45)] hover:border-blue-200 transition-all duration-300 flex flex-col justify-between"
           >
+            <span
+              className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
+                index === 0 ? "from-emerald-400 to-emerald-500" : "from-[#0052CC] to-sky-400"
+              }`}
+            />
             <div>
-              <span className="text-[#0052CC] font-bold text-[10px] sm:text-[11px] uppercase tracking-wider block mb-2">
+              <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-[#0052CC] font-bold text-[10px] sm:text-[11px] uppercase tracking-wider mb-3 ring-1 ring-inset ring-blue-100">
                 {item.step}
               </span>
               <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
@@ -66,7 +71,8 @@ export default function TwelveMonthJourney({ programData }) {
             </div>
 
             <div className="mt-5">
-              <span className="inline-block bg-slate-100 text-slate-600 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-md">
+              <span className="inline-flex items-center gap-1.5 bg-slate-50 text-slate-600 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full ring-1 ring-inset ring-slate-200">
+                <span className={`h-1.5 w-1.5 rounded-full ${index === 0 ? "bg-emerald-500" : "bg-[#0052CC]"}`} />
                 {item.tag}
               </span>
             </div>

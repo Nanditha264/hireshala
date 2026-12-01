@@ -32,6 +32,18 @@ async function getCorporateLaunchpadApplication() {
   }
 }
 
+async function getCorporateLaunchpadStatus() {
+  try {
+    // The status card is optional, so a failed request must not pop up an error toast.
+    const response = await PrivateApi.get("/premium/corporate-launchpad/status", {
+      skipToast: true,
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
 async function updateCorporateLaunchpadCareerPreferences(data) {
   try {
     const response = await PrivateApi.patch(
@@ -136,6 +148,7 @@ async function submitCorporateLaunchpadApplication(formData, isDraft = false) {
 
 export {
   getCorporateLaunchpadApplication,
+  getCorporateLaunchpadStatus,
   updateCorporateLaunchpadCareerPreferences,
   updateCorporateLaunchpadSkillsExperience,
   updateCorporateLaunchpadDeclaration,

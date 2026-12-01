@@ -68,6 +68,7 @@ vi.mock("../components/LaunchpadEnrollmentTable", () => ({
   }) => (
     <div>
       <div>{students.map((s) => s.name).join(",")}</div>
+      <div data-testid="roles">{students.map((s) => s.jobRole).join("|")}</div>
       <button type="button" onClick={() => onPageChange(2)}>Page 2</button>
       <button type="button" onClick={() => onPageSizeChange(25)}>Size 25</button>
       <button type="button" onClick={() => onSort("name")}>Sort Name</button>
@@ -179,6 +180,26 @@ describe("CorporateLaunchpadEnrollments component", () => {
       expect(screen.getByText(/Aarav Sharma/)).toBeInTheDocument();
       expect(screen.getByText("5 Total Cards")).toBeInTheDocument();
     });
+  });
+
+  it("shows the profile the candidate chose as the job role, and never a made-up one", async () => {
+    getCorporateLaunchpadEnrollments.mockResolvedValue({
+      success: true,
+      data: {
+        data: [
+          { _id: "a", firstName: "A", status: "PENDING", selectedProfile: "Data Science", jobRole: "Data Science" },
+          { _id: "b", firstName: "B", status: "PENDING", application: { careerPreferences: { preferredJobRole: "Cloud Computing" } } },
+          { _id: "c", firstName: "C", status: "PENDING" },
+        ],
+      },
+    });
+
+    render(<EnrollLaunchpadProgram />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("roles")).toHaveTextContent("Data Science|Cloud Computing|—");
+    });
+    expect(screen.getByTestId("roles")).not.toHaveTextContent("Software Developer");
   });
 
   it("renders empty state cleanly when API returns empty or fails", async () => {

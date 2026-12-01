@@ -133,11 +133,14 @@ export const mapBackendToStudent = (item, idx = 0) => {
   const initials = `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase() || "C";
   const email = item.email || item.candidate?.email || item.user?.email || "—";
   const phone = item.candidate?.personal?.contactNumber || item.phone || "—";
+  // The profile the candidate chose when registering. Older enrollments that never
+  // saved one fall back to the career preference they filled in, else a dash.
   const jobRole =
+    item.selectedProfile ||
+    item.jobRole ||
     item.application?.careerPreferences?.preferredJobRole ||
     item.candidate?.preferences?.preferredJobRole ||
-    item.jobRole ||
-    "Software Developer";
+    "—";
 
   const rawStatus = String(item.status || "PENDING").toUpperCase();
   const reviewStatus = item.application?.reviewStatus;

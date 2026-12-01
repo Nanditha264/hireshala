@@ -46,7 +46,18 @@ vi.mock("../../../../../../components/Common_ui/Modal/PaymentApprovalModal", () 
 
 import CorporateRegistrationModal from "../CorporateRegistrationModal";
 
-const programData = { name: "Corporate Launchpad", price: 120000, registrationCharge: 1000 };
+const programData = {
+  name: "Corporate Launchpad",
+  price: 120000,
+  registrationCharge: 1000,
+  programDuration: 12,
+  description: "A 12-month career bootcamp with guaranteed deployment.",
+  candidateType: "Student / Fresher / Experienced",
+  profiles: [
+    { profileName: "Full-Stack Software Engineer", locationAndWorkmode: "Hybrid, On-site | Bengaluru, Pune", description: "Build web products end to end." },
+    { profileName: "Backend & Cloud Engineer", locationAndWorkmode: "On-site | Bengaluru, Hyderabad", description: "Scalable APIs and cloud deployment." },
+  ],
+};
 const orderResponse = {
   data: {
     success: true,
@@ -164,9 +175,72 @@ describe("CorporateRegistrationModal", () => {
     renderModal();
     fireEvent.change(screen.getByLabelText(/^profile/i), { target: { value: "Backend & Cloud Engineer" } });
     expect(screen.getByRole("heading", { name: "Backend & Cloud Engineer" })).toBeInTheDocument();
+    expect(screen.getByText("12 Months")).toBeInTheDocument();
     expect(screen.getByText("On-site")).toBeInTheDocument();
-    expect(screen.getByText(/On-site placement across Bengaluru/)).toBeInTheDocument();
+    expect(screen.getByText("Bengaluru, Hyderabad")).toBeInTheDocument();
+    expect(screen.getByText("Scalable APIs and cloud deployment.")).toBeInTheDocument();
+    expect(screen.queryByText("Build web products end to end.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/A 12-month career bootcamp/)).not.toBeInTheDocument();
     expect(screen.getByText(/Eligible:/)).toBeInTheDocument();
+  });
+
+  it("shows no description when the admin did not write one for that profile", () => {
+    renderModal({
+      programData: { ...programData, profiles: [{ profileName: "Data Science", locationAndWorkmode: "Remote | Pan India" }] },
+    });
+    fireEvent.change(screen.getByLabelText(/^profile/i), { target: { value: "Data Science" } });
+
+    expect(screen.getByRole("heading", { name: "Data Science" })).toBeInTheDocument();
+    expect(screen.queryByText(/A 12-month career bootcamp/)).not.toBeInTheDocument();
+  });
+
+  it("offers exactly the profiles the admin has set up", () => {
+    renderModal({
+      programData: {
+        ...programData,
+        profiles: [
+          { profileName: "Data Science", locationAndWorkmode: "Remote | Pan India" },
+          { profileName: "  ", locationAndWorkmode: "ignored: no name" },
+          { profileName: "Cloud & DevOps", locationAndWorkmode: "" },
+        ],
+      },
+    });
+
+    const options = Array.from(screen.getByLabelText(/^profile/i).querySelectorAll("option")).map((o) => o.textContent);
+    expect(options).toEqual([
+      "Choose a Corporate Launchpad profile to view deployment details",
+      "Data Science",
+      "Cloud & DevOps",
+    ]);
+    expect(screen.queryByRole("option", { name: "Full-Stack Software Engineer" })).not.toBeInTheDocument();
+  });
+
+  it("builds the candidate type choices from the admin's text", () => {
+    renderModal({ programData: { ...programData, candidateType: "Student / Fresher" } });
+
+    const options = Array.from(screen.getByLabelText(/candidate type/i).querySelectorAll("option")).map((o) => o.textContent);
+    expect(options).toEqual(["Select candidate type", "Student", "Fresher"]);
+  });
+
+  it("falls back to Student, Fresher and Experienced when no candidate type is set", () => {
+    renderModal({ programData: { ...programData, candidateType: "" } });
+
+    const options = Array.from(screen.getByLabelText(/candidate type/i).querySelectorAll("option")).map((o) => o.textContent);
+    expect(options).toEqual(["Select candidate type", "Student", "Fresher", "Experienced"]);
+  });
+
+  it("does not ask for a profile when the admin has not added any", () => {
+    renderModal({ programData: { ...programData, profiles: [] } });
+
+    expect(screen.queryByLabelText(/^profile/i)).not.toBeInTheDocument();
+    clickProceed();
+    expect(screen.queryByText("Please select a profile to continue.")).not.toBeInTheDocument();
+  });
+
+  it("asks for a profile when the admin has added some", () => {
+    renderModal();
+    clickProceed();
+    expect(screen.getByText("Please select a profile to continue.")).toBeInTheDocument();
   });
 
   it("closes with the Close button, Cancel button, backdrop and Escape key", () => {
@@ -177,6 +251,19 @@ describe("CorporateRegistrationModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dismiss backdrop" }));
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(4);
+  });
+
+  it("sends the chosen profile and candidate type with the payment order", async () => {
+    setupRazorpay();
+    renderModal();
+    fillValidForm();
+    clickProceed();
+
+    await waitFor(() => expect(mocks.createOrder).toHaveBeenCalledTimes(1));
+    expect(mocks.createOrder).toHaveBeenCalledWith({
+      profile: "Backend & Cloud Engineer",
+      candidateType: "Student",
+    });
   });
 
   it("opens Razorpay and redirects after a verified payment", async () => {

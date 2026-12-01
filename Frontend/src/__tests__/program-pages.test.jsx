@@ -5,6 +5,9 @@ import { MemoryRouter } from "react-router-dom";
 
 const hookMock = vi.fn();
 vi.mock("../hooks/useProgramPricing", () => ({ default: () => hookMock() }));
+vi.mock("../services/candidate/corporateLaunchpadServices", () => ({
+  getCorporateLaunchpadStatus: vi.fn().mockResolvedValue({ success: false }),
+}));
 vi.mock("../components/ProgramDisabledModal", () => ({
   default: ({ isOpen, programName, message, onClose }) => isOpen ? (
     <div data-testid="disabled-modal"><span>{programName}</span><span>{message}</span><button onClick={onClose}>close</button></div>
