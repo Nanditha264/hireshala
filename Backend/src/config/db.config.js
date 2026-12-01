@@ -3,6 +3,7 @@ import env from "./env.config.js";
 import logger from "./logger.config.js";
 import { seedEmailSettingsFromEnv } from "../modules/admin/settings/services/smtpEmailConfig.service.js";
 import { seedPricingModels } from "../modules/admin/content-management/helpers/seed-pricing.helper.js";
+import { saveAdmin } from "../modules/admin/settings/helpers/seed-admin.helper.js";
 
 mongoose.set("strictQuery", true);
 
@@ -15,6 +16,7 @@ const connectDB = async () => {
     logger.info(`✅ MongoDB Connected: ${connection.connection.host}`);
     await seedEmailSettingsFromEnv(); // Seed email settings from environment variables  
     await seedPricingModels(); // Ensure all pricing keys (FREE_JOB_POST, PAID_JOB_POST, etc.) exist
+    await saveAdmin(); // Ensure default admin account exists on startup
   } catch (error) {
      logger.error("❌ MongoDB Connection Error");
      logger.error(error.message);
