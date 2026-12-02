@@ -1,16 +1,33 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
-import { ArrowDownToLine } from "lucide-react";
+import { ArrowDownToLine, RefreshCw } from "lucide-react";
 import { exportToCsv } from "../../../components/admin/common";
 import TicketStatsCards from "./components/TicketStatsCards";
 import TicketFilters from "./components/TicketFilters";
 import TicketTable from "./components/TicketTable";
 import TicketDetailsModal from "./components/TicketDetailsModal";
-import { INITIAL_CAREER_TICKETS, MOCK_TICKET_STATS } from "./data/mockTicketData";
+import {
+  getCareerSupportTickets,
+  updateCareerSupportTicketStatus,
+} from "../../../services/admin/career-support-tickets";
+
+const NO_VALUE = "—";
+
+const EMPTY_STATS = { totalTickets: 0, today: 0, thisMonth: 0, thisYear: 0, closed: 0, pending: 0 };
+
+// The values a dropdown can offer: the ones that really appear on tickets, without blanks.
+const distinct = (values) =>
+  [...new Set(values.filter((value) => value && value !== NO_VALUE))].sort((a, b) =>
+    String(a).localeCompare(String(b))
+  );
 
 export default function CareerSupportTickets() {
-  const [tickets, setTickets] = useState(INITIAL_CAREER_TICKETS);
-  const [stats, setStats] = useState(MOCK_TICKET_STATS);
+  const [tickets, setTickets] = useState([]);
+  const [stats, setStats] = useState(EMPTY_STATS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [updatingId, setUpdatingId] = useState(null);
 
   // Filters State
   const [search, setSearch] = useState("");
@@ -27,43 +44,92 @@ export default function CareerSupportTickets() {
   const [selectedTicket, setSelectedTicket] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  // Asks the server for the tickets. Gives back the data, or the reason it failed.
+  const fetchTickets = useCallback(async () => {
+    const result = await getCareerSupportTickets();
+    const data = result?.data?.data;
+
+    if (result?.success && data) {
+      return { ok: true, tickets: data.tickets || [], stats: data.stats || EMPTY_STATS };
+    }
+    return { ok: false, message: result?.message || "Could not load the tickets." };
+  }, []);
+
+  const applyResult = useCallback((result) => {
+    if (result.ok) {
+      setTickets(result.tickets);
+      setStats(result.stats);
+      setLoadError("");
+    } else {
+      setLoadError(result.message);
+    }
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const run = () => {
+      void fetchTickets().then((result) => {
+        if (active) applyResult(result);
+      });
+    };
+
+    run();
+
+    // A ticket a student raises while this tab is in the background shows up when you come back.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [fetchTickets, applyResult]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    applyResult(await fetchTickets());
+    setIsRefreshing(false);
+  }, [fetchTickets, applyResult]);
+
+  // What each dropdown offers comes from the tickets themselves.
+  const filterOptions = useMemo(
+    () => ({
+      availability: distinct(tickets.map((t) => t.availability)),
+      lookingFor: distinct(tickets.map((t) => t.lookingFor)),
+      passingYear: distinct(tickets.map((t) => t.passingYear)).reverse(),
+      state: distinct(tickets.flatMap((t) => [t.currentState, t.birthplaceState, t.collegeState])),
+      degree: distinct(tickets.map((t) => t.degree)),
+    }),
+    [tickets]
+  );
+
   // Dynamic Filtering Logic
   const filteredTickets = useMemo(() => {
     return tickets.filter((item) => {
       // Search
       if (search.trim()) {
         const query = search.toLowerCase().trim();
-        const matchesName = item.studentName?.toLowerCase().includes(query);
-        const matchesId = item.uniqueId?.toLowerCase().includes(query);
-        const matchesMobile = item.mobile?.toLowerCase().includes(query);
-        const matchesEmail = item.email?.toLowerCase().includes(query);
-        const matchesSubject = item.subject?.toLowerCase().includes(query);
-        const matchesRole = item.lookingForRole?.toLowerCase().includes(query);
+        const matches = [
+          item.studentName,
+          item.uniqueId,
+          item.ticketId,
+          item.mobile,
+          item.email,
+          item.subject,
+          item.lookingForRole,
+        ].some((value) => value?.toLowerCase().includes(query));
 
-        if (!matchesName && !matchesId && !matchesMobile && !matchesEmail && !matchesSubject && !matchesRole) {
-          return false;
-        }
+        if (!matches) return false;
       }
 
-      // Status
-      if (statusFilter !== "All" && item.status !== statusFilter) {
-        return false;
-      }
-
-      // Availability Slot
-      if (availabilityFilter !== "All" && item.availability !== availabilityFilter) {
-        return false;
-      }
-
-      // Looking For
-      if (lookingForFilter !== "All" && item.lookingFor !== lookingForFilter) {
-        return false;
-      }
-
-      // Passing Year
-      if (passingYearFilter !== "All" && item.passingYear !== passingYearFilter) {
-        return false;
-      }
+      if (statusFilter !== "All" && item.status !== statusFilter) return false;
+      if (availabilityFilter !== "All" && item.availability !== availabilityFilter) return false;
+      if (lookingForFilter !== "All" && item.lookingFor !== lookingForFilter) return false;
+      if (passingYearFilter !== "All" && item.passingYear !== passingYearFilter) return false;
 
       // State (checks current, birthplace or college state)
       if (
@@ -75,10 +141,7 @@ export default function CareerSupportTickets() {
         return false;
       }
 
-      // Degree
-      if (degreeFilter !== "All" && item.degree !== degreeFilter) {
-        return false;
-      }
+      if (degreeFilter !== "All" && item.degree !== degreeFilter) return false;
 
       return true;
     });
@@ -120,42 +183,39 @@ export default function CareerSupportTickets() {
     setSelectedTicket(null);
   }, []);
 
-  const handleToggleStatus = useCallback((ticketId) => {
-    setTickets((prev) =>
-      prev.map((t) => {
-        if (t.id === ticketId) {
-          const nextStatus = t.status === "Closed" ? "Pending" : "Closed";
-          toast.success(`Ticket ${t.uniqueId} status updated to ${nextStatus}`);
-          return { ...t, status: nextStatus };
-        }
-        return t;
-      })
-    );
-
-    setStats((prev) => {
+  // Closes the ticket, or puts it back to pending, then reloads so the list and totals are the server's.
+  const handleToggleStatus = useCallback(
+    async (ticketId) => {
       const target = tickets.find((t) => t.id === ticketId);
-      if (!target) return prev;
-      const isNowClosed = target.status === "Pending";
-      return {
-        ...prev,
-        closed: isNowClosed ? prev.closed + 1 : Math.max(0, prev.closed - 1),
-        pending: isNowClosed ? Math.max(0, prev.pending - 1) : prev.pending + 1,
-      };
-    });
+      if (!target || updatingId) return;
 
-    setSelectedTicket((prev) =>
-      prev && prev.id === ticketId
-        ? {
-          ...prev,
-          status: prev.status === "Closed" ? "Pending" : "Closed",
-        }
-        : prev
-    );
-  }, [tickets]);
+      const nextStatus = target.status === "Closed" ? "Pending" : "Closed";
+      setUpdatingId(ticketId);
+      const result = await updateCareerSupportTicketStatus(ticketId, nextStatus);
+
+      if (!result?.success) {
+        setUpdatingId(null);
+        toast.error(result?.message || "Could not update the ticket. Please try again.");
+        return;
+      }
+
+      const fresh = await fetchTickets();
+      setUpdatingId(null);
+      if (fresh.ok) {
+        applyResult(fresh);
+        setSelectedTicket((prev) =>
+          prev ? fresh.tickets.find((t) => t.id === prev.id) || prev : prev
+        );
+      }
+      toast.success(`Ticket ${target.ticketId} is now ${nextStatus}`);
+    },
+    [tickets, updatingId, fetchTickets, applyResult]
+  );
 
   const handleExportTickets = useCallback(() => {
     const headers = [
       "S.No.",
+      "Ticket ID",
       "Student Name",
       "Unique ID",
       "Mobile No.",
@@ -173,7 +233,8 @@ export default function CareerSupportTickets() {
     ];
 
     const rows = filteredTickets.map((t, idx) => [
-      t.sNo || idx + 1,
+      idx + 1,
+      t.ticketId,
       t.studentName,
       t.uniqueId,
       t.mobile,
@@ -194,9 +255,33 @@ export default function CareerSupportTickets() {
     toast.success("Career support tickets exported successfully");
   }, [filteredTickets]);
 
+  if (isLoading) {
+    return (
+      <div className="py-16 text-center text-sm text-[#64748B] font-['Inter',sans-serif]">
+        Loading career support tickets...
+      </div>
+    );
+  }
+
+  const hasNoTicketsAtAll = tickets.length === 0;
+
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
-
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="self-start rounded-lg border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* 2. Stat Cards (6 cards in 1 row) */}
       <TicketStatsCards
@@ -222,6 +307,17 @@ export default function CareerSupportTickets() {
             <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]/60">
               {stats.totalTickets} Tickets
             </span>
+
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              aria-label="Refresh tickets"
+              title="Refresh tickets"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] transition hover:bg-slate-50 cursor-pointer disabled:cursor-wait"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
+            </button>
 
             <button
               type="button"
@@ -251,12 +347,13 @@ export default function CareerSupportTickets() {
           degreeFilter={degreeFilter}
           setDegreeFilter={setDegreeFilter}
           onClearFilters={handleClearFilters}
+          options={filterOptions}
         />
 
         {/* Table */}
         <TicketTable
           tickets={paginatedTickets}
-          totalItems={stats.totalTickets}
+          totalItems={filteredTickets.length}
           currentPage={currentPage}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
@@ -266,6 +363,11 @@ export default function CareerSupportTickets() {
           }}
           onSelectTicket={handleSelectTicket}
           onExport={handleExportTickets}
+          emptyMessage={
+            hasNoTicketsAtAll
+              ? "No career support tickets have been raised yet."
+              : "No career support tickets found matching your filters."
+          }
         />
       </div>
 
@@ -275,8 +377,8 @@ export default function CareerSupportTickets() {
         onClose={handleCloseModal}
         ticket={selectedTicket}
         onToggleStatus={handleToggleStatus}
+        isUpdating={Boolean(updatingId) && updatingId === selectedTicket?.id}
       />
     </div>
   );
 }
-

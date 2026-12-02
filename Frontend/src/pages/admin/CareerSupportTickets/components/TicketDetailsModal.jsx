@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { X } from "lucide-react";
 
-const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
+const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdating = false }) => {
   if (!isOpen || !ticket) return null;
 
   const isClosed = ticket.status === "Closed";
@@ -22,7 +22,7 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
               Career Support Ticket — {ticket.studentName}
             </h2>
             <p className="text-xs text-[#64748B] mt-1">
-              Ticket received on {ticket.submittedOn || "23 Nov 2026"} · {ticket.uniqueId}
+              Ticket received on {ticket.submittedOn || "—"} · {ticket.uniqueId}
             </p>
           </div>
           <button
@@ -70,7 +70,7 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
                   Submitted On
                 </label>
                 <p className="text-xs font-semibold text-[#0F172A]">
-                  {ticket.submittedOn || "23 Nov 2026"}
+                  {ticket.submittedOn || "—"}
                 </p>
               </div>
             </div>
@@ -81,8 +81,7 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
                 Ticket Summary / Student Message
               </label>
               <p className="text-xs text-[#334155] leading-relaxed">
-                {ticket.description ||
-                  "I have recently completed my B.Tech and am actively looking for a fresher software developer position. I would like help identifying suitable openings, improving my resume and preparing for interviews. I am available for a counselling call in the selected time slot."}
+                {ticket.description || "—"}
               </p>
             </div>
           </div>
@@ -175,7 +174,7 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
                   Looking For Role / Profile
                 </label>
                 <p className="text-xs font-semibold text-[#0F172A]">
-                  {ticket.lookingForRole || "Software Developer"}
+                  {ticket.lookingForRole || "—"}
                 </p>
               </div>
             </div>
@@ -240,6 +239,16 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
           </div>
         </div>
 
+        {Number.isFinite(ticket.sessionsTotal) && (
+          <p className="px-6 py-2.5 border-t border-slate-100 bg-slate-50/60 text-[11px] text-[#475569] shrink-0">
+            Sessions used: <strong className="font-semibold text-[#0F172A]">{ticket.sessionsUsed} of {ticket.sessionsTotal}</strong>
+            {" · "}
+            {isClosed
+              ? "Reopening this ticket gives its session back."
+              : "Closing this ticket uses 1 session."}
+          </p>
+        )}
+
         {/* Modal Footer */}
         <div className="px-6 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-white shrink-0">
           <button
@@ -251,12 +260,13 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus }) => {
           </button>
           <button
             type="button"
+            disabled={isUpdating}
             onClick={() => {
               if (onToggleStatus) onToggleStatus(ticket.id);
             }}
-            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition shadow-xs cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition shadow-xs cursor-pointer disabled:cursor-wait disabled:opacity-60"
           >
-            {isClosed ? "Reopen Ticket" : "Mark as Closed"}
+            {isUpdating ? "Saving..." : isClosed ? "Reopen Ticket" : "Mark as Closed"}
           </button>
         </div>
       </div>

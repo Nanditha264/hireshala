@@ -36,6 +36,17 @@ export const SECTION_FIELD_CONFIG = {
   ],
 };
 
+// How many sessions each Career Support plan gives when the admin has not set a number.
+// These match what the server uses.
+export const DEFAULT_PLAN_SESSIONS = {
+  oneMonth: 2,
+  threeMonths: 5,
+  sixMonths: 10,
+  oneYear: 20,
+};
+
+export const MAX_PLAN_SESSIONS = 100;
+
 export const initialPricingData = {
   freeJobPost: {
     id: "freeJobPost",
@@ -106,6 +117,7 @@ export const initialPricingData = {
         price: 199,
         isAvailable: true,
         label: "1 month plan",
+        sessions: 2,
         description: "Ongoing support for 1 month.",
         features: [
           "Resume & Profile Support",
@@ -118,6 +130,7 @@ export const initialPricingData = {
         price: 499,
         isAvailable: true,
         label: "3 months plan",
+        sessions: 5,
         description: "Ongoing support for 3 months.",
         features: [
           "Full Resume & ATS Optimization",
@@ -131,6 +144,7 @@ export const initialPricingData = {
         price: 599,
         isAvailable: true,
         label: "6 months plan",
+        sessions: 10,
         description: "Ongoing support for 6 months.",
         features: [
           "Full ATS Resume Rebuild",
@@ -144,6 +158,7 @@ export const initialPricingData = {
         price: 999,
         isAvailable: true,
         label: "1 year plan",
+        sessions: 20,
         description: "Ongoing support for 12 months.",
         features: [
           "Complete Career Transformation",

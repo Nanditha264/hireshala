@@ -11,6 +11,7 @@ export default function EnrollmentsTable({
   rowsPerPage = 10,
   onPageChange,
   onRowsPerPageChange,
+  emptyMessage = "No enrollments found matching your criteria.",
 }) {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
@@ -120,7 +121,7 @@ export default function EnrollmentsTable({
             {enrollments.length === 0 ? (
               <tr>
                 <td colSpan={10} className="py-12 text-center text-slate-400 text-xs">
-                  No enrollments found matching your criteria.
+                  {emptyMessage}
                 </td>
               </tr>
             ) : (
@@ -130,7 +131,7 @@ export default function EnrollmentsTable({
 
                 return (
                   <tr
-                    key={row.uniqueId || row.id || idx}
+                    key={row.id || `${row.uniqueId}-${idx}`}
                     className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* S.NO */}

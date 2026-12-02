@@ -13,7 +13,8 @@ import {
   X,
   Check,
 } from "lucide-react";
-import { SECTION_FIELD_CONFIG } from "../data/pricingControlsData";
+import toast from "react-hot-toast";
+import { SECTION_FIELD_CONFIG, MAX_PLAN_SESSIONS } from "../data/pricingControlsData";
 
 const ICONS_MAP = {
   rupee: IndianRupee,
@@ -61,6 +62,12 @@ const cloneSection = (section) => {
     copy.profiles = copy.profiles.map((profile) => ({ ...profile, uid: profile.uid || nextProfileUid() }));
   }
   return copy;
+};
+
+// Sessions must be a whole number from 1 to the limit.
+const isValidSessions = (value) => {
+  const sessions = Number(value);
+  return value !== "" && value !== null && value !== undefined && Number.isInteger(sessions) && sessions >= 1 && sessions <= MAX_PLAN_SESSIONS;
 };
 
 const COLUMN_CLASS = {
@@ -360,6 +367,19 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
     }));
   };
 
+  const handlePlanSessionsChange = (planKey, value) => {
+    setFormData((prev) => ({
+      ...prev,
+      plans: {
+        ...prev.plans,
+        [planKey]: {
+          ...prev.plans?.[planKey],
+          sessions: value === "" ? "" : Number(value),
+        },
+      },
+    }));
+  };
+
   const handlePlanDescriptionChange = (planKey, value) => {
     setFormData((prev) => ({
       ...prev,
@@ -425,6 +445,16 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
   };
 
   const handleSave = async () => {
+    if (formData.id === "careerSupport") {
+      const badPlan = Object.entries(formData.plans || {}).find(([, plan]) => !isValidSessions(plan.sessions));
+      if (badPlan) {
+        toast.error(
+          `Sessions for the ${badPlan[1].label || badPlan[0]} must be a whole number from 1 to ${MAX_PLAN_SESSIONS}.`
+        );
+        return;
+      }
+    }
+
     await onSave(formData);
     onClose();
   };
@@ -720,7 +750,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {/* Price */}
                       <div>
                         <label htmlFor={`price-${key}`} className="block text-[11px] font-medium text-slate-600 mb-1">
@@ -742,6 +772,38 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                             className="w-full pl-6 pr-3 py-1.5 text-xs font-normal text-slate-800 border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
                           />
                         </div>
+                      </div>
+
+                      {/* Sessions included */}
+                      <div>
+                        <label htmlFor={`sessions-${key}`} className="block text-[11px] font-medium text-slate-600 mb-1">
+                          Sessions included
+                        </label>
+                        <input
+                          id={`sessions-${key}`}
+                          type="number"
+                          min="1"
+                          max={MAX_PLAN_SESSIONS}
+                          step="1"
+                          disabled={!formData.isAvailable}
+                          value={plan.sessions ?? ""}
+                          onChange={(e) => handlePlanSessionsChange(key, e.target.value)}
+                          aria-invalid={!isValidSessions(plan.sessions)}
+                          className={`w-full px-3 py-1.5 text-xs font-normal text-slate-800 border rounded-lg focus:outline-none bg-white ${
+                            isValidSessions(plan.sessions)
+                              ? "border-slate-200 focus:border-blue-500"
+                              : "border-red-300 focus:border-red-400"
+                          }`}
+                        />
+                        <span
+                          className={`mt-1 block text-[10px] ${
+                            isValidSessions(plan.sessions) ? "text-slate-400" : "text-red-500"
+                          }`}
+                        >
+                          {isValidSessions(plan.sessions)
+                            ? "A student gets this many when they buy the plan. Closing a ticket uses 1."
+                            : `Enter a whole number from 1 to ${MAX_PLAN_SESSIONS}.`}
+                        </span>
                       </div>
 
                       {/* Description */}

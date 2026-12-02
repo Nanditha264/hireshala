@@ -4,13 +4,14 @@ import ExportButton from "../../../../components/admin/common/ExportButton";
 
 const TicketTable = ({
   tickets = [],
-  totalItems = 486,
+  totalItems = 0,
   currentPage = 1,
   rowsPerPage = 10,
   onPageChange,
   onRowsPerPageChange,
   onSelectTicket,
   onExport,
+  emptyMessage = "No career support tickets found matching your filters.",
 }) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
@@ -57,7 +58,7 @@ const TicketTable = ({
             {tickets.length === 0 ? (
               <tr>
                 <td colSpan={17} className="py-12 text-center text-xs text-[#94A3B8]">
-                  No career support tickets found matching your filters.
+                  {emptyMessage}
                 </td>
               </tr>
             ) : (
@@ -151,7 +152,7 @@ const TicketTable = ({
 
                     {/* Looking For Role / Profile */}
                     <td className="py-3.5 px-3.5 text-xs text-[#334155] font-normal whitespace-nowrap">
-                      {item.lookingForRole || "Software Developer"}
+                      {item.lookingForRole || "—"}
                     </td>
 
                     {/* Status Badge */}

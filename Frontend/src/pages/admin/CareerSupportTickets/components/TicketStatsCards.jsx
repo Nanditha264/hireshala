@@ -5,7 +5,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "total",
       label: "Total Tickets",
-      value: stats?.totalTickets || 486,
+      value: stats?.totalTickets ?? 0,
       valueColor: "text-[#2563EB]",
       statusValue: "All",
       clickable: true,
@@ -14,7 +14,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "today",
       label: "Today",
-      value: stats?.today || 18,
+      value: stats?.today ?? 0,
       valueColor: "text-[#0F172A]",
       clickable: false,
       isActive: false,
@@ -22,7 +22,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "month",
       label: "This Month",
-      value: stats?.thisMonth || 94,
+      value: stats?.thisMonth ?? 0,
       valueColor: "text-[#0F172A]",
       clickable: false,
       isActive: false,
@@ -30,7 +30,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "year",
       label: "This Year",
-      value: stats?.thisYear || 486,
+      value: stats?.thisYear ?? 0,
       valueColor: "text-[#0F172A]",
       clickable: false,
       isActive: false,
@@ -38,7 +38,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "closed",
       label: "Closed",
-      value: stats?.closed || 312,
+      value: stats?.closed ?? 0,
       valueColor: "text-[#059669]",
       statusValue: "Closed",
       clickable: true,
@@ -47,7 +47,7 @@ const TicketStatsCards = ({ stats, activeStatus = "All", onSelectStatus }) => {
     {
       id: "pending",
       label: "Pending",
-      value: stats?.pending || 174,
+      value: stats?.pending ?? 0,
       valueColor: "text-[#D97706]",
       statusValue: "Pending",
       clickable: true,

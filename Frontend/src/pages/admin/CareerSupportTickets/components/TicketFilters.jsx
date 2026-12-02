@@ -3,22 +3,6 @@ import { Search, RotateCcw } from "lucide-react";
 import { AdminSelect } from "../../../../components/admin/common";
 
 const STATUS_OPTIONS = ["Pending", "Closed"];
-const AVAILABILITY_OPTIONS = ["10 AM – 12 PM", "12 PM – 2 PM", "2 PM – 4 PM", "4 PM – 6 PM"];
-const LOOKING_FOR_OPTIONS = ["Fresher Job", "Internship", "Both"];
-const PASSING_YEAR_OPTIONS = ["2024", "2025", "2026", "2027"];
-const STATE_OPTIONS = [
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Gujarat",
-  "Karnataka",
-  "Delhi",
-  "Rajasthan",
-  "West Bengal",
-  "Uttar Pradesh",
-  "Tamil Nadu",
-  "Kerala",
-];
-const DEGREE_OPTIONS = ["B.Tech", "MBA", "BCA", "B.Com", "B.Sc", "BBA", "MCA"];
 
 const TicketFilters = ({
   search,
@@ -36,7 +20,17 @@ const TicketFilters = ({
   degreeFilter,
   setDegreeFilter,
   onClearFilters,
+  // The choices each dropdown offers, taken from the tickets that really exist.
+  options = {},
 }) => {
+  const {
+    availability: AVAILABILITY_OPTIONS = [],
+    lookingFor: LOOKING_FOR_OPTIONS = [],
+    passingYear: PASSING_YEAR_OPTIONS = [],
+    state: STATE_OPTIONS = [],
+    degree: DEGREE_OPTIONS = [],
+  } = options;
+
   return (
     <div className="space-y-3 font-['Inter',sans-serif]">
       {/* Row 1 */}
@@ -48,7 +42,7 @@ const TicketFilters = ({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, unique ID, mobile, email or subject"
+            placeholder="Search name, ticket or unique ID, mobile, email or subject"
             className="w-full h-9 pl-8 pr-3 rounded-md border border-[#E2E8F0] bg-white text-xs text-[#0F172A] placeholder-[#94A3B8] outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
           />
         </div>

@@ -1,19 +1,61 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { exportToCsv } from "../../../components/admin/common";
 import StatsCards from "./components/StatsCards";
 import FilterTabs from "./components/FilterTabs";
 import FiltersBar from "./components/FiltersBar";
 import EnrollmentsTable from "./components/EnrollmentsTable";
 import ViewEnrollmentModal from "./components/ViewEnrollmentModal";
-import {
-  INITIAL_STATS,
-  TAB_COUNTS,
-  INITIAL_ENROLLMENTS,
-} from "./data/mockCareerSupport";
+import { getCareerSupportEnrollments } from "../../../services/admin/career-support-enrollments";
+
+const EMPTY_STATS = { totalEnrollments: 0, today: 0, thisMonth: 0, thisYear: 0 };
+
+const formatCount = (value) => Number(value || 0).toLocaleString("en-IN");
+
+// The time of a stored date, or null when the enrollment has none.
+const timeOfIso = (iso) => {
+  if (!iso) return null;
+  const time = new Date(iso).getTime();
+  return Number.isNaN(time) ? null : time;
+};
+
+// The time of a date typed or picked in the filters ("2026-12-01"), start or end of that day.
+const parseDateToTime = (dateStr, isEndOfDay = false) => {
+  if (!dateStr) return null;
+  if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    return isEndOfDay
+      ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
+      : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  }
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return null;
+  return isEndOfDay
+    ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
+    : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
+};
+
+// Is the enrollment's date inside the chosen range? With no range chosen, everything is.
+const withinRange = (iso, startValue, endValue) => {
+  if (!startValue && !endValue) return true;
+
+  const time = timeOfIso(iso);
+  if (time === null) return false;
+
+  const start = parseDateToTime(startValue, false);
+  const end = parseDateToTime(endValue, true);
+  if (start !== null && time < start) return false;
+  if (end !== null && time > end) return false;
+  return true;
+};
+
+const TAB_PLANS = ["1 Month", "3 Months", "6 Months", "1 Year"];
 
 export default function CareerSupport() {
-  const [enrollments, setEnrollments] = useState(INITIAL_ENROLLMENTS);
-  const [stats] = useState(INITIAL_STATS);
+  const [enrollments, setEnrollments] = useState([]);
+  const [stats, setStats] = useState(EMPTY_STATS);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   // Filter states
   const [activeTab, setActiveTab] = useState("All");
@@ -33,43 +75,89 @@ export default function CareerSupport() {
   const [selectedEnrollment, setSelectedEnrollment] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Dynamic counts for tabs
-  const tabCounts = useMemo(() => {
-    return {
-      All: TAB_COUNTS.All,
-      "1 Month": TAB_COUNTS["1 Month"],
-      "3 Months": TAB_COUNTS["3 Months"],
-      "6 Months": TAB_COUNTS["6 Months"],
-      "1 Year": TAB_COUNTS["1 Year"],
-      Active: TAB_COUNTS.Active,
-      Expired: TAB_COUNTS.Expired,
-    };
+  // Asks the server for the enrollments. Gives back the data, or the reason it failed.
+  const fetchEnrollments = useCallback(async () => {
+    const result = await getCareerSupportEnrollments();
+    const data = result?.data?.data;
+
+    if (result?.success && data) {
+      return { ok: true, enrollments: data.enrollments || [], stats: data.stats || EMPTY_STATS };
+    }
+    return { ok: false, message: result?.message || "Could not load the enrollments." };
   }, []);
 
-  // Helper date parser for filtering (e.g. "01 Jan 2025" or "2025-01-01")
-  const parseDateToTime = (dateStr, isEndOfDay = false) => {
-    if (!dateStr) return null;
-    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-      const [y, m, d] = dateStr.split("-").map(Number);
-      return isEndOfDay
-        ? new Date(y, m - 1, d, 23, 59, 59, 999).getTime()
-        : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+  const applyResult = useCallback((result) => {
+    if (result.ok) {
+      setEnrollments(result.enrollments);
+      setStats(result.stats);
+      setLoadError("");
+    } else {
+      setLoadError(result.message);
     }
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return null;
-    return isEndOfDay
-      ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
-      : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();
-  };
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const run = () => {
+      void fetchEnrollments().then((result) => {
+        if (active) applyResult(result);
+      });
+    };
+
+    run();
+
+    // A student who enrolls while this tab is in the background shows up when you come back.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [fetchEnrollments, applyResult]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    applyResult(await fetchEnrollments());
+    setIsRefreshing(false);
+  }, [fetchEnrollments, applyResult]);
+
+  // The four cards at the top, from the server's totals.
+  const statCards = useMemo(
+    () => [
+      { id: "total", label: "Total Enrollments", value: formatCount(stats.totalEnrollments) },
+      { id: "today", label: "Enrolled Today", value: formatCount(stats.today) },
+      { id: "month", label: "Enrolled This Month", value: formatCount(stats.thisMonth) },
+      { id: "year", label: "Enrolled This Year", value: formatCount(stats.thisYear) },
+    ],
+    [stats]
+  );
+
+  // How many enrollments each tab holds, counted from every enrollment.
+  const tabCounts = useMemo(() => {
+    const counts = { All: enrollments.length, Active: 0, Expired: 0 };
+    TAB_PLANS.forEach((plan) => {
+      counts[plan] = 0;
+    });
+
+    enrollments.forEach((item) => {
+      if (item.status === "Active") counts.Active += 1;
+      if (item.status === "Expired") counts.Expired += 1;
+      if (item.subscriptionPlan in counts) counts[item.subscriptionPlan] += 1;
+    });
+
+    return counts;
+  }, [enrollments]);
 
   // Filtered dataset
   const filteredEnrollments = useMemo(() => {
     return enrollments.filter((item) => {
       // 1. Tab filter
-      if (activeTab === "1 Month" && item.subscriptionPlan !== "1 Month") return false;
-      if (activeTab === "3 Months" && item.subscriptionPlan !== "3 Months") return false;
-      if (activeTab === "6 Months" && item.subscriptionPlan !== "6 Months") return false;
-      if (activeTab === "1 Year" && item.subscriptionPlan !== "1 Year") return false;
+      if (TAB_PLANS.includes(activeTab) && item.subscriptionPlan !== activeTab) return false;
       if (activeTab === "Active" && item.status !== "Active") return false;
       if (activeTab === "Expired" && item.status !== "Expired") return false;
 
@@ -81,45 +169,15 @@ export default function CareerSupport() {
       // 3. Search query filter
       if (search.trim()) {
         const query = search.toLowerCase().trim();
-        const matchesName = item.name?.toLowerCase().includes(query);
-        const matchesUniqueId = item.uniqueId?.toLowerCase().includes(query);
-        const matchesEmail = item.email?.toLowerCase().includes(query);
-        const matchesMobile = item.mobile?.toLowerCase().includes(query);
-
-        if (!matchesName && !matchesUniqueId && !matchesEmail && !matchesMobile) {
-          return false;
-        }
+        const matches = [item.name, item.uniqueId, item.email, item.mobile].some((value) =>
+          value?.toLowerCase().includes(query)
+        );
+        if (!matches) return false;
       }
 
-      // 4. Enrollment Date Range
-      if (enrollmentStartDate || enrollmentEndDate) {
-        const itemTime = parseDateToTime(item.enrollmentDate, false);
-        if (itemTime !== null) {
-          if (enrollmentStartDate) {
-            const start = parseDateToTime(enrollmentStartDate, false);
-            if (start && itemTime < start) return false;
-          }
-          if (enrollmentEndDate) {
-            const end = parseDateToTime(enrollmentEndDate, true);
-            if (end && itemTime > end) return false;
-          }
-        }
-      }
-
-      // 5. Expiry Date Range
-      if (expiryStartDate || expiryEndDate) {
-        const itemTime = parseDateToTime(item.expiryDate, false);
-        if (itemTime !== null) {
-          if (expiryStartDate) {
-            const start = parseDateToTime(expiryStartDate, false);
-            if (start && itemTime < start) return false;
-          }
-          if (expiryEndDate) {
-            const end = parseDateToTime(expiryEndDate, true);
-            if (end && itemTime > end) return false;
-          }
-        }
-      }
+      // 4. Enrollment Date Range, and 5. Expiry Date Range
+      if (!withinRange(item.enrolledAt, enrollmentStartDate, enrollmentEndDate)) return false;
+      if (!withinRange(item.expiresAt, expiryStartDate, expiryEndDate)) return false;
 
       return true;
     });
@@ -138,20 +196,24 @@ export default function CareerSupport() {
   const sortedEnrollments = useMemo(() => {
     if (!sortConfig.key) return filteredEnrollments;
 
+    const direction = sortConfig.direction === "asc" ? 1 : -1;
+
+    // S.No. is the order the list arrives in, so sorting by it just flips that order.
+    if (sortConfig.key === "sNo") {
+      return direction === 1 ? filteredEnrollments : [...filteredEnrollments].reverse();
+    }
+
+    const valueOf = (item) => {
+      if (sortConfig.key === "enrollmentDate") return timeOfIso(item.enrolledAt) ?? 0;
+      if (sortConfig.key === "expiryDate") return timeOfIso(item.expiresAt) ?? 0;
+      return String(item[sortConfig.key] ?? "").toLowerCase();
+    };
+
     return [...filteredEnrollments].sort((a, b) => {
-      let aVal = a[sortConfig.key] ?? "";
-      let bVal = b[sortConfig.key] ?? "";
-
-      if (sortConfig.key === "enrollmentDate" || sortConfig.key === "expiryDate") {
-        aVal = parseDateToTime(aVal) || 0;
-        bVal = parseDateToTime(bVal) || 0;
-      } else if (typeof aVal === "string") {
-        aVal = aVal.toLowerCase();
-        bVal = String(bVal).toLowerCase();
-      }
-
-      if (aVal < bVal) return sortConfig.direction === "asc" ? -1 : 1;
-      if (aVal > bVal) return sortConfig.direction === "asc" ? 1 : -1;
+      const aVal = valueOf(a);
+      const bVal = valueOf(b);
+      if (aVal < bVal) return -1 * direction;
+      if (aVal > bVal) return 1 * direction;
       return 0;
     });
   }, [filteredEnrollments, sortConfig]);
@@ -161,17 +223,6 @@ export default function CareerSupport() {
     const startIndex = (currentPage - 1) * rowsPerPage;
     return sortedEnrollments.slice(startIndex, startIndex + rowsPerPage);
   }, [sortedEnrollments, currentPage, rowsPerPage]);
-
-  // Display count (matching 900 base count from Image 2 when no filter, or current filtered count)
-  const displayTotalCount = useMemo(() => {
-    if (activeTab === "All" && !search.trim() && statusFilter === "All Status" && !enrollmentStartDate && !expiryStartDate) {
-      return TAB_COUNTS.All;
-    }
-    if (activeTab in TAB_COUNTS && !search.trim() && statusFilter === "All Status") {
-      return TAB_COUNTS[activeTab];
-    }
-    return filteredEnrollments.length;
-  }, [activeTab, search, statusFilter, enrollmentStartDate, expiryStartDate, filteredEnrollments.length]);
 
   // Handle Sort Toggle
   const handleSort = useCallback((key) => {
@@ -211,20 +262,6 @@ export default function CareerSupport() {
     setIsModalOpen(true);
   }, []);
 
-  // Handle Update Status from Modal
-  const handleUpdateStatus = useCallback((id, nextStatus) => {
-    setEnrollments((prev) =>
-      prev.map((item) =>
-        item.uniqueId === id || item.id === id
-          ? { ...item, status: nextStatus }
-          : item
-      )
-    );
-    setSelectedEnrollment((prev) =>
-      prev ? { ...prev, status: nextStatus } : null
-    );
-  }, []);
-
   // Handle CSV Export
   const handleExport = useCallback(() => {
     if (!sortedEnrollments.length) return;
@@ -260,13 +297,34 @@ export default function CareerSupport() {
     );
   }, [sortedEnrollments]);
 
+  if (isLoading) {
+    return (
+      <div className="py-16 text-center text-sm text-slate-500 font-['Inter',sans-serif]">
+        Loading career support enrollments...
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-12 font-['Inter',sans-serif]">
-
-
+      {loadError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="self-start rounded-lg border border-red-200 bg-white px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* ================= 4 STAT CARDS ================= */}
-      <StatsCards stats={stats} />
+      <StatsCards stats={statCards} />
 
       {/* ================= FILTER TABS BAR ================= */}
       <FilterTabs
@@ -305,6 +363,8 @@ export default function CareerSupport() {
           }}
           onResetFilters={handleResetFilters}
           onExport={handleExport}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing}
         />
 
         {/* ENROLLMENTS DATA TABLE */}
@@ -314,9 +374,14 @@ export default function CareerSupport() {
           sortConfig={sortConfig}
           onSort={handleSort}
           currentPage={currentPage}
-          totalItems={displayTotalCount}
+          totalItems={sortedEnrollments.length}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
+          emptyMessage={
+            enrollments.length === 0
+              ? "No student has enrolled in a Career Support plan yet."
+              : "No enrollments found matching your criteria."
+          }
         />
       </div>
 
@@ -325,7 +390,6 @@ export default function CareerSupport() {
         isOpen={isModalOpen}
         enrollment={selectedEnrollment}
         onClose={() => setIsModalOpen(false)}
-        onUpdateStatus={handleUpdateStatus}
       />
     </div>
   );

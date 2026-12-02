@@ -67,6 +67,11 @@ const CareerSupportPlanCards = ({ plans, selectedPlan, onSelectPlan }) => {
                 {plan.billingText}
               </span>
             </div>
+            {Number.isInteger(plan.totalSessions) && plan.totalSessions > 0 && (
+              <p className="mt-1 text-[11px] sm:text-xs font-medium text-[#0055FF]">
+                {plan.totalSessions} {plan.totalSessions === 1 ? "session" : "sessions"} included
+              </p>
+            )}
           </div>
         );
       })}

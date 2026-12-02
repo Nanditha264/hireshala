@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Search, ChevronDown, RotateCcw, X } from "lucide-react";
+import { Search, ChevronDown, RotateCcw, RefreshCw, X } from "lucide-react";
 import DateRangePickerPopover from "../../../../components/admin/common/DateRangePickerPopover";
 import ExportButton from "../../../../components/admin/common/ExportButton";
 
@@ -16,6 +16,8 @@ export default function FiltersBar({
   onExpiryDateChange,
   onResetFilters,
   onExport,
+  onRefresh,
+  isRefreshing = false,
 }) {
   const [isStatusOpen, setIsStatusOpen] = useState(false);
   const statusDropdownRef = useRef(null);
@@ -132,6 +134,20 @@ export default function FiltersBar({
           <RotateCcw size={13} className="text-slate-400" />
           <span>Reset</span>
         </button>
+
+        {/* REFRESH BUTTON */}
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            aria-label="Refresh enrollments"
+            title="Refresh enrollments"
+            className="h-9 w-9 rounded-xl border border-slate-200/90 hover:bg-slate-50 text-slate-500 flex items-center justify-center shadow-2xs transition-colors cursor-pointer disabled:cursor-wait"
+          >
+            <RefreshCw size={13} className={isRefreshing ? "animate-spin" : ""} />
+          </button>
+        )}
 
         {/* EXPORT BUTTON */}
         <ExportButton

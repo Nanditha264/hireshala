@@ -1,7 +1,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
-import { initialPricingData } from "./data/pricingControlsData";
+import { initialPricingData, DEFAULT_PLAN_SESSIONS } from "./data/pricingControlsData";
 import PricingCard from "./components/PricingCard";
 import EditPricingModal from "./components/EditPricingModal";
 import {
@@ -18,6 +18,14 @@ const PROGRAM_KEYS = {
   freeJobPost: "FREE_JOB_POST",
   paidJobPost: "PAID_JOB_POST",
 };
+
+const withSessions = (plans) =>
+  Object.fromEntries(
+    Object.entries(plans).map(([key, plan]) => [
+      key,
+      { ...plan, sessions: plan?.sessions ?? DEFAULT_PLAN_SESSIONS[key] ?? "" },
+    ])
+  );
 
 const mapApiPricingToSection = (pricing, sectionId) => {
   if (sectionId === "internshipProgram") {
@@ -61,10 +69,12 @@ const mapApiPricingToSection = (pricing, sectionId) => {
       description: pricing.description ?? "",
       isAvailable: pricing.isActive !== false,
       disabledDescription: pricing.disabledDescription ?? "",
-      plans:
+      // A plan with no session count saved yet shows the number the server uses for it.
+      plans: withSessions(
         pricing.plans && Object.keys(pricing.plans).length > 0
           ? pricing.plans
-          : initialPricingData.careerSupport.plans,
+          : initialPricingData.careerSupport.plans
+      ),
     };
   }
 
@@ -134,7 +144,12 @@ const buildApiPayload = (sectionId, section) => {
   }
 
   if (sectionId === "careerSupport") {
-    payload.plans = section.plans;
+    payload.plans = Object.fromEntries(
+      Object.entries(section.plans || {}).map(([key, plan]) => [
+        key,
+        { ...plan, sessions: Number(plan.sessions) },
+      ])
+    );
     payload.price = section.plans?.oneMonth?.price
       ? Number(section.plans.oneMonth.price)
       : 199;

@@ -5,17 +5,14 @@ function ViewEnrollmentModal({
   enrollment,
   isOpen,
   onClose,
-  onUpdateStatus,
 }) {
   if (!isOpen || !enrollment) return null;
 
-  const currentStatus = enrollment.status || "Active";
-  const isExpired = currentStatus === "Expired";
-
-  const handleToggleStatus = () => {
-    const nextStatus = isExpired ? "Active" : "Expired";
-    onUpdateStatus?.(enrollment.id, nextStatus);
-  };
+  // A plan is Active until its length has passed since the payment; that is worked out by
+  // the server, so it is shown here and not changed by hand.
+  const isExpired = enrollment.status === "Expired";
+  const hasPrice = Number.isFinite(enrollment.planPrice);
+  const hasSessions = Number.isFinite(enrollment.sessionsTotal);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto font-['Inter',sans-serif]">
@@ -98,21 +95,18 @@ function ViewEnrollmentModal({
                 Current Status
               </span>
               <div className="mt-1">
-                <button
-                  type="button"
-                  onClick={handleToggleStatus}
-                  title="Click to toggle status"
-                  className={`border text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 transition-all cursor-pointer ${isExpired
-                    ? "border-red-200 bg-red-50 text-red-600 hover:bg-red-100/60"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100/60"
+                <span
+                  className={`border text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 ${isExpired
+                    ? "border-red-200 bg-red-50 text-red-600"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-600"
                     }`}
                 >
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${isExpired ? "bg-red-500" : "bg-emerald-500"
                       }`}
                   />
-                  <span>{enrollment.status || "Active"}</span>
-                </button>
+                  <span>{enrollment.status || "—"}</span>
+                </span>
               </div>
             </div>
           </div>
@@ -141,7 +135,7 @@ function ViewEnrollmentModal({
               <span>
                 Plan Value:{" "}
                 <strong className="font-bold text-slate-900">
-                  {enrollment.price || "₹349"}
+                  {hasPrice ? `₹${enrollment.planPrice.toLocaleString("en-IN")}` : "—"}
                 </strong>
               </span>
             </div>
@@ -155,8 +149,14 @@ function ViewEnrollmentModal({
 
             <p>
               <strong className="font-bold text-slate-900">College:</strong>{" "}
-              {enrollment.college || "Delhi Technological University (DTU)"}
+              {enrollment.college || "—"}
             </p>
+            {hasSessions && (
+              <p>
+                <strong className="font-bold text-slate-900">Sessions used:</strong>{" "}
+                {enrollment.sessionsUsed} of {enrollment.sessionsTotal}
+              </p>
+            )}
           </div>
         </div>
       </div>

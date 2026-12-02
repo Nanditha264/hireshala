@@ -198,6 +198,11 @@ function PricingCardComponent({ data, onEdit, onToggle }) {
                     <span className="text-xs sm:text-sm font-medium text-slate-800">
                       ₹{Number(plan.price).toLocaleString("en-IN")}
                     </span>
+                    {plan.sessions !== undefined && plan.sessions !== "" && (
+                      <p className="text-[10px] font-medium text-blue-600 mt-0.5">
+                        {plan.sessions} {Number(plan.sessions) === 1 ? "session" : "sessions"}
+                      </p>
+                    )}
                     {plan.description && (
                       <p className="text-[10px] text-slate-400 truncate mt-0.5" title={plan.description}>
                         {plan.description}

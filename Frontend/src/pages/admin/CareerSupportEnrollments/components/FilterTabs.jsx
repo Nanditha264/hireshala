@@ -5,13 +5,13 @@ export default function FilterTabs({
   counts = {},
 }) {
   const tabs = [
-    { id: "All", label: "All", count: counts.All ?? 900 },
-    { id: "1 Month", label: "1 Month", count: counts["1 Month"] ?? 210 },
-    { id: "3 Months", label: "3 Months", count: counts["3 Months"] ?? 180 },
-    { id: "6 Months", label: "6 Months", count: counts["6 Months"] ?? 160 },
-    { id: "1 Year", label: "1 Year", count: counts["1 Year"] ?? 150 },
-    { id: "Active", label: "Active", count: counts.Active ?? 820 },
-    { id: "Expired", label: "Expired", count: counts.Expired ?? 80 },
+    { id: "All", label: "All", count: counts.All ?? 0 },
+    { id: "1 Month", label: "1 Month", count: counts["1 Month"] ?? 0 },
+    { id: "3 Months", label: "3 Months", count: counts["3 Months"] ?? 0 },
+    { id: "6 Months", label: "6 Months", count: counts["6 Months"] ?? 0 },
+    { id: "1 Year", label: "1 Year", count: counts["1 Year"] ?? 0 },
+    { id: "Active", label: "Active", count: counts.Active ?? 0 },
+    { id: "Expired", label: "Expired", count: counts.Expired ?? 0 },
   ];
 
   return (
