@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {getCandidateEmail, getCandidateProfile,
  updateCandidateEmail, updateCandidatePersonal, addPremiumApplication, uploadCandidateResume } from "../../../../services/candidate/candidateServices";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -290,6 +291,9 @@ const buildApplicationPayloads = (domain, joining, workMode, currentSkills, skil
 };
 
 export default function PremiumInternshipApplicationForm() {
+  const navigate = useNavigate();
+  const isSubmittingRef = React.useRef(false);
+
   const handleSaveAsDraft = async () => {
     const draftData = {
       values,
@@ -522,7 +526,34 @@ React.useEffect(() => {
   const [isSubmittingApplication, setIsProceedingToPayment] = React.useState(false);
   const [isApplicationSubmitted, setIsApplicationSubmitted] = React.useState(false);
 
+  const completeApplicationSubmission = async ({ showSuccessToast = true } = {}) => {
+    try {
+      localStorage.removeItem("premiumInternshipDraft");
+      localStorage.setItem("internshipProgramEnrolled", "true");
+    } catch (storageError) {
+      console.error("Failed to update enrollment storage:", storageError);
+    }
+
+    setIsApplicationSubmitted(true);
+    if (showSuccessToast) {
+      toast.success("Internship application submitted successfully!");
+    }
+
+    try {
+      await navigate("/student/internship-program/enrolled", { replace: true });
+    } catch (navigationError) {
+      console.error("Failed to navigate to enrollment dashboard:", navigationError);
+    }
+  };
+
+  const isAlreadySubmittedMessage = (message) =>
+    /already\s+been\s+submitted/i.test(String(message || ""));
+
   const handleSaveAndContinue = async () => {
+    if (isSubmittingRef.current || isApplicationSubmitted) {
+      return;
+    }
+
     const valRes = validateApplication(values, domain, joining, workMode, currentSkills, skills, consents, FIELDS);
     
     setErrors(valRes.fieldErrors);
@@ -534,6 +565,8 @@ React.useEffect(() => {
       toast.error("Please fill all required fields correctly before proceeding.");
       return;
     }
+
+    isSubmittingRef.current = true;
 
     const { programPayload, readinessPayload, declPayload } = buildApplicationPayloads(domain, joining, workMode, currentSkills, skills, values, consents);
 
@@ -555,6 +588,7 @@ React.useEffect(() => {
       otherPromises.push(uploadCandidateResume(resumeLink));
     }
 
+    let didCompleteSubmission = false;
     setIsProceedingToPayment(true);
     try {
       // Persist profile/contact/resume changes first. Do not submit the
@@ -573,16 +607,29 @@ React.useEffect(() => {
       // the complete application sections required by the backend.
       const res = await addPremiumApplication(collectivePayload);
       if (!res.success) {
+        if (isAlreadySubmittedMessage(res.message || res.error?.message)) {
+          didCompleteSubmission = true;
+          await completeApplicationSubmission({ showSuccessToast: false });
+          return;
+        }
         throw new Error(res.message || "Failed to submit application");
       }
 
-      localStorage.removeItem("premiumInternshipDraft");
-      setIsApplicationSubmitted(true);
-      toast.success("Internship application submitted successfully!");
+      didCompleteSubmission = true;
+      await completeApplicationSubmission({ showSuccessToast: true });
     } catch (error) {
+      const errorMessage = error?.response?.data?.message || error?.message;
+      if (isAlreadySubmittedMessage(errorMessage)) {
+        didCompleteSubmission = true;
+        await completeApplicationSubmission({ showSuccessToast: false });
+        return;
+      }
       console.error("Submission Error:", error);
       toast.error("An error occurred while submitting your application.");
     } finally {
+      if (!didCompleteSubmission) {
+        isSubmittingRef.current = false;
+      }
       setIsProceedingToPayment(false);
     }
   };

@@ -22,6 +22,8 @@ export default defineConfig({
       "src/pages/admin/CollegeTpoEnquiries/**",
       "src/pages/Candidate/Dashboard/**",
       "src/pages/Candidate/Premium/CorporateLaunchpad/components/CorporateRegistrationModal.jsx",
+      "src/pages/Candidate/Premium/PremiumInternshipProgram/PremiumInternshipApplicationForm.jsx",
+      "src/pages/Candidate/Premium/PremiumInternshipProgram/InternshipEnrollmentDashboard.jsx",
       'src/pages/admin/PremiumJobsHrRecruiter/components/ExpiryDatePicker.jsx',
       "src/components/Common_ui/Select/**",
 "src/pages/admin/InternshipProgramEnrollments/**",

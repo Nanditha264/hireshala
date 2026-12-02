@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
@@ -51,6 +51,10 @@ describe("ConsultationForm full coverage", () => {
     HTMLDialogElement.prototype.close = vi.fn(function () {
       this.removeAttribute("open");
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("validates details and completes the payment flow", async () => {
@@ -167,6 +171,7 @@ describe("ConsultationForm full coverage", () => {
       createPaymentOrder.mockResolvedValueOnce({ success: true, data: { data: { keyId: "rzp_test" } } });
     }, /payment order/i],
     ["missing payment key", () => {
+      vi.stubEnv("VITE_RAZORPAY_KEY_ID", "");
       createConsultationDetails.mockResolvedValueOnce({ success: true, data: { data: { _id: "c123" } } });
       createPaymentOrder.mockResolvedValueOnce({ success: true, data: { data: { id: "order_1" } } });
     }, /razorpay is not configured/i],
