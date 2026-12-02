@@ -18,8 +18,11 @@ import {
   getEnrollmentStatsService,
   getEnrollmentsService,
   getInternshipEnrollmentProfileService,
+  exportEnrollmentsCsvService,
   updateEnrollmentStatusService,
   reconcileEnrollmentsService,
+  calculateInternshipTimeCycle,
+  getSuccessfulPaymentTimestamp,
 } from "../src/modules/admin/enrollment-management/services/enrollment-management.service.js";
 import {
   updateEnrollmentStatus,
@@ -297,7 +300,7 @@ test("Stage 2: getEnrollmentStatsService computes counts for all 6 statuses and 
 
 test("Stage 2: getInternshipEnrollmentProfileService validates ObjectId and returns details", async () => {
   const origFindById = InternshipEnrollment.findById;
-  const origPaymentFindOne = Payment.findOne;
+  const origPaymentFind = Payment.find;
 
   const enrollmentId = new mongoose.Types.ObjectId();
   const candidateId = new mongoose.Types.ObjectId();
@@ -368,14 +371,17 @@ test("Stage 2: getInternshipEnrollmentProfileService validates ObjectId and retu
       }),
     });
 
-    Payment.findOne = () => ({
+    Payment.find = () => ({
       lean: () =>
-        Promise.resolve({
-          razorpayOrderId: "order_12345",
-          razorpayPaymentId: "pay_12345",
-          amount: 15000,
-          currency: "INR",
-        }),
+        Promise.resolve([
+          {
+            referenceId: candidateId,
+            razorpayOrderId: "order_12345",
+            razorpayPaymentId: "pay_12345",
+            amount: 15000,
+            currency: "INR",
+          },
+        ]),
     });
 
     const result = await getInternshipEnrollmentProfileService(enrollmentId.toString());
@@ -385,7 +391,7 @@ test("Stage 2: getInternshipEnrollmentProfileService validates ObjectId and retu
     assert.equal(result.paymentDetails.orderId, "order_12345");
   } finally {
     InternshipEnrollment.findById = origFindById;
-    Payment.findOne = origPaymentFindOne;
+    Payment.find = origPaymentFind;
   }
 });
 
@@ -1224,5 +1230,353 @@ test("Stage 2: Safe exclusive upper boundary ($lt next day UTC) includes entire 
   } finally {
     InternshipEnrollment.find = origFind;
     InternshipEnrollment.countDocuments = origCount;
+  }
+});
+
+/* -------------------------------------------------------------------------- */
+/*                    6. TIME CYCLE COUNTDOWN (IST)                           */
+/* -------------------------------------------------------------------------- */
+
+test("Time Cycle: calculateInternshipTimeCycle computes expected values from Day 0 to Day 35 without clamping", () => {
+  const paidAt = new Date("2026-11-01T04:30:00.000Z"); // 2026-11-01 10:00 IST
+  const cases = [
+    [0, 30, "30 Days"],
+    [1, 29, "29 Days"],
+    [2, 28, "28 Days"],
+    [15, 15, "15 Days"],
+    [29, 1, "1 Day"],
+    [30, 0, "0 Days"],
+    [31, -1, "-1 Days"],
+    [35, -5, "-5 Days"],
+  ];
+
+  for (const [elapsed, expectedRemaining, expectedLabel] of cases) {
+    const now = new Date(paidAt.getTime() + elapsed * 24 * 60 * 60 * 1000);
+    const result = calculateInternshipTimeCycle(paidAt, now);
+    assert.equal(result.elapsedDays, elapsed, `Elapsed mismatch at day ${elapsed}`);
+    assert.equal(result.remainingDays, expectedRemaining, `Remaining mismatch at day ${elapsed}`);
+    assert.equal(result.timeCycle, expectedLabel, `Label mismatch at day ${elapsed}`);
+  }
+});
+
+test("Time Cycle: IST midnight boundaries determine calendar-day elapsed count accurately", () => {
+  // 2026-12-01 23:59:59.999 IST == 2026-12-01T18:29:59.999Z
+  const paidBeforeISTMidnight = new Date("2026-12-01T18:29:59.999Z");
+  // 2026-12-02 00:00:00.000 IST == 2026-12-01T18:30:00.000Z
+  const atISTMidnight = new Date("2026-12-01T18:30:00.000Z");
+  // 2026-12-02 23:59:59.999 IST == 2026-12-02T18:29:59.999Z
+  const beforeNextISTMidnight = new Date("2026-12-02T18:29:59.999Z");
+
+  // Across IST midnight (only 1ms elapsed in real time, but 1 IST calendar day difference)
+  const crossMidnight = calculateInternshipTimeCycle(paidBeforeISTMidnight, atISTMidnight);
+  assert.equal(crossMidnight.elapsedDays, 1);
+  assert.equal(crossMidnight.remainingDays, 29);
+  assert.equal(crossMidnight.timeCycle, "29 Days");
+
+  // Same IST calendar day (2026-12-02 00:00 IST -> 2026-12-02 23:59:59 IST)
+  const sameISTDay = calculateInternshipTimeCycle(atISTMidnight, beforeNextISTMidnight);
+  assert.equal(sameISTDay.elapsedDays, 0);
+  assert.equal(sameISTDay.remainingDays, 30);
+  assert.equal(sameISTDay.timeCycle, "30 Days");
+});
+
+test("Time Cycle: getSuccessfulPaymentTimestamp validates paymentDate and falls back to createdAt", () => {
+  const validCreatedAt = new Date("2026-11-10T06:00:00.000Z");
+  const validPaymentDate = new Date("2026-11-12T08:00:00.000Z");
+
+  // 1. Valid paymentDate takes precedence
+  const fromPaymentDate = getSuccessfulPaymentTimestamp({
+    paymentDate: validPaymentDate,
+    createdAt: validCreatedAt,
+  });
+  assert.equal(fromPaymentDate?.toISOString(), validPaymentDate.toISOString());
+
+  // 2. Legacy payment with paymentDate: null falls back to createdAt
+  const fromLegacyNull = getSuccessfulPaymentTimestamp({
+    paymentDate: null,
+    createdAt: validCreatedAt,
+  });
+  assert.equal(fromLegacyNull?.toISOString(), validCreatedAt.toISOString());
+
+  // 3. Truthy but invalid paymentDate falls back to valid createdAt
+  for (const badPaymentDate of ["not-a-date", "   ", new Date("invalid"), true]) {
+    const fallback = getSuccessfulPaymentTimestamp({
+      paymentDate: badPaymentDate,
+      createdAt: validCreatedAt,
+    });
+    assert.equal(
+      fallback?.toISOString(),
+      validCreatedAt.toISOString(),
+      `Invalid paymentDate (${String(badPaymentDate)}) must fall back to createdAt`
+    );
+  }
+
+  // 4. Numeric timestamp 0 (1970-01-01T00:00:00.000Z) is treated as a valid timestamp
+  const fromEpochZeroPaymentDate = getSuccessfulPaymentTimestamp({
+    paymentDate: 0,
+    createdAt: validCreatedAt,
+  });
+  assert.equal(fromEpochZeroPaymentDate?.getTime(), 0);
+
+  const fromEpochZeroCreatedAt = getSuccessfulPaymentTimestamp({
+    paymentDate: null,
+    createdAt: 0,
+  });
+  assert.equal(fromEpochZeroCreatedAt?.getTime(), 0);
+
+  const epochSameDayCycle = calculateInternshipTimeCycle(0, 0);
+  assert.equal(epochSameDayCycle?.elapsedDays, 0);
+  assert.equal(epochSameDayCycle?.remainingDays, 30);
+  assert.equal(epochSameDayCycle?.timeCycle, "30 Days");
+
+  const epochNextDayCycle = calculateInternshipTimeCycle(0, 24 * 60 * 60 * 1000);
+  assert.equal(epochNextDayCycle?.elapsedDays, 1);
+  assert.equal(epochNextDayCycle?.remainingDays, 29);
+  assert.equal(epochNextDayCycle?.timeCycle, "29 Days");
+
+  // 5. Both invalid/missing -> null
+  assert.equal(
+    getSuccessfulPaymentTimestamp({ paymentDate: "bad", createdAt: "also-bad" }),
+    null
+  );
+  assert.equal(getSuccessfulPaymentTimestamp(null), null);
+});
+
+test("Time Cycle: listing, profile, and CSV export select the exact same earliest effective payment across legacy, invalid-paymentDate, and modern records", async () => {
+  const origFind = InternshipEnrollment.find;
+  const origCount = InternshipEnrollment.countDocuments;
+  const origFindById = InternshipEnrollment.findById;
+  const origPaymentFind = Payment.find;
+
+  const candidateA = new mongoose.Types.ObjectId();
+  const candidateB = new mongoose.Types.ObjectId();
+  const candidateC = new mongoose.Types.ObjectId();
+  const enrollmentIdA = new mongoose.Types.ObjectId();
+  const enrollmentIdB = new mongoose.Types.ObjectId();
+  const enrollmentIdC = new mongoose.Types.ObjectId();
+
+  const msPerDay = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  // Candidate A: earliest payment is a legacy record (paymentDate: null, createdAt 31 days ago) -> -1 Days;
+  // later modern duplicate payment (1 day ago) must NOT reset cycle
+  const legacyPaid31DaysAgo = new Date(now - 31 * msPerDay);
+  const modernDuplicate1DayAgo = new Date(now - 1 * msPerDay);
+  // Candidate B: legacy payment with paymentDate: null, createdAt 29 days ago -> 1 Day
+  const legacyCreated29DaysAgo = new Date(now - 29 * msPerDay);
+  // Candidate C: truthy-but-invalid paymentDate ("invalid-date") with valid createdAt 15 days ago -> 15 Days
+  const invalidPaymentFallback15DaysAgo = new Date(now - 15 * msPerDay);
+
+  // Deliberately different enrollment.createdAt and application.submittedAt (today)
+  const today = new Date(now);
+
+  try {
+    const mockEnrollments = [
+      {
+        _id: enrollmentIdA,
+        candidateId: {
+          _id: candidateA,
+          firstName: "Aarav",
+          lastName: "Mehta",
+          personal: { contactNumber: "9876500001" },
+          userId: { _id: new mongoose.Types.ObjectId(), email: "aarav@example.com" },
+        },
+        applicationId: {
+          _id: new mongoose.Types.ObjectId(),
+          submittedAt: today,
+          internshipProgramSelection: { internshipProgram: "Full Stack" },
+        },
+        status: "PENDING",
+        timeCycle: 0,
+        createdAt: today,
+      },
+      {
+        _id: enrollmentIdB,
+        candidateId: {
+          _id: candidateB,
+          firstName: "Diya",
+          lastName: "Nair",
+          personal: { contactNumber: "9876500002" },
+          userId: { _id: new mongoose.Types.ObjectId(), email: "diya@example.com" },
+        },
+        applicationId: {
+          _id: new mongoose.Types.ObjectId(),
+          submittedAt: today,
+          internshipProgramSelection: { internshipProgram: "Data Science" },
+        },
+        status: "ONGOING",
+        timeCycle: 0,
+        createdAt: today,
+      },
+      {
+        _id: enrollmentIdC,
+        candidateId: {
+          _id: candidateC,
+          firstName: "Kabir",
+          lastName: "Rao",
+          personal: { contactNumber: "9876500003" },
+          userId: { _id: new mongoose.Types.ObjectId(), email: "kabir@example.com" },
+        },
+        applicationId: {
+          _id: new mongoose.Types.ObjectId(),
+          submittedAt: today,
+          internshipProgramSelection: { internshipProgram: "Cloud" },
+        },
+        status: "PENDING",
+        timeCycle: 0,
+        createdAt: today,
+      },
+    ];
+
+    const makeFindChain = (docs) => ({
+      populate: () => ({
+        populate: () => ({
+          populate: () => ({
+            populate: () => ({
+              sort: () => ({
+                skip: () => ({
+                  limit: () => ({
+                    lean: () => Promise.resolve(docs),
+                  }),
+                }),
+                lean: () => Promise.resolve(docs),
+              }),
+            }),
+          }),
+        }),
+      }),
+    });
+
+    InternshipEnrollment.find = () => makeFindChain(mockEnrollments);
+    InternshipEnrollment.countDocuments = async () => mockEnrollments.length;
+
+    const allPayments = [
+      // Candidate A: newer modern record returned BEFORE older legacy record
+      {
+        referenceId: candidateA,
+        moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayOrderId: "order_modern_dup",
+        razorpayPaymentId: "pay_modern_dup",
+        amount: 10000,
+        currency: "INR",
+        paymentDate: modernDuplicate1DayAgo,
+        createdAt: modernDuplicate1DayAgo,
+      },
+      {
+        referenceId: candidateA,
+        moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayOrderId: "order_legacy_earliest",
+        razorpayPaymentId: "pay_legacy_earliest",
+        amount: 10000,
+        currency: "INR",
+        paymentDate: null,
+        createdAt: legacyPaid31DaysAgo,
+      },
+      {
+        referenceId: candidateB,
+        moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayOrderId: "order_b",
+        razorpayPaymentId: "pay_b",
+        amount: 10000,
+        currency: "INR",
+        paymentDate: null,
+        createdAt: legacyCreated29DaysAgo,
+      },
+      {
+        referenceId: candidateC,
+        moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+        razorpayOrderId: "order_c",
+        razorpayPaymentId: "pay_c",
+        amount: 10000,
+        currency: "INR",
+        paymentDate: "invalid-date",
+        createdAt: invalidPaymentFallback15DaysAgo,
+      },
+    ];
+
+    Payment.find = (filter) => {
+      const refIds = filter?.referenceId?.$in?.map(String) || [];
+      const matched = allPayments.filter((p) => refIds.includes(String(p.referenceId)));
+      return {
+        lean: () => Promise.resolve(matched),
+      };
+    };
+
+    const listResult = await getEnrollmentsService({ page: 1, limit: 10 });
+    assert.equal(listResult.students.length, 3);
+
+    const rowA = listResult.students[0];
+    assert.equal(rowA.timeCycle, "-1 Days");
+    assert.equal(rowA.remainingDays, -1);
+    assert.equal(rowA.paymentDate, legacyPaid31DaysAgo.toISOString());
+
+    const rowB = listResult.students[1];
+    assert.equal(rowB.timeCycle, "1 Day");
+    assert.equal(rowB.remainingDays, 1);
+    assert.equal(rowB.paymentDate, legacyCreated29DaysAgo.toISOString());
+
+    const rowC = listResult.students[2];
+    assert.equal(rowC.timeCycle, "15 Days");
+    assert.equal(rowC.remainingDays, 15);
+    assert.equal(rowC.paymentDate, invalidPaymentFallback15DaysAgo.toISOString());
+
+    // Profile endpoint must use the exact same Payment.find + selectEarlierPayment logic
+    InternshipEnrollment.findById = () => ({
+      populate: () => ({
+        populate: () => ({
+          populate: () => ({
+            populate: () => ({
+              lean: () => Promise.resolve(mockEnrollments[0]),
+            }),
+          }),
+        }),
+      }),
+    });
+
+    const profileA = await getInternshipEnrollmentProfileService(enrollmentIdA.toString());
+    assert.equal(profileA.formatted.timeCycle, rowA.timeCycle);
+    assert.equal(profileA.formatted.remainingDays, rowA.remainingDays);
+    assert.equal(profileA.formatted.paymentDate, rowA.paymentDate);
+    assert.equal(profileA.paymentDetails.orderId, "order_legacy_earliest");
+    assert.equal(
+      profileA.paymentDetails.paymentDate?.toISOString(),
+      legacyPaid31DaysAgo.toISOString()
+    );
+
+    // Profile endpoint consistency for candidate C (invalid paymentDate fallback)
+    InternshipEnrollment.findById = () => ({
+      populate: () => ({
+        populate: () => ({
+          populate: () => ({
+            populate: () => ({
+              lean: () => Promise.resolve(mockEnrollments[2]),
+            }),
+          }),
+        }),
+      }),
+    });
+
+    const profileC = await getInternshipEnrollmentProfileService(enrollmentIdC.toString());
+    assert.equal(profileC.formatted.timeCycle, rowC.timeCycle);
+    assert.equal(profileC.formatted.remainingDays, rowC.remainingDays);
+    assert.equal(profileC.formatted.paymentDate, rowC.paymentDate);
+    assert.equal(
+      profileC.paymentDetails.paymentDate?.toISOString(),
+      invalidPaymentFallback15DaysAgo.toISOString()
+    );
+
+    // CSV export consistency across all 3 candidates
+    const csv = await exportEnrollmentsCsvService({});
+    assert.ok(csv.includes('"-1 Days"'), "CSV export must include -1 Days for candidate A");
+    assert.ok(csv.includes('"1 Day"'), "CSV export must include 1 Day for candidate B");
+    assert.ok(csv.includes('"15 Days"'), "CSV export must include 15 Days for candidate C");
+  } finally {
+    InternshipEnrollment.find = origFind;
+    InternshipEnrollment.countDocuments = origCount;
+    InternshipEnrollment.findById = origFindById;
+    Payment.find = origPaymentFind;
   }
 });

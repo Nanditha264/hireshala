@@ -657,7 +657,114 @@ export const deleteLaunchpadOfflinePayment = async (
 
 // internship
 
-const formatEnrollmentFields = (enrollment, payment = null) => {
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const INTERNSHIP_CYCLE_DAYS = 30;
+const IST_TIMEZONE = "Asia/Kolkata";
+const istDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: IST_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const parseValidDate = (value) => {
+  if (value === null || value === undefined) return null;
+  if (
+    !(value instanceof Date) &&
+    typeof value !== "string" &&
+    typeof value !== "number"
+  ) {
+    return null;
+  }
+  if (typeof value === "string" && !value.trim()) {
+    return null;
+  }
+  const parsed = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
+
+const toISTDayNumber = (value) => {
+  const date = parseValidDate(value);
+  if (!date) return null;
+
+  const parts = istDateFormatter.formatToParts(date);
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const day = Number(parts.find((part) => part.type === "day")?.value);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) {
+    return null;
+  }
+
+  return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+};
+
+export const formatTimeCycleLabel = (remainingDays) =>
+  remainingDays === 1 ? "1 Day" : `${remainingDays} Days`;
+
+/**
+ * Computes 30-day internship countdown from a successful payment timestamp
+ * using Asia/Kolkata (IST) calendar dates without clamping overdue values.
+ */
+export const calculateInternshipTimeCycle = (
+  paymentTimestamp,
+  referenceNow = new Date()
+) => {
+  const paidDay = toISTDayNumber(paymentTimestamp);
+  const currentDay = toISTDayNumber(referenceNow);
+  if (paidDay === null || currentDay === null) {
+    return null;
+  }
+
+  const elapsedDays = currentDay - paidDay;
+  const remainingDays = INTERNSHIP_CYCLE_DAYS - elapsedDays;
+  return {
+    elapsedDays,
+    remainingDays,
+    timeCycle: formatTimeCycleLabel(remainingDays),
+  };
+};
+
+export const getSuccessfulPaymentTimestamp = (payment) => {
+  if (!payment) return null;
+  return parseValidDate(payment.paymentDate) ?? parseValidDate(payment.createdAt);
+};
+
+const selectEarlierPayment = (currentPayment, candidatePayment) => {
+  if (!currentPayment) return candidatePayment;
+  const currentTs = getSuccessfulPaymentTimestamp(currentPayment);
+  const candidateTs = getSuccessfulPaymentTimestamp(candidatePayment);
+  if (!currentTs) return candidateTs ? candidatePayment : currentPayment;
+  if (!candidateTs) return currentPayment;
+  return candidateTs.getTime() < currentTs.getTime()
+    ? candidatePayment
+    : currentPayment;
+};
+
+const buildInternshipPaymentMap = async (candidateIds) => {
+  const paymentMap = new Map();
+  if (!Array.isArray(candidateIds) || candidateIds.length === 0) {
+    return paymentMap;
+  }
+
+  const payments = await Payment.find({
+    moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+    paymentStatus: PAYMENT_STATUSES.SUCCESS,
+    referenceId: { $in: candidateIds },
+  }).lean();
+
+  for (const payment of payments) {
+    const key = String(payment.referenceId);
+    paymentMap.set(key, selectEarlierPayment(paymentMap.get(key), payment));
+  }
+
+  return paymentMap;
+};
+
+const formatEnrollmentFields = (
+  enrollment,
+  payment = null,
+  referenceNow = new Date()
+) => {
   const candidate = enrollment.candidateId;
   const name = candidate
     ? `${candidate.firstName || ""} ${candidate.lastName || ""}`.trim() || "N/A"
@@ -678,8 +785,23 @@ const formatEnrollmentFields = (enrollment, payment = null) => {
   else if (displayStatus === "REFUND") displayStatus = "Refund";
   else if (displayStatus === "COMPLETED") displayStatus = "Completed";
 
-  const days = enrollment.timeCycle || 0;
-  const timeCycle = `${days.toString().padStart(2, "0")} Days`;
+  const paymentTimestamp = getSuccessfulPaymentTimestamp(payment);
+  const computedCycle = paymentTimestamp
+    ? calculateInternshipTimeCycle(paymentTimestamp, referenceNow)
+    : null;
+
+  let remainingDays;
+  let timeCycle;
+  if (computedCycle) {
+    remainingDays = computedCycle.remainingDays;
+    timeCycle = computedCycle.timeCycle;
+  } else {
+    const fallbackDays = Number.isFinite(Number(enrollment?.timeCycle))
+      ? Number(enrollment.timeCycle)
+      : 0;
+    remainingDays = fallbackDays;
+    timeCycle = `${fallbackDays.toString().padStart(2, "0")} Days`;
+  }
 
   const feePaid = payment?.amount != null ? `₹${payment.amount.toLocaleString("en-IN")}` : null;
   const internshipProfile =
@@ -696,6 +818,8 @@ const formatEnrollmentFields = (enrollment, payment = null) => {
     status: displayStatus,
     rawStatus: enrollment.status || "PENDING",
     timeCycle,
+    remainingDays,
+    paymentDate: paymentTimestamp ? paymentTimestamp.toISOString() : null,
     feePaid,
     internshipProfile,
     college: candidate?.academics?.higherEducation?.collegeName || null,
@@ -739,18 +863,7 @@ export const getEnrollmentsService = async ({
     .map((e) => e.candidateId?._id)
     .filter(Boolean);
 
-  let paymentMap = new Map();
-  if (candidateIds.length > 0) {
-    const payments = await Payment.find({
-      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
-      paymentStatus: PAYMENT_STATUSES.SUCCESS,
-      referenceId: { $in: candidateIds },
-    }).lean();
-
-    for (const p of payments) {
-      paymentMap.set(String(p.referenceId), p);
-    }
-  }
+  const paymentMap = await buildInternshipPaymentMap(candidateIds);
 
   const totalPages = Math.ceil(totalRecords / limit);
 
@@ -785,8 +898,16 @@ export const exportEnrollmentsCsvService = async ({ search, status, startDate, e
     endDate,
   });
 
+  const candidateIds = enrollments
+    .map((e) => e.candidateId?._id)
+    .filter(Boolean);
+
+  const paymentMap = await buildInternshipPaymentMap(candidateIds);
+
   const flatData = enrollments.map((enrollment, index) => {
-    const formatted = formatEnrollmentFields(enrollment);
+    const candidateId = enrollment.candidateId?._id;
+    const payment = candidateId ? paymentMap.get(String(candidateId)) : null;
+    const formatted = formatEnrollmentFields(enrollment, payment);
     return {
       "S.No.": index + 1,
       Name: formatted.name,
@@ -1047,11 +1168,10 @@ export const getInternshipEnrollmentProfileService = async (enrollmentId) => {
 
   let payment = null;
   if (enrollment.candidateId?._id) {
-    payment = await Payment.findOne({
-      moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
-      paymentStatus: PAYMENT_STATUSES.SUCCESS,
-      referenceId: enrollment.candidateId._id,
-    }).lean();
+    const paymentMap = await buildInternshipPaymentMap([
+      enrollment.candidateId._id,
+    ]);
+    payment = paymentMap.get(String(enrollment.candidateId._id)) || null;
   }
 
   const formatted = formatEnrollmentFields(enrollment, payment);
@@ -1066,7 +1186,7 @@ export const getInternshipEnrollmentProfileService = async (enrollmentId) => {
           paymentId: payment.razorpayPaymentId,
           amount: payment.amount,
           currency: payment.currency,
-          paymentDate: payment.paymentDate || payment.createdAt,
+          paymentDate: getSuccessfulPaymentTimestamp(payment),
         }
       : null,
   };
