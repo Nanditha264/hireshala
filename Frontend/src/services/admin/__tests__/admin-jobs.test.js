@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PrivateApi from '../../../utils/privateApi';
 import { getAdminJobs, updateAdminJobStatus, getAdminJobApplicants } from '../admin-jobs';
+import { getAdminVacanciesSummary } from '../admin-vacancies';
 
 vi.mock('../../../utils/privateApi', () => ({
   default: {
@@ -95,5 +96,36 @@ describe('getAdminJobApplicants', () => {
 
     expect(res.success).toBe(false);
     expect(res.message).toBe('Job not found');
+  });
+});
+
+describe('getAdminVacanciesSummary', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  it('requests the vacancy summary without the global error toast', async () => {
+    const payload = { data: { totalOpenings: 0, totalVacancies: 0 } };
+    PrivateApi.get.mockResolvedValue({ data: payload });
+
+    const result = await getAdminVacanciesSummary();
+
+    expect(PrivateApi.get).toHaveBeenCalledWith('/admin/vacancies/summary', {
+      skipToast: true,
+    });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual(payload);
+  });
+
+  it('returns an error response when the request fails', async () => {
+    PrivateApi.get.mockRejectedValue({
+      response: { data: { message: 'Unavailable' } },
+    });
+
+    const result = await getAdminVacanciesSummary();
+
+    expect(result.success).toBe(false);
+    expect(result.message).toBe('Unavailable');
   });
 });

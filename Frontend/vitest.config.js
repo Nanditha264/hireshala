@@ -14,6 +14,9 @@ export default defineConfig({
       reportsDirectory: "coverage",
       reportOnFailure: true,
        include: [
+      "src/services/admin/admin-vacancies.js",
+      "src/pages/admin/TotalVacancies/TotalVacancies.jsx",
+      "src/pages/admin/TotalVacancies/components/VacancyStatsCards.jsx",
       "src/services/college/**",
       "src/services/admin/CollegeEnquiryModal.jsx",
       "src/pages/admin/CollegeTpoEnquiries/**",
