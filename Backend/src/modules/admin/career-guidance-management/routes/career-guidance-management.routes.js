@@ -6,11 +6,16 @@ import {
   createGuidanceRequestController,
   updateGuidanceStatusController,
   exportGuidanceRequestsController,
+  getCareerSupportTicketsController,
+  updateCareerSupportTicketStatusController,
+  getCareerSupportEnrollmentsController,
 } from "../controllers/career-guidance-management.controller.js";
 import {
   validateGuidanceQuery,
   validateGuidanceParams,
   validateGuidanceBody,
+  validateTicketParams,
+  validateTicketStatusBody,
 } from "../validations/career-guidance-management.validation.js";
 import { authMiddleware } from "../../../../middlewares/auth.middleware.js";
 import { allowAdmin } from "../middleware/career-guidance-management.middleware.js";
@@ -164,6 +169,94 @@ router.post(
 router.get(
   "/export",
   exportGuidanceRequestsController
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/career-guidance/enrollment-records:
+ *   get:
+ *     summary: List every student who has paid for a Career Support plan
+ *     description: Returns one row per paid plan (newest first) with the plan, enrollment and expiry dates, and Active or Expired status, plus the totals shown at the top of the admin Career Support Enrollments screen. A plan expires when its length has passed since the payment date.
+ *     tags: [Admin Career Guidance Management]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Enrollments and totals retrieved successfully
+ *       401:
+ *         description: Not logged in
+ *       403:
+ *         description: Not allowed
+ */
+router.get(
+  "/enrollment-records",
+  getCareerSupportEnrollmentsController
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/career-guidance/tickets:
+ *   get:
+ *     summary: List every career support ticket raised by students with a paid plan
+ *     description: Returns the tickets (newest first) with each student's profile details, and the totals shown at the top of the admin Career Support Tickets screen.
+ *     tags: [Admin Career Guidance Management]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Tickets and totals retrieved successfully
+ *       401:
+ *         description: Not logged in
+ *       403:
+ *         description: Not allowed
+ */
+router.get(
+  "/tickets",
+  getCareerSupportTicketsController
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/career-guidance/tickets/{ticketId}/status:
+ *   patch:
+ *     summary: Close a career support ticket or put it back to pending
+ *     description: Closing a ticket counts it as a used session, the same as when the student completes it. A ticket cannot be reopened while the same student has another open ticket.
+ *     tags: [Admin Career Guidance Management]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: ticketId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: The id of the ticket
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [status]
+ *             properties:
+ *               status:
+ *                 type: string
+ *                 enum: [Pending, Closed]
+ *     responses:
+ *       200:
+ *         description: Ticket updated
+ *       400:
+ *         description: Invalid ticket id or status
+ *       404:
+ *         description: Ticket not found
+ *       409:
+ *         description: The student already has another open ticket
+ */
+router.patch(
+  "/tickets/:ticketId/status",
+  validateTicketParams,
+  validateTicketStatusBody,
+  updateCareerSupportTicketStatusController
 );
 
 /**

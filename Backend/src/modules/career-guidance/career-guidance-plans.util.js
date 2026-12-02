@@ -5,6 +5,22 @@ const PLAN_DEFINITIONS = Object.freeze({
   oneYear: { durationMonths: 12, totalSessions: 20 },
 });
 
+// The most sessions an admin can give a plan.
+export const MAX_PLAN_SESSIONS = 100;
+
+/**
+ * The number of sessions the admin set for a plan, or null when there is none or it is not
+ * a whole number from 1 to 100. A null means "use the usual number for that plan".
+ */
+export const normalizePlanSessions = (value) => {
+  if (value === undefined || value === null || value === "") return null;
+
+  const sessions = Number(value);
+  return Number.isInteger(sessions) && sessions >= 1 && sessions <= MAX_PLAN_SESSIONS
+    ? sessions
+    : null;
+};
+
 export const buildCareerGuidancePlans = (pricing) => {
   if (!pricing?.isActive || !pricing.plans || typeof pricing.plans !== "object") {
     return [];
@@ -40,7 +56,9 @@ export const buildCareerGuidancePlans = (pricing) => {
         price,
         duration,
         durationMonths: definition.durationMonths,
-        totalSessions: definition.totalSessions,
+        // What the admin set for this plan; the usual number when they have not set one.
+        totalSessions:
+          normalizePlanSessions(configuredPlan.sessions) ?? definition.totalSessions,
         description: configuredPlan.description || "",
         features: Array.isArray(configuredPlan.features)
           ? configuredPlan.features

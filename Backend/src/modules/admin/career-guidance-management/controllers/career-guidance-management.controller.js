@@ -8,6 +8,11 @@ import {
   createGuidanceRequestService,
 } from "../services/career-guidance-management.service.js";
 import { convertToCSV } from "../utils/career-guidance-management.utils.js";
+import {
+  getCareerSupportTicketsService,
+  updateCareerSupportTicketStatusService,
+} from "../services/career-support-tickets.service.js";
+import { getCareerSupportEnrollmentsService } from "../services/career-support-enrollments.service.js";
 
 export const getAdminStatsController = asyncHandler(async (req, res) => {
   const stats = await getAdminStatsService();
@@ -46,6 +51,23 @@ export const exportGuidanceRequestsController = asyncHandler(async (req, res) =>
   res.setHeader("Content-Type", "text/csv");
   res.attachment(`career-guidance-${Date.now()}.csv`);
   return res.status(200).send(csv);
+});
+
+export const getCareerSupportEnrollmentsController = asyncHandler(async (req, res) => {
+  const result = await getCareerSupportEnrollmentsService();
+  res.json(new ApiResponse(200, result, "Career support enrollments fetched successfully"));
+});
+
+export const getCareerSupportTicketsController = asyncHandler(async (req, res) => {
+  const result = await getCareerSupportTicketsService();
+  res.json(new ApiResponse(200, result, "Career support tickets fetched successfully"));
+});
+
+export const updateCareerSupportTicketStatusController = asyncHandler(async (req, res) => {
+  const { ticketId } = req.validatedParams;
+  const { status } = req.validatedBody;
+  const ticket = await updateCareerSupportTicketStatusService(ticketId, status);
+  res.json(new ApiResponse(200, ticket, "Career support ticket updated successfully"));
 });
 
 export default {

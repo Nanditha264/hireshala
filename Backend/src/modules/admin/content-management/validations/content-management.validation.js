@@ -1,5 +1,6 @@
 
 import { z } from "zod";
+import { MAX_PLAN_SESSIONS, normalizePlanSessions } from "../../../career-guidance/career-guidance-plans.util.js";
 import { PORTALS, BANNER_TYPES, BANNER_STATUS } from "../models/banner.model.js";
 import {
   COMMUNICATION_TYPES,
@@ -245,7 +246,22 @@ const updatePricingSchema = z.object({
 
   applicationCapacity: z.string().trim().optional(),
 
-  plans: z.record(z.any()).optional(),
+  plans: z
+    .record(z.any())
+    .superRefine((plans, ctx) => {
+      for (const [planId, plan] of Object.entries(plans)) {
+        const sessions = plan?.sessions;
+        if (sessions === undefined || sessions === null) continue;
+
+        if (normalizePlanSessions(sessions) === null) {
+          ctx.addIssue({
+            code: "custom",
+            message: `Sessions for ${plan?.label || planId} must be a whole number from 1 to ${MAX_PLAN_SESSIONS}`,
+          });
+        }
+      }
+    })
+    .optional(),
 
   candidateType: z.string().trim().max(200, "Candidate type cannot exceed 200 characters").optional(),
 

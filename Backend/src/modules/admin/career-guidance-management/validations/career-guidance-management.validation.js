@@ -42,6 +42,15 @@ const updateGuidanceStatusSchema = z.object({
   bookingStatus: z.preprocess(normalizeEnum, z.enum(Object.values(BOOKING_STATUSES))),
 });
 
+const ticketParamsSchema = z.object({
+  ticketId: objectIdSchema,
+});
+
+// The admin screen's two states for a ticket.
+const ticketStatusBodySchema = z.object({
+  status: z.enum(["Pending", "Closed"], { message: "Status must be Pending or Closed" }),
+});
+
 const parseRequestPart = (schema, key) => (req, res, next) => {
   const result = schema.safeParse(req[key]);
 
@@ -61,3 +70,5 @@ const parseRequestPart = (schema, key) => (req, res, next) => {
 export const validateGuidanceQuery = parseRequestPart(guidanceQuerySchema, "query");
 export const validateGuidanceParams = parseRequestPart(guidanceIdSchema, "params");
 export const validateGuidanceBody = parseRequestPart(updateGuidanceStatusSchema, "body");
+export const validateTicketParams = parseRequestPart(ticketParamsSchema, "params");
+export const validateTicketStatusBody = parseRequestPart(ticketStatusBodySchema, "body");

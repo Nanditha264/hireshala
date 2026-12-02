@@ -35,6 +35,7 @@ const defaultPricingModels = [
         price: 199,
         isAvailable: true,
         label: "1 month plan",
+        sessions: 2,
         description: "Ongoing support for 1 month.",
         features: [
           "Resume & Profile Support",
@@ -47,6 +48,7 @@ const defaultPricingModels = [
         price: 499,
         isAvailable: true,
         label: "3 months plan",
+        sessions: 5,
         description: "Ongoing support for 3 months.",
         features: [
           "Full Resume & ATS Optimization",
@@ -60,6 +62,7 @@ const defaultPricingModels = [
         price: 599,
         isAvailable: true,
         label: "6 months plan",
+        sessions: 10,
         description: "Ongoing support for 6 months.",
         features: [
           "Full ATS Resume Rebuild",
@@ -73,6 +76,7 @@ const defaultPricingModels = [
         price: 999,
         isAvailable: true,
         label: "1 year plan",
+        sessions: 20,
         description: "Ongoing support for 12 months.",
         features: [
           "Complete Career Transformation",
