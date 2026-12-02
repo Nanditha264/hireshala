@@ -1,214 +1,166 @@
-import Payment, { PAYMENT_STATUSES, PAYMENT_MODULES } from "../../../payment/models/payment.model.js";
+import mongoose from "mongoose";
+import Payment, { PAYMENT_MODULES, PAYMENT_STATUSES } from "../../../payment/models/payment.model.js";
+import User from "../../../auth/models/user.model.js";
+import Candidate from "../../../candidate/models/candidate.model.js";
+import Recruiter from "../../../recruiter/models/recruiter.model.js";
+import CareerGuidance from "../../../career-guidance/models/career-guidance.model.js";
+import LaunchpadEnrollment from "../../enrollment-management/models/launchpad-enrollment.model.js";
+import Job from "../../../job/models/job.model.js";
+import Internship from "../../../internship/models/internship.model.js";
+import {
+  normalizeOnlinePayment,
+  normalizeOfflineLaunchpadEntry,
+} from "../utils/payment-management.utils.js";
 
-/**
- * Fetch aggregation statistics for the payment dashboard cards
- */
-export const getPaymentStats = async () => {
-  const now = new Date();
-  
-  // Calculate start of today (UTC midnight based on local server calendar)
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  
-  // Calculate start of current month
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+const toIdStrings = (values) =>
+  [...new Set(values.filter(Boolean).map((v) => String(v)))];
 
-  const stats = await Payment.aggregate([
-    {
-      $facet: {
-        totalPayments: [{ $count: "count" }],
-        totalRevenue: [
-          { $match: { paymentStatus: PAYMENT_STATUSES.SUCCESS } },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        recruiterPostingRevenue: [
-          { $match: { paymentStatus: PAYMENT_STATUSES.SUCCESS, moduleType: PAYMENT_MODULES.RECRUITER_POSTING } },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        corporateLaunchpadRevenue: [
-          { $match: { paymentStatus: PAYMENT_STATUSES.SUCCESS, moduleType: PAYMENT_MODULES.CORPORATE_LAUNCHPAD } },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        internshipProgramRevenue: [
-          { $match: { paymentStatus: PAYMENT_STATUSES.SUCCESS, moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM } },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        careerGuidanceRevenue: [
-          { $match: { paymentStatus: PAYMENT_STATUSES.SUCCESS, moduleType: PAYMENT_MODULES.CAREER_GUIDANCE } },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        thisMonthRevenue: [
-          { 
-            $match: { 
-              paymentStatus: PAYMENT_STATUSES.SUCCESS, 
-              paymentDate: { $gte: startOfMonth } 
-            } 
-          },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ],
-        asOfTodayRevenue: [
-          { 
-            $match: { 
-              paymentStatus: PAYMENT_STATUSES.SUCCESS, 
-              paymentDate: { $gte: startOfToday } 
-            } 
-          },
-          { $group: { _id: null, total: { $sum: "$amount" } } }
-        ]
-      }
-    }
-  ]);
-
-  const result = stats[0] || {};
-
-  return {
-    totalPayments: result.totalPayments?.[0]?.count || 0,
-    totalRevenue: result.totalRevenue?.[0]?.total || 0,
-    recruiterPostingRevenue: result.recruiterPostingRevenue?.[0]?.total || 0,
-    corporateLaunchpadRevenue: result.corporateLaunchpadRevenue?.[0]?.total || 0,
-    internshipProgramRevenue: result.internshipProgramRevenue?.[0]?.total || 0,
-    careerGuidanceRevenue: result.careerGuidanceRevenue?.[0]?.total || 0,
-    thisMonthRevenue: result.thisMonthRevenue?.[0]?.total || 0,
-    asOfTodayRevenue: result.asOfTodayRevenue?.[0]?.total || 0
-  };
+const indexById = (docs, key = "_id") => {
+  const map = new Map();
+  for (const doc of docs) {
+    if (doc?.[key]) map.set(String(doc[key]), doc);
+  }
+  return map;
 };
 
 /**
- * Helper to escape special regex characters to prevent regex injection and ReDoS vulnerabilities
+ * Fetches online Payment documents plus Corporate Launchpad offline installment entries,
+ * batch-resolving linked User, Candidate, Recruiter, CareerGuidance, Enrollment, and Opportunity records.
  */
-const escapeRegex = (string) => {
-  return string.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, String.raw`\$&`);
-};
-
-/**
- * Build payment filter query based on parameters
- */
-const buildPaymentQuery = ({ search, status, moduleType, startDate, endDate }) => {
-  const query = {};
-
-  if (search) {
-    const escapedSearch = escapeRegex(search);
-    query.$or = [
-      { payerName: { $regex: escapedSearch, $options: "i" } },
-      { payerEmail: { $regex: escapedSearch, $options: "i" } },
-      { payerMobile: { $regex: escapedSearch, $options: "i" } },
-      { uniqueId: { $regex: escapedSearch, $options: "i" } },
-      { transactionId: { $regex: escapedSearch, $options: "i" } },
-    ];
-  }
-
-  if (status) {
-    query.paymentStatus = status.toUpperCase();
-  }
-
-  if (moduleType) {
-    query.moduleType = moduleType;
-  }
-
-  if (startDate || endDate) {
-    query.paymentDate = {};
-    if (startDate) {
-      query.paymentDate.$gte = new Date(startDate);
-    }
-    if (endDate) {
-      const end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
-      query.paymentDate.$lte = end;
-    }
-  }
-
-  return query;
-};
-
-/**
- * Query paginated list of payments based on filters and search queries
- */
-export const findPayments = async ({
-  search,
-  status,
-  moduleType,
-  startDate,
-  endDate,
-  page = 1,
-  limit = 10,
-}) => {
-  const skip = (page - 1) * limit;
-  const query = buildPaymentQuery({ search, status, moduleType, startDate, endDate });
-
-  const [payments, totalRecords] = await Promise.all([
-    Payment.find(query)
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
+export const loadAllEnrichedPayments = async () => {
+  const [onlinePayments, offlineEnrollments] = await Promise.all([
+    Payment.find({}).sort({ paymentDate: -1, createdAt: -1 }).lean(),
+    LaunchpadEnrollment.find({ "payments.0": { $exists: true } })
+      .select("_id enrollmentId candidateId completedAt createdAt payments")
       .lean(),
-    Payment.countDocuments(query),
   ]);
 
-  return {
-    payments,
-    totalRecords,
+  const userIds = toIdStrings(onlinePayments.map((p) => p.userId));
+  const candidateRefIds = toIdStrings([
+    ...onlinePayments
+      .filter((p) =>
+        [PAYMENT_MODULES.CORPORATE_LAUNCHPAD, PAYMENT_MODULES.INTERNSHIP_PROGRAM].includes(p.moduleType)
+      )
+      .map((p) => p.referenceId),
+    ...offlineEnrollments.map((e) => e.candidateId),
+  ]);
+  const careerGuidanceIds = toIdStrings(
+    onlinePayments
+      .filter((p) => p.moduleType === PAYMENT_MODULES.CAREER_GUIDANCE)
+      .map((p) => p.referenceId)
+  );
+  const jobIds = toIdStrings(
+    onlinePayments
+      .filter((p) => p.moduleType === PAYMENT_MODULES.JOB || p.moduleType === PAYMENT_MODULES.RECRUITER_POSTING)
+      .map((p) => p.referenceId)
+  );
+  const internshipIds = toIdStrings(
+    onlinePayments
+      .filter((p) => p.moduleType === PAYMENT_MODULES.INTERNSHIP || p.moduleType === PAYMENT_MODULES.RECRUITER_POSTING)
+      .map((p) => p.referenceId)
+  );
+
+  const [
+    candidates,
+    recruitersFromUsers,
+    careerGuidances,
+    jobs,
+    internships,
+    launchpadEnrollments,
+  ] = await Promise.all([
+    Candidate.find({
+      $or: [
+        ...(userIds.length ? [{ userId: { $in: userIds } }] : []),
+        ...(candidateRefIds.length ? [{ _id: { $in: candidateRefIds } }] : []),
+      ],
+    })
+      .select("_id userId firstName lastName uniqueId personal.contactNumber personal.whatsappNumber")
+      .lean(),
+    userIds.length
+      ? Recruiter.find({ userId: { $in: userIds } })
+          .select("_id userId firstName lastName companyName personalEmail companyEmail contactNumber whatsappNumber")
+          .lean()
+      : [],
+    careerGuidanceIds.length
+      ? CareerGuidance.find({ _id: { $in: careerGuidanceIds } })
+          .select("_id candidateId fullName emailAddress mobileNumber planId planDuration paymentDate")
+          .lean()
+      : [],
+    jobIds.length
+      ? Job.find({ _id: { $in: jobIds } })
+          .select("_id recruiterId applicationEndDate")
+          .lean()
+      : [],
+    internshipIds.length
+      ? Internship.find({ _id: { $in: internshipIds } })
+          .select("_id recruiterId applicationDeadline")
+          .lean()
+      : [],
+    candidateRefIds.length
+      ? LaunchpadEnrollment.find({ candidateId: { $in: candidateRefIds } })
+          .select("_id enrollmentId candidateId completedAt")
+          .lean()
+      : [],
+  ]);
+
+  const oppRecruiterIds = toIdStrings([
+    ...jobs.map((j) => j.recruiterId),
+    ...internships.map((i) => i.recruiterId),
+  ]);
+  const extraRecruiters = oppRecruiterIds.length
+    ? await Recruiter.find({ _id: { $in: oppRecruiterIds } })
+        .select("_id userId firstName lastName companyName personalEmail companyEmail contactNumber whatsappNumber")
+        .lean()
+    : [];
+
+  const allUserIdsToFetch = toIdStrings([
+    ...userIds,
+    ...candidates.map((c) => c.userId),
+    ...extraRecruiters.map((r) => r.userId),
+  ]);
+  const users = allUserIdsToFetch.length
+    ? await User.find({ _id: { $in: allUserIdsToFetch } })
+        .select("_id email uniqueId")
+        .lean()
+    : [];
+
+  const lookups = {
+    usersById: indexById(users),
+    candidatesById: indexById(candidates),
+    candidatesByUserId: indexById(candidates, "userId"),
+    recruitersByUserId: indexById([...recruitersFromUsers, ...extraRecruiters], "userId"),
+    recruitersById: indexById([...recruitersFromUsers, ...extraRecruiters]),
+    careerGuidanceById: indexById(careerGuidances),
+    launchpadByCandidateId: indexById(launchpadEnrollments, "candidateId"),
+    opportunitiesById: indexById([...jobs, ...internships]),
   };
+
+  const normalized = [
+    ...onlinePayments.map((payment) => normalizeOnlinePayment(payment, lookups)),
+    ...offlineEnrollments.flatMap((enrollment) =>
+      (enrollment.payments || [])
+        .filter((entry) => entry && entry.isOffline !== false)
+        .map((entry) => normalizeOfflineLaunchpadEntry(enrollment, entry, lookups))
+    ),
+  ];
+
+  normalized.sort((a, b) => (b.paidAtMs || 0) - (a.paidAtMs || 0));
+  return normalized;
 };
 
 /**
- * Return a Mongoose cursor for streaming payment records (prevents memory OOM issues)
+ * Fetches a single payment record by Payment ObjectId or synthetic Launchpad offline ID ("lp_<enrollId>_<entryId>").
  */
-export const findPaymentsCursor = ({
-  search,
-  status,
-  moduleType,
-  startDate,
-  endDate,
-}) => {
-  const query = buildPaymentQuery({ search, status, moduleType, startDate, endDate });
-  return Payment.find(query).sort({ createdAt: -1 }).cursor();
+export const findEnrichedPaymentById = async (id) => {
+  const idStr = String(id || "").trim();
+  const offlineMatch = /^lp_([0-9a-fA-F]{24})_([0-9a-fA-F]{24})$/.exec(idStr);
+
+  if (!offlineMatch && !mongoose.Types.ObjectId.isValid(idStr)) {
+    return null;
+  }
+
+  const all = await loadAllEnrichedPayments();
+  return all.find((row) => row.id === idStr) || null;
 };
 
-/**
- * Fetch detailed view of a single payment by its ID
- */
-export const findPaymentById = async (id) => {
-  return await Payment.findById(id).lean();
-};
-
-/**
- * Get monthly revenue trends for dashboard visualization
- */
-export const getPaymentTrends = async (months = 6) => {
-  const startDate = new Date();
-  startDate.setMonth(startDate.getMonth() - months);
-
-  const trends = await Payment.aggregate([
-    {
-      $match: {
-        paymentStatus: PAYMENT_STATUSES.SUCCESS,
-        createdAt: { $gte: startDate },
-      },
-    },
-    {
-      $group: {
-        _id: {
-          year: { $year: "$createdAt" },
-          month: { $month: "$createdAt" },
-        },
-        revenue: { $sum: "$amount" },
-        transactions: { $sum: 1 },
-      },
-    },
-    {
-      $sort: { "_id.year": 1, "_id.month": 1 },
-    },
-  ]);
-
-  return trends.map((t) => ({
-    month: `${t._id.year}-${String(t._id.month).padStart(2, "0")}`,
-    revenue: t.revenue,
-    transactions: t.transactions,
-  }));
-};
-
-/**
- * Get payment summary breakdown
- */
-export const getPaymentSummary = async () => {
-  return await getPaymentStats();
-};
+export { PAYMENT_MODULES, PAYMENT_STATUSES };

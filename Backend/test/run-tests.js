@@ -51,3 +51,4 @@ import "./admin-premium-internship-enquiries.test.js";
 import "./internship-enrollment-stage1.test.js";
 import "./internship-enrollment-stage2.test.js";
 import "./admin-vacancy-summary.test.js";
+import "./admin-payment-management.test.js";
