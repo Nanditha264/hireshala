@@ -182,4 +182,4 @@ jobs:
             -Dsonar.test.inclusions=Backend/test/**/*.test.js,Frontend/src/**/*.test.js,Frontend/src/**/*.test.jsx
             -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=true      # Block workflow until SonarCloud Quality Gate status is confirmed
+            -Dsonar.qualitygate.wait=true      
