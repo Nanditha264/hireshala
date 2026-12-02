@@ -1,0 +1,184 @@
+import ApiError from "../../../utils/apiError.util.js";
+
+const MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+/**
+ * Convert a Date or ISO string to YYYY-MM-DD format.
+ */
+export function toIsoDateString(val) {
+  if (!val) return "";
+  const d = val instanceof Date ? val : new Date(val);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Format a Date or YYYY-MM-DD string as "DD Mon YYYY" (or "NA").
+ */
+export function formatDateReadable(val) {
+  const iso = toIsoDateString(val);
+  if (!iso) return "NA";
+  const parts = iso.split("-");
+  if (parts.length !== 3) return iso;
+  const [year, monthStr, day] = parts;
+  const month = MONTH_NAMES[Number.parseInt(monthStr, 10) - 1] || monthStr;
+  return `${day} ${month} ${year}`;
+}
+
+function resolveDisabledPlan() {
+  return {
+    planType: "Disabled",
+    monthlyLimit: 0,
+    applicationLimit: 0,
+    isUnlimitedApplications: false,
+    isQuotaDisabled: true,
+    disabledNote: "Disabled for recruiter",
+    applicationLimitText: "0 / Disabled",
+    customValidityText: "NA",
+    customStatusText: "NA",
+    effectiveCustomStatus: null,
+  };
+}
+
+function resolveDefaultPlan(freePricing) {
+  const defaultFreeLimit = freePricing?.jobPostsPerMonth ?? 5;
+  const defaultAppLimit = freePricing?.applicationsPerJob ?? 50;
+
+  return {
+    planType: "Default",
+    monthlyLimit: defaultFreeLimit,
+    applicationLimit: defaultAppLimit,
+    isUnlimitedApplications: false,
+    isQuotaDisabled: false,
+    disabledNote: "",
+    applicationLimitText: `${defaultAppLimit} / job`,
+    customValidityText: "NA",
+    customStatusText: "NA",
+    effectiveCustomStatus: null,
+  };
+}
+
+function computeEffectiveCustomStatus(cfg, now) {
+  const status = cfg.customStatus || "Active";
+  if (status !== "Active" || !cfg.customValidTo) {
+    return status;
+  }
+
+  const validToEnd = new Date(cfg.customValidTo);
+  validToEnd.setUTCHours(23, 59, 59, 999);
+  return now > validToEnd ? "Expired" : "Active";
+}
+
+function getCustomDisabledNote(effectiveStatus) {
+  if (effectiveStatus === "Expired") return "Custom plan expired";
+  if (effectiveStatus === "Inactive") return "Custom plan inactive";
+  return "";
+}
+
+function resolveCustomPlan(cfg, now) {
+  const effectiveStatus = computeEffectiveCustomStatus(cfg, now);
+  const isActiveCustom = effectiveStatus === "Active";
+  const isUnlimited = cfg.customAppLimitType === "Unlimited";
+  const appNum = Number(cfg.customAppLimitNumber) || 100;
+  const freeLimit = Number(cfg.customFreeLimit) || 10;
+
+  const validFromIso = toIsoDateString(cfg.customValidFrom);
+  const validToIso = toIsoDateString(cfg.customValidTo);
+  const validityText =
+    validFromIso && validToIso
+      ? `${formatDateReadable(validFromIso)} - ${formatDateReadable(validToIso)}`
+      : "NA";
+
+  const activeAppText = isUnlimited
+    ? "Unlimited"
+    : `${appNum.toLocaleString("en-IN")} / job`;
+
+  let applicationLimit = 0;
+  if (isActiveCustom) {
+    applicationLimit = isUnlimited ? null : appNum;
+  }
+
+  return {
+    planType: "Custom",
+    monthlyLimit: isActiveCustom ? freeLimit : 0,
+    applicationLimit,
+    isUnlimitedApplications: isActiveCustom && isUnlimited,
+    isQuotaDisabled: !isActiveCustom,
+    disabledNote: getCustomDisabledNote(effectiveStatus),
+    applicationLimitText: isActiveCustom
+      ? activeAppText
+      : `Paused (${effectiveStatus})`,
+    customValidityText: validityText,
+    customStatusText: effectiveStatus,
+    effectiveCustomStatus: effectiveStatus,
+  };
+}
+
+/**
+ * Compute the effective recruiter plan, monthly free job limit, per-job
+ * application cap, validity text, and status from a Recruiter document
+ * and the global FREE_JOB_POST PricingModel.
+ *
+ * @param {Object} recruiter - Recruiter document or plain object
+ * @param {Object|null} freePricing - PricingModel for FREE_JOB_POST
+ * @param {Date} [now=new Date()]
+ */
+export function getEffectiveRecruiterPlan(
+  recruiter,
+  freePricing,
+  now = new Date()
+) {
+  const cfg = recruiter?.planConfig || {};
+  const planType = cfg.planType || "Default";
+
+  if (planType === "Disabled") {
+    return resolveDisabledPlan();
+  }
+
+  if (planType === "Custom") {
+    return resolveCustomPlan(cfg, now);
+  }
+
+  return resolveDefaultPlan(freePricing);
+}
+
+/**
+ * Enforce monthly free posting quota for non-admin-managed recruiters.
+ * Shared across Job and Internship creation flows.
+ */
+export async function assertMonthlyFreeLimitNotReached({
+  recruiter,
+  freePricing,
+  usedCount,
+}) {
+  const effPlan = getEffectiveRecruiterPlan(recruiter, freePricing);
+
+  if (effPlan.isQuotaDisabled) {
+    const msg =
+      effPlan.planType === "Disabled"
+        ? "Free job posting is disabled for your account. Please choose the Starter plan to post this opportunity."
+        : `Your custom free posting plan is currently ${effPlan.customStatusText.toLowerCase()}. Please choose the Starter plan or contact admin.`;
+    throw new ApiError(403, msg);
+  }
+
+  const freeLimit = effPlan.monthlyLimit;
+  if (usedCount >= freeLimit) {
+    throw new ApiError(
+      403,
+      `Monthly free posting limit reached (${freeLimit}/${freeLimit}). Please choose the Starter plan to post this opportunity.`
+    );
+  }
+}

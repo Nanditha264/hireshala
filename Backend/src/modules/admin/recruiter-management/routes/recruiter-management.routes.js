@@ -9,6 +9,13 @@ import {
 } from "../controllers/recruiter-management.controller.js";
 import { getRecruiterOverviewController } from "../controllers/recruiter-overview.controller.js";
 import { updateRecruiterAccessController } from "../controllers/recruiter-access.controller.js";
+import {
+  getRecruiterPlansController,
+  getRecruiterPlanDetailsController,
+  updateRecruiterPlanController,
+} from "../controllers/recruiter-plan.controller.js";
+import { validate } from "../../../../middlewares/validate.middleware.js";
+import { updateRecruiterPlanSchema } from "../validations/recruiter-plan.validation.js";
 
 import {
   getManagedHrAccountsController,
@@ -40,6 +47,19 @@ router.patch("/managed-hr/accounts/:recruiterId", updateManagedHrAccountControll
 router.delete("/managed-hr/accounts/:recruiterId", disableManagedHrAccountController);
 // Reset password for a managed HR account
 router.post("/managed-hr/accounts/:recruiterId/reset-password", resetManagedHrPasswordController);
+
+/* =========================================================================
+   RECRUITER PLAN MANAGEMENT ENDPOINTS
+   ========================================================================= */
+
+router.get("/plans", authMiddleware, getRecruiterPlansController);
+router.get("/plans/:recruiterId", authMiddleware, getRecruiterPlanDetailsController);
+router.patch(
+  "/plans/:recruiterId",
+  authMiddleware,
+  validate(updateRecruiterPlanSchema),
+  updateRecruiterPlanController
+);
 
 
 /**

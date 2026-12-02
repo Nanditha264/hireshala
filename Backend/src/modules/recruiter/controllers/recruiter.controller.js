@@ -222,7 +222,7 @@ export const getPlans = asyncHandler(async (req, res) => {
   const Recruiter = (await import("../models/recruiter.model.js")).default;
   const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
   const recruiter = req.user?.id
-    ? await Recruiter.findOne({ userId: req.user.id }).select("isAdminManaged")
+    ? await Recruiter.findOne({ userId: req.user.id }).select("isAdminManaged planConfig")
     : null;
 
   const isManaged = recruiter?.isAdminManaged === true;
@@ -257,9 +257,14 @@ export const getPlans = asyncHandler(async (req, res) => {
     PricingModel.findOne({ key: "PAID_JOB_POST" }),
   ]);
 
-  const freePosts = freePricing?.jobPostsPerMonth ?? 5;
+  const { getEffectiveRecruiterPlan } = await import("../helper/recruiterPlan.helper.js");
+  const effPlan = getEffectiveRecruiterPlan(recruiter, freePricing);
+
+  const freePosts = effPlan.monthlyLimit;
   const freeVisibility = freePricing?.postLiveDuration ?? 30;
-  const freeApps = freePricing?.applicationsPerJob ?? 50;
+  const freeApps = effPlan.isUnlimitedApplications
+    ? "unlimited"
+    : effPlan.applicationLimit;
 
   const starterPrice = paidPricing?.price ?? 2999;
   const starterVisibility = paidPricing?.visibilityDuration ?? 30;
@@ -322,7 +327,9 @@ export const getQuota = asyncHandler(async (req, res) => {
   const Recruiter = (await import("../models/recruiter.model.js")).default;
   const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
 
-  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select("_id isAdminManaged deletedOpportunities");
+  const recruiter = await Recruiter.findOne({ userId: req.user.id }).select(
+    "_id isAdminManaged deletedOpportunities planConfig"
+  );
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -374,16 +381,24 @@ export const getQuota = asyncHandler(async (req, res) => {
     PricingModel.findOne({ key: "PAID_JOB_POST" }),
   ]);
 
-  const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
-  const freeApps = freePricing?.applicationsPerJob ?? 50;
+  const { getEffectiveRecruiterPlan } = await import("../helper/recruiterPlan.helper.js");
+  const effPlan = getEffectiveRecruiterPlan(recruiter, freePricing);
+
+  const freeLimit = effPlan.monthlyLimit;
+  const freeApps = effPlan.isUnlimitedApplications
+    ? "unlimited"
+    : effPlan.applicationLimit;
   const paidPriceNum = paidPricing?.price ?? 2999;
   const paidPriceStr = `₹${Number(paidPriceNum).toLocaleString("en-IN")}`;
 
   const quota = {
     total: freeLimit,
-    used: Math.min(freeLimit, usedCount),
+    used: freeLimit > 0 ? Math.min(freeLimit, usedCount) : usedCount,
     remaining: Math.max(0, freeLimit - usedCount),
     appsPerPost: freeApps,
+    planType: effPlan.planType,
+    isQuotaDisabled: effPlan.isQuotaDisabled,
+    disabledNote: effPlan.disabledNote,
     paidPrice: paidPriceStr,
     premiumPrice: paidPriceStr,
     month: now.getMonth(),

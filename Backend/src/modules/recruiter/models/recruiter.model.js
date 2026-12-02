@@ -237,6 +237,45 @@ const recruiterSchema = new mongoose.Schema(
       type: [{ deletedAt: { type: Date, default: Date.now } }],
       default: [],
     },
+
+    // ==========================================
+    // RECRUITER PLAN & QUOTA CONFIGURATION
+    // ==========================================
+    planConfig: {
+      planType: {
+        type: String,
+        enum: ["Default", "Custom", "Disabled"],
+        default: "Default",
+      },
+      customFreeLimit: {
+        type: Number,
+        min: 1,
+        default: 10,
+      },
+      customAppLimitType: {
+        type: String,
+        enum: ["Number", "Unlimited"],
+        default: "Number",
+      },
+      customAppLimitNumber: {
+        type: Number,
+        min: 1,
+        default: 100,
+      },
+      customValidFrom: {
+        type: Date,
+        default: null,
+      },
+      customValidTo: {
+        type: Date,
+        default: null,
+      },
+      customStatus: {
+        type: String,
+        enum: ["Active", "Expired", "Inactive"],
+        default: "Active",
+      },
+    },
   },
   {
     timestamps: true,
