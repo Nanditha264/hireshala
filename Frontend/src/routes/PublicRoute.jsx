@@ -8,6 +8,9 @@ import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 
 const CollageTpo = lazy(() => import("../pages/landing_page/collage&tpo/CollageTpo"));
+const GrievanceRedressal = lazy(() => import("../pages/landing_page/GrievanceRedressal/GrievanceRedressal"));
+const PrivacyPolicy = lazy(() => import("../pages/landing_page/PrivacyPolicy/PrivacyPolicy"));
+const TermsAndServices = lazy(() => import("../pages/landing_page/TermsAndServices/TermsAndServices"));
 
 // Helper Guard to redirect logged-in users away from landing pages directly to their portal
 const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
@@ -179,9 +182,9 @@ const PublicRoute = () => {
             element={<PublicRouteGuard element={<CollageTpo />} targetType="dashboard" />}
           />
 
-          <Route path="/grievance-redressal" element={<div>grievance-redressal</div>} />
-          <Route path="/privacy-policy" element={<div>privacy-policy</div>} />
-          <Route path="/terms&services" element={<div>terms&services</div>} />
+          <Route path="/grievance-redressal" element={<GrievanceRedressal />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms&services" element={<TermsAndServices />} />
 
           <Route
             path="/premium"

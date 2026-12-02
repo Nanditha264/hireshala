@@ -149,7 +149,9 @@ export default function Footer() {
                               <Link
                                 to={link.to}
                                 onClick={(e) => handleLinkClick(e, link.to)}
-                                className="inline-block transition-colors hover:text-yellow-400"
+                                className={`inline-block transition-colors hover:text-yellow-400 ${
+  col.title === "Resources" ? "underline underline-offset-4" : ""
+}`}
                               >
                                 {link.label}
                               </Link>
@@ -245,7 +247,9 @@ export default function Footer() {
                         <Link
                           to={link.to}
                           onClick={(e) => handleLinkClick(e, link.to)}
-                          className="inline-block transition-colors hover:text-white"
+                          className={`inline-block transition-colors hover:text-white ${
+  col.title === "Resources" ? "underline underline-offset-4" : ""
+}`}
                         >
                           {link.label}
                         </Link>

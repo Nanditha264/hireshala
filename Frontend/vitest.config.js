@@ -23,6 +23,11 @@ export default defineConfig({
       "src/components/Common_ui/Select/**",
 "src/pages/admin/InternshipProgramEnrollments/**",
 "src/services/admin/internship-program-enrollments.js",
+      "src/pages/landing_page/GrievanceRedressal/**",
+      "src/pages/landing_page/PrivacyPolicy/**",
+      "src/pages/landing_page/TermsAndServices/**",
+      "src/components/layout/Footer/Footer.jsx",
+      "src/routes/PublicRoute.jsx",
 
     ],
       exclude: [
