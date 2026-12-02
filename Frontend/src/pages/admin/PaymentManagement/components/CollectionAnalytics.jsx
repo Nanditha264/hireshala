@@ -1,17 +1,23 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { getPaymentAnalytics } from "../../../../services/admin/payment-management";
 import {
-  mockTransactions,
-  serviceFilters,
-  computeTrendData,
-  computeRevenueByService,
+  SERVICE_FILTERS,
   formatCurrency,
   formatDayMonth,
-  currentSystemYear,
-} from "../data/mockPaymentData";
+} from "../data/paymentHelpers";
+
+const DEFAULT_REVENUE_SERVICES = [
+  { service: "Corporate Launchpad", successfulPayments: 0, totalCollected: 0, formattedCollected: "₹0", percentage: 0, color: "#2563EB" },
+  { service: "Internship Program", successfulPayments: 0, totalCollected: 0, formattedCollected: "₹0", percentage: 0, color: "#10B981" },
+  { service: "Premium Opportunities", successfulPayments: 0, totalCollected: 0, formattedCollected: "₹0", percentage: 0, color: "#8B5CF6" },
+  { service: "Recruiter Job Post", successfulPayments: 0, totalCollected: 0, formattedCollected: "₹0", percentage: 0, color: "#F59E0B" },
+  { service: "Career Support", successfulPayments: 0, totalCollected: 0, formattedCollected: "₹0", percentage: 0, color: "#06B6D4" },
+];
 
 const CollectionAnalytics = ({
   selectedService: propService = "All",
   onServiceChange,
+  refreshKey = 0,
 }) => {
   const [localService, setLocalService] = useState("All");
   const selectedService = onServiceChange ? propService : localService;
@@ -19,11 +25,47 @@ const CollectionAnalytics = ({
   const [timeFilter, setTimeFilter] = useState("Week");
   const [revenueTimeFilter, setRevenueTimeFilter] = useState("Yearly");
 
-  // Dynamic Date Labels
+  const requestKey = `${timeFilter}|${revenueTimeFilter}|${selectedService}|${refreshKey}`;
+  const [analyticsState, setAnalyticsState] = useState({
+    key: "",
+    trends: [],
+    revenueByService: DEFAULT_REVENUE_SERVICES,
+  });
+
+  useEffect(() => {
+    let active = true;
+    const run = async () => {
+      const res = await getPaymentAnalytics({
+        trendPeriod: timeFilter,
+        revenuePeriod: revenueTimeFilter,
+        service: selectedService,
+      });
+      if (!active) return;
+      const data = res?.data?.data;
+      setAnalyticsState({
+        key: requestKey,
+        trends: res?.success && Array.isArray(data?.trends) ? data.trends : [],
+        revenueByService:
+          res?.success && Array.isArray(data?.revenueByService) && data.revenueByService.length > 0
+            ? data.revenueByService
+            : DEFAULT_REVENUE_SERVICES,
+      });
+    };
+
+    void run();
+
+    return () => {
+      active = false;
+    };
+  }, [timeFilter, revenueTimeFilter, selectedService, refreshKey, requestKey]);
+
+  const isLoading = analyticsState.key !== requestKey;
+  const { trends: trendData, revenueByService } = analyticsState;
+
   const dynamicDateLabels = useMemo(() => {
     const now = new Date();
     const todayLabel = formatDayMonth(now);
-    const y = currentSystemYear || now.getFullYear();
+    const y = now.getFullYear();
     const weekStart = new Date(now);
     weekStart.setDate(now.getDate() - 6);
     const weekStartLabel = formatDayMonth(weekStart);
@@ -39,21 +81,14 @@ const CollectionAnalytics = ({
     };
   }, []);
 
-  // 1. Dynamic Trend Data for Collection Trend Graph
-  const trendData = useMemo(() => {
-    return computeTrendData(mockTransactions, timeFilter, selectedService);
-  }, [timeFilter, selectedService]);
-
-  // Dynamic scale ceiling for the chart
   const maxTrendAmount = useMemo(() => {
-    const maxVal = Math.max(...trendData.map((d) => d.amount), 0);
+    const maxVal = Math.max(...trendData.map((d) => Number(d.amount) || 0), 0);
     if (maxVal <= 0) return 50000;
     const order = Math.pow(10, Math.floor(Math.log10(maxVal)));
     const rounded = Math.ceil(maxVal / order) * order;
     return Math.max(rounded, 10000);
   }, [trendData]);
 
-  // Dynamic Y-axis 5 ticks
   const yAxisTicks = useMemo(() => {
     const step = maxTrendAmount / 4;
     return [
@@ -65,37 +100,30 @@ const CollectionAnalytics = ({
     ];
   }, [maxTrendAmount]);
 
-  // 2. Dynamic Revenue by Service breakdown
-  const dynamicRevenueList = useMemo(() => {
-    return computeRevenueByService(mockTransactions, revenueTimeFilter);
-  }, [revenueTimeFilter]);
-
   const totalCollectedPeriod = useMemo(() => {
-    const sum = dynamicRevenueList.reduce(
-      (acc, s) => acc + (s.totalCollected || 0),
-      0
-    );
+    const sum = revenueByService.reduce((acc, s) => acc + (Number(s.totalCollected) || 0), 0);
     return formatCurrency(sum);
-  }, [dynamicRevenueList]);
+  }, [revenueByService]);
 
-  // SVG Donut calculation
   const radius = 64;
   const circumference = 2 * Math.PI * radius;
   const donutSlices = useMemo(() => {
-    return dynamicRevenueList.reduce(
+    return revenueByService.reduce(
       (acc, slice) => {
+        const pct = Number(slice.percentage) || 0;
         const offset = -((acc.runningPercent / 100) * circumference);
         acc.items.push({
           ...slice,
-          strokeDasharray: `${(slice.percentage / 100) * circumference} ${circumference}`,
+          percentage: pct,
+          strokeDasharray: `${(pct / 100) * circumference} ${circumference}`,
           strokeDashoffset: offset,
         });
-        acc.runningPercent += slice.percentage;
+        acc.runningPercent += pct;
         return acc;
       },
       { items: [], runningPercent: 0 }
     ).items;
-  }, [dynamicRevenueList, circumference]);
+  }, [revenueByService, circumference]);
 
   const isYearly = timeFilter.toLowerCase().includes("year");
   const isMonth = timeFilter.toLowerCase().includes("month");
@@ -103,7 +131,6 @@ const CollectionAnalytics = ({
 
   return (
     <div className="space-y-6 pt-2 font-['Inter',sans-serif]">
-      {/* Section Header */}
       <div>
         <h2 className="text-base sm:text-lg font-medium text-slate-700">
           Collection Analytics
@@ -113,9 +140,8 @@ const CollectionAnalytics = ({
         </p>
       </div>
 
-      {/* ROW 1: Visual Charts (Collection Trend Bar Chart & Revenue Donut Chart) */}
+      {/* ROW 1: Collection Trend Bar Chart & Summary Table */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Collection Trend (Left Card, 7 Cols) */}
         <div className="lg:col-span-7 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3.5">
@@ -136,7 +162,6 @@ const CollectionAnalytics = ({
                 </p>
               </div>
 
-              {/* Time filter buttons: Today, Week, Month, Year */}
               <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
                 <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px]">
                   {[
@@ -146,16 +171,16 @@ const CollectionAnalytics = ({
                     { id: "Year", label: "Year" },
                   ].map((t) => {
                     const isActive = timeFilter.toLowerCase() === t.id.toLowerCase();
-
                     return (
                       <button
                         key={t.id}
                         type="button"
                         onClick={() => setTimeFilter(t.id)}
-                        className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${isActive
-                          ? "bg-white text-blue-600 shadow-2xs font-medium"
-                          : "text-slate-500 hover:text-slate-700 font-normal"
-                          }`}
+                        className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-white text-blue-600 shadow-2xs font-medium"
+                            : "text-slate-500 hover:text-slate-700 font-normal"
+                        }`}
                       >
                         {t.label}
                       </button>
@@ -165,24 +190,23 @@ const CollectionAnalytics = ({
               </div>
             </div>
 
-            {/* Service filter pill tags */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-hide mb-5">
-              {serviceFilters.map((s) => (
+              {SERVICE_FILTERS.map((s) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setSelectedService(s)}
-                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-normal transition-all whitespace-nowrap cursor-pointer ${selectedService === s
-                    ? "bg-blue-600 text-white shadow-2xs font-medium"
-                    : "bg-slate-100 text-slate-500 hover:bg-slate-200/70"
-                    }`}
+                  className={`px-2.5 py-0.5 rounded-lg text-[11px] font-normal transition-all whitespace-nowrap cursor-pointer ${
+                    selectedService === s
+                      ? "bg-blue-600 text-white shadow-2xs font-medium"
+                      : "bg-slate-100 text-slate-500 hover:bg-slate-200/70"
+                  }`}
                 >
                   {s}
                 </button>
               ))}
             </div>
 
-            {/* Legend */}
             <div className="flex items-center gap-4 text-[11px] text-slate-400 mb-2 font-normal">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-xs bg-[#2563EB]" />
@@ -190,36 +214,32 @@ const CollectionAnalytics = ({
               </span>
             </div>
 
-            {/* Dynamic Bar Chart with Explicit Pixel Heights */}
             <div className="relative h-60 pt-4 pb-5">
-              {/* Y-Axis lines */}
               <div className="absolute inset-0 flex flex-col justify-between pointer-events-none text-[9px] text-slate-400 pb-5 pr-1 font-normal">
                 {yAxisTicks.map((tick, i) => (
                   <div
                     key={i}
-                    className={`flex items-center w-full border-b ${i === 4 ? "border-slate-300" : "border-slate-100"
-                      } pb-0.5`}
+                    className={`flex items-center w-full border-b ${
+                      i === 4 ? "border-slate-300" : "border-slate-100"
+                    } pb-0.5`}
                   >
                     <span className="w-12 text-left shrink-0">{tick}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Dynamic Bars Container */}
               <div className="h-full flex items-end justify-around pl-14 pr-2 pb-1 relative z-10">
                 {trendData.map((item) => {
                   const maxBarHeightPx = 155;
+                  const amt = Number(item.amount) || 0;
                   const barHeightPx =
-                    maxTrendAmount > 0
-                      ? Math.round((item.amount / maxTrendAmount) * maxBarHeightPx)
-                      : 0;
+                    maxTrendAmount > 0 ? Math.round((amt / maxTrendAmount) * maxBarHeightPx) : 0;
 
                   return (
                     <div
                       key={item.dayLabel}
                       className="h-full flex flex-col justify-end items-center group relative cursor-pointer"
                     >
-                      {/* Tooltip on Hover */}
                       <div className="opacity-0 group-hover:opacity-100 transition-all duration-150 absolute -top-11 bg-slate-900 text-white text-[10px] py-1 px-2.5 rounded-md shadow-lg pointer-events-none whitespace-nowrap z-30 font-normal">
                         <div className="font-medium text-blue-200">
                           {item.date || item.dayLabel}
@@ -227,7 +247,7 @@ const CollectionAnalytics = ({
                         <div>
                           Collection:{" "}
                           <span className="font-medium text-white">
-                            {item.formatted}
+                            {item.formatted || formatCurrency(amt)}
                           </span>
                         </div>
                         <div className="text-[9px] text-slate-300">
@@ -235,20 +255,18 @@ const CollectionAnalytics = ({
                         </div>
                       </div>
 
-                      {/* Bar Graphic with explicit PIXEL HEIGHT and solid/gradient background */}
                       <div
                         style={{
-                          height: `${item.amount > 0 ? Math.max(12, barHeightPx) : 4}px`,
+                          height: `${amt > 0 ? Math.max(12, barHeightPx) : 4}px`,
                           width: isYearly ? "54px" : isMonth ? "18px" : isToday ? "44px" : "36px",
                           background:
-                            item.amount > 0
+                            amt > 0
                               ? "linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%)"
                               : "#E2E8F0",
                         }}
                         className="rounded-t-md transition-all duration-300 group-hover:brightness-110 shadow-xs shrink-0"
                       />
 
-                      {/* X-Axis Label */}
                       <span className="text-slate-500 font-normal mt-1.5 whitespace-nowrap text-[10px]">
                         {item.dayLabel}
                       </span>
@@ -260,11 +278,13 @@ const CollectionAnalytics = ({
           </div>
 
           <p className="text-[10px] text-slate-400 mt-4 pt-2.5 border-t border-slate-100 font-normal">
-            Dynamic analytics computed live across confirmed transactions.
+            {isLoading
+              ? "Loading live analytics..."
+              : "Analytics computed live across confirmed transactions."}
           </p>
         </div>
 
-        {/* Dynamic Transaction Summary Table (5 Cols - paired with Collection Trend) */}
+        {/* Transaction Summary Table */}
         <div className="lg:col-span-5 bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="border-b border-slate-100 pb-2.5 mb-3.5">
@@ -286,7 +306,7 @@ const CollectionAnalytics = ({
                     ? dynamicDateLabels.summaryMonth
                     : isYearly
                       ? dynamicDateLabels.summaryYear
-                      : "7 Last Days Transaction Summary"}
+                      : "Last 7 Days Transaction Summary"}
               </h3>
             </div>
 
@@ -300,20 +320,27 @@ const CollectionAnalytics = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-normal text-slate-600">
-                  {[...trendData].reverse().map((row) => (
-                    <tr
-                      key={row.date || row.dayLabel}
-                      className="hover:bg-slate-50/50"
-                    >
-                      <td className="py-2 px-2.5 text-slate-700 font-normal whitespace-nowrap">
-                        {row.date || row.dayLabel}
-                      </td>
-                      <td className="py-2 px-2.5 text-center text-slate-500 font-normal">{row.count}</td>
-                      <td className="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap">
-                        {row.formatted}
+                  {trendData.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="py-6 text-center text-slate-400">
+                        {isLoading ? "Loading summary..." : "No confirmed transactions in this period."}
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    [...trendData].reverse().map((row) => (
+                      <tr key={row.date || row.dayLabel} className="hover:bg-slate-50/50">
+                        <td className="py-2 px-2.5 text-slate-700 font-normal whitespace-nowrap">
+                          {row.date || row.dayLabel}
+                        </td>
+                        <td className="py-2 px-2.5 text-center text-slate-500 font-normal">
+                          {row.count}
+                        </td>
+                        <td className="py-2 px-2.5 text-right font-medium text-slate-700 whitespace-nowrap">
+                          {row.formatted || formatCurrency(row.amount)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -325,10 +352,9 @@ const CollectionAnalytics = ({
         </div>
       </div>
 
-      {/* ROW 2: Unified Revenue by Service Card (Donut Chart + Progress Bars Breakdown in one single card) */}
+      {/* ROW 2: Revenue by Service Donut + Breakdown */}
       <div className="bg-white rounded-xl border border-slate-200/70 shadow-2xs p-4 sm:p-5 flex flex-col justify-between">
         <div>
-          {/* Card Header with unified Time Range Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3 mb-4">
             <div>
               <h3 className="text-sm sm:text-base font-medium text-slate-700">
@@ -339,7 +365,6 @@ const CollectionAnalytics = ({
               </p>
             </div>
 
-            {/* Time Range Filter: Today, this week, this month, this yearly */}
             <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200/70 text-[11px] self-start sm:self-auto">
               {[
                 { id: "Today", label: "Today" },
@@ -355,10 +380,11 @@ const CollectionAnalytics = ({
                     key={tab.id}
                     type="button"
                     onClick={() => setRevenueTimeFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${isActive
-                      ? "bg-white text-blue-600 shadow-2xs font-medium"
-                      : "text-slate-500 hover:text-slate-700 font-normal"
-                      }`}
+                    className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                      isActive
+                        ? "bg-white text-blue-600 shadow-2xs font-medium"
+                        : "text-slate-500 hover:text-slate-700 font-normal"
+                    }`}
                   >
                     {tab.label}
                   </button>
@@ -367,16 +393,10 @@ const CollectionAnalytics = ({
             </div>
           </div>
 
-          {/* Unified Body: Donut on Left (5 Cols) + Progress Bars on Right (7 Cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center py-2">
-            {/* Left: Donut Chart + Total in Center + Legend */}
             <div className="lg:col-span-5 flex flex-col sm:flex-row items-center justify-center gap-5 lg:border-r lg:border-slate-100 lg:pr-6">
-              {/* SVG Donut */}
               <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
-                <svg
-                  className="w-full h-full -rotate-90 transform"
-                  viewBox="0 0 160 160"
-                >
+                <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 160 160">
                   <circle
                     cx="80"
                     cy="80"
@@ -385,12 +405,11 @@ const CollectionAnalytics = ({
                     strokeWidth="18"
                     fill="transparent"
                   />
-                  {donutSlices.map((slice, i) => {
+                  {donutSlices.map((slice) => {
                     if (slice.percentage <= 0) return null;
-
                     return (
                       <circle
-                        key={i}
+                        key={slice.service}
                         cx="80"
                         cy="80"
                         r={radius}
@@ -405,7 +424,6 @@ const CollectionAnalytics = ({
                   })}
                 </svg>
 
-                {/* Center Text */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
                   <span className="text-sm sm:text-base font-medium text-slate-700 tracking-tight">
                     {totalCollectedPeriod}
@@ -416,9 +434,8 @@ const CollectionAnalytics = ({
                 </div>
               </div>
 
-              {/* Legend List */}
               <div className="space-y-2 text-[11px] w-full sm:w-auto font-normal">
-                {dynamicRevenueList.map((item) => (
+                {revenueByService.map((item) => (
                   <div key={item.service} className="flex items-center gap-2">
                     <span
                       className="w-2 h-2 rounded-full shrink-0"
@@ -435,9 +452,8 @@ const CollectionAnalytics = ({
               </div>
             </div>
 
-            {/* Right: Detailed Progress Bars Breakdown List */}
             <div className="lg:col-span-7 space-y-3.5">
-              {dynamicRevenueList.map((item) => (
+              {revenueByService.map((item) => (
                 <div
                   key={item.service}
                   className="grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-2.5 items-center"
@@ -465,7 +481,7 @@ const CollectionAnalytics = ({
 
                   <div className="md:col-span-3 text-left md:text-right">
                     <span className="text-[11px] font-medium text-slate-700 block">
-                      {item.formattedCollected}
+                      {item.formattedCollected || formatCurrency(item.totalCollected)}
                     </span>
                     <span className="text-[10px] text-slate-400 font-normal">
                       {item.percentage}% of total
@@ -477,14 +493,11 @@ const CollectionAnalytics = ({
           </div>
         </div>
 
-        {/* Footer */}
         <div className="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-normal">
           <span>{revenueTimeFilter} distribution & totals</span>
           <span>Successful payments only</span>
         </div>
       </div>
-
-
     </div>
   );
 };

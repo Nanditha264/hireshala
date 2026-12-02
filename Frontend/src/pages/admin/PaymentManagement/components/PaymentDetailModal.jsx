@@ -1,68 +1,93 @@
-import { X, Download, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { X, Download, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { downloadPaymentReceipt } from "../../../../services/admin/payment-management";
 
-const PaymentDetailModal = ({ isOpen, onClose, transaction }) => {
-  if (!isOpen || !transaction) return null;
-
-  const handleDownload = () => {
-    const content = `
-HIRESHALA TRANSACTION RECEIPT
-====================================
+const buildLocalReceiptText = (transaction) => `==================================================
+              HIRESHALA PAYMENT RECEIPT
+==================================================
 S.No                : ${transaction.sNo || 1}
-HS Unique ID        : ${transaction.uniqueId}
-Transaction ID      : ${transaction.transactionId}
-Transaction Mode    : ${transaction.mode}
-UTR Number          : ${transaction.utrNo || "N/A"}
-Candidate Name      : ${transaction.name}
-Email Address       : ${transaction.email}
-Mobile Number       : ${transaction.mobile}
-Payment Date/Time   : ${transaction.date} ${transaction.time || ""}
-Service Enrolled    : ${transaction.enrollment}
-Service Expiry Date : ${transaction.expiryDate || "N/A"}
-Payment Status      : ${transaction.status}
+HS Unique ID        : ${transaction.uniqueId || "—"}
+Transaction ID      : ${transaction.transactionId || "—"}
+Transaction Mode    : ${transaction.mode || "—"}
+UTR Number          : ${transaction.utrNo || "—"}
+Candidate Name      : ${transaction.name || "—"}
+Email Address       : ${transaction.email || "—"}
+Mobile Number       : ${transaction.mobile || "—"}
+Payment Date/Time   : ${transaction.date || "—"} ${transaction.time || ""}
+Service Enrolled    : ${transaction.enrollment || "—"}
+Service Expiry Date : ${transaction.expiryDate || "—"}
+Payment Status      : ${transaction.status || "—"}
 Amount Collected    : ${transaction.amount || "₹0"}
-====================================
-HireShala Payment Management Demo Receipt
+==================================================
+Thank you for choosing HireShala!
+==================================================
 `;
 
+const getStatusBadge = (status) => {
+  const normalized = String(status || "").toLowerCase();
+  if (normalized === "success" || normalized === "payment done") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        <CheckCircle2 className="w-3.5 h-3.5" /> Success
+      </span>
+    );
+  }
+  if (normalized === "failed") {
+    return (
+      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+        <XCircle className="w-3.5 h-3.5" /> Failed
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+      <Clock className="w-3.5 h-3.5" /> Pending
+    </span>
+  );
+};
+
+const PaymentDetailModal = ({ isOpen, onClose, transaction }) => {
+  const [downloading, setDownloading] = useState(false);
+
+  if (!isOpen || !transaction) return null;
+
+  const handleDownload = async () => {
+    const filename = `Receipt_${transaction.uniqueId || "HS"}_${transaction.transactionId || "TXN"}.txt`;
+    if (transaction.id) {
+      setDownloading(true);
+      const res = await downloadPaymentReceipt(transaction.id, filename);
+      setDownloading(false);
+      if (res?.success) return;
+    }
+
+    const content = buildLocalReceiptText(transaction);
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `Receipt_${transaction.uniqueId}_${transaction.transactionId}.txt`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
-  const getStatusBadge = (status) => {
-    if (status === "Success" || status === "Payment Done") {
-      return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <CheckCircle2 className="w-3.5 h-3.5" /> Success
-        </span>
-      );
-    }
-
-
-  };
-
   const detailsList = [
     { label: "S.No", value: transaction.sNo || 1 },
-    { label: "HS Unique ID", value: transaction.uniqueId, isBold: true },
-    { label: "Transaction ID", value: transaction.transactionId, isMono: true },
-    { label: "Candidate Name", value: transaction.name, isBold: true },
-    { label: "Email Address", value: transaction.email },
-    { label: "Mobile Number", value: transaction.mobile },
-    { label: "Service Name", value: transaction.enrollment, isBold: true },
-    { label: "Amount", value: transaction.amount, isBold: true, highlight: true },
-    { label: "Payment Method", value: transaction.mode },
-    { label: "UTR Number", value: transaction.utrNo || "N/A", isMono: true },
+    { label: "HS Unique ID", value: transaction.uniqueId || "—", isBold: true },
+    { label: "Transaction ID", value: transaction.transactionId || "—", isMono: true },
+    { label: "Candidate Name", value: transaction.name || "—", isBold: true },
+    { label: "Email Address", value: transaction.email || "—" },
+    { label: "Mobile Number", value: transaction.mobile || "—" },
+    { label: "Service Name", value: transaction.enrollment || "—", isBold: true },
+    { label: "Amount", value: transaction.amount || "₹0", isBold: true, highlight: true },
+    { label: "Payment Method", value: transaction.mode || "—" },
+    { label: "UTR Number", value: transaction.utrNo || "—", isMono: true },
     {
       label: "Payment Date",
-      value: `${transaction.date} ${transaction.time || ""}`.trim(),
+      value: `${transaction.date || "—"} ${transaction.time || ""}`.trim(),
     },
-    { label: "Service Expiry", value: transaction.expiryDate || "N/A" },
+    { label: "Service Expiry", value: transaction.expiryDate || "—" },
     {
       label: "Payment Status",
       customRender: getStatusBadge(transaction.status),
@@ -94,6 +119,7 @@ HireShala Payment Management Demo Receipt
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close modal button"
             className="w-7 h-7 rounded-lg flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -147,10 +173,11 @@ HireShala Payment Management Demo Receipt
           <button
             type="button"
             onClick={handleDownload}
-            className="flex-1 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 px-3 text-xs font-normal text-white flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+            disabled={downloading}
+            className="flex-1 h-9 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 px-3 text-xs font-normal text-white flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Download Receipt
+            {downloading ? "Downloading..." : "Download Receipt"}
           </button>
         </div>
       </div>
