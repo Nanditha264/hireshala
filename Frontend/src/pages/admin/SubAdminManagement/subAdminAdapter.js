@@ -37,17 +37,51 @@ const formatDateOnly = (value) => {
   return Number.isNaN(dt.getTime()) ? "" : dt.toISOString().slice(0, 10);
 };
 
-const isDateInPast = (expiryDate) => {
-  if (!expiryDate) return false;
-  const str = String(expiryDate).trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
-    const todayIso = new Date().toISOString().slice(0, 10);
-    return str < todayIso;
+const padDateUnit = (value) => String(value).padStart(2, "0");
+
+/**
+ * Parse and convert an expiry date using browser local end-of-day semantics:
+ * a selected YYYY-MM-DD date is valid through 23:59:59.999 local time.
+ */
+export function convertExpiryDate(value) {
+  if (value === null || value === undefined) {
+    return { iso: null, dateOnly: "", isExpired: false, valid: true };
   }
-  const dt = new Date(str);
-  if (Number.isNaN(dt.getTime())) return false;
-  return dt.getTime() < Date.now();
-};
+  const str = String(value).trim();
+  if (!str) {
+    return { iso: null, dateOnly: "", isExpired: false, valid: true };
+  }
+
+  let dt;
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  if (dateOnlyMatch) {
+    const y = Number(dateOnlyMatch[1]);
+    const m = Number(dateOnlyMatch[2]);
+    const d = Number(dateOnlyMatch[3]);
+    dt = new Date(y, m - 1, d, 23, 59, 59, 999);
+    if (
+      Number.isNaN(dt.getTime()) ||
+      dt.getFullYear() !== y ||
+      dt.getMonth() !== m - 1 ||
+      dt.getDate() !== d
+    ) {
+      return { iso: null, dateOnly: "", isExpired: false, valid: false };
+    }
+  } else {
+    dt = new Date(str);
+    if (Number.isNaN(dt.getTime())) {
+      return { iso: null, dateOnly: "", isExpired: false, valid: false };
+    }
+  }
+
+  const dateOnly = `${dt.getFullYear()}-${padDateUnit(dt.getMonth() + 1)}-${padDateUnit(dt.getDate())}`;
+  return {
+    iso: dt.toISOString(),
+    dateOnly,
+    isExpired: dt.getTime() <= Date.now(),
+    valid: true,
+  };
+}
 
 // TODO: Backend supports "create" and "delete" actions, which have no UI control yet.
 const uiPermToBackendActions = (perm) => {
@@ -160,7 +194,8 @@ export function uiPermissionsToApi(uiPermissions = {}, rawPermissions = []) {
  */
 export function adaptSubAdminFromApi(item = {}) {
   const expiryDate = item.expiryDate ?? null;
-  const expired = isDateInPast(expiryDate);
+  const expiry = convertExpiryDate(expiryDate);
+  const expired = expiry.isExpired;
   const isActive = Boolean(item.isActive);
 
   let status = "Inactive";
@@ -188,7 +223,7 @@ export function adaptSubAdminFromApi(item = {}) {
     role: item.role?.name || "",
     roleId: item.role?.id || item.role?._id || "",
     createdAt: formatDateOnly(item.createdAt),
-    date: formatDateOnly(expiryDate),
+    date: expiry.dateOnly,
     isActive,
     status,
     lastLogin: item.lastLogin || null,
@@ -203,18 +238,27 @@ export function adaptSubAdminFromApi(item = {}) {
  * Always includes the full `permissions` array so edits do not reset backend permissions to [].
  */
 export function adaptSubAdminToApi(formData = {}, mode = "create") {
+  const expiry = convertExpiryDate(formData.expiryDate);
+  if (!expiry.valid) {
+    throw new Error("Invalid expiry date.");
+  }
+
+  const permissions = uiPermissionsToApi(
+    formData.permissions,
+    mode === "edit" ? formData.rawPermissions : []
+  );
+
+  if (mode === "create" && permissions.length === 0) {
+    throw new Error("At least one module permission is required.");
+  }
+
   const payload = {
     fullName: formData.fullName?.trim() || "",
     email: formData.email?.trim() || "",
     roleId: formData.roleId || "",
-    expiryDate: formData.expiryDate
-      ? new Date(`${formData.expiryDate}T00:00:00.000Z`).toISOString()
-      : null,
+    expiryDate: expiry.iso,
     isActive: formData.accountStatus === "Active",
-    permissions: uiPermissionsToApi(
-      formData.permissions,
-      mode === "edit" ? formData.rawPermissions : []
-    ),
+    permissions,
   };
 
   // TODO: mobile has no backend field, so formData.mobile is omitted from the payload.
@@ -233,9 +277,18 @@ export function adaptSubAdminToApi(formData = {}, mode = "create") {
 export function adaptStatsFromApi(statsPayload = {}) {
   const active = Number(statsPayload?.activeSubAdmins) || 0;
   const inactive = Number(statsPayload?.inactiveSubAdmins) || 0;
+  const rawTotal = statsPayload?.totalSubAdmins;
+  const parsedTotal = Number(rawTotal);
+  const total =
+    rawTotal !== undefined &&
+    rawTotal !== null &&
+    rawTotal !== "" &&
+    Number.isFinite(parsedTotal)
+      ? parsedTotal
+      : active + inactive;
 
   return {
-    total: active + inactive,
+    total,
     active,
     inactive,
     totalRoles: Number(statsPayload?.totalRoles) || 0,

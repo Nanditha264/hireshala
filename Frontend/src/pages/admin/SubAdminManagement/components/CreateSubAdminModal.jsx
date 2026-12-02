@@ -6,6 +6,7 @@ import {
   computeAccessSummary,
   normalizePermissions,
 } from "../subAdminModules";
+import { FRONTEND_TO_BACKEND_MODULE_MAP } from "../subAdminAdapter";
 
 const formatIsoToDisplay = (iso) => {
   if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "";
@@ -270,6 +271,64 @@ const PermissionRow = memo(function PermissionRow({
   );
 });
 
+const validatePasswordFields = (password, confirmPassword, isEdit, errors) => {
+  if (isEdit && !password) return;
+  if (!password) {
+    errors.password = "Password is required";
+  } else if (password.length < 8 || password.length > 128) {
+    errors.password = "Password must be between 8 and 128 characters";
+  }
+  if (!confirmPassword && !isEdit) {
+    errors.confirmPassword = "Confirm password is required";
+  } else if (password !== confirmPassword) {
+    errors.confirmPassword = "Passwords do not match";
+  }
+};
+
+const hasSelectedSupportedPermission = (permissions) =>
+  Object.entries(permissions).some(
+    ([moduleId, perm]) =>
+      Boolean(FRONTEND_TO_BACKEND_MODULE_MAP[moduleId]) &&
+      Boolean(perm?.page || perm?.view || perm?.edit)
+  );
+
+const validateSubAdminForm = (formData, permissions, isEdit) => {
+  const errors = {};
+  const trimmedName = formData.fullName.trim();
+  if (!trimmedName) {
+    errors.fullName = "Full name is required";
+  } else if (trimmedName.length < 2 || trimmedName.length > 120) {
+    errors.fullName = "Full name must be between 2 and 120 characters";
+  }
+
+  if (!formData.email.trim()) {
+    errors.email = "Email ID is required";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    errors.email = "Please enter a valid email address";
+  }
+
+  if (!formData.roleId) {
+    errors.roleId = "Role is required";
+  }
+
+  validatePasswordFields(
+    formData.password,
+    formData.confirmPassword,
+    isEdit,
+    errors
+  );
+
+  if (!formData.expiryDate) {
+    errors.expiryDate = "Expiry date is required";
+  }
+
+  if (!isEdit && !hasSelectedSupportedPermission(permissions)) {
+    errors.permissions = "Please select at least one supported module permission";
+  }
+
+  return errors;
+};
+
 export default function CreateSubAdminModal({
   isOpen = true,
   mode = "create",
@@ -290,7 +349,6 @@ export default function CreateSubAdminModal({
     return {
       fullName: initialData?.name || "",
       email: initialData?.email || "",
-      mobile: initialData?.mobile || "",
       roleId: initialData?.roleId || matchedRole?.id || "",
       password: "",
       confirmPassword: "",
@@ -349,6 +407,7 @@ export default function CreateSubAdminModal({
         },
       };
     });
+    setErrors((prev) => (prev.permissions ? { ...prev, permissions: "" } : prev));
   }, []);
 
   const handleTogglePermissionField = useCallback((moduleId, field) => {
@@ -367,6 +426,7 @@ export default function CreateSubAdminModal({
         },
       };
     });
+    setErrors((prev) => (prev.permissions ? { ...prev, permissions: "" } : prev));
   }, []);
 
   const handleSetAllPermissions = useCallback((grantAll) => {
@@ -375,38 +435,14 @@ export default function CreateSubAdminModal({
       updated[mod.id] = { page: grantAll, view: grantAll, edit: grantAll };
     });
     setPermissions(updated);
+    setErrors((prev) => (prev.permissions ? { ...prev, permissions: "" } : prev));
   }, []);
 
   const handleSubmit = async (e) => {
     e?.preventDefault();
     if (isSubmitting) return;
-    const newErrors = {};
 
-    if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
-    if (!formData.email.trim()) {
-      newErrors.email = "Email ID is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
-    }
-    if (!formData.roleId) newErrors.roleId = "Role is required";
-
-    if (!isEdit || formData.password) {
-      if (!formData.password) {
-        newErrors.password = "Password is required";
-      } else if (formData.password.length < 8) {
-        newErrors.password = "Password must be at least 8 characters";
-      }
-      if (!formData.confirmPassword && !isEdit) {
-        newErrors.confirmPassword = "Confirm password is required";
-      } else if (formData.password !== formData.confirmPassword) {
-        newErrors.confirmPassword = "Passwords do not match";
-      }
-    }
-
-    if (!formData.expiryDate) {
-      newErrors.expiryDate = "Expiry date is required";
-    }
-
+    const newErrors = validateSubAdminForm(formData, permissions, isEdit);
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -497,15 +533,7 @@ export default function CreateSubAdminModal({
               />
             </FormField>
 
-            <FormField label="Mobile Number" error={errors.mobile}>
-              <input
-                type="tel"
-                value={formData.mobile}
-                onChange={(e) => handleChange("mobile", e.target.value)}
-                placeholder="Enter mobile number"
-                className={getInputClass(errors.mobile)}
-              />
-            </FormField>
+            {/* TODO: Mobile Number hidden until backend supports a mobile field. */}
 
             <FormField label="Role" required error={errors.roleId}>
               <select
@@ -682,6 +710,11 @@ export default function CreateSubAdminModal({
             {selectedPagesCount} pages selected • {viewAccessCount} view access •{" "}
             {editAccessCount} edit access
           </div>
+          {errors.permissions && (
+            <p className="text-[11.5px] text-rose-500 mt-1.5">
+              {errors.permissions}
+            </p>
+          )}
         </div>
 
         <button type="submit" className="hidden" />

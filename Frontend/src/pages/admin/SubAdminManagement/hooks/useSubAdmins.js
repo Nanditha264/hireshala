@@ -20,6 +20,9 @@ const DEFAULT_STATS = {
   inactive: 0,
 };
 
+const clampPageSize = (size) =>
+  Math.min(100, Math.max(1, Number(size) || 10));
+
 export function useSubAdmins() {
   const [adminsList, setAdminsList] = useState([]);
   const [stats, setStats] = useState(DEFAULT_STATS);
@@ -38,7 +41,7 @@ export function useSubAdmins() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Debounce search input before hitting backend (TODO: backend searches fullName only)
+  // Debounce search input before hitting backend
   useEffect(() => {
     const trimmed = searchTerm.trim();
     if (trimmed === debouncedSearch) return undefined;
@@ -102,7 +105,7 @@ export function useSubAdmins() {
 
       const queryParams = {
         page: currentPage,
-        limit: rowsPerPage,
+        limit: clampPageSize(rowsPerPage),
       };
       if (debouncedSearch) {
         queryParams.search = debouncedSearch;
@@ -164,12 +167,19 @@ export function useSubAdmins() {
   }, []);
 
   const handleRowsPerPageChange = useCallback((nextSize) => {
-    setRowsPerPage(nextSize);
+    setRowsPerPage(clampPageSize(nextSize));
     setCurrentPage(1);
   }, []);
 
   const saveSubAdmin = useCallback(async (savedData, mode = "create") => {
-    const payload = adaptSubAdminToApi(savedData, mode);
+    let payload;
+    try {
+      payload = adaptSubAdminToApi(savedData, mode);
+    } catch (err) {
+      toast.error(err?.message || "Invalid sub-admin form data.");
+      return false;
+    }
+
     const isEdit = mode === "edit" && Boolean(savedData?.id);
 
     const res = isEdit

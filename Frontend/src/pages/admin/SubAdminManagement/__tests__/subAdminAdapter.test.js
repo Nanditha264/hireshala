@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  convertExpiryDate,
   apiPermissionsToUi,
   uiPermissionsToApi,
   adaptSubAdminFromApi,
@@ -88,6 +89,25 @@ describe('adaptSubAdminFromApi', () => {
       expiryDate: '2020-05-10',
     });
 
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const todayLocalStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const todayEndOfDayIso = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23,
+      59,
+      59,
+      999
+    ).toISOString();
+
+    const sameDayResult = adaptSubAdminFromApi({
+      id: 'sub-4b',
+      isActive: true,
+      expiryDate: todayEndOfDayIso,
+    });
+
     expect(pastIsoResult.isActive).toBe(true);
     expect(pastIsoResult.status).toBe('Expired');
     expect(pastIsoResult.date).toBe('2020-01-01');
@@ -95,6 +115,9 @@ describe('adaptSubAdminFromApi', () => {
     expect(pastDateOnlyResult.isActive).toBe(false);
     expect(pastDateOnlyResult.status).toBe('Expired');
     expect(pastDateOnlyResult.date).toBe('2020-05-10');
+
+    expect(sameDayResult.status).toBe('Active');
+    expect(sameDayResult.date).toBe(todayLocalStr);
   });
 
   it('handles null and invalid expiryDate values', () => {
@@ -170,7 +193,7 @@ describe('adaptSubAdminToApi', () => {
       fullName: 'Priya Nair',
       email: 'priya@example.com',
       roleId: 'role-1',
-      expiryDate: '2030-05-20T00:00:00.000Z',
+      expiryDate: new Date(2030, 4, 20, 23, 59, 59, 999).toISOString(),
       isActive: true,
       password: 'Password@123',
       confirmPassword: 'Password@123',
@@ -248,7 +271,7 @@ describe('adaptSubAdminToApi', () => {
     expect(payload.confirmPassword).toBe('NewPassword@123');
   });
 
-  it('throws RangeError on invalid expiryDate in current implementation', () => {
+  it('throws validation Error on invalid expiryDate, rollover calendar date, and empty create permissions', () => {
     expect(() =>
       adaptSubAdminToApi(
         {
@@ -257,16 +280,78 @@ describe('adaptSubAdminToApi', () => {
           roleId: 'role-1',
           expiryDate: 'not-a-date',
           accountStatus: 'Active',
+          permissions: { dashboard: { page: true, view: true, edit: false } },
+        },
+        'create'
+      )
+    ).toThrow('Invalid expiry date.');
+
+    expect(() =>
+      adaptSubAdminToApi(
+        {
+          fullName: 'Test User',
+          email: 'test@example.com',
+          roleId: 'role-1',
+          expiryDate: '2026-02-30',
+          accountStatus: 'Active',
+          permissions: { dashboard: { page: true, view: true, edit: false } },
+        },
+        'create'
+      )
+    ).toThrow('Invalid expiry date.');
+
+    expect(() =>
+      adaptSubAdminToApi(
+        {
+          fullName: 'Test User',
+          email: 'test@example.com',
+          roleId: 'role-1',
+          expiryDate: '2030-05-20',
+          accountStatus: 'Active',
           permissions: createEmptyPermissions(),
         },
         'create'
       )
-    ).toThrow(RangeError);
+    ).toThrow('At least one module permission is required.');
+  });
+
+  it('convertExpiryDate converts YYYY-MM-DD to local end-of-day ISO and round-trips to local dateOnly', () => {
+    const converted = convertExpiryDate('2030-05-20');
+    expect(converted).toEqual({
+      iso: new Date(2030, 4, 20, 23, 59, 59, 999).toISOString(),
+      dateOnly: '2030-05-20',
+      isExpired: false,
+      valid: true,
+    });
+    expect(convertExpiryDate(converted.iso).dateOnly).toBe('2030-05-20');
+    expect(convertExpiryDate('')).toEqual({
+      iso: null,
+      dateOnly: '',
+      isExpired: false,
+      valid: true,
+    });
+    expect(convertExpiryDate('bad-date').valid).toBe(false);
   });
 });
 
 describe('adaptStatsFromApi', () => {
-  it('computes total from activeSubAdmins + inactiveSubAdmins and maps numeric fields', () => {
+  it('prefers totalSubAdmins when provided and falls back to active + inactive', () => {
+    expect(
+      adaptStatsFromApi({
+        totalSubAdmins: 12,
+        activeSubAdmins: 7,
+        inactiveSubAdmins: 3,
+        totalRoles: 4,
+        totalPermissionAssignments: 28,
+      })
+    ).toEqual({
+      total: 12,
+      active: 7,
+      inactive: 3,
+      totalRoles: 4,
+      totalPermissionAssignments: 28,
+    });
+
     expect(
       adaptStatsFromApi({
         activeSubAdmins: 7,

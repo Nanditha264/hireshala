@@ -338,6 +338,7 @@ export default function SubAdminManagement() {
           totalPages={totalPages}
           totalItems={totalItems}
           rowsPerPage={rowsPerPage}
+          pageSizeOptions={[10, 25, 50, 100]}
           onPageChange={setCurrentPage}
           onRowsPerPageChange={handleRowsPerPageChange}
         />

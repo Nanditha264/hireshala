@@ -34,6 +34,12 @@ export default defineConfig({
       "src/pages/landing_page/TermsAndServices/**",
       "src/components/layout/Footer/Footer.jsx",
       "src/routes/PublicRoute.jsx",
+      "src/pages/admin/SubAdminManagement/**",
+      "src/utils/helper/roleUtils.js",
+      "src/routes/authUtils.js",
+      "src/services/admin/admin-auth.js",
+      "src/utils/privateApi.js",
+      "src/routes/AdminRoute.jsx",
 
     ],
       exclude: [

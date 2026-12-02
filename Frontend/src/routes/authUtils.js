@@ -1,4 +1,5 @@
 import { tokenStorage } from "../utils/helper/tokenStorage";
+import { normalizeRole } from "../utils/helper/roleUtils";
 
 /**
  * Validates whether the token is a structurally valid JWT
@@ -123,7 +124,7 @@ export const getRoleDashboard = (role) => {
   if (activeRole === "candidate" || activeRole === "student") {
     return "/student/dashboard";
   }
-  if (activeRole === "admin" || activeRole === "sub-admin") {
+  if (activeRole === "admin" || normalizeRole(activeRole) === "subadmin") {
     return "/admin/dashboard";
   }
   return null;
@@ -145,8 +146,13 @@ export const hasRequiredRole = (allowedRoles) => {
   }
 
   const rolesArray = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
-  const userRoleLower = String(userRole).toLowerCase();
-  const allowedLower = rolesArray.map((r) => String(r).toLowerCase());
-  
+  const userRoleLower =
+    normalizeRole(userRole) === "subadmin"
+      ? "subadmin"
+      : String(userRole).toLowerCase();
+  const allowedLower = rolesArray.map((r) =>
+    normalizeRole(r) === "subadmin" ? "subadmin" : String(r).toLowerCase()
+  );
+
   return allowedLower.includes(userRoleLower);
 };

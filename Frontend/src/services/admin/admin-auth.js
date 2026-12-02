@@ -5,6 +5,7 @@ import {
   safeSetItem,
 } from "../../utils/helper/storageHelper";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
+import { normalizeRole } from "../../utils/helper/roleUtils";
 
 /**
  * Helper to extract user role from API response or JWT
@@ -47,7 +48,7 @@ export async function adminLogin({ email, password }) {
       const isAllowedAdminRole =
         detectedRole === "" ||
         detectedRole === "admin" ||
-        detectedRole === "sub-admin" ||
+        normalizeRole(detectedRole) === "subadmin" ||
         detectedRole === "super-admin";
 
       if (!isAllowedAdminRole) {

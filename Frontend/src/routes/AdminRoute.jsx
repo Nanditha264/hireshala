@@ -49,7 +49,7 @@ const AdminRouter = () => {
         element={
           <ProtectedRoute
             redirectTo={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
-            allowedRoles={["admin", "sub-admin", "super-admin"]}
+            allowedRoles={["admin", "sub-admin", "subadmin", "super-admin"]}
           />
         }
       >
