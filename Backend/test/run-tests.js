@@ -1,4 +1,4 @@
-﻿import "./swagger.test.js";
+import "./swagger.test.js";
 import "./job.validation.test.js";
 import "./notification.validation.test.js";
 import "./offer.validation.test.js";
@@ -44,6 +44,7 @@ import "./company-service-helpers.test.js";
 import "./deleted-opportunities.test.js";
 import "./deleted-opportunities-wiring.test.js";
 import "./admin-manager-management.test.js";
+import "./manager-portal-auth.test.js";
 import "./candidate-management.test.js";
 import "./payment.service.test.js";
 import "./launchpad-enrollment.test.js";

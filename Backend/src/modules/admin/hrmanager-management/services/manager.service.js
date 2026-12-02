@@ -203,8 +203,8 @@ const getTargetHistory = async (options = {}) => {
   return getTargetHistoryRepo(options);
 };
 
-const getHrJobPosts = async (hrId) => {
-  return getHrJobPostsRepo(hrId);
+const getHrJobPosts = async (hrId, options = {}) => {
+  return getHrJobPostsRepo(hrId, options);
 };
 
 export default {
