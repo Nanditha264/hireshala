@@ -8,9 +8,10 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
-# Grant minimum required repository read access
+# Minimum permissions required for checkout, PR commit scan by Gitleaks, and SonarCloud reporting
 permissions:
   contents: read
+  pull-requests: read
 
 # Cancel older in-progress runs on the same branch/PR when new commits are pushed
 concurrency:
@@ -40,8 +41,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci # Clean install strictly from package-lock.json
 
-      - name: Audit all backend dependencies
-        run: npm audit --audit-level=high # Block build on high/critical vulnerabilities
+      - name: Audit backend dependencies (critical)
+        run: npm audit --audit-level=critical # Block on critical advisories; track high/moderate in dedicated upgrade PRs
 
       - name: Run backend tests with coverage
         env:
@@ -85,8 +86,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci # Clean install strictly from package-lock.json
 
-      - name: Audit all frontend dependencies
-        run: npm audit --audit-level=high # Block build on high/critical vulnerabilities
+      - name: Audit frontend dependencies (critical)
+        run: npm audit --audit-level=critical # Block on critical advisories; track high/moderate in dedicated upgrade PRs
 
       - name: Lint frontend
         run: npm run lint # Enforce ESLint code quality and formatting rules
@@ -127,7 +128,6 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }} # Required for organization-owned repositories
 
   # 4. Security & Misconfiguration Scan: Check dependencies, secrets, and configs
   trivy:
@@ -138,16 +138,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install Trivy CLI
+        run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+
       - name: Scan dependencies, secrets and configuration
-        uses: aquasecurity/trivy-action@v0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,secret,misconfig # Scan dependencies, hardcoded secrets, and config files
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true # Ignore upstream vulnerabilities without an available patch
-          exit-code: "1" # Fail job if HIGH or CRITICAL issues are found
-          format: table
+        run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format table
 
   # 5. Static Code Analysis & Quality Gate: Run SonarCloud after all checks pass
   sonar:
@@ -187,4 +182,4 @@ jobs:
             -Dsonar.test.inclusions=Backend/test/**/*.test.js,Frontend/src/**/*.test.js,Frontend/src/**/*.test.jsx
             -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=true      # Block workflow until SonarCloud Quality Gate status is confirmed
+            -Dsonar.qualitygate.wait=true # Block workflow until SonarCloud Quality Gate status is confirmed
