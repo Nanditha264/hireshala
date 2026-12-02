@@ -34,6 +34,7 @@ import "./admin-recruiter-access.test.js";
 import "./premium-program-pricing.test.js";
 import "./admin-job-applicants.test.js";
 import "./admin-internship-applicants.test.js";
+import "./admin-selected-students.test.js";
 import "./company-lookup-by-name.test.js";
 import "./company-fill-missing.test.js";
 import "./company-admin-dedupe.test.js";
