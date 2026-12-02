@@ -40,6 +40,8 @@ function CardCarouselSection({
   items,
   type,
   isSidebarOpen,
+  isLoading = false,
+  error = null,
 }) {
   // Same columns / gap / card styling the internships page uses
   const { gridCols, gridGap, cardFix } = getOpportunityGridConfig(isSidebarOpen);
@@ -73,7 +75,16 @@ function CardCarouselSection({
         </p>
       </div>
 
-      {safeItems.length === 0 ? (
+      {isLoading ? (
+        <div aria-label={`Loading ${opportunityLabel}`} className="w-full bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl p-6 sm:p-8 animate-pulse text-center">
+          <p className="text-[14px] font-semibold text-[#64748B]">Loading {opportunityLabel}...</p>
+        </div>
+      ) : error ? (
+        <div role="alert" className="w-full bg-red-50/30 border border-red-100 rounded-2xl p-6 sm:p-8 text-center">
+          <p className="text-[14px] font-semibold text-[#334155]">Unable to load {opportunityLabel}</p>
+          <p className="text-[12px] text-[#64748B] mt-1">{error}</p>
+        </div>
+      ) : safeItems.length === 0 ? (
         <div className="w-full bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center my-2">
           <div className="w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center mb-2.5">
             <Briefcase className="w-5 h-5 text-[#2563EB]" />
@@ -139,8 +150,8 @@ export default function StudentPostLoginDashboard() {
   // Validate token on component mount
   useTokenValidation();
 
-  const { allJobs } = useJobs();
-  const { allInternships } = useInternships();
+  const { allJobs, isLoading: jobsLoading, error: jobsError } = useJobs();
+  const { allInternships, isLoading: internshipsLoading, error: internshipsError } = useInternships();
 
   const activeJobs = useMemo(() => {
     return (Array.isArray(allJobs) ? allJobs : []).filter((j) => !isDeadlineExpired(j));
@@ -295,6 +306,8 @@ useEffect(() => {
           items={candidateInternships}
           type="internship"
           isSidebarOpen={isSidebarOpen}
+          isLoading={internshipsLoading}
+          error={internshipsError}
         />
       </div>
 
@@ -307,6 +320,8 @@ useEffect(() => {
           items={candidateJobs}
           type="job"
           isSidebarOpen={isSidebarOpen}
+          isLoading={jobsLoading}
+          error={jobsError}
         />
       </div>
 
@@ -319,6 +334,8 @@ useEffect(() => {
           items={candidateManaged}
           type="managed"
           isSidebarOpen={isSidebarOpen}
+          isLoading={jobsLoading || internshipsLoading}
+          error={jobsError || internshipsError || null}
         />
       </div>
 

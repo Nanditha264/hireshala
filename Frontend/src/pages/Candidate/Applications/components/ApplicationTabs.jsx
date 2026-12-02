@@ -7,6 +7,7 @@ const ApplicationTabs = ({
   activeTab: controlledActiveTab,
   setActiveTab: controlledSetActiveTab,
   isLoading = false,
+  error = null,
 }) => {
   const [internalActiveTab, setInternalActiveTab] = useState("all");
   const activeTab = controlledActiveTab !== undefined ? controlledActiveTab : internalActiveTab;
@@ -82,7 +83,7 @@ const ApplicationTabs = ({
             POSITIONS APPLIED
           </h2>
           <span className="inline-flex items-center rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 font-hanken max-sm:text-[11px]">
-            {filteredApplications.length} TOTAL
+            {isLoading ? "LOADING..." : error ? "UNAVAILABLE" : `${filteredApplications.length} TOTAL`}
           </span>
         </div>
 
@@ -114,6 +115,7 @@ const ApplicationTabs = ({
           applications={filteredApplications}
           activeTab={activeTab}
           isLoading={isLoading}
+          error={error}
         />
       </div>
     </div>

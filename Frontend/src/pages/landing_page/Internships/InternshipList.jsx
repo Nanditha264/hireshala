@@ -13,6 +13,7 @@ export default function InternshipList() {
     visibleInternships,
     filteredCount,
     isLoading,
+    error,
     hasMore,
     isLoadingMore,
     loadMore,
@@ -59,6 +60,7 @@ export default function InternshipList() {
           items={filteredCount === 0 && !isLoading ? [] : visibleInternships}
           type="internship"
           isLoading={isLoading}
+          error={error}
           isLoadingMore={isLoadingMore}
           hasMore={hasMore}
           sentryRef={sentryRef}

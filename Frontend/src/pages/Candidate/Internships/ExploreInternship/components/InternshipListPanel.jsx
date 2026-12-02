@@ -1,11 +1,30 @@
 import InternshipCard from "./InternshipCard";
 
-export default function InternshipListPanel({ items = [], selectedId, onSelect }) {
+export default function InternshipListPanel({ items = [], selectedId, onSelect, isLoading = false, error = null }) {
   const handleSelect = (id) => {
     if (onSelect) onSelect(id);
   };
 
   if (!Array.isArray(items)) return null;
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-2.5 w-full lg:h-full lg:min-h-0" aria-label="Loading opportunities">
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-8 text-center animate-pulse">
+          <p className="text-sm font-semibold text-slate-500">Loading opportunities...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="bg-white rounded-2xl border border-red-100 p-8 text-center">
+        <p className="text-sm font-semibold text-slate-700">Unable to load opportunities</p>
+        <p className="text-xs text-slate-500 mt-1">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2.5 w-full lg:h-full lg:min-h-0">

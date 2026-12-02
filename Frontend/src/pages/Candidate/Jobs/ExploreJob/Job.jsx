@@ -4,7 +4,7 @@ import { useJobs } from "../../../../features/jobs/hooks/useJobs";
 import { isDeadlineExpired, isManagedOpportunity } from "../../../../utils/helper/opportunityFormatter";
 
 export default function Job() {
-  const { allJobs } = useJobs();
+  const { allJobs, isLoading, error } = useJobs();
   const rawItemsToDisplay = Array.isArray(allJobs)
     ? allJobs.filter((item) => !isDeadlineExpired(item))
     : [];
@@ -14,6 +14,8 @@ export default function Job() {
     <OpportunityBrowse
       type="job"
       items={itemsToDisplay}
+      isLoading={isLoading}
+      error={error}
       filters={JOB_FILTERS}
       navigatePath="/student/opportunities/job"
       searchFields={["title", "company", "location", "workMode", "experience", "compensation", "package"]}

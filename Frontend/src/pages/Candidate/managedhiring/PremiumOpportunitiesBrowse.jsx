@@ -14,8 +14,8 @@ const MANAGED_FILTERS = [
 ];
 
 export default function PremiumOpportunitiesBrowse() {
-  const { allJobs } = useJobs({ excludeManaged: false });
-  const { allInternships } = useInternships({ excludeManaged: false });
+  const { allJobs, isLoading: jobsLoading, error: jobsError } = useJobs({ excludeManaged: false });
+  const { allInternships, isLoading: internshipsLoading, error: internshipsError } = useInternships({ excludeManaged: false });
 
   const managedItems = useMemo(() => {
     const jobsList = Array.isArray(allJobs) ? allJobs : [];
@@ -48,6 +48,8 @@ export default function PremiumOpportunitiesBrowse() {
     <OpportunityBrowse
       type="all"
       items={managedItems}
+      isLoading={jobsLoading || internshipsLoading}
+      error={jobsError || internshipsError || null}
       filters={MANAGED_FILTERS}
       navigatePath="/student/premium-opportunities"
       searchFields={[

@@ -20,6 +20,8 @@ export default function StudentOpportunityListPage({
   heroComponent,
   type,
   items,
+  isLoading,
+  error,
   isLoadingMore,
   hasMore,
   loadMore,
@@ -74,6 +76,8 @@ export default function StudentOpportunityListPage({
               <OpportunityGrid
                 items={items}
                 type={type}
+                isLoading={isLoading}
+                error={error}
                 isLoadingMore={isLoadingMore}
                 gridCols={gridCols}
                 gridGap={gridGap}

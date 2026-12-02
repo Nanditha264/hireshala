@@ -74,6 +74,8 @@ function HorizontalScrollRow({ children, label = "Scrollable opportunity list" }
 export default function OpportunityGrid({
   items = [],
   type = "internship",
+  isLoading = false,
+  error = null,
   isLoadingMore = false,
   gridCols = "",
   gridGap = "",
@@ -89,6 +91,25 @@ export default function OpportunityGrid({
     location?.pathname?.includes("managed");
 
   const allowBanner = showBannerProp && !isPremiumPage;
+  if (isLoading) {
+    return (
+      <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Loading opportunities">
+        {SKELETON_KEYS.map((key) => (
+          <SkeletonCard key={key} />
+        ))}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="flex flex-col items-center justify-center py-12 px-4 sm:py-16 sm:px-6 lg:py-20 bg-white border border-red-100 rounded-2xl text-center">
+        <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-800 mb-1">Unable to load opportunities</h3>
+        <p className="text-slate-500 text-[13px] sm:text-sm max-w-sm">{error}</p>
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 sm:py-16 sm:px-6 lg:py-20 bg-white border border-[#E9F2FF] rounded-2xl text-center">

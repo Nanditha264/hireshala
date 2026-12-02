@@ -13,6 +13,7 @@ export default function JobsList() {
     visibleJobs,
     filteredCount,
     isLoading,
+    error,
     hasMore,
     isLoadingMore,
     loadMore,
@@ -58,6 +59,7 @@ export default function JobsList() {
           items={filteredCount === 0 && !isLoading ? [] : visibleJobs}
           type="job"
           isLoading={isLoading}
+          error={error}
           isLoadingMore={isLoadingMore}
           hasMore={hasMore}
           sentryRef={sentryRef}

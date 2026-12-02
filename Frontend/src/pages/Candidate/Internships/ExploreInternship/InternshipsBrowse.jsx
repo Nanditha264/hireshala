@@ -4,7 +4,7 @@ import { useInternships } from "../../../../features/internships/hooks/useIntern
 import { isDeadlineExpired, isManagedOpportunity } from "../../../../utils/helper/opportunityFormatter";
 
 export default function InternshipsBrowse() {
-  const { allInternships } = useInternships();
+  const { allInternships, isLoading, error } = useInternships();
   const rawItemsToDisplay = Array.isArray(allInternships)
     ? allInternships.filter((item) => !isDeadlineExpired(item))
     : [];
@@ -14,6 +14,8 @@ export default function InternshipsBrowse() {
     <OpportunityBrowse
       type="internship"
       items={itemsToDisplay}
+      isLoading={isLoading}
+      error={error}
       filters={FILTERS}
       navigatePath="/student/opportunities/internship"
       heroTitle="Discover Opportunities That Match Your Goals!"

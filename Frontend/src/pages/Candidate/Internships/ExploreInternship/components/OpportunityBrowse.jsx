@@ -302,6 +302,8 @@ const buildDetailedInternshipItem = (item, selected) => {
 export default function OpportunityBrowse({
   type = "internship",
   items = [],
+  isLoading = false,
+  error = null,
   filters = [],
   navigatePath,
   searchFields = ["title", "company", "location", "workMode"],
@@ -688,6 +690,8 @@ export default function OpportunityBrowse({
             <InternshipListPanel
               type={type}
               items={displayItems}
+              isLoading={isLoading}
+              error={error}
               selectedId={selected?._id || selected?.id || detailedItem?._id || detailedItem?.id}
               onSelect={handleSelect}
             />

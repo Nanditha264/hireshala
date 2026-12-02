@@ -1,9 +1,27 @@
 import { useNavigate } from "react-router-dom";
 import ApplicationTable from "./ApplicationTable";
 import { FolderSearch, ArrowRight } from "lucide-react";
+import Loader from "../../../../components/Common_ui/Loader/Loader";
 
-const ApplicationList = ({ applications = [], activeTab = "all" }) => {
+const ApplicationList = ({ applications = [], activeTab = "all", isLoading = false, error = null }) => {
   const navigate = useNavigate();
+
+  if (isLoading) {
+    return (
+      <div className="flex w-full items-center justify-center rounded-2xl border border-[#C7DCFF] bg-white py-14" aria-label="Loading applications">
+        <Loader text="Loading applications..." showText />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="flex w-full flex-col items-center justify-center rounded-2xl border border-red-100 bg-red-50/30 py-14 px-6 text-center">
+        <h3 className="font-hanken text-base font-bold text-slate-800 sm:text-lg">Unable to load applications</h3>
+        <p className="mt-1.5 max-w-md font-hanken text-xs sm:text-sm text-slate-500 leading-relaxed">{error}</p>
+      </div>
+    );
+  }
 
   if (applications.length === 0) {
     const getEmptyInfo = () => {

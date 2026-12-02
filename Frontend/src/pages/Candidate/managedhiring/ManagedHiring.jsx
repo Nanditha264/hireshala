@@ -19,6 +19,8 @@ export default function ManagedHiring() {
     visibleOpportunities,
     hasMore,
     loadMore,
+    isLoading,
+    error,
     MANAGED_TABS,
   } = useManagedHiringData();
 
@@ -32,6 +34,8 @@ export default function ManagedHiring() {
       }
       type="internship"
       items={visibleOpportunities}
+      isLoading={isLoading}
+      error={error}
       searchVal={searchVal}
       workMode={activeTab}
       handleSearchChange={handleSearchChange}

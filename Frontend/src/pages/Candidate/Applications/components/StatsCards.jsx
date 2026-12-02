@@ -10,14 +10,17 @@ const StatsCards = () => {
     managedHiringApplications: null,
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
     const fetchSummary = async () => {
       try {
         const res = await getApplicationSummary();
-        if (isMounted && res?.success && res?.data?.data) {
+        if (!isMounted) return;
+        if (res?.success && res?.data?.data) {
           const summaryData = res.data.data;
+          setError(null);
           setStats({
             totalApplications: summaryData.totalApplications ?? 0,
             jobApplications: summaryData.jobApplications ?? 0,
@@ -27,9 +30,11 @@ const StatsCards = () => {
               summaryData.managedApplications ??
               0,
           });
+        } else {
+          setError(res?.message || "Unable to load application counts.");
         }
       } catch (error) {
-        console.error("Failed to fetch application summary:", error);
+        if (isMounted) setError(error?.message || "Unable to load application counts.");
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -85,7 +90,7 @@ const StatsCards = () => {
               </span>
               {/* Value */}
               <span className="mt-0.5 block text-lg font-bold leading-none text-slate-900 sm:text-xl">
-                {loading ? "..." : displayValue}
+                {loading ? "..." : error ? "—" : displayValue}
               </span>
               {/* Description */}
               <span className="mt-1 block truncate text-[11px] leading-tight text-slate-500">

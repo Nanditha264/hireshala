@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import SearchBar from "../../../components/Common_ui/SearchBar/SearchBar";
 import TrackerHeader from "./components/TrackerHeader";
@@ -120,9 +120,13 @@ const Application = () => {
   const searchValue = searchParams.get("search") || "";
   const [activeTab, setActiveTab] = useState("all");
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [applicationsList, setApplicationsList] = useState([]);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
+    let isMounted = true;
+    const requestId = ++requestIdRef.current;
     //For 3 Independet api's we use Promise.all , a general api 
     Promise.all([
       getCandidateApplications(),
@@ -130,22 +134,34 @@ const Application = () => {
       getPublicInternships({ limit: 50 }),
     ])
       .then(([resApps, resJobs, resInternships]) => {
+        if (!isMounted || requestId !== requestIdRef.current) return;
         const rawApps = resApps?.data?.data?.applications || resApps?.data?.applications || (Array.isArray(resApps?.data?.data) ? resApps.data.data : []);
         const oppMap = buildOppMap(resJobs, resInternships);
 
-        if (resApps?.success && Array.isArray(rawApps) && rawApps.length > 0) {
-          const formatted = rawApps.map((item, idx) => formatAppRecord(item, idx, oppMap));
-          setApplicationsList(formatted);
-        } else {
+        if (!resApps?.success) {
           setApplicationsList([]);
+          setError(resApps?.message || "Unable to load applications.");
+          return;
         }
+
+        setError(null);
+        const formatted = Array.isArray(rawApps)
+          ? rawApps.map((item, idx) => formatAppRecord(item, idx, oppMap))
+          : [];
+        setApplicationsList(formatted);
       })
       .catch((err) => {
-        console.error("Error fetching applications:", err);
+        if (!isMounted || requestId !== requestIdRef.current) return;
+        setApplicationsList([]);
+        setError(err?.message || "Unable to load applications.");
       })
       .finally(() => {
-        setIsLoading(false);
+        if (isMounted && requestId === requestIdRef.current) setIsLoading(false);
       });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const handleSearchChange = (event) => {
@@ -194,7 +210,7 @@ const Application = () => {
         </div>
         {/* Tracker Header */} <TrackerHeader activeTab={activeTab} setActiveTab={setActiveTab} />
         {/* Note Banner */} <NoteBanner />
-        {/* Applications / Tabs */} <ApplicationTabs applications={filteredApplications} activeTab={activeTab} setActiveTab={setActiveTab} isLoading={isLoading} />
+        {/* Applications / Tabs */} <ApplicationTabs applications={filteredApplications} activeTab={activeTab} setActiveTab={setActiveTab} isLoading={isLoading} error={error} />
         <HireshalaServices />
       </div>
     </main>

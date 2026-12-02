@@ -333,6 +333,7 @@ function matchesSearchQuery(item, query) {
 export function useOpportunities({ mockData, fetchFn = getPublicJobs, excludeManaged = false }) {
   const [apiJobs, setApiJobs] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchVal, setSearchVal] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [workMode, setWorkMode] = useState("All");
@@ -340,44 +341,45 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs, excludeMan
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const timeoutRef = useRef(null);
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
-  let isMounted = true;
+    let isMounted = true;
+    const requestId = ++requestIdRef.current;
 
-  setIsLoading(true);
+    fetchFn({ limit: 50 })
+      .then((res) => {
+        if (!isMounted || requestId !== requestIdRef.current) return;
 
-  fetchFn({ limit: 50 })
-    .then((res) => {
-      if (!isMounted) return;
+        if (res?.success) {
+          const rawJobs = extractRawJobs(res.data);
 
-      if (res?.success) {
-        const rawJobs = extractRawJobs(res.data);
-
-        if (Array.isArray(rawJobs)) {
-          const published = rawJobs.filter(isPublishedStatus);
-          setApiJobs(published.map((j) => formatRawOpportunity(j, fetchFn)));
+          if (Array.isArray(rawJobs)) {
+            const published = rawJobs.filter(isPublishedStatus);
+            setApiJobs(published.map((j) => formatRawOpportunity(j, fetchFn)));
+          } else {
+            setApiJobs([]);
+          }
         } else {
           setApiJobs([]);
+          setError(res?.message || "Unable to load opportunities.");
         }
-      } else {
+      })
+      .catch((requestError) => {
+        if (!isMounted || requestId !== requestIdRef.current) return;
         setApiJobs([]);
-      }
-    })
-    .catch(() => {
-      if (isMounted) {
-        setApiJobs([]);
-      }
-    })
-    .finally(() => {
-      if (isMounted) {
-        setIsLoading(false);
-      }
-    });
+        setError(requestError?.message || "Unable to load opportunities.");
+      })
+      .finally(() => {
+        if (isMounted && requestId === requestIdRef.current) {
+          setIsLoading(false);
+        }
+      });
 
-  return () => {
-    isMounted = false;
-  };
-}, [fetchFn]);
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchFn]);
 
   const activeData = useMemo(() => {
     const list = apiJobs !== null ? apiJobs : (mockData || []);
@@ -454,6 +456,7 @@ export function useOpportunities({ mockData, fetchFn = getPublicJobs, excludeMan
     allOpportunities: activeData,
     filteredCount: filteredOpportunities.length,
     isLoading,
+    error,
     hasMore,
     isLoadingMore,
     loadMore,

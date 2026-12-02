@@ -13,6 +13,7 @@ const OpportunityListingGrid = memo(function OpportunityListingGrid({
   items = [],
   type = "internship",
   isLoading = false,
+  error = null,
   isLoadingMore = false,
   hasMore = false,
   sentryRef,
@@ -27,6 +28,15 @@ const OpportunityListingGrid = memo(function OpportunityListingGrid({
     return (
       <div className="flex flex-col items-center justify-center py-20 px-6">
         <p className="text-slate-500 text-sm">{loadingText}</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="flex flex-col items-center justify-center py-20 px-6 bg-white border border-red-100 rounded-2xl shadow-sm text-center">
+        <h3 className="text-xl font-bold text-slate-800 mb-1">Unable to load opportunities</h3>
+        <p className="text-slate-500 text-sm max-w-sm">{error}</p>
       </div>
     );
   }
