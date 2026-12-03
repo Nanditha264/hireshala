@@ -45,6 +45,8 @@ export default defineConfig({
       "src/services/admin/admin-auth.js",
       "src/utils/privateApi.js",
       "src/routes/AdminRoute.jsx",
+      "src/pages/admin/RecruiterPlanManagement/**",
+      "src/services/admin/admin-recruiter-plans.js",
       "src/services/admin/payment-management.js",
       "src/pages/admin/PaymentManagement/**",
 
