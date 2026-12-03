@@ -98,18 +98,7 @@ async function createSupportTicket(data) {
   }
 }
 
-async function completeSupportTicket(ticketId) {
-  try {
-    const response = await PrivateApi.patch(
-      `/career-guidance/tickets/${ticketId}/complete`,
-      {},
-      { skipToast: true }
-    );
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    return ApiResponseMessage.err(err);
-  }
-}
+
 
 export {
   getCareerGuidancePlans,
@@ -120,5 +109,4 @@ export {
   getMyBooking,
   getCareerDashboardData,
   createSupportTicket,
-  completeSupportTicket,
 };

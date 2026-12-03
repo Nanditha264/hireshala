@@ -10,7 +10,6 @@ vi.mock("react-hot-toast", () => ({
 vi.mock("../services/candidate/careerGuidanceApi", () => ({
   getCareerDashboardData: vi.fn(),
   createSupportTicket: vi.fn(),
-  completeSupportTicket: vi.fn(),
 }));
 vi.mock("../components/admin/common/CommonPagination", () => ({
   default: ({ currentPage, totalPages, onPageChange, onRowsPerPageChange }) => (
@@ -26,7 +25,6 @@ import CareerSupportDashboard from "../pages/Candidate/CareerGuidance/CareerSupp
 import BookingTimeline from "../pages/Candidate/CareerGuidance/BookingTimeline";
 import toast from "react-hot-toast";
 import {
-  completeSupportTicket,
   createSupportTicket,
   getCareerDashboardData,
 } from "../services/candidate/careerGuidanceApi";
@@ -131,44 +129,26 @@ describe("CareerSupportDashboard", () => {
     expect(await screen.findByText("Ticket ID: ticket-123")).toBeInTheDocument();
   });
 
-  it("completes an active ticket and reloads the dashboard", async () => {
-    getCareerDashboardData
-      .mockResolvedValueOnce(success({
-        plan: activePlan,
-        sessionHistory: [],
-        activeTicket: {
-          ticketId: "ticket-456",
-          topic: "Interview preparation",
-          status: "Open",
-          raisedDate: "2026-02-01",
-          availability: "4 PM–6 PM",
-          summary: "Practice questions",
-        },
-      }))
-      .mockResolvedValueOnce(success({
-        plan: activePlan,
-        sessionHistory: makeHistory(1),
-        activeTicket: null,
-      }));
-    completeSupportTicket.mockResolvedValue(success({}));
+  it("shows active ticket details without a completion action", async () => {
+    getCareerDashboardData.mockResolvedValue(success({
+      plan: activePlan,
+      sessionHistory: [],
+      activeTicket: {
+        ticketId: "ticket-456",
+        topic: "Interview preparation",
+        status: "Open",
+        raisedDate: "2026-02-01",
+        availability: "4 PM–6 PM",
+        summary: "Practice questions",
+      },
+    }));
     render(<CareerSupportDashboard />);
 
-    fireEvent.click(await screen.findByRole("button", { name: /mark as completed/i }));
-    await waitFor(() => expect(completeSupportTicket).toHaveBeenCalledWith("ticket-456"));
-    await waitFor(() => expect(getCareerDashboardData).toHaveBeenCalledTimes(2));
-    expect(toast.success).toHaveBeenCalledWith("Session completed and recorded in history!");
-    expect(await screen.findByText("Session topic 1")).toBeInTheDocument();
+    expect(await screen.findByText("Ticket ID: ticket-456")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /mark as completed/i })).not.toBeInTheDocument();
   });
 
-  it("reports ticket creation and completion failures", async () => {
-    const ticket = {
-      ticketId: "ticket-error",
-      topic: "Resume help",
-      status: "Open",
-      raisedDate: "2026-02-01",
-      availability: "2 PM–4 PM",
-      summary: "Review my resume",
-    };
+  it("reports ticket creation failures", async () => {
     getCareerDashboardData.mockResolvedValue(success({
       plan: activePlan,
       sessionHistory: [],
@@ -192,16 +172,6 @@ describe("CareerSupportDashboard", () => {
     ));
 
     firstRender.unmount();
-    getCareerDashboardData.mockResolvedValue(success({
-      plan: activePlan,
-      sessionHistory: [],
-      activeTicket: ticket,
-    }));
-    completeSupportTicket.mockResolvedValue({ success: false, message: "Completion failed" });
-    const { unmount } = render(<CareerSupportDashboard />);
-    fireEvent.click(await screen.findByRole("button", { name: /mark as completed/i }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Completion failed"));
-    unmount();
   });
 
   it("disables ticket creation when the plan has expired or sessions are exhausted", async () => {
