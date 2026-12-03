@@ -472,6 +472,16 @@ router.get(
   candidateManagementController.getStudentById,
 );
 
+router.get(
+  "/students/:id/resume",
+  candidateManagementController.getStudentResume,
+);
+
+router.patch(
+  "/students/:id",
+  candidateManagementController.updateStudent,
+);
+
 /**
  * @swagger
  * /api/v1/admin/candidate-management/students/{id}/status:
