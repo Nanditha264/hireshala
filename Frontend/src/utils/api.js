@@ -28,9 +28,9 @@ API.interceptors.response.use(
     return response;
   },
   (error) => {
-    // Use global error handler for all API errors
+    // Use global error handler for all API errors; blob callers parse and toast their own error body
     handleApiError(error, {
-      showToast: true,
+      showToast: error?.config?.responseType !== "blob",
       logError: true,
     });
 

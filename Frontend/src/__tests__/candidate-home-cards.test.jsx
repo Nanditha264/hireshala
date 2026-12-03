@@ -23,9 +23,13 @@ vi.mock("../hooks/useProgramPricing", () => ({
   }),
 }));
 
-vi.mock("../utils/helper/loadRazorpay", () => ({
-  loadRazorpay: vi.fn(),
-}));
+vi.mock("../utils/helper/loadRazorpay", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    loadRazorpay: vi.fn(),
+  };
+});
 
 vi.mock("../services/student/premiumOpportunity.service", () => ({
   getPremiumOpportunityQuote: vi.fn().mockResolvedValue({
@@ -38,6 +42,7 @@ vi.mock("../services/student/premiumOpportunity.service", () => ({
 import ForCandidates from "../pages/landing_page/Home/components/Forcandidates";
 import PremiumApplyModal from "../pages/Candidate/managedhiring/PremiumApplyModal";
 import { loadRazorpay } from "../utils/helper/loadRazorpay";
+import { createPremiumOpportunityOrder } from "../services/student/premiumOpportunity.service";
 
 describe("ForCandidates component", () => {
   beforeEach(() => {
@@ -101,11 +106,14 @@ describe("PremiumApplyModal", () => {
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalled();
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: /dismiss backdrop/i }));
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it("handles proceed to pay button click", async () => {
+    createPremiumOpportunityOrder.mockResolvedValueOnce({
+      data: { success: true, data: { id: "order_prem_1", amount: 199, keyId: "rzp_test_123" } },
+    });
     loadRazorpay.mockResolvedValueOnce(false);
 
     render(

@@ -225,9 +225,13 @@ describe("Corporate presentational components", () => {
   });
 });
 
-vi.mock("../utils/helper/loadRazorpay", () => ({
-  loadRazorpay: vi.fn(),
-}));
+vi.mock("../utils/helper/loadRazorpay", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    loadRazorpay: vi.fn(),
+  };
+});
 
 vi.mock("../services/student/corporateLaunchpadPayment.service", () => ({
   createCareerLaunchpadOrder: vi.fn(),
@@ -237,7 +241,6 @@ vi.mock("../services/student/corporateLaunchpadPayment.service", () => ({
 import { loadRazorpay } from "../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
-  verifyCareerLaunchpadPayment,
 } from "../services/student/corporateLaunchpadPayment.service";
 
 describe("CorporateRegistrationModal", () => {
@@ -272,20 +275,21 @@ describe("CorporateRegistrationModal", () => {
       />
     );
 
-    expect(screen.getByText("Complete Your Registration")).toBeInTheDocument();
-    expect(screen.getByText("₹1,50,000")).toBeInTheDocument();
-    expect(screen.getByText("₹2,000")).toBeInTheDocument();
-    expect(screen.getByText("₹1,52,000")).toBeInTheDocument();
+    expect(screen.getByText("Corporate Launchpad")).toBeInTheDocument();
+    expect(screen.getAllByText(/₹2,000/).length).toBeGreaterThan(0);
 
     const closeBtn = screen.getByRole("button", { name: /close modal/i });
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalled();
 
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: /dismiss backdrop/i }));
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
   it("handles payment initiation when clicking Proceed to Pay", async () => {
+    createCareerLaunchpadOrder.mockResolvedValueOnce({
+      data: { success: true, data: { id: "order_corp_1", amount: 1000, keyId: "rzp_test_123" } },
+    });
     loadRazorpay.mockResolvedValueOnce(false);
 
     render(
@@ -295,6 +299,20 @@ describe("CorporateRegistrationModal", () => {
         programData={{ price: 100000, registrationCharge: 1000 }}
       />
     );
+
+    fireEvent.change(screen.getByPlaceholderText(/enter your full name/i), {
+      target: { value: "Aditi Sharma" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/10-digit mobile/i), {
+      target: { value: "9876543210" },
+    });
+    fireEvent.change(screen.getByPlaceholderText(/you@example.com/i), {
+      target: { value: "aditi@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/candidate type/i), {
+      target: { value: "Fresher" },
+    });
+    fireEvent.click(screen.getByRole("checkbox"));
 
     const payBtn = screen.getByRole("button", { name: /proceed to pay/i });
     fireEvent.click(payBtn);

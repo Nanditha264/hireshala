@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 
-vi.mock("../services/admin/premium-opportunities", () => ({
+vi.mock("../services/admin/premiumOpportunitiesService", () => ({
   getPremiumOpportunities: vi.fn(),
 }));
 
@@ -37,9 +37,13 @@ vi.mock("../pages/admin/PremiumOpportunities/components/OpportunityFilters", () 
 }));
 
 vi.mock("../pages/admin/PremiumOpportunities/components/OpportunityTable", () => ({
-  default: ({ opportunities, onPageChange, onRowsPerPageChange, onSelectOpportunity }) => (
+  default: ({ opportunities, loading, onPageChange, onRowsPerPageChange, onSelectOpportunity }) => (
     <div>
-      <div>{opportunities.map((item) => item.profile).join(",")}</div>
+      {loading ? (
+        <div>Loading premium opportunities...</div>
+      ) : (
+        <div>{opportunities.map((item) => item.profile).join(",")}</div>
+      )}
       <button type="button" onClick={() => onPageChange(2)}>page</button>
       <button type="button" onClick={() => onRowsPerPageChange(25)}>rows</button>
       <button type="button" onClick={() => onSelectOpportunity(opportunities[0])}>select</button>
@@ -53,7 +57,7 @@ vi.mock("../pages/admin/PremiumOpportunities/components/OpportunityDetailModal",
   ) : null,
 }));
 
-import { getPremiumOpportunities } from "../services/admin/premium-opportunities";
+import { getPremiumOpportunities } from "../services/admin/premiumOpportunitiesService";
 import PremiumOpportunities from "../pages/admin/PremiumOpportunities/PremiumOpportunities";
 
 const liveResponse = {
