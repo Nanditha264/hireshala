@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import BannerCTA from "./BannerCTA";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
@@ -19,10 +18,14 @@ const PROGRAM_PILLS = ["Learn", "Intern", "Grow"];
 const Banner2 = () => {
   const { internshipProgram } = useProgramPricing();
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
-  const isAvailable = internshipProgram ? internshipProgram.isActive !== false : true;
+  const isAvailable = internshipProgram
+    ? internshipProgram.isActive !== false
+    : true;
 
   const timelineDays = internshipProgram?.selectionTimeline || 30;
-  const rawDuration = String(internshipProgram?.programDuration || "3 - Month");
+  const rawDuration = String(
+    internshipProgram?.programDuration || "3 - Month"
+  );
   const durationTitle = rawDuration.toLowerCase().includes("month")
     ? `Minimum ${rawDuration} Internship`
     : `Minimum ${rawDuration} - Month Internship`;
@@ -46,7 +49,7 @@ const Banner2 = () => {
 
   return (
     <div
-      className="relative w-full h-[269px] md:h-[315px] rounded-[16px] overflow-hidden cursor-default shadow-xl font-inter shrink-0 select-none p-3.5 sm:p-4 md:p-0"
+      className="relative w-full min-h-[269px] md:h-[315px] rounded-[16px] overflow-hidden cursor-default shadow-xl font-inter shrink-0 select-none"
       style={{
         background:
           "conic-gradient(from 134.74deg at -0.98% 39.88%, #010B26 -7.17deg, #04298C 4.01deg, #010B26 352.83deg, #04298C 364.01deg)",
@@ -60,162 +63,123 @@ const Banner2 = () => {
       />
 
       {/* Localized Bottom-Left Blue Glow (Matching Figma) */}
-      <div
-        className="absolute -bottom-10 -left-10 w-[260px] md:w-[450px] h-[220px] md:h-[300px] pointer-events-none select-none z-0 rounded-full bg-[#004AE7]/35 blur-[45px]"
-      />
+      <div className="absolute -bottom-10 -left-10 w-[260px] md:w-[450px] h-[220px] md:h-[300px] pointer-events-none select-none z-0 rounded-full bg-[#004AE7]/35 blur-[45px]" />
 
-      {/* Desktop Layout (md+) */}
-      <div className="relative z-10 hidden md:block w-full h-full">
-        {/* Title */}
-        <h1 className="font-inter font-black text-[40px] leading-[47px] text-white uppercase tracking-normal absolute top-[25px] left-[35px] w-[564px] h-[70px]">
-          INTERNSHIP <span className="text-[#004AE7]">PROGRAM</span>
-        </h1>
+      {/* Main Responsive Layout Container */}
+      <div className="relative z-10 w-full h-full flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-5 px-4 py-4 sm:px-6 md:px-7 lg:px-9 md:py-6">
+        {/* ================= LEFT SIDE: HEADING, HIGHLIGHTS & CTA ================= */}
+        <div className="flex flex-col justify-between gap-2.5 md:gap-0 md:h-[250px] min-w-0 flex-1">
+          {/* Title & Subtitle */}
+          <div className="min-w-0">
+            <h1 className="font-inter font-black text-[20px] sm:text-[24px] md:text-[26px] lg:text-[34px] xl:text-[40px] leading-none text-white uppercase tracking-tight md:whitespace-nowrap">
+              INTERNSHIP <span className="text-[#004AE7]">PROGRAM</span>
+            </h1>
 
-        {/* Subtitle */}
-        <p className="font-inter font-medium text-[14px] leading-[20px] text-white/80 absolute top-[92px] left-[35px] w-[367px] h-[36px]">
-          Kickstart your career with verified internships and gain real world industry experience.
-        </p>
-
-        {/* Feature Highlights Row */}
-        <div className="flex items-center absolute top-[144px] left-[35px] w-[556px] h-[64px] gap-[20px]">
-          <div className="flex items-center gap-3 shrink-0 w-[263px] h-[64px]">
-            <img src={groupIcon} alt="" className="shrink-0 w-[42px] h-[37px] object-contain" />
-            <p className="font-inter font-medium text-[14px] leading-[19px] text-white w-[209px]">
-              Internship within {timelineDays} Days or <br />
-              100% Refund Assurance *
+            <p className="font-inter font-normal md:font-medium text-[11px] sm:text-[12.5px] lg:text-[14px] leading-[16px] lg:leading-[20px] text-white/80 max-w-[380px] mt-2">
+              Kickstart your career with verified internships and gain real world
+              industry experience.
             </p>
           </div>
 
-          <div className="flex items-center gap-[10px] shrink-0 w-[273px] h-[64px]">
-            <img src={vectorIcon} alt="" className="shrink-0 w-[30px] h-[30px] object-contain" />
-            <p className="font-inter font-medium text-[14px] leading-[19px] text-white w-[233px]">
-              Verified opportunities <br />
-              from Trusted Companies
-            </p>
+          {/* Feature Highlights Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 lg:gap-6 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 md:w-[32px] md:h-[30px] rounded-xl md:rounded-none bg-[#0F2B7A] md:bg-transparent border border-[#1D4ED8]/40 md:border-0 flex items-center justify-center shrink-0">
+                <img
+                  src={mobileBannerIcon}
+                  alt=""
+                  className="w-4 h-4 md:hidden object-contain"
+                />
+                <img
+                  src={groupIcon}
+                  alt=""
+                  className="hidden md:block w-full h-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-inter font-bold md:font-medium text-[11px] md:text-[12px] lg:text-[13.5px] leading-[15px] lg:leading-[18px] text-white whitespace-nowrap">
+                  Internship within {timelineDays} Days
+                  <span className="hidden xl:inline"> or</span>
+                </p>
+                <p className="font-inter font-normal md:font-medium text-[9.5px] md:text-[11.5px] lg:text-[13.5px] leading-[13px] lg:leading-[18px] text-[#94A3B8] md:text-white">
+                  100% Refund Assurance *
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 md:w-[26px] md:h-[26px] rounded-xl md:rounded-none bg-[#0F2B7A] md:bg-transparent border border-[#1D4ED8]/40 md:border-0 flex items-center justify-center shrink-0">
+                <img
+                  src={bannerMobileIcon2}
+                  alt=""
+                  className="w-4 h-4 md:hidden object-contain"
+                />
+                <img
+                  src={vectorIcon}
+                  alt=""
+                  className="hidden md:block w-full h-full object-contain"
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-inter font-bold md:font-medium text-[11px] md:text-[12px] lg:text-[13.5px] leading-[15px] lg:leading-[18px] text-white whitespace-nowrap">
+                  Verified opportunities
+                </p>
+                <p className="font-inter font-normal md:font-medium text-[9.5px] md:text-[11.5px] lg:text-[13.5px] leading-[13px] lg:leading-[18px] text-[#94A3B8] md:text-white">
+                  from Trusted Companies
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA Button & Program Pills */}
+          <div className="flex flex-wrap items-center gap-2.5 lg:gap-4">
+            <BannerCTA
+              to="/student/go-premium/internship-program"
+              onClick={!isAvailable ? handleCtaClick : undefined}
+              label={isAvailable ? "Explore Program" : "Program Notice"}
+              className="inline-flex items-center justify-between min-w-[162px] lg:w-[190px] h-[34px] md:h-[38px] lg:h-[42px] bg-white rounded-full md:rounded-[27px] px-3.5 md:px-3 md:pl-4 lg:pl-5 gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98] group shrink-0 shadow-lg"
+              textClassName="font-inter font-bold text-[12px] md:text-[12.5px] lg:text-[13.5px] leading-none text-[#1E3A8A] whitespace-nowrap"
+              iconBgClassName="w-5.5 h-5.5 md:w-6 md:h-6 lg:w-7 lg:h-7 rounded-full bg-[#1E3A8A] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shrink-0"
+              iconClassName="w-3 h-3 md:w-3.5 md:h-3.5 text-white"
+            />
+
+            <div className="flex items-center gap-1.5 lg:gap-2.5 flex-wrap">
+              {PROGRAM_PILLS.map((text) => (
+                <span
+                  key={text}
+                  className="inline-flex items-center justify-center font-inter text-white select-none shrink-0 px-3 md:px-3.5 lg:px-4 h-[28px] md:h-[30px] lg:h-[32px] rounded-full border border-white/40 md:border-2 md:border-white bg-transparent md:bg-[#FFFFFF1A] text-[11px] md:text-[12px] lg:text-[14px] font-normal"
+                >
+                  {text}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Explore Program CTA Button */}
-        <BannerCTA
-          to="/student/go-premium/internship-program"
-          onClick={!isAvailable ? handleCtaClick : undefined}
-          label={isAvailable ? "Explore Program" : "Program Notice"}
-          className="flex items-center justify-between absolute top-[239px] left-[35px] w-[195px] h-[46px] bg-white rounded-[27px] px-[10px] pl-[24px] transition-transform hover:scale-105 active:scale-95 group shrink-0 shadow-lg"
-          textClassName="font-inter font-bold text-[14px] leading-[20px] text-[#1E3A8A] whitespace-nowrap"
-          iconBgClassName="w-7 h-7 rounded-full bg-[#1E3A8A] flex items-center justify-center group-hover:translate-x-0.5 transition-transform shrink-0"
-          iconClassName="w-4 h-4 text-white"
-        />
-
-        {/* Program Pills */}
-        <div className="flex items-center absolute top-[248px] left-[296px] gap-[10px]">
-          {PROGRAM_PILLS.map((text) => (
-            <span
-              key={text}
-              className="inline-flex items-center justify-center font-inter text-white select-none shrink-0 min-w-[88px] h-[34px] rounded-full px-5 py-1 font-normal text-[15px]"
-              style={{
-                background: "#FFFFFF1A",
-                border: "2px solid #FFFFFF",
-                boxShadow: "0px 0px 16.9px 10px #FFFFFF40",
-              }}
-            >
-              {text}
-            </span>
-          ))}
-        </div>
-
-        {/* Right Glass Card Container */}
-        <div className="absolute z-20 flex flex-col justify-around rounded-[35px] overflow-hidden select-none px-6 py-5 w-[311px] h-[254px] top-[36px] right-[46px] bg-white/[0.07] border-2 border-[#1A0C9C]/60 backdrop-blur-md shadow-[0_0_40px_10px_#1A0C9C66]">
+        {/* ================= RIGHT SIDE: GLASS HIGHLIGHTS CARD ================= */}
+        <div className="flex flex-col justify-center rounded-[22px] md:rounded-[28px] overflow-hidden select-none px-4 py-4 md:px-5 md:py-4 lg:px-6 lg:py-5 w-full md:w-[255px] lg:w-[295px] xl:w-[325px] md:h-[250px] shrink-0 bg-white/[0.08] border-2 border-[#1A0C9C]/60 backdrop-blur-md shadow-[0_0_40px_10px_#1A0C9C66] gap-3">
           {highlightSections.map((section) => (
-            <div key={section.title} className="flex flex-col shrink-0 w-[279px] gap-2">
-              <div className="flex items-center gap-2 h-6 text-white font-semibold shrink-0">
-                <div className="w-[17px] h-[17px] rounded border border-white flex items-center justify-center text-[10px] shrink-0">
+            <div key={section.title} className="flex flex-col gap-1.5 min-w-0">
+              <div className="flex items-center gap-2 text-white font-semibold min-w-0">
+                <div className="w-[17px] h-[17px] lg:w-[19px] lg:h-[19px] rounded border border-white flex items-center justify-center text-[10px] shrink-0">
                   ✓
                 </div>
-                <span className="font-inter font-semibold text-[16px] leading-[24px] text-white">
+                <span className="font-inter font-semibold text-[13.5px] md:text-[14px] lg:text-[16px] leading-[19px] lg:leading-[22px] text-white">
                   {section.title}
                 </span>
               </div>
 
-              <ul className="flex flex-col w-[279px] gap-[6px] text-[#FFFFFFE5] font-inter pl-6">
+              <ul className="flex flex-col gap-1 text-[#FFFFFFE5] font-inter pl-6">
                 {section.items.map((item) => (
                   <li
                     key={item}
-                    className="list-disc font-inter font-semibold text-[12px] leading-[18px] text-[#FFFFFFE5]"
+                    className="list-disc font-inter font-medium md:font-semibold text-[11px] md:text-[11.5px] lg:text-[12.5px] leading-[16px] lg:leading-[19px] text-[#FFFFFFE5]"
                   >
                     {item}
                   </li>
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Mobile Layout (< md) */}
-      <div className="relative z-10 flex md:hidden flex-col justify-between h-full p-0.5 pb-1">
-        {/* Header Title & Subtitle */}
-        <div>
-          <h1 className="font-inter font-black text-[18px] sm:text-[20px] text-white uppercase tracking-tight leading-tight">
-            INTERNSHIP <span className="text-[#004AE7]">PROGRAM</span>
-          </h1>
-          <p className="font-inter font-normal text-[10px] leading-[15px] text-white/80 opacity-80 tracking-normal w-[186px] max-w-[200px] min-h-[45px] mt-1">
-            Kickstart your career with verified internships and gain real world industry experience.
-          </p>
-        </div>
-
-        {/* Feature Items List */}
-        <div className="flex flex-col gap-1.5 my-0.5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0F2B7A] border border-[#1D4ED8]/40 flex items-center justify-center shrink-0 shadow-sm">
-              <img src={mobileBannerIcon} alt="" className="w-4 h-4 object-contain" />
-            </div>
-            <div>
-              <p className="font-inter font-bold text-[11px] text-white leading-tight">
-                Internship within {timelineDays} Days
-              </p>
-              <p className="font-inter font-normal text-[9px] text-[#94A3B8] leading-tight">
-                100% Refund Assurance *
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0F2B7A] border border-[#1D4ED8]/40 flex items-center justify-center shrink-0 shadow-sm">
-              <img src={bannerMobileIcon2} alt="" className="w-4 h-4 object-contain" />
-            </div>
-            <div>
-              <p className="font-inter font-bold text-[11px] text-white leading-tight">
-                Verified opportunities
-              </p>
-              <p className="font-inter font-normal text-[9px] text-[#94A3B8] leading-tight">
-                from Trusted Companies
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Explore Program Button */}
-        <div>
-          <BannerCTA
-            to="/student/go-premium/internship-program"
-            onClick={!isAvailable ? handleCtaClick : undefined}
-            label={isAvailable ? "Explore Program" : "Program Notice"}
-            className="inline-flex items-center justify-between w-[170px] h-[34px] bg-white rounded-full px-3.5 transition-transform active:scale-95 group shadow-md shrink-0"
-            textClassName="font-inter font-bold text-[14px] leading-[20px] text-[#1E3A8A] whitespace-nowrap"
-            iconBgClassName="w-5.5 h-5.5 rounded-full bg-[#1E3A8A] flex items-center justify-center shrink-0 ml-1.5"
-            iconClassName="w-3 h-3 text-white"
-          />
-        </div>
-
-        {/* Bottom Pills */}
-        <div className="flex items-center gap-2 pt-0.5">
-          {PROGRAM_PILLS.map((text) => (
-            <span
-              key={text}
-              className="inline-flex items-center justify-center font-inter text-white select-none shrink-0 px-4 py-1 rounded-full border border-white/40 bg-transparent text-[11px] font-normal"
-            >
-              {text}
-            </span>
           ))}
         </div>
       </div>
