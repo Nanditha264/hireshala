@@ -43,6 +43,8 @@ export default defineConfig({
       "src/utils/helper/roleUtils.js",
       "src/routes/authUtils.js",
       "src/services/admin/admin-auth.js",
+      "src/services/admin/selectedStudentsService.js",
+      "src/pages/admin/SelectedStudents/**",
       "src/utils/privateApi.js",
       "src/utils/api.js",
       "src/routes/AdminRoute.jsx",

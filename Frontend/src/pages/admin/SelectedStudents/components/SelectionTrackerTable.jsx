@@ -1,25 +1,18 @@
-import { useState } from "react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
 import CommonPagination from "../../../../components/admin/common/CommonPagination";
 
 export default function SelectionTrackerTable({
   selections = [],
   onViewDetails,
+  loading = false,
+  currentPage = 1,
+  totalPages = 1,
+  totalItems = 0,
+  rowsPerPage = 10,
+  onPageChange,
+  onRowsPerPageChange,
 }) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [prevSelections, setPrevSelections] = useState(selections);
-
-  if (selections !== prevSelections) {
-    setPrevSelections(selections);
-    setCurrentPage(1);
-  }
-
-  const totalEntries = selections.length;
-  const totalPages = Math.max(1, Math.ceil(totalEntries / rowsPerPage));
   const startIndex = (currentPage - 1) * rowsPerPage;
-  const endIndex = Math.min(startIndex + rowsPerPage, totalEntries);
-  const currentRecords = selections.slice(startIndex, endIndex);
 
   const getSelectionTypeBadge = (type) => {
     switch (type) {
@@ -75,14 +68,20 @@ export default function SelectionTrackerTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 font-normal text-slate-600 bg-white">
-            {currentRecords.length === 0 ? (
+            {loading ? (
+              <tr>
+                <td colSpan={15} className="py-10 text-center text-slate-400 font-normal">
+                  Loading selection records…
+                </td>
+              </tr>
+            ) : selections.length === 0 ? (
               <tr>
                 <td colSpan={15} className="py-10 text-center text-slate-400 font-normal">
                   No selection records found matching your filters.
                 </td>
               </tr>
             ) : (
-              currentRecords.map((item, index) => (
+              selections.map((item, index) => (
                 <tr
                   key={item.id}
                   className="hover:bg-blue-50/30 transition-colors group"
@@ -198,13 +197,10 @@ export default function SelectionTrackerTable({
       <CommonPagination
         currentPage={currentPage}
         totalPages={totalPages}
-        totalItems={totalEntries}
+        totalItems={totalItems}
         rowsPerPage={rowsPerPage}
-        onPageChange={setCurrentPage}
-        onRowsPerPageChange={(size) => {
-          setRowsPerPage(size);
-          setCurrentPage(1);
-        }}
+        onPageChange={onPageChange}
+        onRowsPerPageChange={onRowsPerPageChange}
       />
     </div>
   );

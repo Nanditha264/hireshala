@@ -1,5 +1,4 @@
-
-export default function SelectionTrackerKpiCards({ stats }) {
+export default function SelectionTrackerKpiCards({ stats, loading = false }) {
   const cards = [
     {
       title: "Total Students Selected",
@@ -17,10 +16,15 @@ export default function SelectionTrackerKpiCards({ stats }) {
       title: "Selected This Year",
       value: stats.yearUnique,
     },
+    {
+      title: "Average Offered",
+      value: stats.avgOfferedDisplay,
+      subtitle: stats.avgOfferedSubtitle,
+    },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 pb-6">
       {cards.map((card, idx) => (
         <div
           key={idx}
@@ -37,8 +41,11 @@ export default function SelectionTrackerKpiCards({ stats }) {
 
           <div className="mt-2.5">
             <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight transition-all duration-200 leading-none">
-              {card.value}
+              {loading ? "—" : card.value}
             </div>
+            {card.subtitle && !loading && (
+              <div className="text-[10px] text-slate-400 mt-1.5">{card.subtitle}</div>
+            )}
           </div>
         </div>
       ))}

@@ -143,7 +143,7 @@ export default function SelectionDetailModal({ isOpen, onClose, selection }) {
               <div>
                 <span className="text-slate-400 block text-[11px]">Estimated Annual Value</span>
                 <span className="font-bold text-slate-900">
-                  ₹{selection.annualCtc.toLocaleString("en-IN")} / year
+                  ₹{Number(selection.annualCtc || 0).toLocaleString("en-IN")} / year
                 </span>
               </div>
             </div>
