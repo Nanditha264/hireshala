@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import AdminLeftHero from "./components/AdminLeftHero";
 import ForgotPassword from "../ForgotPassword/ForgotPassword";
 import { adminLogin } from "../../../services/admin/admin-auth";
+import { getRoleDashboard, getUserRole } from "../../../routes/authUtils";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -90,8 +91,10 @@ export default function AdminLogin() {
       const result = await adminLogin({ email: email.trim(), password });
 
       if (result.success) {
+        const targetDashboard =
+          getRoleDashboard(getUserRole()) || "/admin/dashboard";
         toast.success("Login successful! Welcome to Admin Portal.");
-        navigate("/admin/dashboard");
+        await navigate(targetDashboard);
       } else {
         const errorMsg =
           result.error?.message ||

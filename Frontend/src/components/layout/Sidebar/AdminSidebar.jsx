@@ -1,11 +1,13 @@
 import { memo, useRef, useEffect, useState, useCallback } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LayoutDashboard } from "lucide-react";
 import {
   ADMIN_DASHBOARD_NAV,
   ADMIN_SETTINGS_NAV,
   ADMIN_MANAGEMENT_GROUPS,
 } from "../../../constants/adminNavigation";
+import { getUserRole } from "../../../routes/authUtils";
+import { isManagerRole } from "../../../utils/helper/roleUtils";
 
 const isItemActive = (item, pathname) => {
   const paths = item.matchPaths || [item.path];
@@ -19,7 +21,41 @@ const findGroupForPath = (pathname) => {
   return match ? match.id : null;
 };
 
-const AdminSidebar = ({ closeSidebar }) => {
+const ManagerSidebar = memo(({ closeSidebar }) => {
+  const { pathname } = useLocation();
+  const isActive =
+    pathname === "/admin/hr-manager" ||
+    pathname.startsWith("/admin/hr-manager/");
+
+  return (
+    <aside className="w-full lg:w-[310px] h-full bg-white border-r border-slate-200 overflow-y-auto custom-scrollbar shrink-0 flex flex-col select-none">
+      <div className="px-4 pt-4 pb-3">
+        <NavLink
+          to="/admin/hr-manager"
+          onClick={closeSidebar}
+          className={`group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] transition-colors duration-150 ${
+            isActive
+              ? "bg-[#EFF5FF] text-[#012C95] font-semibold"
+              : "text-slate-700 font-medium hover:bg-slate-50 hover:text-slate-900"
+          }`}
+        >
+          <LayoutDashboard
+            size={18}
+            strokeWidth={1.8}
+            className={`shrink-0 transition-colors ${
+              isActive
+                ? "text-[#012C95]"
+                : "text-slate-400 group-hover:text-slate-600"
+            }`}
+          />
+          <span className="truncate">HR Manager Dashboard</span>
+        </NavLink>
+      </div>
+    </aside>
+  );
+});
+
+const FullAdminSidebar = ({ closeSidebar }) => {
   const { pathname } = useLocation();
   const sidebarRef = useRef(null);
 
@@ -222,6 +258,13 @@ const AdminSidebar = ({ closeSidebar }) => {
       </div>
     </aside>
   );
+};
+
+const AdminSidebar = ({ closeSidebar }) => {
+  if (isManagerRole(getUserRole())) {
+    return <ManagerSidebar closeSidebar={closeSidebar} />;
+  }
+  return <FullAdminSidebar closeSidebar={closeSidebar} />;
 };
 
 export default memo(AdminSidebar);

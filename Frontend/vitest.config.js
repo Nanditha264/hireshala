@@ -49,6 +49,9 @@ export default defineConfig({
       "src/services/admin/admin-recruiter-plans.js",
       "src/services/admin/payment-management.js",
       "src/pages/admin/PaymentManagement/**",
+      "src/components/layout/Sidebar/AdminSidebar.jsx",
+      "src/components/layout/TopHeader/AdminHeader.jsx",
+      "src/pages/auth/AdminLogin/AdminLogin.jsx",
 
     ],
       exclude: [

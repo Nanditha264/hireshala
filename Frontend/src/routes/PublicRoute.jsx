@@ -6,46 +6,53 @@ import ProtectedRoute, { GuestRoute } from "./ProtectedRoute";
 import { isTokenValid, getUserRole, getRoleDashboard } from "./authUtils";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
+import { isManagerRole, normalizeRole } from "../utils/helper/roleUtils";
 
 const CollageTpo = lazy(() => import("../pages/landing_page/collage&tpo/CollageTpo"));
 const GrievanceRedressal = lazy(() => import("../pages/landing_page/GrievanceRedressal/GrievanceRedressal"));
 const PrivacyPolicy = lazy(() => import("../pages/landing_page/PrivacyPolicy/PrivacyPolicy"));
 const TermsAndServices = lazy(() => import("../pages/landing_page/TermsAndServices/TermsAndServices"));
 
+const RECRUITER_REDIRECT_ROLES = new Set([
+  "recruiter",
+  "employer",
+  "company",
+  "managed_hiring_recruiter",
+  "managed-hiring",
+  "managed_recruiter",
+]);
+
+const CANDIDATE_TARGET_ROUTES = {
+  internships: "/student/opportunities/internship",
+  jobs: "/student/opportunities/job",
+};
+
+const getPublicRedirectPath = (activeRole, targetType) => {
+  if (RECRUITER_REDIRECT_ROLES.has(activeRole)) {
+    return getRoleDashboard(activeRole) || "/recruiter/dashboard";
+  }
+  if (activeRole === "admin" || normalizeRole(activeRole) === "subadmin") {
+    return "/admin/dashboard";
+  }
+  if (isManagerRole(activeRole)) {
+    return "/admin/hr-manager";
+  }
+  if (activeRole === "candidate" || activeRole === "student") {
+    return CANDIDATE_TARGET_ROUTES[targetType] || "/student/dashboard";
+  }
+  return null;
+};
+
 // Helper Guard to redirect logged-in users away from landing pages directly to their portal
 const PublicRouteGuard = ({ element, targetType = "dashboard" }) => {
   const token = tokenStorage.getToken();
-  if (token && isTokenValid(token)) {
-    const activeRole = String(getUserRole() || "").toLowerCase();
-    if (
-      activeRole === "recruiter" ||
-      activeRole === "employer" ||
-      activeRole === "company" ||
-      activeRole === "managed_hiring_recruiter" ||
-      activeRole === "managed-hiring" ||
-      activeRole === "managed_recruiter"
-    ) {
-      return (
-        <Navigate
-          to={getRoleDashboard(activeRole) || "/recruiter/dashboard"}
-          replace
-        />
-      );
-    }
-    if (activeRole === "admin" || activeRole === "sub-admin") {
-      return <Navigate to="/admin/dashboard" replace />;
-    }
-    if (activeRole === "candidate" || activeRole === "student") {
-      if (targetType === "internships") {
-        return <Navigate to="/student/opportunities/internship" replace />;
-      }
-      if (targetType === "jobs") {
-        return <Navigate to="/student/opportunities/job" replace />;
-      }
-      return <Navigate to="/student/dashboard" replace />;
-    }
+  if (!token || !isTokenValid(token)) {
+    return element;
   }
-  return element;
+
+  const activeRole = String(getUserRole() || "").toLowerCase();
+  const redirectPath = getPublicRedirectPath(activeRole, targetType);
+  return redirectPath ? <Navigate to={redirectPath} replace /> : element;
 };
 
 // 1. Lazy Loaded Landing Page Components

@@ -2,7 +2,7 @@ import axios from "axios";
 import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
 import { clearAuthStorage } from "./helper/storageHelper";
-import { normalizeRole } from "./helper/roleUtils";
+import { normalizeRole, isManagerRole } from "./helper/roleUtils";
 import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
@@ -20,7 +20,8 @@ const getLoginRedirectPath = () => {
   if (
     path.startsWith("/admin") ||
     role === "admin" ||
-    normalizeRole(role) === "subadmin"
+    normalizeRole(role) === "subadmin" ||
+    isManagerRole(role)
   ) {
     return import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login";
   }

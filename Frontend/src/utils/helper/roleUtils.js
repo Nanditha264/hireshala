@@ -7,3 +7,11 @@ export const normalizeRole = (role) =>
     .trim()
     .toLowerCase()
     .replace(/[-_]/g, "");
+
+/**
+ * Checks whether a role represents an HR / Premium Job Manager account.
+ */
+export const isManagerRole = (role) => {
+  const normalized = normalizeRole(role);
+  return normalized === "manager" || normalized === "hrmanager";
+};

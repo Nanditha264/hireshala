@@ -15,6 +15,18 @@ import {
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
 import { ADMIN_SIDEBAR_PAGE_TITLES } from "../../../constants/adminNavigation";
+import { getUserRole } from "../../../routes/authUtils";
+import { isManagerRole } from "../../../utils/helper/roleUtils";
+
+const getStoredUser = () => {
+  try {
+    const rawUser = localStorage.getItem("user");
+    const parsed = rawUser ? JSON.parse(rawUser) : null;
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+};
 
 const PAGE_TITLES = {
   ...ADMIN_SIDEBAR_PAGE_TITLES,
@@ -47,6 +59,15 @@ export default function AdminHeader({ toggleSidebar }) {
   } = useLogout("admin");
 
   const pageTitle = PAGE_TITLES[location.pathname] || "Admin Dashboard";
+  const isManager = isManagerRole(getUserRole());
+  const storedUser = getStoredUser();
+
+  const displayName = isManager
+    ? storedUser?.fullName || storedUser?.name || "HR Manager"
+    : storedUser?.fullName || storedUser?.name || "Shekhar Malhotra";
+  const displayEmail = isManager
+    ? storedUser?.email || ""
+    : storedUser?.email || "shekharmalhotra21@gmail.com";
 
   const closeProfileDropdown = () => {
     setIsProfileDropdownOpen(false);
@@ -144,7 +165,7 @@ export default function AdminHeader({ toggleSidebar }) {
                 </div>
 
                 <span className="hidden text-[16px] font-semibold text-[#374151] md:block">
-                  Admin
+                  {isManager ? "Manager" : "Admin"}
                 </span>
 
                 <ChevronDown
@@ -170,53 +191,57 @@ export default function AdminHeader({ toggleSidebar }) {
                     {/* User Info */}
                     <div className="border-b border-[#C7D0DF] bg-[#EEF2FA] px-5 py-5">
                       <h3 className="text-[16px] font-bold leading-tight text-[#273444]">
-                        Shekhar Malhotra
+                        {displayName}
                       </h3>
 
-                      <p className="mt-1 break-all text-[12px] font-normal text-[#505B6A]">
-                        shekharmalhotra21@gmail.com
-                      </p>
+                      {Boolean(displayEmail) && (
+                        <p className="mt-1 break-all text-[12px] font-normal text-[#505B6A]">
+                          {displayEmail}
+                        </p>
+                      )}
                     </div>
 
                     {/* Menu Items */}
-                    <div className="py-2">
+                    {!isManager && (
+                      <div className="py-2">
 
-                      <Link
-                        to="/admin/profile"
-                        onClick={closeProfileDropdown}
-                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
-                      >
-                        <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
-                        <span>Your Profile</span>
-                      </Link>
+                        <Link
+                          to="/admin/profile"
+                          onClick={closeProfileDropdown}
+                          className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                        >
+                          <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
+                          <span>Your Profile</span>
+                        </Link>
 
-                      <Link
-                        to="/admin/sub-admin-management"
-                        onClick={closeProfileDropdown}
-                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
-                      >
-                        <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
-                        <span>Sub-admin Management</span>
-                      </Link>
+                        <Link
+                          to="/admin/sub-admin-management"
+                          onClick={closeProfileDropdown}
+                          className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                        >
+                          <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
+                          <span>Sub-admin Management</span>
+                        </Link>
 
-                      <Link
-                        to="/admin/pricing-management"
-                        onClick={closeProfileDropdown}
-                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
-                      >
-                        <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
-                        <span>Pricing Management</span>
-                      </Link>
+                        <Link
+                          to="/admin/pricing-management"
+                          onClick={closeProfileDropdown}
+                          className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                        >
+                          <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
+                          <span>Pricing Management</span>
+                        </Link>
 
-                      <Link
-                        to="/admin/settings"
-                        onClick={closeProfileDropdown}
-                        className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
-                      >
-                        <Settings size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
-                        <span>Settings</span>
-                      </Link>
-                    </div>
+                        <Link
+                          to="/admin/settings"
+                          onClick={closeProfileDropdown}
+                          className="flex items-center gap-4 px-5 py-3 text-[15px] text-[#303C4B] transition hover:bg-[#EEF2FA]"
+                        >
+                          <Settings size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
+                          <span>Settings</span>
+                        </Link>
+                      </div>
+                    )}
 
                     {/* Sign Out */}
                     <div className="border-t border-[#C7D0DF] px-5 py-4">
@@ -242,7 +267,7 @@ export default function AdminHeader({ toggleSidebar }) {
         isOpen={isLogoutModalOpen}
         onClose={closeLogoutModal}
         onConfirm={handleSignOut}
-        panelName="the admin portal"
+        panelName={isManager ? "the HR manager portal" : "the admin portal"}
       />
     </>
   );
