@@ -69,7 +69,7 @@ export default function CareerSupport() {
   // Table state: Sorting & Pagination
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const [rowsPerPage , setRowsPerPage] = useState(5);
 
   // Modal state
   const [selectedEnrollment, setSelectedEnrollment] = useState(null);
@@ -224,6 +224,11 @@ export default function CareerSupport() {
     return sortedEnrollments.slice(startIndex, startIndex + rowsPerPage);
   }, [sortedEnrollments, currentPage, rowsPerPage]);
 
+  const handleRowsPerPageChange = useCallback((newSize) => {
+  setRowsPerPage(Number(newSize));
+  setCurrentPage(1);
+}, []);
+
   // Handle Sort Toggle
   const handleSort = useCallback((key) => {
     setSortConfig((prev) => {
@@ -239,6 +244,7 @@ export default function CareerSupport() {
 
   // Handle Reset Filters
   const handleResetFilters = useCallback(() => {
+    setRowsPerPage(5);
     setActiveTab("All");
     setSearch("");
     setStatusFilter("All Status");
@@ -377,6 +383,7 @@ export default function CareerSupport() {
           totalItems={sortedEnrollments.length}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
+          onRowsPerPageChange={handleRowsPerPageChange}
           emptyMessage={
             enrollments.length === 0
               ? "No student has enrolled in a Career Support plan yet."

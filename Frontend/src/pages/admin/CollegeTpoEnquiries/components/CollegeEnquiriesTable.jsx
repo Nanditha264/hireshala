@@ -3,6 +3,7 @@ import {
   AdminSearchBar,
   AdminSelect,
   ExportButton,
+  CommonPagination,
 } from "../../../../components/admin/common";
 
 const STATUS_OPTIONS = ["New", "In Progress", "Contacted"];
@@ -16,6 +17,11 @@ const REQUIREMENT_OPTIONS = [
 
 export default function CollegeEnquiriesTable({
   enquiries = [],
+  totalItems,
+  currentPage = 1,
+  rowsPerPage = 5,
+  onPageChange,
+  onRowsPerPageChange,
   search,
   onSearchChange,
   statusFilter,
@@ -28,6 +34,15 @@ export default function CollegeEnquiriesTable({
   onViewDetails,
   onExportCSV,
 }) {
+
+  const resolvedTotalItems = totalItems ?? enquiries.length;
+  const totalPages = Math.max(1, Math.ceil(resolvedTotalItems / rowsPerPage));
+
+  const paginatedEnquiries =
+    enquiries.length > rowsPerPage
+      ? enquiries.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+      : enquiries;
+
   const getStatusBadge = (st) => {
     switch (st) {
       case "New":
@@ -70,7 +85,7 @@ export default function CollegeEnquiriesTable({
           </p>
         </div>
         <div className="text-xs md:text-sm text-[#64748B] font-medium self-end sm:self-auto">
-          {enquiries.length} {enquiries.length === 1 ? "record" : "records"}
+          {resolvedTotalItems} {resolvedTotalItems === 1 ? "record" : "records"}
         </div>
       </div>
 
@@ -235,14 +250,14 @@ export default function CollegeEnquiriesTable({
       </td>
     </tr>
        ) : (
-         enquiries.map((row, idx) => (
+         paginatedEnquiries.map((row, idx) => (
        <tr
         key={row.id ?? row._id ?? idx}
         className="group border-b border-slate-100 hover:bg-blue-50/30 transition-colors text-[11px] font-normal"
       >
         {/* S.NO */}
         <td className="px-3 py-2.5 text-center font-normal text-slate-400 whitespace-nowrap">
-          {idx + 1}
+          {(currentPage - 1) * rowsPerPage + idx + 1}
         </td>
 
         {/* COLLEGE NAME */}
@@ -401,6 +416,17 @@ export default function CollegeEnquiriesTable({
 
         </table>
       </div>
+      {/* ADD THIS PAGINATION FOOTER */}
+      {onPageChange && (
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={resolvedTotalItems}
+          rowsPerPage={rowsPerPage}
+          onPageChange={onPageChange}
+          onRowsPerPageChange={onRowsPerPageChange}
+        />
+      )}
     </div>
   );
 }

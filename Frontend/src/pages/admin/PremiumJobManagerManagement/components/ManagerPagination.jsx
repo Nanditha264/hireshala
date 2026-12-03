@@ -7,8 +7,10 @@ export default function ManagerPagination({
   pageSize = 5,
   onPageChange,
   onPageSizeChange,
+  onRowsPerPageChange,
 }) {
-  if (totalItems === 0) return null;
+  // if (totalItems === 0) return null;
+  const handleSizeChange = onPageSizeChange ?? onRowsPerPageChange;
 
   return (
     <CommonPagination
@@ -17,8 +19,9 @@ export default function ManagerPagination({
       totalItems={totalItems}
       rowsPerPage={pageSize}
       onPageChange={onPageChange}
-      onRowsPerPageChange={onPageSizeChange}
+      onRowsPerPageChange={handleSizeChange}
       pageSizeOptions={[5, 10, 25, 50]}
+      itemLabel="enquiries"
     />
   );
 }

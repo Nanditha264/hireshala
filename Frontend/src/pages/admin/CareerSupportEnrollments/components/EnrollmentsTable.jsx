@@ -8,7 +8,7 @@ export default function EnrollmentsTable({
   onSort,
   currentPage = 1,
   totalItems = 0,
-  rowsPerPage = 10,
+  rowsPerPage = 5,
   onPageChange,
   onRowsPerPageChange,
   emptyMessage = "No enrollments found matching your criteria.",
@@ -27,7 +27,7 @@ export default function EnrollmentsTable({
           <thead>
             <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th
-                onClick={() => onSort("sNo")}
+                onClick={() => onSort?.("sNo")}
                 className="py-3.5 px-4 cursor-pointer hover:bg-slate-100/70 transition-colors select-none whitespace-nowrap"
               >
                 <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -132,7 +132,7 @@ export default function EnrollmentsTable({
                 return (
                   <tr
                     key={row.id || `${row.uniqueId}-${idx}`}
-                    className="hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
+                    className="group hover:bg-blue-50/30 transition-colors border-b border-slate-100 text-[11px] font-normal"
                   >
                     {/* S.NO */}
                     <td className="px-3 py-2.5 text-center text-slate-400 font-normal whitespace-nowrap">

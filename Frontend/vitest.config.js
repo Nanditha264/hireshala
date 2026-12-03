@@ -45,13 +45,14 @@ export default defineConfig({
       "src/services/admin/admin-auth.js",
       "src/utils/privateApi.js",
       "src/routes/AdminRoute.jsx",
-      "src/pages/admin/RecruiterPlanManagement/**",
-      "src/services/admin/admin-recruiter-plans.js",
       "src/services/admin/payment-management.js",
       "src/pages/admin/PaymentManagement/**",
       "src/components/layout/Sidebar/AdminSidebar.jsx",
       "src/components/layout/TopHeader/AdminHeader.jsx",
       "src/pages/auth/AdminLogin/AdminLogin.jsx",
+      "src/components/admin/common/CommonPagination.jsx",
+      "src/pages/admin/ManagedHiringEnquiries/**",
+      "src/pages/admin/PremiumJobManagerManagement/components/ManagerPagination.jsx",
 
     ],
       exclude: [

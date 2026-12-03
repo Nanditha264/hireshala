@@ -5,6 +5,7 @@ import {
   Loader2,
 } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
+import { CommonPagination } from "../../../../components/admin/common";
 import { STATUS_BADGE_CLASSES, STATUS_OPTIONS } from "../constants";
 
 const getHiringTypes = (row) => {
@@ -32,10 +33,13 @@ export default function CompanyEnquiriesTable({
   onRetry,
   currentPage = 1,
   totalPages = 1,
-  pageSize = 10,
+  rowsPerPage,
+  pageSize = 5,
   onPageChange,
+  onRowsPerPageChange,
   emptyMessage = "No managed hiring enquiries to display.",
 }) {
+  const activePageSize = rowsPerPage ?? pageSize;
   const getHiringTypeBadge = (type) => {
     switch (type) {
       case "Full-time":
@@ -379,7 +383,7 @@ export default function CompanyEnquiriesTable({
       </div>
 
       {/* FOOTER PAGINATION */}
-      <div className="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
+      {/* <div className="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#64748B]">
         <span>
           Showing {start}–{end} of {totalCount} enquiries
         </span>
@@ -409,9 +413,22 @@ export default function CompanyEnquiriesTable({
             className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition"
           >
             <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
-    </div>
+          </button> */}
+          {/* FOOTER PAGINATION */}
+      {onPageChange && (
+        <CommonPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalItems={totalCount}
+          rowsPerPage={activePageSize}
+          onPageChange={onPageChange}
+          onRowsPerPageChange={onRowsPerPageChange}
+          itemLabel="enquiries"
+        />
+      )}
+
+          </div>
+      // </div>
+    // </div>
   );
 }

@@ -1,5 +1,16 @@
 import { memo } from "react";
 
+const formatTwoWordsPerLine = (text = "") => {
+  const words = String(text).trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 2) return [words.join(" ")];
+
+  const lines = [];
+  for (let i = 0; i < words.length; i += 2) {
+    lines.push(words.slice(i, i + 2).join(" "));
+  }
+  return lines;
+};
+
 // Reusable MetricCard component with click-to-filter support
 export const MetricCard = memo(function MetricCard({
   id,
@@ -26,27 +37,22 @@ export const MetricCard = memo(function MetricCard({
           : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs hover:shadow-xs"
       }`}
     >
-      {/* Label & Timeframe Area */}
-      <div className="min-w-0">
+      {/* Label Area */}
+      <div>
         <span
-          className={`text-xs font-semibold leading-snug block ${
-            isActive ? "text-[#0A58D0]" : "text-slate-700"
+          className={`text-xs font-medium block truncate ${
+            isActive ? "text-[#0A58D0]" : "text-slate-600"
           }`}
           title={label}
         >
           {label}
         </span>
-        {subtitle && (
-          <span className="text-[11px] text-slate-400 mt-0.5 block">
-            {subtitle}
-          </span>
-        )}
       </div>
 
       {/* Value Area */}
       <div>
         <span
-          className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-2 block ${
+          className={`text-lg sm:text-[19px] font-semibold tracking-tight leading-none mt-1 block ${
             isActive ? "text-[#0A58D0]" : "text-blue-600"
           }`}
         >
@@ -109,7 +115,7 @@ const UserManagementStats = memo(function UserManagementStats({
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 ">
       {statItems.map((item) => (
         <MetricCard
           key={item.id}

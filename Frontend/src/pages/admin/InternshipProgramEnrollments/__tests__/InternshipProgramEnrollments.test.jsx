@@ -6,6 +6,8 @@ import EnrollInternshipProgram from "../InternshipProgramEnrollments";
 import * as enrollService from "../../../../services/admin/internship-program-enrollments";
 import { exportToCsv } from "../../../../components/admin/common";
 
+const PAGE_SIZE = 5;
+
 vi.mock("../../../../services/admin/internship-program-enrollments", () => ({
   getInternshipEnrollments: vi.fn(),
   getInternshipEnrollmentStats: vi.fn(),
@@ -184,7 +186,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 1,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
 
@@ -229,7 +231,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 2,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
   });
@@ -258,7 +260,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
         expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
           expect.objectContaining({
             page: 1,
-            limit: 10,
+            limit: PAGE_SIZE,
             status: expected,
           })
         );
@@ -288,7 +290,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 1,
-        limit: 10,
+        limit: PAGE_SIZE,
         search: "Pooja",
       });
     });
@@ -420,7 +422,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 2,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
 
@@ -432,9 +434,9 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
           students: [mockStudents[0]],
           pagination: {
             currentPage: 1,
-            limit: 10,
+            limit: PAGE_SIZE,
             totalRecords: 25,
-            totalPages: 3,
+            totalPages: 5,
           },
         },
       },
@@ -449,7 +451,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
         expect.objectContaining({
           page: 1,
-          limit: 10,
+          limit: PAGE_SIZE,
           startDate: "2026-04-01",
           endDate: "2026-04-30",
         })
@@ -458,7 +460,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
 
     // Verify filtered totalRecords displayed in pagination
     expect(await screen.findByText("Total: 25")).toBeInTheDocument();
-    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    expect(screen.getByText("Page 1 of 5")).toBeInTheDocument();
 
     // 3. Paginate on filtered result set
     enrollService.getInternshipEnrollments.mockResolvedValueOnce({
@@ -470,7 +472,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
             currentPage: 2,
             limit: 10,
             totalRecords: 25,
-            totalPages: 3,
+            totalPages: 5,
           },
         },
       },
@@ -482,7 +484,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
         expect.objectContaining({
           page: 2,
-          limit: 10,
+          limit: PAGE_SIZE,
           startDate: "2026-04-01",
           endDate: "2026-04-30",
         })

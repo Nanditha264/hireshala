@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, act, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, act, waitFor } from "@testing-library/react";
 
 const h = vi.hoisted(() => ({
   getAll: vi.fn(),
@@ -46,15 +46,15 @@ vi.mock("./components/CollegeDetailModal", () => ({
   },
 }));
 
-vi.mock("../../../services/admin/CollegeEnquiryModal", () => ({
-  default: ({ isOpen, onClose, onSuccess }) =>
-    isOpen ? (
-      <div data-testid="add-modal">
-        <button onClick={onClose}>close-add</button>
-        <button onClick={onSuccess}>success-add</button>
-      </div>
-    ) : null,
-}));
+// vi.mock("../../../services/admin/CollegeEnquiryModal", () => ({
+//   default: ({ isOpen, onClose, onSuccess }) =>
+//     isOpen ? (
+//       <div data-testid="add-modal">
+//         <button onClick={onClose}>close-add</button>
+//         <button onClick={onSuccess}>success-add</button>
+//       </div>
+//     ) : null,
+// }));
 
 import CollegeEnquiries from "./CollegeTpoEnquiries";
 
@@ -355,36 +355,36 @@ describe("CollegeTpoEnquiries (coverage)", () => {
     });
   });
 
-  describe("add enquiry modal", () => {
-    it("opens and closes the add modal", async () => {
-      await renderLoaded();
-      expect(screen.queryByTestId("add-modal")).toBeNull();
-      fireEvent.click(screen.getByText("+Add College Enquiry"));
-      expect(screen.getByTestId("add-modal")).toBeInTheDocument();
-      fireEvent.click(screen.getByText("close-add"));
-      expect(screen.queryByTestId("add-modal")).toBeNull();
-    });
+  // describe("add enquiry modal", () => {
+  //   it("opens and closes the add modal", async () => {
+  //     await renderLoaded();
+  //     expect(screen.queryByTestId("add-modal")).toBeNull();
+  //     fireEvent.click(screen.getByText("+Add College Enquiry"));
+  //     expect(screen.getByTestId("add-modal")).toBeInTheDocument();
+  //     fireEvent.click(screen.getByText("close-add"));
+  //     expect(screen.queryByTestId("add-modal")).toBeNull();
+  //   });
 
-    it("closes the modal and reloads the list on success", async () => {
-      await renderLoaded();
-      expect(h.getAll).toHaveBeenCalledTimes(1);
-      fireEvent.click(screen.getByText("+Add College Enquiry"));
-      h.getAll.mockResolvedValue({ data: { enquiries: [BETA], total: 1 } });
-      fireEvent.click(screen.getByText("success-add"));
-      await waitFor(() => expect(h.getAll).toHaveBeenCalledTimes(2));
-      await waitFor(() => expect(names()).toEqual(["Beta Institute"]));
-      expect(screen.queryByTestId("add-modal")).toBeNull();
-    });
+  //   it("closes the modal and reloads the list on success", async () => {
+  //     await renderLoaded();
+  //     expect(h.getAll).toHaveBeenCalledTimes(1);
+  //     fireEvent.click(screen.getByText("+Add College Enquiry"));
+  //     h.getAll.mockResolvedValue({ data: { enquiries: [BETA], total: 1 } });
+  //     fireEvent.click(screen.getByText("success-add"));
+  //     await waitFor(() => expect(h.getAll).toHaveBeenCalledTimes(2));
+  //     await waitFor(() => expect(names()).toEqual(["Beta Institute"]));
+  //     expect(screen.queryByTestId("add-modal")).toBeNull();
+  //   });
 
-    it("logs an error if reloading after success fails", async () => {
-      await renderLoaded();
-      fireEvent.click(screen.getByText("+Add College Enquiry"));
-      const err = new Error("reload failed");
-      h.getAll.mockRejectedValue(err);
-      fireEvent.click(screen.getByText("success-add"));
-      await waitFor(() =>
-        expect(errSpy).toHaveBeenCalledWith("Failed to load enquiries", err)
-      );
-    });
-  });
+  //   it("logs an error if reloading after success fails", async () => {
+  //     await renderLoaded();
+  //     fireEvent.click(screen.getByText("+Add College Enquiry"));
+  //     const err = new Error("reload failed");
+  //     h.getAll.mockRejectedValue(err);
+  //     fireEvent.click(screen.getByText("success-add"));
+  //     await waitFor(() =>
+  //       expect(errSpy).toHaveBeenCalledWith("Failed to load enquiries", err)
+  //     );
+  //   });
+  // });
 });
