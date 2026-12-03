@@ -191,19 +191,6 @@ const createTicket = async (req, res) => {
   }
 };
 
-const completeTicket = async (req, res) => {
-  try {
-    const { ticketId } = req.params;
-    const ticket = await careerGuidanceService.completeTicket(req.user.id, ticketId);
-    return res.status(200).json({
-      success: true,
-      message: "Ticket marked as completed.",
-      data: ticket,
-    });
-  } catch (error) {
-    return sendError(res, error, 400);
-  }
-};
 
 const updateBookingStatus = async (req, res) => {
   try {
@@ -257,7 +244,6 @@ export default {
   getMyBooking,
   getCandidateDashboardData,
   createTicket,
-  completeTicket,
   updateBookingStatus,
   getDashboardStatistics,
 };

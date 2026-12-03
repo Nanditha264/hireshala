@@ -10,7 +10,6 @@ import {
   validatePaymentOrder,
   validatePaymentVerification,
   validateCreateTicket,
-  validateTicketId,
 } from "../validations/career-guidance.validation.js";
 
 const router = express.Router();
@@ -237,13 +236,6 @@ router.post(
   careerGuidanceController.createTicket
 );
 
-router.patch(
-  "/tickets/:ticketId/complete",
-  authMiddleware,
-  requireGuidanceCandidate,
-  validateTicketId,
-  careerGuidanceController.completeTicket
-);
 
 router.get(
   "/booking-timeline/:consultationId",
