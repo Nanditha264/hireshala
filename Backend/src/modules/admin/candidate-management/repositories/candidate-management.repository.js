@@ -166,7 +166,7 @@ const getStudentAnalytics = async (dateFilter = {}) => {
 };
 
 const escapeSearchTerm = (term) =>
-  String(term).trim().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+  String(term).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const buildSearchConditions = (search) => {
   if (!search || String(search).trim() === "") return [];
@@ -179,6 +179,8 @@ const buildSearchConditions = (search) => {
     { fullName: { $regex: term, $options: "i" } },
     { firstName: { $regex: term, $options: "i" } },
     { lastName: { $regex: term, $options: "i" } },
+    { email: { $regex: term, $options: "i" } },
+    { "personal.email": { $regex: term, $options: "i" } },
     { userEmail: { $regex: term, $options: "i" } },
     { "user.email": { $regex: term, $options: "i" } },
     { uniqueId: { $regex: term, $options: "i" } },
@@ -780,4 +782,6 @@ export default {
   getStudentAnalytics,
   getStudents,
   getStudentsForExport,
+  escapeSearchTerm,
+  buildSearchConditions,
 };
