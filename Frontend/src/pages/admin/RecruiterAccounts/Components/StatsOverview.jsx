@@ -8,17 +8,17 @@ export default function StatsOverview({ stats }) {
       tone: 'primary',
     },
     {
-      title: 'Accounts Created Today',
+      title: 'Created Today',
       value: stats?.createdToday ?? 2,
       tone: 'warning',
     },
     {
-      title: 'Accounts Created This Month',
+      title: 'Created This Month',
       value: stats?.createdThisMonth ?? 6,
       tone: 'success',
     },
     {
-      title: 'Accounts Created This Year',
+      title: 'Created This Year',
       value: stats?.createdThisYear ?? 10,
       tone: 'indigo',
     },
