@@ -32,10 +32,17 @@ const formatRecruiterTicket = (t, index) => {
     .filter(Boolean)
     .join(" ");
 
+  const rawRecruiterId =
+    t.recruiterId?._id ||
+    (typeof t.recruiterId === "string" ? t.recruiterId : "");
+  const recruiterUniqueId = rawRecruiterId
+    ? `HSR-${String(rawRecruiterId).slice(-6).toUpperCase()}`
+    : t.ticketNumber || `HSR-TKT-${index + 1}`;
+
   return {
     id: t._id,
     sNo: index + 1,
-    uniqueId: t.ticketNumber || `REC-TKT-${index + 1}`,
+    uniqueId: recruiterUniqueId,
     recruiterName:
       fullName || t.recruiterId?.name || t.recruiterId?.fullName || "Recruiter",
     companyName: t.recruiterId?.companyName || "—",
