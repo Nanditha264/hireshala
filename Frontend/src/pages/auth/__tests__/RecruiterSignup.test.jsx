@@ -121,3 +121,125 @@ describe("RecruiterSignup company selection", () => {
     expect(pending.companyId).toBeNull();
   });
 });
+
+describe("RecruiterSignup company name and corporate email validation", () => {
+  const fillValidBaseFields = ({ company = "Amazon", email = "name@amazon.com" } = {}) => {
+    fireEvent.change(screen.getByPlaceholderText("John"), {
+      target: { value: "Asha" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Doe"), {
+      target: { value: "Rao" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter Company Name"), {
+      target: { value: company },
+    });
+    fireEvent.change(screen.getByPlaceholderText("name@company.com"), {
+      target: { value: email },
+    });
+    const passwords = screen.getAllByPlaceholderText("••••••••");
+    fireEvent.change(passwords[0], { target: { value: "Strong@123" } });
+    fireEvent.change(passwords[1], { target: { value: "Strong@123" } });
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    sessionStorage.clear();
+    localStorage.clear();
+    h.getCompanyDirectory.mockResolvedValue({
+      success: true,
+      data: { data: { companies: [] } },
+    });
+    h.sendOtpHandler.mockResolvedValue({ success: true });
+  });
+
+  it("accepts valid alphabetic and alphanumeric company names", async () => {
+    for (const company of ["Amazon", "Google123"]) {
+      vi.clearAllMocks();
+      const { unmount } = render(<RecruiterSignup />);
+      fillValidBaseFields({ company, email: "name@amazon.com" });
+      fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
+
+      await waitFor(() => expect(h.sendOtpHandler).toHaveBeenCalledTimes(1));
+      expect(screen.queryByText("Please enter a valid company name.")).toBeNull();
+      unmount();
+    }
+  });
+
+  it("rejects numeric-only and empty company names and clears error when corrected", async () => {
+    render(<RecruiterSignup />);
+    fillValidBaseFields({ company: "33333", email: "name@amazon.com" });
+    fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
+
+    expect(await screen.findByText("Please enter a valid company name.")).toBeInTheDocument();
+    expect(h.sendOtpHandler).not.toHaveBeenCalled();
+
+    const companyInput = screen.getByPlaceholderText("Enter Company Name");
+    fireEvent.change(companyInput, { target: { value: "" } });
+    expect(
+      await screen.findByText("Company / Organization name is required")
+    ).toBeInTheDocument();
+
+    fireEvent.change(companyInput, { target: { value: "Infosys" } });
+    expect(screen.queryByText("Please enter a valid company name.")).toBeNull();
+    expect(
+      screen.queryByText("Company / Organization name is required")
+    ).toBeNull();
+  });
+
+  it("accepts valid corporate email domains including .org", async () => {
+    for (const email of [
+      "name@amazon.com",
+      "name@google.com",
+      "name@microsoft.com",
+      "name@infosys.com",
+      "employee@company.org",
+    ]) {
+      vi.clearAllMocks();
+      const { unmount } = render(<RecruiterSignup />);
+      fillValidBaseFields({ company: "Amazon", email });
+      fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
+
+      await waitFor(() => expect(h.sendOtpHandler).toHaveBeenCalledWith(email, "REGISTER"));
+      expect(
+        screen.queryByText("Please enter a valid corporate email address.")
+      ).toBeNull();
+      unmount();
+    }
+  });
+
+  it("rejects personal email providers, numeric-only, malformed, and missing-domain emails", async () => {
+    const invalidEmails = [
+      "name@gmail.com",
+      "name@yahoo.com",
+      "name@outlook.com",
+      "name@hotmail.com",
+      "33333",
+      "123456",
+      "name@",
+      "@company.com",
+      "name@company",
+    ];
+
+    render(<RecruiterSignup />);
+    fillValidBaseFields({ company: "Amazon", email: invalidEmails[0] });
+    fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
+
+    expect(
+      await screen.findByText("Please enter a valid corporate email address.")
+    ).toBeInTheDocument();
+    expect(h.sendOtpHandler).not.toHaveBeenCalled();
+
+    const emailInput = screen.getByPlaceholderText("name@company.com");
+    for (const invalidEmail of invalidEmails.slice(1)) {
+      fireEvent.change(emailInput, { target: { value: invalidEmail } });
+      expect(
+        screen.getByText("Please enter a valid corporate email address.")
+      ).toBeInTheDocument();
+    }
+
+    fireEvent.change(emailInput, { target: { value: "name@infosys.com" } });
+    expect(
+      screen.queryByText("Please enter a valid corporate email address.")
+    ).toBeNull();
+  });
+});

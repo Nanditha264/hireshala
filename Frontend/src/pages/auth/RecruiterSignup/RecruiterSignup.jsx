@@ -419,6 +419,7 @@ export default function RecruiterSignup() {
       </p>
   
             <form
+              noValidate
               onSubmit={handleSubmit}
               className="space-y-4 sm:space-y-5 lg:space-y-7"
             >
