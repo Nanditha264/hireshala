@@ -76,14 +76,22 @@ async function assertFreeApplicationLimitNotReached(
   if (!recruiterDoc || recruiterDoc.isAdminManaged) return;
 
   const eff = getEffectiveRecruiterPlan(recruiterDoc, freePricing);
-  if (eff.isUnlimitedApplications || eff.applicationLimit <= 0) return;
+  if (eff.isUnlimitedApplications) return;
+
+  // Fall back to global default cap if plan is Disabled/Expired so 0 is not treated as unlimited
+  const appLimit =
+    eff.applicationLimit > 0
+      ? eff.applicationLimit
+      : freePricing?.applicationsPerJob ?? 50;
+
+  if (appLimit <= 0) return;
 
   const filter =
     applicationType === "JOB"
       ? { applicationType: "JOB", jobId: targetOpportunity._id }
       : { applicationType: "INTERNSHIP", internshipId: targetOpportunity._id };
   const existingAppCount = await Application.countDocuments(filter);
-  if (existingAppCount >= eff.applicationLimit) {
+  if (existingAppCount >= appLimit) {
     throw new ApiError(
       400,
       "Application limit reached for this opportunity.",

@@ -57,6 +57,13 @@ const applicationService = (
   await import("../src/modules/application/services/application.service.js")
 ).default;
 
+const { updateJobService } = await import(
+  "../src/modules/job/services/job.service.js"
+);
+const { updateInternshipService } = await import(
+  "../src/modules/internship/services/internship.service.js"
+);
+
 const oid = () => new mongoose.Types.ObjectId();
 
 const withStubs = async (stubs, fn) => {
@@ -190,6 +197,23 @@ test("getEffectiveRecruiterPlan resolves Default, Disabled, and Custom plans", (
   );
   assert.equal(inactive.customStatusText, "Inactive");
   assert.equal(inactive.disabledNote, "Custom plan inactive");
+
+  const futureStart = getEffectiveRecruiterPlan(
+    {
+      planConfig: {
+        planType: "Custom",
+        customFreeLimit: 10,
+        customValidFrom: "2026-12-20",
+        customValidTo: "2027-01-20",
+        customStatus: "Active",
+      },
+    },
+    freePricing,
+    now
+  );
+  assert.equal(futureStart.customStatusText, "Inactive");
+  assert.equal(futureStart.isQuotaDisabled, true);
+  assert.equal(futureStart.monthlyLimit, 0);
 });
 
 test("assertMonthlyFreeLimitNotReached enforces disabled, expired, and numeric limits", async () => {
@@ -481,6 +505,235 @@ test("applyForOpportunity blocks applications when free opportunity reaches recr
           }),
         /Application limit reached for this opportunity/
       );
+    }
+  );
+});
+
+test("applyForOpportunity falls back to default cap when plan is Disabled", async () => {
+  const candidateId = oid();
+  const recruiterId = oid();
+  const jobId = oid();
+
+  await withStubs(
+    [
+      [
+        Candidate,
+        "findOne",
+        async () => ({
+          _id: oid(),
+          userId: candidateId,
+          profileCompletionPercentage: 90,
+        }),
+      ],
+      [
+        Job,
+        "findOne",
+        () =>
+          chainableLean({
+            _id: jobId,
+            recruiterId,
+            isPaid: false,
+            isManaged: false,
+            plan: "FREE",
+          }),
+      ],
+      [
+        Recruiter,
+        "findById",
+        () =>
+          chainableLean({
+            _id: recruiterId,
+            isAdminManaged: false,
+            planConfig: { planType: "Disabled" },
+          }),
+      ],
+      [
+        PricingModel,
+        "findOne",
+        () => chainableLean({ jobPostsPerMonth: 5, applicationsPerJob: 2 }),
+      ],
+      [Application, "countDocuments", async () => 2],
+    ],
+    async () => {
+      await assert.rejects(
+        () =>
+          applicationService.applyForOpportunity(candidateId, {
+            applicationType: "JOB",
+            jobId,
+          }),
+        /Application limit reached for this opportunity/
+      );
+    }
+  );
+});
+
+test("updateJobService enforces monthly quota (including deletedOpportunities) when publishing DRAFT", async () => {
+  const userId = oid();
+  const recruiterId = oid();
+  const jobId = oid();
+  const now = new Date();
+
+  const recruiterDoc = {
+    _id: recruiterId,
+    isAdminManaged: false,
+    isManagedHiringHr: false,
+    personalEmail: "hr@company.com",
+    companyEmail: "hr@company.com",
+    planConfig: { planType: "Default" },
+    deletedOpportunities: [{ deletedAt: now }],
+  };
+
+  await withStubs(
+    [
+      [Recruiter, "findOne", () => ({ select: async () => recruiterDoc })],
+      [
+        Job,
+        "findById",
+        async () => ({
+          _id: jobId,
+          recruiterId,
+          status: "DRAFT",
+          isPaid: false,
+          plan: "FREE",
+          postingPlan: "free",
+        }),
+      ],
+      [PricingModel, "findOne", async () => ({ jobPostsPerMonth: 5 })],
+      [Job, "countDocuments", async () => 4],
+      [Internship, "countDocuments", async () => 0],
+    ],
+    async () => {
+      // 4 active + 1 deleted = 5 => limit reached
+      await assert.rejects(
+        () =>
+          updateJobService(
+            jobId,
+            { status: "UNDER_REVIEW" },
+            { id: userId, email: "hr@company.com" }
+          ),
+        /Monthly free posting limit reached/
+      );
+
+      // Non-admin cannot set PUBLISHED directly
+      await assert.rejects(
+        () =>
+          updateJobService(
+            jobId,
+            { status: "PUBLISHED" },
+            { id: userId, email: "hr@company.com" }
+          ),
+        /Only admin can update this status/
+      );
+    }
+  );
+
+  // Under limit succeeds
+  await withStubs(
+    [
+      [Recruiter, "findOne", () => ({ select: async () => recruiterDoc })],
+      [
+        Job,
+        "findById",
+        async () => ({
+          _id: jobId,
+          recruiterId,
+          status: "DRAFT",
+          isPaid: false,
+          plan: "FREE",
+          postingPlan: "free",
+        }),
+      ],
+      [PricingModel, "findOne", async () => ({ jobPostsPerMonth: 5 })],
+      [Job, "countDocuments", async () => 2],
+      [Internship, "countDocuments", async () => 0],
+      [
+        Job,
+        "findByIdAndUpdate",
+        () => ({
+          populate: () => ({
+            populate: async () => ({ _id: jobId, status: "UNDER_REVIEW" }),
+          }),
+        }),
+      ],
+    ],
+    async () => {
+      const updated = await updateJobService(
+        jobId,
+        { status: "UNDER_REVIEW" },
+        { id: userId, email: "hr@company.com" }
+      );
+      assert.equal(updated.status, "UNDER_REVIEW");
+    }
+  );
+});
+
+test("updateInternshipService enforces monthly quota (including deletedOpportunities) when publishing DRAFT", async () => {
+  const userId = oid();
+  const recruiterId = oid();
+  const internshipId = oid();
+  const now = new Date();
+
+  const recruiterDoc = {
+    _id: recruiterId,
+    isAdminManaged: false,
+    isManagedHiringHr: false,
+    personalEmail: "hr@company.com",
+    companyEmail: "hr@company.com",
+    planConfig: { planType: "Default" },
+    deletedOpportunities: [{ deletedAt: now }],
+  };
+
+  const makeInternshipDoc = () => ({
+    _id: internshipId,
+    recruiterId,
+    status: "DRAFT",
+    isPaid: false,
+    plan: "FREE",
+    postingPlan: "free",
+    set(fields) {
+      Object.assign(this, fields);
+    },
+    async save() {
+      return this;
+    },
+  });
+
+  await withStubs(
+    [
+      [Recruiter, "findOne", () => ({ select: async () => recruiterDoc })],
+      [Internship, "findById", async () => makeInternshipDoc()],
+      [PricingModel, "findOne", async () => ({ jobPostsPerMonth: 5 })],
+      [Job, "countDocuments", async () => 4],
+      [Internship, "countDocuments", async () => 0],
+    ],
+    async () => {
+      await assert.rejects(
+        () =>
+          updateInternshipService(
+            internshipId,
+            { status: "UNDER_REVIEW" },
+            userId
+          ),
+        /Monthly free posting limit reached/
+      );
+    }
+  );
+
+  await withStubs(
+    [
+      [Recruiter, "findOne", () => ({ select: async () => recruiterDoc })],
+      [Internship, "findById", async () => makeInternshipDoc()],
+      [PricingModel, "findOne", async () => ({ jobPostsPerMonth: 5 })],
+      [Job, "countDocuments", async () => 1],
+      [Internship, "countDocuments", async () => 0],
+    ],
+    async () => {
+      const updated = await updateInternshipService(
+        internshipId,
+        { status: "UNDER_REVIEW" },
+        userId
+      );
+      assert.equal(updated.status, "UNDER_REVIEW");
     }
   );
 });

@@ -8,7 +8,10 @@ import {
   assertCanPostOpportunity,
   RECRUITER_COMPLETION_FIELDS,
 } from "../../recruiter/helper/profileCompletion.helper.js";
-import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
+import {
+  recordDeletedOpportunity,
+  getDeletedThisMonthCount,
+} from "../../recruiter/services/deletedOpportunities.service.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,
@@ -75,6 +78,8 @@ export const RECRUITER_POSTING_SELECT = [
   "managedHiringHrId",
   "companyEmail",
   "personalEmail",
+  "planConfig",
+  "deletedOpportunities",
   ...RECRUITER_COMPLETION_FIELDS.flatMap(({ keys }) => keys),
 ]
   .filter((field, index, all) => all.indexOf(field) === index)
@@ -207,7 +212,10 @@ async function enforceFreeMonthlyInternshipQuota(recruiter) {
   await assertMonthlyFreeLimitNotReached({
     recruiter,
     freePricing,
-    usedCount: jobsThisMonth + internshipsThisMonth,
+    usedCount:
+      jobsThisMonth +
+      internshipsThisMonth +
+      getDeletedThisMonthCount(recruiter, now),
   });
 }
 
@@ -429,10 +437,26 @@ export const updateInternshipService = async (
       internship.postedByType = INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     }
 
+    const previousStatus = internship.status;
     internship.set(fields);
 
     if (newStatus !== undefined) {
       internship.status = newStatus;
+    }
+
+    const isPremiumPlanValue = (val) =>
+      typeof val === "string" && val.toUpperCase() === "PREMIUM";
+
+    const isPublishingFreeDraft =
+      !isAdminManaged &&
+      previousStatus === INTERNSHIP_STATUS.DRAFT &&
+      newStatus === INTERNSHIP_STATUS.UNDER_REVIEW &&
+      !internship.isPaid &&
+      !isPremiumPlanValue(internship.postingPlan) &&
+      !isPremiumPlanValue(internship.plan);
+
+    if (isPublishingFreeDraft) {
+      await enforceFreeMonthlyInternshipQuota(recruiter);
     }
 
     // Checks on the final, merged listing

@@ -73,13 +73,27 @@ function resolveDefaultPlan(freePricing) {
 
 function computeEffectiveCustomStatus(cfg, now) {
   const status = cfg.customStatus || "Active";
-  if (status !== "Active" || !cfg.customValidTo) {
+  if (status !== "Active") {
     return status;
   }
 
-  const validToEnd = new Date(cfg.customValidTo);
-  validToEnd.setUTCHours(23, 59, 59, 999);
-  return now > validToEnd ? "Expired" : "Active";
+  if (cfg.customValidFrom) {
+    const validFromStart = new Date(cfg.customValidFrom);
+    validFromStart.setUTCHours(0, 0, 0, 0);
+    if (now < validFromStart) {
+      return "Inactive";
+    }
+  }
+
+  if (cfg.customValidTo) {
+    const validToEnd = new Date(cfg.customValidTo);
+    validToEnd.setUTCHours(23, 59, 59, 999);
+    if (now > validToEnd) {
+      return "Expired";
+    }
+  }
+
+  return "Active";
 }
 
 function getCustomDisabledNote(effectiveStatus) {

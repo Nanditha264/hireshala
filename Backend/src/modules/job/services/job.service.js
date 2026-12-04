@@ -33,7 +33,10 @@ import { findCompanyByRecruiterId } from "../../company/repositories/company.rep
 
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
-import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
+import {
+  recordDeletedOpportunity,
+  getDeletedThisMonthCount,
+} from "../../recruiter/services/deletedOpportunities.service.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -131,7 +134,10 @@ async function enforceFreeMonthlyJobQuota(recruiter) {
   await assertMonthlyFreeLimitNotReached({
     recruiter,
     freePricing,
-    usedCount: jobsThisMonth + internshipsThisMonth,
+    usedCount:
+      jobsThisMonth +
+      internshipsThisMonth +
+      getDeletedThisMonthCount(recruiter, now),
   });
 }
 
@@ -213,7 +219,7 @@ export const createJobService = async (jobData, user) => {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
     }).select(
-      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail firstName lastName companyName contactNumber contactNo whatsappNumber whatsappNo designation workLocation location planConfig"
+      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail firstName lastName companyName contactNumber contactNo whatsappNumber whatsappNo designation workLocation location planConfig deletedOpportunities"
     );
 
     if (!recruiter) {
@@ -235,11 +241,49 @@ export const createJobService = async (jobData, user) => {
 
 // ========== updateJob ========== //
 
+const isPremiumPlanValue = (val) =>
+  typeof val === "string" && val.toUpperCase() === "PREMIUM";
+
+async function validateJobStatusUpdate(job, updateData, recruiter, isAdminManaged) {
+  const newStatus = updateData.status;
+  if (!newStatus) return;
+
+  const currentStatus = job.status;
+  if (
+    newStatus === JOB_STATUS.UNDER_REVIEW &&
+    ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus)
+  ) {
+    throw new ApiError(
+      400,
+      "Only draft, rejected or pending payment jobs can be submitted for review.",
+    );
+  }
+
+  if (
+    !isAdminManaged &&
+    (newStatus === JOB_STATUS.PUBLISHED || newStatus === JOB_STATUS.REJECTED)
+  ) {
+    throw new ApiError(403, "Only admin can update this status.");
+  }
+
+  const isPublishingFreeDraft =
+    !isAdminManaged &&
+    currentStatus === JOB_STATUS.DRAFT &&
+    newStatus === JOB_STATUS.UNDER_REVIEW &&
+    !job.isPaid &&
+    !isPremiumPlanValue(updateData.postingPlan ?? job.postingPlan) &&
+    !isPremiumPlanValue(updateData.plan ?? job.plan);
+
+  if (isPublishingFreeDraft) {
+    await enforceFreeMonthlyJobQuota(recruiter);
+  }
+}
+
 export const updateJobService = async (jobId, updateData, user) => {
   try {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id isAdminManaged isManagedHiringHr managedHiringHrId personalEmail companyEmail");
+    }).select("_id isAdminManaged isManagedHiringHr managedHiringHrId personalEmail companyEmail planConfig deletedOpportunities");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
@@ -270,27 +314,7 @@ export const updateJobService = async (jobId, updateData, user) => {
       throw new ApiError(400, "Only draft or rejected jobs can be modified.");
     }
 
-    if (updateData.status) {
-      const newStatus = updateData.status;
-
-      if (
-        newStatus === JOB_STATUS.UNDER_REVIEW &&
-        ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus)
-      ) {
-        throw new ApiError(
-          400,
-          "Only draft, rejected or pending payment jobs can be submitted for review.",
-        );
-      }
-
-      if (
-        !isAdminManaged &&
-        (newStatus === JOB_STATUS.PUBLISHED ||
-          newStatus === JOB_STATUS.REJECTED)
-      ) {
-        throw new ApiError(403, "Only admin can update this status.");
-      }
-    }
+    await validateJobStatusUpdate(job, updateData, recruiter, isAdminManaged);
 
     if (isAdminManaged) {
       updateData.isManaged = true;
