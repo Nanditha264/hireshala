@@ -1266,3 +1266,107 @@ test("candidateManagementService.getStudentResumeStream handles redirects, file 
     env.CLOUDINARY_CLOUD_NAME = originalCloudName;
   }
 });
+
+test("candidateManagementRepository.getStudentAnalytics sorts latest 12 months in IST and includes daily facet", async () => {
+  const originalAggregate = Candidate.aggregate;
+  try {
+    let capturedPipeline = null;
+    Candidate.aggregate = async (pipeline) => {
+      capturedPipeline = pipeline;
+      return [
+        {
+          registrationsByMonth: [{ _id: "2026-11", count: 24 }],
+          registrationsByDay: [{ _id: "2026-11-30", count: 5 }],
+        },
+      ];
+    };
+
+    const analytics = await candidateManagementRepository.getStudentAnalytics({});
+    const facet = capturedPipeline.find((stage) => stage.$facet).$facet;
+    assert.ok(Array.isArray(facet.registrationsByMonth));
+    assert.ok(Array.isArray(facet.registrationsByDay));
+    assert.strictEqual(facet.registrationsByMonth[0].$match.createdAt.$type, "date");
+    assert.strictEqual(
+      facet.registrationsByMonth[1].$group._id.$dateToString.timezone,
+      "Asia/Kolkata"
+    );
+    assert.deepStrictEqual(facet.registrationsByMonth[2], { $sort: { _id: -1 } });
+    assert.deepStrictEqual(facet.registrationsByMonth[3], { $limit: 12 });
+    assert.deepStrictEqual(facet.registrationsByMonth[4], { $sort: { _id: 1 } });
+    assert.strictEqual(analytics.registrationsByDay[0]._id, "2026-11-30");
+  } finally {
+    Candidate.aggregate = originalAggregate;
+  }
+});
+
+test("candidateManagementService.getStudentAnalytics fills all 12 months for all/this_year and all days for this_week/this_month", async () => {
+  const originalGetAnalytics = candidateManagementRepository.getStudentAnalytics;
+  const fixedNow = new Date("2026-12-04T09:00:00.000Z"); // 2026-12-04 14:30 IST
+  try {
+    candidateManagementRepository.getStudentAnalytics = async () => ({
+      registrationsByMonth: [
+        { _id: null, count: 99 },
+        { _id: "2026-03", count: 7 },
+        { _id: "2026-11", count: 24 },
+        { _id: "2026-12", count: 12 },
+      ],
+      registrationsByDay: [
+        { _id: "2026-12-01", count: 4 },
+        { _id: "2026-12-04", count: 8 },
+      ],
+      degreeDistribution: [],
+      stateDistribution: [],
+      profileCompletion: [],
+      experienceBreakdown: [],
+    });
+
+    const allAnalytics = await candidateManagementService.getStudentAnalytics({
+      period: "all",
+      now: fixedNow,
+    });
+    assert.strictEqual(allAnalytics.registrationsByMonth.length, 12);
+    assert.strictEqual(allAnalytics.registrationsByMonth[0]._id, "2026-01");
+    assert.strictEqual(allAnalytics.registrationsByMonth[0].count, 0);
+    assert.strictEqual(allAnalytics.registrationsByMonth[2]._id, "2026-03");
+    assert.strictEqual(allAnalytics.registrationsByMonth[2].count, 7);
+    assert.strictEqual(allAnalytics.registrationsByMonth[10]._id, "2026-11");
+    assert.strictEqual(allAnalytics.registrationsByMonth[10].count, 24);
+    assert.strictEqual(allAnalytics.registrationsByMonth[11]._id, "2026-12");
+    assert.strictEqual(allAnalytics.registrationsByMonth[11].count, 12);
+
+    const yearAnalytics = await candidateManagementService.getStudentAnalytics({
+      period: "this_year",
+      now: fixedNow,
+    });
+    assert.strictEqual(yearAnalytics.registrationsByMonth.length, 12);
+    assert.strictEqual(yearAnalytics.registrationsByMonth[0]._id, "2026-01");
+    assert.strictEqual(yearAnalytics.registrationsByMonth[11]._id, "2026-12");
+    assert.strictEqual(yearAnalytics.registrationsByMonth[11].count, 12);
+
+    const weekAnalytics = await candidateManagementService.getStudentAnalytics({
+      period: "this_week",
+      now: fixedNow,
+    });
+    assert.strictEqual(weekAnalytics.registrationsByDay.length, 7);
+    assert.strictEqual(weekAnalytics.registrationsByDay[0]._id, "2026-11-30");
+    assert.strictEqual(weekAnalytics.registrationsByDay[1]._id, "2026-12-01");
+    assert.strictEqual(weekAnalytics.registrationsByDay[1].count, 4);
+    assert.strictEqual(weekAnalytics.registrationsByDay[4]._id, "2026-12-04");
+    assert.strictEqual(weekAnalytics.registrationsByDay[4].count, 8);
+    assert.strictEqual(weekAnalytics.registrationsByDay[6]._id, "2026-12-06");
+
+    const monthAnalytics = await candidateManagementService.getStudentAnalytics({
+      period: "this_month",
+      now: fixedNow,
+    });
+    assert.strictEqual(monthAnalytics.registrationsByDay.length, 31);
+    assert.strictEqual(monthAnalytics.registrationsByDay[0]._id, "2026-12-01");
+    assert.strictEqual(monthAnalytics.registrationsByDay[0].count, 4);
+    assert.strictEqual(monthAnalytics.registrationsByDay[3]._id, "2026-12-04");
+    assert.strictEqual(monthAnalytics.registrationsByDay[3].count, 8);
+    assert.strictEqual(monthAnalytics.registrationsByDay[30]._id, "2026-12-31");
+    assert.strictEqual(monthAnalytics.registrationsByDay[30].count, 0);
+  } finally {
+    candidateManagementRepository.getStudentAnalytics = originalGetAnalytics;
+  }
+});

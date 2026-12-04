@@ -94,6 +94,8 @@ const buildSafeDateMatch = (dateFilter = {}) => {
   return Object.keys(range).length > 0 ? { createdAt: range } : {};
 };
 
+const ANALYTICS_TIMEZONE = "Asia/Kolkata";
+
 /* STUDENT ANALYTICS (BATCH AGGREGATION FOR INTERACTIVE DASHBOARD) */
 const getStudentAnalytics = async (dateFilter = {}) => {
   const safeDateFilter = buildSafeDateMatch(dateFilter);
@@ -103,16 +105,40 @@ const getStudentAnalytics = async (dateFilter = {}) => {
     {
       $facet: {
         registrationsByMonth: [
+          { $match: { createdAt: { $type: "date" } } },
           {
             $group: {
               _id: {
-                $dateToString: { format: "%Y-%m", date: "$createdAt" },
+                $dateToString: {
+                  format: "%Y-%m",
+                  date: "$createdAt",
+                  timezone: ANALYTICS_TIMEZONE,
+                },
               },
               count: { $sum: 1 },
             },
           },
-          { $sort: { _id: 1 } },
+          { $sort: { _id: -1 } },
           { $limit: 12 },
+          { $sort: { _id: 1 } },
+        ],
+        registrationsByDay: [
+          { $match: { createdAt: { $type: "date" } } },
+          {
+            $group: {
+              _id: {
+                $dateToString: {
+                  format: "%Y-%m-%d",
+                  date: "$createdAt",
+                  timezone: ANALYTICS_TIMEZONE,
+                },
+              },
+              count: { $sum: 1 },
+            },
+          },
+          { $sort: { _id: -1 } },
+          { $limit: 31 },
+          { $sort: { _id: 1 } },
         ],
         degreeDistribution: [
           {
@@ -158,6 +184,7 @@ const getStudentAnalytics = async (dateFilter = {}) => {
 
   return {
     registrationsByMonth: facetResult?.registrationsByMonth || [],
+    registrationsByDay: facetResult?.registrationsByDay || [],
     degreeDistribution: facetResult?.degreeDistribution || [],
     stateDistribution: facetResult?.stateDistribution || [],
     profileCompletion: facetResult?.profileCompletion || [],

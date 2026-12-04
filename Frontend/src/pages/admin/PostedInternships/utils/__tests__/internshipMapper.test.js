@@ -18,6 +18,7 @@ const backendInternship = (overrides = {}) => ({
   createdAt: '2026-11-18T10:00:00.000Z',
   applicationDeadline: '2026-12-01T00:00:00.000Z',
   applicationCount: 4,
+  numberOfOpenings: 3,
   postedByType: 'POSTED_DIRECTLY_BY_COMPANY',
   isPaid: false,
   plan: 'FREE',
@@ -78,6 +79,7 @@ describe('mapBackendInternship', () => {
       location: 'Pune',
       status: 'Under Review',
       application: 4,
+      openings: 3,
       postType: 'Free',
       isManaged: false,
       recruiterName: 'Asha Rao',
@@ -111,6 +113,7 @@ describe('mapBackendInternship', () => {
         createdAt: undefined,
         applicationDeadline: 'not-a-date',
         applicationCount: undefined,
+        numberOfOpenings: undefined,
       })
     );
 
@@ -119,6 +122,7 @@ describe('mapBackendInternship', () => {
     expect(item.postedDate).toBe('');
     expect(item.applicationEndDate).toBe('');
     expect(item.application).toBe(0);
+    expect(item.openings).toBeNull();
   });
 });
 

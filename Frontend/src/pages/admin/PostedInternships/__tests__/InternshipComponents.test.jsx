@@ -140,6 +140,8 @@ describe('InternshipTable data source', () => {
     uniqueId: 'INT-00ABCD',
     title: 'Frontend Intern',
     company: 'Acme',
+    stipend: '₹10,000 /month',
+    openings: 6,
     mode: 'remote',
     status: 'Under Review',
     postedDate: '2026-11-18',
@@ -161,11 +163,38 @@ describe('InternshipTable data source', () => {
     ).toBeTruthy();
   });
 
-  it('renders the internships it is given', () => {
-    render(<InternshipTable internships={[internship]} />);
+  it('renders the internships it is given with No. of Openings between Stipend and Work Mode', () => {
+    render(
+      <InternshipTable
+        internships={[
+          internship,
+          {
+            ...internship,
+            id: 'i2',
+            uniqueId: 'INT-00EFGH',
+            title: 'Design Intern',
+            recruiterName: 'Rohan Mehta',
+            recruiter: { name: 'Rohan Mehta', email: 'rohan@acme.com' },
+            openings: null,
+          },
+        ]}
+      />
+    );
 
     expect(screen.getByText('Frontend Intern')).toBeTruthy();
     expect(screen.getByText('Asha Rao')).toBeTruthy();
+
+    const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
+    const stipendIdx = headers.indexOf('Stipend');
+    const openingsIdx = headers.indexOf('No. of Openings');
+    const modeIdx = headers.indexOf('Work Mode');
+    expect(stipendIdx).toBeGreaterThan(-1);
+    expect(openingsIdx).toBe(stipendIdx + 1);
+    expect(modeIdx).toBe(openingsIdx + 1);
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0].querySelectorAll('td')[openingsIdx].textContent).toBe('6');
+    expect(rows[1].querySelectorAll('td')[openingsIdx].textContent).toBe('-');
   });
 
   it('defaults to an empty list when no internships prop is passed', () => {
@@ -174,5 +203,29 @@ describe('InternshipTable data source', () => {
     expect(
       screen.getByText('No internship posts found matching your search and filter criteria.')
     ).toBeTruthy();
+  });
+
+  it('includes NO. OF OPENINGS between STIPEND and WORK MODE in CSV export', () => {
+    Object.defineProperty(URL, 'createObjectURL', { value: vi.fn(() => 'blob:mock'), configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const origBlob = globalThis.Blob;
+    let csvContent = '';
+    globalThis.Blob = class MockBlob extends origBlob {
+      constructor(parts, opts) {
+        super(parts, opts);
+        csvContent = parts.join('');
+      }
+    };
+
+    try {
+      render(<InternshipTable internships={[internship]} />);
+      fireEvent.click(screen.getByRole('button', { name: /export data/i }));
+      expect(csvContent).toContain('"STIPEND","NO. OF OPENINGS","WORK MODE"');
+      expect(csvContent).toContain('"₹10,000 /month","6","remote"');
+    } finally {
+      globalThis.Blob = origBlob;
+      clickSpy.mockRestore();
+    }
   });
 });

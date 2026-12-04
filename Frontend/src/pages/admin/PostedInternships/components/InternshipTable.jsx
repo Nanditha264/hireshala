@@ -14,6 +14,27 @@ import {
   exportToCsv,
 } from '../../../../components/admin/common';
 import { DECIDED_STATUS_TABS } from '../../../../components/admin/common/opportunityStatusTabs';
+import {
+  formatOpenings,
+  exportOpportunityCsv,
+  buildOpportunityCsvHeaders,
+  buildOpportunityTableColumns,
+  resolveRecruiterDisplay,
+} from '../../../../utils/helper/adminMapperUtils';
+import EmptyTableRow from '../../../../components/admin/common/EmptyTableRow';
+import OpportunityTableHead from '../../../../components/admin/common/OpportunityTableHead';
+
+const INTERNSHIP_TABLE_COLUMNS = buildOpportunityTableColumns({
+  profileLabel: 'Internship Profile',
+  compensationLabel: 'Stipend',
+  includePostType: true,
+});
+
+const INTERNSHIP_CSV_HEADERS = buildOpportunityCsvHeaders({
+  profileHeader: 'INTERNSHIP PROFILE',
+  compensationHeader: 'STIPEND',
+  includePostType: true,
+});
 
 const WORK_MODE_OPTIONS = ["Remote", "Hybrid", "On-site"];
 const POST_TYPE_OPTIONS = ["Paid", "Free"];
@@ -222,73 +243,43 @@ export default function InternshipTable({
   };
 
   const handleExportCSV = (isDateRangeOnly = false) => {
-    if (filteredInternships.length === 0) {
-      toast.error('No internship records found to export');
-      return;
-    }
+    exportOpportunityCsv({
+      records: filteredInternships,
+      emptyMessage: 'No internship records found to export',
+      isDateRangeOnly,
+      startDate,
+      endDate,
+      headers: INTERNSHIP_CSV_HEADERS,
+      filePrefix: 'internship_posts',
+      recordLabel: 'internship post',
+      toast,
+      exportToCsv,
+      mapRow: (item, idx) => {
+        const recruiterID = resolveRecruiterDisplay(item, idx + 1);
 
-    if (isDateRangeOnly && !startDate && !endDate) {
-      toast('Exporting all records. Select a date range to filter exports.', {
-        icon: 'ℹ️',
-      });
-    }
-
-    const headers = [
-      'S.NO',
-      'INTERNSHIP PROFILE',
-      'UNIQUE ID',
-      'COMPANY',
-      'RECRUITER NAME',
-      'RECRUITER ID',
-      'EMAIL ID',
-      'MOBILE NO',
-      'STIPEND',
-      'WORK MODE',
-      'LOCATION',
-      'POST TYPE',
-      'DATE POSTED',
-      'STATUS',
-      'TOTAL APPLICATIONS',
-      'SELECTED',
-      'REJECTED',
-      'PENDING INTERVIEW',
-    ];
-
-    const rows = filteredInternships.map((item, idx) => {
-      const isManaged = Boolean(
-        item.isManaged ||
-        item.isManagedRecruiter ||
-        item.recruiter?.isManaged ||
-        (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR'))
-      );
-      const padNum = String(idx + 1).padStart(2, '0');
-      const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
-
-      return [
-        idx + 1,
-        item.title || '',
-        item.uniqueId || '',
-        item.company || '',
-        item.recruiterName || '',
-        recruiterID,
-        item.email || '',
-        item.mobile || '',
-        item.stipend || '',
-        item.mode || '',
-        item.location || '',
-        item.postType || '',
-        item.postedDate || '',
-        item.status || '',
-        item.application ?? item.activity?.totalApplications ?? 0,
-        item.activity?.selected ?? 0,
-        item.activity?.rejected ?? 0,
-        item.activity?.pendingInterview ?? 0,
-      ];
+        return [
+          idx + 1,
+          item.title || '',
+          item.uniqueId || '',
+          item.company || '',
+          item.recruiterName || '',
+          recruiterID,
+          item.email || '',
+          item.mobile || '',
+          item.stipend || '',
+          formatOpenings(item),
+          item.mode || '',
+          item.location || '',
+          item.postType || '',
+          item.postedDate || '',
+          item.status || '',
+          item.application ?? item.activity?.totalApplications ?? 0,
+          item.activity?.selected ?? 0,
+          item.activity?.rejected ?? 0,
+          item.activity?.pendingInterview ?? 0,
+        ];
+      },
     });
-
-    const dateRangeSuffix = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
-    exportToCsv(`internship_posts${dateRangeSuffix}`, headers, rows);
-    toast.success(`Exported ${filteredInternships.length} internship post(s) successfully`);
   };
 
   const handleOpenViewModal = (item) => {
@@ -536,49 +527,20 @@ export default function InternshipTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1550px] text-left border-collapse text-[11px]">
-          <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
-              <th className="px-3 py-3 text-center w-[50px]">S.No</th>
-              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">Internship Profile</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter Name</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter ID</th>
-              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">Company Name</th>
-              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">Mobile No.</th>
-              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">Email ID</th>
-              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">Stipend</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Work Mode</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Location</th>
-              <th className="px-3 py-3 text-center min-w-[90px] whitespace-nowrap">Post Type</th>
-              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">Date Posted</th>
-              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Status</th>
-              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Applications</th>
-              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">Action</th>
-            </tr>
-          </thead>
+        <table className="w-full min-w-[1660px] text-left border-collapse text-[11px]">
+          <OpportunityTableHead columns={INTERNSHIP_TABLE_COLUMNS} />
           <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
             {paginatedInternships.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={15}
-                  className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
-                >
-                  {isLoading
-                    ? 'Loading internship posts...'
-                    : 'No internship posts found matching your search and filter criteria.'}
-                </td>
-              </tr>
+              <EmptyTableRow
+                colSpan={16}
+                isLoading={isLoading}
+                loadingText="Loading internship posts..."
+                emptyText="No internship posts found matching your search and filter criteria."
+              />
             ) : (
               paginatedInternships.map((item, idx) => {
-                const isManaged = Boolean(
-                  item.isManaged ||
-                  item.isManagedRecruiter ||
-                  item.recruiter?.isManaged ||
-                  (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR'))
-                );
                 const serialNum = (currentPage - 1) * rowsPerPage + idx + 1;
-                const padNum = String(serialNum).padStart(2, '0');
-                const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
+                const recruiterID = resolveRecruiterDisplay(item, serialNum);
 
                 return (
                   <tr
@@ -625,7 +587,12 @@ export default function InternshipTable({
                       {item.stipend}
                     </td>
 
-                    {/* 9. WORK MODE */}
+                    {/* 9. NO. OF OPENINGS */}
+                    <td className="px-3 py-2.5 text-center text-slate-600 font-normal whitespace-nowrap">
+                      {formatOpenings(item)}
+                    </td>
+
+                    {/* 10. WORK MODE */}
                     <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {item.mode}
                     </td>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lookup, pad, toDateOnly } from '../adminMapperUtils';
+import { buildOpportunityCsvHeaders, buildOpportunityTableColumns, exportOpportunityCsv, formatOpenings, lookup, pad, resolveRecruiterDisplay, toDateOnly } from '../adminMapperUtils';
 
 describe('pad', () => {
   it('left-pads single digits with a zero', () => {
@@ -41,5 +41,150 @@ describe('lookup', () => {
     expect(lookup(map, 'constructor')).toBeNull();
     expect(lookup(map, '__proto__')).toBeNull();
     expect(lookup(map, 'toString')).toBeNull();
+  });
+});
+
+describe('formatOpenings', () => {
+  it('prefers openings, falls back to numberOfOpenings, preserves 0, and defaults to hyphen', () => {
+    expect(formatOpenings({ openings: 4, numberOfOpenings: 9 })).toBe(4);
+    expect(formatOpenings({ openings: 0, numberOfOpenings: 9 })).toBe(0);
+    expect(formatOpenings({ openings: null, numberOfOpenings: 7 })).toBe(7);
+    expect(formatOpenings({ openings: null })).toBe('-');
+    expect(formatOpenings(null)).toBe('-');
+  });
+});
+
+describe('buildOpportunityCsvHeaders', () => {
+  it('includes NO. OF OPENINGS between compensation and WORK MODE for jobs and internships', () => {
+    const jobHeaders = buildOpportunityCsvHeaders({
+      profileHeader: 'JOB PROFILE',
+      compensationHeader: 'PACKAGE',
+    });
+    expect(jobHeaders.slice(8, 13)).toEqual([
+      'PACKAGE',
+      'NO. OF OPENINGS',
+      'WORK MODE',
+      'LOCATION',
+      'DATE POSTED',
+    ]);
+
+    const internshipHeaders = buildOpportunityCsvHeaders({
+      profileHeader: 'INTERNSHIP PROFILE',
+      compensationHeader: 'STIPEND',
+      includePostType: true,
+    });
+    expect(internshipHeaders.slice(8, 14)).toEqual([
+      'STIPEND',
+      'NO. OF OPENINGS',
+      'WORK MODE',
+      'LOCATION',
+      'POST TYPE',
+      'DATE POSTED',
+    ]);
+  });
+});
+
+describe('buildOpportunityTableColumns', () => {
+  it('places No. of Openings between compensation and Work Mode for jobs and internships', () => {
+    const jobCols = buildOpportunityTableColumns({
+      profileLabel: 'Job Profile',
+      includeJobId: true,
+      compensationLabel: 'Package',
+    });
+    expect(jobCols.map((c) => c.label)).toContain('Job ID');
+    expect(jobCols.map((c) => c.label)).not.toContain('Post Type');
+    expect(jobCols.slice(8, 11).map((c) => c.label)).toEqual([
+      'Package',
+      'No. of Openings',
+      'Work Mode',
+    ]);
+
+    const internshipCols = buildOpportunityTableColumns({
+      profileLabel: 'Internship Profile',
+      compensationLabel: 'Stipend',
+      includePostType: true,
+    });
+    expect(internshipCols.map((c) => c.label)).not.toContain('Job ID');
+    expect(internshipCols.map((c) => c.label)).toContain('Post Type');
+    expect(internshipCols.slice(7, 10).map((c) => c.label)).toEqual([
+      'Stipend',
+      'No. of Openings',
+      'Work Mode',
+    ]);
+  });
+});
+
+describe('exportOpportunityCsv', () => {
+  it('shows an error toast when no records match', () => {
+    const toast = Object.assign(() => {}, { error: (msg) => { toast.err = msg; }, success: () => {} });
+    let called = false;
+    exportOpportunityCsv({
+      records: [],
+      emptyMessage: 'Nothing to export',
+      headers: ['A'],
+      mapRow: () => [],
+      filePrefix: 'items',
+      recordLabel: 'item',
+      toast,
+      exportToCsv: () => { called = true; },
+    });
+    expect(toast.err).toBe('Nothing to export');
+    expect(called).toBe(false);
+  });
+
+  it('notifies for all records on date-range export without bounds and appends date range when provided', () => {
+    const msgs = [];
+    const toast = Object.assign((m) => msgs.push(m), {
+      error: () => {},
+      success: (m) => msgs.push(m),
+    });
+    const exports = [];
+    const exportToCsv = (name, headers, rows) => exports.push({ name, headers, rows });
+
+    exportOpportunityCsv({
+      records: [{ id: 1 }],
+      emptyMessage: 'Empty',
+      isDateRangeOnly: true,
+      startDate: '',
+      endDate: '',
+      headers: ['ID'],
+      mapRow: (r) => [r.id],
+      filePrefix: 'jobs',
+      recordLabel: 'job',
+      toast,
+      exportToCsv,
+    });
+    expect(msgs[0]).toMatch(/Exporting all records/);
+    expect(exports[0]).toEqual({ name: 'jobs', headers: ['ID'], rows: [[1]] });
+
+    exportOpportunityCsv({
+      records: [{ id: 2 }],
+      emptyMessage: 'Empty',
+      isDateRangeOnly: true,
+      startDate: '2026-01-01',
+      endDate: '2026-01-31',
+      headers: ['ID'],
+      mapRow: (r) => [r.id],
+      filePrefix: 'jobs',
+      recordLabel: 'job',
+      toast,
+      exportToCsv,
+    });
+    expect(exports[1].name).toBe('jobs_2026-01-01_to_2026-01-31');
+    expect(msgs[2]).toBe('Exported 1 job(s) successfully');
+  });
+});
+
+describe('resolveRecruiterDisplay', () => {
+  it('returns existing recruiterID or recruiter.id when present', () => {
+    expect(resolveRecruiterDisplay({ recruiterID: 'HSR99' }, 1)).toBe('HSR99');
+    expect(resolveRecruiterDisplay({ recruiter: { id: 'R42' } }, 1)).toBe('R42');
+  });
+
+  it('generates HSMR or HSR padded fallback IDs from managed flags and optional role checks', () => {
+    expect(resolveRecruiterDisplay({ isManaged: true }, 3)).toBe('HSMR03');
+    expect(resolveRecruiterDisplay({ recruiterRole: 'Managed Hiring' }, 4, { checkRole: true })).toBe('HSMR04');
+    expect(resolveRecruiterDisplay({ recruiter: { role: 'Managed Recruiter' } }, 5, { checkRole: true })).toBe('HSMR05');
+    expect(resolveRecruiterDisplay({}, 2, { checkRole: true })).toBe('HSR02');
   });
 });

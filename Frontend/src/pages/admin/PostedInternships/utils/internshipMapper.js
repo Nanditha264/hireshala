@@ -64,6 +64,7 @@ export const mapBackendInternship = (internship) => {
     duration: internship.internshipDuration || "",
     stipend: formatStipendOrSalary(internship.stipend, "", internship.internshipType),
     location: internship.location || "",
+    openings: internship.numberOfOpenings ?? internship.openings ?? null,
     postedDate: toDateOnly(internship.createdAt),
     applicationEndDate: toDateOnly(internship.applicationDeadline),
     application: internship.applicationCount ?? 0,

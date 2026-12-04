@@ -14,6 +14,34 @@ import {
   exportToCsv,
 } from '../../../../components/admin/common';
 import { DECIDED_STATUS_TABS } from '../../../../components/admin/common/opportunityStatusTabs';
+import EmptyTableRow from '../../../../components/admin/common/EmptyTableRow';
+import OpportunityTableHead from '../../../../components/admin/common/OpportunityTableHead';
+import {
+  buildOpportunityCsvHeaders,
+  buildOpportunityTableColumns,
+  exportOpportunityCsv,
+  formatOpenings,
+  resolveRecruiterDisplay,
+} from '../../../../utils/helper/adminMapperUtils';
+
+const getJobActivity = (item) =>
+  item.activity || {
+    totalApplications: item.application ?? 0,
+    selected: 4,
+    rejected: 14,
+    pendingInterview: 8,
+  };
+
+const JOB_TABLE_COLUMNS = buildOpportunityTableColumns({
+  profileLabel: 'Job Profile',
+  includeJobId: true,
+  compensationLabel: 'Package',
+});
+
+const JOB_CSV_HEADERS = buildOpportunityCsvHeaders({
+  profileHeader: 'JOB PROFILE',
+  compensationHeader: 'PACKAGE',
+});
 
 const WORK_MODE_OPTIONS = ["Remote", "Hybrid", "On-site"];
 const POST_TYPE_OPTIONS = ["Paid", "Free"];
@@ -232,91 +260,54 @@ export default function JobsTable({
   };
 
   const handleExportCSV = (isDateRangeOnly = false) => {
-    if (filteredJobs.length === 0) {
-      toast.error('No job records found to export');
-      return;
-    }
+    exportOpportunityCsv({
+      records: filteredJobs,
+      emptyMessage: 'No job records found to export',
+      isDateRangeOnly,
+      startDate,
+      endDate,
+      headers: JOB_CSV_HEADERS,
+      filePrefix: 'job_posts',
+      recordLabel: 'job post',
+      toast,
+      exportToCsv,
+      mapRow: (item, idx) => {
+        const title = item.jobTitle || item.title || '';
+        const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
+        const company = item.company || '';
+        const recruiterName = item.recruiter?.name || item.recruiterName || '';
+        const recruiterID = resolveRecruiterDisplay(item, idx + 1, { checkRole: true });
+        const email = item.recruiter?.email || item.email || '';
+        const mobile = item.recruiter?.phone || item.mobile || '';
+        const packageVal = item.package || item.salary || '';
+        const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
+        const location = item.location || '';
+        const postedDate = item.postedDate || '';
+        const status = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
+        const activity = getJobActivity(item);
 
-    if (isDateRangeOnly && !startDate && !endDate) {
-      toast('Exporting all records. Select a date range to filter exports.', {
-        icon: 'ℹ️',
-      });
-    }
-
-    const headers = [
-      'S.NO',
-      'JOB PROFILE',
-      'UNIQUE ID',
-      'COMPANY',
-      'RECRUITER NAME',
-      'RECRUITER ID',
-      'EMAIL ID',
-      'MOBILE NO',
-      'PACKAGE',
-      'WORK MODE',
-      'LOCATION',
-      'DATE POSTED',
-      'STATUS',
-      'TOTAL APPLICATIONS',
-      'SELECTED',
-      'REJECTED',
-      'PENDING INTERVIEW',
-    ];
-
-    const rows = filteredJobs.map((item, idx) => {
-      const title = item.jobTitle || item.title || '';
-      const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
-      const company = item.company || '';
-      const recruiterName = item.recruiter?.name || item.recruiterName || '';
-      const isManaged = Boolean(
-        item.isManaged ||
-        item.isManagedRecruiter ||
-        item.recruiter?.isManaged ||
-        (item.recruiterRole && item.recruiterRole.toLowerCase().includes('managed')) ||
-        (item.recruiter?.role && item.recruiter?.role.toLowerCase().includes('managed')) ||
-        (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR')) ||
-        (item.recruiter?.id && String(item.recruiter?.id).toUpperCase().includes('HSMR'))
-      );
-      const padNum = String(idx + 1).padStart(2, '0');
-      const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
-      const email = item.recruiter?.email || item.email || '';
-      const mobile = item.recruiter?.phone || item.mobile || '';
-      const packageVal = item.package || item.salary || '';
-      const mode = item.mode ? (item.mode.charAt(0).toUpperCase() + item.mode.slice(1)) : 'Remote';
-      const location = item.location || '';
-      const postedDate = item.postedDate || '';
-      const status = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
-      const activity = item.activity || {
-        totalApplications: item.application ?? 0,
-        selected: 4,
-        rejected: 14,
-        pendingInterview: 8,
-      };
-
-      return [
-        idx + 1,
-        title,
-        uniqueId,
-        company,
-        recruiterName,
-        recruiterID,
-        email,
-        mobile,
-        packageVal,
-        mode,
-        location,
-        postedDate,
-        status,
-        activity.totalApplications ?? 0,
-        activity.selected ?? 0,
-        activity.rejected ?? 0,
-        activity.pendingInterview ?? 0,
-      ];
+        return [
+          idx + 1,
+          title,
+          uniqueId,
+          company,
+          recruiterName,
+          recruiterID,
+          email,
+          mobile,
+          packageVal,
+          formatOpenings(item),
+          mode,
+          location,
+          postedDate,
+          status,
+          activity.totalApplications ?? 0,
+          activity.selected ?? 0,
+          activity.rejected ?? 0,
+          activity.pendingInterview ?? 0,
+        ];
+      },
     });
-
-    const dateRangeSuffix = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
-    exportToCsv(`job_posts${dateRangeSuffix}`, headers, rows);
-    toast.success(`Exported ${filteredJobs.length} job post(s) successfully`);
   };
 
   const handleOpenViewModal = (item) => {
@@ -548,54 +539,22 @@ export default function JobsTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1680px] text-left border-collapse text-[11px]">
-          <thead>
-            <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
-              <th className="px-3 py-3 text-center w-[50px]">S.No</th>
-              <th className="px-3 py-3 text-left min-w-[200px] whitespace-nowrap">Job Profile</th>
-              <th className="px-3 py-3 text-left min-w-[130px] whitespace-nowrap">Job ID</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter Name</th>
-              <th className="px-3 py-3 text-left min-w-[140px] whitespace-nowrap">Recruiter ID</th>
-              <th className="px-3 py-3 text-left min-w-[150px] whitespace-nowrap">Company Name</th>
-              <th className="px-3 py-3 text-left min-w-[110px] whitespace-nowrap">Mobile No.</th>
-              <th className="px-3 py-3 text-left min-w-[180px] whitespace-nowrap">Email ID</th>
-              <th className="px-3 py-3 text-left min-w-[120px] whitespace-nowrap">Package</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Work Mode</th>
-              <th className="px-3 py-3 text-left min-w-[100px] whitespace-nowrap">Location</th>
-              <th className="px-3 py-3 text-left min-w-[105px] whitespace-nowrap">Date Posted</th>
-              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Status</th>
-              <th className="px-3 py-3 text-center min-w-[110px] whitespace-nowrap">Applications</th>
-              <th className="px-3 py-3 text-center sticky right-0 bg-[#FAFBFD] border-l border-slate-200/70 text-slate-400 font-medium z-20 whitespace-nowrap min-w-[80px]">Action</th>
-            </tr>
-          </thead>
+        <table className="w-full min-w-[1790px] text-left border-collapse text-[11px]">
+          <OpportunityTableHead columns={JOB_TABLE_COLUMNS} />
           <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
             {paginatedJobs.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={15}
-                  className="px-4 py-12 text-center text-slate-400 text-xs font-normal"
-                >
-                  {isLoading
-                    ? 'Loading job posts...'
-                    : 'No job posts found matching your search and filter criteria.'}
-                </td>
-              </tr>
+              <EmptyTableRow
+                colSpan={16}
+                isLoading={isLoading}
+                loadingText="Loading job posts..."
+                emptyText="No job posts found matching your search and filter criteria."
+              />
             ) : (
               paginatedJobs.map((item, idx) => {
                 const title = item.jobTitle || item.title || 'Software Engineer';
                 const recruiterName = item.recruiter?.name || item.recruiterName || 'HR Lead';
-                const isManaged = Boolean(
-                  item.isManaged ||
-                  item.isManagedRecruiter ||
-                  item.recruiter?.isManaged ||
-                  (item.recruiterRole && item.recruiterRole.toLowerCase().includes('managed')) ||
-                  (item.recruiter?.role && item.recruiter?.role.toLowerCase().includes('managed')) ||
-                  (item.recruiterID && String(item.recruiterID).toUpperCase().includes('HSMR')) ||
-                  (item.recruiter?.id && String(item.recruiter?.id).toUpperCase().includes('HSMR'))
-                );
                 const serialNum = (currentPage - 1) * rowsPerPage + idx + 1;
-                const padNum = String(serialNum).padStart(2, '0');
-                const recruiterID = item.recruiterID || item.recruiter?.id || (isManaged ? `HSMR${padNum}` : `HSR${padNum}`);
+                const recruiterID = resolveRecruiterDisplay(item, serialNum, { checkRole: true });
                 const company = item.company || 'Company';
                 const mobile = item.recruiter?.phone || item.mobile || '+91 98765 43210';
                 const email = item.recruiter?.email || item.email || 'careers@example.com';
@@ -606,12 +565,7 @@ export default function JobsTable({
                   : (item.location || 'Remote');
                 const postedDate = item.postedDate || '28 Oct 2026';
                 const rawStatus = item.status === 'Pending' ? 'Under Review' : (item.status || 'Under Review');
-                const activity = item.activity || {
-                  totalApplications: item.application ?? 0,
-                  selected: 4,
-                  rejected: 14,
-                  pendingInterview: 8,
-                };
+                const activity = getJobActivity(item);
 
                 return (
                   <tr
@@ -662,7 +616,12 @@ export default function JobsTable({
                       {packageVal}
                     </td>
 
-                    {/* 9. WORK MODE */}
+                    {/* 9. NO. OF OPENINGS */}
+                    <td className="px-3 py-2.5 text-center text-slate-600 font-normal whitespace-nowrap">
+                      {formatOpenings(item)}
+                    </td>
+
+                    {/* 10. WORK MODE */}
                     <td className="px-3 py-2.5 text-left text-slate-600 font-normal whitespace-nowrap">
                       {mode}
                     </td>

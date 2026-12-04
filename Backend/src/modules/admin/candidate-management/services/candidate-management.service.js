@@ -162,11 +162,80 @@ const getAccountStats = async ({
   );
 };
 
+const ANALYTICS_TIMEZONE = "Asia/Kolkata";
+
+const pad2 = (value) => String(value).padStart(2, "0");
+
+const getIstDateParts = (date = new Date()) => {
+  const formatted = new Intl.DateTimeFormat("en-CA", {
+    timeZone: ANALYTICS_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+  const [year, month, day] = formatted.split("-").map(Number);
+  return { year, month, day };
+};
+
+const toCountMap = (entries = [], keyPattern) => {
+  const map = new Map();
+  if (!Array.isArray(entries)) return map;
+  for (const item of entries) {
+    const key = typeof item?._id === "string" ? item._id.trim() : "";
+    if (keyPattern.test(key)) {
+      map.set(key, (map.get(key) || 0) + (Number(item?.count) || 0));
+    }
+  }
+  return map;
+};
+
+const buildMonthlyRegistrationSeries = (rawMonths = [], period = "all", now = new Date()) => {
+  const countsByMonth = toCountMap(rawMonths, /^\d{4}-\d{2}$/);
+  const { year, month } = getIstDateParts(now);
+
+  if (period === "this_year") {
+    return Array.from({ length: 12 }, (_, idx) => {
+      const key = `${year}-${pad2(idx + 1)}`;
+      return { _id: key, count: countsByMonth.get(key) || 0 };
+    });
+  }
+
+  // Rolling 12 months ending at the current month (in IST)
+  return Array.from({ length: 12 }, (_, idx) => {
+    const d = new Date(Date.UTC(year, month - 1 - (11 - idx), 1));
+    const key = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`;
+    return { _id: key, count: countsByMonth.get(key) || 0 };
+  });
+};
+
+const buildDailyRegistrationSeries = (rawDays = [], period, now = new Date()) => {
+  const countsByDay = toCountMap(rawDays, /^\d{4}-\d{2}-\d{2}$/);
+  const { year, month, day } = getIstDateParts(now);
+
+  if (period === "this_week") {
+    const anchor = new Date(Date.UTC(year, month - 1, day));
+    const dayOfWeek = anchor.getUTCDay();
+    const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    return Array.from({ length: 7 }, (_, idx) => {
+      const d = new Date(Date.UTC(year, month - 1, day - diffToMonday + idx));
+      const key = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+      return { _id: key, count: countsByDay.get(key) || 0 };
+    });
+  }
+
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return Array.from({ length: daysInMonth }, (_, idx) => {
+    const key = `${year}-${pad2(month)}-${pad2(idx + 1)}`;
+    return { _id: key, count: countsByDay.get(key) || 0 };
+  });
+};
+
 /* STUDENT ANALYTICS */
 const getStudentAnalytics = async ({
   period = "all",
   startDate,
   endDate,
+  now = new Date(),
 } = {}) => {
   const dateFilter = buildDateFilter({
     period,
@@ -174,7 +243,25 @@ const getStudentAnalytics = async ({
     endDate,
   });
 
-  return candidateManagementRepository.getStudentAnalytics(dateFilter);
+  const analytics = await candidateManagementRepository.getStudentAnalytics(dateFilter);
+  const normalizedPeriod = String(period || "all").trim().toLowerCase();
+  const hasCustomDates = Boolean(startDate || endDate);
+
+  const registrationsByMonth =
+    (normalizedPeriod === "all" && !hasCustomDates) || normalizedPeriod === "this_year"
+      ? buildMonthlyRegistrationSeries(analytics?.registrationsByMonth, normalizedPeriod, now)
+      : analytics?.registrationsByMonth || [];
+
+  const registrationsByDay =
+    normalizedPeriod === "this_week" || normalizedPeriod === "this_month"
+      ? buildDailyRegistrationSeries(analytics?.registrationsByDay, normalizedPeriod, now)
+      : analytics?.registrationsByDay || [];
+
+  return {
+    ...analytics,
+    registrationsByMonth,
+    registrationsByDay,
+  };
 };
 
 /* STUDENT LIST */
