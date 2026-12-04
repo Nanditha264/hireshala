@@ -1,4 +1,5 @@
-import AdminEnquiryView, { displayStatus } from '../../../components/admin/enquiry/AdminEnquiryView';
+import AdminEnquiryView from '../../../components/admin/enquiry/AdminEnquiryView';
+import { displayStatus } from '../../../components/admin/enquiry/enquiryUtils';
 
 const ENQUIRIES_ENDPOINT = '/admin/premium-management/enquiries/corporate-launchpad';
 const LOAD_ERROR_MESSAGE = 'Unable to load Corporate Launchpad enquiries.';

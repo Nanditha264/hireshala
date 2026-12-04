@@ -2,10 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import EnquiryModule from './EnquiryModule';
 import PrivateApi from '../../../utils/privateApi';
 
-export const displayStatus = (status) => (
-  ['RESOLVED', 'CLOSED'].includes(status) ? 'Resolved' : 'Pending'
-);
-
 export default function AdminEnquiryView({
   endpoint,
   loadErrorMessage,

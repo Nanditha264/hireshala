@@ -29,10 +29,11 @@ describe("UserManagementStats", () => {
     expect(screen.getAllByText("0")).toHaveLength(6);
   });
 
-  it("splits labels two words per line", () => {
+  it("renders full label with title attribute", () => {
     render(<MetricCard id="x" label="Total Accounts Created" value="1" />);
-    expect(screen.getByText("Total Accounts")).toBeInTheDocument();
-    expect(screen.getByText("Created")).toBeInTheDocument();
+    const labelEl = screen.getByText("Total Accounts Created");
+    expect(labelEl).toBeInTheDocument();
+    expect(labelEl).toHaveAttribute("title", "Total Accounts Created");
   });
 
   it("calls onSelectMetric on click, Enter and Space only", () => {

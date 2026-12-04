@@ -104,10 +104,9 @@ describe("dashboard banners", () => {
 
     const { rerender } = renderRouter(<Banner2 />);
 
-    // Desktop and mobile Explore Program links are both rendered.
     expect(
-      screen.getAllByRole("link", { name: /explore program/i })
-    ).toHaveLength(2);
+      screen.getByRole("link", { name: /explore program/i })
+    ).toBeInTheDocument();
 
     hookMock.mockReturnValue({
       internshipProgram: {
@@ -123,14 +122,13 @@ describe("dashboard banners", () => {
       </MemoryRouter>
     );
 
-    // Desktop and mobile Program Notice buttons are both rendered.
-    const programNoticeButtons = screen.getAllByRole("button", {
+    const programNoticeButton = screen.getByRole("button", {
       name: /program notice/i,
     });
 
-    expect(programNoticeButtons).toHaveLength(2);
+    expect(programNoticeButton).toBeInTheDocument();
 
-    fireEvent.click(programNoticeButtons[0]);
+    fireEvent.click(programNoticeButton);
 
     expect(
       screen.getByTestId("disabled-modal")

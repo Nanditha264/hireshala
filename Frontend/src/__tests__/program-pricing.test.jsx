@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import { renderHook, waitFor as waitForHook } from "@testing-library/react";
 
 vi.mock("../components/Common_ui/Modal/Modal", () => ({

@@ -198,7 +198,13 @@ describe("managed hiring table", () => {
 
     expect(screen.getByText("Acme Corp")).toBeInTheDocument();
     expect(screen.getAllByText("Full-time").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Showing 1–1 of 1 enquiries/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, node) =>
+          node?.tagName === "P" &&
+          /Showing 1–1 of 1 enquiries/.test(node.textContent || "")
+      )
+    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Update status for Acme Corp"), {
       target: { value: "CONTACTED" },
@@ -293,7 +299,13 @@ describe("managed hiring enquiries page", () => {
 
     expect(await screen.findByText("Acme Corp")).toBeInTheDocument();
     expect(screen.getAllByText("Full-time").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Showing 1–1 of 1 enquiries/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        (_, node) =>
+          node?.tagName === "P" &&
+          /Showing 1–1 of 1 enquiries/.test(node.textContent || "")
+      )
+    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Update status for Acme Corp"), {
       target: { value: "CONTACTED" },
