@@ -23,22 +23,43 @@ RUN npm run build
 
 FROM nginx:1.27-alpine AS runtime
 
-RUN rm -rf /usr/share/nginx/html/* /etc/nginx/conf.d/default.conf && \
-    mkdir -p /var/cache/nginx /var/run /etc/nginx/conf.d && \
-    chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/run /etc/nginx/conf.d && \
-    touch /var/run/nginx.pid && chown nginx:nginx /var/run/nginx.pid
 
-COPY --chown=nginx:nginx --from=builder /app/dist /usr/share/nginx/html
-
-RUN printf 'server {\n\
-    listen 8080;\n\
-    server_name _;\n\
-    root /usr/share/nginx/html;\n\
-    index index.html;\n\
-    location / {\n\
-        try_files $uri $uri/ /index.html;\n\
+RUN rm -rf /etc/nginx/conf.d/default.conf && \
+    printf 'pid /tmp/nginx.pid;\n\
+worker_processes auto;\n\
+error_log /dev/stderr warn;\n\
+\n\
+events {\n\
+    worker_connections 1024;\n\
+}\n\
+\n\
+http {\n\
+    include /etc/nginx/mime.types;\n\
+    default_type application/octet-stream;\n\
+    access_log /dev/stdout;\n\
+    sendfile on;\n\
+    keepalive_timeout 65;\n\
+\n\
+    client_body_temp_path /tmp/client_temp;\n\
+    proxy_temp_path /tmp/proxy_temp;\n\
+    fastcgi_temp_path /tmp/fastcgi_temp;\n\
+    uwsgi_temp_path /tmp/uwsgi_temp;\n\
+    scgi_temp_path /tmp/scgi_temp;\n\
+\n\
+    server {\n\
+        listen 8080;\n\
+        server_name _;\n\
+        root /usr/share/nginx/html;\n\
+        index index.html;\n\
+\n\
+        location / {\n\
+            try_files $uri $uri/ /index.html;\n\
+        }\n\
     }\n\
-}\n' > /etc/nginx/conf.d/default.conf && chown nginx:nginx /etc/nginx/conf.d/default.conf
+}\n' > /etc/nginx/nginx.conf
+
+COPY --from=builder /app/dist /usr/share/nginx/html
+
 
 USER nginx
 
