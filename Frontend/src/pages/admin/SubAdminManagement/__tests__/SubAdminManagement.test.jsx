@@ -264,4 +264,48 @@ describe("useSubAdmins clamping & saveSubAdmin error handling", () => {
     expect(screen.getByText("Passwords do not match")).toBeInTheDocument();
     expect(onSave).not.toHaveBeenCalled();
   });
+
+  it("toggles Export CSV Access switch and passes canExportCsv on save", async () => {
+    const onSave = vi.fn().mockResolvedValue(true);
+    render(
+      <CreateSubAdminModal
+        isOpen
+        mode="create"
+        roles={[{ id: "r1", name: "Manager" }]}
+        onClose={vi.fn()}
+        onSave={onSave}
+      />
+    );
+
+    const toggle = screen.getByRole("switch", { name: "Allow Export CSV" });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-checked", "true");
+
+    fireEvent.change(screen.getByPlaceholderText("Enter full name"), {
+      target: { value: "Rohan Sharma" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter email address"), {
+      target: { value: "rohan@example.com" },
+    });
+    fireEvent.change(screen.getAllByRole("combobox")[0], {
+      target: { value: "r1" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Minimum 8 characters"), {
+      target: { value: "Password@123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), {
+      target: { value: "Password@123" },
+    });
+    fireEvent.click(screen.getByText("dd/mm/yyyy"));
+    fireEvent.click(screen.getByRole("button", { name: "15" }));
+    fireEvent.click(screen.getByLabelText(/Dashboard/i));
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Create Account" }));
+    });
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].canExportCsv).toBe(true);
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { normalizeRole, isManagerRole } from "../roleUtils";
+import { normalizeRole, isManagerRole, canCurrentUserExportCsv } from "../roleUtils";
 
 describe("normalizeRole", () => {
   it("normalizes sub-admin variants to subadmin", () => {
@@ -238,5 +238,61 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
     });
     expect(denied.success).toBe(false);
     expect(localStorage.getItem("userRole")).toBeNull();
+  });
+
+  it("canCurrentUserExportCsv allows admin and gates subadmin on user.canExportCsv", () => {
+    localStorage.setItem("userRole", "admin");
+    expect(canCurrentUserExportCsv()).toBe(true);
+
+    localStorage.setItem("userRole", "subadmin");
+    localStorage.setItem("user", JSON.stringify({ role: "subadmin" }));
+    expect(canCurrentUserExportCsv()).toBe(false);
+
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ role: "subadmin", canExportCsv: true })
+    );
+    expect(canCurrentUserExportCsv()).toBe(true);
+
+    localStorage.setItem("user", "{bad-json");
+    expect(canCurrentUserExportCsv()).toBe(false);
+  });
+
+  it("disables ExportButton for restricted subadmins and enables it when allowed", async () => {
+    const React = await import("react");
+    const { render, screen, fireEvent, cleanup } = await import(
+      "@testing-library/react"
+    );
+    const { default: ExportButton } = await import(
+      "../../../components/admin/common/ExportButton"
+    );
+
+    const onExport = vi.fn();
+    localStorage.setItem("userRole", "subadmin");
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ role: "subadmin", canExportCsv: false })
+    );
+
+    render(
+      React.createElement(ExportButton, { onClick: onExport, label: "Export CSV" })
+    );
+    const btn = screen.getByRole("button", { name: /Export CSV/i });
+    expect(btn).toBeDisabled();
+    fireEvent.click(btn);
+    expect(onExport).not.toHaveBeenCalled();
+
+    cleanup();
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ role: "subadmin", canExportCsv: true })
+    );
+    render(
+      React.createElement(ExportButton, { onClick: onExport, label: "Export CSV" })
+    );
+    const enabledBtn = screen.getByRole("button", { name: /Export CSV/i });
+    expect(enabledBtn).not.toBeDisabled();
+    fireEvent.click(enabledBtn);
+    expect(onExport).toHaveBeenCalledTimes(1);
   });
 });

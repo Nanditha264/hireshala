@@ -262,8 +262,8 @@ describe("RecruiterPlanManagement", () => {
     ).toBeInTheDocument();
 
     // Switch to Unlimited, change status, and save
-    fireEvent.click(screen.getByRole("radio", { name: "Unlimited" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Expired" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unlimited" }));
+    fireEvent.click(screen.getByRole("button", { name: "Expired" }));
     fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
 
     await waitFor(() => {

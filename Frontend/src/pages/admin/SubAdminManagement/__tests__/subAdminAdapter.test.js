@@ -195,6 +195,7 @@ describe('adaptSubAdminToApi', () => {
       roleId: 'role-1',
       expiryDate: new Date(2030, 4, 20, 23, 59, 59, 999).toISOString(),
       isActive: true,
+      canExportCsv: false,
       password: 'Password@123',
       confirmPassword: 'Password@123',
       permissions: [
@@ -241,6 +242,7 @@ describe('adaptSubAdminToApi', () => {
       roleId: 'role-2',
       expiryDate: null,
       isActive: false,
+      canExportCsv: false,
       permissions: [
         { module: 'dashboard', actions: ['view', 'create', 'delete'] },
         { module: 'industry-partners', actions: ['view', 'create', 'delete'] },
@@ -331,6 +333,29 @@ describe('adaptSubAdminToApi', () => {
       valid: true,
     });
     expect(convertExpiryDate('bad-date').valid).toBe(false);
+  });
+
+  it('maps canExportCsv between API and form payloads', () => {
+    expect(
+      adaptSubAdminFromApi({ id: 's1', isActive: true, canExportCsv: true }).canExportCsv
+    ).toBe(true);
+    expect(
+      adaptSubAdminFromApi({ id: 's2', isActive: true }).canExportCsv
+    ).toBe(false);
+
+    const payload = adaptSubAdminToApi(
+      {
+        fullName: 'Test User',
+        email: 'test@example.com',
+        roleId: 'role-1',
+        expiryDate: '2030-05-20',
+        accountStatus: 'Active',
+        canExportCsv: true,
+        permissions: { dashboard: { page: true, view: true, edit: false } },
+      },
+      'create'
+    );
+    expect(payload.canExportCsv).toBe(true);
   });
 });
 

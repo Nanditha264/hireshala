@@ -48,6 +48,7 @@ export default defineConfig({
       "src/utils/privateApi.js",
       "src/utils/api.js",
       "src/routes/AdminRoute.jsx",
+      "src/components/admin/common/ExportButton.jsx",
       "src/services/admin/payment-management.js",
       "src/pages/admin/PaymentManagement/**",
       "src/components/admin/common/CandidateViewModal.jsx",

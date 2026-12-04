@@ -226,6 +226,7 @@ export function adaptSubAdminFromApi(item = {}) {
     date: expiry.dateOnly,
     isActive,
     status,
+    canExportCsv: Boolean(item.canExportCsv),
     lastLogin: item.lastLogin || null,
     createdBy: item.createdBy || null,
     rawPermissions,
@@ -258,6 +259,7 @@ export function adaptSubAdminToApi(formData = {}, mode = "create") {
     roleId: formData.roleId || "",
     expiryDate: expiry.iso,
     isActive: formData.accountStatus === "Active",
+    canExportCsv: Boolean(formData.canExportCsv),
     permissions,
   };
 

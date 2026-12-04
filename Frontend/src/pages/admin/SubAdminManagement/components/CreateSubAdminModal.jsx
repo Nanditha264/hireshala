@@ -356,6 +356,7 @@ export default function CreateSubAdminModal({
       accountStatus: initialData
         ? (initialData.isActive ? "Active" : "Inactive")
         : "Active",
+      canExportCsv: Boolean(initialData?.canExportCsv),
     };
   });
 
@@ -652,6 +653,32 @@ export default function CreateSubAdminModal({
                   <option value="Inactive">Inactive</option>
                 </select>
               )}
+            </FormField>
+
+            <FormField label="Export CSV Access">
+              <div className="flex items-center gap-3 h-[42px]">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="Allow Export CSV"
+                  aria-checked={Boolean(formData.canExportCsv)}
+                  onClick={() =>
+                    handleChange("canExportCsv", !formData.canExportCsv)
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#1565D8]/20 ${
+                    formData.canExportCsv ? "bg-[#1565D8]" : "bg-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-200 ${
+                      formData.canExportCsv ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+                <span className="text-[13.5px] font-medium text-slate-800">
+                  {formData.canExportCsv ? "Allowed" : "Restricted"}
+                </span>
+              </div>
             </FormField>
           </div>
         </div>

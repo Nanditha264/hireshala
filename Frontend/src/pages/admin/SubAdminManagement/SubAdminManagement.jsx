@@ -12,6 +12,7 @@ import {
 import CreateSubAdminModal from "./components/CreateSubAdminModal";
 import { countGrantedPages } from "./subAdminModules";
 import { useSubAdmins } from "./hooks/useSubAdmins";
+import { canCurrentUserExportCsv } from "../../../utils/helper/roleUtils";
 
 const TABLE_HEADERS = [
   "S.NO.",
@@ -163,6 +164,7 @@ export default function SubAdminManagement() {
   );
 
   const handleExportCsv = useCallback(() => {
+    if (!canCurrentUserExportCsv()) return;
     const dataToExport = (filteredAdmins && filteredAdmins.length ? filteredAdmins : admins) || [];
     if (!dataToExport.length) {
       toast.error("No sub admin accounts to export");
