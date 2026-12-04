@@ -76,7 +76,13 @@ vi.mock("../pages/landing_page/Jobs/JobsList", () => ({
 }));
 
 vi.mock("../pages/hrmanagerportal/ManagerDashboard", () => ({
-  default: () => <div>HR Manager Portal Page</div>,
+  default: () => (
+    <div>
+      <div>Premium Job Manager Portal Page</div>
+      <div id="dashboard-overview">Overview Section</div>
+      <div id="monthly-hr-performance">Monthly Section</div>
+    </div>
+  ),
 }));
 
 vi.mock("../pages/admin/Dashboard/Dashboard", () => ({
@@ -92,10 +98,12 @@ vi.mock("../hooks/useLogout", () => ({
   }),
 }));
 
-import AdminSidebar from "../components/layout/Sidebar/AdminSidebar";
+import ManagedHiringSidebar from "../components/layout/Sidebar/ManagedHiringSidebar";
+import ManagerPortalLayout from "../pages/hrmanagerportal/ManagerPortalLayout";
 import AdminHeader from "../components/layout/TopHeader/AdminHeader";
 import AdminLogin from "../pages/auth/AdminLogin/AdminLogin";
 import AdminRouter from "../routes/AdminRoute";
+import HrManagerRoute from "../routes/HrManagerRoute";
 import PublicRoute from "../routes/PublicRoute";
 
 const makeJwt = (payloadObj) => {
@@ -104,7 +112,7 @@ const makeJwt = (payloadObj) => {
   return `${header}.${payload}.signature`;
 };
 
-describe("Manager portal sidebar, header, login, and routing", () => {
+describe("Premium Job Manager portal, sidebar, login, and routing", () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
@@ -115,99 +123,141 @@ describe("Manager portal sidebar, header, login, and routing", () => {
     cleanup();
   });
 
-  describe("AdminSidebar", () => {
-    it("renders only HR Manager Dashboard link for manager roles", () => {
+  describe("ManagedHiringSidebar", () => {
+    it("renders all 6 section items, supports section selection, collapse toggle, and mobile close", () => {
+      const onSelectSection = vi.fn();
+      const onToggleCollapse = vi.fn();
+      const onCloseMobile = vi.fn();
+
+      const { rerender } = render(
+        <ManagedHiringSidebar
+          isCollapsed={false}
+          onToggleCollapse={onToggleCollapse}
+          isMobileOpen={true}
+          onCloseMobile={onCloseMobile}
+          activeSection="dashboard-overview"
+          onSelectSection={onSelectSection}
+        />
+      );
+
+      expect(screen.getAllByText("Job Manager").length).toBeGreaterThan(0);
+
+      fireEvent.click(screen.getAllByRole("button", { name: /hr team performance/i })[0]);
+      expect(onSelectSection).toHaveBeenCalledWith("monthly-hr-performance");
+      expect(onCloseMobile).toHaveBeenCalled();
+
+      fireEvent.click(screen.getAllByRole("button", { name: /collapse sidebar/i })[0]);
+      expect(onToggleCollapse).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(screen.getByRole("button", { name: /close sidebar backdrop/i }));
+      expect(onCloseMobile).toHaveBeenCalledTimes(2);
+
+      // Collapsed view hides labels and renders expand button
+      rerender(
+        <ManagedHiringSidebar
+          isCollapsed={true}
+          onToggleCollapse={onToggleCollapse}
+          isMobileOpen={false}
+          onCloseMobile={onCloseMobile}
+          activeSection="hr-leaderboard"
+          onSelectSection={onSelectSection}
+        />
+      );
+
+      expect(screen.getAllByRole("button", { name: /expand sidebar/i }).length).toBeGreaterThan(0);
+      expect(screen.queryByText("HR Team Performance")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("ManagerPortalLayout", () => {
+    it("shows logged-in manager details, works with sidebar sections & notifications, and signs out cleanly", async () => {
+      localStorage.setItem("token", makeJwt({ role: "manager", exp: Math.floor(Date.now() / 1000) + 3600 }));
       localStorage.setItem("userRole", "manager");
-      const closeSidebar = vi.fn();
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          fullName: "Priya Nair",
+          email: "priya@hireshala.com",
+          managerID: "HSMG-007",
+        })
+      );
+
+      Element.prototype.scrollTo = vi.fn();
 
       render(
-        <MemoryRouter initialEntries={["/admin/hr-manager"]}>
-          <AdminSidebar closeSidebar={closeSidebar} />
+        <MemoryRouter initialEntries={["/premium-job-manager"]}>
+          <Routes>
+            <Route path="/premium-job-manager" element={<ManagerPortalLayout />}>
+              <Route
+                index
+                element={
+                  <div>
+                    <div id="dashboard-overview">Overview</div>
+                    <div id="monthly-hr-performance">Monthly Performance</div>
+                  </div>
+                }
+              />
+            </Route>
+          </Routes>
         </MemoryRouter>
       );
 
-      const managerLink = screen.getByRole("link", {
-        name: /hr manager dashboard/i,
-      });
-      expect(managerLink).toHaveAttribute("href", "/admin/hr-manager");
-      expect(managerLink.className).toContain("bg-[#EFF5FF]");
-      expect(screen.queryByText("Management")).not.toBeInTheDocument();
-      expect(screen.queryByText("Settings")).not.toBeInTheDocument();
+      expect(screen.getByText("Priya Nair")).toBeInTheDocument();
+      expect(screen.getByText("HSMG-007")).toBeInTheDocument();
 
-      fireEvent.click(managerLink);
-      expect(closeSidebar).toHaveBeenCalledTimes(1);
+      // Sidebar section click
+      fireEvent.click(screen.getAllByRole("button", { name: /hr team performance/i })[0]);
+      expect(Element.prototype.scrollTo).toHaveBeenCalled();
+
+      // Desktop sidebar collapse toggle
+      fireEvent.click(screen.getAllByRole("button", { name: /collapse sidebar/i })[0]);
+      expect(screen.getAllByRole("button", { name: /expand sidebar/i }).length).toBeGreaterThan(0);
+
+      // Notifications drawer
+      fireEvent.click(screen.getByRole("button", { name: /view notifications/i }));
+      expect(screen.getByText("Notifications")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /mark all as read/i }));
+      expect(mockToastSuccess).toHaveBeenCalledWith("All notifications marked as read");
+      fireEvent.click(screen.getByRole("button", { name: /^close$/i }));
+
+      // Profile dropdown & Sign Out confirmation
+      fireEvent.click(screen.getByRole("button", { name: /user profile menu/i }));
+      expect(screen.getByText("priya@hireshala.com")).toBeInTheDocument();
+      expect(screen.getByText("HSMG-007 · Job Manager")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /sign out/i }));
+
+      expect(
+        screen.getByText("Are you sure you want to exit Job Manager Portal?")
+      ).toBeInTheDocument();
+      const signOutButtons = screen.getAllByRole("button", { name: /^sign out$/i });
+      fireEvent.click(signOutButtons[signOutButtons.length - 1]);
+
+      expect(localStorage.getItem("token")).toBeNull();
+      expect(localStorage.getItem("userRole")).toBeNull();
+      expect(mockNavigate).toHaveBeenCalledWith("/hs-secure-root-9874/login", {
+        replace: true,
+      });
     });
 
-    it("renders full management navigation for admin roles and toggles groups", () => {
-      localStorage.setItem("userRole", "admin");
-      const closeSidebar = vi.fn();
+    it("falls back cleanly when user localStorage JSON is invalid", () => {
+      localStorage.setItem("user", "{bad-json");
 
       render(
-        <MemoryRouter initialEntries={["/admin/dashboard"]}>
-          <AdminSidebar closeSidebar={closeSidebar} />
+        <MemoryRouter initialEntries={["/premium-job-manager"]}>
+          <Routes>
+            <Route path="/premium-job-manager" element={<ManagerPortalLayout />}>
+              <Route index element={<div>Child Content</div>} />
+            </Route>
+          </Routes>
         </MemoryRouter>
       );
 
-      expect(screen.getByText("Management")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /^dashboard$/i })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: /^settings$/i })).toBeInTheDocument();
-
-      const studentMgmtBtn = screen.getByRole("button", {
-        name: /student management/i,
-      });
-      expect(studentMgmtBtn).toHaveAttribute("aria-expanded", "false");
-      fireEvent.click(studentMgmtBtn);
-      expect(studentMgmtBtn).toHaveAttribute("aria-expanded", "true");
-      fireEvent.click(studentMgmtBtn);
-      expect(studentMgmtBtn).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getAllByText("Job Manager").length).toBeGreaterThan(0);
     });
   });
 
   describe("AdminHeader", () => {
-    it("displays manager identity, hides admin menu links, and handles missing/corrupt user storage", () => {
-      localStorage.setItem("userRole", "hr-manager");
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ fullName: "Priya Nair", email: "priya@hireshala.com" })
-      );
-
-      render(
-        <MemoryRouter initialEntries={["/admin/hr-manager"]}>
-          <AdminHeader toggleSidebar={vi.fn()} />
-        </MemoryRouter>
-      );
-
-      expect(screen.getByRole("heading", { name: "HR Manager" })).toBeInTheDocument();
-      expect(screen.getByText("Manager")).toBeInTheDocument();
-
-      fireEvent.click(screen.getByRole("button", { name: /manager/i }));
-      expect(screen.getByText("Priya Nair")).toBeInTheDocument();
-      expect(screen.getByText("priya@hireshala.com")).toBeInTheDocument();
-      expect(screen.queryByText("Your Profile")).not.toBeInTheDocument();
-      expect(screen.queryByText("Sub-admin Management")).not.toBeInTheDocument();
-      expect(screen.queryByText("Pricing Management")).not.toBeInTheDocument();
-      expect(screen.queryByText("Settings")).not.toBeInTheDocument();
-
-      // Close dropdown via backdrop
-      fireEvent.click(
-        screen.getByRole("button", { name: /close profile dropdown backdrop/i })
-      );
-      expect(screen.queryByText("Priya Nair")).not.toBeInTheDocument();
-
-      cleanup();
-
-      // Corrupt JSON fallback for manager
-      localStorage.setItem("user", "{invalid-json");
-      render(
-        <MemoryRouter initialEntries={["/admin/hr-manager"]}>
-          <AdminHeader toggleSidebar={vi.fn()} />
-        </MemoryRouter>
-      );
-      fireEvent.click(screen.getByRole("button", { name: /manager/i }));
-      expect(screen.getAllByText("HR Manager").length).toBeGreaterThan(1);
-    });
-
-    it("shows full admin menu items and default admin info for admin role", () => {
+    it("displays admin identity and menu items", () => {
       localStorage.setItem("userRole", "admin");
 
       render(
@@ -229,6 +279,11 @@ describe("Manager portal sidebar, header, login, and routing", () => {
         screen.getByRole("link", { name: /pricing management/i })
       ).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /settings/i })).toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: /close profile dropdown backdrop/i })
+      );
+      expect(screen.queryByText("Shekhar Malhotra")).not.toBeInTheDocument();
     });
   });
 
@@ -256,13 +311,11 @@ describe("Manager portal sidebar, header, login, and routing", () => {
         screen.getByText("Password must be at least 6 characters")
       ).toBeInTheDocument();
 
-      // Toggle password visibility
       fireEvent.click(screen.getByRole("button", { name: /show password/i }));
       expect(passwordInput).toHaveAttribute("type", "text");
       fireEvent.click(screen.getByRole("button", { name: /hide password/i }));
       expect(passwordInput).toHaveAttribute("type", "password");
 
-      // Open & close forgot password modal
       fireEvent.click(screen.getByRole("button", { name: /forgot password\?/i }));
       expect(screen.getByTestId("forgot-password-modal")).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /close forgot/i }));
@@ -270,12 +323,11 @@ describe("Manager portal sidebar, header, login, and routing", () => {
         screen.queryByTestId("forgot-password-modal")
       ).not.toBeInTheDocument();
 
-      // Back button
       fireEvent.click(screen.getByRole("button", { name: /go back/i }));
       expect(mockNavigate).toHaveBeenCalled();
     });
 
-    it("redirects manager role to /admin/hr-manager and admin role to /admin/dashboard after login", async () => {
+    it("redirects manager role to /premium-job-manager after login and handles errors", async () => {
       mockAdminLogin.mockImplementation(async () => {
         localStorage.setItem("userRole", "manager");
         return { success: true };
@@ -296,11 +348,10 @@ describe("Manager portal sidebar, header, login, and routing", () => {
       fireEvent.click(screen.getByRole("button", { name: /log in/i }));
 
       await waitFor(() => {
-        expect(mockNavigate).toHaveBeenCalledWith("/admin/hr-manager");
+        expect(mockNavigate).toHaveBeenCalledWith("/premium-job-manager");
       });
       expect(mockToastSuccess).toHaveBeenCalled();
 
-      // Failure & exception cases
       mockAdminLogin.mockResolvedValueOnce({
         success: false,
         error: { message: "Account expired" },
@@ -320,8 +371,24 @@ describe("Manager portal sidebar, header, login, and routing", () => {
     });
   });
 
-  describe("AdminRouter & PublicRoute role guards", () => {
-    it("allows manager on /admin/hr-manager and redirects manager away from /admin/dashboard", async () => {
+  describe("HrManagerRoute, AdminRouter & PublicRoute role guards", () => {
+    it("protects /premium-job-manager, allows manager & admin, and blocks manager from /admin/dashboard", async () => {
+      // Unauthenticated user redirects to admin login
+      const { unmount } = render(
+        <MemoryRouter initialEntries={["/premium-job-manager"]}>
+          <Routes>
+            <Route path="/premium-job-manager/*" element={<HrManagerRoute />} />
+            <Route
+              path="/hs-secure-root-9874/login"
+              element={<div>Admin Login Page</div>}
+            />
+          </Routes>
+        </MemoryRouter>
+      );
+      expect(await screen.findByText("Admin Login Page")).toBeInTheDocument();
+      unmount();
+
+      // Authenticated manager accesses /premium-job-manager
       const managerToken = makeJwt({
         role: "manager",
         exp: Math.floor(Date.now() / 1000) + 3600,
@@ -329,30 +396,33 @@ describe("Manager portal sidebar, header, login, and routing", () => {
       localStorage.setItem("token", managerToken);
       localStorage.setItem("userRole", "manager");
 
-      const { unmount } = render(
-        <MemoryRouter initialEntries={["/admin/hr-manager"]}>
+      const mgrView = render(
+        <MemoryRouter initialEntries={["/premium-job-manager"]}>
           <Routes>
-            <Route path="/admin/*" element={<AdminRouter />} />
+            <Route path="/premium-job-manager/*" element={<HrManagerRoute />} />
           </Routes>
         </MemoryRouter>
       );
-
       expect(
-        await screen.findByText("HR Manager Portal Page")
+        await screen.findByText("Premium Job Manager Portal Page")
       ).toBeInTheDocument();
-      unmount();
+      mgrView.unmount();
 
-      // Manager attempting strict admin route should redirect back to /admin/hr-manager
+      // Manager attempting strict admin route should redirect to /premium-job-manager
       render(
         <MemoryRouter initialEntries={["/admin/dashboard"]}>
           <Routes>
             <Route path="/admin/*" element={<AdminRouter />} />
+            <Route
+              path="/premium-job-manager"
+              element={<div>Redirected Manager Portal</div>}
+            />
           </Routes>
         </MemoryRouter>
       );
 
       expect(
-        await screen.findByText("HR Manager Portal Page")
+        await screen.findByText("Redirected Manager Portal")
       ).toBeInTheDocument();
     });
 
@@ -370,7 +440,7 @@ describe("Manager portal sidebar, header, login, and routing", () => {
             <Routes>
               <Route path="/*" element={<PublicRoute />} />
               <Route
-                path="/admin/hr-manager"
+                path="/premium-job-manager"
                 element={<div>Redirected Manager</div>}
               />
               <Route
@@ -402,6 +472,10 @@ describe("Manager portal sidebar, header, login, and routing", () => {
       expect(await screen.findByText("Redirected Manager")).toBeInTheDocument();
       view.unmount();
 
+      view = renderPublic("premium-job-manager", "/");
+      expect(await screen.findByText("Redirected Manager")).toBeInTheDocument();
+      view.unmount();
+
       view = renderPublic("subadmin", "/");
       expect(await screen.findByText("Redirected Admin")).toBeInTheDocument();
       view.unmount();
@@ -426,7 +500,6 @@ describe("Manager portal sidebar, header, login, and routing", () => {
       ).toBeInTheDocument();
       view.unmount();
 
-      // Unauthenticated renders Home
       localStorage.clear();
       render(
         <MemoryRouter initialEntries={["/"]}>

@@ -21,10 +21,12 @@ describe("normalizeRole", () => {
     expect(normalizeRole("recruiter")).toBe("recruiter");
   });
 
-  it("identifies manager and hr-manager variants via isManagerRole", () => {
+  it("identifies manager, hr-manager, and premium-job-manager variants via isManagerRole", () => {
     expect(isManagerRole("manager")).toBe(true);
     expect(isManagerRole("hr-manager")).toBe(true);
     expect(isManagerRole("hr_manager")).toBe(true);
+    expect(isManagerRole("premium-job-manager")).toBe(true);
+    expect(isManagerRole("premium_job_manager")).toBe(true);
     expect(isManagerRole("admin")).toBe(false);
     expect(isManagerRole("subadmin")).toBe(false);
   });
@@ -101,7 +103,7 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
     vi.useRealTimers();
   }, 15000);
 
-  it("includes subadmin in AdminRouter allowedRoles", async () => {
+  it("includes subadmin in AdminRouter allowedRoles and manager in HrManagerRoute", async () => {
     let capturedAllowedRoles = [];
     vi.doMock("../../../routes/ProtectedRoute", () => ({
       default: ({ allowedRoles }) => {
@@ -125,13 +127,25 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
 
     expect(capturedAllowedRoles).toContain("subadmin");
     expect(capturedAllowedRoles).toContain("sub-admin");
+    expect(capturedAllowedRoles).not.toContain("manager");
+
+    const { default: HrManagerRoute } = await import("../../../routes/HrManagerRoute");
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ["/"] },
+        React.createElement(HrManagerRoute)
+      )
+    );
     expect(capturedAllowedRoles).toContain("manager");
+    expect(capturedAllowedRoles).toContain("premium-job-manager");
   });
 
-  it("routes manager roles to /admin/hr-manager and allows manager login in adminLogin", async () => {
+  it("routes manager roles to /premium-job-manager and allows manager login in adminLogin", async () => {
     const { getRoleDashboard, hasRequiredRole } = await import("../../../routes/authUtils");
-    expect(getRoleDashboard("manager")).toBe("/admin/hr-manager");
-    expect(getRoleDashboard("hr-manager")).toBe("/admin/hr-manager");
+    expect(getRoleDashboard("manager")).toBe("/premium-job-manager");
+    expect(getRoleDashboard("hr-manager")).toBe("/premium-job-manager");
+    expect(getRoleDashboard("premium-job-manager")).toBe("/premium-job-manager");
 
     localStorage.setItem("userRole", "manager");
     expect(hasRequiredRole(["admin", "manager"])).toBe(true);
@@ -168,7 +182,7 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
     const replaceSpy = vi.fn();
     Object.defineProperty(window, "location", {
       writable: true,
-      value: { ...window.location, pathname: "/admin/hr-manager", replace: replaceSpy },
+      value: { ...window.location, pathname: "/premium-job-manager", replace: replaceSpy },
     });
 
     vi.useFakeTimers();

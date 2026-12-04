@@ -1,17 +1,44 @@
-import { Suspense, lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import Loader from '../components/Common_ui/Loader/Loader';
+import { Suspense, lazy } from "react";
+import { Routes, Route } from "react-router-dom";
+import Loader from "../components/Common_ui/Loader/Loader";
+import ProtectedRoute from "./ProtectedRoute";
 
-const ManagerPortalLayout = lazy(() => import('../pages/hrmanagerportal/ManagerPortalLayout'));
-const ManagerDashboard = lazy(() => import('../pages/hrmanagerportal/ManagerDashboard'));
+const ManagerPortalLayout = lazy(
+  () => import("../pages/hrmanagerportal/ManagerPortalLayout")
+);
+const ManagerDashboard = lazy(
+  () => import("../pages/hrmanagerportal/ManagerDashboard")
+);
 
 export default function ManagedHiringPortalRoute() {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
-        <Route element={<ManagerPortalLayout />}>
-          <Route index element={<ManagerDashboard />} />
-          <Route path="*" element={<ManagerDashboard />} />
+        <Route
+          element={
+            <ProtectedRoute
+              redirectTo={
+                import.meta.env.VITE_SUPER_ADMIN_ROUTE ||
+                "/hs-secure-root-9874/login"
+              }
+              allowedRoles={[
+                "admin",
+                "sub-admin",
+                "subadmin",
+                "super-admin",
+                "manager",
+                "hr-manager",
+                "hr_manager",
+                "premium-job-manager",
+                "premium_job_manager",
+              ]}
+            />
+          }
+        >
+          <Route element={<ManagerPortalLayout />}>
+            <Route index element={<ManagerDashboard />} />
+            <Route path="*" element={<ManagerDashboard />} />
+          </Route>
         </Route>
       </Routes>
     </Suspense>

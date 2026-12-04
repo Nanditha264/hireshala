@@ -130,7 +130,7 @@ export const getRoleDashboard = (role) => {
     return "/admin/dashboard";
   }
   if (isManagerRole(activeRole)) {
-    return "/admin/hr-manager";
+    return "/premium-job-manager";
   }
   return null;
 };

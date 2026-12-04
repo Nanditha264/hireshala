@@ -16,6 +16,8 @@ import {
 import toast from 'react-hot-toast';
 import ManagedHiringSidebar from '../../components/layout/Sidebar/ManagedHiringSidebar';
 import UserAvatar from '../../components/Common_ui/Avatar/UserAvatar';
+import { clearAuthStorage } from '../../utils/helper/storageHelper';
+import { tokenStorage } from '../../utils/helper/tokenStorage';
 import hireshalaLogo from '../../assets/icons/Company/hireshala_logo.svg';
 import bellIcon from '../../assets/icons/bell.svg';
 import profileImg from '../../assets/images/male avatar.svg';
@@ -44,9 +46,18 @@ const DEFAULT_NOTIFICATIONS = [
   },
 ];
 
+const getStoredManager = () => {
+  try {
+    const raw = localStorage.getItem('user');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
 /**
- * Pure Frontend Optimized HR Manager Portal Layout
- * 100% standalone, zero token dependency, zero token expiration redirects.
+ * Premium Job Manager Portal Layout
  */
 export default function ManagedHiringPortalLayout() {
   const navigate = useNavigate();
@@ -61,10 +72,14 @@ export default function ManagedHiringPortalLayout() {
   const mainRef = useRef(null);
   const dropdownRef = useRef(null);
 
-  // Pure frontend profile details (default Vikram Sharma, HSMG-001)
-  const managerName = 'Vikram Sharma';
-  const managerEmail = 'vikram@hireshala.com';
-  const managerId = 'HSMG-001';
+  const storedUser = getStoredManager();
+  const managerName =
+    storedUser?.fullName ||
+    storedUser?.name ||
+    storedUser?.email?.split('@')[0] ||
+    'Job Manager';
+  const managerEmail = storedUser?.email || '';
+  const managerId = storedUser?.managerID || storedUser?.id || '';
 
   const unreadCount = notifications.filter((n) => n.unread).length;
 
@@ -147,8 +162,13 @@ export default function ManagedHiringPortalLayout() {
 
   const handleSignOutConfirm = () => {
     setIsSignOutModalOpen(false);
-    toast.success('Signed out from HR Manager Portal');
-    navigate('/admin/premium-job-manager-management');
+    tokenStorage.removeToken();
+    clearAuthStorage();
+    toast.success('Signed out from Job Manager Portal');
+    void navigate(
+      import.meta.env.VITE_SUPER_ADMIN_ROUTE || '/hs-secure-root-9874/login',
+      { replace: true }
+    );
   };
 
   return (
@@ -166,7 +186,7 @@ export default function ManagedHiringPortalLayout() {
             <Menu size={24} />
           </button>
 
-          <Link to="/hr-manager" className="shrink-0 flex items-center">
+          <Link to="/premium-job-manager" className="shrink-0 flex items-center">
             <img
               src={hireshalaLogo}
               alt="HireShala"
@@ -204,7 +224,7 @@ export default function ManagedHiringPortalLayout() {
               aria-expanded={isProfileDropdownOpen}
               aria-haspopup="menu"
               aria-label="User profile menu"
-              className="relative z-10 flex items-center justify-between gap-3 px-3.5 h-[42px] md:h-[48px] md:min-w-[170px] md:max-w-[220px] border border-[#CBD5E1] rounded-full bg-white hover:bg-[#F8FAFC] transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.98]"
+              className="relative z-10 flex items-center justify-between gap-3 px-3.5 h-[42px] md:h-[48px] md:min-w-[170px] md:max-w-[250px] border border-[#CBD5E1] rounded-full bg-white hover:bg-[#F8FAFC] transition-all duration-200 cursor-pointer shadow-xs active:scale-[0.98]"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <UserAvatar
@@ -212,14 +232,14 @@ export default function ManagedHiringPortalLayout() {
                   name={managerName}
                   className="w-8 h-8 md:w-[34px] md:h-[34px] rounded-full object-cover shrink-0 ring-1 ring-slate-100 shadow-2xs"
                 />
-                <div className="hidden xs:flex flex-col text-left min-w-0 justify-center">
+                <div className="hidden sm:flex flex-col text-left min-w-0 justify-center">
                   <span className="text-[13px] md:text-[13.5px] font-semibold text-slate-900 truncate leading-tight tracking-tight">
                     {managerName}
                   </span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     <span className="text-[10px] font-medium text-slate-500 font-mono leading-tight">
-                      {managerId}
+                      {managerId || 'Manager'}
                     </span>
                   </div>
                 </div>
@@ -242,11 +262,13 @@ export default function ManagedHiringPortalLayout() {
                 {/* User Info Header */}
                 <div className="p-4 bg-slate-50 border-b border-slate-100">
                   <p className="text-xs font-bold text-slate-900">{managerName}</p>
-                  <p className="text-xs text-slate-500 truncate mt-0.5">{managerEmail}</p>
+                  {Boolean(managerEmail) && (
+                    <p className="text-xs text-slate-500 truncate mt-0.5">{managerEmail}</p>
+                  )}
                   <div className="flex items-center gap-1.5 mt-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                     <span className="text-[11px] font-semibold text-slate-700 font-mono">
-                      {managerId} · Active HR Manager
+                      {managerId ? `${managerId} · Job Manager` : 'Job Manager'}
                     </span>
                   </div>
                 </div>
@@ -371,7 +393,7 @@ export default function ManagedHiringPortalLayout() {
               </button>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Are you sure you want to exit HR Manager Portal?
+              Are you sure you want to exit Job Manager Portal?
             </p>
             <div className="flex items-center justify-end gap-2.5 pt-2">
               <button

@@ -15,8 +15,6 @@ import {
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
 import { ADMIN_SIDEBAR_PAGE_TITLES } from "../../../constants/adminNavigation";
-import { getUserRole } from "../../../routes/authUtils";
-import { isManagerRole } from "../../../utils/helper/roleUtils";
 
 const getStoredUser = () => {
   try {
@@ -34,9 +32,9 @@ const PAGE_TITLES = {
   "/admin/content-management": "Content Management",
   "/admin/recruiter-account-management": "Recruiter Account Management",
   "/admin/profile": "My Profile",
-  "/admin/hr-manager": "HR Manager",
-  "/admin/hr-manager-portal": "HR Manager",
-  "/admin/hrmanagerportal": "HR Manager",
+  "/admin/hr-manager": "Job Manager",
+  "/admin/hr-manager-portal": "Job Manager",
+  "/admin/hrmanagerportal": "Job Manager",
   "/admin/pre-job-control": "Pre-Job Control",
   "/admin/pre-job-controls": "Pre-Job Control",
   "/admin/dashboard/support-tickets": "Support Tickets",
@@ -59,15 +57,12 @@ export default function AdminHeader({ toggleSidebar }) {
   } = useLogout("admin");
 
   const pageTitle = PAGE_TITLES[location.pathname] || "Admin Dashboard";
-  const isManager = isManagerRole(getUserRole());
   const storedUser = getStoredUser();
 
-  const displayName = isManager
-    ? storedUser?.fullName || storedUser?.name || "HR Manager"
-    : storedUser?.fullName || storedUser?.name || "Shekhar Malhotra";
-  const displayEmail = isManager
-    ? storedUser?.email || ""
-    : storedUser?.email || "shekharmalhotra21@gmail.com";
+  const displayName =
+    storedUser?.fullName || storedUser?.name || "Shekhar Malhotra";
+  const displayEmail =
+    storedUser?.email || "shekharmalhotra21@gmail.com";
 
   const closeProfileDropdown = () => {
     setIsProfileDropdownOpen(false);
@@ -165,7 +160,7 @@ export default function AdminHeader({ toggleSidebar }) {
                 </div>
 
                 <span className="hidden text-[16px] font-semibold text-[#374151] md:block">
-                  {isManager ? "Manager" : "Admin"}
+                  Admin
                 </span>
 
                 <ChevronDown
@@ -202,8 +197,7 @@ export default function AdminHeader({ toggleSidebar }) {
                     </div>
 
                     {/* Menu Items */}
-                    {!isManager && (
-                      <div className="py-2">
+                    <div className="py-2">
 
                         <Link
                           to="/admin/profile"
@@ -241,7 +235,6 @@ export default function AdminHeader({ toggleSidebar }) {
                           <span>Settings</span>
                         </Link>
                       </div>
-                    )}
 
                     {/* Sign Out */}
                     <div className="border-t border-[#C7D0DF] px-5 py-4">
@@ -267,7 +260,7 @@ export default function AdminHeader({ toggleSidebar }) {
         isOpen={isLogoutModalOpen}
         onClose={closeLogoutModal}
         onConfirm={handleSignOut}
-        panelName={isManager ? "the HR manager portal" : "the admin portal"}
+        panelName="the admin portal"
       />
     </>
   );

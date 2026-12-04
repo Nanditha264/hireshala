@@ -36,7 +36,6 @@ const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
 const RecruiterManagement = lazy(() => import("../pages/admin/RecruiterManagement/RecruiterManagement"));
 const Refund = lazy(() => import("../pages/admin/Dashboard/refund/Refund"));
 const MyProfile = lazy(() => import("../pages/admin/MyProfile/MyProfile"));
-const ManagerDashboard = lazy(() => import("../pages/hrmanagerportal/ManagerDashboard"));
 
 const withSuspense = (element) => (
   <Suspense fallback={<Loader />}>{element}</Suspense>
@@ -45,38 +44,18 @@ const withSuspense = (element) => (
 const AdminRouter = () => {
   return (
     <Routes>
-      {/* Protected Admin & Manager Portal Routes */}
+      {/* Protected Admin Routes (admin / sub-admin / super-admin roles only) */}
       <Route
         element={
           <ProtectedRoute
             redirectTo={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
-            allowedRoles={[
-              "admin",
-              "sub-admin",
-              "subadmin",
-              "super-admin",
-              "manager",
-              "hr-manager",
-              "hr_manager",
-            ]}
+            allowedRoles={["admin", "sub-admin", "subadmin", "super-admin"]}
           />
         }
       >
         {/* Admin Layout (Pathless layout to avoid remounting on route transitions) */}
         <Route element={<AdminLayout />}>
-          {/* HR Manager Dashboard (accessible to both Admin/Sub-Admin and Manager roles) */}
-          <Route path="hr-manager" element={withSuspense(<ManagerDashboard />)} />
-
-          {/* Strict Admin / Sub-Admin Only Routes */}
-          <Route
-            element={
-              <ProtectedRoute
-                redirectTo={import.meta.env.VITE_SUPER_ADMIN_ROUTE || "/hs-secure-root-9874/login"}
-                allowedRoles={["admin", "sub-admin", "subadmin", "super-admin"]}
-              />
-            }
-          >
-            <Route index element={<Navigate to="dashboard" replace />} />
+          <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={withSuspense(<Dashboard />)} />
           <Route path="dashboard/refunds" element={withSuspense(<Refund />)} />
 
@@ -133,8 +112,8 @@ const AdminRouter = () => {
           <Route path="recruiter-account-management" element={withSuspense(<RecruiterManagement />)} />
 
           {/* Legacy Route Redirects */}
+          <Route path="hr-manager" element={<Navigate to="/premium-job-manager" replace />} />
           <Route path="total-sub-admin" element={<Navigate to="/admin/sub-admin-management" replace />} />
-          </Route>
         </Route>
       </Route>
       <Route path="*" element={withSuspense(<NotFound />)} />

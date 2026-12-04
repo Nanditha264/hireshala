@@ -13,12 +13,9 @@ const getLoginRedirectPath = () => {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   const role = String(localStorage.getItem("userRole") || "").toLowerCase();
 
-  if (path.startsWith("/hr-manager") || path.startsWith("/hrmanager")) {
-    return null;
-  }
-
   if (
     path.startsWith("/admin") ||
+    path.startsWith("/premium-job-manager") ||
     role === "admin" ||
     normalizeRole(role) === "subadmin" ||
     isManagerRole(role)

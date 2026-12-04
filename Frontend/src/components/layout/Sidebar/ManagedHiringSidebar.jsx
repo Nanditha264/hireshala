@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   LayoutDashboard,
   Users2,
@@ -12,7 +11,7 @@ import {
 } from 'lucide-react';
 
 /**
- * HR Manager Portal Sidebar Navigation
+ * Job Manager Portal Sidebar Navigation
  */
 export default function ManagedHiringSidebar({
   isCollapsed = false,
@@ -79,7 +78,7 @@ export default function ManagedHiringSidebar({
       >
         {!isCollapsed && (
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider px-2">
-            HR Manager
+            Job Manager
           </span>
         )}
         <button
@@ -95,10 +94,11 @@ export default function ManagedHiringSidebar({
 
       {/* Mobile Drawer Close Header */}
       <div className="flex md:hidden items-center justify-between px-4 py-3 border-b border-slate-100">
-        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">HR Manager Menu</span>
+        <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Job Manager</span>
         <button
           type="button"
           onClick={onCloseMobile}
+          aria-label="Close sidebar menu"
           className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
         >
           <X size={18} />
@@ -160,8 +160,10 @@ export default function ManagedHiringSidebar({
 
       {/* Mobile Backdrop */}
       {isMobileOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        <button
+          type="button"
+          aria-label="Close sidebar backdrop"
+          className="md:hidden fixed inset-0 z-50 h-full w-full border-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
           onClick={onCloseMobile}
         />
       )}

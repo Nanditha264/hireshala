@@ -35,7 +35,7 @@ const getPublicRedirectPath = (activeRole, targetType) => {
     return "/admin/dashboard";
   }
   if (isManagerRole(activeRole)) {
-    return "/admin/hr-manager";
+    return "/premium-job-manager";
   }
   if (activeRole === "candidate" || activeRole === "student") {
     return CANDIDATE_TARGET_ROUTES[targetType] || "/student/dashboard";
