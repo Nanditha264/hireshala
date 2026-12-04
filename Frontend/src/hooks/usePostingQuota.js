@@ -112,12 +112,20 @@ const parseQuotaData = (raw) => {
     }
   }
 
+  const rawApps = d.appsPerPost ?? d.applicationsPerPost ?? d.upToApplications;
+  const appsPerPost =
+    typeof rawApps === "string" && rawApps.trim().toLowerCase() === "unlimited"
+      ? "unlimited"
+      : (pickNumber(rawApps) ?? null);
+
   return {
     total: Math.max(0, total),
     used: Math.max(0, used),
     remaining,
-    appsPerPost:
-      pickNumber(d.appsPerPost, d.applicationsPerPost, d.upToApplications) ?? null,
+    appsPerPost,
+    planType: d.planType || "Default",
+    isQuotaDisabled: Boolean(d.isQuotaDisabled),
+    disabledNote: d.disabledNote || "",
     paidPrice,
     premiumPrice,
   };
@@ -154,6 +162,9 @@ export const usePostingQuota = () => {
     used: 0,
     remaining: 0,
     appsPerPost: null,
+    planType: "Default",
+    isQuotaDisabled: false,
+    disabledNote: "",
     premiumPrice: null,
     premiumApps: null,
     paidPrice: null,
@@ -173,6 +184,9 @@ export const usePostingQuota = () => {
         used: 0,
         remaining: 0,
         appsPerPost: null,
+        planType: "Default",
+        isQuotaDisabled: false,
+        disabledNote: "",
         premiumPrice: null,
         premiumApps: null,
         paidPrice: null,

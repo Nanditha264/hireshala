@@ -57,6 +57,11 @@ export default defineConfig({
       "src/components/admin/common/CommonPagination.jsx",
       "src/pages/admin/ManagedHiringEnquiries/**",
       "src/pages/admin/PremiumJobManagerManagement/components/ManagerPagination.jsx",
+      "src/hooks/usePostingQuota.js",
+      "src/pages/recruiter/Dashboard/component/FreePlanUsageCard.jsx",
+      "src/pages/recruiter/PostOpportunity/components/PublishingPlanModal.jsx",
+      "src/pages/recruiter/PostOpportunity/components/FormFooter.jsx",
+      "src/pages/recruiter/Pricing/Pricing.jsx",
 
     ],
       exclude: [

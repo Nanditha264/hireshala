@@ -117,7 +117,9 @@ const FormFooter = ({
             <span className="text-slate-500 font-medium">Application Limit</span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200/80">
               <Users size={13} className="text-slate-400" />
-              {isPremium ? "Unlimited applications" : "50 applications"}
+              {isPremium || String(quota.appsPerPost).toLowerCase() === "unlimited"
+                ? "Unlimited applications"
+                : `${quota.appsPerPost ?? 50} applications`}
             </span>
           </div>
         </div>

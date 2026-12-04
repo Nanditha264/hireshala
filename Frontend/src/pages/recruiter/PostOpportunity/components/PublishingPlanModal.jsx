@@ -2,10 +2,191 @@ import { X, Check, ArrowRight, Zap, ShieldCheck, AlertCircle, Lock } from "lucid
 import usePostingQuota from "../../../../hooks/usePostingQuota";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 
+function resolveModalQuotaState(
+  {
+    opportunityType,
+    freeLimit,
+    usedCount,
+    remainingCount,
+    isQuotaDisabled,
+    disabledNote,
+    appsPerPost,
+  },
+  quota,
+  paidJobPost
+) {
+  const starterPriceDisplay = paidJobPost?.price
+    ? `₹${Number(paidJobPost.price).toLocaleString("en-IN")}`
+    : quota.paidPrice || "₹2,999";
+
+  const isJob = String(opportunityType).toLowerCase().includes("job");
+  const typeLabel = isJob ? "Job" : "Internship";
+  const totalLimit = freeLimit ?? quota.total ?? 5;
+  const used = usedCount !== undefined ? usedCount : (quota.used ?? 0);
+  const remaining =
+    remainingCount !== undefined
+      ? remainingCount
+      : (quota.remaining ?? Math.max(0, totalLimit - used));
+  const quotaDisabled = Boolean(isQuotaDisabled ?? quota.isQuotaDisabled);
+  const resolvedDisabledNote = disabledNote ?? quota.disabledNote ?? "";
+  const resolvedAppsPerPost = appsPerPost ?? quota.appsPerPost ?? 50;
+  const isUnlimitedApps =
+    String(resolvedAppsPerPost).toLowerCase() === "unlimited";
+  const isFreeDisabled = quotaDisabled || used >= totalLimit || remaining <= 0;
+
+  return {
+    starterPriceDisplay,
+    isJob,
+    typeLabel,
+    totalLimit,
+    used,
+    remaining,
+    quotaDisabled,
+    resolvedDisabledNote,
+    resolvedAppsPerPost,
+    isUnlimitedApps,
+    isFreeDisabled,
+  };
+}
+
+function FreePlanCard({
+  isFreeDisabled,
+  quotaDisabled,
+  resolvedDisabledNote,
+  totalLimit,
+  used,
+  remaining,
+  resolvedAppsPerPost,
+  isUnlimitedApps,
+  isSubmitting,
+  onSelectPlan,
+}) {
+  const cardClass = isFreeDisabled
+    ? "bg-slate-50/70 border border-dashed border-slate-300 opacity-75"
+    : "bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs";
+
+  const disabledMessage = quotaDisabled
+    ? resolvedDisabledNote ||
+      "Free posting is currently disabled for your account by admin."
+    : `All ${totalLimit} free postings used for this month. Free option is disabled until next month.`;
+
+  const disabledButtonLabel = quotaDisabled
+    ? resolvedDisabledNote || "Free Plan Disabled"
+    : `Free Limit Reached (${used}/${totalLimit})`;
+
+  const appsLabel = isUnlimitedApps
+    ? "Unlimited applications per post"
+    : `Up to ${resolvedAppsPerPost} applications per post`;
+
+  return (
+    <div
+      className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${cardClass}`}
+    >
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+            Monthly Allowance
+          </span>
+          {isFreeDisabled ? (
+            <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
+              <Lock size={10} />
+              <span>Exhausted ({used}/{totalLimit})</span>
+            </span>
+          ) : (
+            <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+              {remaining} left
+            </span>
+          )}
+        </div>
+
+        <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+          <span>Free Plan</span>
+          {isFreeDisabled && (
+            <span className="text-[10px] font-medium text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60">
+              Disabled
+            </span>
+          )}
+        </h3>
+
+        <div className="flex items-baseline gap-1 mb-1.5">
+          <span className="text-2xl font-bold text-slate-900 tracking-tight">₹0</span>
+          <span className="text-xs text-slate-400 font-normal">/ post</span>
+        </div>
+
+        <p className="text-[11.5px] text-slate-500 leading-snug pb-3 border-b border-slate-100">
+          Essential recruitment tools using your monthly allowance.
+        </p>
+
+        {isFreeDisabled && (
+          <div className="bg-rose-50/80 border border-rose-200/70 rounded-lg p-2.5 my-2.5 flex items-start gap-1.5 text-[11px] text-rose-700 leading-tight">
+            <AlertCircle size={13} className="text-rose-600 shrink-0 mt-0.5" />
+            <p>{disabledMessage}</p>
+          </div>
+        )}
+
+        <ul className={`space-y-2 py-3 text-[11.5px] ${isFreeDisabled ? "text-slate-400" : "text-slate-600"}`}>
+          <li className="flex items-start gap-2">
+            <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
+            <span>{totalLimit} posts per month limit</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
+            <span>30-day visibility per post</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
+            <span>{appsLabel}</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
+            <span>Candidate profiles &amp; status management</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
+            <span>Standard support</span>
+          </li>
+        </ul>
+      </div>
+
+      <div className="pt-2 border-t border-slate-100 mt-1">
+        {isFreeDisabled ? (
+          <div>
+            <button
+              type="button"
+              disabled={true}
+              className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 font-medium text-xs cursor-not-allowed flex items-center justify-center gap-1.5"
+            >
+              <Lock size={12} />
+              <span>{disabledButtonLabel}</span>
+            </button>
+            <p className="text-center text-[10px] text-rose-500 font-medium mt-1">
+              Free option disabled
+            </p>
+          </div>
+        ) : (
+          <div>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => onSelectPlan("free")}
+              className="w-full h-9 px-3 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-all shadow-2xs cursor-pointer active:scale-98 disabled:opacity-50 text-center"
+            >
+              Continue with Free ({remaining} left)
+            </button>
+            <p className="text-center text-[10px] text-slate-400 mt-1">
+              No payment required
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /**
  * PublishingPlanModal — Compact, Clean, Professional & Lightweight
  * Shows Free vs Per Job Post publishing options.
- * Disables Free option after 5 posts are used.
+ * Disables Free option after quota is reached or disabled.
  */
 const PublishingPlanModal = ({
   isOpen,
@@ -16,25 +197,40 @@ const PublishingPlanModal = ({
   freeLimit,
   usedCount,
   remainingCount,
+  isQuotaDisabled,
+  disabledNote,
+  appsPerPost,
   selectedPlan = "free",
 }) => {
   const quota = usePostingQuota();
   const { paidJobPost } = useProgramPricing();
-  const starterPriceDisplay = paidJobPost?.price
-    ? `₹${Number(paidJobPost.price).toLocaleString("en-IN")}`
-    : quota.paidPrice || "₹2,999";
 
   if (!isOpen) return null;
 
-  const isJob = String(opportunityType).toLowerCase().includes("job");
-  const typeLabel = isJob ? "Job" : "Internship";
+  const state = resolveModalQuotaState(
+    {
+      opportunityType,
+      freeLimit,
+      usedCount,
+      remainingCount,
+      isQuotaDisabled,
+      disabledNote,
+      appsPerPost,
+    },
+    quota,
+    paidJobPost
+  );
 
-  const totalLimit = freeLimit ?? quota.total ?? 5;
-  const used = usedCount !== undefined ? usedCount : (quota.used ?? 0);
-  const remaining = remainingCount !== undefined ? remainingCount : (quota.remaining ?? Math.max(0, totalLimit - used));
-  
-  // 5 post ke baad free wala disable
-  const isFreeDisabled = used >= totalLimit || remaining <= 0;
+  const {
+    starterPriceDisplay,
+    isJob,
+    typeLabel,
+    totalLimit,
+    remaining,
+    quotaDisabled,
+    resolvedDisabledNote,
+    isFreeDisabled,
+  } = state;
 
   const getPlanCardClass = () => {
     if (isFreeDisabled || selectedPlan === "premium") {
@@ -43,17 +239,20 @@ const PublishingPlanModal = ({
     return "bg-white border border-[#1D61E7] shadow-2xs";
   };
 
-  const getFreeCardClass = () => {
-    if (isFreeDisabled) {
-      return "bg-slate-50/70 border border-dashed border-slate-300 opacity-75";
-    }
-    return "bg-white border border-slate-200/90 hover:border-slate-300 shadow-2xs";
-  };
+  const disabledHeaderText = quotaDisabled
+    ? `${resolvedDisabledNote || "Free posting is currently disabled for your account"}. Choose Per ${typeLabel} Post to publish.`
+    : `Monthly free limit reached (${totalLimit}/${totalLimit}). Choose Per ${typeLabel} Post to publish.`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-150 font-inter">
       {/* Backdrop */}
-      <div className="absolute inset-0" onClick={!isSubmitting ? onClose : undefined} />
+      <button
+        type="button"
+        aria-label="Close publishing plan modal"
+        disabled={isSubmitting}
+        onClick={onClose}
+        className="absolute inset-0 w-full h-full bg-transparent border-0 p-0 cursor-default"
+      />
 
       {/* Modal Dialog Card */}
       <div className="relative w-full max-w-[720px] bg-white rounded-2xl shadow-xl p-5 sm:p-6 border border-slate-200/90 overflow-hidden z-10 animate-in zoom-in-95 duration-150 max-h-[92vh] overflow-y-auto">
@@ -79,9 +278,7 @@ const PublishingPlanModal = ({
           </h2>
           <p className="text-xs text-slate-500 font-normal mt-0.5 leading-relaxed">
             {isFreeDisabled ? (
-              <span className="text-rose-600 font-medium">
-                Monthly free limit reached ({totalLimit}/{totalLimit}). Choose Per {typeLabel} Post to publish.
-              </span>
+              <span className="text-rose-600 font-medium">{disabledHeaderText}</span>
             ) : (
               <>
                 Select <span className="font-medium text-slate-700">Free Plan</span> ({remaining} left this month) or <span className="font-medium text-slate-700">Per {typeLabel} Post</span> for unlimited reach.
@@ -92,113 +289,18 @@ const PublishingPlanModal = ({
 
         {/* Plans Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 items-stretch">
-          {/* ================= CARD 1: FREE PLAN ================= */}
-          <div
-            className={`relative rounded-xl p-4 sm:p-4.5 flex flex-col justify-between transition-all ${getFreeCardClass()}`}
-          >
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
-                  Monthly Allowance
-                </span>
-                {isFreeDisabled ? (
-                  <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200 flex items-center gap-1">
-                    <Lock size={10} />
-                    <span>Exhausted ({used}/{totalLimit})</span>
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                    {remaining} left
-                  </span>
-                )}
-              </div>
-
-              <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                <span>Free Plan</span>
-                {isFreeDisabled && (
-                  <span className="text-[10px] font-medium text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/60">
-                    Disabled
-                  </span>
-                )}
-              </h3>
-
-              <div className="flex items-baseline gap-1 mb-1.5">
-                <span className="text-2xl font-bold text-slate-900 tracking-tight">₹0</span>
-                <span className="text-xs text-slate-400 font-normal">/ post</span>
-              </div>
-
-              <p className="text-[11.5px] text-slate-500 leading-snug pb-3 border-b border-slate-100">
-                Essential recruitment tools using your monthly allowance.
-              </p>
-
-              {/* Disabled Alert */}
-              {isFreeDisabled && (
-                <div className="bg-rose-50/80 border border-rose-200/70 rounded-lg p-2.5 my-2.5 flex items-start gap-1.5 text-[11px] text-rose-700 leading-tight">
-                  <AlertCircle size={13} className="text-rose-600 shrink-0 mt-0.5" />
-                  <p>
-                    All {totalLimit} free postings used for this month. 5 post ke baad free option disable ho jata hai.
-                  </p>
-                </div>
-              )}
-
-              {/* Features List */}
-              <ul className={`space-y-2 py-3 text-[11.5px] ${isFreeDisabled ? "text-slate-400" : "text-slate-600"}`}>
-                <li className="flex items-start gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>5 posts per month limit</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>30-day visibility per post</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Up to 50 applications per post</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Candidate profiles &amp; status management</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <Check size={13} strokeWidth={2.5} className="text-emerald-500 shrink-0 mt-0.5" />
-                  <span>Standard support</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Action Button */}
-            <div className="pt-2 border-t border-slate-100 mt-1">
-              {isFreeDisabled ? (
-                <div>
-                  <button
-                    type="button"
-                    disabled={true}
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 font-medium text-xs cursor-not-allowed flex items-center justify-center gap-1.5"
-                  >
-                    <Lock size={12} />
-                    <span>Free Limit Reached ({used}/{totalLimit})</span>
-                  </button>
-                  <p className="text-center text-[10px] text-rose-500 font-medium mt-1">
-                    Free option disabled
-                  </p>
-                </div>
-              ) : (
-                <div>
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => onSelectPlan("free")}
-                    className="w-full h-9 px-3 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-all shadow-2xs cursor-pointer active:scale-98 disabled:opacity-50 text-center"
-                  >
-                    Continue with Free ({remaining} left)
-                  </button>
-                  <p className="text-center text-[10px] text-slate-400 mt-1">
-                    No payment required
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
+          <FreePlanCard
+            isFreeDisabled={state.isFreeDisabled}
+            quotaDisabled={state.quotaDisabled}
+            resolvedDisabledNote={state.resolvedDisabledNote}
+            totalLimit={state.totalLimit}
+            used={state.used}
+            remaining={state.remaining}
+            resolvedAppsPerPost={state.resolvedAppsPerPost}
+            isUnlimitedApps={state.isUnlimitedApps}
+            isSubmitting={isSubmitting}
+            onSelectPlan={onSelectPlan}
+          />
 
           {/* ================= CARD 2: PER JOB POST (STARTER) ================= */}
           <div

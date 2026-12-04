@@ -365,6 +365,9 @@ const RecuriterDashboard = () => {
         used={postingQuota.used}
         total={postingQuota.total}
         paidPrice={dynamicPaidPrice}
+        planType={postingQuota.planType}
+        isQuotaDisabled={postingQuota.isQuotaDisabled}
+        disabledNote={postingQuota.disabledNote}
         onPaidPostClick={() => navigate(`${basePath}/post-job`, { state: { plan: "starter" } })}
       />
 
