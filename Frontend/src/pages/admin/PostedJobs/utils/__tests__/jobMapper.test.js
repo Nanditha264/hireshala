@@ -15,6 +15,7 @@ const backendJob = (overrides = {}) => ({
   createdAt: '2026-11-18T10:00:00.000Z',
   applicationEndDate: '2026-12-01T00:00:00.000Z',
   applicationCount: 7,
+  numberOfOpenings: 5,
   location: { city: 'Pune', state: 'Maharashtra', country: 'India' },
   skills: ['Node.js'],
   isManaged: false,
@@ -71,6 +72,7 @@ describe('mapBackendJob', () => {
       status: 'Under Review',
       postedDate: expect.stringMatching(/^2026-11-1[789]$/),
       application: 7,
+      openings: 5,
       location: 'Pune, Maharashtra',
       postType: 'Free',
     });
@@ -86,9 +88,10 @@ describe('mapBackendJob', () => {
   });
 
   it('tolerates unpopulated company and recruiter references', () => {
-    const job = mapBackendJob(backendJob({ companyId: 'c1', recruiterId: 'r1' }));
+    const job = mapBackendJob(backendJob({ companyId: 'c1', recruiterId: 'r1', numberOfOpenings: undefined }));
     expect(job.company).toBe('');
     expect(job.recruiter.name).toBe('');
+    expect(job.openings).toBeNull();
   });
 });
 

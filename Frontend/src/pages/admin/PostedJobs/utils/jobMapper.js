@@ -77,7 +77,7 @@ export const mapBackendJob = (job) => {
     skillsRequired: Array.isArray(job.skills) ? job.skills : [],
     category: job.category || "",
     location: formatLocation(job.location),
-    openings: job.numberOfOpenings,
+    openings: job.numberOfOpenings ?? job.openings ?? null,
     additionalInfo: job.additionalInfo || "",
     recruiterID: String(recruiter._id || job.recruiterId || ""),
     recruiter: {

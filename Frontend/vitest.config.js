@@ -65,6 +65,13 @@ export default defineConfig({
       "src/pages/recruiter/PostOpportunity/components/PublishingPlanModal.jsx",
       "src/pages/recruiter/PostOpportunity/components/FormFooter.jsx",
       "src/pages/recruiter/Pricing/Pricing.jsx",
+      "src/pages/admin/PostedJobs/utils/jobMapper.js",
+      "src/pages/admin/PostedJobs/components/JobsTable.jsx",
+      "src/pages/admin/PostedInternships/utils/internshipMapper.js",
+      "src/pages/admin/PostedInternships/components/InternshipTable.jsx",
+      "src/utils/helper/adminMapperUtils.js",
+      "src/components/admin/common/EmptyTableRow.jsx",
+      "src/components/admin/common/OpportunityTableHead.jsx",
       "src/pages/admin/StudentAccounts/components/StudentAccountsAnalytics.jsx",
       "src/pages/admin/StudentAccounts/utils/studentAnalyticsUtils.js",
 

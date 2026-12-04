@@ -24,12 +24,17 @@ const job = (id, status, title) => ({
   title,
   status,
   workMode: 'REMOTE',
+  numberOfOpenings: 8,
   createdAt: '2026-11-18T10:00:00.000Z',
   companyId: { organizationName: 'Acme' },
   recruiterId: { _id: 'r1', firstName: 'Asha', lastName: 'Rao' },
 });
 
-const internship = (id, status, title) => ({ ...job(id, status, title), internshipDuration: '3 months' });
+const internship = (id, status, title) => ({
+  ...job(id, status, title),
+  numberOfOpenings: 3,
+  internshipDuration: '3 months',
+});
 
 const serve = ({ jobs = [], internships = [] } = {}) => {
   getAdminJobs.mockImplementation(async ({ status }) => ({
@@ -62,6 +67,8 @@ describe('Under Review page', () => {
 
     expect(await screen.findByText('Backend Engineer')).toBeInTheDocument();
     expect(screen.getByText('QA Analyst')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'No. of Openings' })).toBeInTheDocument();
+    expect(screen.getAllByText('8').length).toBeGreaterThan(0);
     expect(screen.getByRole('tab', { name: /jobs/i })).toHaveTextContent('2');
     expect(screen.getByRole('tab', { name: /internships/i })).toHaveTextContent('1');
     expect(getAdminJobs).toHaveBeenCalledWith({ status: 'UNDER_REVIEW' });
@@ -79,6 +86,8 @@ describe('Under Review page', () => {
     fireEvent.click(screen.getByRole('tab', { name: /internships/i }));
 
     expect(await screen.findByText('Design Intern')).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'No. of Openings' })).toBeInTheDocument();
+    expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.queryByText('Backend Engineer')).not.toBeInTheDocument();
   });
 

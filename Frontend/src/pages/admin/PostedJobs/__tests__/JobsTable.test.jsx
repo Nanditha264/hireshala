@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import JobsTable from '../components/JobsTable';
 
 const job = {
@@ -7,6 +7,8 @@ const job = {
   job_id: 'j1',
   jobTitle: 'Backend Engineer',
   company: 'Acme',
+  package: '12 LPA',
+  openings: 4,
   mode: 'remote',
   status: 'Under Review',
   postedDate: '2026-11-18',
@@ -29,11 +31,37 @@ describe('JobsTable data source', () => {
     expect(screen.queryByText('Senior ML Engineer')).toBeNull();
   });
 
-  it('renders the jobs it is given', () => {
-    render(<JobsTable jobs={[job]} />);
+  it('renders the jobs it is given with No. of Openings between Package and Work Mode', () => {
+    render(
+      <JobsTable
+        jobs={[
+          job,
+          {
+            ...job,
+            id: 'j2',
+            job_id: 'j2',
+            jobTitle: 'QA Engineer',
+            recruiter: { name: 'Rohan Mehta', email: 'rohan@acme.com' },
+            openings: null,
+          },
+        ]}
+      />
+    );
 
     expect(screen.getByText('Backend Engineer')).toBeTruthy();
     expect(screen.getByText('Asha Rao')).toBeTruthy();
+
+    const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
+    const pkgIdx = headers.indexOf('Package');
+    const openingsIdx = headers.indexOf('No. of Openings');
+    const modeIdx = headers.indexOf('Work Mode');
+    expect(pkgIdx).toBeGreaterThan(-1);
+    expect(openingsIdx).toBe(pkgIdx + 1);
+    expect(modeIdx).toBe(openingsIdx + 1);
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0].querySelectorAll('td')[openingsIdx].textContent).toBe('4');
+    expect(rows[1].querySelectorAll('td')[openingsIdx].textContent).toBe('-');
   });
 
   it('defaults to an empty list when no jobs prop is passed', () => {
@@ -42,5 +70,31 @@ describe('JobsTable data source', () => {
     expect(
       screen.getByText('No job posts found matching your search and filter criteria.')
     ).toBeTruthy();
+  });
+
+  it('includes NO. OF OPENINGS between PACKAGE and WORK MODE in CSV export', () => {
+    const createSpy = vi.fn(() => 'blob:mock');
+    const revokeSpy = vi.fn();
+    Object.defineProperty(URL, 'createObjectURL', { value: createSpy, configurable: true });
+    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeSpy, configurable: true });
+    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const origBlob = globalThis.Blob;
+    let csvContent = '';
+    globalThis.Blob = class MockBlob extends origBlob {
+      constructor(parts, opts) {
+        super(parts, opts);
+        csvContent = parts.join('');
+      }
+    };
+
+    try {
+      render(<JobsTable jobs={[job]} />);
+      fireEvent.click(screen.getByRole('button', { name: /export data/i }));
+      expect(csvContent).toContain('"PACKAGE","NO. OF OPENINGS","WORK MODE"');
+      expect(csvContent).toContain('"12 LPA","4","Remote"');
+    } finally {
+      globalThis.Blob = origBlob;
+      clickSpy.mockRestore();
+    }
   });
 });
