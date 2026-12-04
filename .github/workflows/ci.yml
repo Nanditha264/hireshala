@@ -1,0 +1,222 @@
+name: HireShala CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests, coverage and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Audit backend dependencies (report)
+        run: npm audit --audit-level=critical || true
+
+      - name: Run backend tests with coverage
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-test-only-not-a-real-secret
+          SKIP_DB_CONNECTION: "true"
+          REDIS_ENABLED: "false"
+          SMTP_HOST: ""
+          SMTP_USER: ""
+          SMTP_PASS: ""
+        run: npm run test:coverage
+
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: Backend/coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 7
+
+  frontend:
+    name: Frontend lint, tests, coverage, build and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Audit frontend dependencies (report)
+        run: npm audit --audit-level=high || true
+
+      - name: Lint frontend (report)
+        run: npm run lint || true
+
+      - name: Run frontend tests and coverage (report)
+        run: npm test || true
+
+      - name: Build frontend
+        env:
+          VITE_BASE_URL: https://ci.example.invalid
+          VITE_GOOGLE_CLIENT_ID: ci-placeholder.apps.exampleusercontent.com
+          VITE_RAZORPAY_KEY_ID: rzp_test_ci_placeholder
+          VITE_SUPER_ADMIN_ROUTE: ci-admin-placeholder
+          SKIP_PRERENDER: "true"
+        run: npm run build
+
+      - name: Upload frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-coverage
+          path: Frontend/coverage/lcov.info
+          if-no-files-found: warn
+          retention-days: 7
+
+  docker:
+    name: Docker image build and compose validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare temporary Backend/.env for compose validation
+        run: |
+          CREATED_ENV=false
+          if [ ! -f Backend/.env ]; then
+            if [ -f Backend/.env.example ]; then
+              cp Backend/.env.example Backend/.env
+            else
+              touch Backend/.env
+            fi
+            CREATED_ENV=true
+          fi
+
+          cleanup() {
+            if [ "$CREATED_ENV" = true ]; then
+              rm -f Backend/.env
+            fi
+          }
+          trap cleanup EXIT
+
+          docker compose -f docker-compose.yml config --quiet
+
+      - name: Build Backend Docker image
+        run: docker build -t hireshala-backend:ci -f Backend/Dockerfile Backend
+
+      - name: Build Frontend Docker image
+        run: docker build -t hireshala-frontend:ci -f Frontend/Dockerfile Frontend
+
+  gitleaks:
+    name: Git history secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Checkout full Git history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository with Gitleaks
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  trivy:
+    name: Filesystem vulnerability and misconfiguration scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Trivy CLI
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh -o /tmp/install-trivy.sh
+          sh /tmp/install-trivy.sh -b /usr/local/bin
+          rm -f /tmp/install-trivy.sh
+
+      - name: Scan dependencies, secrets and configuration
+        run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format table
+
+  sonar:
+    name: SonarCloud analysis and quality gate
+    runs-on: ubuntu-latest
+    needs: [backend, frontend, docker, gitleaks, trivy]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download backend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-coverage
+          path: Backend/coverage
+
+      - name: Download frontend coverage
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-coverage
+          path: Frontend/coverage
+
+      - name: SonarCloud scan and quality gate
+        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=wyreflowtechnologies
+            -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
+            -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
+            -Dsonar.qualitygate.wait=true
