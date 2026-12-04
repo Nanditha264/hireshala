@@ -16,7 +16,6 @@ jobs:
     name: Backend tests, coverage and dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    #  (least-privilege security practice)
     permissions:
       contents: read
     defaults:
@@ -110,18 +109,17 @@ jobs:
           retention-days: 7
 
   docker:
-    name: Validate Docker Compose configuration
+    name: Docker image build and compose validation
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate docker-compose.yml
+      - name: Prepare temporary Backend/.env for compose validation
         run: |
-          # Gitignored Backend/.env CI runner mein nahi hota; compose config validation ke liye temporary env file banate hain
           CREATED_ENV=false
           if [ ! -f Backend/.env ]; then
             if [ -f Backend/.env.example ]; then
@@ -132,7 +130,6 @@ jobs:
             CREATED_ENV=true
           fi
 
-          # Har haal mein temporary .env clean up ho jaye
           cleanup() {
             if [ "$CREATED_ENV" = true ]; then
               rm -f Backend/.env
@@ -141,6 +138,12 @@ jobs:
           trap cleanup EXIT
 
           docker compose -f docker-compose.yml config --quiet
+
+      - name: Build Backend Docker image
+        run: docker build -t hireshala-backend:ci -f Backend/Dockerfile Backend
+
+      - name: Build Frontend Docker image
+        run: docker build -t hireshala-frontend:ci -f Frontend/Dockerfile Frontend
 
   gitleaks:
     name: Git history secret scan
