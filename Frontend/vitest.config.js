@@ -65,6 +65,8 @@ export default defineConfig({
       "src/pages/recruiter/PostOpportunity/components/PublishingPlanModal.jsx",
       "src/pages/recruiter/PostOpportunity/components/FormFooter.jsx",
       "src/pages/recruiter/Pricing/Pricing.jsx",
+      "src/pages/admin/StudentAccounts/components/StudentAccountsAnalytics.jsx",
+      "src/pages/admin/StudentAccounts/utils/studentAnalyticsUtils.js",
 
     ],
       exclude: [

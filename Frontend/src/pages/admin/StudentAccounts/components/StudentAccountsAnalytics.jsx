@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   TrendingUp,
   BarChart3,
@@ -11,6 +11,33 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { getStudentAnalytics } from "../../../../services/admin/candidate-management";
+import {
+  buildRegistrationTrendData,
+  computeTrendScale,
+  getBarHeightPercent,
+} from "../utils/studentAnalyticsUtils";
+
+const PERIOD_OPTIONS = [
+  { id: "all", label: "All Time" },
+  { id: "this_year", label: "This Year" },
+  { id: "this_month", label: "This Month" },
+  { id: "this_week", label: "This Week" },
+];
+
+const getTooltipAlignmentClass = (idx, total) => {
+  if (idx <= 1) return "left-0";
+  if (idx >= total - 2) return "right-0";
+  return "left-1/2 -translate-x-1/2";
+};
+
+const getBarFillClass = (count, isHovered) => {
+  if (count <= 0) {
+    return isHovered ? "bg-slate-300" : "bg-slate-200";
+  }
+  return isHovered
+    ? "bg-[#0A58D0]"
+    : "bg-gradient-to-t from-blue-500/80 to-[#0A58D0]/90 hover:opacity-90";
+};
 
 /**
  * Interactive Real-Time Student Accounts Analytics & Visual Insights
@@ -20,59 +47,80 @@ export default function StudentAccountsAnalytics({
   period = "all",
   onRefreshStats,
 }) {
-  const [analyticsData, setAnalyticsData] = useState(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [selectedPeriod, setSelectedPeriod] = useState(period || "all");
+  const [refreshCount, setRefreshCount] = useState(0);
   const [hoveredPoint, setHoveredPoint] = useState(null);
 
-  const fetchAnalytics = useCallback(async (selectedPer) => {
-    setIsLoading(true);
-    try {
-      const res = await getStudentAnalytics({ period: selectedPer });
-      if (res?.success && res.data) {
-        setAnalyticsData(res.data.data || res.data);
-      }
-    } catch (err) {
-      console.error("Failed to fetch analytics:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const requestKey = `${selectedPeriod}|${refreshCount}`;
+  const [analyticsState, setAnalyticsState] = useState({
+    key: "",
+    data: null,
+    error: "",
+  });
 
   useEffect(() => {
     let active = true;
-    void (async () => {
-      if (active) {
-        await fetchAnalytics(selectedPeriod);
+    const loadAnalytics = async () => {
+      try {
+        const res = await getStudentAnalytics({ period: selectedPeriod });
+        if (!active) return;
+        if (res?.success && res.data) {
+          setAnalyticsState({
+            key: requestKey,
+            data: res.data.data || res.data,
+            error: "",
+          });
+        } else {
+          setAnalyticsState({
+            key: requestKey,
+            data: null,
+            error: res?.message || "Failed to load analytics data.",
+          });
+        }
+      } catch (err) {
+        if (!active) return;
+        console.error("Failed to fetch analytics:", err);
+        setAnalyticsState({
+          key: requestKey,
+          data: null,
+          error: "Failed to load analytics data.",
+        });
       }
-    })();
+    };
+
+    void loadAnalytics();
     return () => {
       active = false;
     };
-  }, [fetchAnalytics, selectedPeriod]);
+  }, [selectedPeriod, requestKey]);
 
-  // Handle period change
+  const isLoading = analyticsState.key !== requestKey;
+  const analyticsData = analyticsState.data;
+  const errorMessage = isLoading ? "" : analyticsState.error;
+
+  // Handle period change (effect handles the fetch once per period change)
   const handlePeriodChange = (newPeriod) => {
-    setSelectedPeriod(newPeriod);
-    void fetchAnalytics(newPeriod);
+    setHoveredPoint(null);
+    if (newPeriod === selectedPeriod) {
+      setRefreshCount((prev) => prev + 1);
+    } else {
+      setSelectedPeriod(newPeriod);
+    }
     if (onRefreshStats) {
       void onRefreshStats(newPeriod);
     }
   };
 
-  // Monthly Registration Trend Data
-  const monthlyTrends = useMemo(() => {
-    const list = analyticsData?.registrationsByMonth || [];
-    if (list.length === 0) return [];
-    return list.map((item) => ({
-      label: item._id,
-      count: item.count,
-    }));
-  }, [analyticsData]);
+  // Complete Registration Trend Data (all 12 months or daily buckets)
+  const trendData = useMemo(
+    () => buildRegistrationTrendData(analyticsData, selectedPeriod),
+    [analyticsData, selectedPeriod]
+  );
 
-  const maxMonthlyCount = useMemo(() => {
-    return Math.max(1, ...monthlyTrends.map((t) => t.count));
-  }, [monthlyTrends]);
+  const trendScale = useMemo(
+    () => computeTrendScale(trendData.points),
+    [trendData.points]
+  );
 
   // Degree Distribution
   const degreeDistribution = useMemo(() => {
@@ -161,12 +209,7 @@ export default function StudentAccountsAnalytics({
         {/* Period Selector & Refresh Button */}
         <div className="flex items-center gap-2">
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-            {[
-              { id: "all", label: "All Time" },
-              { id: "this_year", label: "This Year" },
-              { id: "this_month", label: "This Month" },
-              { id: "this_week", label: "This Week" },
-            ].map((p) => (
+            {PERIOD_OPTIONS.map((p) => (
               <button
                 key={p.id}
                 type="button"
@@ -184,68 +227,135 @@ export default function StudentAccountsAnalytics({
 
           <button
             type="button"
-            onClick={() => { void fetchAnalytics(selectedPeriod); }}
+            onClick={() => setRefreshCount((prev) => prev + 1)}
             disabled={isLoading}
             className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
             title="Refresh Analytics"
+            aria-label="Refresh Analytics"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#0A58D0]" : ""}`} />
           </button>
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="py-16 text-center text-slate-400">
           <div className="inline-flex items-center gap-2 text-sm">
             <div className="w-4 h-4 border-2 border-[#0A58D0] border-t-transparent rounded-full animate-spin" />
             <span>Loading real-time analytics data...</span>
           </div>
         </div>
-      ) : (
+      )}
+
+      {!isLoading && errorMessage && (
+        <div className="py-10 text-center space-y-3">
+          <p className="text-sm text-rose-600 font-medium">{errorMessage}</p>
+          <button
+            type="button"
+            onClick={() => setRefreshCount((prev) => prev + 1)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !errorMessage && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 1. Registration Growth Trend */}
           <div className="border border-slate-100 rounded-xl p-4 bg-slate-50/30 flex flex-col justify-between">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-[#0A58D0]" />
                 <h4 className="text-xs font-semibold text-slate-700">Registration Growth Trend</h4>
               </div>
-              <span className="text-[11px] text-slate-400">Monthly breakdown</span>
+              <span className="text-[11px] text-slate-400">
+                {trendData.subtitle} · Total: {trendData.totalCount.toLocaleString("en-IN")}
+              </span>
             </div>
 
-            <div className="relative h-44 flex items-end gap-2 pt-6 pb-2 px-1">
-              {monthlyTrends.length === 0 ? (
-                <p className="w-full text-xs text-slate-400 text-center self-center">No registration trend data available</p>
-              ) : monthlyTrends.map((item, idx) => {
-                const heightPct = Math.max(8, Math.round((item.count / maxMonthlyCount) * 100));
-                const isHovered = hoveredPoint === idx;
+            <div className="relative pt-7 pb-1">
+              <div className="relative h-36 pl-8">
+                {/* Y-Axis Gridlines */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                  {trendScale.ticks.map((tick, tickIdx) => (
+                    <div key={`${tickIdx}-${tick}`} className="relative w-full h-0">
+                      <span className="absolute left-0 -top-2 w-7 text-[9px] text-slate-400 text-right pr-1.5">
+                        {tick}
+                      </span>
+                      <div
+                        className={`ml-8 border-b ${
+                          tick === 0 ? "border-slate-300" : "border-slate-200/70 border-dashed"
+                        }`}
+                      />
+                    </div>
+                  ))}
+                </div>
 
-                return (
-                  <div
-                    key={item.label}
-                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer relative"
-                    onMouseEnter={() => setHoveredPoint(idx)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                  >
-                    {isHovered && (
-                      <div className="absolute -top-7 bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow whitespace-nowrap z-20">
-                        {item.count} candidates
-                      </div>
-                    )}
-                    <div
-                      className={`w-full max-w-[36px] rounded-t-md transition-all duration-300 ${
-                        isHovered
-                          ? "bg-[#0A58D0]"
-                          : "bg-gradient-to-t from-blue-500/80 to-[#0A58D0]/90 hover:opacity-90"
-                      }`}
-                      style={{ height: `${heightPct}%` }}
-                    />
-                    <span className="text-[10px] text-slate-500 truncate max-w-full font-medium">
-                      {item.label.slice(5) || item.label}
+                {/* Plot Bars */}
+                <div
+                  className={`relative z-10 h-full flex items-end ${
+                    trendData.points.length > 15 ? "gap-0.5" : "gap-1 sm:gap-1.5"
+                  }`}
+                >
+                  {trendData.points.map((item, idx) => {
+                    const heightPct = getBarHeightPercent(item.count, trendScale.maxScale);
+                    const isHovered = hoveredPoint === idx;
+                    const candidateLabel = item.count === 1 ? "candidate" : "candidates";
+                    const tooltipAlign = getTooltipAlignmentClass(idx, trendData.points.length);
+                    const barFill = getBarFillClass(item.count, isHovered);
+
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        aria-label={`${item.fullLabel}: ${item.count} ${candidateLabel}`}
+                        className="flex-1 min-w-0 h-full flex items-end justify-center relative group cursor-pointer focus:outline-none"
+                        onMouseEnter={() => setHoveredPoint(idx)}
+                        onMouseLeave={() => setHoveredPoint(null)}
+                        onFocus={() => setHoveredPoint(idx)}
+                        onBlur={() => setHoveredPoint(null)}
+                      >
+                        {isHovered && (
+                          <div
+                            className={`absolute -top-7 ${tooltipAlign} bg-slate-800 text-white text-[10px] px-2 py-0.5 rounded shadow whitespace-nowrap z-20 pointer-events-none`}
+                          >
+                            {item.fullLabel}: {item.count} {candidateLabel}
+                          </div>
+                        )}
+                        <div
+                          className={`w-full max-w-[28px] rounded-t-md transition-all duration-300 ${barFill} ${
+                            heightPct === 0 ? "h-[3px]" : ""
+                          }`}
+                          style={heightPct > 0 ? { height: `${heightPct}%` } : undefined}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* X-Axis Labels */}
+              <div
+                className={`pl-8 mt-1.5 flex items-center ${
+                  trendData.points.length > 15 ? "gap-0.5" : "gap-1 sm:gap-1.5"
+                }`}
+              >
+                {trendData.points.map((item) => (
+                  <div key={item.key} className="flex-1 min-w-0 text-center">
+                    <span
+                      className={
+                        item.showTick
+                          ? "text-[10px] text-slate-500 font-medium whitespace-nowrap"
+                          : "sr-only"
+                      }
+                    >
+                      {item.shortLabel}
                     </span>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
           </div>
 
