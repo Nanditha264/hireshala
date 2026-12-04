@@ -63,6 +63,10 @@ const ManageRecruiterPlanView = ({
     setPlanType(mode);
     setFormError("");
   };
+const handleAppLimitChange = (type) => {
+    setCustomAppLimitType(type);
+    setFormError("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,9 +107,7 @@ const ManageRecruiterPlanView = ({
         customValidFrom,
         customValidTo,
         customAppLimitType,
-        ...(customAppLimitType === "Number"
-          ? { customAppLimitNumber: appNum }
-          : {}),
+        customAppLimitNumber,
         customStatus,
       });
       return;
@@ -328,7 +330,7 @@ const ManageRecruiterPlanView = ({
         </div>
       </section>
 
-      {/* Compact Per-Recruiter Job Limit & Plan Configuration */}
+{/* Compact Per-Recruiter Job Limit & Plan Configuration */}
       <form
         noValidate
         onSubmit={handleSubmit}
@@ -495,42 +497,36 @@ const ManageRecruiterPlanView = ({
                   <span className="text-rose-600">*</span>
                 </p>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <label htmlFor="appLimitNumber" className="cursor-pointer">
-                    <input
-                      id="appLimitNumber"
-                      type="radio"
-                      name="customAppLimitOption"
-                      value="Number"
-                      aria-label="Specific Number"
-                      checked={customAppLimitType === "Number"}
-                      onChange={() => setCustomAppLimitType("Number")}
-                      className="peer sr-only"
-                    />
-                    <div className="py-1.5 px-2.5 text-center text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700 peer-checked:bg-[#0B2E7A] peer-checked:text-white peer-checked:border-[#0B2E7A] transition">
-                      Specific Number
-                    </div>
-                  </label>
+               <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={customAppLimitType === "Number"}
+                    onClick={() => handleAppLimitChange("Number")}
+                    className={`py-1.5 px-2.5 text-center text-[11px] font-bold rounded-lg border transition cursor-pointer ${
+                      customAppLimitType === "Number"
+                        ? "bg-[#0B2E7A] text-white border-[#0B2E7A]"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Specific Number
+                  </button>
 
-                  <label htmlFor="appLimitUnlimited" className="cursor-pointer">
-                    <input
-                      id="appLimitUnlimited"
-                      type="radio"
-                      name="customAppLimitOption"
-                      value="Unlimited"
-                      aria-label="Unlimited"
-                      checked={customAppLimitType === "Unlimited"}
-                      onChange={() => setCustomAppLimitType("Unlimited")}
-                      className="peer sr-only"
-                    />
-                    <div className="py-1.5 px-2.5 text-center text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700 peer-checked:bg-[#0B2E7A] peer-checked:text-white peer-checked:border-[#0B2E7A] transition">
-                      Unlimited
-                    </div>
-                  </label>
+                  <button
+                    type="button"
+                    aria-pressed={customAppLimitType === "Unlimited"}
+                    onClick={() => handleAppLimitChange("Unlimited")}
+                    className={`py-1.5 px-2.5 text-center text-[11px] font-bold rounded-lg border transition cursor-pointer ${
+                      customAppLimitType === "Unlimited"
+                        ? "bg-[#0B2E7A] text-white border-[#0B2E7A]"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Unlimited
+                  </button>
                 </div>
 
-                {customAppLimitType === "Number" && (
-                  <div>
+                <div className="min-h-[30px]">
+                  {customAppLimitType === "Number" ? (
                     <input
                       type="number"
                       id="inputCustomAppNumber"
@@ -542,8 +538,12 @@ const ManageRecruiterPlanView = ({
                       placeholder="Max applications per job (e.g., 200)"
                       className="w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:border-[#0B2E7A] focus:ring-2 focus:ring-[#0B2E7A]/15"
                     />
-                  </div>
-                )}
+                  ) : (
+                    <p className="py-1.5 text-[11px] text-slate-500">
+                      No per-job application cap will be applied.
+                    </p>
+                  )}
+                </div>
               </div>
 
               {/* Custom Status: Active / Expired / Inactive */}
@@ -553,54 +553,46 @@ const ManageRecruiterPlanView = ({
                 </p>
 
                 <div className="grid grid-cols-3 gap-2">
-                  <label htmlFor="customStatusActive" className="cursor-pointer">
-                    <input
-                      id="customStatusActive"
-                      type="radio"
-                      name="customStatusOption"
-                      value="Active"
-                      aria-label="Active"
-                      checked={customStatus === "Active"}
-                      onChange={() => setCustomStatus("Active")}
-                      className="peer sr-only"
-                    />
-                    <div className="py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">
-                      Active
-                    </div>
-                  </label>
+                  <button
+                    type="button"
+                    aria-pressed={customStatus === "Active"}
+                    onClick={() => setCustomStatus("Active")}
+                    className={`py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border transition cursor-pointer ${
+                      customStatus === "Active"
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Active
+                  </button>
 
-                  <label htmlFor="customStatusExpired" className="cursor-pointer">
-                    <input
-                      id="customStatusExpired"
-                      type="radio"
-                      name="customStatusOption"
-                      value="Expired"
-                      aria-label="Expired"
-                      checked={customStatus === "Expired"}
-                      onChange={() => setCustomStatus("Expired")}
-                      className="peer sr-only"
-                    />
-                    <div className="py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700 peer-checked:bg-amber-600 peer-checked:text-white peer-checked:border-amber-600 transition">
-                      Expired
-                    </div>
-                  </label>
+                  <button
+                    type="button"
+                    aria-pressed={customStatus === "Expired"}
+                    onClick={() => setCustomStatus("Expired")}
+                    className={`py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border transition cursor-pointer ${
+                      customStatus === "Expired"
+                        ? "bg-amber-600 text-white border-amber-600"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Expired
+                  </button>
 
-                  <label htmlFor="customStatusInactive" className="cursor-pointer">
-                    <input
-                      id="customStatusInactive"
-                      type="radio"
-                      name="customStatusOption"
-                      value="Inactive"
-                      aria-label="Inactive"
-                      checked={customStatus === "Inactive"}
-                      onChange={() => setCustomStatus("Inactive")}
-                      className="peer sr-only"
-                    />
-                    <div className="py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border border-slate-300 bg-white text-slate-700 peer-checked:bg-rose-600 peer-checked:text-white peer-checked:border-rose-600 transition">
-                      Inactive
-                    </div>
-                  </label>
+                  <button
+                    type="button"
+                    aria-pressed={customStatus === "Inactive"}
+                    onClick={() => setCustomStatus("Inactive")}
+                    className={`py-1.5 px-2 text-center text-[11px] font-bold rounded-lg border transition cursor-pointer ${
+                      customStatus === "Inactive"
+                        ? "bg-rose-600 text-white border-rose-600"
+                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    Inactive
+                  </button>
                 </div>
+
                 <p className="text-[10.5px] text-slate-500">
                   Active custom plans apply custom limits; Expired or Inactive
                   custom plans pause custom quotas.
