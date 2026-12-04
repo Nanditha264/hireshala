@@ -37,11 +37,8 @@ function getDeletedThisMonthCount(recruiter, now) {
  * Format a short, readable Unique ID from a Recruiter document.
  */
 function buildUniqueId(rec) {
-  if (rec.employeeId && String(rec.employeeId).trim()) {
-    return String(rec.employeeId).trim();
-  }
   const hex = String(rec._id || "").slice(-6).toUpperCase();
-  return `REC-${hex}`;
+  return hex ? `HSR-${hex}` : "HSR-000000";
 }
 
 /**
