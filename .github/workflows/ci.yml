@@ -1,6 +1,5 @@
 name: HireShala CI
 
-# Trigger pipeline on PRs and pushes to main/develop, plus manual UI runs
 on:
   pull_request:
     branches: [main, develop]
@@ -8,92 +7,88 @@ on:
     branches: [main, develop]
   workflow_dispatch:
 
-# Minimum permissions required for checkout, PR commit scan by Gitleaks, and SonarCloud reporting
-permissions:
-  contents: read
-  pull-requests: read
-
-# Cancel older in-progress runs on the same branch/PR when new commits are pushed
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # 1. Backend CI: Dependency audit, unit tests, and code coverage
   backend:
     name: Backend tests, coverage and dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     defaults:
       run:
-        working-directory: Backend # Run all shell commands inside Backend/
+        working-directory: Backend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@39370e3370a6124fca1c757e7459c643e16700ff # v4.1.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: Backend/package-lock.json
 
       - name: Install locked dependencies
-        run: npm ci # Clean install strictly from package-lock.json
+        run: npm ci --ignore-scripts
 
       - name: Audit backend dependencies (report)
-        run: npm audit --audit-level=critical || true # Do not block CI until dedicated dependency-upgrade PR is tested
+        run: npm audit --audit-level=critical || true
 
       - name: Run backend tests with coverage
         env:
           NODE_ENV: test
-          JWT_SECRET: ci-test-only-not-a-real-secret # Dummy secret for isolated test execution
-          SKIP_DB_CONNECTION: "true" # Skip external database connections during unit tests
-          REDIS_ENABLED: "false" # Disable Redis requirement in CI
+          JWT_SECRET: ci-test-only-not-a-real-secret
+          SKIP_DB_CONNECTION: "true"
+          REDIS_ENABLED: "false"
           SMTP_HOST: ""
           SMTP_USER: ""
           SMTP_PASS: ""
         run: npm run test:coverage
 
       - name: Upload backend coverage
-        if: always() # Upload coverage report even if test assertions fail
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: backend-coverage
           path: Backend/coverage/lcov.info
           if-no-files-found: warn
           retention-days: 7
 
-  # 2. Frontend CI: Dependency audit, linting, unit tests, coverage, and production build
   frontend:
     name: Frontend lint, tests, coverage, build and dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     defaults:
       run:
-        working-directory: Frontend # Run all shell commands inside Frontend/
+        working-directory: Frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@39370e3370a6124fca1c757e7459c643e16700ff # v4.1.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
 
       - name: Install locked dependencies
-        run: npm ci # Clean install strictly from package-lock.json
+        run: npm ci --ignore-scripts
 
       - name: Audit frontend dependencies (report)
-        run: npm audit --audit-level=high || true # Do not block CI until dedicated dependency-upgrade PR is tested
+        run: npm audit --audit-level=high || true
 
       - name: Lint frontend (report)
-        run: npm run lint || true # Track lint issues in dedicated cleanup PR without blocking CI setup
+        run: npm run lint || true
 
       - name: Run frontend tests and coverage (report)
-        run: npm test || true # Track failing frontend tests in a dedicated PR while verifying build & SonarCloud
+        run: npm test || true
 
       - name: Build frontend
         env:
@@ -101,70 +96,78 @@ jobs:
           VITE_GOOGLE_CLIENT_ID: ci-placeholder.apps.exampleusercontent.com
           VITE_RAZORPAY_KEY_ID: rzp_test_ci_placeholder
           VITE_SUPER_ADMIN_ROUTE: ci-admin-placeholder
-          SKIP_PRERENDER: "true" # Bypass prerender external dependencies during CI build
+          SKIP_PRERENDER: "true"
         run: npm run build
 
       - name: Upload frontend coverage
-        if: always() # Upload coverage report even if test/build steps fail
-        uses: actions/upload-artifact@v4
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: frontend-coverage
           path: Frontend/coverage/lcov.info
           if-no-files-found: warn
           retention-days: 7
 
-  # 3. Secret Scanning: Scan full Git commit history for leaked credentials
   gitleaks:
     name: Git history secret scan
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout full Git history
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0 # Full history required to inspect all past commits
+          fetch-depth: 0
 
       - name: Scan repository with Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff9810e70c41283c6b5e6625343f712640232b7a # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # 4. Security & Misconfiguration Scan: Check dependencies, secrets, and configs
   trivy:
     name: Filesystem vulnerability and misconfiguration scan
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Install Trivy CLI
-        run: curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh -o /tmp/install-trivy.sh
+          sh /tmp/install-trivy.sh -b /usr/local/bin
+          rm -f /tmp/install-trivy.sh
 
       - name: Scan dependencies, secrets and configuration
-        run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format table # Enforce blocking once CVEs are patched
+        run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format table
 
-  # 5. Static Code Analysis & Quality Gate: Run SonarCloud after all checks pass
   sonar:
     name: SonarCloud analysis and quality gate
     runs-on: ubuntu-latest
-    needs: [backend, frontend, gitleaks, trivy] # Wait for build, test, and security scans to pass
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false # Skip fork PRs where secrets are unavailable
+    needs: [backend, frontend, gitleaks, trivy]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository with full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0 # Full Git history enables accurate blame and new-code analysis
+          fetch-depth: 0
 
       - name: Download backend coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0b89b9c3aae79b9362c11897e7c3c5 # v4.1.8
         with:
           name: backend-coverage
           path: Backend/coverage
 
       - name: Download frontend coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0b89b9c3aae79b9362c11897e7c3c5 # v4.1.8
         with:
           name: frontend-coverage
           path: Frontend/coverage
@@ -172,14 +175,11 @@ jobs:
       - name: SonarCloud scan and quality gate
         uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304
         env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }} # Set in GitHub Repository Secrets
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
             -Dsonar.organization=wyreflowtechnologies
             -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
-            -Dsonar.sources=Backend/src,Frontend/src
-            -Dsonar.tests=Backend/test,Frontend/src
-            -Dsonar.test.inclusions=Backend/test/**/*.test.js,Frontend/src/**/*.test.js,Frontend/src/**/*.test.jsx
             -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=true      
+            -Dsonar.qualitygate.wait=true
