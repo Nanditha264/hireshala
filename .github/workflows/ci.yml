@@ -23,10 +23,10 @@ jobs:
         working-directory: Backend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@39370e3370a6124fca1c757e7459c643e16700ff # v4.1.0
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload backend coverage
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: backend-coverage
           path: Backend/coverage/lcov.info
@@ -69,10 +69,10 @@ jobs:
         working-directory: Frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@39370e3370a6124fca1c757e7459c643e16700ff # v4.1.0
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
@@ -101,7 +101,7 @@ jobs:
 
       - name: Upload frontend coverage
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@v4
         with:
           name: frontend-coverage
           path: Frontend/coverage/lcov.info
@@ -117,12 +117,12 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout full Git history
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Scan repository with Gitleaks
-        uses: gitleaks/gitleaks-action@ff9810e70c41283c6b5e6625343f712640232b7a # v2.3.9
+        uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -134,7 +134,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
 
       - name: Install Trivy CLI
         run: |
@@ -156,18 +156,18 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository with full history
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Download backend coverage
-        uses: actions/download-artifact@d3f86a106a0b89b9c3aae79b9362c11897e7c3c5 # v4.1.8
+        uses: actions/download-artifact@v4
         with:
           name: backend-coverage
           path: Backend/coverage
 
       - name: Download frontend coverage
-        uses: actions/download-artifact@d3f86a106a0b89b9c3aae79b9362c11897e7c3c5 # v4.1.8
+        uses: actions/download-artifact@v4
         with:
           name: frontend-coverage
           path: Frontend/coverage
