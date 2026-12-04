@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   X,
   Mail,
@@ -9,6 +9,19 @@ import {
   Tag,
   CheckCircle2,
 } from "lucide-react";
+import { formatSubmittedDate } from "../utils/enquiryDateUtils";
+
+const STATUS_BADGE_STYLES = {
+  New: "bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]",
+  "In Progress": "bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]",
+  Contacted: "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]",
+};
+
+const STATUS_ACTIONS = [
+  { value: "New", label: "Mark as New", activeClass: "bg-[#2563EB] text-white shadow-xs" },
+  { value: "In Progress", label: "Mark as In Progress", activeClass: "bg-[#D97706] text-white shadow-xs" },
+  { value: "Contacted", label: "Mark as Contacted", activeClass: "bg-[#059669] text-white shadow-xs" },
+];
 
 export default function CollegeDetailModal({
   isOpen,
@@ -20,6 +33,13 @@ export default function CollegeDetailModal({
   const [currentStatus, setCurrentStatus] = useState(enquiry?.status || "");
   const [internalNotes, setInternalNotes] = useState(enquiry?.notes || "");
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const closeTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   const enquiryKey = enquiry ? `${enquiry.id}-${enquiry.status}-${enquiry.notes || ""}` : null;
   if (enquiryKey && enquiryKey !== prevEnquiryKey) {
@@ -31,33 +51,23 @@ export default function CollegeDetailModal({
 
   if (!isOpen || !enquiry) return null;
 
-  const handleStatusChange = (newStatus) => {
-    setCurrentStatus(newStatus);
-  };
+  const formattedSubmittedDate = formatSubmittedDate(enquiry);
 
   const handleSave = () => {
     if (onUpdateStatus) {
       onUpdateStatus(enquiry.id, currentStatus, internalNotes);
     }
     setSavedSuccess(true);
-    setTimeout(() => {
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
       setSavedSuccess(false);
       onClose();
     }, 600);
   };
 
-  const getStatusBadge = (st) => {
-    switch (st) {
-      case "New":
-        return "bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]";
-      case "In Progress":
-        return "bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]";
-      case "Contacted":
-        return "bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]";
-      default:
-        return "bg-slate-100 text-slate-600 border border-slate-200";
-    }
-  };
+  const statusBadgeClass =
+    STATUS_BADGE_STYLES[currentStatus] ||
+    "bg-slate-100 text-slate-600 border border-slate-200";
 
   return (
     <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#0a1223]/55 p-4 overflow-y-auto"
@@ -133,7 +143,7 @@ export default function CollegeDetailModal({
                 Submitted Date
               </span>
               <span className="text-sm font-semibold text-[#0F172A] mt-0.5 block">
-                {enquiry.submittedDate}
+                {formattedSubmittedDate}
               </span>
             </div>
             <div>
@@ -141,9 +151,7 @@ export default function CollegeDetailModal({
                 Status
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1 ${getStatusBadge(
-                  currentStatus
-                )}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1 ${statusBadgeClass}`}
               >
                 {currentStatus}
               </span>
@@ -238,39 +246,20 @@ export default function CollegeDetailModal({
               Update Enquiry Status
             </h4>
             <div className="flex items-center gap-2 pt-1 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleStatusChange("New")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "New"
-                    ? "bg-[#2563EB] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
-                }`}
-              >
-                Mark as New
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStatusChange("In Progress")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "In Progress"
-                    ? "bg-[#D97706] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
-                }`}
-              >
-                Mark as In Progress
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStatusChange("Contacted")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  currentStatus === "Contacted"
-                    ? "bg-[#059669] text-white shadow-xs"
-                    : "border border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
-                }`}
-              >
-                Mark as Contacted
-              </button>
+              {STATUS_ACTIONS.map(({ value, label, activeClass }) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setCurrentStatus(value)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    currentStatus === value
+                      ? activeClass
+                      : "border border-slate-200 text-slate-600 bg-white hover:bg-slate-50"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 

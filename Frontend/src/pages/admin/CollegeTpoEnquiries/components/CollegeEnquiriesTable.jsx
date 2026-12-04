@@ -5,6 +5,7 @@ import {
   ExportButton,
   CommonPagination,
 } from "../../../../components/admin/common";
+import { formatSubmittedDate } from "../utils/enquiryDateUtils";
 
 const STATUS_OPTIONS = ["New", "In Progress", "Contacted"];
 const REQUIREMENT_OPTIONS = [
@@ -161,7 +162,7 @@ export default function CollegeEnquiriesTable({
             <col className="w-[230px]" />  {/* Students Placement */}
             <col className="w-[230px]" />  {/* Students Internship */}
             <col className="w-[190px]" />  {/* Requirements */}
-            <col className="w-[160px]" />  {/* Submitted */}
+            <col className="w-[185px]" />  {/* Submitted */}
             <col className="w-[100px]" />  {/* Status */}
             <col className="w-[85px]" />   {/* Action */}
           </colgroup>
@@ -261,62 +262,75 @@ export default function CollegeEnquiriesTable({
         </td>
 
         {/* COLLEGE NAME */}
-        <td className="px-3 py-2.5 whitespace-nowrap font-medium text-slate-900">
+        <td
+          className="px-3 py-2.5 whitespace-nowrap font-medium text-slate-900 truncate"
+          title={row.collegeName}
+        >
           {row.collegeName}
         </td>
 
         {/* STATE */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td
+          className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal truncate"
+          title={row.state}
+        >
           {row.state}
         </td>
 
         {/* COLLEGE EMAIL */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`mailto:${row.collegeEmail}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.collegeEmail}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.collegeEmail}
           </a>
         </td>
 
         {/* COLLEGE CONTACT NUMBER */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`tel:${row.collegeContact}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.collegeContact}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.collegeContact}
           </a>
         </td>
 
         {/* TPO NAME */}
-        <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
+        <td
+          className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap truncate"
+          title={row.tpoName}
+        >
           {row.tpoName}
         </td>
 
         {/* TPO EMAIL */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`mailto:${row.tpoEmail}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.tpoEmail}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.tpoEmail}
           </a>
         </td>
 
         {/* TPO CONTACT NUMBER */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`tel:${row.tpoContact}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.tpoContact}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.tpoContact}
           </a>
         </td>
 
         {/* COORDINATOR NAME */}
-        <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap">
+        <td className="px-3 py-2.5 font-normal text-slate-700 whitespace-nowrap overflow-hidden">
           <div
             className="max-w-[150px] truncate"
             title={row.coordinatorName}
@@ -326,27 +340,32 @@ export default function CollegeEnquiriesTable({
         </td>
 
         {/* COORDINATOR EMAIL */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`mailto:${row.coordinatorEmail}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.coordinatorEmail}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.coordinatorEmail}
           </a>
         </td>
 
         {/* COORDINATOR CONTACT NUMBER */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td className="px-3 py-2.5 text-slate-500 font-normal overflow-hidden">
           <a
             href={`tel:${row.coordinatorContact}`}
-            className="text-slate-500 hover:text-blue-600 hover:underline"
+            title={row.coordinatorContact}
+            className="block truncate text-slate-500 hover:text-blue-600 hover:underline"
           >
             {row.coordinatorContact}
           </a>
         </td>
 
         {/* CITY */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
+        <td
+          className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal truncate"
+          title={row.city}
+        >
           {row.city}
         </td>
 
@@ -384,18 +403,17 @@ export default function CollegeEnquiriesTable({
         </td>
 
         {/* SUBMITTED DATE */}
-        <td className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal">
-          {row.createdAt
-            ? new Date(row.createdAt).toLocaleString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-              })
-            : row.submittedDate || "—"}
-        </td>
+        {(() => {
+          const submittedText = formatSubmittedDate(row);
+          return (
+            <td
+              className="px-3 py-2.5 text-slate-500 whitespace-nowrap font-normal truncate"
+              title={submittedText}
+            >
+              {submittedText}
+            </td>
+          );
+        })()}
 
         {/* STATUS */}
         <td className="px-3 py-2.5 whitespace-nowrap">
