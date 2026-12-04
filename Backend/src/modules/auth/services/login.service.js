@@ -14,6 +14,7 @@ import Session from "../../admin/settings/models/session.model.js";
 import crypto from "node:crypto";
 import ROLES from "../../../constants/roles.constant.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
+import SubAdminProfile from "../../admin/access-management/models/adminProfile.model.js";
 import { isManagedHiringRecruiter } from "../../recruiter/services/managedHiringLimits.service.js";
 
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
@@ -171,6 +172,13 @@ export const loginUser = async (data, requestMeta = {}) => {
     isEmailVerified: user.isEmailVerified,
     isActive: user.isActive,
   };
+
+  if (user.role === ROLES.SUB_ADMIN) {
+    const subAdminProfile = await SubAdminProfile.findOne({ user: user._id })
+      .select("canExportCsv")
+      .lean();
+    userResponse.canExportCsv = Boolean(subAdminProfile?.canExportCsv);
+  }
 
   await attachRecruiterLoginMeta(user, normalizedEmail, userResponse);
   await attachManagerLoginMeta(user, userResponse);
