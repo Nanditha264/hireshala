@@ -60,7 +60,7 @@ export default function ManagedHiringDashboard() {
       >
         <div>
           <h1 className="text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
-            Manager Dashboard
+            Job Manager Dashboard
             {isRefreshing && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
                 <Loader2 size={11} className="animate-spin" /> Syncing...

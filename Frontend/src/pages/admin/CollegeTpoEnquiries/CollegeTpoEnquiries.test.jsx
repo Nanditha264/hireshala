@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { vi, test, expect } from "vitest";
 import CollegeEnquiries from "./CollegeTpoEnquiries";
 import { getAllCollegeEnquiries } from "../../../services/college/collegeEnquiry";
@@ -123,8 +123,9 @@ test("falls back to legacy contact and count fields and renders status/requireme
   expect(await screen.findByText("7777777777")).toBeInTheDocument();
   expect(screen.getByText("6666666666")).toBeInTheDocument();
   expect(screen.getByText("5555555555")).toBeInTheDocument();
-  expect(screen.getByText("50")).toBeInTheDocument();
-  expect(screen.getByText("25")).toBeInTheDocument();
+  const row = (await screen.findByText("Legacy College")).closest("tr");
+  expect(within(row).getByText("50")).toBeInTheDocument();
+  expect(within(row).getByText("25")).toBeInTheDocument();
   expect(screen.getByText("+1")).toBeInTheDocument();
   expect(screen.getByText("10 Nov 2026")).toBeInTheDocument();
   expect(screen.getAllByText("In Progress").length).toBeGreaterThan(0);

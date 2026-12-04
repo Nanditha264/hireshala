@@ -1,4 +1,4 @@
- import {
+import {
   findUserByEmail,
 } from "../repositories/auth.repository.js";
 
@@ -19,36 +19,12 @@ import { isManagedHiringRecruiter } from "../../recruiter/services/managedHiring
 import { storeRefreshToken } from "../../../utils/refreshTokenRedis.util.js";
 import User from "../models/user.model.js";
 import { getAccessBlockMessage } from "../../admin/recruiter-management/services/recruiter-access.service.js";
+import Manager from "../../admin/hrmanager-management/models/manager.model.js";
 
-export const loginUser = async (data, requestMeta = {}) => {
-  const { email, password } = data;
-
-  const { ipAddress, userAgent } = requestMeta;
-
-  let session = null;
-
-  // ==========================================
-  // Normalize Email
-  // ==========================================
-
-  const normalizedEmail = email.toLowerCase().trim();
-
-  // ==========================================
-  // Find User
-  // ==========================================
-
-  const user = await findUserByEmail(normalizedEmail);
-
+const validateLocalCredentials = async (user, password) => {
   if (!user) {
-    throw new ApiError(
-      401,
-      "Invalid email or password",
-    );
+    throw new ApiError(401, "Invalid email or password");
   }
-
-  // ==========================================
-  // Check Account Active
-  // ==========================================
 
   if (!user.isActive) {
     // A recruiter closed by an admin is told why; anyone else gets the plain message.
@@ -58,187 +34,135 @@ export const loginUser = async (data, requestMeta = {}) => {
     );
   }
 
-  // ==========================================
-  // Check Email Verification
-  // ==========================================
-
   if (!user.isEmailVerified) {
-    throw new ApiError(
-      403,
-      "Please verify your email first",
-    );
+    throw new ApiError(403, "Please verify your email first");
   }
-
-  // ==========================================
-  // Check Login Provider
-  // ==========================================
 
   if (user.provider !== "LOCAL") {
-    throw new ApiError(
-      400,
-      "Please login using Google",
-    );
+    throw new ApiError(400, "Please login using Google");
   }
 
-  // ==========================================
-  // Compare Password
-  // ==========================================
-
-  const isPasswordMatch =
-    await user.comparePassword(password);
-
+  const isPasswordMatch = await user.comparePassword(password);
   if (!isPasswordMatch) {
-    throw new ApiError(
-      401,
-      "Invalid email or password",
-    );
+    throw new ApiError(401, "Invalid email or password");
+  }
+};
+
+const createAdminSession = async (user, { ipAddress, userAgent } = {}) => {
+  if (user.role !== ROLES.ADMIN && user.role !== ROLES.SUB_ADMIN) {
+    return null;
   }
 
-  // ==========================================
-  // ADMIN / SUB-ADMIN SESSION
-  // ==========================================
-  //
-  // Admin and Sub-admin continue using
-  // MongoDB Session model.
-  //
-  // DO NOT move this part to Redis.
-  // ==========================================
+  const geo = ipAddress ? geoip.lookup(ipAddress) : null;
+  const ua = new UAParser(userAgent || "").getResult();
 
-  if (
-    user.role === ROLES.ADMIN ||
-    user.role === ROLES.SUB_ADMIN
-  ) {
-    // ------------------------------------------
-    // Get IP / Location information
-    // ------------------------------------------
+  return Session.create({
+    userId: user._id,
+    userType: user.role,
+    deviceName: ua.device.model || `${ua.os.name || "Unknown"} Device`,
+    browser: `${ua.browser.name || "Unknown"} ${ua.browser.version || ""}`.trim(),
+    os: `${ua.os.name || "Unknown"} ${ua.os.version || ""}`.trim(),
+    ipAddress: ipAddress || "Unknown",
+    location: {
+      city: geo?.city || "Unknown",
+      country: geo?.country || "Unknown",
+    },
+    isActive: true,
+    lastActivityAt: new Date(),
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+  });
+};
 
-    const geo = ipAddress
-      ? geoip.lookup(ipAddress)
-      : null;
-
-    // ------------------------------------------
-    // Get device/browser information
-    // ------------------------------------------
-
-    const ua = new UAParser(
-      userAgent || "",
-    ).getResult();
-
-    // ------------------------------------------
-    // Create MongoDB Session
-    // ------------------------------------------
-
-    session = await Session.create({
-      userId: user._id,
-
-      userType: user.role,
-
-      deviceName:
-        ua.device.model ||
-        `${ua.os.name || "Unknown"} Device`,
-
-      browser:
-        `${ua.browser.name || "Unknown"} ${
-          ua.browser.version || ""
-        }`.trim(),
-
-      os:
-        `${ua.os.name || "Unknown"} ${
-          ua.os.version || ""
-        }`.trim(),
-
-      ipAddress:
-        ipAddress || "Unknown",
-
-      location: {
-        city:
-          geo?.city || "Unknown",
-
-        country:
-          geo?.country || "Unknown",
-      },
-
-      isActive: true,
-
-      lastActivityAt: new Date(),
-
-      expiresAt: new Date(
-        Date.now() +
-          7 * 24 * 60 * 60 * 1000,
-      ),
-    });
-  }
-
-  // ==========================================
-  // Generate JWT Tokens
-  // ==========================================
-
-  const accessToken =
-    generateAccessToken(
-      user,
-      session?._id,
-    );
-
-  const refreshToken =
-    generateRefreshToken(
-      user,
-      session?._id,
-    );
-
-  // ==========================================
-  // STORE REFRESH TOKEN
-  // ==========================================
-  //
-  // Admin/Sub-admin:
-  //     MongoDB Session
-  //
-  // Recruiter/Candidate/Student:
-  //     Redis
-  // ==========================================
-
+const persistRefreshToken = async (userId, refreshToken, session) => {
   if (session) {
-    // ------------------------------------------
-    // ADMIN / SUB-ADMIN
-    // ------------------------------------------
-    // Keep existing MongoDB behavior.
-    // Store HASH, not raw refresh token.
-    // ------------------------------------------
-
-    session.refreshTokenHash =
-      crypto
-        .createHash("sha256")
-        .update(refreshToken)
-        .digest("hex");
-
+    // Keep existing MongoDB behavior. Store HASH, not raw refresh token.
+    session.refreshTokenHash = crypto
+      .createHash("sha256")
+      .update(refreshToken)
+      .digest("hex");
     await session.save();
-
-    console.log(
-      "Refresh token stored in MongoDB Session for:",
-      user._id.toString(),
-    );
-  } else {
-    // ------------------------------------------
-    // RECRUITER / CANDIDATE / STUDENT
-    // ------------------------------------------
-    // Store refresh token in Redis.
-    // ------------------------------------------
-
-    await storeRefreshToken(
-      user._id.toString(),
-      refreshToken,
-    );
-
-    console.log(
-      "Refresh token stored in Redis for:",
-      user._id.toString(),
-    );
+    console.log("Refresh token stored in MongoDB Session for:", userId.toString());
+    return;
   }
 
-  await User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } });
+  await storeRefreshToken(userId.toString(), refreshToken);
+  console.log("Refresh token stored in Redis for:", userId.toString());
+};
 
-  // ==========================================
-  // Return Login Response
-  // ==========================================
+const validateManagedRecruiterAccess = (recruiter) => {
+  if (recruiter?.accountStatus === "rejected") {
+    throw new ApiError(403, "Account is disabled. Please contact the administrator.");
+  }
+  if (!recruiter?.portalExpiry) {
+    return;
+  }
+  const expiryDate = new Date(recruiter.portalExpiry);
+  if (!Number.isNaN(expiryDate.getTime()) && expiryDate <= new Date()) {
+    throw new ApiError(
+      403,
+      "Managed Hiring portal access has expired. Please contact the administrator.",
+    );
+  }
+};
+
+const attachRecruiterLoginMeta = async (user, normalizedEmail, userResponse) => {
+  if (user.role !== ROLES.RECRUITER) {
+    return;
+  }
+
+  const recruiter = await Recruiter.findOne({
+    $or: [{ userId: user._id }, { personalEmail: normalizedEmail }],
+  }).lean();
+
+  if (!isManagedHiringRecruiter(recruiter, normalizedEmail)) {
+    return;
+  }
+
+  validateManagedRecruiterAccess(recruiter);
+
+  userResponse.isManagedHiring = true;
+  userResponse.isAdminManaged = true;
+  userResponse.portalMode = "managed_hiring";
+  userResponse.managedHiringHrId = recruiter?.managedHiringHrId;
+  userResponse.jobPostingLimit = recruiter?.jobPostingLimit ?? 25;
+};
+
+const attachManagerLoginMeta = async (user, userResponse) => {
+  if (user.role !== ROLES.MANAGER) {
+    return;
+  }
+
+  const manager = await Manager.findOne({ userId: user._id }).lean();
+  if (manager?.expiryDate) {
+    const expiryDate = new Date(manager.expiryDate);
+    if (!Number.isNaN(expiryDate.getTime()) && expiryDate <= new Date()) {
+      throw new ApiError(
+        403,
+        "Manager account access has expired. Please contact the administrator.",
+      );
+    }
+  }
+
+  if (manager) {
+    userResponse.managerID = manager.managerID;
+    userResponse.managerProfileId = manager._id;
+    userResponse.fullName = manager.fullName;
+  }
+};
+
+export const loginUser = async (data, requestMeta = {}) => {
+  const { email, password } = data;
+  const normalizedEmail = email.toLowerCase().trim();
+
+  const user = await findUserByEmail(normalizedEmail);
+  await validateLocalCredentials(user, password);
+
+  const session = await createAdminSession(user, requestMeta);
+  const accessToken = generateAccessToken(user, session?._id);
+  const refreshToken = generateRefreshToken(user, session?._id);
+
+  await persistRefreshToken(user._id, refreshToken, session);
+  await User.updateOne({ _id: user._id }, { $set: { lastLogin: new Date() } });
 
   const userResponse = {
     id: user._id,
@@ -248,34 +172,8 @@ export const loginUser = async (data, requestMeta = {}) => {
     isActive: user.isActive,
   };
 
-  if (user.role === ROLES.RECRUITER) {
-    const recruiter = await Recruiter.findOne({
-      $or: [{ userId: user._id }, { personalEmail: normalizedEmail }],
-    }).lean();
-
-    const isManaged = isManagedHiringRecruiter(recruiter, normalizedEmail);
-
-    if (isManaged) {
-      if (recruiter?.accountStatus === "rejected") {
-        throw new ApiError(403, "Account is disabled. Please contact the administrator.");
-      }
-      if (recruiter?.portalExpiry) {
-        const expiryDate = new Date(recruiter.portalExpiry);
-        if (!Number.isNaN(expiryDate.getTime()) && expiryDate <= new Date()) {
-          throw new ApiError(
-            403,
-            "Managed Hiring portal access has expired. Please contact the administrator."
-          );
-        }
-      }
-
-      userResponse.isManagedHiring = true;
-      userResponse.isAdminManaged = true;
-      userResponse.portalMode = "managed_hiring";
-      userResponse.managedHiringHrId = recruiter?.managedHiringHrId;
-      userResponse.jobPostingLimit = recruiter?.jobPostingLimit ?? 25;
-    }
-  }
+  await attachRecruiterLoginMeta(user, normalizedEmail, userResponse);
+  await attachManagerLoginMeta(user, userResponse);
 
   return {
     user: userResponse,

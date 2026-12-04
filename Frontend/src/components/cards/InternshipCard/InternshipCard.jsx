@@ -1,7 +1,7 @@
 
 import OpportunityCard from "../OpportunityCard/OpportunityCard";
 
-export default function InternshipCard({ internship, onClick, type = "internship" }) {
+export default function InternshipCard({ internship, onClick }) {
   return (
     <OpportunityCard
       opportunity={internship}

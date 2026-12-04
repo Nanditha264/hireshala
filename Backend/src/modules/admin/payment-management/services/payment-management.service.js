@@ -1,208 +1,178 @@
 import {
-  getPaymentStats,
-  findPayments,
-  findPaymentsCursor,
-  findPaymentById,
-  getPaymentTrends,
-  getPaymentSummary
+  loadAllEnrichedPayments,
+  findEnrichedPaymentById,
 } from "../repositories/payment-management.repository.js";
+import {
+  matchesPaymentFilters,
+  computePaymentKpiStats,
+  computeCollectionTrends,
+  computeRevenueByService,
+  formatPaymentReceiptText,
+} from "../utils/payment-management.utils.js";
 import ApiError from "../../../../utils/apiError.util.js";
 
-/**
- * Format date to standard UI display format: YYYY-MM-DD HH:MM AM/PM
- */
-const formatDate = (date) => {
-  if (!date) return "N/A";
-  const d = new Date(date);
-  if (Number.isNaN(d.getTime())) return "N/A";
-  
-  const pad = (n) => String(n).padStart(2, "0");
-  
-  const year = d.getFullYear();
-  const month = pad(d.getMonth() + 1);
-  const day = pad(d.getDate());
-  
-  let hours = d.getHours();
-  const minutes = pad(d.getMinutes());
-  const ampm = hours >= 12 ? "PM" : "AM";
-  hours = hours % 12;
-  hours = hours || 12; // the hour '0' should be '12'
-  const hoursStr = pad(hours);
+const CSV_HEADERS = [
+  "S.No",
+  "HS Unique ID",
+  "Name",
+  "Email ID",
+  "Mobile No",
+  "Transaction ID",
+  "Service Name",
+  "Amount",
+  "Payment Method",
+  "UTR No",
+  "Payment Date",
+  "Service Expiry Date",
+  "Payment Status",
+];
 
-  return `${year}-${month}-${day} ${hoursStr}:${minutes} ${ampm}`;
+const escapeCsvValue = (val) => {
+  if (val === null || val === undefined) return "";
+  const str = String(val);
+  if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
+    return `"${str.replaceAll('"', '""')}"`;
+  }
+  return str;
 };
 
 /**
- * Maps DB paymentStatus to UI display string
+ * Get dashboard stats scoped optionally by service/moduleType.
  */
-const mapStatusToUi = (status) => {
-  if (status === "SUCCESS") return "Payment Done";
-  if (status === "FAILED") return "Failed";
-  return "Pending";
+export const getStatsService = async ({ service, moduleType } = {}) => {
+  const allPayments = await loadAllEnrichedPayments();
+  return computePaymentKpiStats(allPayments, { service, moduleType });
 };
 
 /**
- * Format a single payment document for UI consistency
+ * Get overall payment summary KPIs across all services.
  */
-const formatPayment = (payment, index = 0) => {
+export const getPaymentSummaryService = async () => {
+  const allPayments = await loadAllEnrichedPayments();
+  return computePaymentKpiStats(allPayments);
+};
+
+/**
+ * Get real collection trend buckets ("today", "week", "month", "year").
+ */
+export const getPaymentTrendsService = async ({ period = "week", service, moduleType } = {}) => {
+  const allPayments = await loadAllEnrichedPayments();
+  return computeCollectionTrends(allPayments, { period, service, moduleType });
+};
+
+/**
+ * Get full collection analytics payload: trend series + revenue breakdown by service.
+ */
+export const getPaymentAnalyticsService = async ({
+  trendPeriod = "week",
+  revenuePeriod = "year",
+  service,
+  moduleType,
+} = {}) => {
+  const allPayments = await loadAllEnrichedPayments();
   return {
-    id: payment._id,
-    sNo: index + 1,
-    uniqueId: payment.uniqueId || `TXN${1000 + (index % 1000)}`,
-    transactionId: payment.transactionId || payment.razorpayPaymentId || "N/A",
-    transactionMode: payment.transactionMode || "UPI",
-    name: payment.payerName || "N/A",
-    email: payment.payerEmail || "N/A",
-    mobile: payment.payerMobile || "N/A",
-    paymentDate: payment.paymentDate ? formatDate(payment.paymentDate) : formatDate(payment.createdAt),
-    enrollmentType: payment.enrollmentType || payment.moduleType || "N/A",
-    amount: payment.amount,
-    currency: payment.currency || "INR",
-    status: mapStatusToUi(payment.paymentStatus)
+    trends: computeCollectionTrends(allPayments, { period: trendPeriod, service, moduleType }),
+    revenueByService: computeRevenueByService(allPayments, { period: revenuePeriod }),
   };
 };
 
 /**
- * Get dashboard stats
+ * Get paginated, enriched list of payments matching filters.
  */
-export const getStatsService = async () => {
-  return await getPaymentStats();
-};
+export const getPaymentsService = async ({
+  search,
+  status,
+  service,
+  moduleType,
+  startDate,
+  endDate,
+  page = 1,
+  limit = 10,
+} = {}) => {
+  const allPayments = await loadAllEnrichedPayments();
+  const filtered = allPayments.filter((row) =>
+    matchesPaymentFilters(row, { search, status, service, moduleType, startDate, endDate })
+  );
 
-export const getPaymentSummaryService = async () => {
-  return await getPaymentSummary();
-};
-
-export const getPaymentTrendsService = async (months = 6) => {
-  return await getPaymentTrends(months);
-};
-
-/**
- * Get paginated list of payments
- */
-export const getPaymentsService = async ({ search, status, moduleType, startDate, endDate, page = 1, limit = 10 }) => {
-  const { payments, totalRecords } = await findPayments({
-    search,
-    status,
-    moduleType,
-    startDate,
-    endDate,
-    page,
-    limit
-  });
-
-  const totalPages = Math.ceil(totalRecords / limit);
-
-  // Map database entries to UI objects, offset by the current page skip for display index
+  const totalRecords = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalRecords / limit));
   const offset = (page - 1) * limit;
-  const formattedPayments = payments.map((payment, idx) => formatPayment(payment, offset + idx));
+  const paged = filtered.slice(offset, offset + limit).map((row, idx) => ({
+    ...row,
+    sNo: offset + idx + 1,
+  }));
 
   return {
-    payments: formattedPayments,
+    payments: paged,
     pagination: {
       currentPage: page,
       limit,
       totalRecords,
-      totalPages
-    }
+      totalPages,
+    },
   };
 };
 
 /**
- * Get individual payment details by ID
+ * Get individual enriched payment details by ID.
  */
 export const getPaymentByIdService = async (id) => {
-  const payment = await findPaymentById(id);
+  const payment = await findEnrichedPaymentById(id);
   if (!payment) {
     throw new ApiError(404, "Payment transaction record not found.");
   }
-  return formatPayment(payment);
+  return { ...payment, sNo: 1 };
 };
 
 /**
- * Export payment list matching search query and filters as a CSV directly written to a response stream
+ * Export filtered, enriched payment records to a writable CSV stream.
  */
-export const exportPaymentsCsvService = async ({ search, status, moduleType, startDate, endDate, writable }) => {
-  const cursor = findPaymentsCursor({ search, status, moduleType, startDate, endDate });
-  
-  const headers = [
-    "S.No",
-    "Unique ID",
-    "Transaction ID",
-    "Transaction Mode",
-    "Name",
-    "Email ID",
-    "Mobile",
-    "Time/Date",
-    "Enrollment",
-    "Amount",
-    "Status"
-  ];
+export const exportPaymentsCsvService = async ({
+  search,
+  status,
+  service,
+  moduleType,
+  startDate,
+  endDate,
+  writable,
+}) => {
+  const allPayments = await loadAllEnrichedPayments();
+  const filtered = allPayments.filter((row) =>
+    matchesPaymentFilters(row, { search, status, service, moduleType, startDate, endDate })
+  );
 
-  const escapeCsvValue = (val) => {
-    if (val === null || val === undefined) return "";
-    const str = String(val);
-    if (str.includes(",") || str.includes("\"") || str.includes("\n") || str.includes("\r")) {
-      return `"${str.replaceAll('"', '""')}"`;
-    }
-    return str;
-  };
+  writable.write(CSV_HEADERS.join(",") + "\n");
 
-  // Write headers
-  writable.write(headers.join(",") + "\n");
+  filtered.forEach((row, index) => {
+    const csvRow = [
+      index + 1,
+      row.hsUniqueId,
+      row.name,
+      row.email,
+      row.mobile,
+      row.transactionId,
+      row.serviceName,
+      row.formattedAmount,
+      row.paymentMethod,
+      row.utrNo,
+      row.paymentDate,
+      row.serviceExpiryDate,
+      row.paymentStatus,
+    ]
+      .map(escapeCsvValue)
+      .join(",");
 
-  let index = 0;
-  for (let payment = await cursor.next(); payment != null; payment = await cursor.next()) {
-    const formatted = formatPayment(payment, index);
-    const row = [
-      formatted.sNo,
-      formatted.uniqueId,
-      formatted.transactionId,
-      formatted.transactionMode,
-      formatted.name,
-      formatted.email,
-      formatted.mobile,
-      formatted.paymentDate,
-      formatted.enrollmentType,
-      `${formatted.currency} ${formatted.amount}`,
-      formatted.status
-    ].map(escapeCsvValue).join(",");
-
-    writable.write(row + "\n");
-    index += 1;
-  }
+    writable.write(csvRow + "\n");
+  });
 };
 
 /**
- * Generate a beautifully formatted plain text receipt for printing/downloading
+ * Generate plain text transaction receipt from real enriched payment fields.
  */
 export const downloadReceiptService = async (id) => {
-  const payment = await findPaymentById(id);
+  const payment = await findEnrichedPaymentById(id);
   if (!payment) {
     throw new ApiError(404, "Payment transaction record not found.");
   }
-
-  const formatted = formatPayment(payment);
-  const amountVal = typeof formatted.amount === "number" ? formatted.amount : (Number(formatted.amount) || 0);
-  
-  return `
-==================================================
-              HIRESHALA PAYMENT RECEIPT
-==================================================
-Receipt ID      : ${formatted.uniqueId}
-Transaction ID  : ${formatted.transactionId}
-Date & Time     : ${formatted.paymentDate}
-Payment Mode    : ${formatted.transactionMode.toUpperCase()}
---------------------------------------------------
-Name            : ${formatted.name}
-Email ID        : ${formatted.email}
-Mobile Number   : ${formatted.mobile}
---------------------------------------------------
-Enrollment type : ${formatted.enrollmentType}
-Amount Paid     : ${formatted.currency} ${amountVal.toLocaleString("en-IN")}.00
-Payment Status  : ${formatted.status.toUpperCase()}
-==================================================
-Thank you for choosing HireShala!
-==================================================
-`;
+  return formatPaymentReceiptText(payment);
 };

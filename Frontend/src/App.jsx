@@ -52,14 +52,18 @@ function App() {
         />
         <Route path="/recruiter-manage-hiring/*" element={<RecruiterManageHiringRedirect />} />
 
-        {/* HR Manager Route */}
+        {/* Premium Job Manager Route */}
         <Route
-          path="/hr-manager/*"
+          path="/premium-job-manager/*"
           element={
             <Suspense fallback={<Loader fullscreen />}>
               <HrManagerRoute />
             </Suspense>
           }
+        />
+        <Route
+          path="/hr-manager/*"
+          element={<Navigate to="/premium-job-manager" replace />}
         />
 
         {/* Admin Portal Route */}

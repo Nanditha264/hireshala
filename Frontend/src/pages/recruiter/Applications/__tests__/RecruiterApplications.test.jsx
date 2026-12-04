@@ -356,7 +356,7 @@ describe("Recruiter Applications mapping & rendering", () => {
       expect(screen.getByText("JavaScript, CSS")).toBeInTheDocument();
       expect(screen.getByText("₹10,000 - ₹15,000/month")).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /View/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^View$/i }));
 
       await waitFor(() => {
         expect(getCandidateApplicationProfile).toHaveBeenCalledWith("app-10");
@@ -553,16 +553,17 @@ describe("Recruiter Applications mapping & rendering", () => {
         expect(screen.queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole("button", { name: /View/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^View$/i }));
 
       await waitFor(() => {
         expect(getCandidateApplicationProfile).toHaveBeenCalledWith("app-20");
         expect(screen.getByText("Candidate Application")).toBeInTheDocument();
       });
 
-      expect(screen.queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /^Reject$/i })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: /^Select Candidate$/i })).toBeInTheDocument();
+      const panel = screen.getByText("Candidate Application").closest("div").parentElement.parentElement;
+      expect(within(panel).queryByRole("button", { name: /^Shortlist$/i })).not.toBeInTheDocument();
+      expect(within(panel).getByRole("button", { name: /^Reject$/i })).toBeInTheDocument();
+      expect(within(panel).getByRole("button", { name: /^Select Candidate$/i })).toBeInTheDocument();
     });
   });
 });

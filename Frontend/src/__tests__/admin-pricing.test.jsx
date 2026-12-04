@@ -6,6 +6,7 @@ vi.mock("react-hot-toast", () => ({ default: { success: vi.fn(), error: vi.fn() 
 vi.mock("../services/programPricing.service", () => ({
   getAdminPricingModels: vi.fn(),
   updateAdminPricingModel: vi.fn(),
+  getPublicProgramPricing: vi.fn().mockResolvedValue({ success: true, data: [] }),
 }));
 vi.mock("../pages/admin/PricingManagement/components/PricingCard", () => ({
   default: ({ data, onEdit, onToggle }) => (
@@ -110,7 +111,7 @@ describe("PricingControls", () => {
 
   updateAdminPricingModel.mockResolvedValueOnce({});
 
-  fireEvent.click(screen.getByRole("button", { name: "Save section" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
   await waitFor(() => {
     expect(updateAdminPricingModel).toHaveBeenCalledWith(
@@ -156,7 +157,7 @@ describe("EditPricingModal", () => {
     fireEvent.change(inputs[0], { target: { value: "4999" } });
     fireEvent.change(inputs[1], { target: { value: "" } });
     fireEvent.change(screen.getByRole("combobox"), { target: { value: "Unlimited" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save section" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ pricePerJob: 4999, applicationsPerJob: "", applicationCapacity: "Unlimited" })));
     expect(onClose).toHaveBeenCalled();
   });
@@ -169,7 +170,7 @@ describe("EditPricingModal", () => {
     expect(textboxes.length).toBeGreaterThanOrEqual(2);
     fireEvent.change(textboxes[0], { target: { value: "New program" } });
     fireEvent.change(textboxes[1], { target: { value: "New details" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save section" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ programName: "New program", description: "New details" })));
 
     render(<EditPricingModal section={initialPricingData.freeJobPost} isOpen onClose={vi.fn()} onSave={vi.fn()} />);

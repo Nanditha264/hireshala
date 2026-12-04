@@ -5,6 +5,7 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 const mockNavigate = vi.fn();
 vi.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
+  useLocation: () => ({ pathname: "/recruiter/dashboard", search: "", state: null }),
 }));
 
 import FreePlanUsageCard from "../pages/recruiter/Dashboard/component/FreePlanUsageCard";

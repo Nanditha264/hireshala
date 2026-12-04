@@ -13,6 +13,7 @@ const MODULE_ALIASES = {
   "internship-list": "internship-posted-list",
   "job-management": "job-posted-list",
   jobs: "job-posted-list",
+  "selected-students": "job-posted-list",
   "premium-management": "premium-internship-program",
   "enrollment-management": "enroll-internship-program",
   "candidate-management": "student-account-status",

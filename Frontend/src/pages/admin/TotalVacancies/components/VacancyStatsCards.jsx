@@ -1,13 +1,21 @@
 import { memo } from "react";
 
-const VacancyStatsCards = ({ stats, activeCategory = "All", onSelectCategory }) => {
+const VacancyStatsCards = ({
+  stats,
+  totalSummary,
+  summaryLoading = false,
+  summaryError = "",
+  onRetrySummary,
+  activeCategory = "All",
+  onSelectCategory,
+}) => {
   const statItems = [
     {
       id: "total",
       categoryValue: "All",
       label: "Total Active Vacancies",
-      openings: stats?.totalOpenings ?? 55,
-      postings: stats?.totalVacancies ?? 13,
+      openings: totalSummary?.totalOpenings,
+      postings: totalSummary?.totalVacancies,
       isActive: !activeCategory || activeCategory === "All",
     },
     {
@@ -69,17 +77,39 @@ const VacancyStatsCards = ({ stats, activeCategory = "All", onSelectCategory }) 
           <p className="text-xs font-semibold text-[#64748B] select-none">
             {item.label}
           </p>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            <h3 className="text-2xl font-bold tracking-tight text-[#0F172A] leading-none">
-              {item.openings}
-            </h3>
-            <span className="text-[11px] font-medium text-[#64748B]">
-              openings
-            </span>
-            <span className="text-[11px] font-medium text-[#94A3B8]">
-              · {item.postings} {item.postings === 1 ? "vacancy" : "vacancies"}
-            </span>
-          </div>
+          {item.id === "total" && summaryLoading ? (
+            <p className="mt-2 text-xs text-[#64748B]" role="status">
+              Loading vacancy summary...
+            </p>
+          ) : item.id === "total" && summaryError ? (
+            <div className="mt-2 flex items-center gap-2">
+              <p className="text-xs text-red-600" role="alert">
+                {summaryError}
+              </p>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onRetrySummary?.();
+                }}
+                className="text-xs font-semibold text-[#2563EB] underline"
+              >
+                Retry
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1.5 flex items-baseline gap-1.5">
+              <h3 className="text-2xl font-bold tracking-tight text-[#0F172A] leading-none">
+                {item.openings}
+              </h3>
+              <span className="text-[11px] font-medium text-[#64748B]">
+                openings
+              </span>
+              <span className="text-[11px] font-medium text-[#94A3B8]">
+                · {item.postings} {item.postings === 1 ? "vacancy" : "vacancies"}
+              </span>
+            </div>
+          )}
         </div>
       ))}
     </div>

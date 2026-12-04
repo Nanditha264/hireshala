@@ -176,7 +176,7 @@ export default function EnrollInternshipProgram() {
   // Table state
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" });
   const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 10;
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   // Modal state
   const [selectedCandidate, setSelectedCandidate] = useState(null);
@@ -383,9 +383,15 @@ export default function EnrollInternshipProgram() {
     setStartDate("");
     setEndDate("");
     setTimeCycle("Oldest");
+    setRowsPerPage(5);
     setCurrentPage(1);
     setSortConfig({ key: null, direction: "asc" });
   }, []);
+
+  const handleRowsPerPageChange = useCallback((newSize) => {
+  setRowsPerPage(Number(newSize));
+  setCurrentPage(1);
+}, []);
 
   const handleExport = useCallback(() => {
     if (!sortedCandidates.length) {
@@ -465,6 +471,7 @@ export default function EnrollInternshipProgram() {
           totalItems={totalRecords}
           rowsPerPage={rowsPerPage}
           onPageChange={setCurrentPage}
+          onRowsPerPageChange={handleRowsPerPageChange}
           isLoading={isLoading}
         />
       </div>

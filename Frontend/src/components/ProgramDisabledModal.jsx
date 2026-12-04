@@ -1,4 +1,3 @@
-import React from "react";
 import { AlertCircle, X } from "lucide-react";
 import Modal from "./Common_ui/Modal/Modal";
 

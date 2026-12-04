@@ -62,4 +62,24 @@ describe("API and PrivateApi clients", () => {
       expect(PrivateApi.defaults.withCredentials).toBe(true);
     });
   });
+
+  describe("API response error interceptor", () => {
+    it("suppresses automatic toast for blob responses and shows toast for JSON responses", async () => {
+      const rejectedHandler = API.interceptors.response.handlers[0].rejected;
+
+      const blobError = { config: { responseType: "blob" } };
+      await expect(rejectedHandler(blobError)).rejects.toBe(blobError);
+      expect(mocks.handleError).toHaveBeenCalledWith(blobError, {
+        showToast: false,
+        logError: true,
+      });
+
+      const jsonError = { config: { responseType: "json" } };
+      await expect(rejectedHandler(jsonError)).rejects.toBe(jsonError);
+      expect(mocks.handleError).toHaveBeenCalledWith(jsonError, {
+        showToast: true,
+        logError: true,
+      });
+    });
+  });
 });

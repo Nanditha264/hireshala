@@ -14,9 +14,12 @@ export default function Pricing() {
   const freeServerPlan = serverPlans.find((p) => p.id === "free" || p.name?.toLowerCase() === "free");
   const starterServerPlan = serverPlans.find((p) => p.id === "starter" || p.name?.toLowerCase() === "starter");
 
-  const freePostsCount = freeJobPost?.jobPostsPerMonth ?? freeServerPlan?.postsPerMonth ?? 5;
+  const isFreeDisabled =
+    Boolean(quota?.isQuotaDisabled) || freeServerPlan?.postsPerMonth === 0;
+  const freePostsCount = freeServerPlan?.postsPerMonth ?? freeJobPost?.jobPostsPerMonth ?? 5;
   const freeDuration = freeJobPost?.postLiveDuration ?? freeServerPlan?.visibilityDays ?? 30;
-  const freeAppsCount = freeJobPost?.applicationsPerJob ?? freeServerPlan?.applicationsPerPost ?? 50;
+  const freeAppsCount = freeServerPlan?.applicationsPerPost ?? freeJobPost?.applicationsPerJob ?? 50;
+  const isFreeUnlimitedApps = String(freeAppsCount).toLowerCase() === "unlimited";
 
   let starterPrice = 2999;
   if (paidJobPost?.price != null) {
@@ -32,12 +35,14 @@ export default function Pricing() {
     () => [
       `${freePostsCount} job or internship posts per month`,
       `${freeDuration}-day visibility per post`,
-      `Up to ${freeAppsCount} applications per post`,
+      isFreeUnlimitedApps
+        ? "Unlimited applications per post"
+        : `Up to ${freeAppsCount} applications per post`,
       "Candidate profiles and applications",
       "Shortlisting and candidate status management",
       "Standard support",
     ],
-    [freePostsCount, freeDuration, freeAppsCount]
+    [freePostsCount, freeDuration, freeAppsCount, isFreeUnlimitedApps]
   );
 
   const starterFeatures = useMemo(
@@ -89,7 +94,7 @@ export default function Pricing() {
       },
       {
         feature: "Application limit",
-        free: `Up to ${freeAppsCount} per post`,
+        free: isFreeUnlimitedApps ? "Unlimited" : `Up to ${freeAppsCount} per post`,
         freeType: "text",
         freeClass: "text-slate-600 font-normal",
         starter: starterApps,
@@ -230,7 +235,13 @@ export default function Pricing() {
           <div>
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Free</h3>
-              <span className="text-xs text-slate-400 font-medium">Get started</span>
+              {isFreeDisabled ? (
+                <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                  Disabled
+                </span>
+              ) : (
+                <span className="text-xs text-slate-400 font-medium">Get started</span>
+              )}
             </div>
 
             <div className="flex items-baseline gap-1 mt-3">
@@ -260,12 +271,21 @@ export default function Pricing() {
           <div className="mt-6 pt-2">
             <button
               type="button"
+              disabled={isFreeDisabled}
               onClick={() => navigate("/recruiter/post-job", { state: { plan: "free" } })}
-              className="w-full py-2.5 rounded-xl border border-[#D0E2FF] text-[#1D61E7] font-semibold text-xs sm:text-sm hover:bg-blue-50/50 transition-all cursor-pointer text-center"
+              className={`w-full py-2.5 rounded-xl border font-semibold text-xs sm:text-sm transition-all text-center ${
+                isFreeDisabled
+                  ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                  : "border-[#D0E2FF] text-[#1D61E7] hover:bg-blue-50/50 cursor-pointer"
+              }`}
             >
-              Post Jobs Free
+              {isFreeDisabled ? "Free Posting Disabled" : "Post Jobs Free"}
             </button>
-            <p className="text-center text-[11px] text-slate-400 mt-2">No payment required</p>
+            <p className="text-center text-[11px] text-slate-400 mt-2">
+              {isFreeDisabled
+                ? quota?.disabledNote || "Disabled for your account by admin"
+                : "No payment required"}
+            </p>
           </div>
         </div>
 

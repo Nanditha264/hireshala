@@ -1,7 +1,9 @@
 import mongoose from "mongoose";
 import applicationRepository 
 from "../repositories/application.repository.js";
-import {Status} from "../models/application.model.js";
+import Application, { Status } from "../models/application.model.js";
+import PricingModel from "../../admin/content-management/models/pricing-model.model.js";
+import { getEffectiveRecruiterPlan } from "../../recruiter/helper/recruiterPlan.helper.js";
 import ApiError from "../../../utils/apiError.util.js";
 import * as JobRepository from "../../job/repositories/job.repository.js";
 import * as InternshipRepository from "../../internship/repositories/internship.repository.js";
@@ -14,6 +16,121 @@ import managedPaymentService from "../../managed-payment/services/managed-paymen
 import logger from "../../../config/logger.config.js";
 
 
+
+async function resolveOpenOpportunity(data) {
+  if (data.applicationType === "JOB") {
+    const openJob = data.jobId
+      ? await JobRepository.findPublicJobById(data.jobId)
+      : null;
+    const deadline = openJob?.applicationEndDate;
+
+    if (!openJob || (deadline && new Date(deadline).getTime() <= Date.now())) {
+      throw new ApiError(
+        400,
+        "This job is not accepting applications.",
+        "JOB_NOT_OPEN"
+      );
+    }
+    return openJob;
+  }
+
+  if (data.applicationType === "INTERNSHIP") {
+    const openInternship = data.internshipId
+      ? await InternshipRepository.getPublicInternshipById(data.internshipId)
+      : null;
+
+    if (!openInternship) {
+      throw new ApiError(
+        400,
+        "This internship is not accepting applications.",
+        "INTERNSHIP_NOT_OPEN"
+      );
+    }
+    return openInternship;
+  }
+
+  return null;
+}
+
+async function assertFreeApplicationLimitNotReached(
+  targetOpportunity,
+  applicationType
+) {
+  const skipCheck =
+    !targetOpportunity ||
+    targetOpportunity.isPaid ||
+    targetOpportunity.isManaged ||
+    targetOpportunity.plan === "PREMIUM" ||
+    targetOpportunity.postingPlan === "PREMIUM" ||
+    !targetOpportunity.recruiterId;
+
+  if (skipCheck) return;
+
+  const [recruiterDoc, freePricing] = await Promise.all([
+    Recruiter.findById(targetOpportunity.recruiterId)
+      .select("isAdminManaged planConfig")
+      .lean(),
+    PricingModel.findOne({ key: "FREE_JOB_POST" }).lean(),
+  ]);
+
+  if (!recruiterDoc || recruiterDoc.isAdminManaged) return;
+
+  const eff = getEffectiveRecruiterPlan(recruiterDoc, freePricing);
+  if (eff.isUnlimitedApplications) return;
+
+  // Fall back to global default cap if plan is Disabled/Expired so 0 is not treated as unlimited
+  const appLimit =
+    eff.applicationLimit > 0
+      ? eff.applicationLimit
+      : freePricing?.applicationsPerJob ?? 50;
+
+  if (appLimit <= 0) return;
+
+  const filter =
+    applicationType === "JOB"
+      ? { applicationType: "JOB", jobId: targetOpportunity._id }
+      : { applicationType: "INTERNSHIP", internshipId: targetOpportunity._id };
+  const existingAppCount = await Application.countDocuments(filter);
+  if (existingAppCount >= appLimit) {
+    throw new ApiError(
+      400,
+      "Application limit reached for this opportunity.",
+      "APPLICATION_LIMIT_REACHED"
+    );
+  }
+}
+
+function normalizeResumeData(data, candidateProfile) {
+  const resumeData =
+    data.resume ||
+    (data.resumeUrl ? { url: data.resumeUrl } : null) ||
+    candidateProfile?.resume ||
+    null;
+
+  if (typeof resumeData === "string") {
+    return {
+      url: resumeData.trim(),
+      fileName: "Resume Link",
+      fileType: "link",
+    };
+  }
+
+  if (
+    resumeData &&
+    typeof resumeData === "object" &&
+    (resumeData.url || resumeData.secureUrl)
+  ) {
+    const validUrl = (resumeData.url || resumeData.secureUrl).trim();
+    return {
+      ...resumeData,
+      url: validUrl,
+      fileName: resumeData.fileName || "Resume Link",
+      fileType: resumeData.fileType || "link",
+    };
+  }
+
+  return resumeData;
+}
 
 // Create Application
 const applyForOpportunity = async (
@@ -34,63 +151,21 @@ const applyForOpportunity = async (
     );
   }
 
-  // Jobs must be published and within their optional application deadline.
-  if (data.applicationType === "JOB") {
-    const openJob = data.jobId
-      ? await JobRepository.findPublicJobById(data.jobId)
-      : null;
-    const deadline = openJob?.applicationEndDate;
+  const targetOpportunity = await resolveOpenOpportunity(data);
+  await assertFreeApplicationLimitNotReached(
+    targetOpportunity,
+    data.applicationType
+  );
 
-    if (!openJob || (deadline && new Date(deadline).getTime() <= Date.now())) {
-      throw new ApiError(
-        400,
-        "This job is not accepting applications.",
-        "JOB_NOT_OPEN"
-      );
-    }
-  }
+  const existing = await applicationRepository.findExistingApplication({
+    candidateId,
+    applicationType: data.applicationType,
+    jobId: data.jobId,
+    internshipId: data.internshipId,
+  });
 
-  // Internships: only a published, active listing before its deadline can be applied to.
-  if (data.applicationType === "INTERNSHIP") {
-    const openInternship = data.internshipId
-      ? await InternshipRepository.getPublicInternshipById(data.internshipId)
-      : null;
-
-    if (!openInternship) {
-      throw new ApiError(
-        400,
-        "This internship is not accepting applications.",
-        "INTERNSHIP_NOT_OPEN"
-      );
-    }
-  }
-
-  const existing =
-    await applicationRepository
-      .findExistingApplication({
-
-        candidateId,
-
-        applicationType:
-          data.applicationType,
-
-        jobId:
-          data.jobId,
-
-        internshipId:
-          data.internshipId,
-
-      });
-
-
-
-  if(existing){
-
-    throw new ApiError(
-      400,
-      "Already applied for this opportunity"
-    );
-
+  if (existing) {
+    throw new ApiError(400, "Already applied for this opportunity");
   }
 
   // Managed (premium) opportunities need a verified application fee payment first
@@ -101,31 +176,15 @@ const applyForOpportunity = async (
     internshipId: data.internshipId,
   });
 
+  const resumeData = normalizeResumeData(data, candidateProfile);
 
-
-  let resumeData = data.resume || (data.resumeUrl ? { url: data.resumeUrl } : null) || candidateProfile?.resume || null;
-  if (typeof resumeData === "string") {
-    resumeData = { url: resumeData.trim(), fileName: "Resume Link", fileType: "link" };
-  } else if (resumeData && typeof resumeData === "object" && (resumeData.url || resumeData.secureUrl)) {
-    const validUrl = (resumeData.url || resumeData.secureUrl).trim();
-    resumeData = {
-      ...resumeData,
-      url: validUrl,
-      fileName: resumeData.fileName || "Resume Link",
-      fileType: resumeData.fileType || "link",
-    };
-  }
-
-  const application = await applicationRepository
-    .createApplication({
-
-      candidateId,
-
-      ...data,
-
-      ...(resumeData ? { resume: resumeData, resumeId: resumeData.url || resumeData._id || resumeData } : {}),
-
-    });
+  const application = await applicationRepository.createApplication({
+    candidateId,
+    ...data,
+    ...(resumeData
+      ? { resume: resumeData, resumeId: resumeData.url || resumeData._id || resumeData }
+      : {}),
+  });
 
   // Keep the internship's applicant counter in step (a failed counter must not fail the apply).
   if (application.applicationType === "INTERNSHIP" && application.internshipId) {

@@ -1,9 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Navigate } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, AlertCircle, RefreshCw } from "lucide-react";
 import apiClient from "../../../../utils/api";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import Loader from "../../../../components/Common_ui/Loader/Loader";
+
+const getVerificationErrorMessage = (err) => {
+  const status = err?.response?.status;
+  if (status === 401) {
+    return "Your session could not be verified. Please sign in again or retry verification.";
+  }
+  if (status === 404) {
+    return "Your candidate profile could not be found right now. Please retry verification.";
+  }
+  if (status === 503) {
+    return "Enrollment verification is temporarily unavailable. Please try again shortly.";
+  }
+  return "Could not verify your enrollment status. Please check your connection and try again.";
+};
 
 export default function InternshipEnrollmentDashboard() {
   const { internshipProgram } = useProgramPricing();
@@ -71,17 +86,40 @@ export default function InternshipEnrollmentDashboard() {
       return false;
     }
   });
+  const [isVerifyingEnrollment, setIsVerifyingEnrollment] = useState(
+    () => !isEnrolled
+  );
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [verificationError, setVerificationError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+  const isVerificationInFlightRef = useRef(false);
+
+  const handleRetryVerification = () => {
+    if (isVerificationInFlightRef.current) {
+      return;
+    }
+    isVerificationInFlightRef.current = true;
+    setVerificationError("");
+    setIsRetrying(true);
+    if (!isEnrolled) {
+      setIsVerifyingEnrollment(true);
+    }
+    setRetryCount((prev) => prev + 1);
+  };
 
   // Fetch live enrollment/quote if available
   useEffect(() => {
     let isMounted = true;
+    isVerificationInFlightRef.current = true;
+
     apiClient
       .get("/premium/internship-program/payment/quote")
       .then((res) => {
         if (!isMounted) return;
         const data = res?.data?.data;
-        if (data && data.alreadyPaid) {
+        if (data?.alreadyPaid === true) {
           setIsEnrolled(true);
+          setVerificationError("");
           try {
             localStorage.setItem("internshipProgramEnrolled", "true");
           } catch {
@@ -91,32 +129,75 @@ export default function InternshipEnrollmentDashboard() {
             ...prev,
             fee: data.amount ? `₹${Number(data.amount).toLocaleString("en-IN")} · Paid` : prev.fee,
           }));
-        } else if (data && data.alreadyPaid === false) {
+        } else if (data?.alreadyPaid === false) {
           setIsEnrolled(false);
+          setVerificationError("");
           try {
             localStorage.removeItem("internshipProgramEnrolled");
             localStorage.removeItem("internshipEnrollment");
           } catch {
             // Ignore storage errors
           }
+        } else {
+          setVerificationError(
+            "Unable to verify your enrollment status right now. Please try again."
+          );
         }
+        isVerificationInFlightRef.current = false;
+        setIsRetrying(false);
+        setIsVerifyingEnrollment(false);
       })
       .catch((err) => {
-        if (err?.response?.status === 404 || err?.response?.status === 401) {
-          setIsEnrolled(false);
-          try {
-            localStorage.removeItem("internshipProgramEnrolled");
-            localStorage.removeItem("internshipEnrollment");
-          } catch {
-            // Ignore storage errors
-          }
-        }
+        if (!isMounted) return;
+        setVerificationError(getVerificationErrorMessage(err));
+        isVerificationInFlightRef.current = false;
+        setIsRetrying(false);
+        setIsVerifyingEnrollment(false);
       });
 
     return () => {
       isMounted = false;
+      isVerificationInFlightRef.current = false;
     };
-  }, []);
+  }, [retryCount]);
+
+  if (isVerifyingEnrollment) {
+    return (
+      <div className="w-full min-h-[60vh] flex items-center justify-center">
+        <Loader showText text="Verifying enrollment..." />
+      </div>
+    );
+  }
+
+  if (!isEnrolled && verificationError) {
+    return (
+      <div className="w-full min-h-[60vh] bg-[#F8FAFD] px-4 py-10 flex items-center justify-center font-['Inter',sans-serif]">
+        <div
+          role="alert"
+          className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-6 text-center shadow-2xs space-y-4"
+        >
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-lg font-bold text-slate-900">
+              Unable to Verify Enrollment
+            </h2>
+            <p className="text-sm text-slate-600">{verificationError}</p>
+          </div>
+          <button
+            type="button"
+            disabled={isRetrying}
+            onClick={handleRetryVerification}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0052CC] hover:bg-[#0041a8] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <RefreshCw className={`h-4 w-4 ${isRetrying ? "animate-spin" : ""}`} />
+            <span>{isRetrying ? "Retrying..." : "Retry"}</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // If not enrolled, do not show enrollment dashboard — redirect to program page
   if (!isEnrolled) {
@@ -162,6 +243,27 @@ export default function InternshipEnrollmentDashboard() {
           <Check className="h-4 w-4 shrink-0 text-emerald-600 stroke-[2.5]" />
           <span>Payment successful! Your internship enrollment is confirmed.</span>
         </div>
+
+        {verificationError && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-medium text-amber-900"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+              <span>{verificationError}</span>
+            </div>
+            <button
+              type="button"
+              disabled={isRetrying}
+              onClick={handleRetryVerification}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-900 hover:bg-amber-100 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRetrying ? "animate-spin" : ""}`} />
+              <span>{isRetrying ? "Retrying..." : "Retry"}</span>
+            </button>
+          </div>
+        )}
 
         {/* ========================================================
             CARD 1: SELECTION STATUS

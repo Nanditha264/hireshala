@@ -1,4 +1,4 @@
-import { SELECTION_TABS } from "../data/mockSelectionData";
+import { SELECTION_TABS } from "../data/selectionConstants";
 
 export default function SelectionTrackerTabs({ activeTab, onTabChange }) {
   return (

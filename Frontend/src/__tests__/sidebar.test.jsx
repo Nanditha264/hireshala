@@ -8,7 +8,6 @@ vi.mock("../utils/helper/tokenStorage", () => ({
 }));
 vi.mock("../components/ProgramDisabledModal", () => ({ default: () => null }));
 
-import { tokenStorage } from "../utils/helper/tokenStorage";
 import PostLoginSidebar from "../pages/Candidate/Dashboard/component/PostLoginSidebar";
 
 Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn() }, configurable: true });

@@ -6,7 +6,6 @@ import CommonPagination from "../../../components/admin/common/CommonPagination"
 import {
   getCareerDashboardData,
   createSupportTicket,
-  completeSupportTicket,
 } from "../../../services/candidate/careerGuidanceApi";
 
 export default function CareerSupportDashboard() {
@@ -146,22 +145,6 @@ export default function CareerSupportDashboard() {
       <span className="text-xs font-medium text-slate-400">{message}</span>
     );
   }
-
-  // ================= MARK TICKET AS COMPLETED =================
-  const handleMarkCompleted = async () => {
-    if (!activeTicket) return;
-
-    try {
-      const response = await completeSupportTicket(activeTicket.ticketId);
-      if (!response.success) {
-        throw new Error(response.message || "Could not complete the session.");
-      }
-      setReloadCount((count) => count + 1);
-      toast.success("Session completed and recorded in history!");
-    } catch (error) {
-      toast.error(error.message || "Could not complete the session.");
-    }
-  };
 
   // ================= SUBMIT NEW TICKET =================
   const handleCreateTicket = async (e) => {
@@ -420,20 +403,11 @@ export default function CareerSupportDashboard() {
                 </strong>
                 {activeTicket.summary}
               </p>
-
               <div className="mt-5 flex flex-col items-start justify-between gap-3 border-t border-[#FEEBA4] pt-4 sm:flex-row sm:items-center">
                 <span className="text-xs text-slate-500">
                   You can raise another ticket once this ticket is marked
                   Completed.
                 </span>
-
-                <button
-                  type="button"
-                  onClick={handleMarkCompleted}
-                  className="cursor-pointer rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-semibold text-amber-900 shadow-2xs transition-all hover:bg-amber-50 active:scale-95"
-                >
-                  Mark as Completed 
-                </button>
               </div>
             </div>
           ) : (

@@ -6,18 +6,34 @@ import {
   getStatsService,
   getPaymentSummaryService,
   getPaymentTrendsService,
+  getPaymentAnalyticsService,
   getPaymentsService,
   getPaymentByIdService,
   exportPaymentsCsvService,
-  downloadReceiptService
+  downloadReceiptService,
 } from "../services/payment-management.service.js";
+import { normalizePaymentStatus } from "../utils/payment-management.utils.js";
+
+const OFFLINE_ID_REGEX = /^lp_[0-9a-fA-F]{24}_[0-9a-fA-F]{24}$/;
+
+const assertValidPaymentId = (id) => {
+  if (!id) {
+    throw new ApiError(400, "Payment ID is required.");
+  }
+  if (!mongoose.Types.ObjectId.isValid(id) && !OFFLINE_ID_REGEX.test(id)) {
+    throw new ApiError(400, "Invalid payment ID format.");
+  }
+};
 
 /**
  * GET /api/v1/admin/payments/stats
- * Fetch aggregate statistics for payment metrics
  */
 export const getStats = asyncHandler(async (req, res) => {
-  const stats = await getStatsService();
+  const { service, moduleType } = req.query;
+  const stats = await getStatsService({
+    service: service?.trim(),
+    moduleType: moduleType?.trim(),
+  });
   return res.status(200).json(
     new ApiResponse(200, stats, "Payment dashboard stats fetched successfully.")
   );
@@ -25,7 +41,6 @@ export const getStats = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/v1/admin/payments/summary
- * Fetch summary KPI metrics
  */
 export const getPaymentSummaryController = asyncHandler(async (req, res) => {
   const summary = await getPaymentSummaryService();
@@ -36,22 +51,56 @@ export const getPaymentSummaryController = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/v1/admin/payments/trends
- * Fetch revenue trends aggregated by month
  */
 export const getPaymentTrendsController = asyncHandler(async (req, res) => {
-  const months = req.query.months ? Number(req.query.months) : 6;
-  const trends = await getPaymentTrendsService(months);
+  const { period = "week", service, moduleType } = req.query;
+  const trends = await getPaymentTrendsService({
+    period: period?.trim(),
+    service: service?.trim(),
+    moduleType: moduleType?.trim(),
+  });
   return res.status(200).json(
     new ApiResponse(200, trends, "Payment trends fetched successfully.")
   );
 });
 
 /**
+ * GET /api/v1/admin/payments/analytics
+ */
+export const getPaymentAnalyticsController = asyncHandler(async (req, res) => {
+  const {
+    trendPeriod = "week",
+    revenuePeriod = "year",
+    service,
+    moduleType,
+  } = req.query;
+
+  const analytics = await getPaymentAnalyticsService({
+    trendPeriod: trendPeriod?.trim(),
+    revenuePeriod: revenuePeriod?.trim(),
+    service: service?.trim(),
+    moduleType: moduleType?.trim(),
+  });
+
+  return res.status(200).json(
+    new ApiResponse(200, analytics, "Payment analytics fetched successfully.")
+  );
+});
+
+/**
  * GET /api/v1/admin/payments
- * Query paginated list of transactions
  */
 export const getPaymentsController = asyncHandler(async (req, res) => {
-  let { search, status, moduleType, startDate, endDate, page = 1, limit = 10 } = req.query;
+  let {
+    search,
+    status,
+    service,
+    moduleType,
+    startDate,
+    endDate,
+    page = 1,
+    limit = 10,
+  } = req.query;
 
   page = Number(page);
   limit = Number(limit);
@@ -60,26 +109,28 @@ export const getPaymentsController = asyncHandler(async (req, res) => {
     throw new ApiError(400, "Page must be a positive integer.");
   }
 
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    throw new ApiError(400, "Limit must be a positive integer between 1 and 100.");
+  if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+    throw new ApiError(400, "Limit must be a positive integer between 1 and 200.");
   }
 
-  const allowedStatuses = ["SUCCESS", "FAILED", "PENDING"];
-  if (status) {
-    const upperStatus = status.toUpperCase();
-    if (!allowedStatuses.includes(upperStatus)) {
-      throw new ApiError(400, "Invalid payment status filter. Must be SUCCESS, FAILED, or PENDING.");
-    }
+  const canonicalStatus = normalizePaymentStatus(status);
+  if (
+    status &&
+    !["all", "all payments"].includes(String(status).trim().toLowerCase()) &&
+    !["SUCCESS", "FAILED", "PENDING"].includes(canonicalStatus)
+  ) {
+    throw new ApiError(400, "Invalid payment status filter. Must be SUCCESS, FAILED, or PENDING.");
   }
 
   const data = await getPaymentsService({
     search: search?.trim(),
-    status: status?.trim(),
+    status: canonicalStatus,
+    service: service?.trim(),
     moduleType: moduleType?.trim(),
     startDate: startDate?.trim(),
     endDate: endDate?.trim(),
     page,
-    limit
+    limit,
   });
 
   return res.status(200).json(
@@ -89,18 +140,10 @@ export const getPaymentsController = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/v1/admin/payments/:id
- * Fetch individual transaction details
  */
 export const getPaymentByIdController = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  
-  if (!id) {
-    throw new ApiError(400, "Payment ID is required.");
-  }
-
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new ApiError(400, "Invalid payment ID format.");
-  }
+  assertValidPaymentId(id);
 
   const payment = await getPaymentByIdService(id);
   return res.status(200).json(
@@ -110,10 +153,9 @@ export const getPaymentByIdController = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/v1/admin/payments/export
- * Export filtered transactions as CSV attachment
  */
 export const exportPaymentsController = asyncHandler(async (req, res) => {
-  const { search, status, moduleType, startDate, endDate } = req.query;
+  const { search, status, service, moduleType, startDate, endDate } = req.query;
 
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader(
@@ -124,10 +166,11 @@ export const exportPaymentsController = asyncHandler(async (req, res) => {
   await exportPaymentsCsvService({
     search: search?.trim(),
     status: status?.trim(),
+    service: service?.trim(),
     moduleType: moduleType?.trim(),
     startDate: startDate?.trim(),
     endDate: endDate?.trim(),
-    writable: res
+    writable: res,
   });
 
   return res.end();
@@ -135,22 +178,14 @@ export const exportPaymentsController = asyncHandler(async (req, res) => {
 
 /**
  * GET /api/v1/admin/payments/:id/download
- * Generate transaction receipt as a text file download
  */
 export const downloadReceiptController = asyncHandler(async (req, res) => {
   const { id } = req.params;
-
-  if (!id) {
-    throw new ApiError(400, "Payment ID is required.");
-  }
-
-  if (!mongoose.Types.ObjectId.isValid(id)) {
-    throw new ApiError(400, "Invalid payment ID format.");
-  }
+  assertValidPaymentId(id);
 
   const receiptContent = await downloadReceiptService(id);
 
-  res.setHeader("Content-Type", "text/plain");
+  res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader(
     "Content-Disposition",
     `attachment; filename=receipt_${id}.txt`

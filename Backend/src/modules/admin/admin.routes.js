@@ -31,6 +31,8 @@ import industryPartnerRouter from "./industry-partner-management/index.js";
 import subscriptionManagementRouter from "./subscription-management/index.js";
 import managerRoutes from "./hrmanager-management/routes/manager.routes.js";
 import premiumOpportunitiesRoutes from "./premium-opportunities/premium-opportunities.routes.js";
+import vacanciesRoutes from "./vacancies/routes/vacancies.routes.js";
+import selectedStudentsRoutes from "./selected-students/selected-students.routes.js";
 
 const router = express.Router();
 
@@ -210,6 +212,18 @@ router.use("/premium-opportunities",
   authMiddleware,
   requireAdminModulePermission("job-posted-list"),
   premiumOpportunitiesRoutes
+);
+
+router.use("/vacancies",
+  authMiddleware,
+  adminMiddleware,
+  vacanciesRoutes
+);
+
+router.use("/selected-students",
+  authMiddleware,
+  requireAdminModulePermission("job-posted-list"),
+  selectedStudentsRoutes
 );
 
 export default router;

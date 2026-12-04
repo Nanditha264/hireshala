@@ -22,6 +22,7 @@ const PremiumJobManagerManagement = lazy(() => import("../pages/admin/PremiumJob
 const PremiumOpportunities = lazy(() => import("../pages/admin/PremiumOpportunities/PremiumOpportunities"));
 const TotalVacancies = lazy(() => import("../pages/admin/TotalVacancies/TotalVacancies"));
 const RecruiterAccounts = lazy(() => import("../pages/admin/RecruiterAccounts/RecruiterAccounts"));
+const RecruiterPlanManagement = lazy(() => import("../pages/admin/RecruiterPlanManagement/RecruiterPlanManagement"));
 const PostedJobs = lazy(() => import("../pages/admin/PostedJobs/PostedJobs"));
 const PostedInternships = lazy(() => import("../pages/admin/PostedInternships/PostedInternships"));
 const UnderReview = lazy(() => import("../pages/admin/UnderReview/UnderReview"));
@@ -35,7 +36,6 @@ const Settings = lazy(() => import("../pages/admin/Settings/Settings"));
 const RecruiterManagement = lazy(() => import("../pages/admin/RecruiterManagement/RecruiterManagement"));
 const Refund = lazy(() => import("../pages/admin/Dashboard/refund/Refund"));
 const MyProfile = lazy(() => import("../pages/admin/MyProfile/MyProfile"));
-const ManagerDashboard = lazy(() => import("../pages/hrmanagerportal/ManagerDashboard"));
 
 const withSuspense = (element) => (
   <Suspense fallback={<Loader />}>{element}</Suspense>
@@ -87,6 +87,7 @@ const AdminRouter = () => {
           {/* Recruiter Management */}
           <Route path="total-vacancies" element={withSuspense(<TotalVacancies />)} />
           <Route path="recruiter-accounts" element={withSuspense(<RecruiterAccounts />)} />
+          <Route path="recruiter-plan-management" element={withSuspense(<RecruiterPlanManagement />)} />
           <Route path="posted-jobs" element={withSuspense(<PostedJobs />)} />
           <Route path="posted-internships" element={withSuspense(<PostedInternships />)} />
 
@@ -109,9 +110,9 @@ const AdminRouter = () => {
           <Route path="settings" element={withSuspense(<Settings />)} />
           <Route path="profile" element={withSuspense(<MyProfile />)} />
           <Route path="recruiter-account-management" element={withSuspense(<RecruiterManagement />)} />
-          <Route path="hr-manager" element={withSuspense(<ManagerDashboard />)} />
 
           {/* Legacy Route Redirects */}
+          <Route path="hr-manager" element={<Navigate to="/premium-job-manager" replace />} />
           <Route path="total-sub-admin" element={<Navigate to="/admin/sub-admin-management" replace />} />
         </Route>
       </Route>

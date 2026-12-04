@@ -1,9 +1,6 @@
 import { memo } from "react";
 import { AdminFilterTabs, AdminStatsGrid } from "../../../../components/admin/common";
-import {
-  paymentKpiStats,
-  serviceFilters,
-} from "../data/mockPaymentData";
+import { EMPTY_KPI_STATS, SERVICE_FILTERS } from "../data/paymentHelpers";
 
 const CARD_STYLES = {
   total_collected: "text-blue-600",
@@ -13,47 +10,49 @@ const CARD_STYLES = {
 };
 
 const PaymentStatsCards = ({
-  stats = paymentKpiStats,
+  stats = EMPTY_KPI_STATS,
+  isLoading = false,
   selectedService = "All",
   onSelectService,
 }) => {
+  const safeStats = stats || EMPTY_KPI_STATS;
+  const displayVal = (v) => (isLoading ? "..." : v ?? "0");
+
   const cards = [
     {
       id: "total_collected",
       title: "Total Collected",
-      value: stats.totalCollected,
+      value: isLoading ? "..." : safeStats.totalCollected || "₹0",
       valColor: CARD_STYLES.total_collected,
     },
     {
       id: "successful_payments",
       title: "Successful Payments",
-      value: stats.successfulPayments,
+      value: displayVal(safeStats.successfulPayments),
       valColor: CARD_STYLES.successful_payments,
     },
     {
       id: "todays_collection",
       title: "Today's Collection",
-      value: stats.todaysCollection,
+      value: isLoading ? "..." : safeStats.todaysCollection || "₹0",
       valColor: CARD_STYLES.todays_collection,
     },
     {
       id: "this_month",
       title: "This Month",
-      value: stats.thisMonth,
+      value: isLoading ? "..." : safeStats.thisMonth || "₹0",
       valColor: CARD_STYLES.this_month,
     },
   ];
 
   return (
     <div className="space-y-4 font-['Inter',sans-serif]">
-      {/* Service Filter Pills */}
       <AdminFilterTabs
-        tabs={serviceFilters}
+        tabs={SERVICE_FILTERS}
         activeTab={selectedService}
         onTabChange={onSelectService}
       />
 
-      {/* Top 4 KPI Summary Stat Cards */}
       <AdminStatsGrid
         stats={cards}
         columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"

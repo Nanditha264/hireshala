@@ -2,6 +2,46 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { getRecruiterBasePath } from "../../../../utils/helper/recruiterBasePath";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
+function getBadgeMeta(isQuotaDisabled, planType) {
+  if (!isQuotaDisabled) {
+    return { badgeText: "Active", badgeClass: "bg-emerald-50 text-emerald-700" };
+  }
+  const badgeText = planType === "Disabled" ? "Disabled" : "Paused";
+  return { badgeText, badgeClass: "bg-rose-50 text-rose-700" };
+}
+
+function getRemainingLabel(total, remaining) {
+  if (total <= 0) return "Unknown";
+  return remaining > 0 ? `${remaining} remaining` : "Limit reached";
+}
+
+function QuotaUsageSubtitle({ isQuotaDisabled, disabledNote, total, used, remaining }) {
+  if (isQuotaDisabled) {
+    return (
+      <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+        <span className="font-medium text-rose-600">
+          {disabledNote || "Free job posting is currently disabled for your account"}
+        </span>
+      </p>
+    );
+  }
+
+  const usageText =
+    total > 0
+      ? `${used} of ${total} free posts used this month`
+      : "Monthly quota unavailable";
+
+  return (
+    <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
+      <span>{usageText}</span>
+      <span className="text-slate-300">·</span>
+      <span className={`font-medium ${remaining > 0 ? "text-emerald-600" : "text-rose-600"}`}>
+        {getRemainingLabel(total, remaining)}
+      </span>
+    </p>
+  );
+}
+
 /**
  * FreePlanUsageCard component
  * Clean, professional, and attractive usage card matching Hireshala portal theme.
@@ -10,6 +50,9 @@ const FreePlanUsageCard = ({
   used = 0,
   total = 0,
   paidPrice = null,
+  planType = "Default",
+  isQuotaDisabled = false,
+  disabledNote = "",
   onPaidPostClick,
 }) => {
   const navigate = useNavigate();
@@ -19,13 +62,15 @@ const FreePlanUsageCard = ({
   const handleAction = () => {
     if (onPaidPostClick) {
       onPaidPostClick();
-    } else {
-      void navigate(`${basePath}/post-job`, { state: { plan: "starter" } });
+      return;
     }
+    void navigate(`${basePath}/post-job`, { state: { plan: "starter" } });
   };
 
   const percentage = total > 0 ? Math.min(100, Math.max(0, Math.round((used / total) * 100))) : 0;
   const remaining = Math.max(0, total - used);
+  const planTitle = planType === "Custom" ? "Custom Plan" : "Free Plan";
+  const { badgeText, badgeClass } = getBadgeMeta(isQuotaDisabled, planType);
 
   return (
     <div className="w-full bg-white rounded-xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-xs transition-all duration-200">
@@ -36,19 +81,19 @@ const FreePlanUsageCard = ({
               <Sparkles size={12} className="text-blue-600" />
             </div>
             <h3 className="text-sm font-semibold text-slate-900 leading-tight">
-              Free Plan
+              {planTitle}
             </h3>
-            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-              Active
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${badgeClass}`}>
+              {badgeText}
             </span>
           </div>
-          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
-            <span>{total > 0 ? `${used} of ${total} free posts used this month` : "Monthly quota unavailable"}</span>
-            <span className="text-slate-300">·</span>
-            <span className={`font-medium ${remaining > 0 ? "text-emerald-600" : "text-rose-600"}`}>
-              {total > 0 ? (remaining > 0 ? `${remaining} remaining` : "Limit reached") : "Unknown"}
-            </span>
-          </p>
+          <QuotaUsageSubtitle
+            isQuotaDisabled={isQuotaDisabled}
+            disabledNote={disabledNote}
+            total={total}
+            used={used}
+            remaining={remaining}
+          />
         </div>
 
         <button

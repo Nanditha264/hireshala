@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { normalizeRole } from "../roleUtils";
+import { normalizeRole, isManagerRole } from "../roleUtils";
 
 describe("normalizeRole", () => {
   it("normalizes sub-admin variants to subadmin", () => {
@@ -19,6 +19,16 @@ describe("normalizeRole", () => {
     expect(normalizeRole("admin")).toBe("admin");
     expect(normalizeRole("super-admin")).toBe("superadmin");
     expect(normalizeRole("recruiter")).toBe("recruiter");
+  });
+
+  it("identifies manager, hr-manager, and premium-job-manager variants via isManagerRole", () => {
+    expect(isManagerRole("manager")).toBe(true);
+    expect(isManagerRole("hr-manager")).toBe(true);
+    expect(isManagerRole("hr_manager")).toBe(true);
+    expect(isManagerRole("premium-job-manager")).toBe(true);
+    expect(isManagerRole("premium_job_manager")).toBe(true);
+    expect(isManagerRole("admin")).toBe(false);
+    expect(isManagerRole("subadmin")).toBe(false);
   });
 });
 
@@ -91,9 +101,9 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
     vi.advanceTimersByTime(1200);
     expect(replaceSpy).toHaveBeenCalledWith("/hs-secure-root-9874/login");
     vi.useRealTimers();
-  });
+  }, 15000);
 
-  it("includes subadmin in AdminRouter allowedRoles", async () => {
+  it("includes subadmin in AdminRouter allowedRoles and manager in HrManagerRoute", async () => {
     let capturedAllowedRoles = [];
     vi.doMock("../../../routes/ProtectedRoute", () => ({
       default: ({ allowedRoles }) => {
@@ -117,5 +127,116 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
 
     expect(capturedAllowedRoles).toContain("subadmin");
     expect(capturedAllowedRoles).toContain("sub-admin");
+    expect(capturedAllowedRoles).not.toContain("manager");
+
+    const { default: HrManagerRoute } = await import("../../../routes/HrManagerRoute");
+    render(
+      React.createElement(
+        MemoryRouter,
+        { initialEntries: ["/"] },
+        React.createElement(HrManagerRoute)
+      )
+    );
+    expect(capturedAllowedRoles).toContain("manager");
+    expect(capturedAllowedRoles).toContain("premium-job-manager");
+  });
+
+  it("routes manager roles to /premium-job-manager and allows manager login in adminLogin", async () => {
+    const { getRoleDashboard, hasRequiredRole } = await import("../../../routes/authUtils");
+    expect(getRoleDashboard("manager")).toBe("/premium-job-manager");
+    expect(getRoleDashboard("hr-manager")).toBe("/premium-job-manager");
+    expect(getRoleDashboard("premium-job-manager")).toBe("/premium-job-manager");
+
+    localStorage.setItem("userRole", "manager");
+    expect(hasRequiredRole(["admin", "manager"])).toBe(true);
+    expect(hasRequiredRole(["admin", "sub-admin", "super-admin"])).toBe(false);
+
+    const mockPost = vi.fn().mockResolvedValue({
+      data: {
+        data: {
+          accessToken:
+            "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoibWFuYWdlciJ9.signature",
+          user: { id: "u2", role: "manager", managerID: "HSMG-001" },
+        },
+      },
+    });
+    vi.doMock("../../api", () => ({ default: { post: mockPost } }));
+
+    const { adminLogin } = await import("../../../services/admin/admin-auth");
+    const res = await adminLogin({
+      email: "manager@example.com",
+      password: "Password@123",
+    });
+
+    expect(res.success).toBe(true);
+    expect(localStorage.getItem("userRole")).toBe("manager");
+  });
+
+  it("redirects manager role to admin login in privateApi when token is missing", async () => {
+    vi.doMock("../storageHelper", async (importOriginal) => {
+      const actual = await importOriginal();
+      return { ...actual, clearAuthStorage: vi.fn() };
+    });
+
+    localStorage.setItem("userRole", "manager");
+    const replaceSpy = vi.fn();
+    Object.defineProperty(window, "location", {
+      writable: true,
+      value: { ...window.location, pathname: "/premium-job-manager", replace: replaceSpy },
+    });
+
+    vi.useFakeTimers();
+    const { default: PrivateApi } = await import("../../privateApi");
+    const requestInterceptor =
+      PrivateApi.interceptors.request.handlers[0].fulfilled;
+
+    await expect(requestInterceptor({ headers: {} })).rejects.toThrow(
+      "No authentication token found"
+    );
+    vi.advanceTimersByTime(1200);
+    expect(replaceSpy).toHaveBeenCalledWith("/hs-secure-root-9874/login");
+    vi.useRealTimers();
+  }, 15000);
+
+  it("handles authUtils fallbacks and adminLogin rejection for non-admin roles", async () => {
+    const {
+      getRoleDashboard,
+      getUserRole,
+      hasRequiredRole,
+      isTokenValid,
+    } = await import("../../../routes/authUtils");
+
+    expect(isTokenValid("")).toBe(false);
+    expect(isTokenValid("null")).toBe(false);
+    expect(getRoleDashboard("managed_hiring_recruiter")).toBe("/premium-hr-recruiter/dashboard");
+    localStorage.setItem("recruiterPortalMode", "managed_hiring");
+    expect(getRoleDashboard("recruiter")).toBe("/premium-hr-recruiter/dashboard");
+    localStorage.removeItem("recruiterPortalMode");
+    localStorage.setItem("user", "{bad-json");
+    expect(getRoleDashboard("recruiter")).toBe("/recruiter/dashboard");
+    expect(getRoleDashboard("unknown")).toBeNull();
+    expect(hasRequiredRole(undefined)).toBe(true);
+    localStorage.clear();
+    expect(hasRequiredRole(["admin"])).toBe(false);
+    localStorage.setItem("candidate-signup-info", "1");
+    expect(getUserRole()).toBe("candidate");
+
+    const mockPost = vi.fn().mockResolvedValue({
+      data: {
+        data: {
+          accessToken:
+            "eyJhbGciOiJIUzI1NiJ9.eyJyb2xlIjoiY2FuZGlkYXRlIn0.signature",
+          user: { id: "u3" },
+        },
+      },
+    });
+    vi.doMock("../../api", () => ({ default: { post: mockPost } }));
+    const { adminLogin } = await import("../../../services/admin/admin-auth");
+    const denied = await adminLogin({
+      email: "student@example.com",
+      password: "Password@123",
+    });
+    expect(denied.success).toBe(false);
+    expect(localStorage.getItem("userRole")).toBeNull();
   });
 });

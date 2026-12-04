@@ -8,7 +8,10 @@ import {
   assertCanPostOpportunity,
   RECRUITER_COMPLETION_FIELDS,
 } from "../../recruiter/helper/profileCompletion.helper.js";
-import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
+import {
+  recordDeletedOpportunity,
+  getDeletedThisMonthCount,
+} from "../../recruiter/services/deletedOpportunities.service.js";
 import {
   isManagedHiringRecruiter,
   enforceManagedHiringHrAccess,
@@ -75,6 +78,8 @@ export const RECRUITER_POSTING_SELECT = [
   "managedHiringHrId",
   "companyEmail",
   "personalEmail",
+  "planConfig",
+  "deletedOpportunities",
   ...RECRUITER_COMPLETION_FIELDS.flatMap(({ keys }) => keys),
 ]
   .filter((field, index, all) => all.indexOf(field) === index)
@@ -164,6 +169,88 @@ export const getPublicInternshipByIdService = async (internshipId) => {
 /*                          Create Internship                                 */
 /* -------------------------------------------------------------------------- */
 
+async function enforceFreeMonthlyInternshipQuota(recruiter) {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0,
+    23,
+    59,
+    59,
+    999
+  );
+  const Job = (await import("../../job/models/job.model.js")).default;
+  const PricingModel = (
+    await import("../../admin/content-management/models/pricing-model.model.js")
+  ).default;
+  const { assertMonthlyFreeLimitNotReached } = await import(
+    "../../recruiter/helper/recruiterPlan.helper.js"
+  );
+
+  const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
+    PricingModel.findOne({ key: "FREE_JOB_POST" }),
+    Job.countDocuments({
+      recruiterId: recruiter._id,
+      createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      plan: { $ne: "PREMIUM" },
+      isPaid: { $ne: true },
+      status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
+    }),
+    Internship.countDocuments({
+      recruiterId: recruiter._id,
+      createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      plan: { $ne: "PREMIUM" },
+      isPaid: { $ne: true },
+      status: {
+        $nin: [INTERNSHIP_STATUS.PENDING_PAYMENT, INTERNSHIP_STATUS.DRAFT],
+      },
+    }),
+  ]);
+
+  await assertMonthlyFreeLimitNotReached({
+    recruiter,
+    freePricing,
+    usedCount:
+      jobsThisMonth +
+      internshipsThisMonth +
+      getDeletedThisMonthCount(recruiter, now),
+  });
+}
+
+async function resolveInternshipStatus(
+  internshipData,
+  recruiter,
+  isAdminManaged
+) {
+  const isStarterPlan =
+    String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+    String(internshipData.plan || "").toUpperCase() === "PREMIUM";
+  const publishedOrReview = isAdminManaged
+    ? INTERNSHIP_STATUS.PUBLISHED
+    : INTERNSHIP_STATUS.UNDER_REVIEW;
+
+  if (isStarterPlan) {
+    if (!internshipData.isPaid) {
+      return internshipData.status === INTERNSHIP_STATUS.DRAFT
+        ? INTERNSHIP_STATUS.DRAFT
+        : INTERNSHIP_STATUS.PENDING_PAYMENT;
+    }
+    return publishedOrReview;
+  }
+
+  if (internshipData.status === INTERNSHIP_STATUS.DRAFT) {
+    return INTERNSHIP_STATUS.DRAFT;
+  }
+
+  if (!isAdminManaged) {
+    await enforceFreeMonthlyInternshipQuota(recruiter);
+  }
+
+  return publishedOrReview;
+}
+
 export const createInternshipService = async (
   internshipData,
   user,
@@ -197,70 +284,12 @@ export const createInternshipService = async (
     // queue — their internships go straight to PUBLISHED immediately.
     const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
-    const isStarterPlan =
-      String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
-      String(internshipData.plan || "").toUpperCase() === "PREMIUM";
-
-    let resolvedStatus;
-    let isPaid = Boolean(internshipData.isPaid);
-
-    if (isStarterPlan) {
-      if (!isPaid) {
-        resolvedStatus =
-          internshipData.status === INTERNSHIP_STATUS.DRAFT
-            ? INTERNSHIP_STATUS.DRAFT
-            : INTERNSHIP_STATUS.PENDING_PAYMENT;
-      } else {
-        resolvedStatus = isAdminManaged
-          ? INTERNSHIP_STATUS.PUBLISHED
-          : INTERNSHIP_STATUS.UNDER_REVIEW;
-      }
-    } else {
-      if (internshipData.status === INTERNSHIP_STATUS.DRAFT) {
-        resolvedStatus = INTERNSHIP_STATUS.DRAFT;
-      } else {
-        // Enforce monthly free limit for non-draft free posts
-        if (!isAdminManaged) {
-          const now = new Date();
-          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-          const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-          const Job = (await import("../../job/models/job.model.js")).default;
-          const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
-
-          const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
-            PricingModel.findOne({ key: "FREE_JOB_POST" }),
-            Job.countDocuments({
-              recruiterId: recruiter._id,
-              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-              plan: { $ne: "PREMIUM" },
-              isPaid: { $ne: true },
-              status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
-            }),
-            Internship.countDocuments({
-              recruiterId: recruiter._id,
-              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-              plan: { $ne: "PREMIUM" },
-              isPaid: { $ne: true },
-              status: { $nin: [INTERNSHIP_STATUS.PENDING_PAYMENT, INTERNSHIP_STATUS.DRAFT] },
-            }),
-          ]);
-
-          const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
-          const usedCount = jobsThisMonth + internshipsThisMonth;
-
-          if (usedCount >= freeLimit) {
-            throw new ApiError(
-              403,
-              `Monthly free posting limit reached (${freeLimit}/${freeLimit}). Please choose the Starter plan to post this opportunity.`
-            );
-          }
-        }
-
-        resolvedStatus = isAdminManaged
-          ? INTERNSHIP_STATUS.PUBLISHED
-          : INTERNSHIP_STATUS.UNDER_REVIEW;
-      }
-    }
+    const isPaid = Boolean(internshipData.isPaid);
+    const resolvedStatus = await resolveInternshipStatus(
+      internshipData,
+      recruiter,
+      isAdminManaged
+    );
 
     const payload = {
       ...internshipData,
@@ -408,10 +437,26 @@ export const updateInternshipService = async (
       internship.postedByType = INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     }
 
+    const previousStatus = internship.status;
     internship.set(fields);
 
     if (newStatus !== undefined) {
       internship.status = newStatus;
+    }
+
+    const isPremiumPlanValue = (val) =>
+      typeof val === "string" && val.toUpperCase() === "PREMIUM";
+
+    const isPublishingFreeDraft =
+      !isAdminManaged &&
+      previousStatus === INTERNSHIP_STATUS.DRAFT &&
+      newStatus === INTERNSHIP_STATUS.UNDER_REVIEW &&
+      !internship.isPaid &&
+      !isPremiumPlanValue(internship.postingPlan) &&
+      !isPremiumPlanValue(internship.plan);
+
+    if (isPublishingFreeDraft) {
+      await enforceFreeMonthlyInternshipQuota(recruiter);
     }
 
     // Checks on the final, merged listing

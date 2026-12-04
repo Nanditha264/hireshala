@@ -6,6 +6,8 @@ import EnrollInternshipProgram from "../InternshipProgramEnrollments";
 import * as enrollService from "../../../../services/admin/internship-program-enrollments";
 import { exportToCsv } from "../../../../components/admin/common";
 
+const PAGE_SIZE = 5;
+
 vi.mock("../../../../services/admin/internship-program-enrollments", () => ({
   getInternshipEnrollments: vi.fn(),
   getInternshipEnrollmentStats: vi.fn(),
@@ -184,7 +186,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 1,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
 
@@ -229,7 +231,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 2,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
   });
@@ -258,7 +260,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
         expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
           expect.objectContaining({
             page: 1,
-            limit: 10,
+            limit: PAGE_SIZE,
             status: expected,
           })
         );
@@ -288,7 +290,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 1,
-        limit: 10,
+        limit: PAGE_SIZE,
         search: "Pooja",
       });
     });
@@ -420,7 +422,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith({
         page: 2,
-        limit: 10,
+        limit: PAGE_SIZE,
       });
     });
 
@@ -432,9 +434,9 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
           students: [mockStudents[0]],
           pagination: {
             currentPage: 1,
-            limit: 10,
+            limit: PAGE_SIZE,
             totalRecords: 25,
-            totalPages: 3,
+            totalPages: 5,
           },
         },
       },
@@ -449,7 +451,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
         expect.objectContaining({
           page: 1,
-          limit: 10,
+          limit: PAGE_SIZE,
           startDate: "2026-04-01",
           endDate: "2026-04-30",
         })
@@ -458,7 +460,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
 
     // Verify filtered totalRecords displayed in pagination
     expect(await screen.findByText("Total: 25")).toBeInTheDocument();
-    expect(screen.getByText("Page 1 of 3")).toBeInTheDocument();
+    expect(screen.getByText("Page 1 of 5")).toBeInTheDocument();
 
     // 3. Paginate on filtered result set
     enrollService.getInternshipEnrollments.mockResolvedValueOnce({
@@ -470,7 +472,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
             currentPage: 2,
             limit: 10,
             totalRecords: 25,
-            totalPages: 3,
+            totalPages: 5,
           },
         },
       },
@@ -482,7 +484,7 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
       expect(enrollService.getInternshipEnrollments).toHaveBeenCalledWith(
         expect.objectContaining({
           page: 2,
-          limit: 10,
+          limit: PAGE_SIZE,
           startDate: "2026-04-01",
           endDate: "2026-04-30",
         })
@@ -683,5 +685,138 @@ describe("InternshipProgramEnrollments Page - Real Backend Integration", () => {
     await waitFor(() => {
       expect(screen.queryByRole("heading", { name: "Rahul Verma" })).not.toBeInTheDocument();
     });
+  });
+
+  it("14. displays negative, zero, singular, and 30-day backend Time Cycle values accurately in table, sorting, modal, and export", async () => {
+    const countdownStudents = [
+      {
+        sNo: 1,
+        id: "c1",
+        name: "Fresh Candidate",
+        uniqueId: "HS101",
+        email: "fresh@example.com",
+        mobile: "9999900001",
+        enrollmentDate: "02 Dec 2026",
+        timeCycle: "30 Days",
+        remainingDays: 30,
+        internshipProfile: "Web Development",
+        status: "Pending",
+      },
+      {
+        sNo: 2,
+        id: "c2",
+        name: "One Day Candidate",
+        uniqueId: "HS102",
+        email: "one@example.com",
+        mobile: "9999900002",
+        enrollmentDate: "03 Nov 2026",
+        timeCycle: "1 Day",
+        remainingDays: 1,
+        internshipProfile: "Backend",
+        status: "Pending",
+      },
+      {
+        sNo: 3,
+        id: "c3",
+        name: "Due Today Candidate",
+        uniqueId: "HS103",
+        email: "due@example.com",
+        mobile: "9999900003",
+        enrollmentDate: "02 Nov 2026",
+        timeCycle: "0 Days",
+        remainingDays: 0,
+        internshipProfile: "Data Science",
+        status: "Ongoing Internship",
+      },
+      {
+        sNo: 4,
+        id: "c4",
+        name: "Overdue Candidate",
+        uniqueId: "HS104",
+        email: "overdue@example.com",
+        mobile: "9999900004",
+        enrollmentDate: "28 Oct 2026",
+        timeCycle: "-5 Days",
+        remainingDays: -5,
+        internshipProfile: "Full Stack",
+        status: "Pending",
+      },
+      {
+        sNo: 5,
+        id: "c5",
+        name: "Selected Closed Candidate",
+        uniqueId: "HS105",
+        email: "closed@example.com",
+        mobile: "9999900005",
+        enrollmentDate: "25 Oct 2026",
+        timeCycle: "-8 Days",
+        remainingDays: -8,
+        internshipProfile: "Cloud",
+        status: "Selected",
+      },
+    ];
+
+    enrollService.getInternshipEnrollments.mockResolvedValueOnce({
+      success: true,
+      data: {
+        data: {
+          students: countdownStudents,
+          pagination: { currentPage: 1, limit: 10, totalRecords: 5, totalPages: 1 },
+        },
+      },
+    });
+    enrollService.getInternshipEnrollmentProfile.mockResolvedValueOnce({
+      success: true,
+      data: {
+        data: {
+          _id: "c4",
+          formatted: {
+            timeCycle: "-5 Days",
+            remainingDays: -5,
+            status: "Pending",
+            feePaid: "₹10,000",
+          },
+        },
+      },
+    });
+
+    render(<EnrollInternshipProgram />);
+
+    expect(await screen.findByText("-5 Days")).toBeInTheDocument();
+    expect(screen.getByText("0 Days")).toBeInTheDocument();
+    expect(screen.getByText("1 Day")).toBeInTheDocument();
+    expect(screen.getByText("30 Days")).toBeInTheDocument();
+    expect(screen.getByText("Close")).toBeInTheDocument();
+
+    // Default Oldest sort puts most overdue (-5 Days) first and closed ("Selected") last
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]).getByText("Overdue Candidate")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("Due Today Candidate")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("One Day Candidate")).toBeInTheDocument();
+    expect(within(rows[3]).getByText("Fresh Candidate")).toBeInTheDocument();
+    expect(within(rows[4]).getByText("Selected Closed Candidate")).toBeInTheDocument();
+
+    // Urgent overdue styling preserved
+    expect(screen.getByText("-5 Days").className).toContain("bg-rose-50");
+
+    // Modal preserves negative Time Cycle
+    fireEvent.click(within(rows[0]).getByRole("button", { name: "View" }));
+    const heading = await screen.findByRole("heading", { name: "Overdue Candidate" });
+    const modal = heading.closest(".relative");
+    expect(within(modal).getByText("-5 Days")).toBeInTheDocument();
+
+    // Export preserves "-5 Days", "0 Days", "1 Day", "30 Days", "Close"
+    fireEvent.click(screen.getByRole("button", { name: /Export/i }));
+    expect(exportToCsv).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(Array),
+      expect.arrayContaining([
+        expect.arrayContaining(["Overdue Candidate", "-5 Days"]),
+        expect.arrayContaining(["Due Today Candidate", "0 Days"]),
+        expect.arrayContaining(["One Day Candidate", "1 Day"]),
+        expect.arrayContaining(["Fresh Candidate", "30 Days"]),
+        expect.arrayContaining(["Selected Closed Candidate", "Close"]),
+      ])
+    );
   });
 });

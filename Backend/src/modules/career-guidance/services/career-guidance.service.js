@@ -272,21 +272,6 @@ const createTicket = async (userId, { topic, availability, summary }) => {
   return newTicket;
 };
 
-const completeTicket = async (userId, ticketId) => {
-  const candidate = await getCandidateProfile(userId);
-  const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
-  if (!booking) throw new ApiError(404, "Active plan not found.");
-
-  const ticket = (booking.tickets || []).find(
-    (t) => t.ticketId === ticketId || String(t._id) === ticketId
-  );
-  if (!ticket) throw new ApiError(404, "Ticket not found.");
-
-  ticket.status = "Completed";
-  ticket.completedAt = new Date();
-  await booking.save();
-  return ticket;
-};
 
 const TIMELINE_STEPS = [
   {
@@ -411,7 +396,6 @@ export default {
   getMyBooking,
   getCandidateDashboardData,
   createTicket,
-  completeTicket,
   updateBookingStatus,
   getDashboardStatistics,
 };

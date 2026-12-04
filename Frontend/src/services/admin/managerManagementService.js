@@ -1,19 +1,13 @@
-import API from "../../utils/api";
-import { tokenStorage } from "../../utils/helper/tokenStorage";
-
-const getHeaders = () => {
-  const token = tokenStorage.getToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
-};
+import PrivateApi from "../../utils/privateApi";
 
 /**
  * Fetch all managers with live performance aggregates.
  */
 export async function getManagers(params = {}) {
   try {
-    const response = await API.get("/admin/managers", {
-      headers: getHeaders(),
+    const response = await PrivateApi.get("/admin/managers", {
       params,
+      skipToast: true,
     });
     return response.data?.data ?? response.data ?? [];
   } catch (err) {
@@ -27,8 +21,8 @@ export async function getManagers(params = {}) {
  */
 export async function getManagerStats() {
   try {
-    const response = await API.get("/admin/managers/stats", {
-      headers: getHeaders(),
+    const response = await PrivateApi.get("/admin/managers/stats", {
+      skipToast: true,
     });
     return response.data?.data ?? response.data ?? null;
   } catch (err) {
@@ -42,8 +36,8 @@ export async function getManagerStats() {
  */
 export async function createManager(payload) {
   try {
-    const response = await API.post("/admin/managers", payload, {
-      headers: getHeaders(),
+    const response = await PrivateApi.post("/admin/managers", payload, {
+      skipToast: true,
     });
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -57,8 +51,8 @@ export async function createManager(payload) {
  */
 export async function updateManager(id, payload) {
   try {
-    const response = await API.put(`/admin/managers/${id}`, payload, {
-      headers: getHeaders(),
+    const response = await PrivateApi.put(`/admin/managers/${id}`, payload, {
+      skipToast: true,
     });
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -72,10 +66,10 @@ export async function updateManager(id, payload) {
  */
 export async function toggleManagerStatus(id, status) {
   try {
-    const response = await API.patch(
+    const response = await PrivateApi.patch(
       `/admin/managers/${id}/status`,
       { status },
-      { headers: getHeaders() }
+      { skipToast: true }
     );
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -89,8 +83,8 @@ export async function toggleManagerStatus(id, status) {
  */
 export async function deleteManager(id) {
   try {
-    const response = await API.delete(`/admin/managers/${id}`, {
-      headers: getHeaders(),
+    const response = await PrivateApi.delete(`/admin/managers/${id}`, {
+      skipToast: true,
     });
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -104,10 +98,10 @@ export async function deleteManager(id) {
  */
 export async function assignManagerToHr(recruiterId, managerId) {
   try {
-    const response = await API.put(
+    const response = await PrivateApi.put(
       "/admin/managers/assign-hr",
       { recruiterId, managerId },
-      { headers: getHeaders() }
+      { skipToast: true }
     );
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -121,10 +115,10 @@ export async function assignManagerToHr(recruiterId, managerId) {
  */
 export async function unassignManagerFromHr(recruiterId) {
   try {
-    const response = await API.put(
+    const response = await PrivateApi.put(
       "/admin/managers/unassign-hr",
       { recruiterId },
-      { headers: getHeaders() }
+      { skipToast: true }
     );
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -138,9 +132,9 @@ export async function unassignManagerFromHr(recruiterId) {
  */
 export async function getManagedHrAccounts(params = {}) {
   try {
-    const response = await API.get("/admin/recruiter-management/managed-hr/accounts", {
-      headers: getHeaders(),
+    const response = await PrivateApi.get("/admin/recruiter-management/managed-hr/accounts", {
       params,
+      skipToast: true,
     });
     return response.data?.data ?? response.data ?? [];
   } catch (err) {
@@ -155,9 +149,9 @@ export async function getManagedHrAccounts(params = {}) {
  */
 export async function getManagerPortalDashboard({ managerId, period = "This month", from, to } = {}) {
   try {
-    const response = await API.get("/admin/managers/portal-dashboard", {
-      headers: getHeaders(),
+    const response = await PrivateApi.get("/admin/managers/portal-dashboard", {
       params: { managerId, period, from, to },
+      skipToast: true,
     });
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -171,8 +165,8 @@ export async function getManagerPortalDashboard({ managerId, period = "This mont
  */
 export async function setHrTarget(payload) {
   try {
-    const response = await API.post("/admin/managers/targets", payload, {
-      headers: getHeaders(),
+    const response = await PrivateApi.post("/admin/managers/targets", payload, {
+      skipToast: true,
     });
     return response.data?.data ?? response.data;
   } catch (err) {
@@ -186,9 +180,9 @@ export async function setHrTarget(payload) {
  */
 export async function getTargetHistory(params = {}) {
   try {
-    const response = await API.get("/admin/managers/targets/history", {
-      headers: getHeaders(),
+    const response = await PrivateApi.get("/admin/managers/targets/history", {
       params,
+      skipToast: true,
     });
     return response.data?.data ?? response.data ?? [];
   } catch (err) {
@@ -202,8 +196,8 @@ export async function getTargetHistory(params = {}) {
  */
 export async function getHrJobPosts(hrId) {
   try {
-    const response = await API.get(`/admin/managers/hr-accounts/${hrId}/jobs`, {
-      headers: getHeaders(),
+    const response = await PrivateApi.get(`/admin/managers/hr-accounts/${hrId}/jobs`, {
+      skipToast: true,
     });
     return response.data?.data ?? response.data ?? [];
   } catch (err) {

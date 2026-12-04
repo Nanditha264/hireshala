@@ -39,6 +39,12 @@ export const findManagerByIdOrManagerID = async (id) => {
       select: "email isActive isEmailVerified lastLogin",
     });
     if (byId) return byId;
+
+    const byUserId = await Manager.findOne({ userId: id }).populate({
+      path: "userId",
+      select: "email isActive isEmailVerified lastLogin",
+    });
+    if (byUserId) return byUserId;
   }
   return Manager.findOne({ managerID: id }).populate({
     path: "userId",
@@ -700,8 +706,7 @@ export const getManagerPortalDashboard = async (managerId, { period = "This mont
   let manager = null;
   if (managerId && managerId !== "default") {
     manager = await findManagerByIdOrManagerID(managerId);
-  }
-  if (!manager) {
+  } else {
     manager = await Manager.findOne()
       .populate({
         path: "userId",
@@ -1031,12 +1036,12 @@ export const setHrTarget = async ({
   month = "October 2026",
   note = "",
   changedBy = "Manager",
+  enforceOwnership = false,
 }) => {
   let manager = null;
-  if (managerId) {
+  if (managerId && managerId !== "default") {
     manager = await findManagerByIdOrManagerID(managerId);
-  }
-  if (!manager) {
+  } else {
     manager = await Manager.findOne().sort({ createdAt: -1 });
   }
   if (!manager) {
@@ -1052,6 +1057,12 @@ export const setHrTarget = async ({
   }
   if (!recruiter) {
     throw new Error("HR Recruiter not found");
+  }
+  if (
+    enforceOwnership &&
+    String(recruiter.manager || "") !== String(manager._id)
+  ) {
+    throw new Error("You are not authorized to update targets for this HR Recruiter");
   }
 
   const previousRecord = await Target.findOne({
@@ -1092,7 +1103,8 @@ export const getTargetHistory = async ({ managerId, limit = 50 } = {}) => {
   const query = {};
   if (managerId && managerId !== "default") {
     const manager = await findManagerByIdOrManagerID(managerId);
-    if (manager) query.managerId = manager._id;
+    if (!manager) return [];
+    query.managerId = manager._id;
   }
 
   const logs = await Target.find(query)
@@ -1107,7 +1119,7 @@ export const getTargetHistory = async ({ managerId, limit = 50 } = {}) => {
 /**
  * Fetch real-time job and internship postings for an HR recruiter.
  */
-export const getHrJobPosts = async (recruiterIdOrHrId) => {
+export const getHrJobPosts = async (recruiterIdOrHrId, { managerUserId = null } = {}) => {
   let recruiter = null;
   if (mongoose.isValidObjectId(recruiterIdOrHrId)) {
     recruiter = await Recruiter.findById(recruiterIdOrHrId);
@@ -1117,6 +1129,12 @@ export const getHrJobPosts = async (recruiterIdOrHrId) => {
   }
   if (!recruiter) {
     return [];
+  }
+  if (managerUserId) {
+    const manager = await findManagerByIdOrManagerID(managerUserId);
+    if (!manager || String(recruiter.manager || "") !== String(manager._id)) {
+      return [];
+    }
   }
 
   const [jobs, internships] = await Promise.all([

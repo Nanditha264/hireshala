@@ -108,6 +108,8 @@ export default function CollegeEnquiries() {
   const [statusFilter, setStatusFilter] = useState("All");
   const [requirementFilter, setRequirementFilter] = useState("All");
   const [stateFilter, setStateFilter] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   // State options
   const [statesList] = useState([
@@ -197,6 +199,32 @@ export default function CollegeEnquiries() {
     );
   }, []);
 
+  // Handlers to reset page when filters or page size change:
+const handleSearchChange = useCallback((value) => {
+  setSearch(value);
+  setCurrentPage(1);
+}, []);
+
+const handleStatusFilterChange = useCallback((value) => {
+  setStatusFilter(value);
+  setCurrentPage(1);
+}, []);
+
+const handleRequirementFilterChange = useCallback((value) => {
+  setRequirementFilter(value);
+  setCurrentPage(1);
+}, []);
+
+const handleStateFilterChange = useCallback((value) => {
+  setStateFilter(value);
+  setCurrentPage(1);
+}, []);
+
+const handleRowsPerPageChange = useCallback((newSize) => {
+  setRowsPerPage(Number(newSize));
+  setCurrentPage(1);
+}, []);
+
   // CSV Export
   const handleExportCSV = useCallback(() => {
     if (!filteredEnquiries.length) return;
@@ -255,14 +283,14 @@ export default function CollegeEnquiries() {
 
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
-      <div style={{display: 'flex', justifyContent: 'flex-end', marginBottom: '10px'}}>
+      {/* <div style={{display: 'flex', justifyContent: 'flex-end', marginBottom: '10px'}}>
         <button
           onClick={() => setIsModalOpen(true)}
           style={{backgroundColor: '#2563eb', color: '#fff', padding:'10px 16px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontWeight: '500'}}
         >
           +Add College Enquiry
         </button>
-      </div>
+      </div> */}
 
 
 
@@ -272,14 +300,19 @@ export default function CollegeEnquiries() {
       {/* MAIN TABLE WITH TOOLBAR */}
       <CollegeEnquiriesTable
         enquiries={filteredEnquiries}
+        totalItems={filteredEnquiries.length}
+        currentPage={currentPage}
+        rowsPerPage={rowsPerPage}
+        onPageChange={setCurrentPage}
+        onRowsPerPageChange={handleRowsPerPageChange}
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         statusFilter={statusFilter}
-        onStatusFilterChange={setStatusFilter}
+        onStatusFilterChange={handleStatusFilterChange}
         requirementFilter={requirementFilter}
-        onRequirementFilterChange={setRequirementFilter}
+        onRequirementFilterChange={handleRequirementFilterChange}
         stateFilter={stateFilter}
-        onStateFilterChange={setStateFilter}
+        onStateFilterChange={handleStateFilterChange}
         states={statesList}
         onViewDetails={handleOpenDetailModal}
         onExportCSV={handleExportCSV}

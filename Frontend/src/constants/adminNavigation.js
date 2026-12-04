@@ -205,6 +205,12 @@ export const ADMIN_MANAGEMENT_GROUPS = [
           "/admin/recruiter-account-management",
         ],
       },
+      {
+        id: "recruiter_plan_management",
+        name: "Recruiter Plan Management",
+        path: "/admin/recruiter-plan-management",
+        matchPaths: ["/admin/recruiter-plan-management"],
+      },
 
       {
         id: "recruiter_enquiry",

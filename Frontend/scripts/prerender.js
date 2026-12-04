@@ -360,7 +360,7 @@ async function getJobs() {
 
     const result = await response.json();
 
-    let jobs = [];
+    let jobs;
 
     if (Array.isArray(result)) {
       jobs = result;

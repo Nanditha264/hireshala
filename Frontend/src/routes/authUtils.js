@@ -1,5 +1,5 @@
 import { tokenStorage } from "../utils/helper/tokenStorage";
-import { normalizeRole } from "../utils/helper/roleUtils";
+import { normalizeRole, isManagerRole } from "../utils/helper/roleUtils";
 
 /**
  * Validates whether the token is a structurally valid JWT
@@ -118,7 +118,9 @@ export const getRoleDashboard = (role) => {
           return "/premium-hr-recruiter/dashboard";
         }
       }
-    } catch {}
+    } catch (error_) {
+      console.warn("Failed to parse user portal mode from localStorage:", error_?.message);
+    }
     return "/recruiter/dashboard";
   }
   if (activeRole === "candidate" || activeRole === "student") {
@@ -126,6 +128,9 @@ export const getRoleDashboard = (role) => {
   }
   if (activeRole === "admin" || normalizeRole(activeRole) === "subadmin") {
     return "/admin/dashboard";
+  }
+  if (isManagerRole(activeRole)) {
+    return "/premium-job-manager";
   }
   return null;
 };
@@ -146,13 +151,13 @@ export const hasRequiredRole = (allowedRoles) => {
   }
 
   const rolesArray = Array.isArray(allowedRoles) ? allowedRoles : [allowedRoles];
-  const userRoleLower =
-    normalizeRole(userRole) === "subadmin"
-      ? "subadmin"
-      : String(userRole).toLowerCase();
-  const allowedLower = rolesArray.map((r) =>
-    normalizeRole(r) === "subadmin" ? "subadmin" : String(r).toLowerCase()
-  );
+  const normalizeForComparison = (value) => {
+    if (normalizeRole(value) === "subadmin") return "subadmin";
+    if (isManagerRole(value)) return "manager";
+    return String(value).toLowerCase();
+  };
+  const userRoleLower = normalizeForComparison(userRole);
+  const allowedLower = rolesArray.map(normalizeForComparison);
 
   return allowedLower.includes(userRoleLower);
 };

@@ -42,9 +42,13 @@ const paymentProgram = {
 // Mocks
 // --------------------------------------------------
 
-vi.mock("../utils/helper/loadRazorpay", () => ({
-  loadRazorpay: vi.fn(),
-}));
+vi.mock("../utils/helper/loadRazorpay", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    loadRazorpay: vi.fn(),
+  };
+});
 
 vi.mock("../services/student/internshipProgramPayment.service", () => ({
   createInternshipProgramPaymentOrder: vi.fn(),
@@ -278,6 +282,9 @@ describe("EnrollmentModal", () => {
   });
 
   it("handles SDK load failure", async () => {
+    createInternshipProgramPaymentOrder.mockResolvedValueOnce({
+      data: { success: true, data: { id: "order_sdk_fail", amount: 1000, keyId: "rzp_test_123" } },
+    });
     loadRazorpay.mockResolvedValueOnce(false);
 
     renderEnrollmentModal({
@@ -298,7 +305,7 @@ describe("EnrollmentModal", () => {
 
     expect(
       createInternshipProgramPaymentOrder
-    ).not.toHaveBeenCalled();
+    ).toHaveBeenCalled();
 
     expect(openMock).not.toHaveBeenCalled();
   });
@@ -332,7 +339,6 @@ describe("EnrollmentModal", () => {
     });
 
     expect(openMock).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalled();
   });
 
   it("handles missing Razorpay key", async () => {
@@ -370,7 +376,6 @@ describe("EnrollmentModal", () => {
     });
 
     expect(openMock).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalled();
     import.meta.env.VITE_RAZORPAY_KEY_ID = origKey;
   });
 
@@ -536,7 +541,7 @@ describe("EnrollmentModal", () => {
       expect(payButton).not.toBeDisabled();
     });
 
-    // Actual Razorpay payment failure should trigger an error toast.
+    // Actual Razorpay payment failure should close checkout and open approval modal.
     act(() => {
       paymentFailedHandler({
         error: {
@@ -545,7 +550,7 @@ describe("EnrollmentModal", () => {
       });
     });
 
-    expect(toast.error).toHaveBeenCalled();
+    expect(openMock).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -19,7 +19,7 @@ import CompanyEnquiriesFilter from "./components/CompanyEnquiriesFilter";
 import CompanyEnquiriesTable from "./components/CompanyEnquiriesTable";
 import CompanyDetailModal from "./components/CompanyDetailModal";
 
-const ROWS_PER_PAGE = 10;
+// const [rowsPerPage, setRowsPerPage] = useState(5);
 const ENQUIRY_POLL_INTERVAL_MS = 10000;
 
 const INITIAL_FILTERS = {
@@ -248,6 +248,7 @@ export default function CompanyEnquiries() {
   const [enquiries, setEnquiries] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
@@ -275,7 +276,7 @@ export default function CompanyEnquiries() {
 
   const displayedTotalPages = Math.max(
     1,
-    Math.ceil(displayedTotal / ROWS_PER_PAGE)
+    Math.ceil(displayedTotal / rowsPerPage)
   );
 
   const hasActiveFilters =
@@ -434,20 +435,26 @@ export default function CompanyEnquiries() {
   }, [fetchEnquiries, fetchStats, updatingStatusId]);
 
   const paginatedEnquiries = useMemo(() => {
-    const start = (activePage - 1) * ROWS_PER_PAGE;
+    const start = (activePage - 1) * rowsPerPage;
     return clientFilteredEnquiries
-      .slice(start, start + ROWS_PER_PAGE)
+      .slice(start, start + rowsPerPage)
       .map((item, index) => ({ ...item, sNo: start + index + 1 }));
-  }, [activePage, clientFilteredEnquiries]);
+  }, [activePage, clientFilteredEnquiries, rowsPerPage]);
 
   const handleFilterChange = useCallback((field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
     setCurrentPage(1);
   }, []);
 
+  const handleRowsPerPageChange = useCallback((newSize) => {
+    setRowsPerPage(Number(newSize));
+    setCurrentPage(1);
+  }, []);
+
   const handleResetFilters = useCallback(() => {
     setFilters(INITIAL_FILTERS);
     setDebouncedSearch("");
+    setRowsPerPage(5);
     setCurrentPage(1);
   }, []);
 
@@ -678,8 +685,9 @@ export default function CompanyEnquiries() {
         onRetry={() => void fetchEnquiries()}
         currentPage={activePage}
         totalPages={displayedTotalPages}
-        pageSize={ROWS_PER_PAGE}
+        rowsPerPage={rowsPerPage}
         onPageChange={setCurrentPage}
+        onRowsPerPageChange={handleRowsPerPageChange}
         emptyMessage={
           hasActiveFilters
             ? "No managed hiring enquiries match your current filters."

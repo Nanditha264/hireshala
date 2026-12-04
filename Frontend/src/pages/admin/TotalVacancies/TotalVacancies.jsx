@@ -1,6 +1,7 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
+import { getAdminVacanciesSummary } from "../../../services/admin/admin-vacancies";
 import VacancyStatsCards from "./components/VacancyStatsCards";
 import VacancyFilters from "./components/VacancyFilters";
 import VacancyTable from "./components/VacancyTable";
@@ -9,6 +10,54 @@ import { INITIAL_VACANCIES } from "./data/mockVacanciesData";
 
 export default function TotalVacancies() {
   const [vacancies] = useState(INITIAL_VACANCIES);
+  const [vacancySummary, setVacancySummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState("");
+  const [summaryReloadKey, setSummaryReloadKey] = useState(0);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadSummary = async () => {
+      setSummaryLoading(true);
+      setSummaryError("");
+
+      try {
+        const result = await getAdminVacanciesSummary();
+        if (!isActive) return;
+
+        if (!result?.success) {
+          setVacancySummary(null);
+          setSummaryError(result?.message || "Failed to load vacancy summary.");
+          return;
+        }
+
+        const summary = result.data?.data ?? result.data;
+        if (summary?.totalOpenings == null || summary?.totalVacancies == null) {
+          setVacancySummary(null);
+          setSummaryError("Vacancy summary response is missing totals.");
+          return;
+        }
+
+        setVacancySummary({
+          totalOpenings: summary.totalOpenings,
+          totalVacancies: summary.totalVacancies,
+        });
+      } catch (error) {
+        if (!isActive) return;
+        setVacancySummary(null);
+        setSummaryError(error?.message || "Failed to load vacancy summary.");
+      } finally {
+        if (isActive) setSummaryLoading(false);
+      }
+    };
+
+    void loadSummary();
+
+    return () => {
+      isActive = false;
+    };
+  }, [summaryReloadKey]);
 
   // Dynamically calculate stats by summing up numberOfOpenings across vacancies
   const dynamicStats = useMemo(() => {
@@ -288,6 +337,10 @@ export default function TotalVacancies() {
       {/* 4 Stat Cards */}
       <VacancyStatsCards
         stats={dynamicStats}
+        totalSummary={vacancySummary}
+        summaryLoading={summaryLoading}
+        summaryError={summaryError}
+        onRetrySummary={() => setSummaryReloadKey((key) => key + 1)}
         activeCategory={categoryFilter}
         onSelectCategory={handleSelectCategory}
       />

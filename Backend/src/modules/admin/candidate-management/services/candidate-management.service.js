@@ -1,9 +1,14 @@
+import { Readable } from "node:stream";
 import mongoose from "mongoose";
 import candidateManagementRepository from "../repositories/candidate-management.repository.js";
 import getDateRange from "../../../../utils/dateRange.util.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
 import ApiError from "../../../../utils/apiError.util.js";
+import cloudinary, { isCloudinaryConfigured } from "../../../../config/cloudinary.config.js";
+import { deleteFromCloudinary } from "../../../../services/upload.service.js";
+import logger from "../../../../config/logger.config.js";
+import env from "../../../../config/env.config.js";
 
 /* DATE FILTER */
 const buildDateFilter = ({
@@ -402,6 +407,531 @@ const getStudentFullProfile = async (candidateId) => {
   return plain;
 };
 
+/* UPDATE CANDIDATE PROFILE BY ADMIN */
+const ALLOWED_SCHOOL_RANGES = new Set(["Below 60%", "Above 60%"]);
+
+const toBooleanFlag = (value) => {
+  if (typeof value === "boolean") return value;
+  const normalized = String(value || "").trim().toLowerCase();
+  if (normalized === "yes" || normalized === "true") return true;
+  if (normalized === "no" || normalized === "false") return false;
+  return undefined;
+};
+
+const findCandidateOrThrow = async (candidateId, selectFields = null) => {
+  let candidate = null;
+  if (mongoose.Types.ObjectId.isValid(candidateId)) {
+    const query = Candidate.findById(candidateId);
+    candidate = selectFields ? await query.select(selectFields) : await query;
+  }
+  if (!candidate) {
+    const filter = {
+      $or: [
+        { userId: mongoose.Types.ObjectId.isValid(candidateId) ? candidateId : undefined },
+        { uniqueId: candidateId },
+      ].filter(Boolean),
+    };
+    const query = Candidate.findOne(filter);
+    candidate = selectFields ? await query.select(selectFields) : await query;
+  }
+  if (!candidate) {
+    throw new ApiError(404, "Candidate profile not found");
+  }
+  return candidate;
+};
+
+const applyNameUpdates = (candidate, updateData) => {
+  if (updateData.firstName !== undefined && String(updateData.firstName).trim().length >= 2) {
+    candidate.firstName = String(updateData.firstName).trim();
+  }
+  if (updateData.lastName !== undefined && String(updateData.lastName).trim().length >= 2) {
+    candidate.lastName = String(updateData.lastName).trim();
+  }
+  if (updateData.name !== undefined && typeof updateData.name === "string") {
+    const parts = updateData.name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length > 0 && parts[0].length >= 2) {
+      candidate.firstName = parts[0];
+    }
+    const rest = parts.slice(1).join(" ");
+    if (rest.length >= 2) {
+      candidate.lastName = rest;
+    }
+  }
+};
+
+const applyEmailUpdate = async (candidate, email) => {
+  if (email === undefined || !String(email).trim()) return;
+
+  const cleanEmail = String(email).toLowerCase().trim();
+  const user = await User.findById(candidate.userId);
+  if (!user || user.email === cleanEmail) return;
+
+  const existingEmailUser = await User.findOne({
+    email: cleanEmail,
+    _id: { $ne: user._id },
+  });
+  if (existingEmailUser) {
+    throw new ApiError(409, "User with this email already exists");
+  }
+  user.email = cleanEmail;
+  await user.save();
+};
+
+const applyPersonalUpdates = (candidate, updateData) => {
+  candidate.personal = candidate.personal || {};
+  if (updateData.gender !== undefined) {
+    candidate.personal.gender = String(updateData.gender).trim();
+  }
+  const dobInput = updateData.dob ?? updateData.dateOfBirth;
+  if (dobInput !== undefined && String(dobInput).trim()) {
+    const parsedDob = new Date(dobInput);
+    if (!Number.isNaN(parsedDob.getTime())) {
+      candidate.personal.dateOfBirth = parsedDob;
+    }
+  }
+  const contactInput = updateData.mobileNo ?? updateData.contactNumber ?? updateData.phone;
+  if (contactInput !== undefined) {
+    candidate.personal.contactNumber = String(contactInput).trim();
+  }
+
+  const hasAddressUpdate =
+    updateData.currentCity !== undefined ||
+    updateData.currentState !== undefined ||
+    updateData.address !== undefined;
+  if (!hasAddressUpdate) return;
+
+  candidate.personal.currentAddress = candidate.personal.currentAddress || {};
+  if (updateData.currentCity !== undefined) {
+    candidate.personal.currentAddress.city = String(updateData.currentCity).trim();
+  }
+  if (updateData.currentState !== undefined) {
+    candidate.personal.currentAddress.state = String(updateData.currentState).trim();
+  }
+  if (updateData.address !== undefined) {
+    candidate.personal.currentAddress.addressLine1 = String(updateData.address).trim();
+  }
+};
+
+const applyAcademicUpdates = (candidate, updateData) => {
+  const hasAcademicUpdate =
+    updateData.collegeName !== undefined ||
+    updateData.collegeState !== undefined ||
+    updateData.degree !== undefined ||
+    updateData.passingYear !== undefined ||
+    updateData.tenthPercentage !== undefined ||
+    updateData.twelfthPercentage !== undefined;
+  if (!hasAcademicUpdate) return;
+
+  candidate.academics = candidate.academics || {};
+  candidate.academics.higherEducation = candidate.academics.higherEducation || {};
+
+  if (updateData.collegeName !== undefined) {
+    candidate.academics.higherEducation.collegeName = String(updateData.collegeName).trim();
+  }
+  if (updateData.collegeState !== undefined) {
+    candidate.academics.higherEducation.collegeState = String(updateData.collegeState).trim();
+  }
+  if (updateData.degree !== undefined) {
+    candidate.academics.higherEducation.degree = String(updateData.degree).trim();
+  }
+  if (updateData.passingYear !== undefined && updateData.passingYear !== "") {
+    const parsedYear = Number(updateData.passingYear);
+    if (Number.isInteger(parsedYear) && parsedYear >= 1950) {
+      candidate.academics.higherEducation.passingYear = parsedYear;
+    }
+  }
+
+  if (ALLOWED_SCHOOL_RANGES.has(updateData.tenthPercentage)) {
+    candidate.academics.schoolEducation = candidate.academics.schoolEducation || {};
+    candidate.academics.schoolEducation.tenth = {
+      ...candidate.academics.schoolEducation.tenth,
+      percentageRange: updateData.tenthPercentage,
+    };
+  }
+  if (ALLOWED_SCHOOL_RANGES.has(updateData.twelfthPercentage)) {
+    candidate.academics.schoolEducation = candidate.academics.schoolEducation || {};
+    candidate.academics.schoolEducation.twelfthOrDiploma = {
+      ...candidate.academics.schoolEducation.twelfthOrDiploma,
+      percentageRange: updateData.twelfthPercentage,
+    };
+  }
+};
+
+const applyExperienceUpdates = (candidate, updateData) => {
+  if (updateData.internshipExp === undefined && updateData.fullTimeExp === undefined) return;
+
+  candidate.experience = candidate.experience || {};
+  const internFlag = toBooleanFlag(updateData.internshipExp);
+  if (internFlag !== undefined) {
+    candidate.experience.hasInternshipExperience = internFlag;
+  }
+  const fullTimeFlag = toBooleanFlag(updateData.fullTimeExp);
+  if (fullTimeFlag !== undefined) {
+    candidate.experience.hasFullTimeExperience = fullTimeFlag;
+  }
+};
+
+const parseCommaList = (value) => {
+  if (Array.isArray(value)) return value;
+  return String(value)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+};
+
+const applyPreferenceUpdates = (candidate, updateData) => {
+  const hasPreferenceUpdate =
+    updateData.whichRoleLookingFor !== undefined ||
+    updateData.opportunities !== undefined ||
+    updateData.workMode !== undefined ||
+    updateData.availability !== undefined ||
+    updateData.openToWork !== undefined;
+  if (!hasPreferenceUpdate) return;
+
+  candidate.preferences = candidate.preferences || {};
+  if (updateData.whichRoleLookingFor !== undefined) {
+    candidate.preferences.preferredRoles = parseCommaList(updateData.whichRoleLookingFor);
+  }
+  if (updateData.opportunities !== undefined) {
+    candidate.preferences.preferredJobTypes = parseCommaList(updateData.opportunities);
+  }
+  if (updateData.workMode !== undefined) {
+    candidate.preferences.workMode = String(updateData.workMode).trim() || null;
+  }
+  if (updateData.availability !== undefined) {
+    candidate.preferences.availabilityToJoin = String(updateData.availability).trim() || "Immediate";
+  }
+  const openFlag = toBooleanFlag(updateData.openToWork);
+  if (openFlag !== undefined) {
+    candidate.preferences.openToWork = openFlag;
+  }
+};
+
+const MAX_RESUME_BYTES = 10 * 1024 * 1024;
+const MAX_REDIRECT_HOPS = 5;
+
+const isPrivateIpv4 = (host) => {
+  const parts = host.split(".").map(Number);
+  if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) {
+    return false;
+  }
+  const [a, b] = parts;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+};
+
+const isPrivateOrLocalHost = (rawHost) => {
+  const host = String(rawHost || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!host) return true;
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
+    return true;
+  }
+  if (isPrivateIpv4(host)) return true;
+  if (host === "::1" || host === "::" || host.startsWith("fe80:") || host.startsWith("fc") || host.startsWith("fd")) {
+    return true;
+  }
+  const mappedV4 = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(host);
+  if (mappedV4 && isPrivateIpv4(mappedV4[1])) {
+    return true;
+  }
+  const mappedV4Hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(host);
+  if (mappedV4Hex) {
+    const hi = Number.parseInt(mappedV4Hex[1], 16);
+    const lo = Number.parseInt(mappedV4Hex[2], 16);
+    const dotted = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+    if (isPrivateIpv4(dotted)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const assertSafeExternalUrl = (rawUrl, invalidMessage = "Invalid resume URL") => {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new ApiError(400, invalidMessage);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new ApiError(400, "Resume URL must use http:// or https://");
+  }
+  if (parsed.username || parsed.password || isPrivateOrLocalHost(parsed.hostname)) {
+    throw new ApiError(400, "Resume URL host is not allowed");
+  }
+  return parsed;
+};
+
+const applyResumeUpdate = (candidate, updateData) => {
+  const nextResumeUrl = updateData.resumeUrl ?? updateData.resume?.url;
+  if (nextResumeUrl !== undefined && String(nextResumeUrl).trim()) {
+    const trimmedUrl = String(nextResumeUrl).trim();
+    assertSafeExternalUrl(trimmedUrl, "Please provide a valid resume URL");
+    candidate.resume = {
+      url: trimmedUrl,
+    };
+  }
+};
+
+const cleanupPreviousCloudinaryResume = async (previousUrl, nextUrl) => {
+  if (!previousUrl || !nextUrl || previousUrl === nextUrl || !isCloudinaryConfigured) {
+    return;
+  }
+  const previousAsset = parseCloudinaryAssetUrl(previousUrl);
+  if (!previousAsset?.publicId) {
+    return;
+  }
+  try {
+    await deleteFromCloudinary(previousAsset.publicId, {
+      resource_type: previousAsset.resourceType || "image",
+      type: previousAsset.deliveryType || "upload",
+    });
+  } catch (err) {
+    logger.warn(`Failed to clean up previous Cloudinary resume (${previousAsset.publicId}): ${err.message}`);
+  }
+};
+
+const updateStudentProfile = async (candidateId, updateData = {}) => {
+  const candidate = await findCandidateOrThrow(candidateId);
+  const previousResumeUrl = candidate.resume?.url?.trim();
+
+  applyNameUpdates(candidate, updateData);
+  await applyEmailUpdate(candidate, updateData.email);
+  applyPersonalUpdates(candidate, updateData);
+  applyAcademicUpdates(candidate, updateData);
+  applyExperienceUpdates(candidate, updateData);
+  applyPreferenceUpdates(candidate, updateData);
+  applyResumeUpdate(candidate, updateData);
+
+  await candidate.save();
+  await cleanupPreviousCloudinaryResume(previousResumeUrl, candidate.resume?.url?.trim());
+  return getStudentFullProfile(candidate._id);
+};
+
+/* GET STUDENT RESUME STREAM (SECURE PROXY FOR CLOUDINARY ASSETS) */
+const parseCloudinaryAssetUrl = (rawUrl) => {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!parsed.hostname.endsWith(".cloudinary.com")) {
+      return null;
+    }
+
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (segments.length < 4) return null;
+
+    const [cloudName, resourceType, deliveryType, ...rest] = segments;
+    if (env.CLOUDINARY_CLOUD_NAME && cloudName !== env.CLOUDINARY_CLOUD_NAME) {
+      return null;
+    }
+
+    const pathSegments = /^v\d+$/.test(rest[0]) ? rest.slice(1) : rest;
+    if (pathSegments.length === 0) return null;
+
+    const assetPath = decodeURIComponent(pathSegments.join("/"));
+    if (resourceType === "raw") {
+      return {
+        resourceType,
+        deliveryType,
+        publicId: assetPath,
+        format: undefined,
+      };
+    }
+
+    const lastDotIndex = assetPath.lastIndexOf(".");
+    if (lastDotIndex > 0) {
+      return {
+        resourceType,
+        deliveryType,
+        publicId: assetPath.slice(0, lastDotIndex),
+        format: assetPath.slice(lastDotIndex + 1).toLowerCase(),
+      };
+    }
+
+    return {
+      resourceType,
+      deliveryType,
+      publicId: assetPath,
+      format: undefined,
+    };
+  } catch {
+    return null;
+  }
+};
+
+const getResumeContentType = (upstreamType, format) => {
+  if (upstreamType && upstreamType !== "application/octet-stream") {
+    return upstreamType;
+  }
+  if (format === "pdf") return "application/pdf";
+  if (format === "doc") return "application/msword";
+  if (format === "docx") {
+    return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  }
+  return "application/octet-stream";
+};
+
+const resolveResumeExtension = (format, contentType) => {
+  if (format) return format;
+  if (contentType.includes("pdf")) return "pdf";
+  if (contentType.includes("wordprocessingml")) return "docx";
+  if (contentType.includes("msword")) return "doc";
+  return "pdf";
+};
+
+const normalizeExternalResumeUrl = (rawUrl) => {
+  const parsed = assertSafeExternalUrl(rawUrl);
+
+  if (parsed.hostname === "drive.google.com") {
+    const fileMatch = /\/file\/d\/([^/]+)/.exec(parsed.pathname);
+    const idParam = fileMatch?.[1] || parsed.searchParams.get("id");
+    if (idParam) {
+      return `https://drive.google.com/uc?export=download&confirm=t&id=${encodeURIComponent(idParam)}`;
+    }
+  }
+
+  return parsed.toString();
+};
+
+const fetchResumeUpstream = async (initialUrl, failureMessage) => {
+  let currentUrl = assertSafeExternalUrl(initialUrl).toString();
+  for (let hop = 0; hop <= MAX_REDIRECT_HOPS; hop += 1) {
+    let response;
+    try {
+      response = await fetch(currentUrl, {
+        redirect: "manual",
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch {
+      throw new ApiError(502, failureMessage);
+    }
+
+    if (response.status >= 300 && response.status < 400) {
+      const location = response.headers.get("location");
+      if (!location || hop === MAX_REDIRECT_HOPS) {
+        throw new ApiError(502, failureMessage);
+      }
+      const nextUrl = new URL(location, currentUrl).toString();
+      currentUrl = assertSafeExternalUrl(nextUrl).toString();
+      continue;
+    }
+
+    const contentLength = Number(response.headers.get("content-length"));
+    if (Number.isFinite(contentLength) && contentLength > MAX_RESUME_BYTES) {
+      throw new ApiError(413, "Stored resume file exceeds maximum allowed size");
+    }
+    return response;
+  }
+  throw new ApiError(502, failureMessage);
+};
+
+const getStudentResumeStream = async (candidateId) => {
+  const candidate = await findCandidateOrThrow(candidateId, "firstName lastName resume");
+
+  const resumeUrl = candidate.resume?.url?.trim();
+  if (!resumeUrl) {
+    throw new ApiError(404, "Candidate resume not found");
+  }
+
+  const baseName = `${candidate.firstName || "Candidate"}_${candidate.lastName || "Resume"}`
+    .replaceAll(/[^a-zA-Z0-9_-]/g, "_");
+
+  const assetInfo = parseCloudinaryAssetUrl(resumeUrl);
+  if (!assetInfo) {
+    const fetchUrl = normalizeExternalResumeUrl(resumeUrl);
+    const upstream = await fetchResumeUpstream(
+      fetchUrl,
+      "Unable to reach the stored resume URL. Please replace it with a direct resume upload.",
+    );
+    if (!upstream.ok || !upstream.body) {
+      throw new ApiError(
+        upstream.status === 404 ? 404 : 502,
+        "Failed to retrieve resume file from the stored URL. Please replace it with a direct resume upload.",
+      );
+    }
+
+    const rawUpstreamType = upstream.headers.get("content-type") || "";
+    if (rawUpstreamType.includes("text/html")) {
+      const isGoogleDrive = /drive\.google\.com|docs\.google\.com/i.test(resumeUrl);
+      throw new ApiError(
+        422,
+        isGoogleDrive
+          ? "This stored Google Drive resume link is private or requires Google login. Please replace it with a direct resume upload."
+          : "The stored resume URL points to a web page instead of a resume file. Please replace it with a direct resume upload.",
+      );
+    }
+
+    const extMatch = /\.([a-z0-9]+)(?:\?|$)/i.exec(resumeUrl);
+    const dispHeader = upstream.headers.get("content-disposition") || "";
+    const dispMatch = /filename\*?=(?:UTF-8''|")?[^";]*\.([a-z0-9]+)"?/i.exec(dispHeader);
+    const inferredExt = (extMatch?.[1] || dispMatch?.[1])?.toLowerCase();
+    const contentType = getResumeContentType(rawUpstreamType, inferredExt);
+    const isPdf = contentType.includes("pdf") || inferredExt === "pdf";
+    const ext = resolveResumeExtension(inferredExt, contentType);
+
+    return {
+      isExternal: false,
+      stream: Readable.fromWeb(upstream.body),
+      contentType,
+      disposition: isPdf ? "inline" : "attachment",
+      fileName: `${baseName}_Resume.${ext}`,
+    };
+  }
+
+  if (!isCloudinaryConfigured) {
+    throw new ApiError(503, "Cloudinary is not configured.");
+  }
+
+  const signedDownloadUrl = cloudinary.utils.private_download_url(
+    assetInfo.publicId,
+    assetInfo.format,
+    {
+      resource_type: assetInfo.resourceType,
+      type: assetInfo.deliveryType || "upload",
+      expires_at: Math.floor(Date.now() / 1000) + 60,
+    },
+  );
+
+  const upstream = await fetchResumeUpstream(
+    signedDownloadUrl,
+    "Failed to retrieve resume file from Cloudinary",
+  );
+  if (!upstream.ok || !upstream.body) {
+    throw new ApiError(
+      upstream.status === 404 ? 404 : 502,
+      "Failed to retrieve resume file from Cloudinary",
+    );
+  }
+
+  const inferredFormat =
+    assetInfo.format ||
+    /\.([a-z0-9]+)$/i.exec(assetInfo.publicId)?.[1]?.toLowerCase();
+  const contentType = getResumeContentType(
+    upstream.headers.get("content-type"),
+    inferredFormat,
+  );
+  const isPdf = contentType.includes("pdf") || inferredFormat === "pdf";
+  const ext = resolveResumeExtension(inferredFormat, contentType);
+
+  return {
+    isExternal: false,
+    stream: Readable.fromWeb(upstream.body),
+    contentType,
+    disposition: isPdf ? "inline" : "attachment",
+    fileName: `${baseName}_Resume.${ext}`,
+  };
+};
+
 /* MANUAL STUDENT CREATION BY ADMIN */
 const createStudentManually = async ({
   email,
@@ -458,5 +988,7 @@ export default {
   toggleStudentStatus,
   deleteStudentAccount,
   getStudentFullProfile,
+  getStudentResumeStream,
+  updateStudentProfile,
   createStudentManually,
 };

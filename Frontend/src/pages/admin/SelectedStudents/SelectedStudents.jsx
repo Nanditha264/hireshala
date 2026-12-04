@@ -1,230 +1,171 @@
-import { useState, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
+import LoadErrorBanner from "../../../components/admin/common/LoadErrorBanner";
 import SelectionTrackerKpiCards from "./components/SelectionTrackerKpiCards";
 import SelectionTrackerTabs from "./components/SelectionTrackerTabs";
 import SelectionTrackerFilters from "./components/SelectionTrackerFilters";
 import SelectionTrackerTable from "./components/SelectionTrackerTable";
 import SelectionDetailModal from "./components/SelectionDetailModal";
-import { INITIAL_SELECTIONS, SELECTION_TABS } from "./data/mockSelectionData";
+import {
+  ALL_FILTERS,
+  EMPTY_FILTER_OPTIONS,
+  SELECTION_TABS,
+  toApiFilterValue,
+} from "./data/selectionConstants";
+import { getSelectedStudents } from "../../../services/admin/selectedStudentsService";
 
 const INITIAL_FILTER_STATE = {
   search: "",
-  company: "All companies",
-  location: "All locations",
-  workMode: "All work modes",
-  joiningStatus: "All statuses",
+  company: ALL_FILTERS.company,
+  location: ALL_FILTERS.location,
+  workMode: ALL_FILTERS.workMode,
+  joiningStatus: ALL_FILTERS.joiningStatus,
   dateFrom: "",
   dateTo: "",
-  recruiter: "All recruiters",
+  recruiter: ALL_FILTERS.recruiter,
 };
 
+const EMPTY_STATS = {
+  totalUnique: 0,
+  todayUnique: 0,
+  monthUnique: 0,
+  yearUnique: 0,
+  avgOfferedAmount: 0,
+  avgOffersCount: 0,
+  avgOfferedBasis: "ctc",
+};
+
+const EMPTY_PAGINATION = { page: 1, limit: 10, total: 0, totalPages: 1 };
+
+const EXPORT_HEADERS = [
+  "S. No.",
+  "Student Name",
+  "Student ID",
+  "Mobile No.",
+  "Email ID",
+  "Selection Type",
+  "Company Name",
+  "Recruiter Name",
+  "Role / Profile",
+  "Selection Date",
+  "Offered Compensation",
+  "Compensation Type",
+  "Location",
+  "Work Mode",
+  "Joining Status",
+];
+
 export default function SelectionTracker() {
-  const [selections] = useState(INITIAL_SELECTIONS);
+  const [selections, setSelections] = useState([]);
+  const [stats, setStats] = useState(EMPTY_STATS);
+  const [filterOptions, setFilterOptions] = useState(EMPTY_FILTER_OPTIONS);
+  const [pagination, setPagination] = useState(EMPTY_PAGINATION);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
   const [activeTab, setActiveTab] = useState("all");
   const [filters, setFilters] = useState(INITIAL_FILTER_STATE);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Active tab object
   const currentTab = useMemo(
-    () => SELECTION_TABS.find((t) => t.id === activeTab) || SELECTION_TABS[0],
+    () => SELECTION_TABS.find((tab) => tab.id === activeTab) || SELECTION_TABS[0],
     [activeTab]
   );
 
-  // Filter change handler - instant real-time update
-  const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(filters.search.trim());
+      setCurrentPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [filters.search]);
 
-  // Tab switch - immediately updates active tab
-  const handleTabChange = (tabId) => {
-    setActiveTab(tabId);
-  };
+  const apiParams = useMemo(
+    () => ({
+      type: activeTab,
+      search: debouncedSearch,
+      company: toApiFilterValue(filters.company, ALL_FILTERS.company),
+      location: toApiFilterValue(filters.location, ALL_FILTERS.location),
+      workMode: toApiFilterValue(filters.workMode, ALL_FILTERS.workMode),
+      joiningStatus: toApiFilterValue(filters.joiningStatus, ALL_FILTERS.joiningStatus),
+      recruiter: toApiFilterValue(filters.recruiter, ALL_FILTERS.recruiter),
+      dateFrom: filters.dateFrom,
+      dateTo: filters.dateTo,
+      page: currentPage,
+      limit: rowsPerPage,
+    }),
+    [activeTab, debouncedSearch, filters, currentPage, rowsPerPage]
+  );
 
-  // Filtered records for Table (instant real-time filter)
-  const filteredSelections = useMemo(() => {
-    return selections.filter((item) => {
-      // 1. Tab filter: matches tab id ("Internship", "Company Job Posting", "Premium Opportunities")
-      if (activeTab !== "all" && item.selectionType !== activeTab) {
-        return false;
+  useEffect(() => {
+    let isActive = true;
+    const load = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await getSelectedStudents(apiParams);
+        if (!isActive) return;
+        if (!result?.success) {
+          setError(result?.message || "Could not load selected students.");
+          return;
+        }
+        const data = result?.data?.data || result?.data || {};
+        setSelections(Array.isArray(data.selections) ? data.selections : []);
+        setStats({ ...EMPTY_STATS, ...(data.stats || {}) });
+        setFilterOptions({ ...EMPTY_FILTER_OPTIONS, ...(data.filters || {}) });
+        setPagination(data.pagination || EMPTY_PAGINATION);
+      } catch (err) {
+        if (isActive) setError(err?.message || "Could not load selected students.");
+      } finally {
+        if (isActive) setLoading(false);
       }
-
-      // 2. Search query (search across name, id, mobile, email, company, role, recruiter)
-      if (filters.search.trim()) {
-        const query = filters.search.toLowerCase().trim();
-        const matches =
-          item.studentName.toLowerCase().includes(query) ||
-          item.studentId.toLowerCase().includes(query) ||
-          item.mobileNo.includes(query) ||
-          item.email.toLowerCase().includes(query) ||
-          item.companyName.toLowerCase().includes(query) ||
-          item.role.toLowerCase().includes(query) ||
-          item.recruiterName.toLowerCase().includes(query);
-        if (!matches) return false;
-      }
-
-      // 3. Dropdowns
-      if (
-        filters.company !== "All companies" &&
-        item.companyName !== filters.company
-      ) {
-        return false;
-      }
-
-      if (
-        filters.location !== "All locations" &&
-        item.location !== filters.location
-      ) {
-        return false;
-      }
-
-      if (
-        filters.workMode !== "All work modes" &&
-        item.workMode !== filters.workMode
-      ) {
-        return false;
-      }
-
-      if (
-        filters.joiningStatus !== "All statuses" &&
-        item.joiningStatus !== filters.joiningStatus
-      ) {
-        return false;
-      }
-
-      if (
-        filters.recruiter !== "All recruiters" &&
-        item.recruiterName !== filters.recruiter
-      ) {
-        return false;
-      }
-
-      // 4. Dates
-      if (filters.dateFrom && item.selectionDate < filters.dateFrom) {
-        return false;
-      }
-
-      if (filters.dateTo && item.selectionDate > filters.dateTo) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [selections, activeTab, filters]);
-
-  // Compute KPI Stats dynamically based on current selected tab (All, Internships, Jobs, Premium)
-  const stats = useMemo(() => {
-    // Current category records scoped to the active tab
-    const categoryRecords = selections.filter((item) => {
-      if (activeTab !== "all") {
-        return item.selectionType === activeTab;
-      }
-      return true;
-    });
-
-    const uniqueStudentIds = new Set(categoryRecords.map((r) => r.studentId));
-    const totalUnique = uniqueStudentIds.size;
-
-    // Today (2026-10-28)
-    const todayRecords = categoryRecords.filter(
-      (r) => r.selectionDate === "2026-10-28"
-    );
-    const todayUnique = new Set(todayRecords.map((r) => r.studentId)).size;
-
-    // This Month (2026-10)
-    const monthRecords = categoryRecords.filter((r) =>
-      r.selectionDate.startsWith("2026-10")
-    );
-    const monthUnique = new Set(monthRecords.map((r) => r.studentId)).size;
-
-    // This Year (2026)
-    const yearRecords = categoryRecords.filter((r) =>
-      r.selectionDate.startsWith("2026")
-    );
-    const yearUnique = new Set(yearRecords.map((r) => r.studentId)).size;
-
-    // Tab-specific Average Offered Calculation
-    let avgOfferedDisplay = "₹0";
-    let avgOfferedSubtitle = "No offers";
-
-    if (activeTab === "Internship") {
-      // Monthly stipends for internships
-      const stipendRecords = categoryRecords.filter(
-        (r) => r.compensationAmount > 0
-      );
-      if (stipendRecords.length > 0) {
-        const avgStipend = Math.round(
-          stipendRecords.reduce((sum, r) => sum + r.compensationAmount, 0) /
-          stipendRecords.length
-        );
-        avgOfferedDisplay = `₹${avgStipend.toLocaleString("en-IN")}`;
-        avgOfferedSubtitle = `Average monthly stipend · ${stipendRecords.length} offers`;
-      }
-    } else {
-      // Annual CTC for Job Postings, Premium Opportunities & All
-      const ctcOffers = categoryRecords.filter(
-        (r) => r.compensationType === "Annual CTC" && r.annualCtc > 0
-      );
-      if (ctcOffers.length > 0) {
-        const avgCtc = Math.round(
-          ctcOffers.reduce((sum, r) => sum + r.annualCtc, 0) / ctcOffers.length
-        );
-        avgOfferedDisplay = `₹${avgCtc.toLocaleString("en-IN")}`;
-        avgOfferedSubtitle = `Average annual CTC · ${ctcOffers.length} offers`;
-      }
-    }
-
-    // Dynamic Subtitle descriptions based on active tab
-    const categoryLabel =
-      activeTab === "all"
-        ? "this category"
-        : activeTab === "Internship"
-          ? "internships"
-          : activeTab === "Company Job Posting"
-            ? "job postings"
-            : "premium opportunities";
-
-    return {
-      totalUnique,
-      todayUnique,
-      monthUnique,
-      yearUnique,
-      totalSubtitle: `Unique students in ${categoryLabel}`,
-      todaySubtitle: "Unique students selected today",
-      monthSubtitle: "Unique students selected this month",
-      yearSubtitle: "Unique students selected this year",
-      avgOfferedDisplay,
-      avgOfferedSubtitle,
     };
-  }, [selections, activeTab]);
+    void load();
+    return () => {
+      isActive = false;
+    };
+  }, [apiParams, reloadKey]);
 
-  // Unique students count in current filtered table
-  const uniqueFilteredStudentsCount = useMemo(() => {
-    return new Set(filteredSelections.map((r) => r.studentId)).size;
-  }, [filteredSelections]);
+  // KPI values are supplied by the backend so they cover every selection,
+  // not just the current page.
+  const kpiStats = useMemo(() => {
+    const amount = Number(stats.avgOfferedAmount) || 0;
+    const basis = stats.avgOfferedBasis === "stipend"
+      ? "Average monthly stipend"
+      : "Average annual CTC";
+    return {
+      totalUnique: stats.totalUnique || 0,
+      todayUnique: stats.todayUnique || 0,
+      monthUnique: stats.monthUnique || 0,
+      yearUnique: stats.yearUnique || 0,
+      avgOfferedDisplay: amount ? `₹${amount.toLocaleString("en-IN")}` : "₹0",
+      avgOfferedSubtitle: amount
+        ? `${basis} · ${stats.avgOffersCount || 0} offers`
+        : "No offers",
+    };
+  }, [stats]);
 
-  // CSV Export utility
+  const handleFilterChange = useCallback((key, value) => {
+    setFilters((prev) => ({ ...prev, [key]: value }));
+    setCurrentPage(1);
+  }, []);
+
+  const handleTabChange = useCallback((tabId) => {
+    setActiveTab(tabId);
+    setCurrentPage(1);
+  }, []);
+
+  const handleRetry = useCallback(() => setReloadKey((key) => key + 1), []);
+
   const downloadCsv = (dataList, filename) => {
-    if (!dataList || dataList.length === 0) return;
-
-    const headers = [
-      "S. No.",
-      "Student Name",
-      "Student ID",
-      "Mobile No.",
-      "Email ID",
-      "Selection Type",
-      "Company Name",
-      "Recruiter Name",
-      "Role / Profile",
-      "Selection Date",
-      "Offered Compensation",
-      "Compensation Type",
-      "Location",
-      "Work Mode",
-      "Joining Status",
-    ];
-
+    if (!dataList?.length) return;
     const rows = dataList.map((item, index) => [
       index + 1,
       item.studentName,
@@ -235,66 +176,82 @@ export default function SelectionTracker() {
       item.companyName,
       item.recruiterName,
       item.role,
-      item.selectionDateDisplay,
+      item.selectionDateDisplay || item.selectionDate,
       item.offeredCompensation,
       item.compensationType,
       item.location,
       item.workMode,
       item.joiningStatus,
     ]);
-
-    exportToCsv(filename, headers, rows);
+    exportToCsv(filename, EXPORT_HEADERS, rows);
   };
 
-  const handleExportFiltered = () => {
-    downloadCsv(
-      filteredSelections,
-      `filtered_student_selections_${Date.now()}.csv`
-    );
-  };
+  const handleExportFiltered = useCallback(async () => {
+    try {
+      const result = await getSelectedStudents({ ...apiParams, all: true });
+      if (!result?.success) {
+        toast.error(result?.message || "Could not export selected students.");
+        return;
+      }
+      const data = result?.data?.data || result?.data || {};
+      const rows = Array.isArray(data.selections) ? data.selections : [];
+      if (!rows.length) {
+        toast.error("No selection records match the current filters.");
+        return;
+      }
+      downloadCsv(rows, `filtered_student_selections_${Date.now()}.csv`);
+      toast.success("Selected students report exported successfully");
+    } catch (err) {
+      toast.error(err?.message || "Could not export selected students.");
+    }
+  }, [apiParams]);
 
-  // Open detail modal
-  const handleOpenDetails = (record) => {
+  const handleOpenDetails = useCallback((record) => {
     setSelectedRecord(record);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  const handleCloseDetails = () => {
+  const handleCloseDetails = useCallback(() => {
     setIsModalOpen(false);
     setSelectedRecord(null);
-  };
+  }, []);
 
   return (
     <div className="w-full space-y-6 max-w-7xl mx-auto pb-10">
-      {/* KPI Cards (Updates dynamically on Tab click!) */}
-      <SelectionTrackerKpiCards stats={stats} />
+      <SelectionTrackerKpiCards stats={kpiStats} loading={loading} />
 
-      {/* 3. Main Card Container containing Tabs, Filters & Table */}
+      <LoadErrorBanner message={error} onRetry={handleRetry} />
+
       <div className="bg-white border border-slate-200/80 rounded-2xl shadow-2xs overflow-hidden">
-        {/* Tabs Bar */}
-        <SelectionTrackerTabs
-          activeTab={activeTab}
-          onTabChange={handleTabChange}
-        />
+        <SelectionTrackerTabs activeTab={activeTab} onTabChange={handleTabChange} />
 
-        {/* Filters and Sub-header */}
         <SelectionTrackerFilters
           activeTabTitle={currentTab.label}
-          recordsCount={filteredSelections.length}
-          uniqueCount={uniqueFilteredStudentsCount}
+          recordsCount={pagination.total}
+          uniqueCount={pagination.uniqueStudents ?? stats.totalUnique}
           filters={filters}
+          filterOptions={filterOptions}
           onFilterChange={handleFilterChange}
           onExportFiltered={handleExportFiltered}
+          loading={loading}
         />
 
-        {/* Selection Table */}
         <SelectionTrackerTable
-          selections={filteredSelections}
+          selections={selections}
+          loading={loading}
           onViewDetails={handleOpenDetails}
+          currentPage={currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.total}
+          rowsPerPage={rowsPerPage}
+          onPageChange={setCurrentPage}
+          onRowsPerPageChange={(size) => {
+            setRowsPerPage(size);
+            setCurrentPage(1);
+          }}
         />
       </div>
 
-      {/* Details Modal */}
       <SelectionDetailModal
         isOpen={isModalOpen}
         onClose={handleCloseDetails}

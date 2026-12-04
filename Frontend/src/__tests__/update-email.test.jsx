@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import UpdateEmail from "../pages/auth/UpdateEmail/UpdateEmail";
 
@@ -18,8 +18,19 @@ const createProps = (overrides = {}) => ({
 
 const renderModal = (props) => render(<UpdateEmail {...props} />);
 
+const getCurrentEmailSection = () =>
+  screen.getByLabelText("CURRENT E-MAIL ID").closest("div");
+
+const getNewEmailSection = () =>
+  screen.getByLabelText("NEW E-MAIL ID").closest("div");
+
 const sendOtp = async () => {
-  fireEvent.click(screen.getByRole("button", { name: "Send OTP" }));
+  await act(async () => {
+    fireEvent.click(
+      within(getCurrentEmailSection()).getByRole("button", { name: "Send OTP" })
+    );
+    await Promise.resolve();
+  });
 };
 
 const verifyCurrentEmail = async () => {
@@ -31,12 +42,18 @@ const verifyCurrentEmail = async () => {
     });
   }
 
-  fireEvent.click(screen.getByRole("button", { name: "Verify E-mail Id" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Verify E-mail Id" }));
+    await Promise.resolve();
+  });
 };
 
 const verifyNewEmail = async () => {
-  fireEvent.click(screen.getByRole("button", { name: "Send OTP" }));
+  fireEvent.click(
+    within(getNewEmailSection()).getByRole("button", { name: "Send OTP" })
+  );
 
+  await screen.findByLabelText("OTP digit 1");
   for (let digit = 1; digit <= 6; digit += 1) {
     fireEvent.change(screen.getByLabelText(`OTP digit ${digit}`), {
       target: { value: String(digit) },
@@ -44,6 +61,9 @@ const verifyNewEmail = async () => {
   }
 
   fireEvent.click(screen.getByRole("button", { name: "Verify OTP" }));
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name: "UPDATE E-MAIL ID" })).toBeEnabled();
+  });
 };
 
 const submitForm = async () => {
@@ -64,7 +84,9 @@ describe("UpdateEmail", () => {
     vi.useFakeTimers();
     renderModal(createProps());
 
-    expect(screen.getByRole("button", { name: "Send OTP" })).toBeEnabled();
+    expect(
+      within(getCurrentEmailSection()).getByRole("button", { name: "Send OTP" })
+    ).toBeEnabled();
     expect(screen.getByLabelText("OTP digit 1")).toBeDisabled();
 
     await sendOtp();
@@ -89,7 +111,11 @@ describe("UpdateEmail", () => {
 
     await sendOtp();
 
-    expect(screen.getByRole("button", { name: "Send OTP" })).toBeEnabled();
+    await waitFor(() => {
+      expect(
+        within(getCurrentEmailSection()).getByRole("button", { name: "Send OTP" })
+      ).toBeEnabled();
+    });
     expect(screen.getByLabelText("OTP digit 1")).toBeDisabled();
   });
 
@@ -101,6 +127,12 @@ describe("UpdateEmail", () => {
     fireEvent.change(screen.getByLabelText("NEW E-MAIL ID"), {
       target: { value: "new@example.com" },
     });
+    await act(async () => {
+      fireEvent.click(
+        within(getNewEmailSection()).getByRole("button", { name: "Send OTP" })
+      );
+      await Promise.resolve();
+    });
     expect(
       screen.getByRole("button", { name: "Resend OTP in 01:00" })
     ).toBeDisabled();
@@ -108,7 +140,12 @@ describe("UpdateEmail", () => {
     rerender(<UpdateEmail {...props} isOpen={false} />);
     rerender(<UpdateEmail {...props} isOpen />);
 
-    expect(screen.getByRole("button", { name: "Send OTP" })).toBeEnabled();
+    expect(
+      within(getCurrentEmailSection()).getByRole("button", { name: "Send OTP" })
+    ).toBeEnabled();
+    expect(
+      within(getNewEmailSection()).getByRole("button", { name: "Send OTP" })
+    ).toBeDisabled();
     expect(screen.queryByText(/Resend OTP in/)).not.toBeInTheDocument();
     expect(screen.getByLabelText("OTP digit 1")).toBeDisabled();
     expect(screen.getByLabelText("OTP digit 1")).toHaveValue("");
@@ -174,6 +211,6 @@ describe("UpdateEmail", () => {
 
     await submitForm();
 
-    expect(screen.getByText("Email update failed")).toBeInTheDocument();
+    expect(await screen.findByText("Email update failed")).toBeInTheDocument();
   });
 });

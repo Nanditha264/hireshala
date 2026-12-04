@@ -1,9 +1,21 @@
 import { memo } from "react";
 
-// Reusable MetricCard component with direct export icon and click-to-filter
+const formatTwoWordsPerLine = (text = "") => {
+  const words = String(text).trim().split(/\s+/).filter(Boolean);
+  if (words.length <= 2) return [words.join(" ")];
+
+  const lines = [];
+  for (let i = 0; i < words.length; i += 2) {
+    lines.push(words.slice(i, i + 2).join(" "));
+  }
+  return lines;
+};
+
+// Reusable MetricCard component with click-to-filter support
 export const MetricCard = memo(function MetricCard({
   id,
   label,
+  subtitle,
   value,
   isActive = false,
   onClick,
@@ -19,10 +31,11 @@ export const MetricCard = memo(function MetricCard({
           onClick && onClick(id);
         }
       }}
-      className={`group rounded-xl border p-4 sm:p-5 transition-all flex flex-col justify-between min-h-[96px] min-w-0 select-none cursor-pointer ${isActive
-        ? "bg-blue-50/40 border-[#0A58D0] ring-2 ring-[#0A58D0]/20 shadow-xs"
-        : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs hover:shadow-xs"
-        }`}
+      className={`group rounded-xl border p-4 sm:p-5 transition-all flex flex-col justify-between min-h-[104px] min-w-0 select-none cursor-pointer ${
+        isActive
+          ? "bg-blue-50/40 border-[#0A58D0] ring-2 ring-[#0A58D0]/20 shadow-xs"
+          : "bg-white border-slate-200/80 hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs hover:shadow-xs"
+      }`}
     >
       {/* Label Area */}
       <div>
@@ -61,52 +74,57 @@ const UserManagementStats = memo(function UserManagementStats({
   stats = {},
   activeMetric = null,
   onSelectMetric,
-  onExportMetric,
 }) {
   const statItems = [
     {
       id: "total",
-      label: "Total Accounts Created",
-      value: formatStatValue(stats.totalAccountsCreated),
+      label: "Total Accounts",
+      subtitle: "All-time registered",
+      value: formatStatValue(stats.totalAccountsCreated ?? stats.totalAccounts),
     },
     {
       id: "today",
-      label: "Accounts Created Today",
+      label: "Created Today",
+      subtitle: "New in last 24h",
       value: formatStatValue(stats.accountsCreatedToday),
     },
     {
       id: "month",
-      label: "Accounts Created This Month",
+      label: "Created This Month",
+      subtitle: "Current month",
       value: formatStatValue(stats.accountsCreatedThisMonth),
     },
     {
       id: "year",
-      label: "Accounts Created This Year",
+      label: "Created This Year",
+      subtitle: "Current year",
       value: formatStatValue(stats.accountsCreatedThisYear),
     },
     {
       id: "incomplete",
       label: "Incomplete Profile",
+      subtitle: "Pending details",
       value: formatStatValue(stats.incompleteProfile),
     },
     {
       id: "completed",
       label: "Completed Profile",
+      subtitle: "Verified profiles",
       value: formatStatValue(stats.completedProfile),
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 ">
       {statItems.map((item) => (
         <MetricCard
           key={item.id}
           id={item.id}
           label={item.label}
+          subtitle={item.subtitle}
           value={item.value}
           isActive={activeMetric === item.id}
           onClick={onSelectMetric}
-          onExport={onExportMetric}
         />
       ))}
     </div>

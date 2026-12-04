@@ -521,9 +521,13 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
 
   const publishFreeInternship = async () => {
     const isFreeExhausted =
-      postingQuota.total > 0 && postingQuota.used >= postingQuota.total;
+      postingQuota.isQuotaDisabled ||
+      (postingQuota.total > 0 && postingQuota.used >= postingQuota.total);
     if (isFreeExhausted) {
-      toast.error('Monthly free posting limit reached. Please choose the Starter plan.');
+      toast.error(
+        postingQuota.disabledNote ||
+          'Monthly free posting limit reached. Please choose the Starter plan.'
+      );
       setSubmitting(false);
       return;
     }
@@ -1094,6 +1098,9 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
           usedCount={postingQuota.used}
           remainingCount={postingQuota.remaining}
           freeLimit={postingQuota.total}
+          isQuotaDisabled={postingQuota.isQuotaDisabled}
+          disabledNote={postingQuota.disabledNote}
+          appsPerPost={postingQuota.appsPerPost}
           selectedPlan={postingPlan}
         />
       )}

@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
+import { PassThrough, Readable } from "node:stream";
 import mongoose from "mongoose";
 
 process.env.SKIP_DB_CONNECTION = "true";
@@ -11,6 +13,8 @@ import candidateManagementController from "../src/modules/admin/candidate-manage
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
 import User from "../src/modules/auth/models/user.model.js";
 import ApiError from "../src/utils/apiError.util.js";
+import cloudinary, { isCloudinaryConfigured } from "../src/config/cloudinary.config.js";
+import env from "../src/config/env.config.js";
 
 /* -------------------------------------------------------------------------- */
 /*                     REPOSITORY UNIT TESTS                                  */
@@ -627,5 +631,638 @@ test("candidateManagementController handlers invoke service and handle successes
     candidateManagementService.toggleStudentStatus = originalToggleStatus;
     candidateManagementService.deleteStudentAccount = originalDelete;
     candidateManagementService.createStudentManually = originalCreate;
+  }
+});
+
+/* -------------------------------------------------------------------------- */
+/*          UPDATE PROFILE & RESUME STREAM UNIT TESTS                         */
+/* -------------------------------------------------------------------------- */
+
+test("candidateManagementService.updateStudentProfile updates profile blocks and persists", async () => {
+  const originalFindById = Candidate.findById;
+  const originalUserFindById = User.findById;
+  const originalUserFindOne = User.findOne;
+
+  let savedCandidate = false;
+  let savedUser = false;
+
+  const mockUserDoc = {
+    _id: "507f1f77bcf86cd799439011",
+    email: "old@example.com",
+    role: "student",
+    isActive: true,
+    async save() {
+      savedUser = true;
+    },
+  };
+
+  const mockCandidateDoc = {
+    _id: "507f1f77bcf86cd799439012",
+    userId: "507f1f77bcf86cd799439011",
+    firstName: "Aditi",
+    lastName: "Sharma",
+    personal: {},
+    academics: {},
+    experience: {},
+    preferences: {},
+    resume: null,
+    async save() {
+      savedCandidate = true;
+    },
+    toObject() {
+      return {
+        _id: this._id,
+        userId: { _id: this.userId, email: mockUserDoc.email },
+        firstName: this.firstName,
+        lastName: this.lastName,
+        personal: this.personal,
+        academics: this.academics,
+        experience: this.experience,
+        preferences: this.preferences,
+        resume: this.resume,
+      };
+    },
+  };
+
+  try {
+    Candidate.findById = (id) => {
+      if (id === mockCandidateDoc._id) {
+        return {
+          populate: async () => mockCandidateDoc,
+          then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
+        };
+      }
+      return {
+        populate: async () => null,
+        then: (resolve) => Promise.resolve(null).then(resolve),
+      };
+    };
+    User.findById = async () => mockUserDoc;
+    User.findOne = async () => null;
+
+    const updated = await candidateManagementService.updateStudentProfile(
+      mockCandidateDoc._id,
+      {
+        name: "Riya Verma",
+        email: "Riya@Example.com",
+        gender: "Female",
+        dob: "2002-05-12",
+        mobileNo: "9876543210",
+        currentCity: "Pune",
+        currentState: "Maharashtra",
+        address: "123 MG Road",
+        collegeName: "COEP",
+        collegeState: "Maharashtra",
+        degree: "B.Tech",
+        passingYear: "2025",
+        tenthPercentage: "Above 60%",
+        twelfthPercentage: "Below 60%",
+        internshipExp: "Yes",
+        fullTimeExp: "No",
+        whichRoleLookingFor: "Frontend Developer, React Developer",
+        opportunities: "Job, Internship",
+        workMode: "Hybrid",
+        availability: "Immediate",
+        openToWork: "Yes",
+        resumeUrl: "https://res.cloudinary.com/demo/image/upload/v1/hireshala/resume.pdf",
+      }
+    );
+
+    assert.strictEqual(savedCandidate, true);
+    assert.strictEqual(savedUser, true);
+    assert.strictEqual(mockUserDoc.email, "riya@example.com");
+    assert.strictEqual(updated.firstName, "Riya");
+    assert.strictEqual(updated.lastName, "Verma");
+    assert.strictEqual(updated.personal.currentAddress.city, "Pune");
+    assert.strictEqual(updated.academics.higherEducation.passingYear, 2025);
+    assert.strictEqual(updated.academics.schoolEducation.tenth.percentageRange, "Above 60%");
+    assert.strictEqual(updated.academics.schoolEducation.twelfthOrDiploma.percentageRange, "Below 60%");
+    assert.strictEqual(updated.experience.hasInternshipExperience, true);
+    assert.strictEqual(updated.experience.hasFullTimeExperience, false);
+    assert.deepStrictEqual(updated.preferences.preferredRoles, ["Frontend Developer", "React Developer"]);
+    assert.strictEqual(updated.resume.url, "https://res.cloudinary.com/demo/image/upload/v1/hireshala/resume.pdf");
+  } finally {
+    Candidate.findById = originalFindById;
+    User.findById = originalUserFindById;
+    User.findOne = originalUserFindOne;
+  }
+});
+
+test("candidateManagementService.updateStudentProfile rejects duplicate email with 409 and missing candidate with 404", async () => {
+  const originalFindById = Candidate.findById;
+  const originalFindOne = Candidate.findOne;
+  const originalUserFindById = User.findById;
+  const originalUserFindOne = User.findOne;
+
+  try {
+    Candidate.findById = async () => null;
+    Candidate.findOne = async () => null;
+
+    await assert.rejects(
+      () => candidateManagementService.updateStudentProfile("NONEXISTENT", { name: "Test" }),
+      (err) => err instanceof ApiError && err.statusCode === 404
+    );
+
+    const mockCandidate = {
+      _id: "507f1f77bcf86cd799439013",
+      userId: "507f1f77bcf86cd799439014",
+    };
+    Candidate.findById = async () => mockCandidate;
+    User.findById = async () => ({ _id: "507f1f77bcf86cd799439014", email: "a@test.com" });
+    User.findOne = async () => ({ _id: "507f1f77bcf86cd799439099", email: "taken@test.com" });
+
+    await assert.rejects(
+      () => candidateManagementService.updateStudentProfile(mockCandidate._id, { email: "taken@test.com" }),
+      (err) => err instanceof ApiError && err.statusCode === 409
+    );
+
+    User.findOne = async () => null;
+    await assert.rejects(
+      () => candidateManagementService.updateStudentProfile(mockCandidate._id, { resumeUrl: "javascript:alert(1)" }),
+      (err) => err instanceof ApiError && err.statusCode === 400
+    );
+  } finally {
+    Candidate.findById = originalFindById;
+    Candidate.findOne = originalFindOne;
+    User.findById = originalUserFindById;
+    User.findOne = originalUserFindOne;
+  }
+});
+
+test("candidateManagementService.getStudentResumeStream proxies external URLs, blocks private Drive HTML, and handles missing resumes", async () => {
+  const originalFindById = Candidate.findById;
+  const originalFindOne = Candidate.findOne;
+  const originalFetch = globalThis.fetch;
+
+  try {
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Aditi",
+        lastName: "Sharma",
+        resume: { url: "https://drive.google.com/file/d/abc/view" },
+      }),
+    });
+
+    let requestedUrl = null;
+    globalThis.fetch = async (url) => {
+      requestedUrl = url;
+      return new Response("%PDF-1.4", {
+        status: 200,
+        headers: { "content-type": "application/pdf" },
+      });
+    };
+
+    const externalResult = await candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012");
+    assert.strictEqual(requestedUrl, "https://drive.google.com/uc?export=download&confirm=t&id=abc");
+    assert.strictEqual(externalResult.isExternal, false);
+    assert.strictEqual(externalResult.contentType, "application/pdf");
+    assert.strictEqual(externalResult.disposition, "inline");
+    assert.strictEqual(externalResult.fileName, "Aditi_Sharma_Resume.pdf");
+
+    globalThis.fetch = async () =>
+      new Response("<html><body>Sign in</body></html>", {
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      });
+
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 422
+    );
+
+    globalThis.fetch = async () => {
+      throw new TypeError("fetch failed");
+    };
+
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 502
+    );
+
+    await assert.rejects(
+      () => candidateManagementService.updateStudentProfile(
+        "507f1f77bcf86cd799439012",
+        { resumeUrl: "http://127.0.0.1:5000/secret.pdf" }
+      ),
+      (err) => err instanceof ApiError && err.statusCode === 400
+    );
+
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Aditi",
+        lastName: "Sharma",
+        resume: { url: "http://169.254.169.254/latest/meta-data/" },
+      }),
+    });
+
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 400
+    );
+
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Aditi",
+        lastName: "Sharma",
+        resume: null,
+      }),
+    });
+
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 404
+    );
+  } finally {
+    Candidate.findById = originalFindById;
+    Candidate.findOne = originalFindOne;
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("candidateManagementController.updateStudent and getStudentResume handle responses", async () => {
+  const originalUpdate = candidateManagementService.updateStudentProfile;
+  const originalResumeStream = candidateManagementService.getStudentResumeStream;
+
+  try {
+    candidateManagementService.updateStudentProfile = async (id, body) => ({
+      _id: id,
+      firstName: body.firstName || "Updated",
+    });
+
+    let statusCode = null;
+    let jsonPayload = null;
+    const res = {
+      status(code) { statusCode = code; return this; },
+      json(data) { jsonPayload = data; return this; },
+      redirect(url) { this.redirectUrl = url; return this; },
+      setHeader() {},
+    };
+
+    await candidateManagementController.updateStudent(
+      { params: { id: "c1" }, body: { firstName: "Neha" } },
+      res,
+      () => {}
+    );
+    assert.strictEqual(statusCode, 200);
+    assert.strictEqual(jsonPayload.success, true);
+    assert.strictEqual(jsonPayload.data.firstName, "Neha");
+
+    candidateManagementService.getStudentResumeStream = async () => ({
+      isExternal: true,
+      url: "https://drive.google.com/resume",
+    });
+    await candidateManagementController.getStudentResume(
+      { params: { id: "c1" } },
+      res,
+      () => {}
+    );
+    assert.strictEqual(res.redirectUrl, "https://drive.google.com/resume");
+  } finally {
+    candidateManagementService.updateStudentProfile = originalUpdate;
+    candidateManagementService.getStudentResumeStream = originalResumeStream;
+  }
+});
+
+test("candidateManagementController.getStudentResume pipes streams and handles stream/controller errors", async () => {
+  const originalUpdate = candidateManagementService.updateStudentProfile;
+  const originalResumeStream = candidateManagementService.getStudentResumeStream;
+
+  try {
+    // 1. Stream piping success
+    const sourceStream = Readable.from([Buffer.from("%PDF-1.4")]);
+    const sink = new PassThrough();
+    const headers = {};
+    sink.setHeader = (k, v) => {
+      headers[k] = v;
+    };
+    sink.headersSent = false;
+
+    candidateManagementService.getStudentResumeStream = async () => ({
+      isExternal: false,
+      stream: sourceStream,
+      contentType: "application/pdf",
+      disposition: "inline",
+      fileName: "Aditi_Resume.pdf",
+    });
+
+    await candidateManagementController.getStudentResume(
+      { params: { id: "c1" } },
+      sink,
+      () => {}
+    );
+    await new Promise((resolve) => sink.on("finish", resolve));
+    assert.strictEqual(headers["Content-Type"], "application/pdf");
+    assert.strictEqual(headers["Content-Disposition"], 'inline; filename="Aditi_Resume.pdf"');
+    assert.strictEqual(headers["Cache-Control"], "private, no-store");
+
+    // 2. Stream error before headersSent -> forwards to next()
+    const emitterBeforeHeaders = new EventEmitter();
+    emitterBeforeHeaders.pipe = () => emitterBeforeHeaders;
+    let nextErr = null;
+    candidateManagementService.getStudentResumeStream = async () => ({
+      isExternal: false,
+      stream: emitterBeforeHeaders,
+      contentType: "application/pdf",
+      disposition: "inline",
+      fileName: "Aditi_Resume.pdf",
+    });
+    const resBeforeHeaders = {
+      headersSent: false,
+      setHeader() {},
+      destroy() {},
+    };
+    await candidateManagementController.getStudentResume(
+      { params: { id: "c1" } },
+      resBeforeHeaders,
+      (err) => { nextErr = err; }
+    );
+    emitterBeforeHeaders.emit("error", new Error("stream read failed"));
+    assert.strictEqual(nextErr.message, "stream read failed");
+
+    // 3. Stream error after headersSent -> destroys response
+    const emitterAfterHeaders = new EventEmitter();
+    emitterAfterHeaders.pipe = () => emitterAfterHeaders;
+    let destroyedErr = null;
+    candidateManagementService.getStudentResumeStream = async () => ({
+      isExternal: false,
+      stream: emitterAfterHeaders,
+      contentType: "application/pdf",
+      disposition: "inline",
+      fileName: "Aditi_Resume.pdf",
+    });
+    const resAfterHeaders = {
+      headersSent: true,
+      setHeader() {},
+      destroy(err) { destroyedErr = err; },
+    };
+    await candidateManagementController.getStudentResume(
+      { params: { id: "c1" } },
+      resAfterHeaders,
+      () => {}
+    );
+    emitterAfterHeaders.emit("error", new Error("late stream error"));
+    assert.strictEqual(destroyedErr.message, "late stream error");
+
+    // 4. Controller catch blocks for getStudentResume and updateStudent
+    candidateManagementService.getStudentResumeStream = async () => {
+      throw new ApiError(404, "Missing resume");
+    };
+    let caughtResumeErr = null;
+    await candidateManagementController.getStudentResume(
+      { params: { id: "c1" } },
+      resBeforeHeaders,
+      (err) => { caughtResumeErr = err; }
+    );
+    assert.strictEqual(caughtResumeErr.statusCode, 404);
+
+    candidateManagementService.updateStudentProfile = async () => {
+      throw new ApiError(400, "Invalid update");
+    };
+    let caughtUpdateErr = null;
+    await candidateManagementController.updateStudent(
+      { params: { id: "c1" }, body: {} },
+      resBeforeHeaders,
+      (err) => { caughtUpdateErr = err; }
+    );
+    assert.strictEqual(caughtUpdateErr.statusCode, 400);
+  } finally {
+    candidateManagementService.updateStudentProfile = originalUpdate;
+    candidateManagementService.getStudentResumeStream = originalResumeStream;
+  }
+});
+
+test("candidateManagementService.updateStudentProfile handles direct names, invalid flags, and SSRF host variants", async () => {
+  const originalFindById = Candidate.findById;
+  const originalUserFindById = User.findById;
+
+  const mockCandidateDoc = {
+    _id: "507f1f77bcf86cd799439020",
+    userId: "507f1f77bcf86cd799439021",
+    firstName: "Old",
+    lastName: "Name",
+    personal: {},
+    academics: {},
+    experience: {},
+    preferences: { openToWork: true },
+    resume: { url: "https://res.cloudinary.com/demo/image/upload/v1/cv.pdf" },
+    async save() {},
+    toObject() {
+      return {
+        _id: this._id,
+        userId: { _id: this.userId, email: "old@example.com" },
+        firstName: this.firstName,
+        lastName: this.lastName,
+        personal: this.personal,
+        academics: this.academics,
+        experience: this.experience,
+        preferences: this.preferences,
+        resume: this.resume,
+      };
+    },
+  };
+
+  try {
+    Candidate.findById = () => ({
+      populate: async () => mockCandidateDoc,
+      then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
+    });
+    User.findById = async () => ({ _id: mockCandidateDoc.userId, email: "old@example.com" });
+
+    const updated = await candidateManagementService.updateStudentProfile(
+      mockCandidateDoc._id,
+      {
+        firstName: "Karan",
+        lastName: "Mehta",
+        openToWork: "maybe",
+        resumeUrl: "https://cdn.example.com/resumes/karan.pdf",
+      }
+    );
+    assert.strictEqual(updated.firstName, "Karan");
+    assert.strictEqual(updated.lastName, "Mehta");
+    assert.strictEqual(updated.preferences.openToWork, true);
+
+    const invalidResumeUrls = [
+      "not-a-valid-url",
+      "http://localhost:3000/resume.pdf",
+      "http://internal.local/resume.pdf",
+      "http://192.168.1.50/resume.pdf",
+      "http://[::1]/resume.pdf",
+      "http://[fe80::1]/resume.pdf",
+      "http://[::ffff:127.0.0.1]/resume.pdf",
+      "http://[::ffff:7f00:0001]/resume.pdf",
+      "https://user:pass@example.com/resume.pdf",
+    ];
+    for (const badUrl of invalidResumeUrls) {
+      await assert.rejects(
+        () => candidateManagementService.updateStudentProfile(mockCandidateDoc._id, { resumeUrl: badUrl }),
+        (err) => err instanceof ApiError && err.statusCode === 400
+      );
+    }
+  } finally {
+    Candidate.findById = originalFindById;
+    User.findById = originalUserFindById;
+  }
+});
+
+test("candidateManagementService.getStudentResumeStream handles redirects, file formats, size limits, and Cloudinary assets", async () => {
+  const originalFindById = Candidate.findById;
+  const originalFetch = globalThis.fetch;
+  const originalPrivateDownloadUrl = cloudinary.utils.private_download_url;
+  const originalCloudName = env.CLOUDINARY_CLOUD_NAME;
+
+  try {
+    // 1. Non-Drive DOCX via octet-stream + Content-Disposition
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Riya",
+        lastName: "Verma",
+        resume: { url: "https://cdn.example.com/files/download?id=42" },
+      }),
+    });
+    globalThis.fetch = async () =>
+      new Response("DOCX", {
+        status: 200,
+        headers: {
+          "content-type": "application/octet-stream",
+          "content-disposition": 'attachment; filename="Riya_CV.docx"',
+        },
+      });
+    const docxResult = await candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012");
+    assert.strictEqual(
+      docxResult.contentType,
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    );
+    assert.strictEqual(docxResult.disposition, "attachment");
+    assert.strictEqual(docxResult.fileName, "Riya_Verma_Resume.docx");
+
+    // 2. Non-Drive .doc extension via URL
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Riya",
+        lastName: "Verma",
+        resume: { url: "https://cdn.example.com/files/resume.doc" },
+      }),
+    });
+    globalThis.fetch = async () =>
+      new Response("DOC", {
+        status: 200,
+        headers: { "content-type": "application/octet-stream" },
+      });
+    const docResult = await candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012");
+    assert.strictEqual(docResult.contentType, "application/msword");
+    assert.strictEqual(docResult.disposition, "attachment");
+    assert.strictEqual(docResult.fileName, "Riya_Verma_Resume.doc");
+
+    // 3. Valid external 302 redirect followed cleanly
+    let fetchCount = 0;
+    globalThis.fetch = async (url) => {
+      fetchCount += 1;
+      if (fetchCount === 1) {
+        return new Response(null, {
+          status: 302,
+          headers: { location: "https://files.example.com/final.pdf" },
+        });
+      }
+      assert.strictEqual(url, "https://files.example.com/final.pdf");
+      return new Response("%PDF-1.4", {
+        status: 200,
+        headers: { "content-type": "application/pdf" },
+      });
+    };
+    const redirected = await candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012");
+    assert.strictEqual(redirected.disposition, "inline");
+    assert.strictEqual(fetchCount, 2);
+
+    // 4. Redirect to private IP blocked (SSRF)
+    globalThis.fetch = async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: "http://127.0.0.1/secret.pdf" },
+      });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 400
+    );
+
+    // 5. Redirect without location -> 502
+    globalThis.fetch = async () => new Response(null, { status: 302 });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 502
+    );
+
+    // 6. Oversized content-length -> 413
+    globalThis.fetch = async () =>
+      new Response("too big", {
+        status: 200,
+        headers: { "content-length": String(25 * 1024 * 1024) },
+      });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 413
+    );
+
+    // 7. External 404 and 500 responses
+    globalThis.fetch = async () => new Response("Not Found", { status: 404 });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 404
+    );
+
+    globalThis.fetch = async () => new Response("Error", { status: 500 });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 502
+    );
+
+    // 8. Non-Drive HTML response -> 422
+    globalThis.fetch = async () =>
+      new Response("<html>Web page</html>", {
+        status: 200,
+        headers: { "content-type": "text/html" },
+      });
+    await assert.rejects(
+      () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+      (err) => err instanceof ApiError && err.statusCode === 422
+    );
+
+    // 9. Cloudinary URL handling (raw & image)
+    const cloudName = env.CLOUDINARY_CLOUD_NAME || "demo";
+    Candidate.findById = () => ({
+      select: async () => ({
+        firstName: "Riya",
+        lastName: "Verma",
+        resume: { url: `https://res.cloudinary.com/${cloudName}/raw/upload/v123/resumes/riya_cv.pdf` },
+      }),
+    });
+
+    if (!isCloudinaryConfigured) {
+      await assert.rejects(
+        () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+        (err) => err instanceof ApiError && err.statusCode === 503
+      );
+    } else {
+      cloudinary.utils.private_download_url = () =>
+        `https://res.cloudinary.com/${cloudName}/raw/upload/signed/riya_cv.pdf`;
+      globalThis.fetch = async () =>
+        new Response("%PDF-1.4", {
+          status: 200,
+          headers: { "content-type": "application/octet-stream" },
+        });
+      const cloudResult = await candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012");
+      assert.strictEqual(cloudResult.contentType, "application/pdf");
+      assert.strictEqual(cloudResult.disposition, "inline");
+
+      globalThis.fetch = async () => new Response("Missing", { status: 404 });
+      await assert.rejects(
+        () => candidateManagementService.getStudentResumeStream("507f1f77bcf86cd799439012"),
+        (err) => err instanceof ApiError && err.statusCode === 404
+      );
+    }
+  } finally {
+    Candidate.findById = originalFindById;
+    globalThis.fetch = originalFetch;
+    cloudinary.utils.private_download_url = originalPrivateDownloadUrl;
+    env.CLOUDINARY_CLOUD_NAME = originalCloudName;
   }
 });

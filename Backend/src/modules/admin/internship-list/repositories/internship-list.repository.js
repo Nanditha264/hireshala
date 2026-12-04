@@ -147,6 +147,7 @@ export const getAdminInternships = async ({
         "internshipDuration",
         "internshipType",
         "workMode",
+        "numberOfOpenings",
         "location",
         "stipend",
         "applicationDeadline",

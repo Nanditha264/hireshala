@@ -33,7 +33,10 @@ import { findCompanyByRecruiterId } from "../../company/repositories/company.rep
 
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import { assertCanPostOpportunity } from "../../recruiter/helper/profileCompletion.helper.js";
-import { recordDeletedOpportunity } from "../../recruiter/services/deletedOpportunities.service.js";
+import {
+  recordDeletedOpportunity,
+  getDeletedThisMonthCount,
+} from "../../recruiter/services/deletedOpportunities.service.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -89,6 +92,115 @@ export const getSimilarPublicJobsService = async (jobId) => {
 
 // ========== createJob ========== //
 
+async function enforceFreeMonthlyJobQuota(recruiter) {
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const endOfMonth = new Date(
+    now.getFullYear(),
+    now.getMonth() + 1,
+    0,
+    23,
+    59,
+    59,
+    999
+  );
+  const Internship = (await import("../../internship/models/internship.model.js"))
+    .default;
+  const PricingModel = (
+    await import("../../admin/content-management/models/pricing-model.model.js")
+  ).default;
+  const { assertMonthlyFreeLimitNotReached } = await import(
+    "../../recruiter/helper/recruiterPlan.helper.js"
+  );
+
+  const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
+    PricingModel.findOne({ key: "FREE_JOB_POST" }),
+    Job.countDocuments({
+      recruiterId: recruiter._id,
+      createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      plan: { $ne: "PREMIUM" },
+      isPaid: { $ne: true },
+      status: { $nin: [JOB_STATUS.PENDING_PAYMENT, JOB_STATUS.DRAFT] },
+    }),
+    Internship.countDocuments({
+      recruiterId: recruiter._id,
+      createdAt: { $gte: startOfMonth, $lte: endOfMonth },
+      plan: { $ne: "PREMIUM" },
+      isPaid: { $ne: true },
+      status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
+    }),
+  ]);
+
+  await assertMonthlyFreeLimitNotReached({
+    recruiter,
+    freePricing,
+    usedCount:
+      jobsThisMonth +
+      internshipsThisMonth +
+      getDeletedThisMonthCount(recruiter, now),
+  });
+}
+
+function assignRecruiterJobOwnership(jobData, company, recruiter, isAdminManaged) {
+  jobData.companyId = company._id;
+  jobData.recruiterId = recruiter._id;
+
+  if (isAdminManaged) {
+    jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
+    jobData.isManaged = true;
+    jobData.badge = "Managed by Hireshala";
+    return;
+  }
+
+  jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
+  jobData.isManaged = false;
+  jobData.badge = "Posted Directly by Company";
+}
+
+async function applyRecruiterJobPlan(jobData, recruiter, isAdminManaged) {
+  const isStarterPlan =
+    String(jobData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+    String(jobData.plan || "").toUpperCase() === "PREMIUM";
+
+  const publishedOrReview = isAdminManaged
+    ? JOB_STATUS.PUBLISHED
+    : JOB_STATUS.UNDER_REVIEW;
+  const publishedDate = isAdminManaged ? new Date() : null;
+
+  if (isStarterPlan) {
+    jobData.postingPlan = "PREMIUM";
+    jobData.plan = "PREMIUM";
+    if (!jobData.isPaid) {
+      jobData.isPaid = false;
+      jobData.status =
+        jobData.status === JOB_STATUS.DRAFT
+          ? JOB_STATUS.DRAFT
+          : JOB_STATUS.PENDING_PAYMENT;
+      jobData.publishedAt = null;
+      return;
+    }
+    jobData.status = publishedOrReview;
+    jobData.publishedAt = publishedDate;
+    return;
+  }
+
+  jobData.postingPlan = "FREE";
+  jobData.plan = "FREE";
+  jobData.isPaid = false;
+
+  if (jobData.status === JOB_STATUS.DRAFT) {
+    jobData.publishedAt = null;
+    return;
+  }
+
+  if (!isAdminManaged) {
+    await enforceFreeMonthlyJobQuota(recruiter);
+  }
+
+  jobData.status = publishedOrReview;
+  jobData.publishedAt = publishedDate;
+}
+
 export const createJobService = async (jobData, user) => {
   const company = await findCompanyByRecruiterId(user.id);
 
@@ -96,22 +208,18 @@ export const createJobService = async (jobData, user) => {
     throw new ApiError(400, "Please register your company first");
   }
 
-  // Admin job
   if (user.role === ROLES.ADMIN) {
     jobData.companyId = company._id;
-
     jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
     jobData.isManaged = true;
     jobData.badge = "Managed by Hireshala";
-
     jobData.status = JOB_STATUS.PUBLISHED;
     jobData.publishedAt = new Date();
   } else {
-    // Recruiter profile
     const recruiter = await Recruiter.findOne({
       userId: user.id,
     }).select(
-      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail firstName lastName companyName contactNumber contactNo whatsappNumber whatsappNo designation workLocation location"
+      "_id isAdminManaged isManagedHiringHr managedHiringHrId jobPostingLimit portalExpiry accountStatus personalEmail companyEmail firstName lastName companyName contactNumber contactNo whatsappNumber whatsappNo designation workLocation location planConfig deletedOpportunities"
     );
 
     if (!recruiter) {
@@ -119,95 +227,11 @@ export const createJobService = async (jobData, user) => {
     }
 
     assertCanPostOpportunity(recruiter, company);
-
-    // Enforce limits and expiry for managed hiring HR
     await enforceManagedHiringHrAccess(recruiter, user.email);
 
-    jobData.companyId = company._id;
-    jobData.recruiterId = recruiter._id;
-
-    // Admin-managed recruiters (HireShala-managed portal) bypass review
-    // and are posted as MANAGED_BY_HIRESHALA so they display on /premium-opportunities.
     const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
-
-    if (isAdminManaged) {
-      jobData.postedByType = JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA;
-      jobData.isManaged = true;
-      jobData.badge = "Managed by Hireshala";
-    } else {
-      jobData.postedByType = JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY;
-      jobData.isManaged = false;
-      jobData.badge = "Posted Directly by Company";
-    }
-
-    const isStarterPlan =
-      String(jobData.postingPlan || "").toUpperCase() === "PREMIUM" ||
-      String(jobData.plan || "").toUpperCase() === "PREMIUM";
-
-    if (isStarterPlan) {
-      jobData.postingPlan = "PREMIUM";
-      jobData.plan = "PREMIUM";
-      if (!jobData.isPaid) {
-        jobData.isPaid = false;
-        jobData.status =
-          jobData.status === JOB_STATUS.DRAFT
-            ? JOB_STATUS.DRAFT
-            : JOB_STATUS.PENDING_PAYMENT;
-        jobData.publishedAt = null;
-      } else {
-        jobData.status = isAdminManaged ? JOB_STATUS.PUBLISHED : JOB_STATUS.UNDER_REVIEW;
-        jobData.publishedAt = isAdminManaged ? new Date() : null;
-      }
-    } else {
-      jobData.postingPlan = "FREE";
-      jobData.plan = "FREE";
-      jobData.isPaid = false;
-
-      if (jobData.status === JOB_STATUS.DRAFT) {
-        jobData.status = JOB_STATUS.DRAFT;
-        jobData.publishedAt = null;
-      } else {
-        // Enforce monthly free limit for non-draft free posts
-        if (!isAdminManaged) {
-          const now = new Date();
-          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-          const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-          const Internship = (await import("../../internship/models/internship.model.js")).default;
-          const PricingModel = (await import("../../admin/content-management/models/pricing-model.model.js")).default;
-
-          const [freePricing, jobsThisMonth, internshipsThisMonth] = await Promise.all([
-            PricingModel.findOne({ key: "FREE_JOB_POST" }),
-            Job.countDocuments({
-              recruiterId: recruiter._id,
-              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-              plan: { $ne: "PREMIUM" },
-              isPaid: { $ne: true },
-              status: { $nin: [JOB_STATUS.PENDING_PAYMENT, JOB_STATUS.DRAFT] },
-            }),
-            Internship.countDocuments({
-              recruiterId: recruiter._id,
-              createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-              plan: { $ne: "PREMIUM" },
-              isPaid: { $ne: true },
-              status: { $nin: ["PENDING_PAYMENT", "DRAFT"] },
-            }),
-          ]);
-
-          const freeLimit = freePricing?.jobPostsPerMonth ?? 5;
-          const usedCount = jobsThisMonth + internshipsThisMonth;
-
-          if (usedCount >= freeLimit) {
-            throw new ApiError(
-              403,
-              `Monthly free posting limit reached (${freeLimit}/${freeLimit}). Please choose the Starter plan to post this opportunity.`
-            );
-          }
-        }
-
-        jobData.status = isAdminManaged ? JOB_STATUS.PUBLISHED : JOB_STATUS.UNDER_REVIEW;
-        jobData.publishedAt = isAdminManaged ? new Date() : null;
-      }
-    }
+    assignRecruiterJobOwnership(jobData, company, recruiter, isAdminManaged);
+    await applyRecruiterJobPlan(jobData, recruiter, isAdminManaged);
   }
 
   jobData.jobId = await generateJobId();
@@ -217,11 +241,49 @@ export const createJobService = async (jobData, user) => {
 
 // ========== updateJob ========== //
 
+const isPremiumPlanValue = (val) =>
+  typeof val === "string" && val.toUpperCase() === "PREMIUM";
+
+async function validateJobStatusUpdate(job, updateData, recruiter, isAdminManaged) {
+  const newStatus = updateData.status;
+  if (!newStatus) return;
+
+  const currentStatus = job.status;
+  if (
+    newStatus === JOB_STATUS.UNDER_REVIEW &&
+    ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus)
+  ) {
+    throw new ApiError(
+      400,
+      "Only draft, rejected or pending payment jobs can be submitted for review.",
+    );
+  }
+
+  if (
+    !isAdminManaged &&
+    (newStatus === JOB_STATUS.PUBLISHED || newStatus === JOB_STATUS.REJECTED)
+  ) {
+    throw new ApiError(403, "Only admin can update this status.");
+  }
+
+  const isPublishingFreeDraft =
+    !isAdminManaged &&
+    currentStatus === JOB_STATUS.DRAFT &&
+    newStatus === JOB_STATUS.UNDER_REVIEW &&
+    !job.isPaid &&
+    !isPremiumPlanValue(updateData.postingPlan ?? job.postingPlan) &&
+    !isPremiumPlanValue(updateData.plan ?? job.plan);
+
+  if (isPublishingFreeDraft) {
+    await enforceFreeMonthlyJobQuota(recruiter);
+  }
+}
+
 export const updateJobService = async (jobId, updateData, user) => {
   try {
     const recruiter = await Recruiter.findOne({
       userId: user.id,
-    }).select("_id isAdminManaged isManagedHiringHr managedHiringHrId personalEmail companyEmail");
+    }).select("_id isAdminManaged isManagedHiringHr managedHiringHrId personalEmail companyEmail planConfig deletedOpportunities");
 
     if (!recruiter) {
       throw new ApiError(404, "Recruiter profile not found.");
@@ -252,27 +314,7 @@ export const updateJobService = async (jobId, updateData, user) => {
       throw new ApiError(400, "Only draft or rejected jobs can be modified.");
     }
 
-    if (updateData.status) {
-      const newStatus = updateData.status;
-
-      if (
-        newStatus === JOB_STATUS.UNDER_REVIEW &&
-        ![JOB_STATUS.DRAFT, JOB_STATUS.REJECTED, JOB_STATUS.PENDING_PAYMENT].includes(currentStatus)
-      ) {
-        throw new ApiError(
-          400,
-          "Only draft, rejected or pending payment jobs can be submitted for review.",
-        );
-      }
-
-      if (
-        !isAdminManaged &&
-        (newStatus === JOB_STATUS.PUBLISHED ||
-          newStatus === JOB_STATUS.REJECTED)
-      ) {
-        throw new ApiError(403, "Only admin can update this status.");
-      }
-    }
+    await validateJobStatusUpdate(job, updateData, recruiter, isAdminManaged);
 
     if (isAdminManaged) {
       updateData.isManaged = true;

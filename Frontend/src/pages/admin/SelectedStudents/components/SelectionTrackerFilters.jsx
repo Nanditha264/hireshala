@@ -1,21 +1,28 @@
 import { useRef } from "react";
 import { AdminSelect, ExportButton } from "../../../../components/admin/common";
-import {
-  COMPANY_OPTIONS,
-  LOCATION_OPTIONS,
-  WORK_MODE_OPTIONS,
-  JOINING_STATUS_OPTIONS,
-  RECRUITER_OPTIONS,
-} from "../data/mockSelectionData";
+import { ALL_FILTERS } from "../data/selectionConstants";
 
 export default function SelectionTrackerFilters({
   activeTabTitle,
   recordsCount,
   uniqueCount,
   filters,
+  filterOptions = {},
   onFilterChange,
   onExportFiltered,
+  loading = false,
 }) {
+  const withAll = (allValue, values = []) =>
+    Array.from(new Set([allValue, ...values]));
+
+  const companyOptions = withAll(ALL_FILTERS.company, filterOptions.companies);
+  const locationOptions = withAll(ALL_FILTERS.location, filterOptions.locations);
+  const workModeOptions = withAll(ALL_FILTERS.workMode, filterOptions.workModes);
+  const joiningStatusOptions = withAll(
+    ALL_FILTERS.joiningStatus,
+    filterOptions.joiningStatuses
+  );
+  const recruiterOptions = withAll(ALL_FILTERS.recruiter, filterOptions.recruiters);
   const dateFromRef = useRef(null);
   const dateToRef = useRef(null);
 
@@ -49,6 +56,7 @@ export default function SelectionTrackerFilters({
         <ExportButton
           onClick={onExportFiltered}
           label="Export filtered"
+          disabled={loading}
         />
       </div>
 
@@ -80,7 +88,7 @@ export default function SelectionTrackerFilters({
             label="Company"
             value={filters.company}
             onChange={(val) => onFilterChange("company", val)}
-            options={COMPANY_OPTIONS}
+            options={companyOptions}
           />
 
           {/* Location */}
@@ -89,7 +97,7 @@ export default function SelectionTrackerFilters({
             label="Location"
             value={filters.location}
             onChange={(val) => onFilterChange("location", val)}
-            options={LOCATION_OPTIONS}
+            options={locationOptions}
           />
 
           {/* Work mode */}
@@ -98,7 +106,7 @@ export default function SelectionTrackerFilters({
             label="Work mode"
             value={filters.workMode}
             onChange={(val) => onFilterChange("workMode", val)}
-            options={WORK_MODE_OPTIONS}
+            options={workModeOptions}
           />
 
           {/* Joining status */}
@@ -107,7 +115,7 @@ export default function SelectionTrackerFilters({
             label="Joining status"
             value={filters.joiningStatus}
             onChange={(val) => onFilterChange("joiningStatus", val)}
-            options={JOINING_STATUS_OPTIONS}
+            options={joiningStatusOptions}
           />
         </div>
 
@@ -175,7 +183,7 @@ export default function SelectionTrackerFilters({
             label="Recruiter"
             value={filters.recruiter}
             onChange={(val) => onFilterChange("recruiter", val)}
-            options={RECRUITER_OPTIONS}
+            options={recruiterOptions}
           />
         </div>
       </div>

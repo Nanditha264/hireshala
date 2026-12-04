@@ -183,6 +183,61 @@ const getStudentById = async (req, res, next) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/*                         GET STUDENT RESUME FILE                            */
+/* -------------------------------------------------------------------------- */
+
+const getStudentResume = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const result =
+      await candidateManagementService.getStudentResumeStream(id);
+
+    if (result.isExternal) {
+      return res.redirect(result.url);
+    }
+
+    res.setHeader("Content-Type", result.contentType);
+    res.setHeader(
+      "Content-Disposition",
+      `${result.disposition}; filename="${result.fileName}"`,
+    );
+    res.setHeader("Cache-Control", "private, no-store");
+
+    result.stream.on("error", (streamError) => {
+      if (!res.headersSent) {
+        return next(streamError);
+      }
+      res.destroy(streamError);
+    });
+
+    return result.stream.pipe(res);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                         UPDATE STUDENT PROFILE                             */
+/* -------------------------------------------------------------------------- */
+
+const updateStudent = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const updatedStudent =
+      await candidateManagementService.updateStudentProfile(id, req.body);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student profile updated successfully",
+      data: updatedStudent,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
 /*                    TOGGLE STUDENT STATUS (BLOCK / UNBLOCK)                 */
 /* -------------------------------------------------------------------------- */
 
@@ -283,6 +338,8 @@ export default {
   getStudents,
   getStudentsForExport,
   getStudentById,
+  getStudentResume,
+  updateStudent,
   toggleStudentStatus,
   deleteStudent,
   createStudent,
