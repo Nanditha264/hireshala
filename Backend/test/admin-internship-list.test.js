@@ -68,6 +68,7 @@ test("admin internship list returns the recruiter, location, plan and deadline t
     "postedByType",
     "applicationDeadline",
     "internshipType",
+    "numberOfOpenings",
     "plan",
     "isPaid",
     "title",
