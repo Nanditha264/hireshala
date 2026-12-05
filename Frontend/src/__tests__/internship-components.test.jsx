@@ -243,6 +243,7 @@ describe("EnrollmentModal", () => {
   afterEach(() => {
     delete window.Razorpay;
     delete window.__paymentFailed;
+    localStorage.clear(); 
   });
 
   it("renders nothing when closed and handles Escape when open", () => {
@@ -279,6 +280,50 @@ describe("EnrollmentModal", () => {
     fireEvent.keyDown(window, { key: "Escape" });
 
     expect(onClose).toHaveBeenCalled();
+  });
+
+    it("pre-fills name and email from the logged-in candidate", () => {
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ name: "Shrot Sagar", email: "shrot@example.com" })
+    );
+
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue("Shrot Sagar");
+    expect(screen.getByPlaceholderText("you@example.com")).toHaveValue("shrot@example.com");
+  });
+
+  it("leaves name and email empty when nobody is logged in", () => {
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue("");
+    expect(screen.getByPlaceholderText("you@example.com")).toHaveValue("");
+  });
+
+  it("shows the profile details card after selecting a profile", () => {
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    expect(screen.queryByText(/Eligible:/i)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByDisplayValue(/choose an internship profile/i), {
+      target: { value: "HR & Talent Acquisition" },
+    });
+
+    expect(screen.getByText(/Eligible:/i)).toBeInTheDocument();
+    expect(screen.getByText("8 Weeks")).toBeInTheDocument();
   });
 
   it("handles SDK load failure", async () => {
