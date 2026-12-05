@@ -973,15 +973,17 @@ export default function PartnerWithHireshalaForm({
                   </label>
 
                   <input
-                    type="number"
-                    min={1}
-                    max={100000}
-                    step={1}
+                    type="text"
                     inputMode="numeric"
+                    maxLength={6}
                     placeholder="e.g. 250"
-                    {...register(
-                      "studentsPlacementYear"
-                    )}
+                    {...register("studentsPlacementYear", {
+                      onChange: (event) => {
+                        event.target.value = event.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, 6);
+                      },
+                    })}
                     className={`${inputBase} ${errors.studentsPlacementYear
                         ? errorClass
                         : "border-[#DCE5F2]"
@@ -1005,13 +1007,17 @@ export default function PartnerWithHireshalaForm({
                   </label>
 
                   <input
-                    type="number"
-                    min={1}
-                    max={100000}
-                    step={1}
+                    type="text"
                     inputMode="numeric"
+                    maxLength={6}
                     placeholder="e.g. 180"
-                    {...register("studentsInternship")}
+                    {...register("studentsInternship", {
+                      onChange: (event) => {
+                        event.target.value = event.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, 6);
+                      },
+                    })}
                     className={`${inputBase} ${errors.studentsInternship
                         ? errorClass
                         : "border-[#DCE5F2]"
