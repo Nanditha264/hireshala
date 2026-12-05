@@ -8,7 +8,13 @@ import { connectRedis, disconnectRedis } from "./src/config/redis.config.js";
 import { syncManagedOpportunities } from "./src/modules/recruiter/services/managedSync.service.js";
 import { backfillLegacyJobIds } from "./src/modules/job/utils/jobId.util.js";
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+const dnsServers = (process.env.DNS_SERVERS || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+if (dnsServers.length > 0) {
+  dns.setServers(dnsServers);
+}
 dns.setDefaultResultOrder("ipv4first");
 
 const startServer = async () => {

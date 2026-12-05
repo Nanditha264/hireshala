@@ -287,11 +287,17 @@ test("apply gate: managed opportunity without payment returns 402", async (t) =>
 test("apply gate: paid managed opportunity and normal opportunity pass", async (t) => {
   t.after(restore);
   setup({ paid: { _id: "p1" } });
-  await managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID });
+  await assert.doesNotReject(
+    managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID }),
+  );
 
   setup({ job: { _id: JOB_ID, postedByType: "POSTED_DIRECTLY_BY_COMPANY" }, paid: null });
-  await managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID });
+  await assert.doesNotReject(
+    managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID }),
+  );
 
   setup({ job: null });
-  await managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID });
+  await assert.doesNotReject(
+    managedPaymentService.assertPaymentCompleted({ userId: USER_ID, applicationType: "JOB", jobId: JOB_ID }),
+  );
 });
