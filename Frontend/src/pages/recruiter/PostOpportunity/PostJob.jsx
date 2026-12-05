@@ -50,6 +50,7 @@ import {
   cleanArrayText,
   formatDeadlineDate,
   INDIAN_CITIES,
+  resolveJobObjectId,
 } from "./postingHelpers";
 
 const WORK_MODE_OPTIONS = [
@@ -120,7 +121,7 @@ const getInitialJobData = (editItem) => {
     : editItem.eligibility || "";
 
   return {
-    editingJobId: editItem._id || editItem.id,
+    editingJobId: editItem._id || editItem.jobObjectId || editItem.id,
     formData: {
       jobTitle: editItem.title || "",
       employmentType: empType,
@@ -568,7 +569,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
     }
 
     const rawData = res.data?.data || res.data || {};
-    const targetJobId = editingJobId || rawData.jobId || rawData._id || rawData.id;
+    const targetJobId = resolveJobObjectId(editingJobId, rawData);
 
     if (!targetJobId) {
       toast.error("Could not obtain job reference for payment.");
@@ -576,7 +577,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
       return;
     }
 
-    if (!editingJobId) {
+    if (targetJobId !== editingJobId) {
       setEditingJobId(targetJobId);
     }
 

@@ -65,6 +65,7 @@ export default defineConfig({
       "src/pages/admin/ManagedHiringEnquiries/**",
       "src/pages/admin/PremiumJobManagerManagement/components/ManagerPagination.jsx",
       "src/pages/admin/Dashboard/**",
+      "src/pages/recruiter/PostOpportunity/postingHelpers.js",
 
     ],
       exclude: [
