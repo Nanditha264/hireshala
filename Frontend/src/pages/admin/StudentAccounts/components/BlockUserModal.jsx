@@ -78,10 +78,11 @@ const BlockUserModal = memo(function BlockUserModal({
 
         {!isCurrentlyBlocked && (
           <div>
-            <label className="block text-[11px] font-medium text-slate-700 mb-1">
+            <label htmlFor="block-user-reason" className="block text-[11px] font-medium text-slate-700 mb-1">
               Reason for blocking <span className="text-rose-500 font-bold">*</span>
             </label>
             <input
+              id="block-user-reason"
               type="text"
               required
               value={reason}

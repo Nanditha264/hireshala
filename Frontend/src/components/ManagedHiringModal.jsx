@@ -40,7 +40,7 @@ export default function ManagedHiringModal({ isOpen, onClose }) {
 
     if (!formData.officialEmail.trim()) {
       newErrors.officialEmail = "Official email is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.officialEmail)) {
+    } else if (!/^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/.test(formData.officialEmail)) {
       newErrors.officialEmail = "Please enter a valid email";
     }
 

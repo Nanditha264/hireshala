@@ -107,7 +107,7 @@ export default function RecruiterEmailVerification() {
         }
       };
 
-      sendInitialOtp();
+      void sendInitialOtp();
     } else {
       console.log("✅ [EMAIL VERIFICATION] Coming from signup - OTP already sent");
     }

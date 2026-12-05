@@ -81,7 +81,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
       }
     };
 
-    loadRecruiterData();
+    void loadRecruiterData();
   }, [setValue]);
 
   const handleNameInput = useCallback(

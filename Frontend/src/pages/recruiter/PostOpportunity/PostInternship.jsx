@@ -760,7 +760,6 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
                           }}
                           className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
                           required
-                          autoFocus
                         />
                       </div>
                     )}
@@ -1041,7 +1040,7 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
               <div className="space-y-5">
                 {/* Perks & Benefits Checkboxes */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-2.5 select-none">Perks & Benefits</label>
+                  <p className="block text-xs font-semibold text-slate-700 mb-2.5 select-none">Perks & Benefits</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3 gap-x-6">
                     {INTERNSHIP_PERKS.map((item) => {
                       const isChecked = Boolean(perks[item.key]);

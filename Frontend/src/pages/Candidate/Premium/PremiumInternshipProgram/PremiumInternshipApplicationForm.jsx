@@ -430,7 +430,7 @@ React.useEffect(() => {
     }
   };
 
-  fetchApplication();
+  void fetchApplication();
 }, []);
 
 

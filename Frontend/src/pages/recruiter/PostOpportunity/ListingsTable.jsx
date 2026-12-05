@@ -79,7 +79,7 @@ const ListingsTable = ({
     const unique = Array.from(
       new Set(listings.map((item) => item?.jobTitle || item?.title).filter(Boolean))
     );
-    return unique.sort();
+    return unique.sort((a, b) => a.localeCompare(b));
   }, [propPositionOptions, listings]);
 
   const handlePositionChange = (val) => {
@@ -676,7 +676,6 @@ const ListingsTable = ({
                                 ref={actionMenuRef}
                                 style={actionMenuStyle || undefined}
                                 onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => e.stopPropagation()}
                                 className="fixed w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
                                 {isEditable && (

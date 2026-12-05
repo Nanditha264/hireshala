@@ -421,9 +421,11 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity, type = "job" }) 
     >
 
       {/* Backdrop */}
-      <div
+      <button
+        type="button"
+        aria-label="Close modal"
         onClick={onClose}
-        className="absolute inset-0 z-0"
+        className="fixed inset-0 z-0 w-full h-full cursor-default"
       />
 
       {/* Modal */}

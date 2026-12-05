@@ -8,6 +8,7 @@ import {
   escapeHtml,
   sanitizeText,
   sanitizeLogValue,
+  trimTrailingSlashes,
 } from "./prerender-common.js";
 
 const projectRoot = path.resolve(__dirname, "..");
@@ -23,7 +24,7 @@ const BASE_API_URL =
 
 const INTERNSHIPS_API_URL =
   process.env.VITE_INTERNSHIPS_API_URL ||
-  `${BASE_API_URL.replace(/\/+$/, "")}/internship`;
+  `${trimTrailingSlashes(BASE_API_URL)}/internship`;
 
 // Change this if your actual frontend internship/share route is different.
 const INTERNSHIP_ROUTE = "/internship-share";

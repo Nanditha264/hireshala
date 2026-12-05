@@ -33,11 +33,12 @@ const RecruiterEnquiriesFilter = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           {/* From Date */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label htmlFor="enquiries-from-date" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               From Date
             </label>
             <div className="relative">
               <input
+                id="enquiries-from-date"
                 ref={fromDateRef}
                 type="date"
                 value={fromDate}
@@ -57,11 +58,12 @@ const RecruiterEnquiriesFilter = ({
 
           {/* To Date */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label htmlFor="enquiries-to-date" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               To Date
             </label>
             <div className="relative">
               <input
+                id="enquiries-to-date"
                 ref={toDateRef}
                 type="date"
                 value={toDate}
@@ -81,10 +83,11 @@ const RecruiterEnquiriesFilter = ({
 
           {/* Recruiter Name */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label htmlFor="enquiries-recruiter-name" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               Recruiter Name
             </label>
             <input
+              id="enquiries-recruiter-name"
               type="text"
               placeholder="Enter recruiter name"
               value={recruiterName}
@@ -95,10 +98,11 @@ const RecruiterEnquiriesFilter = ({
 
           {/* Company Name */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label htmlFor="enquiries-company-name" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               Company Name
             </label>
             <input
+              id="enquiries-company-name"
               type="text"
               placeholder="Enter company name"
               value={companyName}
@@ -109,10 +113,11 @@ const RecruiterEnquiriesFilter = ({
 
           {/* Search */}
           <div>
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label htmlFor="enquiries-search-term" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
               Search
             </label>
             <input
+              id="enquiries-search-term"
               type="text"
               placeholder="Search ID, email, subje"
               value={searchTerm}

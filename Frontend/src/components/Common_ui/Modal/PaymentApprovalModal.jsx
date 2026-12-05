@@ -18,13 +18,20 @@ export default function PaymentApprovalModal({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-200"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 flex items-center justify-center p-4 animate-in fade-in duration-200"
       style={{ zIndex: 2147483647 }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget && !isSubmitting) onClose?.();
-      }}
     >
-      <div className="relative w-full max-w-[420px] bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-150 text-center animate-in zoom-in-95 duration-200 font-sans">
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={() => {
+          if (!isSubmitting) onClose?.();
+        }}
+        className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-[420px] bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-150 text-center animate-in zoom-in-95 duration-200 font-sans">
         <button
           type="button"
           disabled={isSubmitting}

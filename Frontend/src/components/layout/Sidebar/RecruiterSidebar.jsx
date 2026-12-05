@@ -31,7 +31,7 @@ const RecruiterSidebar = ({ closeSidebar, isCollapsed = false, onToggleCollapse 
     e?.preventDefault?.();
     e?.stopPropagation?.();
     if (recruiterId) {
-      navigator.clipboard.writeText(recruiterId);
+      void navigator.clipboard.writeText(recruiterId);
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 2000);
     }

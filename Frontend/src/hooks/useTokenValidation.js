@@ -35,6 +35,6 @@ export const useTokenValidation = () => {
       }
     };
 
-    validateToken();
+    void validateToken();
   }, []);
 };

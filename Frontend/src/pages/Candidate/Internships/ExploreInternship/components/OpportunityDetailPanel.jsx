@@ -117,7 +117,7 @@ const parseListItems = (val) => {
         const cleaned = cleanHtmlText(m[1]);
         if (cleaned) result.push(cleaned);
       }
-    } else if (/<[a-z][\s\S]*>/i.test(str)) {
+    } else if (/<[a-z][^>]*>/i.test(str)) {
       const cleaned = cleanHtmlText(str);
       if (cleaned) {
         const lines = cleaned
@@ -180,7 +180,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const [appliedIds, setAppliedIds] = useState(loadAppliedIdsFromStorage);
 
   useEffect(() => {
-    getCandidateApplications().then((res) => {
+    void getCandidateApplications().then((res) => {
       if (!res?.success) return;
       const d = res.data?.data || res.data || {};
       const appsList = Array.isArray(d) ? d : d.applications || d.data?.applications || [];
@@ -370,7 +370,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                   <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
                     <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>
-                      {isNaN(Number(openingsDisplay))
+                      {Number.isNaN(Number(openingsDisplay))
                         ? openingsDisplay
                         : Number(openingsDisplay).toLocaleString()}
                     </span>
@@ -519,7 +519,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                   Openings
                 </p>
                 <p className="mt-0.5 text-xs sm:text-sm font-bold text-slate-900 truncate">
-                  {isNaN(Number(openingsDisplay))
+                  {Number.isNaN(Number(openingsDisplay))
                     ? openingsDisplay || "-"
                     : Number(openingsDisplay).toLocaleString()}
                 </p>

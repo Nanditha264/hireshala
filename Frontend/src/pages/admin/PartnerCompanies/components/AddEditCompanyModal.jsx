@@ -103,7 +103,10 @@ export default function AddEditCompanyModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Company Name */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <label
+              htmlFor="partner-company-name"
+              className="block text-xs font-semibold text-slate-700 mb-1.5"
+            >
               Company Name <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -112,6 +115,7 @@ export default function AddEditCompanyModal({
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
               />
               <input
+                id="partner-company-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -132,9 +136,9 @@ export default function AddEditCompanyModal({
 
           {/* Logo Upload or URL */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5">
               Company Logo (Optional)
-            </label>
+            </span>
             <div className="flex items-center gap-3">
               <label className="flex-1 border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-xl p-3 flex flex-col items-center justify-center cursor-pointer bg-slate-50/50 hover:bg-blue-50/30 transition text-center">
                 <UploadCloud size={20} className="text-slate-400 mb-1" />

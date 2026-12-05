@@ -22,7 +22,7 @@ import notificationsMock from "../notificationData.js";
 function formatNotificationTime(dateStr) {
   if (!dateStr) return "Just now";
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
-  if (isNaN(diff)) return dateStr;
+  if (Number.isNaN(diff)) return dateStr;
   if (diff < 60) return "Just now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
@@ -156,7 +156,7 @@ export default function NotificationDrawer({
         console.error("Failed to fetch profile in notification drawer:", err);
       }
     };
-    fetchProfile();
+    void fetchProfile();
   }, [isApiDriven, fetchProfileFn]);
 
   const candidateFirstName =
@@ -267,8 +267,8 @@ export default function NotificationDrawer({
       return;
     }
 
-    fetchNotifications(activeTab);
-    fetchUnreadCount();
+    void fetchNotifications(activeTab);
+    void fetchUnreadCount();
   }, [isOpen, activeTab, isApiDriven, customNotifications, fetchNotifications, fetchUnreadCount]);
 
   const handleCardClick = async (item) => {
@@ -370,9 +370,11 @@ export default function NotificationDrawer({
   return createPortal(
     <>
       {/* Backdrop overlay for closing drawer when clicking outside */}
-      <div
+      <button
+        type="button"
+        aria-label="Close notifications"
         className={`
-          fixed inset-0 z-[9998] bg-black/20 transition-opacity duration-300
+          fixed inset-0 z-[9998] bg-black/20 transition-opacity duration-300 border-0 cursor-default
           ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}
         `}
         onClick={onClose}

@@ -36,10 +36,11 @@ export default function HRLeaderboard({
             const appsVal = hr.applications || 0;
             const pct = targetVal > 0 ? Math.round((appsVal / targetVal) * 100) : 0;
             return (
-              <div
+              <button
+                type="button"
                 key={hr.id || hr.hrId || idx}
                 onClick={() => onSelectHR?.(hr)}
-                className="flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all cursor-pointer"
+                className="w-full text-left flex items-center justify-between p-3 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50/30 hover:bg-slate-50/70 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -59,7 +60,7 @@ export default function HRLeaderboard({
                   <p className="font-bold text-slate-900 text-sm">{appsVal}</p>
                   <p className="text-[10px] text-slate-400">applications</p>
                 </div>
-              </div>
+              </button>
             );
           })
         )}

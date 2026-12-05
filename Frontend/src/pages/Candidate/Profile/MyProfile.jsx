@@ -49,7 +49,7 @@ const MyProfile = () => {
       }
     };
 
-    fetchProfile();
+    void fetchProfile();
   }, []);
 
   if (loading) {

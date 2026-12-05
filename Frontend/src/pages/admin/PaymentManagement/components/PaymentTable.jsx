@@ -364,9 +364,9 @@ const PaymentTable = ({
         <div className="p-3 sm:p-4 bg-slate-50/50 border-b border-slate-100">
           <div className="flex flex-wrap lg:flex-nowrap items-end gap-2.5">
             <div className="flex-1 min-w-[200px]">
-              <label className="block text-[10px] font-normal text-slate-400 mb-1">
+              <span className="block text-[10px] font-normal text-slate-400 mb-1">
                 Search Transactions
-              </label>
+              </span>
               <AdminSearchBar
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -405,9 +405,9 @@ const PaymentTable = ({
             </div>
 
             <div className="w-full sm:w-auto shrink-0">
-              <label className="block text-[10px] font-normal text-slate-400 mb-1">
+              <span className="block text-[10px] font-normal text-slate-400 mb-1">
                 Date Range
-              </label>
+              </span>
               <div className="inline-flex bg-white rounded-lg border border-slate-200 p-0.5 shadow-2xs h-9 items-center">
                 {["All Time", "Today", "This Month", "This Year"].map((preset) => {
                   const isPresetActive = dateRangePreset === preset;

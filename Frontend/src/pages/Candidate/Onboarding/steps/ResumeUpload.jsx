@@ -60,7 +60,7 @@ const ResumeUpload = () => {
       }
     };
 
-    loadResumeData();
+    void loadResumeData();
 
     return () => {
       isMounted = false;

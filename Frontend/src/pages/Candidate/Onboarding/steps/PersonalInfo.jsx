@@ -237,7 +237,7 @@ function PersonalInfo() {
     };
 
     const timers = debounceTimersRef.current;
-    loadProfileData();
+    void loadProfileData();
 
     return () => {
       isMounted = false;

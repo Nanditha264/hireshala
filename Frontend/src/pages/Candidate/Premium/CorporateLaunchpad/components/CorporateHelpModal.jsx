@@ -89,7 +89,7 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
     }
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
     if (!formData.topic) newErrors.topic = "Please select a topic";
@@ -144,11 +144,14 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div
-        className="relative w-full max-w-[560px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs border-0 cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-[560px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp">
         {/* Header */}
         <div className="p-6 sm:p-7 pb-4 sm:pb-5 flex items-start justify-between gap-4 border-b border-slate-100 rounded-t-3xl bg-white">
           <div>

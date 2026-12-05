@@ -264,7 +264,7 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
     e?.preventDefault?.();
     e?.stopPropagation?.();
     if (studentId) {
-      navigator.clipboard.writeText(studentId);
+      void navigator.clipboard.writeText(studentId);
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 2000);
     }

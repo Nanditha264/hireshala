@@ -180,7 +180,7 @@ export default function EnrollLaunchpadProgram() {
       if (!dStr) return "";
       if (/^\d{4}-\d{2}-\d{2}$/.test(dStr)) return dStr;
       const d = new Date(dStr);
-      if (isNaN(d.getTime())) return "";
+      if (Number.isNaN(d.getTime())) return "";
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
@@ -213,11 +213,11 @@ export default function EnrollLaunchpadProgram() {
           valA =
             typeof a.totalPaid === "number"
               ? a.totalPaid
-              : parseInt(String(valA).replace(/[^0-9]/g, ""), 10) || 0;
+              : Number.parseInt(String(valA).replace(/[^0-9]/g, ""), 10) || 0;
           valB =
             typeof b.totalPaid === "number"
               ? b.totalPaid
-              : parseInt(String(valB).replace(/[^0-9]/g, ""), 10) || 0;
+              : Number.parseInt(String(valB).replace(/[^0-9]/g, ""), 10) || 0;
         }
 
         if (valA < valB) return sortConfig.direction === "asc" ? -1 : 1;

@@ -85,7 +85,7 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
     if (!formData.fullName.trim()) newErrors.fullName = "Full name is required";
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(formData.email)) {
       newErrors.email = "Please enter a valid email address";
     }
     const cleanPhone = formData.phoneNumber.replace(/\D/g, "").slice(-10);
@@ -163,11 +163,14 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
-      <div
-        className="relative w-full max-w-[580px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fadeIn">
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs border-0 cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-[580px] bg-white rounded-3xl shadow-2xl border border-slate-100 animate-scaleUp">
         {/* Header */}
         <div className="p-6 sm:p-7 pb-4 sm:pb-5 flex items-start justify-between gap-4 border-b border-slate-100 rounded-t-3xl bg-white">
           <div>
@@ -192,10 +195,11 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
           {/* Row 1: Full Name & Email */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
+              <label htmlFor="enquiry-fullName" className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
                 Full Name *
               </label>
               <input
+                id="enquiry-fullName"
                 type="text"
                 name="fullName"
                 value={formData.fullName}
@@ -211,10 +215,11 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
+              <label htmlFor="enquiry-email" className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
                 Email ID *
               </label>
               <input
+                id="enquiry-email"
                 type="email"
                 name="email"
                 value={formData.email}
@@ -233,10 +238,11 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
           {/* Row 2: Phone Number & WhatsApp Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
+              <label htmlFor="enquiry-phone" className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
                 Phone Number *
               </label>
               <input
+                id="enquiry-phone"
                 type="tel"
                 name="phoneNumber"
                 value={formData.phoneNumber}
@@ -252,10 +258,11 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
             </div>
 
             <div>
-              <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
+              <label htmlFor="enquiry-whatsapp" className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
                 WhatsApp Number
               </label>
               <input
+                id="enquiry-whatsapp"
                 type="tel"
                 name="whatsappNumber"
                 value={formData.whatsappNumber}
@@ -289,10 +296,11 @@ export default function InternshipEnquiryModal({ isOpen, onClose }) {
 
           {/* Row 4: Message / Question Textarea */}
           <div>
-            <label className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
+            <label htmlFor="enquiry-message" className="block text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5">
               Your Message / Questions
             </label>
             <textarea
+              id="enquiry-message"
               name="message"
               rows={3}
               value={formData.message}

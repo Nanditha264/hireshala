@@ -61,7 +61,7 @@ const parseDate = (dStr) => {
     return new Date(`${y}-${m}-${d}`);
   }
   const d = new Date(dStr);
-  return isNaN(d.getTime()) ? null : d;
+  return Number.isNaN(d.getTime()) ? null : d;
 };
 
 export default function InternshipTable({

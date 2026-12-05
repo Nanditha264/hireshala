@@ -31,15 +31,19 @@ const LogoutModal = ({ isOpen, onClose, onConfirm, panelName = "the portal" }) =
 
   return createPortal(
     <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !loading) onClose();
-      }}
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-150"
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 animate-in fade-in duration-150"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-2xl w-full max-w-[400px] p-4 sm:p-6 shadow-2xl flex flex-col items-center border border-slate-100 mx-4 animate-in zoom-in-95 duration-150"
-      >
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={() => {
+          if (!loading) onClose();
+        }}
+        className="fixed inset-0 bg-black/40 backdrop-blur-sm cursor-default"
+      />
+      <div className="relative z-10 bg-white rounded-2xl w-full max-w-[400px] p-4 sm:p-6 shadow-2xl flex flex-col items-center border border-slate-100 mx-4 animate-in zoom-in-95 duration-150">
         {/* Top red icon */}
         <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
   <LogOut className="w-7 h-7 sm:w-8 sm:h-8 text-red-600" />

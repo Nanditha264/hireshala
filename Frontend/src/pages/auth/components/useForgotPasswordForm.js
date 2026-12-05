@@ -319,7 +319,7 @@ export function useForgotPasswordForm({
       lastAttemptedOtpRef.current !== otpCode
     ) {
       lastAttemptedOtpRef.current = otpCode;
-      handleVerifyEmail(otpCode);
+      void handleVerifyEmail(otpCode);
     } else if (otpCode.length < OTP_LENGTH) {
       lastAttemptedOtpRef.current = "";
     }

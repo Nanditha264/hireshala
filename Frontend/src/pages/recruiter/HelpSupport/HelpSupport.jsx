@@ -81,7 +81,7 @@ export default function HelpSupport() {
         toast.error("Could not load your support tickets from the server.");
       }
     };
-    fetchBackendTickets();
+    void fetchBackendTickets();
   }, []);
 
   // Stats calculation
@@ -180,7 +180,7 @@ export default function HelpSupport() {
 
     // Copy email to clipboard & show toast confirmation
     if (navigator.clipboard) {
-      navigator.clipboard.writeText("support@Hireshala.com");
+      void navigator.clipboard.writeText("support@Hireshala.com");
     }
     toast.success("Opening Email support (support@Hireshala.com)...");
 
@@ -339,12 +339,13 @@ export default function HelpSupport() {
                     {/* Subject */}
                     <td className="py-2.5 px-4 whitespace-nowrap text-left">
                       <div>
-                        <div
+                        <button
+                          type="button"
                           onClick={() => setSelectedTicket(t)}
-                          className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer"
+                          className="font-medium text-slate-900 text-xs hover:text-blue-600 transition-colors cursor-pointer text-left"
                         >
                           {t.subject}
-                        </div>
+                        </button>
                         <div className="text-[11px] text-slate-400 font-normal mt-0.5">
                           {t.category}
                         </div>
@@ -430,11 +431,12 @@ export default function HelpSupport() {
             <form onSubmit={handleCreateTicket} className="flex flex-col gap-5">
               {/* Field 1: Category */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="support-ticket-category" className="block text-sm font-semibold text-slate-700 mb-2">
                   Category <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <select
+                    id="support-ticket-category"
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full appearance-none bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#1D61E7] cursor-pointer"
@@ -451,10 +453,11 @@ export default function HelpSupport() {
 
               {/* Field 2: Subject */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="support-ticket-subject" className="block text-sm font-semibold text-slate-700 mb-2">
                   Subject <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="support-ticket-subject"
                   type="text"
                   placeholder="Enter your issue"
                   value={formData.subject}
@@ -465,10 +468,11 @@ export default function HelpSupport() {
 
               {/* Field 3: Message */}
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">
+                <label htmlFor="support-ticket-message" className="block text-sm font-semibold text-slate-700 mb-2">
                   Message <span className="text-red-500">*</span>
                 </label>
                 <textarea
+                  id="support-ticket-message"
                   rows={4}
                   placeholder="Please explain your issue clearly..."
                   value={formData.message}

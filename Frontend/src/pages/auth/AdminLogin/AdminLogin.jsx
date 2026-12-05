@@ -65,7 +65,7 @@ export default function AdminLogin() {
     if (!email.trim()) {
       newErrors.email = "Email address is required";
       valid = false;
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
+    } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
       newErrors.email = "Enter a valid email address";
       valid = false;
     }

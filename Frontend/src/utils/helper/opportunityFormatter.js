@@ -25,7 +25,7 @@ export const formatLocation = (location) => {
 
   // Remove prefixes like "location:" or trailing work modes like "/Hybrid", "/Remote", "/Onsite"
   let cleaned = rawStr.replace(/^location:\s*/i, "").trim();
-  cleaned = cleaned.replace(/\s*\/\s*(hybrid|remote|onsite|on-site)$/i, "").trim();
+  cleaned = cleaned.replace(/\/\s*(hybrid|remote|onsite|on-site)$/i, "").trim();
   if (!cleaned) return "";
 
   // Split on commas or slashes and trim

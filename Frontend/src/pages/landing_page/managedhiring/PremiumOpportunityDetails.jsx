@@ -95,7 +95,7 @@ export default function PremiumOpportunityDetails() {
       }
     };
 
-    fetchDetails();
+    void fetchDetails();
 
     return () => {
       isMounted = false;

@@ -28,10 +28,11 @@ const INITIAL_FORM = {
 // Reusable Input Field Component
 const InputField = ({ label, name, type = "text", placeholder, required, value, error, onChange, maxLength, className = "" }) => (
   <div className={className}>
-    <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+    <label htmlFor={name} className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
       {label} {required && <span className="text-red-500 ml-0.5">*</span>}
     </label>
     <input
+      id={name}
       type={type}
       name={name}
       value={value}
@@ -155,7 +156,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
     }
 
     if (!f.workEmail.trim()) errs.workEmail = "Work Email is required";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.workEmail.trim())) errs.workEmail = "Enter a valid work email address";
+    else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(f.workEmail.trim())) errs.workEmail = "Enter a valid work email address";
 
     const phoneDigits = f.phone.trim();
     if (!phoneDigits) {
@@ -166,7 +167,7 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
       errs.phone = "Enter a valid 10-digit Indian mobile number (starts with 6-9)";
     }
 
-    const websiteRegex = /^(https?:\/\/)?(www\.)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
+    const websiteRegex = /^(?:https?:\/\/)?(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/.*)?$/;
     if (!f.website.trim()) {
       errs.website = "Company Website is required";
     } else if (!websiteRegex.test(f.website.trim())) {
@@ -355,10 +356,11 @@ const TalkToHiringTeamModal = ({ isOpen, onClose }) => {
 
                 {/* Textarea */}
                 <div className="sm:col-span-2">
-                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
+                  <label htmlFor="jobDetails" className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">
                     Hiring Requirement / Job Details <span className="text-red-500 ml-0.5">*</span>
                   </label>
                   <textarea
+                    id="jobDetails"
                     name="jobDetails"
                     rows={4}
                     value={formData.jobDetails}

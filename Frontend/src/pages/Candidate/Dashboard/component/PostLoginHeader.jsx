@@ -122,7 +122,7 @@ export default function PostLoginHeader({
         console.error("Failed to fetch header candidate profile:", err);
       }
     };
-    fetchProfileName();
+    void fetchProfileName();
   }, []);
 
   const [unreadCount, setUnreadCount] = useState(0);
@@ -144,10 +144,10 @@ export default function PostLoginHeader({
         console.error("Failed to fetch unread notification count:", err);
       }
     };
-    fetchUnread();
+    void fetchUnread();
 
     const handleUpdate = () => {
-      fetchUnread();
+      void fetchUnread();
     };
     window.addEventListener("notification-updated", handleUpdate);
     return () => {

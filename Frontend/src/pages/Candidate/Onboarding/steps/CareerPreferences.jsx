@@ -174,7 +174,7 @@ const CareerPreferences = () => {
       }
     }
 
-    loadPreferencesData();
+    void loadPreferencesData();
 
     return () => {
       isMounted = false;
@@ -321,11 +321,12 @@ const CareerPreferences = () => {
 
             {/* ROW 2 LEFT: WHICH ROLE ARE YOU LOOKING FOR? */}
             <div>
-              <label className="mb-2 block text-sm font-semibold text-[#20242A]">
+              <label htmlFor="career-role" className="mb-2 block text-sm font-semibold text-[#20242A]">
                 Which role are you looking for? <span className="text-red-500">*</span>
               </label>
 
               <input
+                id="career-role"
                 type="text"
                 value={role}
                 onChange={(e) => {
@@ -382,7 +383,6 @@ const CareerPreferences = () => {
                         ? "border-red-500"
                         : "border-[#D5DAE3]"
                     }`}
-                    autoFocus
                   />
                   <p className="mt-1 text-[11px] text-gray-500">
                     City list me nahi mil rahi to yahan apna city name type karein.

@@ -28,7 +28,7 @@ const parseDateToTime = (dateStr, isEndOfDay = false) => {
       : new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
   }
   const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return null;
+  if (Number.isNaN(d.getTime())) return null;
   return isEndOfDay
     ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999).getTime()
     : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0).getTime();

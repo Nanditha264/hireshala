@@ -894,7 +894,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                             ₹ / yr
                           </span>
                         </div>
-                        {formData.ctcMin && !isNaN(Number(formData.ctcMin)) && Number(formData.ctcMin) > 0 && (
+                        {formData.ctcMin && !Number.isNaN(Number(formData.ctcMin)) && Number(formData.ctcMin) > 0 && (
                           <span className="text-[11px] text-blue-600 font-medium mt-1 block">
                             ₹ {Number(formData.ctcMin).toLocaleString("en-IN")} / year
                           </span>
@@ -925,7 +925,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                           <p className="text-red-500 text-[11px] font-semibold mt-1">
                             Maximum CTC must be greater than Minimum CTC.
                           </p>
-                        ) : formData.ctcMax && !isNaN(Number(formData.ctcMax)) && Number(formData.ctcMax) > 0 ? (
+                        ) : formData.ctcMax && !Number.isNaN(Number(formData.ctcMax)) && Number(formData.ctcMax) > 0 ? (
                           <span className="text-[11px] text-blue-600 font-medium mt-1 block">
                             ₹ {Number(formData.ctcMax).toLocaleString("en-IN")} / year
                           </span>
@@ -1054,7 +1054,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                 {/* Employee Benefits */}
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <label className="block text-xs font-semibold text-slate-700 select-none">Employee Benefits</label>
+                    <p className="block text-xs font-semibold text-slate-700 select-none">Employee Benefits</p>
                     <span className="text-xs text-slate-500 font-medium">
                       {Object.values(selectedBenefits).filter(Boolean).length} selected
                     </span>

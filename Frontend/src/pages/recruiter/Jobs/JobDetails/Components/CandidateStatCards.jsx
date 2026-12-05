@@ -75,9 +75,8 @@ const CandidateStatCards = ({
           return (
             <div
               key={card.id}
-              onClick={() => setActiveCardId(card.id)}
               className={`
-                bg-white rounded-lg sm:rounded-xl p-3 sm:px-4 sm:py-3 flex flex-col justify-between min-h-[92px] sm:min-h-[96px] cursor-pointer transition-colors duration-150 select-none
+                relative bg-white rounded-lg sm:rounded-xl p-3 sm:px-4 sm:py-3 flex flex-col justify-between min-h-[92px] sm:min-h-[96px] transition-colors duration-150 select-none
                 ${
                   isActive
                     ? "border border-blue-600 shadow-xs"
@@ -85,7 +84,13 @@ const CandidateStatCards = ({
                 }
               `}
             >
-              <div>
+              <button
+                type="button"
+                aria-label={`Select ${card.title}`}
+                onClick={() => setActiveCardId(card.id)}
+                className="absolute inset-0 rounded-lg sm:rounded-xl cursor-pointer"
+              />
+              <div className="relative z-10 pointer-events-none">
                 <span className="text-[11px] sm:text-xs font-normal text-slate-500 block truncate">
                   {card.title}
                 </span>
@@ -94,11 +99,10 @@ const CandidateStatCards = ({
                 </span>
               </div>
 
-              <div className="pt-1">
+              <div className="relative z-10 pt-1">
                 <button
                   type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={() => {
                     setActiveCardId(card.id);
                     card.onAction?.();
                   }}

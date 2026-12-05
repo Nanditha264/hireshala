@@ -20,7 +20,7 @@ export function extractProfilePercentage(payload) {
       if (storedUser) {
         const u = JSON.parse(storedUser);
         const val = u?.profileCompletionPercentage ?? u?.completionPercentage;
-        if (val !== undefined && val !== null && !isNaN(Number(val))) {
+        if (val !== undefined && val !== null && !Number.isNaN(Number(val))) {
           return Number(val);
         }
       }
@@ -52,7 +52,7 @@ export function extractProfilePercentage(payload) {
   ];
 
   for (const val of percentageCandidates) {
-    if (val !== undefined && val !== null && val !== "" && !isNaN(Number(val))) {
+    if (val !== undefined && val !== null && val !== "" && !Number.isNaN(Number(val))) {
       return Number(val);
     }
   }
@@ -63,7 +63,7 @@ export function extractProfilePercentage(payload) {
     if (storedUser) {
       const u = JSON.parse(storedUser);
       const val = u?.profileCompletionPercentage ?? u?.completionPercentage;
-      if (val !== undefined && val !== null && !isNaN(Number(val))) {
+      if (val !== undefined && val !== null && !Number.isNaN(Number(val))) {
         return Number(val);
       }
     }

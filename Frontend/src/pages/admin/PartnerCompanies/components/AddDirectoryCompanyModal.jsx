@@ -104,7 +104,12 @@ export default function AddDirectoryCompanyModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs overflow-y-auto">
-      <div className="fixed inset-0 cursor-default" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
 
       <div className="relative z-10 bg-white rounded-2xl w-full max-w-xl shadow-2xl border border-slate-100 overflow-hidden my-6 animate-in fade-in zoom-in-95 duration-150">
         {/* HEADER */}
@@ -143,9 +148,9 @@ export default function AddDirectoryCompanyModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-4.5 max-h-[75vh] overflow-y-auto">
           {/* LOGO UPLOAD & PREVIEW */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5 select-none">
+            <span className="block text-xs font-semibold text-slate-700 mb-1.5 select-none">
               Company Icon
-            </label>
+            </span>
             <div className="flex items-center gap-4">
               <div className="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
                 {iconUrl ? (
@@ -196,10 +201,14 @@ export default function AddDirectoryCompanyModal({
           {/* ROW 1: NAME & WEBSITE */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 select-none">
+              <label
+                htmlFor="dir-company-name"
+                className="block text-xs font-semibold text-slate-700 mb-1.5 select-none"
+              >
                 Company Name <span className="text-red-500">*</span>
               </label>
               <input
+                id="dir-company-name"
                 type="text"
                 value={companyName}
                 onChange={(e) => {
@@ -217,12 +226,16 @@ export default function AddDirectoryCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5 select-none">
+              <label
+                htmlFor="dir-company-website"
+                className="block text-xs font-semibold text-slate-700 mb-1.5 select-none"
+              >
                 Company Website <span className="text-red-500">*</span>
               </label>
               <div className="relative">
                 <Globe size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
+                  id="dir-company-website"
                   type="text"
                   value={companyWebsite}
                   onChange={(e) => {
@@ -243,10 +256,14 @@ export default function AddDirectoryCompanyModal({
 
           {/* ROW 2: COMPANY TYPE */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5 select-none">
+            <label
+              htmlFor="dir-company-type"
+              className="block text-xs font-semibold text-slate-700 mb-1.5 select-none"
+            >
               Company Type
             </label>
             <select
+              id="dir-company-type"
               value={companyType}
               onChange={(e) => setCompanyType(e.target.value)}
               className="w-full px-3.5 py-2 text-xs md:text-sm bg-white border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#165DF5]/20 focus:border-[#165DF5] cursor-pointer transition"

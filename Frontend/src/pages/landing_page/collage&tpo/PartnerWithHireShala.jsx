@@ -618,10 +618,10 @@ export default function PartnerWithHireshalaForm({
               {/* Courses */}
 
               <div>
-                <label className={labelBase}>
+                <span className={labelBase}>
                   Courses Offered{" "}
                   <span className="text-red-500">*</span>
-                </label>
+                </span>
 
                 <div className="flex flex-wrap gap-2">
                   {AVAILABLE_COURSES.map((course) => {
@@ -1088,7 +1088,7 @@ export default function PartnerWithHireshalaForm({
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-sm font-medium text-[#002068]">
+                  <label htmlFor="partner-additional-requirements" className="text-sm font-medium text-[#002068]">
                     Additional Requirements
                   </label>
 
@@ -1103,6 +1103,7 @@ export default function PartnerWithHireshalaForm({
                 </div>
 
                 <textarea
+                  id="partner-additional-requirements"
                   rows={4}
                   maxLength={500}
                   placeholder="Tell us more about what your college needs..."

@@ -103,7 +103,7 @@ export default function CandidateVerification() {
       }
     };
 
-    sendInitialOtp();
+    void sendInitialOtp();
   }, [email, location?.state?.fromSignup]);
 
   const handleChange = (index, value) => {

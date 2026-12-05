@@ -330,12 +330,7 @@ if (form.internshipStrength && Number(form.internshipStrength) < 1) e.internship
   };
 
   return (
-    <div
-      className="ce-overlay"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !submitting) onClose();
-      }}
-    >
+    <div className="ce-overlay">
       <style>{STYLES}</style>
 
       <button 
@@ -349,7 +344,6 @@ if (form.internshipStrength && Number(form.internshipStrength) < 1) e.internship
         open
         aria-modal="true"
         aria-labelledby="ce-title"
-        onMouseDown={(e) => e.stopPropagation()}
       >
         <form onSubmit={handleSubmit} noValidate>
           <div className="ce-header">

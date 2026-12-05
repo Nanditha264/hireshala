@@ -55,7 +55,7 @@ const Applications = () => {
       });
     }
     const roles = pool.map((c) => c.role).filter(Boolean);
-    return Array.from(new Set(roles)).sort();
+    return Array.from(new Set(roles)).sort((a, b) => a.localeCompare(b));
   }, [allCandidatesPool, filterType]);
 
   // Sync status & search state from URL query (e.g., ?status=Shortlisted or ?job=React)
