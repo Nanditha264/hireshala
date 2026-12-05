@@ -18,6 +18,7 @@ const transporter = env.IS_MAILER_CONFIGURED
       host: env.SMTP_HOST,
       port: env.SMTP_PORT,
       secure: env.SMTP_SECURE,
+      requireTLS: true,
       family: 4,
       auth: {
         user: env.SMTP_USER,
