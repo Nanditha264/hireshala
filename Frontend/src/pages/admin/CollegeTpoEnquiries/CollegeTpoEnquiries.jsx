@@ -128,24 +128,25 @@ export default function CollegeEnquiries() {
   const filteredEnquiries = useMemo(() => {
     return enquiries.filter((item) => {
       if (search.trim()) {
-        const query = search.toLowerCase();
-        const matchCollege = item.collegeName?.toLowerCase().includes(query);
-        const matchTpo = item.tpoName?.toLowerCase().includes(query);
-        const matchEmail =
-          item.collegeEmail?.toLowerCase().includes(query) ||
-          item.tpoEmail?.toLowerCase().includes(query);
-        const matchCity = item.city?.toLowerCase().includes(query);
-        const matchState = item.state?.toLowerCase().includes(query);
-        const matchId = String(item.id ?? "").toLowerCase().includes(query);
+        const query = search.trim().toLowerCase();
+        const searchableValues = [
+          item.collegeName,
+          item.tpoName,
+          item.collegeEmail,
+          item.tpoEmail,
+          item.coordinatorEmail,
+          item.collegeContact,
+          item.tpoContact,
+          item.coordinatorContact,
+          item.city,
+          item.state,
+          item.id,
+        ];
+        const matchesSearch = searchableValues.some((value) =>
+          String(value ?? "").toLowerCase().includes(query)
+        );
 
-        if (
-          !matchCollege &&
-          !matchTpo &&
-          !matchEmail &&
-          !matchCity &&
-          !matchState &&
-          !matchId
-        ) {
+        if (!matchesSearch) {
           return false;
         }
       }
