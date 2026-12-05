@@ -85,7 +85,7 @@ export const mapJobApplicant = (application, candidate, jobTitle) => {
 
   return {
     id: String(application._id),
-    uniqueId: toUniqueId(user._id || application.candidateId),
+    uniqueId: user.studentId || toUniqueId(user._id || application.candidateId),
     name,
     email: text(user.email),
     education: degree || NOT_PROVIDED,

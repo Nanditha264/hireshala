@@ -3,6 +3,11 @@ import bcrypt from "bcrypt";
 
 import { ALL_ROLES, ROLES } from "../../../constants/roles.constant.js";
 import { DEFAULT_EMAIL_PREFERENCES } from "../../email-preferences/email-preference.constants.js";
+import {
+    buildStudentId,
+    generateStudentId,
+    isStudentIdDuplicateError,
+} from "../utils/student-id.util.js";
 
 
 const userSchema = new mongoose.Schema(
@@ -31,6 +36,10 @@ const userSchema = new mongoose.Schema(
         enum: ALL_ROLES,
         default: ROLES.STUDENT,
         index: true,
+    },
+    studentId: {
+        type: String,
+        trim: true,
     },
     provider: {
     type: String,
@@ -85,6 +94,61 @@ googleId: {
     timestamps:true,
     versionKey:false,
 });
+
+userSchema.index({ studentId: 1 }, { unique: true, sparse: true });
+
+export const assignStudentIdBeforeSave = function(){
+    if (
+        this.isNew &&
+        [ROLES.STUDENT, ROLES.CANDIDATE].includes(this.role) &&
+        !this.studentId
+    ) {
+        this.studentId = buildStudentId(this._id);
+    }
+};
+
+userSchema.pre("save", assignStudentIdBeforeSave);
+
+userSchema.statics.createStudentAccount = async function(userData, options) {
+    const maxAttempts = 5;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        const accountData = {
+            ...userData,
+            ...(attempt > 0 ? { studentId: generateStudentId() } : {}),
+        };
+
+        try {
+            return await this.create(accountData, options);
+        } catch (error) {
+            if (!isStudentIdDuplicateError(error) || attempt === maxAttempts - 1) {
+                throw error;
+            }
+        }
+    }
+};
+
+userSchema.statics.saveStudentAccount = async function(user) {
+    if (![ROLES.STUDENT, ROLES.CANDIDATE].includes(user.role) || user.studentId) {
+        return await user.save();
+    }
+
+    let studentId = buildStudentId(user._id);
+    const maxAttempts = 5;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        user.studentId = studentId;
+
+        try {
+            return await user.save();
+        } catch (error) {
+            if (!isStudentIdDuplicateError(error) || attempt === maxAttempts - 1) {
+                throw error;
+            }
+            studentId = generateStudentId();
+        }
+    }
+};
 
  userSchema.pre("save", async function(){
 

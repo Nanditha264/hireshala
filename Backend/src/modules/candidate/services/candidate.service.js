@@ -25,7 +25,7 @@ const registerCandidate = async (data) => {
 
     // User exists but has no profile - update their details instead of creating new
     existingUser.password = password;
-    await existingUser.save();
+    await User.saveStudentAccount(existingUser);
 
     const candidate = await candidateRepository.createCandidate({
       userId: existingUser._id,
@@ -49,7 +49,7 @@ const registerCandidate = async (data) => {
     };
   }
 
-  const createdUser = await User.create({
+  const createdUser = await User.createStudentAccount({
     email,
     password,
     role: "candidate",

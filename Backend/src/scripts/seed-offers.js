@@ -57,7 +57,10 @@ const STATUS_DEMO_RECORDS = Object.freeze([
 const ensureUser = async (email, role, password = null) => {
   let user = await User.findOne({ email });
   if (!user) {
-    user = await User.create({
+    const createUser = [ROLES.STUDENT, ROLES.CANDIDATE].includes(role)
+      ? User.createStudentAccount.bind(User)
+      : User.create.bind(User);
+    user = await createUser({
       email,
       role,
       ...(password ? { password, provider: "LOCAL" } : { provider: "GOOGLE" }),

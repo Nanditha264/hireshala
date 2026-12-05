@@ -79,7 +79,7 @@ const run = async () => {
 
     logger.info("Seeding students & enrollments...");
     for (const student of studentMockData) {
-      const user = await User.create({
+      const user = await User.createStudentAccount({
         email: student.email,
         password: "Password123",
         role: "student",

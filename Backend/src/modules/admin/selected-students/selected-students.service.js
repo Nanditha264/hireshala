@@ -3,6 +3,7 @@ import Candidate from "../../candidate/models/candidate.model.js";
 import { SELECTION_STATUSES } from "./selected-students.constants.js";
 import {
   buildFilterOptions,
+  countUniqueStudents,
   computeStats,
   mapSelection,
   matchesSelectionFilters,
@@ -44,7 +45,7 @@ export const getSelectedStudentsService = async (query = {}) => {
       { internshipId: { $ne: null } },
     ],
   })
-    .populate({ path: "candidateId", select: "email" })
+    .populate({ path: "candidateId", select: "email studentId" })
     .populate({
       path: "jobId",
       select:
@@ -118,7 +119,7 @@ export const getSelectedStudentsService = async (query = {}) => {
       limit,
       total,
       totalPages: exportAll ? 1 : Math.ceil(total / limit),
-      uniqueStudents: new Set(filteredRows.map((row) => row.studentId)).size,
+      uniqueStudents: countUniqueStudents(filteredRows),
     },
   };
 };

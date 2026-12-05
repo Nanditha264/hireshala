@@ -432,7 +432,7 @@ const toggleStudentStatus = async (candidateId, { isBlocked, reason = "" } = {})
   return {
     candidateId: candidate._id,
     userId: user._id,
-    uniqueId: `HS${String(user._id).slice(-6).toUpperCase()}`,
+    uniqueId: user.studentId || `HS${String(user._id).slice(-6).toUpperCase()}`,
     email: user.email,
     firstName: candidate.firstName,
     lastName: candidate.lastName,
@@ -476,7 +476,7 @@ const deleteStudentAccount = async (candidateId) => {
 const getStudentFullProfile = async (candidateId) => {
   const candidate = await Candidate.findById(candidateId).populate(
     "userId",
-    "email role isActive isEmailVerified createdAt lastLogin"
+    "email role isActive isEmailVerified createdAt lastLogin studentId"
   );
   if (!candidate) {
     throw new ApiError(404, "Candidate profile not found");
@@ -487,7 +487,8 @@ const getStudentFullProfile = async (candidateId) => {
     const rawUserId = plain.userId && typeof plain.userId === "object" ? plain.userId._id : plain.userId;
     const refId = rawUserId || plain._id;
     if (refId) {
-      plain.uniqueId = `HS${String(refId).slice(-6).toUpperCase()}`;
+      plain.uniqueId =
+        plain.userId?.studentId || `HS${String(refId).slice(-6).toUpperCase()}`;
     }
   }
 
@@ -1038,7 +1039,7 @@ const createStudentManually = async ({
     throw new ApiError(409, "User with this email already exists");
   }
 
-  const user = await User.create({
+  const user = await User.createStudentAccount({
     email: cleanEmail,
     password,
     role: "student",

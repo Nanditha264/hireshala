@@ -4,7 +4,7 @@ import Candidate from "../../../candidate/models/candidate.model.js";
 export const findApplicationsByJobId = async (jobId) =>
   Application.find({ jobId })
     .sort({ appliedAt: -1 })
-    .populate("candidateId", "firstName lastName email")
+    .populate("candidateId", "firstName lastName email studentId")
     .lean();
 
 export const findCandidatesByUserIds = async (userIds) => {

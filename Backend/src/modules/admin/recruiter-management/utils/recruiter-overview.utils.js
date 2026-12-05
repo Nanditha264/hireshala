@@ -69,7 +69,7 @@ export const mapHiredCandidate = (application, candidate, post, isInternship) =>
     id: String(application._id),
     name,
     email: text(user.email),
-    candidateId: toUniqueId(user._id || application.candidateId),
+    candidateId: user.studentId || toUniqueId(user._id || application.candidateId),
     role: text(post?.title) || "Opportunity",
     type: toOpportunityType(post, isInternship),
     selectedDate: getSelectedAt(application),

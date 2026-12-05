@@ -1,5 +1,6 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import express from "express";
 
 process.env.SKIP_DB_CONNECTION = "true";
@@ -18,6 +19,7 @@ app.use("/api/v1/admin", adminRouter);
 app.use(errorHandler);
 
 const server = app.listen(0);
+await once(server, "listening");
 const { port } = server.address();
 const ID = "64f0c0ffee0000000000abcd";
 

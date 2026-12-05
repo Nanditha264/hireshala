@@ -603,19 +603,25 @@ const buildStudentPipeline = (filters = {}) => {
         },
         userEmail: { $ifNull: ["$user.email", ""] },
         computedUniqueId: {
-          $ifNull: [
-            "$uniqueId",
+          $cond: [
+            { $ne: [{ $ifNull: ["$user.studentId", ""] }, ""] },
+            "$user.studentId",
             {
-              $concat: [
-                "HS",
+              $ifNull: [
+                "$uniqueId",
                 {
-                  $toUpper: {
-                    $substrCP: [
-                      { $toString: { $ifNull: ["$userId", "$_id"] } },
-                      18,
-                      6,
-                    ],
-                  },
+                  $concat: [
+                    "HS",
+                    {
+                      $toUpper: {
+                        $substrCP: [
+                          { $toString: { $ifNull: ["$userId", "$_id"] } },
+                          18,
+                          6,
+                        ],
+                      },
+                    },
+                  ],
                 },
               ],
             },
