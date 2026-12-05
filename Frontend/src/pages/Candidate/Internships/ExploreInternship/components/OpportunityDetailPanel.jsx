@@ -106,15 +106,17 @@ const parseListItems = (val) => {
         : String(item);
 
     if (/<li[^>]*>/i.test(str)) {
-      const matches = [...str.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
-      for (const m of matches) {
-        const cleaned = cleanHtmlText(m[1]);
+      const parts = str.split(/<li[^>]*>/i).slice(1);
+      for (const part of parts) {
+        const endIdx = part.search(/<\/li>/i);
+        const cleaned = cleanHtmlText(endIdx === -1 ? part : part.slice(0, endIdx));
         if (cleaned) result.push(cleaned);
       }
     } else if (/<p[^>]*>/i.test(str)) {
-      const matches = [...str.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)];
-      for (const m of matches) {
-        const cleaned = cleanHtmlText(m[1]);
+      const parts = str.split(/<p[^>]*>/i).slice(1);
+      for (const part of parts) {
+        const endIdx = part.search(/<\/p>/i);
+        const cleaned = cleanHtmlText(endIdx === -1 ? part : part.slice(0, endIdx));
         if (cleaned) result.push(cleaned);
       }
     } else if (/<[a-z][^>]*>/i.test(str)) {
