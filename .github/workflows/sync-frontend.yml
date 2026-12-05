@@ -43,11 +43,6 @@ jobs:
             }
           done
 
-          git cat-file -e HEAD:Frontend/nginx || {
-            echo "::error::Frontend/nginx missing in main"
-            exit 1
-          }
-
       - name: Sync Frontend application
         run: |
           git ls-tree -r --name-only HEAD Frontend/ |
@@ -63,7 +58,10 @@ jobs:
           git archive origin/frontend Frontend |
             tar -x -C . --strip-components=0
 
-          git checkout HEAD -- Frontend/Dockerfile Frontend/.dockerignore Frontend/nginx
+          git checkout HEAD -- Frontend/Dockerfile Frontend/.dockerignore
+          if git cat-file -e HEAD:Frontend/nginx 2>/dev/null; then
+            git checkout HEAD -- Frontend/nginx
+          fi
 
       - name: Commit and Push
         run: |
