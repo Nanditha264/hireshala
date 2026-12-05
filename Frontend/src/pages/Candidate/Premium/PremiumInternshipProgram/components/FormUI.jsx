@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronDown, Check, Link2, ExternalLink } from "lucide-react";
-import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
+import { sanitizeAndValidateUrl } from "../../../../../utils/helper/resumeUrlValidator";
 
 // Flat replacements for the nested ternaries Sonar flagged
 const fieldBorder = (hasError, isLink) => {

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { X } from 'lucide-react';
+import { OpportunityDetailSections, normalizeResponsibilities } from '../../../../components/Common_ui/RichTextContent';
 
 export default function ViewJobModal({
   isOpen,
@@ -8,33 +9,22 @@ export default function ViewJobModal({
   onStatusChange,
   onOpenApplications,
 }) {
-  // Normalize responsibilities: cleanly handle strings with \n, arrays, and bullet points
+  // Normalize responsibilities: preserve HTML strings intact; otherwise normalize plain-text bullets
   const normalizedResponsibilities = useMemo(() => {
     if (!job) return [];
-    let rawItems;
-    if (Array.isArray(job.responsibilities)) {
-      rawItems = job.responsibilities.flatMap((r) =>
-        typeof r === 'string' ? r.split(/\\n|\n/) : [r]
-      );
-    } else if (typeof job.responsibilities === 'string') {
-      rawItems = job.responsibilities.split(/\\n|\n/);
-    } else if (job.description) {
-      rawItems = [
-        job.description,
-        'Collaborate with cross-functional engineering teams to architect scalable solutions.',
-        'Participate in agile development, sprint planning, and thorough peer code reviews.',
-        'Troubleshoot, debug, and optimize application throughput and responsiveness.',
-      ];
-    } else {
-      rawItems = [
-        'Design, build, and maintain efficient, reusable, and reliable code.',
-        'Collaborate with product managers and designers to implement innovative features.',
-        'Ensure the best possible performance, quality, and responsiveness of applications.',
-      ];
-    }
-    return rawItems
-      .map((item) => (typeof item === 'string' ? item.replace(/^[•\-*]\s*/, '').trim() : item))
-      .filter(Boolean);
+    const fallback = job.description
+      ? [
+          job.description,
+          'Collaborate with cross-functional engineering teams to architect scalable solutions.',
+          'Participate in agile development, sprint planning, and thorough peer code reviews.',
+          'Troubleshoot, debug, and optimize application throughput and responsiveness.',
+        ]
+      : [
+          'Design, build, and maintain efficient, reusable, and reliable code.',
+          'Collaborate with product managers and designers to implement innovative features.',
+          'Ensure the best possible performance, quality, and responsiveness of applications.',
+        ];
+    return normalizeResponsibilities(job.responsibilities, fallback);
   }, [job]);
 
   if (!isOpen || !job) return null;
@@ -294,70 +284,7 @@ export default function ViewJobModal({
             </div>
           </div>
 
-          {/* Section: About the role */}
-          <div className="space-y-1 pt-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              About the role
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {about}
-            </p>
-          </div>
-
-          {/* Section: Roles and responsibilities */}
-          <div className="space-y-1.5">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Roles and responsibilities
-            </h4>
-            <div className="space-y-1 font-normal text-xs text-slate-600">
-              {normalizedResponsibilities.map((r, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <span className="text-slate-400 leading-tight">•</span>
-                  <span>{r}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Section: Who can apply */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Who can apply
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {whoCanApply}
-            </p>
-          </div>
-
-          {/* Section: Requirements and skills */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Requirements and skills
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {skills}
-            </p>
-          </div>
-
-          {/* Section: Perks and benefits */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Perks and benefits
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {perks}
-            </p>
-          </div>
-
-          {/* Section: Additional information */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Additional information
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {additionalInfo}
-            </p>
-          </div>
+          <OpportunityDetailSections details={{ about, responsibilities: normalizedResponsibilities, whoCanApply, skills, perks, additionalInfo }} />
 
           {/* Section: Recruiter contact */}
           <div className="space-y-2">
