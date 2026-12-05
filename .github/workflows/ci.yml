@@ -192,6 +192,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: [backend, frontend, docker, gitleaks, trivy]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    # Non-blocking while SonarCloud free plan (50k LOC limit) is below repo size (~224k LOC)
+    continue-on-error: true
     timeout-minutes: 15
     permissions:
       contents: read
@@ -219,8 +221,8 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
-            -Dsonar.organization=wyreflowtechnologies
-            -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
-            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
+            -Dsonar.organization=wyreflow
+            -Dsonar.projectKey=Wyreflow_hireshala
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**,**/test/**,**/__tests__/**,**/*.test.js,**/*.test.jsx
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
             -Dsonar.qualitygate.wait=true
