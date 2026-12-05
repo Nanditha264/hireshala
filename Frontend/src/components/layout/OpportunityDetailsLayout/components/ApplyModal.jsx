@@ -17,7 +17,7 @@ const saveAppliedIdToLocalStorage = (opportunityId) => {
       ids.push(oppIdStr);
       localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
     }
-  } catch (err) {
+  } catch {
     // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)
   }
 };

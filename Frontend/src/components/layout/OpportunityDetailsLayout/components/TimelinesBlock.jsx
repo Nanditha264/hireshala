@@ -1,5 +1,3 @@
-import React from "react";
-
 function formatDate(dateStr) {
   if (!dateStr) return "";
   const cleanDate = dateStr.split("T")[0];

@@ -1,5 +1,3 @@
-import React from "react";
-
 export default function SkeletonCard() {
   return (
     <div className="w-full max-w-[380px] mx-auto bg-[#EAF3FF]/40 border border-[#C1DEFF]/60 rounded-2xl p-4 sm:p-5 flex flex-col min-h-[360px] sm:min-h-[380px] animate-pulse shadow-sm">
