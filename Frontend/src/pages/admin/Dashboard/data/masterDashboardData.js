@@ -1,79 +1,256 @@
+export const MODEL_WISE_BUSINESS_CARDS = [
+  {
+    id: "free-job-posting",
+    icon: "briefcase",
+    title: "Free Job Posting",
+    subtitle: "Recruiter self-service · no posting fee",
+    metrics: [
+      { label: "Total recruiters using free plan", value: "980" },
+      { label: "Free jobs posted", value: "214" },
+      { label: "Free internships posted", value: "138" },
+      { label: "Applications received", value: "14,820" },
+    ],
+    rulesBox: {
+      title: "Free-plan rules",
+      items: [
+        "5 free jobs per recruiter / month",
+        "50 applications per job / month",
+        "Independent 50-application allowance per job",
+        "Monthly quota reset on the 1st",
+      ],
+    },
+    chart: {
+      type: "bars",
+      title: "Free postings vs application volume",
+      badge: "Chart",
+      items: [
+        { label: "214", value: 214, color: "#1D63ED" },
+        { label: "138", value: 138, color: "#1D63ED" },
+        { label: "148k", value: 148, color: "#10B981" },
+      ],
+    },
+  },
+  {
+    id: "paid-job-posting",
+    icon: "sparkles",
+    title: "Paid Job Posting",
+    subtitle: "Additional recruiter posting capacity",
+    metrics: [
+      { label: "Total recruiters using paid jobs", value: "245" },
+      { label: "Total paid jobs posted", value: "1,435" },
+      { label: "Applications received", value: "71,200" },
+      { label: "Paid jobs posted this month", value: "42" },
+    ],
+    revenue: {
+      label: "Revenue collected",
+      value: "₹1,25,958",
+    },
+    chart: {
+      type: "trend",
+      title: "Paid job posting & revenue trend",
+      badge: "₹2,999 / job",
+      items: [
+        { label: "Aug", value: 52, color: "#1D63ED" },
+        { label: "Sep", value: 64, color: "#1D63ED" },
+        { label: "Oct", value: 76, color: "#1D63ED" },
+        { label: "Nov", value: 92, color: "#1D63ED" },
+        { label: "Dec", value: 42, color: "#10B981" },
+      ],
+    },
+  },
+  {
+    id: "managed-hiring",
+    icon: "users",
+    title: "Managed Hiring / Premium Opportunities",
+    subtitle: "One model · B2B and B2C naming",
+    metrics: [
+      { label: "Companies using Managed Hiring", value: "84" },
+      { label: "Managed Hiring HR accounts", value: "32" },
+      { label: "Active manager accounts", value: "14" },
+      { label: "Student applications received", value: "1,640" },
+      { label: "Candidates selected", value: "118" },
+      { label: "Application fee revenue", value: "₹4,90,360" },
+    ],
+    chart: {
+      type: "funnel",
+      title: "Managed hiring selection funnel",
+      badge: "₹299 / app",
+      items: [
+        { label: "Applied", valueText: "1,640", percent: 100, color: "#1D63ED" },
+        { label: "Screened", valueText: "890", percent: 54, color: "#1D63ED" },
+        { label: "Selected", valueText: "118", percent: 18, color: "#10B981" },
+      ],
+    },
+  },
+  {
+    id: "career-support",
+    title: "Career Support",
+    subtitle: "Student career development plans",
+    icon: "compass",
+    metrics: [
+      { label: "Total enrollment", value: "3,480" },
+      { label: "Active enrollment", value: "1,120" },
+      { label: "Expired enrollment", value: "2,360" },
+      { label: "Pending sessions (in line)", value: "214" },
+      { label: "Total closed tickets", value: "2,890" },
+      { label: "Revenue collected", value: "₹1,48,200" },
+    ],
+    chart: {
+      type: "donut",
+      title: "Active / Expired / Pending sessions",
+      rightText: "214 queued",
+      percent: 32,
+      items: [
+        { label: "Active", valueText: "(1,120)", percent: 75, color: "#1D63ED" },
+        { label: "Expired", valueText: "(2,360)", percent: 90, color: "#94A3B8" },
+        { label: "Pending Sessions", valueText: "(214)", percent: 45, color: "#F59E0B" },
+      ],
+    },
+  },
+  {
+    id: "internship-program",
+    title: "Internship Program",
+    subtitle: "Paid student program",
+    icon: "graduationCap",
+    metrics: [
+      { label: "Total enrollment", value: "1,145" },
+      { label: "Active enrollment", value: "412" },
+      { label: "Completed program", value: "733" },
+      { label: "In progress", value: "364" },
+      { label: "Total enquiries", value: "196" },
+      { label: "Revenue collected", value: "₹4,20,000" },
+    ],
+    chart: {
+      type: "columns",
+      title: "Internship cohort progress",
+      badge: "₹10,000 / seat",
+      items: [
+        { label: "Active", valueText: "412", percent: 62, color: "#1D63ED" },
+        { label: "In progress", valueText: "364", percent: 55, color: "#F59E0B" },
+        { label: "Completed", valueText: "733", percent: 100, color: "#10B981" },
+      ],
+    },
+  },
+  {
+    id: "corporate-launchpad",
+    title: "Corporate Launchpad",
+    subtitle: "Corporate placement pathway",
+    icon: "rocket",
+    metrics: [
+      { label: "Total candidates enrolled", value: "628" },
+      { label: "Total registrations", value: "684" },
+      { label: "Approved candidates", value: "592" },
+      { label: "Payment pending (candidates)", value: "148" },
+      { label: "Payment completed (candidates)", value: "444" },
+      { label: "Total enquiries", value: "168" },
+      { label: "Revenue collected", value: "₹8,45,000" },
+    ],
+    chart: {
+      type: "columns",
+      title: "Registration to full payment stage",
+      badge: "60-day deployment",
+      items: [
+        { label: "Registered", valueText: "684", percent: 100, color: "#0B2E7A" },
+        { label: "Approved", valueText: "592", percent: 86, color: "#1D63ED" },
+        { label: "Paid", valueText: "444", percent: 65, color: "#10B981" },
+      ],
+    },
+  },
+  // Add the remaining 3 cards (e.g., Campus / College Drives, Resume / Career Services, Featured / Spotlight)
+];
 export const PLATFORM_OVERVIEW_CARDS = [
   {
-    id: "students",
+    id: "total-registered-students",
     label: "Total Registered Students",
-    value: "12,450",
-    subtext: "↑ 245 new this month",
+    value: "48,420",
+    subtext: "All registered student accounts",
     subtextTone: "emerald",
     badge: { label: "Active", tone: "emerald" },
-    icon: "users",
-    iconTone: "blue",
   },
   {
-    id: "recruiters",
-    label: "Total Recruiters",
-    value: "325",
-    subtext: "↑ 28 new this month",
-    subtextTone: "emerald",
-    badge: { label: "Active", tone: "emerald" },
-    icon: "building",
-    iconTone: "blue",
-  },
-  {
-    id: "companies",
-    label: "Total Companies",
-    value: "186",
-    subtext: "Companies listed on portal",
-    subtextTone: "slate",
-    badge: { label: "Directory", tone: "blue" },
-    icon: "landmark",
-    iconTone: "blue",
-  },
-  {
-    id: "active-opps",
-    label: "Active Opportunities",
-    value: "486",
-    subtext: "Jobs + Internships",
-    subtextTone: "slate",
-    badge: { label: "Live", tone: "emerald" },
-    icon: "zap",
-    iconTone: "emerald",
-  },
-  {
-    id: "applications",
-    label: "Total Applications",
-    value: "8,650",
-    subtext: "↑ 480 this month",
-    subtextTone: "emerald",
-    icon: "fileText",
-    iconTone: "blue",
-  },
-  {
-    id: "selected",
-    label: "Total Selected Candidates",
-    value: "428",
+    id: "total-selected-students",
+    label: "Total Selected Students",
+    value: "6,840",
     subtext: "Selections across platform",
-    subtextTone: "slate",
-    icon: "check",
-    iconTone: "emerald",
+    subtextTone: "blue",
   },
   {
     id: "active-students",
     label: "Active Students",
-    value: "8,420",
-    subtext: "Based on platform activity",
+    value: "34,190",
+    subtext: "Active on portal in last 30 days",
     subtextTone: "slate",
-    icon: "activity",
-    iconTone: "blue",
+  },
+  {
+    id: "total-active-recruiters",
+    label: "Total Active Recruiters",
+    value: "1,640",
+    subtext: "Active employer accounts",
+    subtextTone: "emerald",
+    badge: { label: "Active", tone: "emerald" },
   },
   {
     id: "verified-recruiters",
     label: "Verified Recruiters",
-    value: "278",
-    subtext: "47 awaiting verification",
+    value: "1,412",
+    subtext: "KYC & company verified",
+    subtextTone: "blue",
+  },
+  {
+    id: "total-companies",
+    label: "Total Companies",
+    value: "1,185",
+    subtext: "Companies listed on platform",
     subtextTone: "slate",
-    icon: "shieldCheck",
-    iconTone: "amber",
+  },
+  {
+    id: "active-jobs",
+    label: "Active Jobs",
+    value: "842",
+    subtext: "Live full-time job openings",
+    subtextTone: "emerald",
+  },
+  {
+    id: "active-internships",
+    label: "Active Internships",
+    value: "442",
+    subtext: "Live internship openings",
+    subtextTone: "blue",
+  },
+  {
+    id: "active-premium-opportunities",
+    label: "Active Premium Opportunities",
+    value: "218",
+    subtext: "Managed hiring opportunities",
+    subtextTone: "purple",
+  },
+  {
+    id: "jobs-internships-under-review",
+    label: "Jobs/Internships Under Review",
+    value: "48",
+    subtext: "Pending admin moderation",
+    subtextTone: "amber",
+  },
+  {
+    id: "total-applications",
+    label: "Total Applications",
+    value: "2,45,400",
+    subtext: "Applications across all posts",
+    subtextTone: "slate",
+  },
+  {
+    id: "active-manager-accounts",
+    label: "Active Manager Accounts",
+    value: "14",
+    subtext: "Managed hiring team managers",
+    subtextTone: "blue",
+  },
+  {
+    id: "active-premium-jobs-recruiter-accounts",
+    label: "Active Premium Jobs Recruiter Accounts",
+    value: "32",
+    subtext: "Dedicated managed hiring HRs",
+    subtextTone: "emerald",
   },
 ];
 
@@ -140,39 +317,60 @@ export const SERVICE_REVENUE_BREAKDOWN = [
   { service: "Career Support", payments: "3", revenue: "₹2,997", share: "0.4%" },
 ];
 
-export const MANAGED_HIRING_KPI_CARDS = [
-  {
-    id: "paid-apps",
-    label: "Total Paid Applications",
-    value: "3,685",
-    subtext: "All-time applications",
-    icon: "briefcase",
-    iconTone: "blue",
-  },
-  {
-    id: "interviews-completed",
-    label: "Interviews Completed",
-    value: "559",
-    subtext: "This month",
-    icon: "check",
-    iconTone: "emerald",
-  },
-  {
-    id: "pending-interviews",
-    label: "Pending Interviews",
-    value: "125",
-    subtext: "Require follow-up",
-    icon: "clock",
-    iconTone: "amber",
-  },
-  {
-    id: "active-hr",
-    label: "Active HR Accounts",
-    value: "5/6",
-    subtext: "One inactive account",
-    icon: "users",
-    iconTone: "purple",
-  },
+// const DEC_2026 = {
+//   kpis: [
+//     { id: "mh-hr", label: "Total Active HR / Recruiter Accounts", value: "32", tone: "slate" },
+//     { id: "mh-mgr", label: "Total Active Manager Accounts", value: "14", tone: "slate" },
+//     { id: "mh-apps", label: "Total Paid Applications Received", value: "1,640", tone: "indigo" },
+//     { id: "mh-done", label: "Interviews Completed", value: "1,120", tone: "teal" },
+//     { id: "mh-pend", label: "Pending Interviews", value: "520", tone: "amber" },
+//   ],
+//   funnel: [
+//     { label: "Received", count: 1640, display: "1,640", color: "#1E1B4B" },
+//     { label: "Completed", count: 1120, display: "1,120", color: "#4F46E5" },
+//     { label: "Pending", count: 520, display: "520", color: "#D97706" },
+//     { label: "Selected", count: 302, display: "302", color: "#0D9488" },
+//   ],
+// };
+
+const fmt = (n) => n.toLocaleString("en-IN");
+
+const buildPeriod = (badge, v) => ({
+  badge,
+  kpis: [
+    { id: "mh-hr", label: "Total Active HR / Recruiter Accounts", value: String(v.hr), tone: "slate" },
+    { id: "mh-mgr", label: "Total Active Manager Accounts", value: String(v.mgr), tone: "slate" },
+    { id: "mh-apps", label: "Total Paid Applications Received", value: fmt(v.received), tone: "indigo" },
+    { id: "mh-done", label: "Interviews Completed", value: fmt(v.completed), tone: "teal" },
+    { id: "mh-pend", label: "Pending Interviews", value: fmt(v.pending), tone: "amber" },
+  ],
+  funnel: [
+    ["Received", v.received, "#1E1B4B"],
+    ["Completed", v.completed, "#4F46E5"],
+    ["Pending", v.pending, "#D97706"],
+    ["Selected", v.selected, "#0D9488"],
+  ].map(([label, count, color]) => ({ label, count, display: fmt(count), color })),
+});
+
+const DEC_2026 = { hr: 32, mgr: 14, received: 1640, completed: 1120, pending: 520, selected: 302 };
+
+export const MANAGED_HIRING_PERIOD_DATA = {
+  THIS_MONTH: buildPeriod("This Month", DEC_2026),
+  "2026-12": buildPeriod("December 2026", DEC_2026),
+  "2026-11": buildPeriod("November 2026", {
+    hr: 30, mgr: 13, received: 1490, completed: 1040, pending: 450, selected: 274,
+  }),
+  ALL_TIME: buildPeriod("All Time", {
+    hr: 32, mgr: 14, received: 9840, completed: 7420, pending: 2420, selected: 1680,
+  }),
+};
+
+export const HR_PERFORMANCE_RANKINGS = [
+  { rank: "#1", name: "Priya Deshpande", target: 160, monthlyApps: 154, today: 14, interviewsDone: 138, pending: 16, progress: 96 },
+  { rank: "#2", name: "Ankit Kulkarni", target: 150, monthlyApps: 141, today: 12, interviewsDone: 124, pending: 17, progress: 94 },
+  { rank: "#3", name: "Sneha Nair", target: 150, monthlyApps: 136, today: 11, interviewsDone: 119, pending: 17, progress: 91 },
+  { rank: "#4", name: "Rahul Chaturvedi", target: 140, monthlyApps: 122, today: 9, interviewsDone: 104, pending: 18, progress: 87 },
+  { rank: "#5", name: "Divya Krishnan", target: 140, monthlyApps: 115, today: 10, interviewsDone: 96, pending: 19, progress: 82 },
 ];
 
 export const INTERVIEW_STATUS_METRICS = [
@@ -183,66 +381,6 @@ export const INTERVIEW_STATUS_METRICS = [
   { label: "Joining completed", value: 24, tone: "slate" },
 ];
 
-export const HR_PERFORMANCE_RANKINGS = [
-  {
-    rank: 1,
-    medal: "gold",
-    name: "Priya Sharma",
-    code: "HS-HR-001",
-    today: 16,
-    monthlyApps: 96,
-    interviewsDone: 78,
-    pending: 18,
-    target: 100,
-    progress: 96,
-  },
-  {
-    rank: 2,
-    medal: "silver",
-    name: "Rahul Verma",
-    code: "HS-HR-002",
-    today: 14,
-    monthlyApps: 85,
-    interviewsDone: 72,
-    pending: 13,
-    target: 90,
-    progress: 94,
-  },
-  {
-    rank: 3,
-    medal: "bronze",
-    name: "Neha Singh",
-    code: "HS-HR-003",
-    today: 12,
-    monthlyApps: 75,
-    interviewsDone: 65,
-    pending: 10,
-    target: 80,
-    progress: 94,
-  },
-  {
-    rank: 4,
-    name: "Amit Kumar",
-    code: "HS-HR-004",
-    today: 9,
-    monthlyApps: 42,
-    interviewsDone: 35,
-    pending: 7,
-    target: 50,
-    progress: 84,
-  },
-  {
-    rank: 5,
-    name: "Simran Kaur",
-    code: "HS-HR-005",
-    today: 7,
-    monthlyApps: 28,
-    interviewsDone: 20,
-    pending: 8,
-    target: 50,
-    progress: 56,
-  },
-];
 
 export const JOBS_INTERNSHIP_KPI_CARDS = [
   {
@@ -666,106 +804,4 @@ export const QUICK_ADMIN_ACTIONS = [
   },
 ];
 
-export const MODEL_WISE_BUSINESS_CARDS = [
-  {
-    id: "free-job-posting",
-    title: "Free Job Posting",
-    subtitle: "Recruiter self-service - no posting fee",
-    icon: "fileText",
-    metrics: [
-      { label: "Recruiters using free plan", value: "842" },
-      { label: "Free jobs posted this month", value: "2,940" },
-      { label: "Applications received", value: "18,420" },
-      { label: "Recruiters at free limits", value: "186" },
-    ],
-    rulesBox: {
-      title: "Free-plan rules",
-      items: [
-        "5 free job posts per recruiter / month",
-        "50 applications per individual job / month",
-        "Each job has its own independent 50-application allowance",
-        "Both allowances reset monthly",
-      ],
-    },
-    footer:
-      "Application limits are tracked job-by-job, not pooled across the recruiter's five posts.",
-  },
-  {
-    id: "paid-job-posting",
-    title: "Paid Job Posting",
-    subtitle: "Additional recruiter posting capacity",
-    icon: "rupee",
-    metrics: [
-      { label: "Paid recruiter accounts", value: "398" },
-      { label: "Paid jobs posted", value: "1,126" },
-      { label: "Applications received", value: "6,440" },
-      { label: "Paid upgrades this month", value: "74" },
-    ],
-    revenue: { label: "Revenue collected", value: "₹8.42L" },
-    footer:
-      "Recruiters can purchase additional job-posting capacity after free quota limits are reached.",
-  },
-  {
-    id: "managed-hiring-premium",
-    title: "Managed Hiring / Premium Opportunities",
-    subtitle: "One model - B2B and B2C naming",
-    icon: "sparkles",
-    metrics: [
-      { label: "Companies using Managed Hiring", value: "68" },
-      { label: "Managed Hiring HR / recruiter accounts", value: "96" },
-      { label: "Student applications received", value: "3,420" },
-      { label: "Candidates selected", value: "286" },
-    ],
-    revenue: { label: "Application-fee revenue", value: "₹5.16L" },
-    footerSegments: [
-      { label: "B2B name:", text: " Managed Hiring · " },
-      { label: "B2C name:", text: " Premium Opportunities. These are the same service model, not separate businesses." },
-    ],
-  },
-  {
-    id: "career-support",
-    title: "Career Support",
-    subtitle: "Student career development plans",
-    icon: "compass",
-    metrics: [
-      { label: "Total enrollments", value: "684" },
-      { label: "Active enrollments", value: "512" },
-      { label: "Expired enrollments", value: "172" },
-      { label: "Renewals", value: "94" },
-    ],
-    revenue: { label: "Revenue collected", value: "₹12.8L" },
-    footer:
-      "Track plan duration, renewals and active access from Career Support management.",
-  },
-  {
-    id: "internship-program",
-    title: "Internship Program",
-    subtitle: "Paid student program",
-    icon: "graduationCap",
-    metrics: [
-      { label: "Total enrollments", value: "428" },
-      { label: "Active enrollments", value: "164" },
-      { label: "Completed programs", value: "264" },
-      { label: "Programs in progress", value: "164" },
-    ],
-    revenue: { label: "Revenue collected", value: "₹18.6L" },
-    footer:
-      "Monitor each program's enrolment, progress and completion status.",
-  },
-  {
-    id: "corporate-launchpad",
-    title: "Corporate Launchpad",
-    subtitle: "Corporate placement pathway",
-    icon: "rocket",
-    metrics: [
-      { label: "Total corporate clients", value: "24" },
-      { label: "Active programs", value: "18" },
-      { label: "Students enrolled", value: "316" },
-      { label: "Waitlisted candidates", value: "72" },
-    ],
-    revenue: { label: "Revenue collected", value: "₹3.79Cr" },
-    footer:
-      "Track corporate clients, program capacity, student enrolments and waitlist.",
-  },
-];
 
