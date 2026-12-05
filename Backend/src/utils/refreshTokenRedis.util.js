@@ -25,11 +25,10 @@ export const storeRefreshToken = async (
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
-    if (!env.REDIS_ENABLED) {
-      return true;
+    if (env.REDIS_ENABLED) {
+      memoryTokens.set(userId, { token: refreshToken, expiresAt: Date.now() + REFRESH_TOKEN_TTL * 1000 });
     }
-    memoryTokens.set(userId, { token: refreshToken, expiresAt: Date.now() + REFRESH_TOKEN_TTL * 1000 });
-    return true;
+    return;
   }
 
   try {
@@ -37,10 +36,8 @@ export const storeRefreshToken = async (
     await redis.set(key, refreshToken, {
       EX: REFRESH_TOKEN_TTL,
     });
-    return true;
   } catch (err) {
     memoryTokens.set(userId, { token: refreshToken, expiresAt: Date.now() + REFRESH_TOKEN_TTL * 1000 });
-    return true;
   }
 };
 
@@ -79,10 +76,7 @@ export const deleteRefreshToken = async (userId) => {
   const redis = getRedisClient();
 
   if (!redis?.isOpen) {
-    if (!env.REDIS_ENABLED) {
-      return true;
-    }
-    return true;
+    return;
   }
 
   try {
@@ -91,7 +85,6 @@ export const deleteRefreshToken = async (userId) => {
   } catch (err) {
     // Ignore error
   }
-  return true;
 };
 
 /**
