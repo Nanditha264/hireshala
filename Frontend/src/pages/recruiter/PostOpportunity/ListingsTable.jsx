@@ -670,8 +670,8 @@ const ListingsTable = ({
                             {activeActionMenuId === rowId && (
                               <div
                                 ref={actionMenuRef}
+                                role="menu"
                                 style={actionMenuStyle || undefined}
-                                onMouseDown={(e) => e.stopPropagation()}
                                 className="fixed w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
                                 {isEditable && (

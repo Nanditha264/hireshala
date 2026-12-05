@@ -1239,24 +1239,26 @@ export default function RecruiterAccountDetails({
             <h5 className="text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-2">
               Expiry Settings
             </h5>
-            <label
-              htmlFor="auto-downgrade-expiry"
-              className="flex items-start gap-2.5 cursor-pointer select-none"
-            >
+            <div className="flex items-start gap-2.5 select-none">
               <input
                 id="auto-downgrade-expiry"
                 type="checkbox"
                 checked={autoDowngrade}
                 onChange={(e) => setAutoDowngrade(e.target.checked)}
-                className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
               />
-              <span>
-                <span className="block text-xs font-medium text-slate-700">Auto-downgrade after expiry</span>
+              <div>
+                <label
+                  htmlFor="auto-downgrade-expiry"
+                  className="block text-xs font-medium text-slate-700 cursor-pointer"
+                >
+                  Auto-downgrade after expiry
+                </label>
                 <span className="block text-[11px] text-slate-400 leading-normal mt-0.5 font-normal">
                   Automatically return to the Free Plan when the custom plan expires.
                 </span>
-              </span>
-            </label>
+              </div>
+            </div>
 
             <button
               type="button"

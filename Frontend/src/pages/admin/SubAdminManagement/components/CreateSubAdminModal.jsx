@@ -38,6 +38,7 @@ const FormField = memo(function FormField({ label, htmlFor, required, error, chi
       {htmlFor ? (
         <label
           htmlFor={htmlFor}
+          aria-label={typeof label === "string" ? label : "Form field"}
           className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none"
         >
           {label} {required && <span className="text-rose-500">*</span>}
@@ -220,10 +221,7 @@ const PermissionRow = memo(function PermissionRow({
   return (
     <tr className="hover:bg-slate-50/70 transition-colors">
       <td className="py-3 px-4">
-        <label
-          htmlFor={`module-page-${module.id}`}
-          className="inline-flex items-center gap-3 cursor-pointer select-none"
-        >
+        <div className="inline-flex items-center gap-3 select-none">
           <input
             id={`module-page-${module.id}`}
             type="checkbox"
@@ -231,15 +229,18 @@ const PermissionRow = memo(function PermissionRow({
             onChange={() => onTogglePage(module.id)}
             className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 cursor-pointer accent-[#1565D8] shrink-0"
           />
-          <span className="flex flex-wrap items-center gap-2">
+          <label
+            htmlFor={`module-page-${module.id}`}
+            className="flex flex-wrap items-center gap-2 cursor-pointer"
+          >
             <span className="text-[13px] font-medium text-slate-700">
               {module.label}
             </span>
             <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
               {module.group}
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </td>
 
       <td className="py-3 px-4 whitespace-nowrap">
@@ -256,8 +257,7 @@ const PermissionRow = memo(function PermissionRow({
 
       {["view", "edit"].map((field) => (
         <td key={field} className="py-3 px-4 whitespace-nowrap">
-          <label
-            htmlFor={`module-${field}-${module.id}`}
+          <div
             className={`inline-flex items-center gap-2 select-none ${
               isPageGranted
                 ? "cursor-pointer"
@@ -272,14 +272,15 @@ const PermissionRow = memo(function PermissionRow({
               onChange={() => onToggleField(module.id, field)}
               className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 accent-[#1565D8] disabled:cursor-not-allowed"
             />
-            <span
+            <label
+              htmlFor={`module-${field}-${module.id}`}
               className={`text-[13px] capitalize ${
-                isPageGranted ? "text-slate-600" : "text-slate-400"
+                isPageGranted ? "text-slate-600 cursor-pointer" : "text-slate-400"
               }`}
             >
               {field}
-            </span>
-          </label>
+            </label>
+          </div>
         </td>
       ))}
     </tr>

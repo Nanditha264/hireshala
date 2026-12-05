@@ -78,10 +78,30 @@ const formatDisplayDate = (val, fallback = "-") => {
   });
 };
 
+const stripHtmlTags = (input) => {
+  let out = "";
+  let inTag = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === "<") {
+      inTag = true;
+    } else if (ch === ">") {
+      if (inTag) {
+        inTag = false;
+        out += " ";
+      } else {
+        out += ch;
+      }
+    } else if (!inTag) {
+      out += ch;
+    }
+  }
+  return out;
+};
+
 const cleanHtmlText = (str) => {
   if (!str) return "";
-  return String(str)
-    .replace(/<[^>]*>/g, " ")
+  return stripHtmlTags(String(str))
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
