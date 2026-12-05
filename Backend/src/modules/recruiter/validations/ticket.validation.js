@@ -12,12 +12,18 @@ const validCategories = [
 
 const normalizeCategory = (val) => {
   if (!val || typeof val !== "string") return val;
-  const cleaned = val
+  let cleaned = val
     .trim()
     .toUpperCase()
-    .replace(/\s*&\s*/g, "_")
-    .replace(/[^A-Z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+    .replaceAll("&", "_")
+    .replace(/[^A-Z0-9]+/g, "_");
+
+  while (cleaned.startsWith("_")) {
+    cleaned = cleaned.slice(1);
+  }
+  while (cleaned.endsWith("_")) {
+    cleaned = cleaned.slice(0, -1);
+  }
 
   return cleaned;
 };

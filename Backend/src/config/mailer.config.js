@@ -4,7 +4,6 @@ import logger from "./logger.config.js";
 import dns from "node:dns";
 
 dns.setDefaultResultOrder("ipv4first");
-let transporter;
 
 console.log("MAILER STATUS:", {
   host: env.SMTP_HOST,
@@ -14,19 +13,20 @@ console.log("MAILER STATUS:", {
   configured: env.IS_MAILER_CONFIGURED,
 });
 
-if (env.IS_MAILER_CONFIGURED) {
-  transporter = nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port: env.SMTP_PORT,
-    secure: env.SMTP_SECURE,
-    family: 4,
-    auth: {
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASS,
-    },
-  });
-} else {
-  transporter = nodemailer.createTransport({ jsonTransport: true });
+const transporter = env.IS_MAILER_CONFIGURED
+  ? nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      family: 4,
+      auth: {
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+      },
+    })
+  : nodemailer.createTransport({ jsonTransport: true });
+
+if (!env.IS_MAILER_CONFIGURED) {
   logger.warn("Mailer is not configured. Emails will be logged instead of sent.");
 }
  transporter.verify((error, success) => {

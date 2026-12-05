@@ -24,7 +24,7 @@ const client = () => {
 
 export const cacheKey = (name, params = {}) => {
   const sorted = Object.keys(params)
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .map((key) => [key, params[key]]);
 
   return `${PREFIX}${name}:${JSON.stringify(sorted)}`;
