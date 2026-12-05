@@ -63,12 +63,37 @@ const RecruiterJobBaseSelect = `
   status
   views
   createdAt
+  employmentType
+  category
+  department
+  applicationEndDate
+  aboutTheRole
+  roleResponsibilities
+  requirements
+  preferredQualifications
+  eligibility
+  additionalInfo
+  skills
+  additionalCompensation
+  employeeBenefits
+  additionalEmployeeBenefits
+  hiringHighlights
+  contactEmail
+  applicationInstructions
+  postingPlan
+  plan
+  isPaid
 `;
 
 const RecruiterJobDetailSelect = `
   ${CandidateJobDetailSelect}
   status
   views
+  contactEmail
+  applicationInstructions
+  postingPlan
+  plan
+  isPaid
 `;
 
 /* -------------------------------------------------------------------------- */
@@ -189,6 +214,7 @@ const buildRecruiterJobQuery = ({
     query.status = {
       $in: [
         JOB_STATUS.DRAFT,
+        JOB_STATUS.PENDING_PAYMENT,
         JOB_STATUS.PUBLISHED,
         JOB_STATUS.CLOSED,
         JOB_STATUS.EXPIRED,

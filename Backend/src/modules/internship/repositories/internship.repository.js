@@ -30,6 +30,11 @@ const detailFields = `
   skills
   perks
   additionalPerks
+  contactEmail
+  applicationInstructions
+  postingPlan
+  plan
+  isPaid
   views
   applicationCount
   updatedAt`;
@@ -141,6 +146,7 @@ const buildRecruiterInternshipQuery = async ({
     query.status = {
       $in: [
         INTERNSHIP_STATUS.DRAFT,
+        INTERNSHIP_STATUS.PENDING_PAYMENT,
         INTERNSHIP_STATUS.UNDER_REVIEW,
         INTERNSHIP_STATUS.PUBLISHED,
         INTERNSHIP_STATUS.REJECTED,
@@ -316,7 +322,7 @@ export const getRecruiterInternships = async (
       .sort({ createdAt: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
-      .select(recruiterInternshipBaseSelect),
+      .select(recruiterInternshipDetailSelect),
   ).lean();
 
   // Applications are the source of truth for the per-listing count.
