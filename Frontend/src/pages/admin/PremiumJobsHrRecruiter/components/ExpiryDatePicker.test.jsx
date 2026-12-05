@@ -7,16 +7,16 @@ describe("ExpiryDatePicker", () => {
 
   it("accepts an ISO timestamp value", () => {
     renderPicker({ value: "2026-12-31T00:00:00.000Z" });
-    screen.getByText("31 Dec 2026");
+    expect(screen.getByText("31 Dec 2026")).toBeTruthy();
   });
 
   it("treats an unreadable or missing value as empty", () => {
     renderPicker({ value: "No expiry" });
-    screen.getByText("Select expiry date");
+    expect(screen.getByText("Select expiry date")).toBeTruthy();
     cleanup();
 
     renderPicker({ value: undefined });
-    screen.getByText("Select expiry date");
+    expect(screen.getByText("Select expiry date")).toBeTruthy();
   });
 
   beforeEach(() => {
@@ -44,7 +44,7 @@ describe("ExpiryDatePicker", () => {
 
   it("shows the formatted date when a value is set", () => {
     renderPicker({ value: "2026-12-31" });
-    screen.getByText("31 Dec 2026");
+    expect(screen.getByText("31 Dec 2026")).toBeTruthy();
   });
 
   it("opens and closes from the trigger", () => {
@@ -151,8 +151,8 @@ describe("ExpiryDatePicker", () => {
     renderPicker();
     openPicker();
     fireEvent.click(screen.getByText("1 Month"));
-    screen.getByText("January 2027");
-    screen.getByText("15 Jan 2027");
+    expect(screen.getByText("January 2027")).toBeTruthy();
+    expect(screen.getByText("15 Jan 2027")).toBeTruthy();
   });
 
   it("picks a day from the calendar", () => {
@@ -178,10 +178,10 @@ describe("ExpiryDatePicker", () => {
     renderPicker();
     openPicker();
     fireEvent.click(screen.getByLabelText("Next month"));
-    screen.getByText("January 2027");
+    expect(screen.getByText("January 2027")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Previous month"));
     fireEvent.click(screen.getByLabelText("Previous month"));
-    screen.getByText("November 2026");
+    expect(screen.getByText("November 2026")).toBeTruthy();
   });
 
   it("Custom opens on today's month when nothing is selected", () => {
@@ -189,17 +189,17 @@ describe("ExpiryDatePicker", () => {
     openPicker();
     fireEvent.click(screen.getByLabelText("Next month"));
     fireEvent.click(screen.getByText("Custom"));
-    screen.getByText("December 2026");
+    expect(screen.getByText("December 2026")).toBeTruthy();
   });
 
   it("Custom jumps back to the selected date's month", () => {
     renderPicker({ value: "2027-03-10" });
     fireEvent.click(screen.getByText("10 Mar 2027"));
-    screen.getByText("March 2027");
+    expect(screen.getByText("March 2027")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Next month"));
-    screen.getByText("April 2027");
+    expect(screen.getByText("April 2027")).toBeTruthy();
     fireEvent.click(screen.getByText("Custom"));
-    screen.getByText("March 2027");
+    expect(screen.getByText("March 2027")).toBeTruthy();
   });
 
   it("Clear removes the selected date and disables Apply", () => {
@@ -217,6 +217,6 @@ describe("ExpiryDatePicker", () => {
     fireEvent.click(screen.getByLabelText("Next month"));
     fireEvent.click(screen.getByText("Cancel"));
     fireEvent.click(screen.getByText("10 Mar 2027"));
-    screen.getByText("March 2027");
+    expect(screen.getByText("March 2027")).toBeTruthy();
   });
 });

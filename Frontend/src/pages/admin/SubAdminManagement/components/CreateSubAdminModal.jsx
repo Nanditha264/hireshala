@@ -220,8 +220,12 @@ const PermissionRow = memo(function PermissionRow({
   return (
     <tr className="hover:bg-slate-50/70 transition-colors">
       <td className="py-3 px-4">
-        <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+        <label
+          htmlFor={`module-page-${module.id}`}
+          className="inline-flex items-center gap-3 cursor-pointer select-none"
+        >
           <input
+            id={`module-page-${module.id}`}
             type="checkbox"
             checked={isPageGranted}
             onChange={() => onTogglePage(module.id)}
@@ -253,6 +257,7 @@ const PermissionRow = memo(function PermissionRow({
       {["view", "edit"].map((field) => (
         <td key={field} className="py-3 px-4 whitespace-nowrap">
           <label
+            htmlFor={`module-${field}-${module.id}`}
             className={`inline-flex items-center gap-2 select-none ${
               isPageGranted
                 ? "cursor-pointer"
@@ -260,6 +265,7 @@ const PermissionRow = memo(function PermissionRow({
             }`}
           >
             <input
+              id={`module-${field}-${module.id}`}
               type="checkbox"
               disabled={!isPageGranted}
               checked={Boolean(perm?.[field])}

@@ -117,7 +117,6 @@ PrivateApi.interceptors.response.use(
         "[PrivateApi] USER_NOT_FOUND in response data. Logging out...",
         "User session expired or user not found. Please log in again.",
       );
-      return response;
     }
     return response;
   },

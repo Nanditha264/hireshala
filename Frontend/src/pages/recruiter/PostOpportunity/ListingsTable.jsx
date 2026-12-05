@@ -285,19 +285,18 @@ const ListingsTable = ({
           ===================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 w-full">
         {/* Jobs Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Jobs" ? "All" : "Jobs"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Jobs"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Jobs"
             ? "border-blue-500 bg-blue-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Jobs
             </span>
@@ -307,22 +306,21 @@ const ListingsTable = ({
               {statsCounts.jobs}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Internships Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Internships" ? "All" : "Internships"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Internships"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Internships"
             ? "border-purple-500 bg-purple-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-purple-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Internships
             </span>
@@ -332,22 +330,21 @@ const ListingsTable = ({
               {statsCounts.internships}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Active Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Active" ? "All" : "Active"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Active"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Active"
             ? "border-emerald-500 bg-emerald-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-emerald-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Active
             </span>
@@ -357,22 +354,21 @@ const ListingsTable = ({
               {statsCounts.active}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Closed Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Closed" ? "All" : "Closed"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Closed"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Closed"
             ? "border-rose-500 bg-rose-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-rose-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Closed
             </span>
@@ -382,7 +378,7 @@ const ListingsTable = ({
               {statsCounts.closed}
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* =====================================================
