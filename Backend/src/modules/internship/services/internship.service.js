@@ -284,6 +284,9 @@ export const createInternshipService = async (
     // queue — their internships go straight to PUBLISHED immediately.
     const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
+    const isStarterPlan =
+      String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+      String(internshipData.plan || "").toUpperCase() === "PREMIUM";
     const isPaid = Boolean(internshipData.isPaid);
     const resolvedStatus = await resolveInternshipStatus(
       internshipData,
