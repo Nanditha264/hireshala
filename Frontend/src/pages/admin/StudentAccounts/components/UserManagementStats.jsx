@@ -1,21 +1,9 @@
 import { memo } from "react";
 
-const formatTwoWordsPerLine = (text = "") => {
-  const words = String(text).trim().split(/\s+/).filter(Boolean);
-  if (words.length <= 2) return [words.join(" ")];
-
-  const lines = [];
-  for (let i = 0; i < words.length; i += 2) {
-    lines.push(words.slice(i, i + 2).join(" "));
-  }
-  return lines;
-};
-
 // Reusable MetricCard component with click-to-filter support
 export const MetricCard = memo(function MetricCard({
   id,
   label,
-  subtitle,
   value,
   isActive = false,
   onClick,

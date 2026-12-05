@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import ResumeUpload, { sanitizeAndValidateUrl } from "./ResumeUpload";
+import ResumeUpload from "./ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 import ConfirmationCheckboxes from "./ConfirmationCheckboxes";
 import ActionButtons from "./ActionButtons";
 import ApplicationSuccessModal from "./ApplicationSuccessModal";

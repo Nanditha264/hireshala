@@ -1,7 +1,6 @@
 import { memo, useState, useMemo } from "react";
 import {
   KpiCard,
-  ProgressBar,
   DashboardCard,
   SimpleKpiGrid,
 } from "./DashboardPrimitives";
@@ -506,13 +505,19 @@ function OverviewAndRevenueSection() {
                 const r = 50;
                 const stroke = 16;
                 const circ = 2 * Math.PI * r;
-                let cumulativePercent = 0;
-                const segments = SERVICE_REVENUE_ITEMS.map((item) => {
+                const segments = SERVICE_REVENUE_ITEMS.reduce((acc, item) => {
+                  const prevPercent = acc.length > 0 ? acc[acc.length - 1].nextPercent : 0;
                   const dash = (item.percent / 100) * circ;
-                  const rotateDeg = -90 + (cumulativePercent / 100) * 360;
-                  cumulativePercent += item.percent;
-                  return { ...item, dash, gap: circ - dash, rotateDeg };
-                });
+                  const rotateDeg = -90 + (prevPercent / 100) * 360;
+                  acc.push({
+                    ...item,
+                    dash,
+                    gap: circ - dash,
+                    rotateDeg,
+                    nextPercent: prevPercent + item.percent,
+                  });
+                  return acc;
+                }, []);
 
                 return (
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4 my-auto py-1 min-w-0">

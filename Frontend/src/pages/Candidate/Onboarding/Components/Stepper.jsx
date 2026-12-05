@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export const PROFILE_STEPS = ["Personal", "Academics", "Work Experience", "Career Preferences", "Resume / CV"];
+const PROFILE_STEPS = ["Personal", "Academics", "Work Experience", "Career Preferences", "Resume / CV"];
 
-export const PROFILE_STEP_PATHS = [
+const PROFILE_STEP_PATHS = [
   "/personal-info",
   "/academic-credentials",
   "/work-experience",

@@ -3,7 +3,7 @@ import Modal from "../../../Common_ui/Modal/Modal";
 import Input from "../../../Common_ui/Input/Input";
 import Button from "../../../Common_ui/Button/Button";
 import { createApplication } from "../../../../services/candidate/applicationServices";
-import { sanitizeAndValidateUrl } from "../../../../pages/Candidate/components/ApplyShared/ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 
 const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 

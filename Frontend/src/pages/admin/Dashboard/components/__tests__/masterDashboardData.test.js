@@ -215,8 +215,8 @@ describe("MANAGED_HIRING_PERIOD_DATA", () => {
   });
 
   it("THIS_MONTH mirrors the current month (2026-12)", () => {
-    const { badge: _a, ...thisMonth } = MANAGED_HIRING_PERIOD_DATA.THIS_MONTH;
-    const { badge: _b, ...dec } = MANAGED_HIRING_PERIOD_DATA["2026-12"];
+    const thisMonth = { ...MANAGED_HIRING_PERIOD_DATA.THIS_MONTH, badge: undefined };
+    const dec = { ...MANAGED_HIRING_PERIOD_DATA["2026-12"], badge: undefined };
     expect(thisMonth).toEqual(dec);
   });
 

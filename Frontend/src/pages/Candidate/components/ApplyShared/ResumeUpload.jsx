@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { Link2, ExternalLink, Edit3, AlertCircle } from "lucide-react";
 import { isIpOrLocalhost, sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 
-export { isIpOrLocalhost, sanitizeAndValidateUrl };
-
 const ResumeUpload = ({ resume, setResume }) => {
   // Check sessionStorage so refreshing during edit mode stays in edit mode
   const [isEditing, setIsEditing] = useState(() => {
