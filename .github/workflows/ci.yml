@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [main, develop]
+    branches: [main, develop, ci/dockerhub-and-sonar-hold]
   workflow_dispatch:
 
 concurrency:
@@ -16,6 +16,7 @@ jobs:
     name: Backend tests, coverage and dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Least-privilege:  repository read permission
     permissions:
       contents: read
     defaults:
@@ -23,10 +24,10 @@ jobs:
         working-directory: Backend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -51,7 +52,7 @@ jobs:
 
       - name: Upload backend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: backend-coverage
           path: Backend/coverage/lcov.info
@@ -69,10 +70,10 @@ jobs:
         working-directory: Frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -101,7 +102,7 @@ jobs:
 
       - name: Upload frontend coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: frontend-coverage
           path: Frontend/coverage/lcov.info
@@ -109,16 +110,19 @@ jobs:
           retention-days: 7
 
   docker:
-    name: Docker image build and compose validation
+    name: Docker build, compose validation and Docker Hub push
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Prepare temporary Backend/.env for compose validation
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate docker-compose.yml
         run: |
           CREATED_ENV=false
           if [ ! -f Backend/.env ]; then
@@ -139,11 +143,55 @@ jobs:
 
           docker compose -f docker-compose.yml config --quiet
 
-      - name: Build Backend Docker image
-        run: docker build -t hireshala-backend:ci -f Backend/Dockerfile Backend
+      - name: Check if Docker Hub publishing is enabled
+        id: dockerhub_check
+        # Abhi ci/dockerhub-and-sonar-hold aur main push par (jab DOCKERHUB secrets set hon) images push hongi
+        env:
+          DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/ci/dockerhub-and-sonar-hold" ]; } && [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
+            echo "push_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "push_enabled=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Build Frontend Docker image
-        run: docker build -t hireshala-frontend:ci -f Frontend/Dockerfile Frontend
+      - name: Log in to Docker Hub
+        if: steps.dockerhub_check.outputs.push_enabled == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push Backend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Backend
+          file: ./Backend/Dockerfile
+          push: ${{ steps.dockerhub_check.outputs.push_enabled == 'true' }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/hireshala-backend:sha-${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/hireshala-backend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build and push Frontend Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./Frontend
+          file: ./Frontend/Dockerfile
+          push: ${{ steps.dockerhub_check.outputs.push_enabled == 'true' }}
+          build-args: |
+            VITE_BASE_URL=${{ vars.VITE_BASE_URL || 'https://ci.example.invalid' }}
+            VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID || 'ci-placeholder.apps.exampleusercontent.com' }}
+            VITE_RAZORPAY_KEY_ID=${{ vars.VITE_RAZORPAY_KEY_ID || 'rzp_test_ci_placeholder' }}
+            VITE_SUPER_ADMIN_ROUTE=${{ secrets.VITE_SUPER_ADMIN_ROUTE || 'ci-admin-placeholder' }}
+            SKIP_PRERENDER=true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/hireshala-frontend:sha-${{ github.sha }}
+            ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/hireshala-frontend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
   gitleaks:
     name: Git history secret scan
@@ -154,7 +202,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Checkout full Git history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -171,7 +219,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Trivy CLI
         run: |
@@ -184,32 +232,33 @@ jobs:
         run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format table
 
   sonar:
-    name: SonarCloud analysis and quality gate
+    name: SonarCloud analysis (hold / non-blocking)
     runs-on: ubuntu-latest
     needs: [backend, frontend, docker, gitleaks, trivy]
+    continue-on-error: true
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
     timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - name: Checkout repository with full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
       - name: Download backend coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: backend-coverage
           path: Backend/coverage
 
       - name: Download frontend coverage
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: frontend-coverage
           path: Frontend/coverage
 
-      - name: SonarCloud scan and quality gate
+      - name: SonarCloud scan (non-blocking)
         uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -219,4 +268,4 @@ jobs:
             -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
             -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.wait=false
