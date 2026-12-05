@@ -1,62 +1,9 @@
 /**
  * Centralized Auth Validation Utilities
- * Enforces email format, domain TLD verification, corporate email rules, password strength, and sanitization.
+ * Enforces email format, domain TLD verification, password strength, and sanitization.
  */
 
-// Common public webmail domains (used to require corporate emails for recruiters)
-// A Set rather than an array — .has() is a direct lookup instead of a scan.
-const PUBLIC_EMAIL_DOMAINS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "yahoo.com",
-  "yahoo.co.in",
-  "yahoo.in",
-  "yahoo.co.uk",
-  "ymail.com",
-  "rocketmail.com",
-  "hotmail.com",
-  "hotmail.co.uk",
-  "hotmail.in",
-  "outlook.com",
-  "outlook.in",
-  "live.com",
-  "live.in",
-  "msn.com",
-  "aol.com",
-  "icloud.com",
-  "me.com",
-  "mac.com",
-  "mail.com",
-  "protonmail.com",
-  "proton.me",
-  "pm.me",
-  "zoho.com",
-  "zohomail.com",
-  "zohomail.in",
-  "yandex.com",
-  "yandex.ru",
-  "rediffmail.com",
-  "gmx.com",
-  "gmx.net",
-  "tutanota.com",
-  "tuta.io",
-  "fastmail.com",
-]);
-
-const isPersonalEmailDomain = (domain) => {
-  if (!domain) return false;
-  const normalized = domain.toLowerCase();
-  if (PUBLIC_EMAIL_DOMAINS.has(normalized)) return true;
-  for (const provider of PUBLIC_EMAIL_DOMAINS) {
-    if (normalized.endsWith(`.${provider}`)) {
-      return true;
-    }
-  }
-  return false;
-};
-
-// Only these domain endings are accepted. Any provider is fine
-// (gmail, yahoo, a company domain) as long as it ends in one of these.
+// Only these domain endings are accepted when strict TLD validation is enabled.
 const ALLOWED_TLDS = new Set(["com", "in"]);
 
 const EMAIL_REGEX =
@@ -67,14 +14,15 @@ const COMPANY_NAME_REGEX = /^(?=.*[a-zA-Z])[a-zA-Z0-9\s.,&'’"()\-/+:!#]+$/;
 /**
  * Validates Email input.
  * @param {string} val Email string
- * @param {object} options { isCorporate: boolean, maxLength: number }
+ * @param {object} options { isCorporate: boolean, allowAllTlds: boolean, maxLength: number }
  * @returns {string} Error message or empty string
  */
-export function validateEmail(val, { isCorporate = false, maxLength = 100 } = {}) {
+export function validateEmail(
+  val,
+  { isCorporate = false, allowAllTlds = false, maxLength = 100 } = {}
+) {
   if (!val?.trim()) {
-    return isCorporate
-      ? "Corporate email address is required"
-      : "Email address is required";
+    return "Email address is required";
   }
 
   const trimmed = val.trim();
@@ -84,19 +32,14 @@ export function validateEmail(val, { isCorporate = false, maxLength = 100 } = {}
   }
 
   if (!EMAIL_REGEX.test(trimmed)) {
-    return isCorporate
-      ? "Please enter a valid corporate email address."
-      : "Please enter a valid email address (e.g. name@domain.com)";
+    return "Please enter a valid email address (e.g. name@domain.com)";
+  }
+
+  if (isCorporate || allowAllTlds) {
+    return "";
   }
 
   const domain = trimmed.split("@")[1]?.toLowerCase();
-
-  if (isCorporate) {
-    if (isPersonalEmailDomain(domain)) {
-      return "Please enter a valid corporate email address.";
-    }
-    return "";
-  }
 
   // Everything after the last dot — "com" in mail.yahoo.com, "in" in company.in
   const tld = domain?.split(".").pop();

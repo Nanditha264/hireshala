@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import RecruiterSignup from "../RecruiterSignup/RecruiterSignup";
+import { validateEmail } from "../utils/authValidators";
 
 const h = vi.hoisted(() => ({
   navigate: vi.fn(),
@@ -122,7 +123,7 @@ describe("RecruiterSignup company selection", () => {
   });
 });
 
-describe("RecruiterSignup company name and corporate email validation", () => {
+describe("RecruiterSignup company name and email validation", () => {
   const fillValidBaseFields = ({ company = "Amazon", email = "name@amazon.com" } = {}) => {
     fireEvent.change(screen.getByPlaceholderText("John"), {
       target: { value: "Asha" },
@@ -153,7 +154,7 @@ describe("RecruiterSignup company name and corporate email validation", () => {
   });
 
   it("accepts valid alphabetic and alphanumeric company names", async () => {
-    for (const company of ["Amazon", "Google123"]) {
+    for (const company of ["Amazon", "Google123", "Acme & Co."]) {
       vi.clearAllMocks();
       const { unmount } = render(<RecruiterSignup />);
       fillValidBaseFields({ company, email: "name@amazon.com" });
@@ -167,7 +168,7 @@ describe("RecruiterSignup company name and corporate email validation", () => {
 
   it("rejects numeric-only and empty company names and clears error when corrected", async () => {
     render(<RecruiterSignup />);
-    fillValidBaseFields({ company: "33333", email: "name@amazon.com" });
+    fillValidBaseFields({ company: "12345", email: "name@amazon.com" });
     fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
 
     expect(await screen.findByText("Please enter a valid company name.")).toBeInTheDocument();
@@ -186,8 +187,12 @@ describe("RecruiterSignup company name and corporate email validation", () => {
     ).toBeNull();
   });
 
-  it("accepts valid corporate email domains including .org", async () => {
+  it("accepts personal and corporate email domains including .org", async () => {
     for (const email of [
+      "name@gmail.com",
+      "name@yahoo.com",
+      "name@outlook.com",
+      "name@hotmail.com",
       "name@amazon.com",
       "name@google.com",
       "name@microsoft.com",
@@ -201,23 +206,21 @@ describe("RecruiterSignup company name and corporate email validation", () => {
 
       await waitFor(() => expect(h.sendOtpHandler).toHaveBeenCalledWith(email, "REGISTER"));
       expect(
-        screen.queryByText("Please enter a valid corporate email address.")
+        screen.queryByText("Please enter a valid email address (e.g. name@domain.com)")
       ).toBeNull();
       unmount();
     }
   });
 
-  it("rejects personal email providers, numeric-only, malformed, and missing-domain emails", async () => {
+  it("rejects numeric-only, malformed, and missing-domain emails", async () => {
     const invalidEmails = [
-      "name@gmail.com",
-      "name@yahoo.com",
-      "name@outlook.com",
-      "name@hotmail.com",
       "33333",
       "123456",
       "name@",
       "@company.com",
       "name@company",
+      "name@company..com",
+      "name@-company.com",
     ];
 
     render(<RecruiterSignup />);
@@ -225,7 +228,7 @@ describe("RecruiterSignup company name and corporate email validation", () => {
     fireEvent.click(screen.getByRole("button", { name: "SignUp" }));
 
     expect(
-      await screen.findByText("Please enter a valid corporate email address.")
+      await screen.findByText("Please enter a valid email address (e.g. name@domain.com)")
     ).toBeInTheDocument();
     expect(h.sendOtpHandler).not.toHaveBeenCalled();
 
@@ -233,13 +236,23 @@ describe("RecruiterSignup company name and corporate email validation", () => {
     for (const invalidEmail of invalidEmails.slice(1)) {
       fireEvent.change(emailInput, { target: { value: invalidEmail } });
       expect(
-        screen.getByText("Please enter a valid corporate email address.")
+        screen.getByText("Please enter a valid email address (e.g. name@domain.com)")
       ).toBeInTheDocument();
     }
 
-    fireEvent.change(emailInput, { target: { value: "name@infosys.com" } });
+    fireEvent.change(emailInput, { target: { value: "name@gmail.com" } });
     expect(
-      screen.queryByText("Please enter a valid corporate email address.")
+      screen.queryByText("Please enter a valid email address (e.g. name@domain.com)")
     ).toBeNull();
+  });
+
+  it("preserves default .com/.in restriction when allowAllTlds is not enabled", () => {
+    expect(validateEmail("candidate@gmail.com", { maxLength: 100 })).toBe("");
+    expect(validateEmail("employee@company.org", { maxLength: 100 })).toBe(
+      "Email must end in .com or .in"
+    );
+    expect(
+      validateEmail("employee@company.org", { allowAllTlds: true, maxLength: 100 })
+    ).toBe("");
   });
 });

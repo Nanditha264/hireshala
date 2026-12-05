@@ -151,7 +151,7 @@ export default function RecruiterSignup() {
         updated.company = validateCompany(org, { maxLength: COMPANY_MAX });
       if (!fieldKey || fieldKey === "email")
         updated.email = validateEmail(mail, {
-          isCorporate: true,
+          allowAllTlds: true,
           maxLength: EMAIL_MAX,
         });
       if (!fieldKey || fieldKey === "password")
@@ -178,7 +178,7 @@ export default function RecruiterSignup() {
       firstName: validateName(firstName, "First Name"),
       lastName: validateName(lastName, "Last Name"),
       company: validateCompany(company, { maxLength: COMPANY_MAX }),
-      email: validateEmail(email, { isCorporate: true, maxLength: EMAIL_MAX }),
+      email: validateEmail(email, { allowAllTlds: true, maxLength: EMAIL_MAX }),
       password: validatePassword(password, {
         minLength: 8,
         maxLength: PASSWORD_MAX,
@@ -671,7 +671,7 @@ export default function RecruiterSignup() {
                   htmlFor="email"
                   className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#101828]"
                 >
-                  Corporate E-mail
+                  Email Address
                 </label>
   
                 <div className="relative">
