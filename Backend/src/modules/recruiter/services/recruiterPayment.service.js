@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import env from "../../../config/env.config.js";
 import paymentService from "../../payment/services/payment.service.js";
 import paymentRepository from "../../payment/repositories/payment.repository.js";
@@ -63,6 +64,24 @@ export const getStarterFee = async () => {
   };
 };
 
+const findOpportunityForPayment = async (isJob, opportunityId) => {
+  const normalizedId = String(opportunityId || "").trim();
+  if (!normalizedId) return null;
+
+  if (mongoose.Types.ObjectId.isValid(normalizedId)) {
+    return isJob
+      ? await Job.findById(normalizedId)
+      : await Internship.findById(normalizedId);
+  }
+
+  // Fallback for custom human-readable job codes (e.g. "HSPJ64")
+  if (isJob) {
+    return await Job.findOne({ jobId: normalizedId });
+  }
+
+  return null;
+};
+
 /**
  * Helper to validate recruiter and load opportunity
  */
@@ -76,9 +95,7 @@ const resolveOpportunity = async (userId, opportunityType, opportunityId) => {
   }
 
   const isJob = String(opportunityType || "job").toLowerCase().includes("job");
-  const opportunity = isJob
-    ? await Job.findById(opportunityId)
-    : await Internship.findById(opportunityId);
+  const opportunity = await findOpportunityForPayment(isJob, opportunityId);
 
   if (!opportunity) {
     throw new ApiError(404, `${isJob ? "Job" : "Internship"} opportunity not found.`);
