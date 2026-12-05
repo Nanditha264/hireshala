@@ -386,7 +386,7 @@ export default function ConfirmManagedHiringModal({
             dismissRazorpayCheckout(checkoutInstance);
             setIsSubmitting(false);
             setShowApprovalModal(false);
-            verifyCheckoutResult(checkoutResult);
+            void verifyCheckoutResult(checkoutResult);
           },
           modal: {
             confirm_close: false,
@@ -482,14 +482,18 @@ export default function ConfirmManagedHiringModal({
 
   return (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto overscroll-contain"
-      onClick={handleClose}
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto overscroll-contain"
     >
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={handleClose}
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs cursor-default"
+      />
       {/* Modal Card */}
-      <div
-        className="relative w-full max-w-[480px] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in zoom-in-95 duration-200 font-sans"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative z-10 w-full max-w-[480px] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in zoom-in-95 duration-200 font-sans">
         {/* Header - Royal Brand Blue Gradient with clean accents */}
         <div className="relative bg-gradient-to-r from-[#003896] via-[#0047BA] to-[#0A58CA] px-5 sm:px-6 py-4 text-white overflow-hidden">
           {/* Subtle Ambient Glow */}

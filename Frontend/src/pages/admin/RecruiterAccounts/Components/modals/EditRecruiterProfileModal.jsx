@@ -29,8 +29,9 @@ export default function EditRecruiterProfileModal({
           {/* Row 1: First Name & Last Name */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">First Name</label>
+              <label htmlFor="recruiter-first-name" className="block text-xs font-medium text-slate-600 mb-1">First Name</label>
               <input
+                id="recruiter-first-name"
                 type="text"
                 required
                 value={profileForm.firstName}
@@ -41,8 +42,9 @@ export default function EditRecruiterProfileModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Last Name</label>
+              <label htmlFor="recruiter-last-name" className="block text-xs font-medium text-slate-600 mb-1">Last Name</label>
               <input
+                id="recruiter-last-name"
                 type="text"
                 required
                 value={profileForm.lastName}
@@ -57,8 +59,9 @@ export default function EditRecruiterProfileModal({
           {/* Row 2: Work Email & Phone Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Work Email</label>
+              <label htmlFor="recruiter-work-email" className="block text-xs font-medium text-slate-600 mb-1">Work Email</label>
               <input
+                id="recruiter-work-email"
                 type="email"
                 required
                 value={profileForm.workEmail}
@@ -69,8 +72,9 @@ export default function EditRecruiterProfileModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Phone Number</label>
+              <label htmlFor="recruiter-phone-number" className="block text-xs font-medium text-slate-600 mb-1">Phone Number</label>
               <input
+                id="recruiter-phone-number"
                 type="text"
                 required
                 value={profileForm.phone}
@@ -85,8 +89,9 @@ export default function EditRecruiterProfileModal({
           {/* Row 3: WhatsApp Number & Designation */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
+              <label htmlFor="recruiter-whatsapp-number" className="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
               <input
+                id="recruiter-whatsapp-number"
                 type="text"
                 value={profileForm.whatsapp}
                 onChange={(e) =>
@@ -96,8 +101,9 @@ export default function EditRecruiterProfileModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Designation</label>
+              <label htmlFor="recruiter-designation" className="block text-xs font-medium text-slate-600 mb-1">Designation</label>
               <input
+                id="recruiter-designation"
                 type="text"
                 value={profileForm.designation}
                 onChange={(e) =>
@@ -111,8 +117,9 @@ export default function EditRecruiterProfileModal({
           {/* Row 4: Employee ID & Work Location */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Employee ID</label>
+              <label htmlFor="recruiter-employee-id" className="block text-xs font-medium text-slate-600 mb-1">Employee ID</label>
               <input
+                id="recruiter-employee-id"
                 type="text"
                 value={profileForm.employeeId}
                 onChange={(e) =>
@@ -122,8 +129,9 @@ export default function EditRecruiterProfileModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Work Location</label>
+              <label htmlFor="recruiter-work-location" className="block text-xs font-medium text-slate-600 mb-1">Work Location</label>
               <input
+                id="recruiter-work-location"
                 type="text"
                 value={profileForm.location}
                 onChange={(e) =>
@@ -136,8 +144,9 @@ export default function EditRecruiterProfileModal({
 
           {/* Row 5: LinkedIn Profile URL */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">LinkedIn Profile URL</label>
+            <label htmlFor="recruiter-linkedin-url" className="block text-xs font-medium text-slate-600 mb-1">LinkedIn Profile URL</label>
             <input
+              id="recruiter-linkedin-url"
               type="text"
               value={profileForm.linkedinUrl}
               onChange={(e) =>

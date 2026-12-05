@@ -21,9 +21,17 @@ const BASE_API_URL =
   process.env.VITE_API_URL ||
   "https://hireshala-202.onrender.com/api/v1";
 
+function trimTrailingSlashes(value) {
+  let result = String(value);
+  while (result.endsWith("/")) {
+    result = result.slice(0, -1);
+  }
+  return result;
+}
+
 const INTERNSHIPS_API_URL =
   process.env.VITE_INTERNSHIPS_API_URL ||
-  `${BASE_API_URL.replace(/\/+$/, "")}/internship`;
+  `${trimTrailingSlashes(BASE_API_URL)}/internship`;
 
 // Change this if your actual frontend internship/share route is different.
 const INTERNSHIP_ROUTE = "/internship-share";

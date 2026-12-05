@@ -205,7 +205,6 @@ export default function CompanyEnquiriesFilter({
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="mh-filter-enquiry-date"
-                onClick={() => openCalendar(dateRef)}
                 className="block text-xs font-semibold text-[#334155] cursor-pointer select-none"
               >
                 Enquiry date
@@ -220,19 +219,13 @@ export default function CompanyEnquiriesFilter({
                 </button>
               )}
             </div>
-            <div
-              onClick={() => openCalendar(dateRef)}
-              className="relative cursor-pointer"
-            >
+            <div className="relative cursor-pointer">
               <input
                 id="mh-filter-enquiry-date"
                 ref={dateRef}
                 type="date"
                 value={filters.enquiryDate || ""}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openCalendar(dateRef);
-                }}
+                onClick={() => openCalendar(dateRef)}
                 onChange={(e) => onChangeFilter("enquiryDate", e.target.value)}
                 className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 bg-white placeholder:text-slate-400 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all cursor-pointer"
               />

@@ -43,14 +43,17 @@ const DateFieldBox = React.memo(function DateFieldBox({
         </label>
       )}
       <div
-        onClick={onClick}
-        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all cursor-pointer select-none bg-white ${
+        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition-all select-none bg-white ${
           isActive
             ? "border-2 border-[#005DF6] ring-2 ring-[#005DF6]/15 shadow-2xs"
             : "border border-slate-200 hover:border-slate-300 text-slate-800"
         }`}
       >
-        <div className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={onClick}
+          className="flex-1 flex items-center gap-2 min-w-0 text-left cursor-pointer"
+        >
           <Calendar className="w-3.5 h-3.5 text-[#005DF6] shrink-0" strokeWidth={2} />
           <span
             className={`text-xs truncate ${
@@ -59,7 +62,7 @@ const DateFieldBox = React.memo(function DateFieldBox({
           >
             {value ? formatDateDisplay(value) : placeholder}
           </span>
-        </div>
+        </button>
 
         <div className="flex items-center gap-1 shrink-0">
           {value && (
@@ -75,11 +78,18 @@ const DateFieldBox = React.memo(function DateFieldBox({
               <X className="w-3 h-3" />
             </button>
           )}
-          {isActive ? (
-            <ChevronUp className="w-3.5 h-3.5 text-[#005DF6]" />
-          ) : (
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-          )}
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label="Toggle calendar"
+            className="flex items-center cursor-pointer"
+          >
+            {isActive ? (
+              <ChevronUp className="w-3.5 h-3.5 text-[#005DF6]" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            )}
+          </button>
         </div>
       </div>
     </div>
@@ -98,8 +108,8 @@ const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
 }) {
   const currentDate = new Date();
   const parseDate = selectedDate || rangeStart || rangeEnd || defaultDate || toIsoDateString(currentDate);
-  const initialYear = parseInt(parseDate.split("-")[0], 10) || currentDate.getFullYear();
-  const initialMonth = (parseInt(parseDate.split("-")[1], 10) || (currentDate.getMonth() + 1)) - 1;
+  const initialYear = Number.parseInt(parseDate.split("-")[0], 10) || currentDate.getFullYear();
+  const initialMonth = (Number.parseInt(parseDate.split("-")[1], 10) || (currentDate.getMonth() + 1)) - 1;
 
   const [view, setView] = useState({
     year: initialYear,
@@ -111,9 +121,9 @@ const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
 
   useEffect(() => {
     if (selectedDate) {
-      const y = parseInt(selectedDate.split("-")[0], 10);
-      const m = (parseInt(selectedDate.split("-")[1], 10) || 1) - 1;
-      if (!isNaN(y) && !isNaN(m)) {
+      const y = Number.parseInt(selectedDate.split("-")[0], 10);
+      const m = (Number.parseInt(selectedDate.split("-")[1], 10) || 1) - 1;
+      if (!Number.isNaN(y) && !Number.isNaN(m)) {
         setView({ year: y, month: m });
       }
     }
@@ -244,8 +254,10 @@ const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
             </button>
             {showMonthSelect && (
               <>
-                <div
-                  className="fixed inset-0 z-20"
+                <button
+                  type="button"
+                  aria-label="Close month selector"
+                  className="fixed inset-0 z-20 cursor-default"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowMonthSelect(false);
@@ -290,8 +302,10 @@ const MiniCalendarPicker = React.memo(function MiniCalendarPicker({
             </button>
             {showYearSelect && (
               <>
-                <div
-                  className="fixed inset-0 z-20"
+                <button
+                  type="button"
+                  aria-label="Close year selector"
+                  className="fixed inset-0 z-20 cursor-default"
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowYearSelect(false);
@@ -545,6 +559,12 @@ export default React.memo(function DateRangePickerPopover({
               role="button"
               tabIndex={0}
               onClick={handleClearClick}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handleClearClick(e);
+                }
+              }}
               className="w-4 h-4 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
               title="Clear date range"
             >

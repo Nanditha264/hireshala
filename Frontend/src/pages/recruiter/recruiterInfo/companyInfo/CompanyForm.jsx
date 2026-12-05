@@ -221,7 +221,7 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
       }
     };
 
-    loadCompanyData();
+    void loadCompanyData();
   }, [setValue]);
 
   const handlePhoneInput = useCallback((event, maxLength = 10) => {
@@ -495,22 +495,23 @@ const CompanyForm = ({ onSubmitSuccess, onCancel }) => {
                     );
                   })
                 ) : (
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setIsCompanyDropdownOpen(false)}
-                    className="px-3.5 py-2.5 text-xs text-slate-600 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer flex items-center justify-between transition"
+                    className="w-full text-left px-3.5 py-2.5 text-xs text-slate-600 bg-slate-50/70 hover:bg-slate-100/70 cursor-pointer flex items-center justify-between transition"
                   >
-                    <div className="flex flex-col">
+                    <span className="flex flex-col">
                       <span className="text-[10px] text-slate-400 uppercase font-semibold">
                         Custom Company
                       </span>
                       <span className="font-semibold text-slate-800 text-xs truncate max-w-[220px]">
                         &ldquo;{companyInput}&rdquo;
                       </span>
-                    </div>
+                    </span>
                     <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 text-[#155EEF] font-medium shrink-0">
                       Use this name
                     </span>
-                  </div>
+                  </button>
                 )}
               </div>
             )}

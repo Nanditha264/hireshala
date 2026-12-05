@@ -12,7 +12,7 @@ const ProfileHeader = ({ profileData }) => {
 
   const handleCopy = () => {
     if (studentId) {
-      navigator.clipboard.writeText(studentId);
+      void navigator.clipboard.writeText(studentId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

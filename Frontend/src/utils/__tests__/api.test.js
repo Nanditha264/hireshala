@@ -80,6 +80,15 @@ describe("API and PrivateApi clients", () => {
         showToast: true,
         logError: true,
       });
+
+      const suppressedError = {
+        config: { responseType: "json", suppressErrorToast: true },
+      };
+      await expect(rejectedHandler(suppressedError)).rejects.toBe(suppressedError);
+      expect(mocks.handleError).toHaveBeenCalledWith(suppressedError, {
+        showToast: false,
+        logError: true,
+      });
     });
   });
 });

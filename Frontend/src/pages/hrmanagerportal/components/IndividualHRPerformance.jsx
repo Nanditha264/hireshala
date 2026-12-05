@@ -207,10 +207,11 @@ export default function IndividualHRPerformance({
                 {performanceScope === 'Select month / dates' && (
                   <div className="px-3.5 py-2.5 border-t border-slate-100 mt-1 bg-slate-50/70 space-y-2">
                     <div>
-                      <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                      <label htmlFor="hr-perf-pick-month" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                         Pick Month
                       </label>
                       <select
+                        id="hr-perf-pick-month"
                         aria-label="Pick month"
                         value={customMonth}
                         onChange={(e) => setCustomMonth(e.target.value)}

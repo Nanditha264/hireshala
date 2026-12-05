@@ -156,7 +156,7 @@ const RecruiterProfile = () => {
       }
     };
 
-    fetchData();
+    void fetchData();
   }, []);
 
   const handleEditRecruiterDetails = () => {

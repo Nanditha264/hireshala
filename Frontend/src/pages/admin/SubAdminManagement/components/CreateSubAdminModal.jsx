@@ -32,12 +32,21 @@ const getInputClass = (hasError) =>
       : "border-slate-200 focus:border-[#1565D8]"
   }`;
 
-const FormField = memo(function FormField({ label, required, error, children }) {
+const FormField = memo(function FormField({ label, htmlFor, required, error, children }) {
   return (
     <div>
-      <label className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none">
-        {label} {required && <span className="text-rose-500">*</span>}
-      </label>
+      {htmlFor ? (
+        <label
+          htmlFor={htmlFor}
+          className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none"
+        >
+          {label} {required && <span className="text-rose-500">*</span>}
+        </label>
+      ) : (
+        <span className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none">
+          {label} {required && <span className="text-rose-500">*</span>}
+        </span>
+      )}
       {children}
       {error && <p className="text-[11.5px] text-rose-500 mt-1">{error}</p>}
     </div>
@@ -303,7 +312,7 @@ const validateSubAdminForm = (formData, permissions, isEdit) => {
 
   if (!formData.email.trim()) {
     errors.email = "Email ID is required";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+  } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(formData.email)) {
     errors.email = "Please enter a valid email address";
   }
 
@@ -514,8 +523,9 @@ export default function CreateSubAdminModal({
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
-            <FormField label="Full Name" required error={errors.fullName}>
+            <FormField label="Full Name" htmlFor="subadmin-full-name" required error={errors.fullName}>
               <input
+                id="subadmin-full-name"
                 type="text"
                 value={formData.fullName}
                 onChange={(e) => handleChange("fullName", e.target.value)}
@@ -524,8 +534,9 @@ export default function CreateSubAdminModal({
               />
             </FormField>
 
-            <FormField label="Email ID" required error={errors.email}>
+            <FormField label="Email ID" htmlFor="subadmin-email" required error={errors.email}>
               <input
+                id="subadmin-email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
@@ -536,8 +547,9 @@ export default function CreateSubAdminModal({
 
             {/* TODO: Mobile Number hidden until backend supports a mobile field. */}
 
-            <FormField label="Role" required error={errors.roleId}>
+            <FormField label="Role" htmlFor="subadmin-role" required error={errors.roleId}>
               <select
+                id="subadmin-role"
                 value={formData.roleId}
                 onChange={(e) => handleChange("roleId", e.target.value)}
                 disabled={rolesLoading && roles.length === 0}
@@ -563,11 +575,13 @@ export default function CreateSubAdminModal({
 
             <FormField
               label={isEdit ? "New Password" : "Password"}
+              htmlFor="subadmin-password"
               required={!isEdit}
               error={errors.password}
             >
               <div className="flex items-center gap-2">
                 <input
+                  id="subadmin-password"
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
                   onChange={(e) => handleChange("password", e.target.value)}
@@ -590,10 +604,12 @@ export default function CreateSubAdminModal({
 
             <FormField
               label={isEdit ? "Confirm New Password" : "Confirm Password"}
+              htmlFor="subadmin-confirm-password"
               required={!isEdit}
               error={errors.confirmPassword}
             >
               <input
+                id="subadmin-confirm-password"
                 type="password"
                 value={formData.confirmPassword}
                 onChange={(e) =>

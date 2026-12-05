@@ -27,7 +27,7 @@ export const useProfilePercentage = () => {
         setIsLoading(false);
       }
     };
-    fetchPercentage();
+    void fetchPercentage();
   }, []);
 
   return { percentage, setPercentage, isLoading };

@@ -5,7 +5,7 @@ const formatDate = (dateStr) => {
   if (!dateStr) return "";
   try {
     const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
+    if (Number.isNaN(date.getTime())) return dateStr;
     return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
   } catch {
     return dateStr;

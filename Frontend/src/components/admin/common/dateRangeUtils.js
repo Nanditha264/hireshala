@@ -9,8 +9,8 @@ export const formatDateDisplay = (isoStr) => {
       "Jan", "Feb", "Mar", "Apr", "May", "Jun",
       "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ];
-    const day = parseInt(parts[2], 10);
-    const month = months[parseInt(parts[1], 10) - 1] || parts[1];
+    const day = Number.parseInt(parts[2], 10);
+    const month = months[Number.parseInt(parts[1], 10) - 1] || parts[1];
     const year = parts[0];
     return `${day} ${month} ${year}`;
   }

@@ -54,9 +54,10 @@ export default function CorporateHeroBanner({
             </p>
 
             {/* Registration Waiting List Badge (from 2nd image) */}
-            <div
+            <button
+              type="button"
               onClick={onApply}
-              className="mt-4 sm:mt-5 bg-white rounded-2xl border border-blue-100/90 p-3 sm:p-3.5 shadow-sm flex items-center gap-3 sm:gap-4 max-w-xl hover:shadow-md transition-all duration-200 cursor-pointer"
+              className="mt-4 sm:mt-5 w-full text-left bg-white rounded-2xl border border-blue-100/90 p-3 sm:p-3.5 shadow-sm flex items-center gap-3 sm:gap-4 max-w-xl hover:shadow-md transition-all duration-200 cursor-pointer"
             >
               {/* Overlapping Avatar Chips */}
               <div className="flex items-center shrink-0">
@@ -83,7 +84,7 @@ export default function CorporateHeroBanner({
                   Register today to start your {programName} journey.
                 </p>
               </div>
-            </div>
+            </button>
 
             {/* Action Buttons */}
             <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">

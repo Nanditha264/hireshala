@@ -5,6 +5,7 @@ import {
   escapeHtml,
   sanitizeText,
   sanitizeLogValue,
+  trimTrailingSlashes,
 } from "./prerender-common.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -22,7 +23,7 @@ const BASE_API_URL =
 
 const JOBS_API_URL =
   process.env.VITE_JOBS_API_URL ||
-  `${BASE_API_URL.replace(/\/+$/, "")}/jobs`;
+  `${trimTrailingSlashes(BASE_API_URL)}/jobs`;
 
 const JOB_ROUTE = "/job-share";
 const OG_IMAGE_PATH = "/og-image.png";

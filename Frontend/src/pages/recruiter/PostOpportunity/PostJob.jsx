@@ -31,7 +31,11 @@ import {
   verifyRecruiterPayment,
 } from "../../../services/recuriter/recruiter-payment";
 
-import { createJob, updateJob } from "../../../services/recuriter/recruiter-job";
+import {
+  createJob,
+  getRecruiterPostedJobById,
+  updateJob,
+} from "../../../services/recuriter/recruiter-job";
 import usePostingQuota from "../../../hooks/usePostingQuota";
 import {
   EXPERIENCE_LEVEL_OPTIONS,
@@ -82,7 +86,11 @@ const getInitialJobData = (editItem) => {
       ? "Internship"
       : editItem.employmentType || "Full-time";
   const wm = mapWorkModeToFrontend(editItem.workMode || editItem.mode);
-  const locStr = parseLocationString(editItem.location);
+  const rawLocStr = parseLocationString(editItem.location);
+  const locStr =
+    rawLocStr === "Default City, Default State" || rawLocStr === "Default City"
+      ? ""
+      : rawLocStr;
 
   const deadlineVal =
     editItem.applicationEndDate || editItem.applicationDeadline || editItem.deadline;
@@ -120,12 +128,20 @@ const getInitialJobData = (editItem) => {
     ? editItem.eligibility.join("\n")
     : editItem.eligibility || "";
 
+  const planVal = String(editItem.postingPlan || editItem.plan || "").toLowerCase();
+
   return {
     editingJobId: editItem._id || editItem.jobObjectId || editItem.id,
+    postingPlan: planVal === "premium" || planVal === "starter" ? "premium" : "free",
     formData: {
       jobTitle: editItem.title || "",
       employmentType: empType,
-      openings: (editItem.numberOfOpenings ?? editItem.openings ?? "1").toString(),
+      openings:
+        editItem.numberOfOpenings != null && editItem.numberOfOpenings > 0
+          ? String(editItem.numberOfOpenings)
+          : editItem.openings != null
+          ? String(editItem.openings)
+          : "",
       experienceLevel: editItem.experience || "",
       jobCategory: editItem.department || editItem.category || "",
       department: editItem.department || editItem.category || "",
@@ -218,32 +234,44 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
 
   // Pre-fill form if editing an existing job
   useEffect(() => {
+    const applyJobData = (sourceItem) => {
+      const initial = getInitialJobData(sourceItem);
+      if (!initial) return;
+
+      setEditingJobId(initial.editingJobId);
+      setFormData(initial.formData);
+      setCtcToggle(initial.ctcToggle);
+      setPostingPlan(initial.postingPlan);
+      setSkills(initial.skills);
+      setHiringHighlights(initial.hiringHighlights);
+
+      const benMap = { ...INITIAL_JOB_BENEFITS };
+      initial.benefitsList.forEach((b) => {
+        if (benMap[b] !== undefined) {
+          benMap[b] = true;
+          return;
+        }
+        const matched = BENEFITS_LIST.find(
+          (item) => item.label.toLowerCase() === String(b).toLowerCase()
+        );
+        if (matched) benMap[matched.key] = true;
+      });
+      setSelectedBenefits(benMap);
+    };
+
     const editItem = location.state?.editItem;
+    const editIdFromQuery = new URLSearchParams(location.search || "").get("edit");
+    const targetEditId = editItem?._id || editItem?.id || editIdFromQuery;
+
     if (editItem) {
       const statusStr = String(editItem.status || editItem.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
-      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+      const isAllowedToEdit = ["DRAFT", "REJECT", "REJECTED", "PENDING PAYMENT"].includes(statusStr);
       if (statusStr && !isAllowedToEdit) {
         toast.error("Only draft or rejected listings can be edited.");
         void navigate(isManagedHiring ? `${basePath}/jobs` : "/recruiter/jobs", { replace: true });
         return;
       }
-    }
-    const initial = getInitialJobData(editItem);
-    if (!initial) return;
-
-    setEditingJobId(initial.editingJobId);
-    setFormData(initial.formData);
-    setCtcToggle(initial.ctcToggle);
-    if (initial.skills.length > 0) setSkills(initial.skills);
-    if (initial.hiringHighlights.length > 0) setHiringHighlights(initial.hiringHighlights);
-    if (initial.benefitsList.length > 0) {
-      setSelectedBenefits((prev) => {
-        const benMap = { ...prev };
-        initial.benefitsList.forEach((b) => {
-          if (benMap[b] !== undefined) benMap[b] = true;
-        });
-        return benMap;
-      });
+      applyJobData(editItem);
     }
 
     if (location.state?.plan) {
@@ -252,7 +280,27 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
         setPostingPlan("premium");
       }
     }
-  }, [location.state, navigate]);
+
+    let isActive = true;
+    if (targetEditId) {
+      Promise.resolve(getRecruiterPostedJobById(targetEditId))
+        .then((res) => {
+          if (!isActive || !res?.success) return;
+          const fetchedJob = res.data?.data || res.data;
+          if (!fetchedJob || typeof fetchedJob !== "object") return;
+          const statusStr = String(fetchedJob.status || "").toUpperCase().replace(/[-_]/g, " ");
+          if (statusStr && !["DRAFT", "REJECT", "REJECTED", "PENDING PAYMENT"].includes(statusStr)) {
+            return;
+          }
+          applyJobData(fetchedJob);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      isActive = false;
+    };
+  }, [location.state, location.search, navigate, isManagedHiring, basePath]);
 
   // Synchronized Validation State for Minimum & Maximum CTC
   const isCtcInvalid =
@@ -317,6 +365,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
   };
 
   const buildJobPayload = (status = "UNDER_REVIEW", planOverride = postingPlan) => {
+    const isDraft = status === "DRAFT";
     const empType =
       formData.employmentType === "Contract"
         ? "CONTRACT"
@@ -326,7 +375,10 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
         ? "INTERNSHIP"
         : "FULL_TIME";
     const wm = mapWorkModeToBackend(formData.workMode);
-    const locationObj = parseLocationObject(formData.location);
+    const locationObj =
+      isDraft && !formData.location.trim()
+        ? undefined
+        : parseLocationObject(formData.location);
 
     const activeBenefits = Object.keys(selectedBenefits).filter(
       (key) => selectedBenefits[key]
@@ -338,6 +390,12 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
       maxCTC: ctcToggle === "offered" && formData.ctcMax ? Number(formData.ctcMax) : null,
     };
 
+    const cleanedAboutRole = cleanSingleText(formData.aboutRole);
+    const cleanedRolesResp = cleanSingleText(formData.rolesResp);
+    const cleanedReq = cleanSingleText(formData.requirements || formData.eligibility);
+    const cleanedPref = cleanSingleText(formData.preferredQual);
+    const cleanedElig = cleanSingleText(formData.eligibility);
+
     const payload = {
       title: formData.jobTitle.trim(),
       employmentType: empType,
@@ -346,14 +404,22 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
       category: formData.department || formData.jobCategory || "Engineering",
       department: formData.department || formData.jobCategory || "Engineering",
       workMode: wm,
-      location: locationObj,
+      ...(locationObj ? { location: locationObj } : {}),
       package: packageData,
-      aboutTheRole: cleanSingleText(formData.aboutRole) || "Job description",
-      roleResponsibilities: cleanArrayText(formData.rolesResp, "Role responsibilities"),
-      requirements: cleanArrayText(formData.requirements || formData.eligibility, "Role requirements"),
-      preferredQualifications: cleanArrayText(formData.preferredQual, "Preferred qualifications"),
-      eligibility: cleanArrayText(formData.eligibility, "Eligibility criteria"),
-      skills: skills.length ? skills : ["React.js", "Node.js"],
+      aboutTheRole: isDraft ? cleanedAboutRole : (cleanedAboutRole || "Job description"),
+      roleResponsibilities: isDraft
+        ? (cleanedRolesResp ? [cleanedRolesResp] : [])
+        : cleanArrayText(formData.rolesResp, "Role responsibilities"),
+      requirements: isDraft
+        ? (cleanedReq ? [cleanedReq] : [])
+        : cleanArrayText(formData.requirements || formData.eligibility, "Role requirements"),
+      preferredQualifications: isDraft
+        ? (cleanedPref ? [cleanedPref] : [])
+        : cleanArrayText(formData.preferredQual, "Preferred qualifications"),
+      eligibility: isDraft
+        ? (cleanedElig ? [cleanedElig] : [])
+        : cleanArrayText(formData.eligibility, "Eligibility criteria"),
+      skills: isDraft ? skills : (skills.length ? skills : ["React.js", "Node.js"]),
       employeeBenefits: activeBenefits,
       additionalEmployeeBenefits: cleanSingleText(formData.additionalBenefits),
       hiringHighlights: hiringHighlights,
@@ -374,6 +440,8 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
 
     payload.applicationEndDate = formData.deadline
       ? new Date(formData.deadline).toISOString()
+      : isDraft
+      ? null
       : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
 
     return payload;
@@ -429,11 +497,11 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
       toast.error("Maximum CTC must be greater than Minimum CTC.");
       return false;
     }
-    if (!formData.aboutRole.trim()) {
+    if (!cleanSingleText(formData.aboutRole)) {
       toast.error("Please provide information in 'About the Role'.");
       return false;
     }
-    if (!formData.rolesResp.trim()) {
+    if (!cleanSingleText(formData.rolesResp)) {
       toast.error("Please list 'Roles & Responsibilities'.");
       return false;
     }
@@ -529,6 +597,14 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
           setIsSubmitting(false);
         }
       },
+    });
+
+    razorpay.on("payment.failed", (failureResponse) => {
+      setIsSubmitting(false);
+      toast.error(
+        failureResponse?.error?.description ||
+          "Payment failed. Your job has not been published. Please try again."
+      );
     });
 
     razorpay.open();
@@ -818,7 +894,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                             ₹ / yr
                           </span>
                         </div>
-                        {formData.ctcMin && !isNaN(Number(formData.ctcMin)) && Number(formData.ctcMin) > 0 && (
+                        {formData.ctcMin && !Number.isNaN(Number(formData.ctcMin)) && Number(formData.ctcMin) > 0 && (
                           <span className="text-[11px] text-blue-600 font-medium mt-1 block">
                             ₹ {Number(formData.ctcMin).toLocaleString("en-IN")} / year
                           </span>
@@ -849,7 +925,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                           <p className="text-red-500 text-[11px] font-semibold mt-1">
                             Maximum CTC must be greater than Minimum CTC.
                           </p>
-                        ) : formData.ctcMax && !isNaN(Number(formData.ctcMax)) && Number(formData.ctcMax) > 0 ? (
+                        ) : formData.ctcMax && !Number.isNaN(Number(formData.ctcMax)) && Number(formData.ctcMax) > 0 ? (
                           <span className="text-[11px] text-blue-600 font-medium mt-1 block">
                             ₹ {Number(formData.ctcMax).toLocaleString("en-IN")} / year
                           </span>
@@ -978,7 +1054,7 @@ export default function PostJob({ isManagedHiring: isManagedProp } = {}) {
                 {/* Employee Benefits */}
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
-                    <label className="block text-xs font-semibold text-slate-700 select-none">Employee Benefits</label>
+                    <p className="block text-xs font-semibold text-slate-700 select-none">Employee Benefits</p>
                     <span className="text-xs text-slate-500 font-medium">
                       {Object.values(selectedBenefits).filter(Boolean).length} selected
                     </span>

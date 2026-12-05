@@ -1,4 +1,3 @@
-import API from "../../utils/api";
 import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 import {
   clearAuthStorage,
@@ -6,29 +5,10 @@ import {
 } from "../../utils/helper/storageHelper";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
 import { normalizeRole, isManagerRole } from "../../utils/helper/roleUtils";
-
-/**
- * Helper to extract user role from API response or JWT
- */
-function extractUserRole(responseData, token) {
-  let role = responseData?.data?.user?.role || responseData?.data?.role;
-
-  if (!role && token) {
-    try {
-      const parts = token.split(".");
-      if (parts.length === 3) {
-        const payload = JSON.parse(
-          atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))
-        );
-        role = payload?.role || payload?.userRole;
-      }
-    } catch {
-      // Ignore decoding failure
-    }
-  }
-
-  return role ? String(role).toLowerCase() : "";
-}
+import {
+  extractJwtUserRole,
+  loginWithCredentials,
+} from "../constants/constantServices";
 
 /**
  * Admin Login Service
@@ -36,14 +16,11 @@ function extractUserRole(responseData, token) {
  */
 export async function adminLogin({ email, password }) {
   try {
-    const response = await API.post("/auth/login", {
-      email,
-      password,
-    });
+    const response = await loginWithCredentials({ email, password });
 
     if (response.data?.data?.accessToken) {
       const token = response.data.data.accessToken;
-      const detectedRole = extractUserRole(response.data, token);
+      const detectedRole = extractJwtUserRole(response.data, token);
 
       const isAllowedAdminRole =
         detectedRole === "" ||

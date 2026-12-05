@@ -125,24 +125,17 @@ export default function SelectionTrackerFilters({
           <div>
             <label
               htmlFor="filter-date-from"
-              onClick={() => openCalendar(dateFromRef)}
               className="block text-xs font-semibold text-slate-700 mb-1 select-none cursor-pointer"
             >
               Selection date from
             </label>
-            <div
-              onClick={() => openCalendar(dateFromRef)}
-              className="relative cursor-pointer"
-            >
+            <div className="relative cursor-pointer">
               <input
                 ref={dateFromRef}
                 id="filter-date-from"
                 type="date"
                 value={filters.dateFrom}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openCalendar(dateFromRef);
-                }}
+                onClick={() => openCalendar(dateFromRef)}
                 onChange={(e) => onFilterChange("dateFrom", e.target.value)}
                 className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 text-xs text-slate-800 outline-none transition-all cursor-pointer"
               />
@@ -153,24 +146,17 @@ export default function SelectionTrackerFilters({
           <div>
             <label
               htmlFor="filter-date-to"
-              onClick={() => openCalendar(dateToRef)}
               className="block text-xs font-semibold text-slate-700 mb-1 select-none cursor-pointer"
             >
               Selection date to
             </label>
-            <div
-              onClick={() => openCalendar(dateToRef)}
-              className="relative cursor-pointer"
-            >
+            <div className="relative cursor-pointer">
               <input
                 ref={dateToRef}
                 id="filter-date-to"
                 type="date"
                 value={filters.dateTo}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  openCalendar(dateToRef);
-                }}
+                onClick={() => openCalendar(dateToRef)}
                 onChange={(e) => onFilterChange("dateTo", e.target.value)}
                 className="w-full h-10 bg-white border border-slate-200 hover:border-slate-300 focus:border-[#0D6EFD] focus:ring-2 focus:ring-[#0D6EFD]/20 rounded-xl px-3 text-xs text-slate-800 outline-none transition-all cursor-pointer"
               />

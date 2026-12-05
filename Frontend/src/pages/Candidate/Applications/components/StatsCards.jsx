@@ -40,7 +40,7 @@ const StatsCards = () => {
       }
     };
 
-    fetchSummary();
+    void fetchSummary();
     return () => {
       isMounted = false;
     };

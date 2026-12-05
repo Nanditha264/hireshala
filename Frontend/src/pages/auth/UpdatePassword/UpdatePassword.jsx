@@ -114,7 +114,14 @@ const PasswordField = ({ label, value, onChange, placeholder, extra, showCheckli
  * UpdatePassword modal
  * Props: isOpen, onClose, onSubmit({currentPassword,newPassword}), onForgotPassword
  */
-const UpdatePassword = ({ isOpen, onClose, onSubmit, onForgotPassword }) => {
+const UpdatePassword = ({
+  isOpen,
+  onClose,
+  onSubmit,
+  onForgotPassword,
+  isGoogleAccount = false,
+  portal,
+}) => {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -124,10 +131,47 @@ const UpdatePassword = ({ isOpen, onClose, onSubmit, onForgotPassword }) => {
 
   if (!isOpen) return null;
 
+  if (isGoogleAccount) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div
+          className="flex flex-col justify-between bg-white p-[30px] shadow-xl"
+          style={{ width: 520, maxWidth: "100%", borderRadius: 15 }}
+        >
+          <div className="mb-4 flex items-start justify-between">
+            <div className="flex items-center gap-[15px]">
+              <div className="flex h-6 w-6 items-center justify-center">
+                <ShieldCheck style={{ width: 24, height: 24 }} strokeWidth={2} color="rgba(0,29,84,1)" />
+              </div>
+              <h2 className="text-[20px] font-bold leading-6 text-[#001D54]">PASSWORD MANAGED BY GOOGLE</h2>
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-600 cursor-pointer">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <p className="text-sm leading-6 text-slate-600 mb-6">
+            Password reset and updates are unavailable because this account uses Google Sign-In and does not have a local password. Please log in using Continue with Google or manage your password in your Google Account.
+          </p>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              style={{ width: 150, height: 44, borderRadius: 10 }}
+              className="border border-[#001D54] bg-white text-[13px] font-semibold text-[#001D54] cursor-pointer"
+            >
+              CLOSE
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // Forgot Password modal takes over the screen (same as Image 1)
   if (showForgotPassword) {
     return (
       <ForgotPassword
+        portal={portal}
         onClose={() => {
           setShowForgotPassword(false);
           onForgotPassword?.(); // still notify parent if it wants to know/track this
@@ -153,6 +197,11 @@ const UpdatePassword = ({ isOpen, onClose, onSubmit, onForgotPassword }) => {
 
   if (passwordValidationError) {
     setError(passwordValidationError);
+    return;
+  }
+
+  if (newPassword === currentPassword) {
+    setError("New password cannot be the same as the previous password");
     return;
   }
 

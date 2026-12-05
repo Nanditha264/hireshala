@@ -4,7 +4,7 @@
  * Includes persistent form data storage that cannot be easily removed
  */
 
-export const AUTH_STORAGE_KEYS = [
+const SHARED_AUTH_STORAGE_KEYS = [
   "token",
   "accessToken",
   "refreshToken",
@@ -14,10 +14,27 @@ export const AUTH_STORAGE_KEYS = [
   "role",
   "userRole",
   "userType",
+];
+
+export const AUTH_STORAGE_KEYS = [
+  ...SHARED_AUTH_STORAGE_KEYS,
+  "candidate-unique-id",
+  "recruiter-unique-id",
   "recruiter-signup-info",
   "candidate-signup-info",
+  "candidate-firstName",
+  "candidate-lastName",
+  "pendingCandidateSignup",
   "recruiterPortalMode",
   "managedHiringLocalSession"
+];
+
+const CANDIDATE_AUTH_STORAGE_KEYS = [
+  ...SHARED_AUTH_STORAGE_KEYS,
+  "candidate-unique-id",
+  "candidate-firstName",
+  "candidate-lastName",
+  "pendingCandidateSignup",
 ];
 
 /**
@@ -53,8 +70,8 @@ export const safeRemoveItem = (key) => {
   }
 };
 
-export const clearAuthStorage = () => {
-  AUTH_STORAGE_KEYS.forEach((key) => {
+const clearStorageKeys = (keys) => {
+  keys.forEach((key) => {
     try {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
@@ -63,6 +80,14 @@ export const clearAuthStorage = () => {
     }
   });
 };
+
+export const clearAuthStorage = () => clearStorageKeys(AUTH_STORAGE_KEYS);
+
+export const clearCandidateAuthStorage = () =>
+  clearStorageKeys(CANDIDATE_AUTH_STORAGE_KEYS);
+
+export const clearFormPersistenceStorage = () =>
+  clearStorageKeys(FORM_PERSISTENCE_KEYS);
 
 /**
  * Form Data Storage - handles persistent storage of form data across sessions

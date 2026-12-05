@@ -283,7 +283,10 @@ function CandidateLogin() {
       </main>
 
       {showForgotPassword && (
-        <ForgotPassword onClose={() => setShowForgotPassword(false)} />
+        <ForgotPassword
+          portal="candidate"
+          onClose={() => setShowForgotPassword(false)}
+        />
       )}
     </div>
   );

@@ -98,7 +98,7 @@ const ApplyOpportunityPage = ({
   const [profileProgress, setProfileProgress] = useState(null);
 
   useEffect(() => {
-    getCandidateProfile().then((res) => {
+    void getCandidateProfile().then((res) => {
       if (res?.success) {
         const p = res.data?.data || res.data;
         const pct = p?.profileCompletionPercentage ?? p?.completionPercentage;

@@ -16,8 +16,8 @@ import {
   Check,
 } from "lucide-react";
 import Logo from "../../../../assets/images/Hireshala_Logo.svg";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
+import { useCandidateStudentId } from "../../../../hooks/useCandidateStudentId";
 
 /* --- PURE STYLE HELPERS --- */
 function getItemClass(open, isPremiumTheme, isActive) {
@@ -258,13 +258,13 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");
   const [copiedId, setCopiedId] = React.useState(false);
-  const studentId = tokenStorage.getCandidateUniqueId();
+  const studentId = useCandidateStudentId();
 
   const handleCopyId = (e) => {
     e?.preventDefault?.();
     e?.stopPropagation?.();
     if (studentId) {
-      navigator.clipboard.writeText(studentId);
+      void navigator.clipboard.writeText(studentId);
       setCopiedId(true);
       setTimeout(() => setCopiedId(false), 2000);
     }

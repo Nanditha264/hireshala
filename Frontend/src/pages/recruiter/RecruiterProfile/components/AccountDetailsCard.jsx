@@ -13,7 +13,7 @@ const AccountDetailsCard = ({ data, accountStatusLabel, profileStatusLabel }) =>
 
   const handleCopy = () => {
     if (recruiterId) {
-      navigator.clipboard.writeText(recruiterId);
+      void navigator.clipboard.writeText(recruiterId);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

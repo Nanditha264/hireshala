@@ -85,8 +85,8 @@ export const getItemTimestamp = (item) => {
   if (item.updatedAt) return new Date(item.updatedAt).getTime();
   const rawId = item._id || item.id;
   if (rawId && typeof rawId === "string" && rawId.length === 24) {
-    const timestamp = parseInt(rawId.substring(0, 8), 16) * 1000;
-    if (!isNaN(timestamp)) return timestamp;
+    const timestamp = Number.parseInt(rawId.substring(0, 8), 16) * 1000;
+    if (!Number.isNaN(timestamp)) return timestamp;
   }
   return 0;
 };
@@ -94,7 +94,7 @@ export const getItemTimestamp = (item) => {
 export const formatTimeAgo = (dateInput) => {
   if (!dateInput) return "Recently";
   const time = new Date(dateInput).getTime();
-  if (isNaN(time) || time <= 0) return "Recently";
+  if (Number.isNaN(time) || time <= 0) return "Recently";
 
   const diffMs = Date.now() - time;
   if (diffMs < 0) return "Just now";

@@ -12,7 +12,7 @@ import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
-const PersonalInformation = ({ profileData }) => {
+const PersonalInformation = ({ profileData, onEditEmail }) => {
   const personal = profileData?.personal || {};
   const currentAddress = personal.currentAddress || {};
   const permanentAddress = personal.permanentAddress || {};
@@ -111,7 +111,18 @@ const PersonalInformation = ({ profileData }) => {
           <div key={label} className="flex items-start gap-2 sm:gap-3 min-w-0">
             <ProfileFieldIcon icon={Icon} mobileSize={16} desktopSize={18} />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] sm:text-[12px] text-[#64748B]">{label}</p>
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] sm:text-[12px] text-[#64748B]">{label}</p>
+                {label === "Email Address" && onEditEmail && (
+                  <button
+                    type="button"
+                    onClick={onEditEmail}
+                    className="text-[11px] sm:text-[12px] font-semibold text-[#2563EB] hover:underline cursor-pointer shrink-0"
+                  >
+                    Change Email
+                  </button>
+                )}
+              </div>
               <h3
                 className={`text-[12px] sm:text-[14px] font-semibold text-[#334155] mt-0.5 ${
                   breakAll ? "break-all" : "break-words"

@@ -7,10 +7,11 @@ const CareerSupportPlanCards = ({ plans, selectedPlan, onSelectPlan }) => {
         const isSelected = selectedPlan?.id === plan.id;
 
         return (
-          <div
+          <button
+            type="button"
             key={plan.id}
             onClick={() => onSelectPlan(plan)}
-            className={`group relative flex cursor-pointer flex-col justify-between rounded-xl bg-white shadow-xs transition-all duration-200 ${
+            className={`group relative flex w-full cursor-pointer flex-col justify-between rounded-xl bg-white text-left shadow-xs transition-all duration-200 ${
               isSelected
                 ? "border-2 border-[#0055FF] p-[13px] sm:p-[14px]"
                 : "border border-[#E2E8F0] p-3.5 sm:p-4 hover:border-[#CBD5E1] hover:shadow-xs"
@@ -72,7 +73,7 @@ const CareerSupportPlanCards = ({ plans, selectedPlan, onSelectPlan }) => {
                 {plan.totalSessions} {plan.totalSessions === 1 ? "session" : "sessions"} included
               </p>
             )}
-          </div>
+          </button>
         );
       })}
     </div>

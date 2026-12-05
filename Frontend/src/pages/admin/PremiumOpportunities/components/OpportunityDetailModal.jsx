@@ -5,14 +5,14 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
   if (!isOpen || !opportunity) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]">
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
+      <div className="relative z-10 w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between bg-white shrink-0">
           <div>
@@ -42,19 +42,19 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
             </div>
             <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Job ID</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Job ID</span>
                 <p className="text-xs font-bold text-[#2563EB]">{opportunity.jobId}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Profile</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Profile</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.profile}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Opportunity Type</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Opportunity Type</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.type}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Status</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Status</span>
                 <span className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
                   opportunity.status === "Active"
                     ? "bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]"
@@ -64,15 +64,15 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
                 </span>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Posted Date</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Posted Date</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.postedDate}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Location</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Location</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.location || "—"}</p>
               </div>
               <div className="sm:col-span-3">
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Job Description</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Job Description</span>
                 <p className="text-xs text-[#475569] leading-relaxed">
                   {opportunity.description || "—"}
                 </p>
@@ -87,19 +87,19 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
             </div>
             <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Recruiter Name</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Recruiter Name</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.recruiterName}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Recruiter ID</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Recruiter ID</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.recruiterId}</p>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Mobile Number</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Mobile Number</span>
                 <p className="text-xs font-bold text-[#0F172A]">{opportunity.mobile}</p>
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-medium text-[#64748B] mb-1">Email ID</label>
+                <span className="block text-[11px] font-medium text-[#64748B] mb-1">Email ID</span>
                 <p className="text-xs font-bold text-[#0F172A] break-all">{opportunity.email}</p>
               </div>
             </div>
@@ -112,23 +112,23 @@ const OpportunityDetailModal = ({ isOpen, onClose, opportunity }) => {
             </div>
             <div className="p-5 grid grid-cols-2 sm:grid-cols-5 gap-3">
               <div className="bg-[#F8FAFC] p-3 rounded-lg border border-[#F1F5F9] text-center">
-                <label className="block text-[10px] font-medium text-[#64748B]">Total</label>
+                <span className="block text-[10px] font-medium text-[#64748B]">Total</span>
                 <p className="text-base font-bold text-[#0F172A] mt-0.5">{opportunity.totalApplications}</p>
               </div>
               <div className="bg-[#F8FAFC] p-3 rounded-lg border border-[#F1F5F9] text-center">
-                <label className="block text-[10px] font-medium text-[#64748B]">Today</label>
+                <span className="block text-[10px] font-medium text-[#64748B]">Today</span>
                 <p className="text-base font-bold text-[#2563EB] mt-0.5">{opportunity.today}</p>
               </div>
               <div className="bg-[#F8FAFC] p-3 rounded-lg border border-[#F1F5F9] text-center">
-                <label className="block text-[10px] font-medium text-[#64748B]">This Month</label>
+                <span className="block text-[10px] font-medium text-[#64748B]">This Month</span>
                 <p className="text-base font-bold text-[#0F172A] mt-0.5">{opportunity.thisMonth}</p>
               </div>
               <div className="bg-[#F8FAFC] p-3 rounded-lg border border-[#F1F5F9] text-center">
-                <label className="block text-[10px] font-medium text-[#64748B]">Pending</label>
+                <span className="block text-[10px] font-medium text-[#64748B]">Pending</span>
                 <p className="text-base font-bold text-[#D97706] mt-0.5">{opportunity.pendingInterviews}</p>
               </div>
               <div className="bg-[#F8FAFC] p-3 rounded-lg border border-[#F1F5F9] text-center">
-                <label className="block text-[10px] font-medium text-[#64748B]">Completed</label>
+                <span className="block text-[10px] font-medium text-[#64748B]">Completed</span>
                 <p className="text-base font-bold text-[#059669] mt-0.5">{opportunity.completedInterviews}</p>
               </div>
             </div>

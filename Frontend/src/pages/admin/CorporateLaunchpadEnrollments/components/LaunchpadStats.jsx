@@ -8,9 +8,10 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
   onClick,
 }) {
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className={`rounded-xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[96px] min-w-0 select-none ${isActive
+      className={`text-left rounded-xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between min-h-[96px] min-w-0 select-none ${isActive
         ? "border-[#0A58D0] bg-[#F8FAFD] ring-2 ring-[#0A58D0]/15 shadow-xs"
         : "bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs shadow-2xs"
         }`}
@@ -36,7 +37,7 @@ export const LaunchpadStatCard = memo(function LaunchpadStatCard({
           {sublabel}
         </p>
       )}
-    </div>
+    </button>
   );
 });
 

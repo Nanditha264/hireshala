@@ -610,6 +610,7 @@ export default function RecruiterLogin() {
       {/* FORGOT PASSWORD MODAL */}
       {showForgotPassword && (
         <ForgotPassword
+          portal="recruiter"
           onClose={() => setShowForgotPassword(false)}
         />
       )}

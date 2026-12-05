@@ -33,10 +33,11 @@ export default function CustomCreditPlanModal({
           {/* Row 1: Monthly Job Post Limit & Applications Per Job */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-monthly-limit" className="block text-xs font-medium text-slate-600 mb-1">
                 Monthly Job Post Limit
               </label>
               <input
+                id="custom-plan-monthly-limit"
                 type="number"
                 required
                 min="1"
@@ -48,10 +49,11 @@ export default function CustomCreditPlanModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-apps-per-job" className="block text-xs font-medium text-slate-600 mb-1">
                 Applications Per Job
               </label>
               <input
+                id="custom-plan-apps-per-job"
                 type="number"
                 required
                 min="1"
@@ -67,10 +69,11 @@ export default function CustomCreditPlanModal({
           {/* Row 2: Website Visibility (Days) & Plan Price (₹) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-visibility-days" className="block text-xs font-medium text-slate-600 mb-1">
                 Website Visibility (Days)
               </label>
               <input
+                id="custom-plan-visibility-days"
                 type="number"
                 required
                 min="1"
@@ -82,10 +85,11 @@ export default function CustomCreditPlanModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-price" className="block text-xs font-medium text-slate-600 mb-1">
                 Plan Price (₹)
               </label>
               <input
+                id="custom-plan-price"
                 type="number"
                 required
                 min="0"
@@ -101,10 +105,11 @@ export default function CustomCreditPlanModal({
           {/* Row 3: Plan Start Date & Plan Expiry Date */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-start-date" className="block text-xs font-medium text-slate-600 mb-1">
                 Plan Start Date
               </label>
               <input
+                id="custom-plan-start-date"
                 type="date"
                 required
                 value={customPlanForm.startDate}
@@ -115,10 +120,11 @@ export default function CustomCreditPlanModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">
+              <label htmlFor="custom-plan-expiry-date" className="block text-xs font-medium text-slate-600 mb-1">
                 Plan Expiry Date
               </label>
               <input
+                id="custom-plan-expiry-date"
                 type="date"
                 required
                 value={customPlanForm.expiryDate}

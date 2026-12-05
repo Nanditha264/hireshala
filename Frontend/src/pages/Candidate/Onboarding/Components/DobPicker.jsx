@@ -28,11 +28,12 @@ const stateClass = (isDisabled, isSelected) => {
 const pad = (n) => String(n).padStart(2, "0");
 const toKey = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
 
-// "1998-07-04" -> { y: 1998, m: 7, d: 4 }. Plain string split rather than
-// new Date(), so a timezone can never shift the day by one.
+// "1998-07-04" or "1998-07-04T00:00:00.000Z" -> { y: 1998, m: 7, d: 4 }.
+// Plain string split rather than new Date(), so a timezone can never shift the day by one.
 const splitDate = (str) => {
   if (!str || typeof str !== "string") return { y: 0, m: 0, d: 0 };
-  const parts = str.split("-");
+  const datePart = str.trim().slice(0, 10);
+  const parts = datePart.split("-");
   if (parts.length < 3) return { y: 0, m: 0, d: 0 };
   const y = Number(parts[0]) || 0;
   const m = Number(parts[1]) || 0;
@@ -59,33 +60,27 @@ function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = 
   const sel = splitDate(value);
   const minD = splitDate(min);
   const maxD = splitDate(max);
+  const minKey = minD.y && minD.m && minD.d ? toKey(minD.y, minD.m, minD.d) : "";
+  const maxKey = maxD.y && maxD.m && maxD.d ? toKey(maxD.y, maxD.m, maxD.d) : "";
 
   // Priority fallback for view month/year:
-  // selected date -> valid max date -> valid min date (>1970) -> current date
+  // selected date -> valid max date -> valid min date -> current date
   const getFallbackY = () => {
     if (sel.y) return sel.y;
-    if (maxD.y && maxD.y > 1970) return maxD.y;
-    if (minD.y && minD.y > 1970) return minD.y;
+    if (maxD.y) return maxD.y;
+    if (minD.y) return minD.y;
     return currentY;
   };
 
   const getFallbackM = () => {
     if (sel.y && sel.m) return sel.m;
-    if (maxD.y && maxD.y > 1970 && maxD.m) return maxD.m;
-    if (minD.y && minD.y > 1970 && minD.m) return minD.m;
+    if (maxD.y && maxD.m) return maxD.m;
+    if (minD.y && minD.m) return minD.m;
     return currentM;
   };
 
   const [viewY, setViewY] = useState(getFallbackY);
   const [viewM, setViewM] = useState(getFallbackM);
-
-  // Synchronize viewY and viewM whenever open changes to true or value/min/max changes
-  useEffect(() => {
-    if (open) {
-      setViewY(getFallbackY());
-      setViewM(getFallbackM());
-    }
-  }, [open, value, min, max]);
 
   // Close on click outside or Escape
   useEffect(() => {
@@ -147,7 +142,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = 
   }
 
   // ISO strings compare correctly as plain text, so < and > are enough here.
-  const outOfRange = (key) => (min && key < min) || (max && key > max);
+  const outOfRange = (key) => (minKey && key < minKey) || (maxKey && key > maxKey);
 
   const monthDisabled = (y, m) =>
     outOfRange(toKey(y, m, daysInMonth(y, m))) && outOfRange(toKey(y, m, 1));
@@ -166,6 +161,7 @@ function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = 
 
     if (minD.y && y < minD.y) return;
     if (maxD.y && y > maxD.y) return;
+    if (monthDisabled(y, m)) return;
 
     setViewY(y);
     setViewM(m);
@@ -189,6 +185,10 @@ function DobPicker({ name = "dob", value, onChange, min, max, error, disabled = 
         disabled={disabled}
         onClick={() => {
           if (!disabled) {
+            if (!open) {
+              setViewY(getFallbackY());
+              setViewM(getFallbackM());
+            }
             setOpen((o) => !o);
           }
         }}

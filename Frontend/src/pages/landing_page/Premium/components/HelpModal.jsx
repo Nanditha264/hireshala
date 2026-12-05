@@ -147,7 +147,7 @@ const HelpModal = ({
       }
     };
 
-    loadFormData();
+    void loadFormData();
 
     return () => {
       isMounted = false;

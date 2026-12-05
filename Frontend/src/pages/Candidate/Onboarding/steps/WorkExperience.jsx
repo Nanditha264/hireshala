@@ -165,7 +165,7 @@ const WorkExperience = () => {
       }
     }
 
-    loadExperienceData();
+    void loadExperienceData();
 
     return () => {
       isMounted = false;
@@ -260,11 +260,11 @@ const WorkExperience = () => {
         return null;
       try {
         const date = new Date(dateString);
-        if (!isNaN(date.getTime())) {
+        if (!Number.isNaN(date.getTime())) {
           return date.toISOString().split("T")[0];
         }
         const fallbackDate = new Date(`${dateString} 1`);
-        if (!isNaN(fallbackDate.getTime())) {
+        if (!Number.isNaN(fallbackDate.getTime())) {
           return fallbackDate.toISOString().split("T")[0];
         }
         return null;

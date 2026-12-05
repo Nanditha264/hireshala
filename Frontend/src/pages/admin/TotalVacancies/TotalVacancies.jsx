@@ -71,7 +71,7 @@ export default function TotalVacancies() {
     let activePremium = 0;
 
     vacancies.forEach((item) => {
-      const openings = parseInt(item.numberOfOpenings, 10) || 0;
+      const openings = Number.parseInt(item.numberOfOpenings, 10) || 0;
       totalOpenings += openings;
 
       if (item.category === "Job") {
@@ -145,8 +145,8 @@ export default function TotalVacancies() {
       // 3. Experience (Years)
       // "Experience checks whether the entered value falls within the vacancy range."
       if (experienceYears.trim() !== "") {
-        const expVal = parseFloat(experienceYears);
-        if (!isNaN(expVal)) {
+        const expVal = Number.parseFloat(experienceYears);
+        if (!Number.isNaN(expVal)) {
           const minExp = item.minExpNum ?? 0;
           const maxExp = item.maxExpNum ?? (minExp === 0 ? 0 : 30);
           if (expVal < minExp || expVal > maxExp) {
@@ -158,8 +158,8 @@ export default function TotalVacancies() {
       // 4. Minimum CTC (LPA)
       // "Internships are excluded from CTC filtering."
       if (minCtc.trim() !== "") {
-        const ctcNum = parseFloat(minCtc);
-        if (!isNaN(ctcNum)) {
+        const ctcNum = Number.parseFloat(minCtc);
+        if (!Number.isNaN(ctcNum)) {
           if (item.category !== "Internship") {
             if (item.ctcVal === null || item.ctcVal === undefined || item.ctcVal < ctcNum) {
               return false;

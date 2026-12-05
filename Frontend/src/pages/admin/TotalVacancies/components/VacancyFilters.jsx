@@ -93,12 +93,13 @@ const VacancyFilters = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {/* 1. Search */}
         <div>
-          <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+          <label htmlFor="vacancy-filter-search" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
             Search
           </label>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
             <input
+              id="vacancy-filter-search"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -119,10 +120,11 @@ const VacancyFilters = ({
 
         {/* 3. Experience (Years) */}
         <div>
-          <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+          <label htmlFor="vacancy-filter-experience" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
             Experience (Years)
           </label>
           <input
+            id="vacancy-filter-experience"
             type="number"
             min="0"
             max="30"
@@ -136,10 +138,11 @@ const VacancyFilters = ({
 
         {/* 4. Minimum CTC (LPA) */}
         <div>
-          <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+          <label htmlFor="vacancy-filter-min-ctc" className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
             Minimum CTC (LPA)
           </label>
           <input
+            id="vacancy-filter-min-ctc"
             type="number"
             min="0"
             max="100"
@@ -222,9 +225,9 @@ const VacancyFilters = ({
 
         {/* 12. Posted Date Range (Span 2 columns on lg screens) */}
         <div className="sm:col-span-2 lg:col-span-2">
-          <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+          <span className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
             Posted Date Range
-          </label>
+          </span>
           <div className="grid grid-cols-2 gap-2">
             {/* From Date */}
             <div className="relative">

@@ -2,22 +2,125 @@ import {
     User,
     Mail,
     Briefcase,
-    MapPin,
-    Fingerprint,
-    Building2,
+    CalendarDays,
+    ShieldCheck,
+    FileSpreadsheet,
     Pencil,
 } from "lucide-react";
+import { normalizeRole } from "../../../../utils/helper/roleUtils";
+import {
+    ADMIN_PORTAL_MODULES,
+} from "../../SubAdminManagement/subAdminModules";
+import {
+    apiPermissionsToUi,
+    convertExpiryDate,
+} from "../../SubAdminManagement/subAdminAdapter";
 
-const PERSONAL_INFO = {
-    fullName: "Abhishek Upadhye",
-    email: "Abhi@gmail.com",
-    role: "Senior Administrator",
-    address: "Bhopal, Madhya Pradesh",
-    employeeId: "ADM-2023-049",
-    department: "System Administration",
+const getStoredUser = () => {
+    try {
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        return user && typeof user === "object" ? user : {};
+    } catch {
+        return {};
+    }
+};
+
+const getDisplayValue = (...values) => {
+    const value = values.find(
+        (candidate) =>
+            candidate !== null &&
+            candidate !== undefined &&
+            String(candidate).trim() !== ""
+    );
+    return value === undefined ? "—" : String(value);
+};
+
+const getRoleLabel = (user) => {
+    const storedRole =
+        typeof user.role === "object" ? user.role?.name : user.role;
+    const roleFromStorage =
+        typeof localStorage === "undefined" ? "" : localStorage.getItem("userRole");
+    const role = storedRole || user.userRole || user.roleName || roleFromStorage;
+    if (!role) return "—";
+
+    const normalizedRole = normalizeRole(role);
+    if (normalizedRole === "subadmin") return "Sub-admin";
+    if (normalizedRole === "superadmin") return "Super Admin";
+    if (normalizedRole === "admin") return "Admin";
+
+    return String(role)
+        .replace(/[-_]/g, " ")
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+};
+
+const getExpiryDate = (user) => {
+    const expiry = convertExpiryDate(user.expiryDate);
+    if (!expiry.valid || !expiry.dateOnly) return "—";
+    const [year, month, day] = expiry.dateOnly.split("-");
+    return `${day}/${month}/${year}`;
+};
+
+const getAccountStatus = (user) => {
+    const expiry = convertExpiryDate(user.expiryDate);
+    if (expiry.isExpired) return "Expired";
+    if (typeof user.status === "string" && user.status.trim()) {
+        return user.status;
+    }
+    if (typeof user.accountStatus === "string" && user.accountStatus.trim()) {
+        return user.accountStatus;
+    }
+    if (typeof user.isActive === "boolean") {
+        return user.isActive ? "Active" : "Inactive";
+    }
+    return "—";
+};
+
+const getGrantedPermissions = (permissions) => {
+    const normalizedPermissions = Array.isArray(permissions)
+        ? apiPermissionsToUi(permissions)
+        : permissions && typeof permissions === "object"
+          ? permissions
+          : {};
+
+    return ADMIN_PORTAL_MODULES.flatMap((module) => {
+        const permission = normalizedPermissions[module.id];
+        if (!permission || !(permission.page || permission.view || permission.edit)) {
+            return [];
+        }
+
+        const access = ["view", "edit"]
+            .filter((action) => permission[action])
+            .map((action) => action[0].toUpperCase() + action.slice(1));
+        return [{
+            id: module.id,
+            label: module.label,
+            access: access.length ? access.join(", ") : "Page access",
+        }];
+    });
 };
 
 const PersonalInfoCard = () => {
+    const user = getStoredUser();
+    const fullName = getDisplayValue(
+        user.fullName,
+        user.name,
+        [user.firstName, user.lastName].filter(Boolean).join(" ")
+    );
+    const permissions = getGrantedPermissions(user.permissions);
+    const personalInfo = {
+        fullName,
+        email: getDisplayValue(user.email),
+        role: getRoleLabel(user),
+        accountStatus: getAccountStatus(user),
+        expiryDate: getExpiryDate(user),
+        csvAccess:
+            typeof user.canExportCsv === "boolean"
+                ? user.canExportCsv
+                    ? "Allowed"
+                    : "Restricted"
+                : "—",
+    };
+
     return (
         <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-xs">
             {/* Card Header */}
@@ -52,7 +155,7 @@ const PersonalInfoCard = () => {
                                 Full Name
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.fullName}
+                                {personalInfo.fullName}
                             </span>
                         </div>
                     </div>
@@ -65,7 +168,7 @@ const PersonalInfoCard = () => {
                                 Email Address
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.email}
+                                {personalInfo.email}
                             </span>
                         </div>
                     </div>
@@ -78,7 +181,7 @@ const PersonalInfoCard = () => {
                                 Role
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.role}
+                                {personalInfo.role}
                             </span>
                         </div>
                     </div>
@@ -86,44 +189,67 @@ const PersonalInfoCard = () => {
 
                 {/* Column 2 */}
                 <div className="space-y-5">
-                    {/* Address */}
+                    {/* Expiry Date */}
                     <div className="flex items-start gap-3.5">
-                        <MapPin className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
+                        <CalendarDays className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
                         <div>
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                                Address
+                                Expiry Date
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.address}
+                                {personalInfo.expiryDate}
                             </span>
                         </div>
                     </div>
 
-                    {/* Employee ID */}
+                    {/* Account Status */}
                     <div className="flex items-start gap-3.5">
-                        <Fingerprint className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
+                        <ShieldCheck className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
                         <div>
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                                Employee ID
+                                Account Status
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.employeeId}
+                                {personalInfo.accountStatus}
                             </span>
                         </div>
                     </div>
 
-                    {/* Department */}
+                    {/* Export CSV Access */}
                     <div className="flex items-start gap-3.5">
-                        <Building2 className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
+                        <FileSpreadsheet className="w-4.5 h-4.5 text-slate-400 mt-1 shrink-0" />
                         <div>
                             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-                                Department
+                                Export CSV Access
                             </span>
                             <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
-                                {PERSONAL_INFO.department}
+                                {personalInfo.csvAccess}
                             </span>
                         </div>
                     </div>
+                </div>
+
+                <div className="md:col-span-2">
+                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                        Module Permissions
+                    </span>
+                    {permissions.length > 0 ? (
+                        <ul className="flex flex-wrap gap-2 mt-2">
+                            {permissions.map((permission) => (
+                                <li
+                                    key={permission.id}
+                                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700"
+                                >
+                                    <span className="font-semibold">{permission.label}</span>
+                                    <span className="text-slate-500"> · {permission.access}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <span className="font-bold text-slate-900 text-sm sm:text-[15px] mt-0.5 block">
+                            —
+                        </span>
+                    )}
                 </div>
             </div>
         </div>

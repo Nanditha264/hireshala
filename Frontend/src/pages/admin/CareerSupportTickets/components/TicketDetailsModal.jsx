@@ -7,14 +7,14 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
   const isClosed = ticket.status === "Closed";
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]">
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
+      <div className="relative z-10 w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between bg-white shrink-0">
           <div>
@@ -46,9 +46,9 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Ticket Subject */}
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Ticket Subject
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A] leading-snug">
                   {ticket.subject}
                 </p>
@@ -56,9 +56,9 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
 
               {/* Ticket Status */}
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Ticket Status
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A]">
                   {ticket.status}
                 </p>
@@ -66,9 +66,9 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
 
               {/* Submitted On */}
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Submitted On
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A]">
                   {ticket.submittedOn || "—"}
                 </p>
@@ -77,9 +77,9 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
 
             {/* Ticket Summary / Student Message */}
             <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5 mt-3">
-              <label className="block text-[10px] font-medium text-[#64748B] mb-1.5">
+              <span className="block text-[10px] font-medium text-[#64748B] mb-1.5">
                 Ticket Summary / Student Message
-              </label>
+              </span>
               <p className="text-xs text-[#334155] leading-relaxed">
                 {ticket.description || "—"}
               </p>
@@ -95,27 +95,27 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Student Name
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.studentName}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Unique ID
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.uniqueId}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Mobile Number
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.mobile}
                   </p>
@@ -124,18 +124,18 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Email ID
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A] break-all">
                     {ticket.email}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Availability
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.availability}
                   </p>
@@ -152,27 +152,27 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Looking For
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A]">
                   {ticket.lookingFor}
                 </p>
               </div>
 
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Passing Year
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A]">
                   {ticket.passingYear}
                 </p>
               </div>
 
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                   Looking For Role / Profile
-                </label>
+                </span>
                 <p className="text-xs font-semibold text-[#0F172A]">
                   {ticket.lookingForRole || "—"}
                 </p>
@@ -189,27 +189,27 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Current State
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.currentState}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Current City
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.currentCity}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Birthplace State
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.birthplaceState}
                   </p>
@@ -218,18 +218,18 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     College State
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.collegeState}
                   </p>
                 </div>
 
                 <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
-                  <label className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[10px] font-medium text-[#64748B] mb-1">
                     Degree
-                  </label>
+                  </span>
                   <p className="text-xs font-semibold text-[#0F172A]">
                     {ticket.degree}
                   </p>

@@ -113,11 +113,12 @@ const JoiningModal = ({ isOpen, onClose, candidate, onConfirmJoining }) => {
 
           {/* JOINING STATUS Dropdown matching screenshot */}
           <div>
-            <label className="block text-[11px] font-bold text-slate-700 tracking-wider uppercase mb-1.5">
+            <label htmlFor="joining-status-select" className="block text-[11px] font-bold text-slate-700 tracking-wider uppercase mb-1.5">
               JOINING STATUS
             </label>
             <div className="relative">
               <select
+                id="joining-status-select"
                 value={joiningStatus}
                 onChange={(e) => setJoiningStatus(e.target.value)}
                 className="w-full h-10 px-3.5 pr-9 text-xs sm:text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 appearance-none cursor-pointer transition-colors"

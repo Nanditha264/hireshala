@@ -21,3 +21,11 @@ export function sanitizeLogValue(value = "") {
     .replace(/[^\x20-\x7E]/g, "")
     .slice(0, 200);
 }
+
+export function trimTrailingSlashes(value = "") {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") {
+    end -= 1;
+  }
+  return value.slice(0, end);
+}

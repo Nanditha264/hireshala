@@ -31,14 +31,14 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
     `${vacancy.companyName} Campus, Tech Park, ${vacancy.location || "Bengaluru"}, India`;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]">
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 w-full h-full cursor-default"
+      />
+      <div className="relative z-10 w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden my-6 max-h-[92vh] flex flex-col animate-in fade-in zoom-in-95 duration-150">
         {/* Modal Header */}
         <div className="px-6 py-4 sm:py-5 border-b border-slate-100 flex items-start justify-between bg-white shrink-0">
           <div>
@@ -70,95 +70,95 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-6">
                 {/* Row 1 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Job ID
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.jobId}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Profile
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.profile}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Category
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.category}</p>
                 </div>
 
                 {/* Row 2 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Company Name
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.companyName}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Company Type
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.companyType}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Location
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.location}</p>
                 </div>
 
                 {/* Row 3 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Work Mode
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.workMode}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Number of Openings
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.numberOfOpenings}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Eligibility
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.freshersOrExperienced}</p>
                 </div>
 
                 {/* Row 4 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Experience
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.minExperience}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Stipend / Salary
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.ctc}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Posted Date
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.postedDate}</p>
                 </div>
 
                 {/* Row 5 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Closing Date
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.closingDate}</p>
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Job URL
-                  </label>
+                  </span>
                   <a
                     href={jobUrl}
                     target="_blank"
@@ -173,25 +173,25 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
               {/* Sub-sections: Description, Qualification, Skills */}
               <div className="pt-3 border-t border-[#F1F5F9] space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <span className="block text-xs font-bold text-[#0F172A] mb-1">
                     Job Description
-                  </label>
+                  </span>
                   <p className="text-xs text-[#475569] leading-relaxed">
                     {vacancy.description}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <span className="block text-xs font-bold text-[#0F172A] mb-1">
                     Qualification
-                  </label>
+                  </span>
                   <p className="text-xs text-[#475569]">{qualification}</p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <span className="block text-xs font-bold text-[#0F172A] mb-1">
                     Skills
-                  </label>
+                  </span>
                   <p className="text-xs text-[#475569]">{skills}</p>
                 </div>
               </div>
@@ -207,55 +207,55 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-6">
                 {/* Row 1 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Recruiter Name
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.recruiterName}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Recruiter ID
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.recruiterId}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Email ID
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A] break-all">{recruiterEmail}</p>
                 </div>
 
                 {/* Row 2 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Mobile Number
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{recruiterMobile}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     WhatsApp Number
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{recruiterWhatsApp}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Designation
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{recruiterDesignation}</p>
                 </div>
 
                 {/* Row 3 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Employee ID
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{employeeId}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Work Location
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{recruiterWorkLocation}</p>
                 </div>
               </div>
@@ -271,29 +271,29 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-6">
                 {/* Row 1 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Company Name
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{vacancy.companyName}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Official Email
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A] break-all">{officialEmail}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Contact Number
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{contactNumber}</p>
                 </div>
 
                 {/* Row 2 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Website
-                  </label>
+                  </span>
                   <a
                     href={website}
                     target="_blank"
@@ -304,9 +304,9 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
                   </a>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     LinkedIn
-                  </label>
+                  </span>
                   <a
                     href={linkedin}
                     target="_blank"
@@ -317,9 +317,9 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
                   </a>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Instagram
-                  </label>
+                  </span>
                   <a
                     href={instagram}
                     target="_blank"
@@ -332,21 +332,21 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
 
                 {/* Row 3 */}
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Year Founded
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{yearFounded}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Headquarters
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A]">{headquarters}</p>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                  <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Complete Address
-                  </label>
+                  </span>
                   <p className="text-xs font-bold text-[#0F172A] leading-relaxed">
                     {completeAddress}
                   </p>

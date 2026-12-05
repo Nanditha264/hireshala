@@ -156,14 +156,14 @@ export const formatPrettyDate = (dStr) => {
     const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     if (dmyMatch) {
       const day = String(dmyMatch[1]).padStart(2, "0");
-      const mIdx = parseInt(dmyMatch[2], 10) - 1;
+      const mIdx = Number.parseInt(dmyMatch[2], 10) - 1;
       const month = months[mIdx] || dmyMatch[2];
       return `${day} ${month} ${dmyMatch[3]}`;
     }
     const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
     if (ymdMatch) {
       const day = String(ymdMatch[3]).padStart(2, "0");
-      const mIdx = parseInt(ymdMatch[2], 10) - 1;
+      const mIdx = Number.parseInt(ymdMatch[2], 10) - 1;
       const month = months[mIdx] || ymdMatch[2];
       return `${day} ${month} ${ymdMatch[1]}`;
     }

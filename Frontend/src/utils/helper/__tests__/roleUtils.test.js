@@ -37,6 +37,7 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
     localStorage.clear();
     vi.restoreAllMocks();
     vi.resetModules();
+    vi.doUnmock("../../privateApi");
   });
 
   it("routes subadmin, sub-admin, and sub_admin to /admin/dashboard in getRoleDashboard", async () => {
@@ -161,6 +162,11 @@ describe("role normalization in authUtils, admin-auth, and privateApi", () => {
       },
     });
     vi.doMock("../../api", () => ({ default: { post: mockPost } }));
+    vi.doMock("../../privateApi", () => ({
+      default: {
+        get: vi.fn().mockResolvedValue({ data: { data: {} } }),
+      },
+    }));
 
     const { adminLogin } = await import("../../../services/admin/admin-auth");
     const res = await adminLogin({

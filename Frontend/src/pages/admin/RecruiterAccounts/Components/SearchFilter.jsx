@@ -106,7 +106,10 @@ export default function SearchFilterBar({
         {/* Row 1: Search Bar (Flex-1) + Reset Button */}
         <div className="flex items-end gap-2.5 sm:gap-3">
           <div className="flex-1 min-w-[200px]">
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none">
+            <label
+              htmlFor="recruiter-directory-search"
+              className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none"
+            >
               Search Recruiter Directory
             </label>
             <div className="relative">
@@ -115,6 +118,7 @@ export default function SearchFilterBar({
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
               />
               <input
+                id="recruiter-directory-search"
                 type="text"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
@@ -192,9 +196,9 @@ export default function SearchFilterBar({
 
           {/* 4. Creation Date Range Picker (Opens downward with dynamic presets) */}
           <div className="w-full">
-            <label className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none truncate">
+            <span className="block text-[11px] font-semibold text-[#475569] mb-1.5 select-none truncate">
               Creation Date
-            </label>
+            </span>
             <DateRangePickerPopover
               label=""
               startDate={startDate}

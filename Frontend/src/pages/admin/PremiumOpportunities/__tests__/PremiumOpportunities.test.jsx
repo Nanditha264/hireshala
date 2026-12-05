@@ -78,6 +78,27 @@ describe("PremiumOpportunities", () => {
     );
   });
 
+  it("preserves all opportunities when All Types or All Status filter is selected", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+
+    fireEvent.click(screen.getByRole("button", { name: /All Types/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Job$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "Job", page: 1 })
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Job$/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^All Types$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: "All", status: "All", page: 1 })
+      )
+    );
+  });
+
   it("handles a rejected request", async () => {
     h.getPremiumOpportunities.mockRejectedValue(new Error("Network down"));
     render(<PremiumOpportunities />);

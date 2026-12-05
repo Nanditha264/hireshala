@@ -168,7 +168,7 @@ const RoleandPermission = () => {
 
     if (!email) {
       newErrors.email = "Email ID is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
       newErrors.email = "Please enter a valid email address.";
     }
 

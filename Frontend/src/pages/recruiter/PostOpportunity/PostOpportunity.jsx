@@ -43,19 +43,21 @@ const formatListingItem = (item, isInternship) => {
 
   const isExpired = isDeadlineExpired(item) || isDeadlineExpired(rawDeadline);
   const rawStatusUpper = String(item.status || "").toUpperCase();
+  const isDraft = rawStatusUpper === "DRAFT";
 
   const isClosedStatus =
-    isExpired ||
+    (!(isInternship && isDraft) && isExpired) ||
     rawStatusUpper === "CLOSED" ||
     rawStatusUpper === "EXPIRED";
 
   const isUnderReview = rawStatusUpper === "UNDER_REVIEW" || rawStatusUpper === "UNDER REVIEW";
-  const isDraft = rawStatusUpper === "DRAFT";
+  const isPendingPayment = rawStatusUpper === "PENDING_PAYMENT" || rawStatusUpper === "PENDING PAYMENT";
   const isRejected = rawStatusUpper === "REJECTED" || rawStatusUpper === "REJECT";
 
   let displayStatus = "Active";
   if (isClosedStatus) displayStatus = "Closed";
   else if (isUnderReview) displayStatus = "Under Review";
+  else if (isPendingPayment) displayStatus = "Pending Payment";
   else if (isDraft) displayStatus = "Draft";
   else if (isRejected) displayStatus = "Rejected";
 

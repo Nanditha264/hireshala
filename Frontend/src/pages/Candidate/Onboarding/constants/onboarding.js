@@ -428,7 +428,7 @@ export const normalizeWorkingExperience = (val) => {
 
   const numMatch = lower.match(/^(\d+)/);
   if (numMatch) {
-    const num = parseInt(numMatch[1], 10);
+    const num = Number.parseInt(numMatch[1], 10);
     if (num === 1) return "1 year";
     if (num >= 2 && num <= 20) {
       if (lower.includes("+") && num === 20) return "20+ years";

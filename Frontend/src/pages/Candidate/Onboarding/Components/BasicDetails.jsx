@@ -17,6 +17,7 @@ function BasicDetails({
   errors,
   onChange,
   onSameAsContactChange,
+  onChangeEmailClick,
   dobMin,
   dobMax,
   emailMaxLength,
@@ -27,12 +28,15 @@ function BasicDetails({
   const getDefaultDobMax = () => {
     const d = new Date();
     d.setFullYear(d.getFullYear() - MIN_AGE_YEARS);
-    return d.toISOString().split("T")[0];
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
   };
 
   // Fall back to sane defaults if the parent doesn't pass these down
   const resolvedDobMax = dobMax || getDefaultDobMax();
-  const resolvedDobMin = dobMin || "1970-01-01";
+  const resolvedDobMin = dobMin || "1950-01-01";
   const resolvedEmailMaxLength = emailMaxLength || 100;
 
   return (
@@ -93,9 +97,20 @@ function BasicDetails({
         </div>
 
         <div>
-          <label htmlFor="email" className="text-sm font-medium text-[#64748B]">
-            <b>Email Address</b><span className="text-red-500">*</span>
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="email" className="text-sm font-medium text-[#64748B]">
+              <b>Email Address</b><span className="text-red-500">*</span>
+            </label>
+            {onChangeEmailClick && (
+              <button
+                type="button"
+                onClick={onChangeEmailClick}
+                className="text-xs font-semibold text-[#012C95] hover:underline cursor-pointer"
+              >
+                Change Email
+              </button>
+            )}
+          </div>
 
           <div className="relative mt-1">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">

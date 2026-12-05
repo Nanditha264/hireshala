@@ -238,7 +238,7 @@ function validateSectionForm(sectionForm) {
   }
   if (sectionForm.email !== undefined) {
     const trimmedEmail = String(sectionForm.email).trim();
-    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+    if (!trimmedEmail || !/^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/.test(trimmedEmail)) {
       return "Please enter a valid email address";
     }
   }

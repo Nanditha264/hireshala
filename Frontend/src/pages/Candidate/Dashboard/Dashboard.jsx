@@ -224,7 +224,7 @@ export default function StudentPostLoginDashboard() {
         console.error("Failed to fetch profile completion:", error);
       }
     };
-    fetchProgress();
+    void fetchProgress();
   }, []);
 
   const isProfileComplete =

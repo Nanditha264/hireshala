@@ -1,0 +1,354 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { clearPincodeLookupCache } from "../utils/pincodeValidation";
+
+const { mockNavigate, mockUpdatePersonal, mockGetProfile, mockLookupPincode } = vi.hoisted(() => ({
+  mockNavigate: vi.fn(),
+  mockUpdatePersonal: vi.fn(),
+  mockGetProfile: vi.fn(),
+  mockLookupPincode: vi.fn(),
+}));
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return { ...actual, useNavigate: () => mockNavigate };
+});
+
+vi.mock("../../../../services/candidate/candidateServices.js", () => ({
+  updateCandidatePersonal: mockUpdatePersonal,
+  getCandidateProfile: mockGetProfile,
+  lookupCandidatePincode: mockLookupPincode,
+}));
+
+vi.mock("react-hot-toast", () => ({
+  default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }),
+}));
+
+import PersonalInfo from "../steps/PersonalInfo";
+
+const basePersonal = {
+  firstName: "Asha",
+  lastName: "Rao",
+  email: "asha@example.com",
+  gender: "Female",
+  dateOfBirth: "2002-05-10",
+  contactNumber: "9876543210",
+  whatsappNumber: "9876543210",
+  currentAddress: {
+    state: "Maharashtra",
+    city: "Mumbai",
+    pincode: "400001",
+    addressLine1: "12 MG Road",
+  },
+  permanentAddress: {
+    state: "Karnataka",
+    city: "Bengaluru",
+    pincode: "560001",
+    addressLine1: "45 Brigade Road",
+    sameAsCurrent: false,
+  },
+};
+
+const setupPincodeMock = () => {
+  mockLookupPincode.mockImplementation(async (pin) => {
+    const directory = {
+      "400001": {
+        valid: true,
+        pincode: "400001",
+        state: "Maharashtra",
+        districts: ["Mumbai"],
+        cities: ["Mumbai"],
+      },
+      "411001": {
+        valid: true,
+        pincode: "411001",
+        state: "Maharashtra",
+        districts: ["Pune"],
+        cities: ["Pune"],
+      },
+      "560001": {
+        valid: true,
+        pincode: "560001",
+        state: "Karnataka",
+        districts: ["Bengaluru Urban"],
+        cities: ["Bengaluru"],
+      },
+      "201301": {
+        valid: true,
+        pincode: "201301",
+        state: "Uttar Pradesh",
+        districts: ["Ghaziabad", "Gautam Buddha Nagar"],
+        cities: ["Noida", "Ghaziabad"],
+      },
+      "570001": {
+        valid: true,
+        pincode: "570001",
+        state: "Karnataka",
+        districts: ["Mysuru"],
+        cities: ["Mysuru"],
+      },
+    };
+    if (directory[pin]) {
+      return { success: true, data: { data: directory[pin] } };
+    }
+    return {
+      success: true,
+      data: { data: { valid: false, state: null, districts: [], cities: [] } },
+    };
+  });
+};
+
+describe("PersonalInfo address pincode matching", () => {
+  beforeEach(() => {
+    clearPincodeLookupCache();
+    localStorage.clear();
+    mockNavigate.mockReset();
+    mockUpdatePersonal.mockReset().mockResolvedValue({ success: true });
+    mockGetProfile.mockReset().mockResolvedValue({
+      success: true,
+      data: {
+        firstName: basePersonal.firstName,
+        lastName: basePersonal.lastName,
+        email: basePersonal.email,
+        personal: basePersonal,
+      },
+    });
+    mockLookupPincode.mockReset();
+    setupPincodeMock();
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("blocks Save & Continue and shows red error when edited Current or Permanent Pin Code mismatches State", async () => {
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    const currentPin = await screen.findByDisplayValue("400001");
+    const permanentPin = await screen.findByDisplayValue("560001");
+
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "110001" } });
+    fireEvent.change(permanentPin, { target: { name: "permanentPin", value: "400001" } });
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Pin Code does not match the selected State")).toHaveLength(2);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+
+    await waitFor(() => {
+      expect(mockUpdatePersonal).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  it("shows red city mismatch error and blocks proceed until Pin Code matches City, then proceeds once fixed", async () => {
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    const currentPin = await screen.findByDisplayValue("400001");
+
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "411001" } });
+
+    expect(await screen.findByText("Pin Code does not match the entered City")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+    await waitFor(() => {
+      expect(mockUpdatePersonal).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "400001" } });
+
+    await waitFor(() => {
+      expect(screen.queryByText("Pin Code does not match the entered City")).toBeNull();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+    await waitFor(() => {
+      expect(mockUpdatePersonal).toHaveBeenCalledTimes(1);
+      expect(mockNavigate).toHaveBeenCalledWith("/academic-credentials");
+    });
+  });
+
+  it("auto-populates empty State and City from backend lookup without hiding mismatched edits", async () => {
+    mockGetProfile.mockResolvedValue({
+      success: true,
+      data: {
+        firstName: "Asha",
+        lastName: "Rao",
+        email: "asha@example.com",
+        personal: {
+          ...basePersonal,
+          currentAddress: { state: "", city: "", pincode: "", addressLine1: "Sector 18" },
+        },
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    const currentPin = (await screen.findAllByPlaceholderText("6 digit Pin Code"))[0];
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "201301" } });
+
+    await waitFor(() => {
+      expect(mockLookupPincode).toHaveBeenCalledWith("201301");
+      expect(screen.getByDisplayValue("Noida")).toBeInTheDocument();
+      expect(screen.getByText("Uttar Pradesh")).toBeInTheDocument();
+    });
+  });
+
+  it("maps backend VALIDATION_ERROR field errors directly to Pin Code fields on submit", async () => {
+    mockUpdatePersonal.mockResolvedValueOnce({
+      success: false,
+      message: "Pincode 400001 belongs to Maharashtra, not Karnataka",
+      fieldErrors: [
+        { field: "currentPin", message: "Pincode 400001 belongs to Maharashtra, not Karnataka" },
+      ],
+    });
+
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    await screen.findByDisplayValue("400001");
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+
+    expect(
+      await screen.findByText("Pincode 400001 belongs to Maharashtra, not Karnataka")
+    ).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("rejects leading-zero 6-digit Pin Code and mirrors validation when Same as Current Address is checked", async () => {
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    await screen.findByDisplayValue("400001");
+    const sameCheckbox = screen.getByLabelText("Same as Current Address");
+    fireEvent.click(sameCheckbox);
+
+    const currentPin = screen.getAllByDisplayValue("400001")[0];
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "012345" } });
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Enter a valid 6-digit Pin Code")).toHaveLength(2);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+    await waitFor(() => {
+      expect(mockUpdatePersonal).not.toHaveBeenCalled();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  it("re-validates Pin Code when City or State changes, blocks Permanent Pin mismatch on submit, and handles API 400 error rejections", async () => {
+    render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    const currentCity = await screen.findByDisplayValue("Mumbai");
+    const permanentPin = screen.getByDisplayValue("560001");
+    const permanentStateTrigger = screen.getByText("Karnataka").closest("button");
+
+    // Editing City triggers immediate re-verification against currentPin (400001 -> Mumbai)
+    fireEvent.change(currentCity, { target: { name: "currentCity", value: "Pune" } });
+    expect(await screen.findByText("Pin Code does not match the entered City")).toBeInTheDocument();
+    fireEvent.change(currentCity, { target: { name: "currentCity", value: "Mumbai" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Pin Code does not match the entered City")).toBeNull();
+    });
+
+    // Editing permanentPin with valid Karnataka prefix (570001 = Mysuru) while city is Bengaluru blocks Save & Continue
+    fireEvent.change(permanentPin, { target: { name: "permanentPin", value: "570001" } });
+    expect(await screen.findByText("Pin Code does not match the entered City")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+    await waitFor(() => {
+      expect(mockUpdatePersonal).not.toHaveBeenCalled();
+    });
+
+    // Editing permanentState re-triggers verification when PIN is 6 digits
+    fireEvent.click(permanentStateTrigger);
+    fireEvent.click(
+      Array.from(document.querySelectorAll('[role="option"]')).find((el) =>
+        el.textContent.includes("Maharashtra")
+      )
+    );
+    expect(await screen.findByText("Pin Code does not match the selected State")).toBeInTheDocument();
+    fireEvent.click(permanentStateTrigger);
+    fireEvent.click(
+      Array.from(document.querySelectorAll('[role="option"]')).find((el) =>
+        el.textContent.includes("Karnataka")
+      )
+    );
+    fireEvent.change(permanentPin, { target: { name: "permanentPin", value: "560001" } });
+    await waitFor(() => {
+      expect(screen.queryByText("Pin Code does not match the selected State")).toBeNull();
+    });
+
+    // Backend Axios rejection with VALIDATION_ERROR maps onto permanentPin
+    mockUpdatePersonal.mockRejectedValueOnce({
+      response: {
+        data: {
+          message: "Pincode 560001 mismatch",
+          errors: [{ field: "permanentPin", message: "Pincode 560001 mismatch" }],
+        },
+      },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Save & Continue/i }));
+    expect(await screen.findByText("Pincode 560001 mismatch")).toBeInTheDocument();
+  });
+
+  it("auto-populates both Current and Permanent State/City when Same as Current Address is enabled", async () => {
+    mockGetProfile.mockResolvedValue({
+      success: true,
+      data: {
+        firstName: "Asha",
+        lastName: "Rao",
+        email: "asha@example.com",
+        personal: {
+          ...basePersonal,
+          currentAddress: { state: "", city: "", pincode: "", addressLine1: "Sector 18" },
+          permanentAddress: { state: "", city: "", pincode: "", addressLine1: "", sameAsCurrent: true },
+        },
+      },
+    });
+
+    const { container } = render(
+      <MemoryRouter>
+        <PersonalInfo />
+      </MemoryRouter>
+    );
+
+    const sameCheckbox = await screen.findByLabelText("Same as Current Address");
+    expect(sameCheckbox).toBeChecked();
+
+    const currentPin = container.querySelector('input[name="currentPin"]');
+    const currentAddress = container.querySelector('[name="currentAddress"]');
+    fireEvent.change(currentAddress, { target: { name: "currentAddress", value: "Sector 18 Noida" } });
+    fireEvent.change(currentPin, { target: { name: "currentPin", value: "201301" } });
+
+    await waitFor(() => {
+      expect(screen.getAllByDisplayValue("Noida")).toHaveLength(2);
+    });
+  });
+});

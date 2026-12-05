@@ -160,7 +160,6 @@ const IndividualHrTracker = memo(function IndividualHrTracker({
                         onChange={(e) => setHrSearchQuery(e.target.value)}
                         placeholder="Search HR account..."
                         className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-50 border border-slate-200/80 rounded-lg text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 transition-all font-normal"
-                        autoFocus
                         onClick={(e) => e.stopPropagation()}
                       />
                       {hrSearchQuery && (

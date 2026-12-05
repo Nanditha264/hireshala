@@ -9,6 +9,7 @@ import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { useLogout } from "../../../../hooks/useLogout";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
+import { useCandidateStudentId } from "../../../../hooks/useCandidateStudentId";
 
 function Header({
   userName,
@@ -18,6 +19,7 @@ function Header({
 }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const studentId = useCandidateStudentId();
   const profileRef = useRef(null);
   const navigate = useNavigate();
 
@@ -102,7 +104,7 @@ function Header({
                       {resolvedFullName}
                     </p>
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
-                      ID: {tokenStorage.getCandidateUniqueId()}
+                      ID: {studentId}
                     </span>
                   </div>
                   <p className="text-[14px] text-[#2D3748] mt-1 break-all truncate">
