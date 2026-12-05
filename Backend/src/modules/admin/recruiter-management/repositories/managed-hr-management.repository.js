@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
 import Recruiter from "../../../recruiter/models/recruiter.model.js";
@@ -401,7 +402,7 @@ export const createManagedHrAccount = async (data = {}) => {
   const lastName = nameParts.slice(1).join(" ") || "Recruiter";
 
   const assignedHrId =
-    hrId || `HSMR-${Math.floor(100 + Math.random() * 900)}`;
+    hrId || `HSMR-${crypto.randomInt(100, 1000)}`;
 
   let recruiter = await Recruiter.findOne({
     $or: [{ userId: user._id }, { personalEmail: normalizedEmail }],

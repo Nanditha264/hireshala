@@ -290,7 +290,11 @@ const buildDemographicConditions = ({ gender, passingYear, currentState, birthpl
   }
 
   if (degree) {
-    const degreePattern = escapeSearchTerm(String(degree).replace(/\.+$/, ""));
+    let rawDegree = String(degree);
+    while (rawDegree.endsWith(".")) {
+      rawDegree = rawDegree.slice(0, -1);
+    }
+    const degreePattern = escapeSearchTerm(rawDegree);
     conditions.push({
       $or: [
         { "academics.higherEducation.degree": { $regex: degreePattern, $options: "i" } },

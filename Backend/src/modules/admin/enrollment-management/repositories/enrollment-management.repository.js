@@ -541,7 +541,7 @@ export const findEnrollments = async ({
         query.createdAt.$gte = new Date(Date.UTC(sY, sM - 1, sD, 0, 0, 0, 0));
       } else {
         const start = new Date(startDate);
-        if (!isNaN(start.getTime())) {
+        if (!Number.isNaN(start.getTime())) {
           query.createdAt.$gte = start;
         }
       }
@@ -553,7 +553,7 @@ export const findEnrollments = async ({
         query.createdAt.$lt = new Date(Date.UTC(eY, eM - 1, eD + 1, 0, 0, 0, 0));
       } else {
         const end = new Date(endDate);
-        if (!isNaN(end.getTime())) {
+        if (!Number.isNaN(end.getTime())) {
           query.createdAt.$lt = end;
         }
       }

@@ -81,7 +81,7 @@ const registerCandidate = async (data) => {
 const safeDate = (d) => {
   if (!d) return null;
   const parsed = new Date(d);
-  return isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 // Get Profile

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailRegex = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const phoneRegex = /^[6-9]\d{9}$/;
 
 const collegeEnquirySchema = new mongoose.Schema(
