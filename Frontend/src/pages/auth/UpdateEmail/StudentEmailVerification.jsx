@@ -59,13 +59,12 @@ export default function StudentEmailVerification() {
     }
     toast.success("Email updated successfully!");
 
-    navigate("/candidate/settings");
+    navigate("/student/settings");
 
   } catch (error) {
-    console.error(
-      "Email verification failed:",
-      error.message || error
-    );
+    const errorMessage = error?.message || "Email verification failed";
+    console.error("Email verification failed:", errorMessage);
+    toast.error(errorMessage);
   } finally {
     setIsVerifying(false);
   }
@@ -92,7 +91,7 @@ export default function StudentEmailVerification() {
     toast.success("OTP resent successfully!");
   }}
 
-  onBack={() => navigate("/candidate/settings")}
+  onBack={() => navigate("/student/settings")}
   backText="Back to Settings"
 />
   );

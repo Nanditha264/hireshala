@@ -251,6 +251,7 @@ export default function AdminLogin() {
       {showForgotPassword && (
         <ForgotPassword
           isOpen={showForgotPassword}
+          portal="admin"
           onClose={() => setShowForgotPassword(false)}
         />
       )}

@@ -96,6 +96,7 @@ const ListingsTable = ({
   const actionMenuRef = useRef(null);
 
   const [activeActionMenuId, setActiveActionMenuId] = useState(null);
+  const [actionMenuStyle, setActionMenuStyle] = useState(null);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -110,8 +111,17 @@ const ListingsTable = ({
         setActiveActionMenuId(null);
       }
     };
+    const handleViewportChange = () => {
+      setActiveActionMenuId(null);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", handleViewportChange, { capture: true, passive: true });
+    window.addEventListener("resize", handleViewportChange, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleViewportChange, { capture: true });
+      window.removeEventListener("resize", handleViewportChange);
+    };
   }, []);
 
   const statsCounts = useMemo(() => {
@@ -213,9 +223,13 @@ const ListingsTable = ({
     const { type, item } = activeConfirmModal;
     setActiveConfirmModal(null);
 
+    const rowId = item.id ?? item._id;
+    const isInternItem = Boolean(
+      item.isInternship || item.rawJob?.stipend || item.rawJob?.internshipDuration
+    );
+
     if (type === "edit") {
-      const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
-      const targetPath = isIntern
+      const targetPath = isInternItem
         ? `${basePath}/post-internship`
         : `${basePath}/post-job`;
 
@@ -226,11 +240,11 @@ const ListingsTable = ({
       });
     } else if (type === "delete") {
       if (onDeleteJob) {
-        onDeleteJob(item.id, item.isInternship);
+        onDeleteJob(rowId, isInternItem);
       }
     } else if (type === "close" || type === "reopen") {
       if (onToggleCloseJob) {
-        onToggleCloseJob(item.id, item.isInternship, item.status);
+        onToggleCloseJob(rowId, isInternItem, item.status);
       }
     }
   };
@@ -497,19 +511,21 @@ const ListingsTable = ({
               )}
               {!loading && paginatedListings.length > 0 &&
                 paginatedListings.map((item, index) => {
+                  const rowId = item.id ?? item._id ?? index;
                   const sno = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
                   const rawStatusNormalized = String(
                     item.rawStatus || item.status || item.rawJob?.status || ""
                   ).toUpperCase().replace(/[-_]/g, " ");
                   const isUnderReview = rawStatusNormalized.includes("REVIEW");
                   const isDraft = rawStatusNormalized === "DRAFT";
+                  const isPendingPayment = rawStatusNormalized === "PENDING PAYMENT";
                   const isRejected = ["REJECT", "REJECTED"].includes(rawStatusNormalized);
-                  const isActiveStatus = !isUnderReview && !isDraft && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
-                  const isEditable = ["DRAFT", "REJECT", "REJECTED"].includes(rawStatusNormalized);
+                  const isActiveStatus = !isUnderReview && !isDraft && !isPendingPayment && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
+                  const isEditable = ["DRAFT", "REJECT", "REJECTED", "PENDING PAYMENT"].includes(rawStatusNormalized);
 
                   return (
                     <tr
-                      key={item.id}
+                      key={rowId}
                       className="hover:bg-slate-50/60 transition-colors"
                     >
                       {/* S.NO */}
@@ -578,6 +594,11 @@ const ListingsTable = ({
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                             Under Review
                           </span>
+                        ) : isPendingPayment ? (
+                          <span className="bg-orange-50 text-orange-700 border border-orange-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                            Pending Payment
+                          </span>
                         ) : isDraft ? (
                           <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
@@ -627,7 +648,21 @@ const ListingsTable = ({
                               onMouseDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
+                                if (activeActionMenuId === rowId) {
+                                  setActiveActionMenuId(null);
+                                  return;
+                                }
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const estimatedHeight = isEditable || isActiveStatus ? 92 : 48;
+                                const spaceBelow = window.innerHeight - rect.bottom;
+                                const openUpward = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
+                                setActionMenuStyle({
+                                  right: `${Math.max(8, window.innerWidth - rect.right)}px`,
+                                  ...(openUpward
+                                    ? { bottom: `${Math.max(8, window.innerHeight - rect.top + 6)}px` }
+                                    : { top: `${rect.bottom + 6}px` }),
+                                });
+                                setActiveActionMenuId(rowId);
                               }}
                               className="size-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition cursor-pointer border border-slate-200"
                               aria-label="More options"
@@ -635,13 +670,14 @@ const ListingsTable = ({
                               <MoreVertical className="w-3.5 h-3.5" />
                             </button>
 
-                            {/* Dropdown Menu */}
-                            {activeActionMenuId === item.id && (
+                            {/* Dropdown Menu (fixed positioning avoids clipping inside overflow-x-auto / overflow-hidden) */}
+                            {activeActionMenuId === rowId && (
                               <div
                                 ref={actionMenuRef}
+                                style={actionMenuStyle || undefined}
                                 onMouseDown={(e) => e.stopPropagation()}
                                 onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
+                                className="fixed w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
                                 {isEditable && (
                                   <button

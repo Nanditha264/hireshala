@@ -516,6 +516,7 @@ export const ChangePasswordModal = ({
   return (
     <UpdatePasswordModal
       isOpen={isOpen}
+      portal="admin"
       onClose={onClose}
       onSubmit={(data) => {
         if (onSave) onSave(data);

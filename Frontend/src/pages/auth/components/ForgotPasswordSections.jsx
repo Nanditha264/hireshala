@@ -66,6 +66,12 @@ export function EmailInputSection({ form }) {
           placeholder="Enter your registered email address"
           value={form.email}
           onChange={handleEmailChange}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !form.otpSent) {
+              e.preventDefault();
+              form.handleSendOtp();
+            }
+          }}
           disabled={form.otpSent}
           className={`flex-1 min-w-0 h-[46px] rounded-[12px] bg-[#EEF4F9] px-[15px] text-[13px] font-semibold text-[#101828] outline-none focus:ring-2 focus:ring-[#155EEF]/20 focus:border-[#155EEF] disabled:opacity-70 transition w-full sm:max-w-[271px] border ${
             form.emailError ? "border-[#D92D20]" : "border-[#ECDFDF]"
@@ -144,7 +150,7 @@ export function OtpInputSection({ form }) {
           </button>
 
           <p className="pr-6 text-[15px] font-medium leading-[22px] text-[#101828]">
-            We've sent a 4-digit verification code to{" "}
+            We&apos;ve sent a {OTP_LENGTH}-digit verification code to{" "}
             {form.email || "your registered e-mail id"}
           </p>
         </div>
@@ -257,8 +263,10 @@ function PasswordInputField({
 
 export function NewPasswordInputSection({ form }) {
   const isInvalid = Boolean(
-    form.newPassword &&
-      validatePassword(form.newPassword) !== ""
+    (form.newPassword &&
+      validatePassword(form.newPassword) !== "") ||
+      (form.passwordError &&
+        form.passwordError !== "Passwords do not match"),
   );
 
   return (
@@ -313,7 +321,7 @@ export function ConfirmPasswordInputSection({ form }) {
         onToggleShow={() =>
           form.setShowConfirmPassword((prev) => !prev)
         }
-        isError={isMismatch}
+        isError={Boolean(displayError)}
       />
 
       {displayError && (

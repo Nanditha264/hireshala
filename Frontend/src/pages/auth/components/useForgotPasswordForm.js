@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 import {
   ForotPasswordHandler,
@@ -8,6 +8,12 @@ import {
 
 export const OTP_LENGTH = 6;
 export const RESEND_SECONDS = 60;
+
+export const getApiErrorMessage = (response, fallback) =>
+  response?.data?.message ||
+  response?.message ||
+  response?.error?.message ||
+  fallback;
 
 export const formatTime = (totalSeconds) => {
   const m = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
@@ -141,9 +147,33 @@ export const getNextOtpData = (otpArray, index, rawValue) => {
   };
 };
 
+const GOOGLE_AUTH_EXPLANATION =
+  "This account uses Google Sign-In and does not have a password. Please log in using Continue with Google.";
+
+const FORGOT_PASSWORD_ERROR_TOAST_ID = "forgot-password-error";
+
+const formatPasswordResetError = (response, fallback) => {
+  const rawMessage = getApiErrorMessage(response, fallback);
+  const isGoogleError =
+    response?.error?.code === "GOOGLE_AUTH_USER" ||
+    /google/i.test(rawMessage);
+
+  if (
+    isGoogleError &&
+    !/(continue with google|google sign-in)/i.test(rawMessage)
+  ) {
+    return rawMessage === fallback
+      ? GOOGLE_AUTH_EXPLANATION
+      : `${rawMessage.replace(/\.$/, "")}. Please log in using Continue with Google.`;
+  }
+
+  return rawMessage;
+};
+
 export function useForgotPasswordForm({
   onSubmitSuccess,
   showPopupOnSend,
+  portal,
 }) {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -220,6 +250,63 @@ export function useForgotPasswordForm({
     resendSecondsLeft,
   ]);
 
+  const handleVerifyEmail = useCallback(
+    async (overrideOtp) => {
+      const rawCode =
+        typeof overrideOtp === "string" ? overrideOtp : otp.join("");
+
+      const code = rawCode.trim();
+
+      if (!email.trim()) {
+        toast.error("Please enter your registered email address");
+        return;
+      }
+
+      if (code.length !== OTP_LENGTH) {
+        toast.error(`Please enter all ${OTP_LENGTH} digits of the OTP`);
+        return;
+      }
+
+      if (isVerifyingOtp || emailVerified) {
+        return;
+      }
+
+      setIsVerifyingOtp(true);
+
+      try {
+        const response = await VerifyPasswordHandler(
+          email.trim(),
+          code,
+          portal,
+        );
+
+        if (response.success) {
+          setEmailVerified(true);
+
+          toast.success(
+            response.data?.message || "Email verified successfully",
+          );
+        } else {
+          const errorMessage = formatPasswordResetError(
+            response,
+            "OTP verification failed",
+          );
+
+          toast.error(errorMessage, { id: FORGOT_PASSWORD_ERROR_TOAST_ID });
+        }
+      } catch (error_) {
+        toast.error(
+          error_?.response?.data?.message ||
+            "Failed to verify OTP. Please try again.",
+          { id: FORGOT_PASSWORD_ERROR_TOAST_ID },
+        );
+      } finally {
+        setIsVerifyingOtp(false);
+      }
+    },
+    [email, emailVerified, isVerifyingOtp, otp, portal],
+  );
+
   // Auto-verify OTP when all digits are filled
   useEffect(() => {
     const otpCode = otp.join("");
@@ -241,6 +328,7 @@ export function useForgotPasswordForm({
     emailVerified,
     isVerifyingOtp,
     email,
+    handleVerifyEmail,
   ]);
 
   const handleSendOtp = async () => {
@@ -251,7 +339,6 @@ export function useForgotPasswordForm({
 
     if (result.error) {
       setEmailError(result.error);
-      toast.error(result.error);
       return;
     }
 
@@ -260,6 +347,7 @@ export function useForgotPasswordForm({
     try {
       const response = await ForotPasswordHandler(
         email.trim(),
+        portal,
       );
 
       if (response.success) {
@@ -280,20 +368,19 @@ export function useForgotPasswordForm({
           otpRefs.current[0]?.focus();
         }, 100);
       } else {
-        const errorMessage =
-          response.data?.message ||
-          response.message ||
-          "Failed to send OTP";
+        const errorMessage = formatPasswordResetError(
+          response,
+          "Failed to send OTP",
+        );
 
         setEmailError(errorMessage);
-        toast.error(errorMessage);
       }
     } catch (error_) {
       const errorMessage =
+        error_?.response?.data?.message ||
         "Failed to send OTP. Please try again.";
 
       setEmailError(errorMessage);
-      toast.error(errorMessage);
     } finally {
       setIsSendingOtp(false);
     }
@@ -312,9 +399,12 @@ export function useForgotPasswordForm({
     try {
       const response = await ForotPasswordHandler(
         email.trim(),
+        portal,
       );
 
       if (response.success) {
+        setOtp(new Array(OTP_LENGTH).fill(""));
+        lastAttemptedOtpRef.current = "";
         setResendSecondsLeft(RESEND_SECONDS);
 
         if (showPopupOnSend) {
@@ -326,16 +416,18 @@ export function useForgotPasswordForm({
             "OTP resent successfully",
         );
       } else {
-        const errorMessage =
-          response.data?.message ||
-          response.message ||
-          "Failed to resend OTP";
+        const errorMessage = formatPasswordResetError(
+          response,
+          "Failed to resend OTP",
+        );
 
-        toast.error(errorMessage);
+        toast.error(errorMessage, { id: FORGOT_PASSWORD_ERROR_TOAST_ID });
       }
     } catch (error_) {
       toast.error(
-        "Failed to resend OTP. Please try again.",
+        error_?.response?.data?.message ||
+          "Failed to resend OTP. Please try again.",
+        { id: FORGOT_PASSWORD_ERROR_TOAST_ID },
       );
     } finally {
       setIsSendingOtp(false);
@@ -437,67 +529,6 @@ export function useForgotPasswordForm({
     otpRefs.current[targetFocus]?.focus();
   };
 
-  const handleVerifyEmail = async (overrideOtp) => {
-    const rawCode =
-      typeof overrideOtp === "string"
-        ? overrideOtp
-        : otp.join("");
-
-    const code = rawCode.trim();
-
-    if (!email.trim()) {
-      toast.error(
-        "Please enter your registered email address",
-      );
-      return;
-    }
-
-    if (code.length !== OTP_LENGTH) {
-      toast.error(
-        `Please enter all ${OTP_LENGTH} digits of the OTP`,
-      );
-      return;
-    }
-
-    if (
-      isVerifyingOtp ||
-      emailVerified
-    ) {
-      return;
-    }
-
-    setIsVerifyingOtp(true);
-
-    try {
-      const response =
-        await VerifyPasswordHandler(
-          email.trim(),
-          code,
-        );
-
-      if (response.success) {
-        setEmailVerified(true);
-
-        toast.success(
-          response.data?.message ||
-            "Email verified successfully",
-        );
-      } else {
-        const errorMessage =
-          response.data?.message ||
-          "OTP verification failed";
-
-        toast.error(errorMessage);
-      }
-    } catch (error_) {
-      toast.error(
-        "Failed to verify OTP. Please try again.",
-      );
-    } finally {
-      setIsVerifyingOtp(false);
-    }
-  };
-
   const handleUpdatePassword = async (e) => {
     if (e?.preventDefault) {
       e.preventDefault();
@@ -511,7 +542,6 @@ export function useForgotPasswordForm({
 
     if (error) {
       setPasswordError(error);
-      toast.error(error);
       return;
     }
 
@@ -527,6 +557,7 @@ export function useForgotPasswordForm({
           email.trim(),
           newPassword,
           confirmPassword,
+          portal,
         );
 
       if (response.success) {
@@ -542,19 +573,19 @@ export function useForgotPasswordForm({
           newPassword,
         });
       } else {
-        const errorMessage =
-          response.data?.message ||
-          "Failed to reset password";
+        const errorMessage = formatPasswordResetError(
+          response,
+          "Failed to reset password",
+        );
 
         setPasswordError(errorMessage);
-        toast.error(errorMessage);
       }
     } catch (error_) {
       const errorMessage =
+        error_?.response?.data?.message ||
         "Failed to reset password. Please try again.";
 
       setPasswordError(errorMessage);
-      toast.error(errorMessage);
     } finally {
       setIsUpdatingPassword(false);
     }

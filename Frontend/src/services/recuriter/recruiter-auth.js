@@ -6,6 +6,10 @@ import {
 } from "../../utils/helper/storageHelper";
 import PrivateApi from "../../utils/privateApi";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
+import {
+  extractJwtUserRole,
+  loginWithCredentials,
+} from "../constants/constantServices";
 
 async function recruiterSignup({
   firstName,
@@ -34,38 +38,14 @@ async function recruiterSignup({
   }
 }
 
-// Helper to extract user role from API response or JWT
-function extractUserRole(responseData, token) {
-  let role = responseData?.data?.user?.role || responseData?.data?.role;
-
-  if (!role && token) {
-    try {
-      const parts = token.split(".");
-      if (parts.length === 3) {
-        const payload = JSON.parse(
-          atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))
-        );
-        role = payload?.role || payload?.userRole;
-      }
-    } catch {
-      // Ignore decoding failure
-    }
-  }
-
-  return role ? String(role).toLowerCase() : "";
-}
-
 // Login
 async function recruiterLogin({ email, password }) {
   try {
-    const response = await API.post("/auth/login", {
-      email,
-      password,
-    });
+    const response = await loginWithCredentials({ email, password });
 
     if (response.data?.data?.accessToken) {
       const token = response.data.data.accessToken;
-      const detectedRole = extractUserRole(response.data, token);
+      const detectedRole = extractJwtUserRole(response.data, token);
 
       const isAllowedRecruiterRole =
         detectedRole === "" ||
@@ -160,113 +140,6 @@ async function recruiterLogin({ email, password }) {
   }
 }
 
-async function sendOtpHandler(email, purpose) {
-  try {
-    const response = await API.post("/auth/send-otp", {
-      email: email.trim().toLowerCase(),
-      purpose,
-    });
-
-    return ApiResponseMessage.success({
-      message: response.data?.message || "OTP sent successfully",
-    });
-  } catch (err) {
-    console.error("sendOtpHandler Error:", err);
-    return ApiResponseMessage.err(err);
-  }
-}
-
-async function verifyOtpHandler(email, otp, purpose) {
-  try {
-    const response = await API.post("/auth/verify-otp", {
-      email: email.trim().toLowerCase(),
-      otp,
-      purpose,
-    });
-
-    return ApiResponseMessage.success({
-      message: response.data?.message || "OTP verified successfully",
-    });
-  } catch (error) {
-    console.error("verifyOtpHandler Error:", error);
-    return ApiResponseMessage.err(error);
-  }
-}
-
-async function logoutHandler() {
-  try {
-    await PrivateApi.post("/auth/logout");
-  } catch (error) {
-    console.error("Logout API error:", error);
-  } finally {
-    clearAuthStorage();
-  }
-}
-
-async function ForotPasswordHandler(email) {
-  try {
-    const response = await API.post("/auth/forgot-password", {
-      email,
-    });
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
-  }
-}
-
-async function VerifyPasswordHandler(email, otp) {
-  try {
-    const response = await API.post("/auth/verify-reset-otp", {
-      email,
-      otp,
-    });
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
-  }
-}
-
-async function resetPasswordHandler(email, newPassword, confirmPassword) {
-  try {
-    const response = await API.post("/auth/reset-password", {
-      email,
-      newPassword,
-      confirmPassword,
-    });
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
-  }
-}
-
-async function changePasswordHandler(
-  currentPassword,
-  newPassword,
-  confirmPassword
-) {
-  try {
-    const response = await API.patch("/auth/change-password", {
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    });
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
-  }
-}
-
-async function changeEmailHandler(newEmail) {
-  try {
-    const response = await API.patch("/auth/change-email", {
-      newEmail,
-    });
-    return ApiResponseMessage.success(response.data);
-  } catch (er) {
-    return ApiResponseMessage.err(er);
-  }
-}
-
 /**
  * Public directory of verified companies for the signup autocomplete.
  */
@@ -280,9 +153,6 @@ async function getCompanyDirectory(params = {}) {
 }
 
 export {
-  getCompanyDirectory,
-  recruiterSignup,
-  recruiterLogin,
   changeEmailHandler,
   sendOtpHandler,
   changePasswordHandler,
@@ -291,6 +161,8 @@ export {
   logoutHandler,
   verifyOtpHandler,
   VerifyPasswordHandler,
-};
+} from "../constants/constantServices";
+
+export { getCompanyDirectory, recruiterSignup, recruiterLogin };
 
 export default recruiterSignup;

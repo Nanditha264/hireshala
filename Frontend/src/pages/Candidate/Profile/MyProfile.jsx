@@ -9,10 +9,12 @@ import ResumeSection from "./components/ResumeSection";
 
 import { getCandidateProfile } from "../../../services/candidate/candidateServices";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
+import CandidateUpdateEmailModal from "../../auth/UpdateEmail/CandidateUpdateEmailModal";
 
 const MyProfile = () => {
   const [profileData, setProfileData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -67,13 +69,27 @@ const MyProfile = () => {
         <ProfileHeader profileData={profileData} />
 
         <div className="space-y-3 sm:space-y-6 mt-2.5 sm:mt-4 w-full">
-          <PersonalInformation profileData={profileData} />
+          <PersonalInformation
+            profileData={profileData}
+            onEditEmail={() => setIsEmailModalOpen(true)}
+          />
           <AcademicDetails profileData={profileData} />
           <ProfessionalSummary profileData={profileData} />
           <CareerPreferences profileData={profileData} />
           <ResumeSection profileData={profileData} />
         </div>
       </div>
+
+      <CandidateUpdateEmailModal
+        isOpen={isEmailModalOpen}
+        onClose={() => setIsEmailModalOpen(false)}
+        currentUserEmail={profileData?.email}
+        onEmailUpdated={(normalizedEmail) => {
+          setProfileData((prev) =>
+            prev ? { ...prev, email: normalizedEmail } : prev,
+          );
+        }}
+      />
     </div>
   );
 };

@@ -73,10 +73,15 @@ export default function PremiumOpportunities() {
       setLoading(true);
       setError(null);
       try {
+        const isAllType = !typeFilter || typeFilter === "All" || typeFilter === "All Types";
+        const resolvedStatus =
+          !statusFilter || statusFilter === "All" || statusFilter === "All Status"
+            ? "All"
+            : statusFilter;
         const result = await getPremiumOpportunities({
           search: debouncedSearch,
-          type: typeFilter !== "All" ? typeFilter : activeTab,
-          status: statusFilter,
+          type: isAllType ? activeTab : typeFilter,
+          status: resolvedStatus,
           page: currentPage,
           limit: rowsPerPage,
         });

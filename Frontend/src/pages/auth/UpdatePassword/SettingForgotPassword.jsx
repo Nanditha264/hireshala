@@ -5,7 +5,7 @@ import ForgotPasswordModalContent from "../components/ForgotPasswordModalContent
 
 const SETTINGS_ROUTE = "/candidate/settings";
 
-export default function SettingForgotPassword({ onClose }) {
+export default function SettingForgotPassword({ onClose, portal = "candidate" }) {
   const navigate = useNavigate();
 
   const handleSubmitSuccess = () => {
@@ -20,6 +20,7 @@ export default function SettingForgotPassword({ onClose }) {
       illustrationSrc={ForgotPasswordIllustration}
       useGradientLeft={true}
       showPopupOnSend={true}
+      portal={portal}
     />
   );
 }

@@ -17,8 +17,13 @@ export default function ForgotPasswordModalContent({
   illustrationBg = "#EEF2FF",
   useGradientLeft = false,
   showPopupOnSend = false,
+  portal,
 }) {
-  const form = useForgotPasswordForm({ onSubmitSuccess, showPopupOnSend });
+  const form = useForgotPasswordForm({
+    onSubmitSuccess,
+    showPopupOnSend,
+    portal,
+  });
 
   const handleOverlayKeyDown = (e) => {
     if (["Escape", "Enter", " "].includes(e.key)) {

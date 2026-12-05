@@ -7,6 +7,7 @@ import doodleGirl from "../../../assets/images/Doodle girl.svg";
 import LeftPanel from "../CandidateLogin/components/LeftPanel";
 import { sendOtpHandler, verifyOtpHandler } from "../../../services/constants/constantServices";
 import { candidateLogin, candidateSignup } from "../../../services/candidate/candidate-auth/candidate-authentication";
+import { clearFormPersistenceStorage } from "../../../utils/helper/storageHelper";
 
 
 const OTP_LENGTH = 6;
@@ -48,7 +49,9 @@ export default function CandidateVerification() {
 
   const params = new URLSearchParams(location.search);
   const emailFromQuery = params.get("email") || "";
-  const email = location?.state?.email || emailFromQuery || "abc@gmail.com";
+  const email = (location?.state?.email || emailFromQuery || "abc@gmail.com")
+    .trim()
+    .toLowerCase();
 
   const [otp, setOtp] = useState(new Array(OTP_LENGTH).fill(""));
   const inputRefs = useRef([]);
@@ -221,10 +224,14 @@ export default function CandidateVerification() {
           if (signupResult.success) {
             console.log("✅ [CANDIDATE VERIFICATION] Account created successfully!");
 
+            // Ensure onboarding drafts from any prior account do not bleed into the new profile
+            clearFormPersistenceStorage();
+
             // Establish authenticated session only when registering in this signup page session
             const loginResult = await candidateLogin({
               email: signupData.email,
               password: signupData.password,
+              preserveUnrelatedAuthStorage: true,
             });
 
             // Clear temporary data

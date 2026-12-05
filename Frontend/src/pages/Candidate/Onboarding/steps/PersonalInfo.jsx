@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import Header from "../Components/Header";
@@ -7,16 +7,26 @@ import BasicDetails from "../Components/BasicDetails";
 import CurrentAddress from "../Components/CurrentAddress";
 import PermanentAddress from "../Components/PermanentAddress";
 import SaveAndContinue from "../Components/SaveAndContinue";
+import CandidateUpdateEmailModal from "../../../auth/UpdateEmail/CandidateUpdateEmailModal";
 import { updateCandidatePersonal, getCandidateProfile } from "../../../../services/candidate/candidateServices.js";
 import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
+import {
+  INDIAN_PIN_REGEX,
+  lookupIndianPincode,
+  mapBackendFieldErrors,
+  resolveIndianStateOption,
+  validateAddressPincodeMatch,
+  validatePinMatchesStatePrefix,
+} from "../utils/pincodeValidation";
 
 // ================= VALIDATION HELPERS =================
 const NAME_REGEX = /^[a-zA-Z\s'-]+$/;
 const CITY_REGEX = /^[a-zA-Z\s'-]+$/;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
-const PIN_REGEX = /^\d{6}$/;
+const PIN_REGEX = INDIAN_PIN_REGEX;
+const PIN_LOOKUP_DEBOUNCE_MS = 300;
 
 // Only these domain endings are accepted. Any provider is fine
 // (gmail, yahoo, a company domain) as long as it ends in one of these.
@@ -117,10 +127,26 @@ const validateCity = (value) => {
   return "";
 };
 
-const validatePin = (value) => {
+const validatePin = (value, state = "") => {
   if (!value.trim()) return "Pin Code is required";
-  if (!PIN_REGEX.test(value)) return "Pin Code must be exactly 6 digits";
-  return "";
+  if (!/^\d{6}$/.test(value)) return "Pin Code must be exactly 6 digits";
+  if (!PIN_REGEX.test(value)) return "Enter a valid 6-digit Pin Code";
+  return validatePinMatchesStatePrefix(state, value);
+};
+
+const getAddressKeys = (section) => ({
+  stateKey: `${section}State`,
+  cityKey: `${section}City`,
+  pinKey: `${section}Pin`,
+});
+
+const scrollToFirstError = (errorMap) => {
+  const firstKey = Object.keys(errorMap)[0];
+  const firstErrorField = firstKey ? document.getElementById(firstKey) : null;
+  if (firstErrorField) {
+    firstErrorField.scrollIntoView({ behavior: "smooth", block: "center" });
+    firstErrorField.focus({ preventScroll: true });
+  }
 };
 
 function PersonalInfo() {
@@ -149,7 +175,11 @@ function PersonalInfo() {
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const navigate = useNavigate();
+  const latestFormDataRef = useRef(formData);
+  const activeLookupSeqRef = useRef({ current: 0, permanent: 0 });
+  const debounceTimersRef = useRef({ current: null, permanent: null });
 
   useEffect(() => {
     let isMounted = true;
@@ -206,22 +236,18 @@ function PersonalInfo() {
       }
     };
 
-    const signup = getSignupInfo();
-    setFormData((prev) => ({
-      ...prev,
-      firstName: signup.first || prev.firstName,
-      lastName: signup.last || prev.lastName,
-      email: signup.email || prev.email,
-    }));
-
+    const timers = debounceTimersRef.current;
     loadProfileData();
 
     return () => {
       isMounted = false;
+      clearTimeout(timers.current);
+      clearTimeout(timers.permanent);
     };
   }, []);
 
   useEffect(() => {
+    latestFormDataRef.current = formData;
     try {
       formDataStorage.save(STORAGE_KEY, formData);
     } catch (e) {
@@ -247,20 +273,108 @@ function PersonalInfo() {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  // Verifies Pin Code against State & City via backend lookup, auto-populates empty fields, and updates errors
+  const verifyAddressPin = async (section, dataSnapshot) => {
+    const { stateKey, cityKey, pinKey } = getAddressKeys(section);
+    const pin = dataSnapshot[pinKey] || "";
+    if (!/^\d{6}$/.test(pin)) return "";
+    if (!PIN_REGEX.test(pin)) {
+      const formatError = "Enter a valid 6-digit Pin Code";
+      setErrors((prev) => ({
+        ...prev,
+        [pinKey]: formatError,
+        ...(section === "current" && dataSnapshot.sameAsCurrent
+          ? { permanentPin: formatError }
+          : {}),
+      }));
+      return formatError;
+    }
+
+    const prefixError = validatePinMatchesStatePrefix(dataSnapshot[stateKey], pin);
+    if (prefixError) {
+      setErrors((prev) => ({
+        ...prev,
+        [pinKey]: prefixError,
+        ...(section === "current" && dataSnapshot.sameAsCurrent
+          ? { permanentPin: prefixError }
+          : {}),
+      }));
+      return prefixError;
+    }
+
+    const seq = ++activeLookupSeqRef.current[section];
+    const lookupResult = await lookupIndianPincode(pin);
+    if (seq !== activeLookupSeqRef.current[section]) return "";
+
+    const currentData = latestFormDataRef.current;
+    if (currentData[pinKey] !== pin) return "";
+
+    let effectiveState = currentData[stateKey];
+    let effectiveCity = currentData[cityKey];
+
+    // Auto-populate State/City from resolved PIN data only when empty, so mismatched edits stay flagged
+    if (lookupResult.status === "valid") {
+      const resolvedState = resolveIndianStateOption(lookupResult.state);
+      const suggestedCity = lookupResult.cities?.[0] || lookupResult.districts?.[0] || "";
+      const nextState = effectiveState || resolvedState;
+      const nextCity = effectiveCity || suggestedCity;
+
+      if (nextState !== effectiveState || nextCity !== effectiveCity) {
+        effectiveState = nextState;
+        effectiveCity = nextCity;
+        setFormData((prev) => {
+          const next = { ...prev, [stateKey]: nextState, [cityKey]: nextCity };
+          if (section === "current" && prev.sameAsCurrent) {
+            next.permanentState = nextState;
+            next.permanentCity = nextCity;
+          }
+          return next;
+        });
+      }
+    }
+
+    const matchError = validateAddressPincodeMatch({
+      state: effectiveState,
+      city: effectiveCity,
+      pin,
+      lookupResult,
+    });
+
+    setErrors((prev) => ({
+      ...prev,
+      [pinKey]: matchError,
+      ...(section === "current" && currentData.sameAsCurrent
+        ? { permanentPin: matchError }
+        : {}),
+    }));
+    return matchError;
+  };
+
+  const schedulePinVerification = (section, dataSnapshot) => {
+    clearTimeout(debounceTimersRef.current[section]);
+    debounceTimersRef.current[section] = setTimeout(() => {
+      void verifyAddressPin(section, dataSnapshot);
+    }, PIN_LOOKUP_DEBOUNCE_MS);
+  };
+
   // Current / Permanent City — letters only, mirrors when "same as current"
   const handleCityChange = (name, value) => {
     const cityLettersOnly = value.replace(/[^a-zA-Z\s'-]/g, "").slice(0, 30);
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: cityLettersOnly };
-      if (prev.sameAsCurrent && name === "currentCity") {
-        updated.permanentCity = cityLettersOnly;
-      }
-      return updated;
-    });
-    // Clear the mirrored field's error too — its value just changed as well
+    const updated = { ...formData, [name]: cityLettersOnly };
+    if (formData.sameAsCurrent && name === "currentCity") {
+      updated.permanentCity = cityLettersOnly;
+    }
+    latestFormDataRef.current = updated;
+    setFormData(updated);
+
     const mirrors =
       formData.sameAsCurrent && name === "currentCity" ? ["permanentCity"] : [];
     clearFieldErrors(name, mirrors);
+
+    const section = name === "currentCity" ? "current" : "permanent";
+    if (PIN_REGEX.test(updated[`${section}Pin`])) {
+      void verifyAddressPin(section, updated);
+    }
   };
 
   // Phone numbers and pin codes — digits only, capped per field
@@ -268,16 +382,15 @@ function PersonalInfo() {
     const digitsOnly = value
       .replace(/\D/g, "")
       .slice(0, DIGIT_ONLY_FIELDS[name]);
-    setFormData((prev) => {
-      const updated = { ...prev, [name]: digitsOnly };
-      if (prev.sameAsContact && name === "contactNumber") {
-        updated.whatsappNumber = digitsOnly;
-      }
-      if (prev.sameAsCurrent && name === "currentPin") {
-        updated.permanentPin = digitsOnly;
-      }
-      return updated;
-    });
+    const updated = { ...formData, [name]: digitsOnly };
+    if (formData.sameAsContact && name === "contactNumber") {
+      updated.whatsappNumber = digitsOnly;
+    }
+    if (formData.sameAsCurrent && name === "currentPin") {
+      updated.permanentPin = digitsOnly;
+    }
+    latestFormDataRef.current = updated;
+    setFormData(updated);
 
     const mirrors = [];
     if (formData.sameAsContact && name === "contactNumber")
@@ -285,44 +398,55 @@ function PersonalInfo() {
     if (formData.sameAsCurrent && name === "currentPin")
       mirrors.push("permanentPin");
     clearFieldErrors(name, mirrors);
+
+    if (name === "currentPin" || name === "permanentPin") {
+      const section = name === "currentPin" ? "current" : "permanent";
+      clearTimeout(debounceTimersRef.current[section]);
+      if (/^\d{6}$/.test(digitsOnly)) {
+        schedulePinVerification(section, updated);
+      }
+    }
   };
 
   // "Same as Current Address" — copies all four fields across
   const handleSameAsCurrentChange = (checked) => {
-    setFormData((prev) => ({
-      ...prev,
+    const updated = {
+      ...formData,
       sameAsCurrent: checked,
-      permanentState: checked ? prev.currentState : "",
-      permanentCity: checked ? prev.currentCity : "",
-      permanentPin: checked ? prev.currentPin : "",
-      permanentAddress: checked ? prev.currentAddress : "",
-    }));
-    // Ticking the box fills the permanent fields, so drop their errors
+      permanentState: checked ? formData.currentState : "",
+      permanentCity: checked ? formData.currentCity : "",
+      permanentPin: checked ? formData.currentPin : "",
+      permanentAddress: checked ? formData.currentAddress : "",
+    };
+    latestFormDataRef.current = updated;
+    setFormData(updated);
     if (checked) {
       setErrors((prev) => ({
         ...prev,
         permanentState: "",
         permanentCity: "",
-        permanentPin: "",
+        permanentPin: prev.currentPin || "",
         permanentAddress: "",
       }));
+      if (PIN_REGEX.test(updated.currentPin)) {
+        void verifyAddressPin("current", updated);
+      }
     }
   };
 
   // Everything else — plain text, selects and checkboxes
   const handleGenericChange = (name, value, type, checked) => {
-    setFormData((prev) => {
-      const updated = {
-        ...prev,
-        [name]: type === "checkbox" ? checked : value,
-      };
-      if (prev.sameAsCurrent) {
-        if (name === "currentState") updated.permanentState = value;
-        if (name === "currentCity") updated.permanentCity = value;
-        if (name === "currentAddress") updated.permanentAddress = value;
-      }
-      return updated;
-    });
+    const updated = {
+      ...formData,
+      [name]: type === "checkbox" ? checked : value,
+    };
+    if (formData.sameAsCurrent) {
+      if (name === "currentState") updated.permanentState = value;
+      if (name === "currentCity") updated.permanentCity = value;
+      if (name === "currentAddress") updated.permanentAddress = value;
+    }
+    latestFormDataRef.current = updated;
+    setFormData(updated);
 
     const mirrors = [];
     if (formData.sameAsCurrent) {
@@ -330,6 +454,12 @@ function PersonalInfo() {
       if (name === "currentAddress") mirrors.push("permanentAddress");
     }
     clearFieldErrors(name, mirrors);
+
+    if (name === "currentState" && PIN_REGEX.test(updated.currentPin)) {
+      void verifyAddressPin("current", updated);
+    } else if (name === "permanentState" && PIN_REGEX.test(updated.permanentPin)) {
+      void verifyAddressPin("permanent", updated);
+    }
   };
 
   // Dispatches to the handler that matches the field
@@ -387,7 +517,7 @@ function PersonalInfo() {
 
     assign("currentState", formData.currentState ? "" : "State is required");
     assign("currentCity", validateCity(formData.currentCity));
-    assign("currentPin", validatePin(formData.currentPin));
+    assign("currentPin", validatePin(formData.currentPin, formData.currentState));
     assign(
       "currentAddress",
       formData.currentAddress.trim() ? "" : "Current Address is required",
@@ -398,7 +528,7 @@ function PersonalInfo() {
       formData.permanentState ? "" : "State is required",
     );
     assign("permanentCity", validateCity(formData.permanentCity));
-    assign("permanentPin", validatePin(formData.permanentPin));
+    assign("permanentPin", validatePin(formData.permanentPin, formData.permanentState));
     assign(
       "permanentAddress",
       formData.permanentAddress.trim() ? "" : "Permanent Address is required",
@@ -414,6 +544,30 @@ function PersonalInfo() {
     if (Object.keys(newErrors).length === 0) {
       try {
         setIsLoading(true);
+        clearTimeout(debounceTimersRef.current.current);
+        clearTimeout(debounceTimersRef.current.permanent);
+
+        const [currentPinError, permanentPinError] = await Promise.all([
+          verifyAddressPin("current", formData),
+          formData.sameAsCurrent
+            ? Promise.resolve("")
+            : verifyAddressPin("permanent", formData),
+        ]);
+
+        const pinErrors = {};
+        if (currentPinError) {
+          pinErrors.currentPin = currentPinError;
+          if (formData.sameAsCurrent) pinErrors.permanentPin = currentPinError;
+        }
+        if (!formData.sameAsCurrent && permanentPinError) {
+          pinErrors.permanentPin = permanentPinError;
+        }
+
+        if (Object.keys(pinErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...pinErrors }));
+          scrollToFirstError(pinErrors);
+          return;
+        }
 
         // Prepare data in the format expected by backend
         const personalData = {
@@ -455,12 +609,22 @@ function PersonalInfo() {
           );
           navigate("/academic-credentials");
         } else {
+          const serverErrors = mapBackendFieldErrors(response.fieldErrors);
+          if (Object.keys(serverErrors).length > 0) {
+            setErrors((prev) => ({ ...prev, ...serverErrors }));
+            scrollToFirstError(serverErrors);
+          }
           toast.error(
             response.message || "Failed to update personal information",
           );
         }
       } catch (error) {
         console.error("Error submitting personal info:", error);
+        const serverErrors = mapBackendFieldErrors(error?.response?.data?.errors);
+        if (Object.keys(serverErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...serverErrors }));
+          scrollToFirstError(serverErrors);
+        }
         const errorMessage =
           error?.response?.data?.message ||
           error?.message ||
@@ -473,11 +637,7 @@ function PersonalInfo() {
     }
 
     // On a phone the failing field is often far off screen, so jump to it.
-    const firstErrorField = document.getElementById(Object.keys(newErrors)[0]);
-    if (firstErrorField) {
-      firstErrorField.scrollIntoView({ behavior: "smooth", block: "center" });
-      firstErrorField.focus({ preventScroll: true });
-    }
+    scrollToFirstError(newErrors);
   };
 
   return (
@@ -495,6 +655,7 @@ function PersonalInfo() {
             errors={errors}
             onChange={handleChange}
             onSameAsContactChange={handleSameAsContactChange}
+            onChangeEmailClick={() => setIsEmailModalOpen(true)}
           />
 
           <CurrentAddress
@@ -512,6 +673,20 @@ function PersonalInfo() {
           <SaveAndContinue onClick={handleSubmit} isLoading={isLoading} />
         </div>
       </div>
+
+      <CandidateUpdateEmailModal
+        isOpen={isEmailModalOpen}
+        onClose={() => setIsEmailModalOpen(false)}
+        currentUserEmail={formData.email}
+        onEmailUpdated={(normalizedEmail) => {
+          setFormData((prev) => {
+            const next = { ...prev, email: normalizedEmail };
+            latestFormDataRef.current = next;
+            return next;
+          });
+          setErrors((prev) => ({ ...prev, email: "" }));
+        }}
+      />
     </div>
   );
 }

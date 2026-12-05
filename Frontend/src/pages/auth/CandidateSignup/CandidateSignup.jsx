@@ -17,7 +17,6 @@ import {
   validateName,
   setAuthMeta,
 } from "../utils/authValidators";
-import { candidateSignup } from "../../../services/candidate/candidate-auth/candidate-authentication";
 import { sendOtpHandler } from "../../../services/constants/constantServices";
 import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
@@ -106,11 +105,14 @@ export default function CandidateSignup() {
     }
 
     setIsSubmitting(true);
-    
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedFirstName = firstName.trim();
+    const trimmedLastName = lastName.trim();
+
     try {
       // Step 1: Send OTP before signup
       console.log("🚀 [CANDIDATE SIGNUP] Sending OTP...");
-      const otpResult = await sendOtpHandler(email, "REGISTER");
+      const otpResult = await sendOtpHandler(normalizedEmail, "REGISTER");
 
       if (!otpResult.success) {
         const errorMessage = otpResult.message || "Failed to send verification code";
@@ -129,19 +131,19 @@ export default function CandidateSignup() {
       console.log("✅ [CANDIDATE SIGNUP] OTP sent successfully");
 
       // Store signup info for UI purposes
-      tokenStorage.setCandidateSignupInfo(firstName, lastName, email);
+      tokenStorage.setCandidateSignupInfo(trimmedFirstName, trimmedLastName, normalizedEmail);
 
       // Store complete signup payload for verification page
       sessionStorage.setItem('pendingCandidateSignup', JSON.stringify({
-        firstName,
-        lastName,
-        email,
+        firstName: trimmedFirstName,
+        lastName: trimmedLastName,
+        email: normalizedEmail,
         password,
         confirmPassword,
       }));
       
       toast.success("Verification code sent! Please check your email.");
-      await navigate("/student-signup/verify", { state: { email, fromSignup: true } });
+      await navigate("/student-signup/verify", { state: { email: normalizedEmail, fromSignup: true } });
       
     } catch (error) {
       console.error("❌ [CANDIDATE SIGNUP] Error:", error);
