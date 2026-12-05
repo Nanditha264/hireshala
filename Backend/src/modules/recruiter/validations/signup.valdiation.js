@@ -11,58 +11,8 @@ const emptyStringToUndefined = (value) => {
 
 const COMPANY_NAME_REGEX = /^(?=.*[a-zA-Z])[a-zA-Z0-9\s.,&'’"()\-/+:!#]+$/;
 
-const CORPORATE_EMAIL_REGEX =
+const EMAIL_REGEX =
   /^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
-
-const PERSONAL_EMAIL_DOMAINS = new Set([
-  "gmail.com",
-  "googlemail.com",
-  "yahoo.com",
-  "yahoo.co.in",
-  "yahoo.in",
-  "yahoo.co.uk",
-  "ymail.com",
-  "rocketmail.com",
-  "hotmail.com",
-  "hotmail.co.uk",
-  "hotmail.in",
-  "outlook.com",
-  "outlook.in",
-  "live.com",
-  "live.in",
-  "msn.com",
-  "aol.com",
-  "icloud.com",
-  "me.com",
-  "mac.com",
-  "mail.com",
-  "protonmail.com",
-  "proton.me",
-  "pm.me",
-  "zoho.com",
-  "zohomail.com",
-  "zohomail.in",
-  "yandex.com",
-  "yandex.ru",
-  "rediffmail.com",
-  "gmx.com",
-  "gmx.net",
-  "tutanota.com",
-  "tuta.io",
-  "fastmail.com",
-]);
-
-const isPersonalEmailDomain = (email) => {
-  const domain = email.split("@")[1]?.toLowerCase();
-  if (!domain) return false;
-  if (PERSONAL_EMAIL_DOMAINS.has(domain)) return true;
-  for (const provider of PERSONAL_EMAIL_DOMAINS) {
-    if (domain.endsWith(`.${provider}`)) {
-      return true;
-    }
-  }
-  return false;
-};
 
 export const recruiterSignupSchema = z
   .object({
@@ -104,18 +54,14 @@ export const recruiterSignupSchema = z
     ),
 
     email: z
-      .string({ error: "Corporate email address is required" })
+      .string({ error: "Email address is required" })
       .trim()
       .toLowerCase()
-      .min(1, "Corporate email address is required")
+      .min(1, "Email address is required")
       .max(100, "Email address cannot exceed 100 characters")
-      .refine(
-        (email) =>
-          CORPORATE_EMAIL_REGEX.test(email) && !isPersonalEmailDomain(email),
-        {
-          message: "Please enter a valid corporate email address.",
-        }
-      ),
+      .refine((email) => EMAIL_REGEX.test(email), {
+        message: "Please enter a valid email address.",
+      }),
 
     password: z.string().min(8, "Password must be at least 8 characters"),
 

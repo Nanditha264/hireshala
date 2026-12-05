@@ -60,6 +60,7 @@ test("recruiterSignupSchema accepts valid alphabetic and alphanumeric company na
     "Google",
     "Infosys",
     "Google123",
+    "Acme & Co.",
     "Johnson & Johnson",
     "O'Reilly Media",
     "Acme Inc.",
@@ -73,7 +74,7 @@ test("recruiterSignupSchema accepts valid alphabetic and alphanumeric company na
 });
 
 test("recruiterSignupSchema rejects numeric-only and empty company names", () => {
-  for (const companyName of ["33333", "123456", "99999", "---"]) {
+  for (const companyName of ["12345", "33333", "123456", "99999", "---"]) {
     const result = recruiterSignupSchema.safeParse(
       buildValidPayload({ companyName })
     );
@@ -93,8 +94,14 @@ test("recruiterSignupSchema rejects numeric-only and empty company names", () =>
   }
 });
 
-test("recruiterSignupSchema accepts valid corporate email domains", () => {
+test("recruiterSignupSchema accepts personal and corporate email domains", () => {
   for (const email of [
+    "name@gmail.com",
+    "name@yahoo.com",
+    "name@outlook.com",
+    "name@hotmail.com",
+    "name@icloud.com",
+    "name@proton.me",
     "name@amazon.com",
     "name@google.com",
     "name@microsoft.com",
@@ -109,12 +116,8 @@ test("recruiterSignupSchema accepts valid corporate email domains", () => {
   }
 });
 
-test("recruiterSignupSchema rejects personal email providers and malformed emails", () => {
+test("recruiterSignupSchema rejects malformed email addresses", () => {
   const invalidEmails = [
-    "name@gmail.com",
-    "name@yahoo.com",
-    "name@outlook.com",
-    "name@hotmail.com",
     "33333",
     "123456",
     "name@",
@@ -131,14 +134,14 @@ test("recruiterSignupSchema rejects personal email providers and malformed email
     assert.equal(result.success, false, `Expected ${email} to fail`);
     assert.equal(
       result.error.issues[0].message,
-      "Please enter a valid corporate email address."
+      "Please enter a valid email address."
     );
   }
 });
 
 test("validate middleware returns 400 validation errors for bypassed API requests and passes valid signup", () => {
   const invalidRes = runValidateMiddleware(
-    buildValidPayload({ companyName: "33333", email: "name@gmail.com" })
+    buildValidPayload({ companyName: "12345", email: "name@company" })
   );
 
   assert.equal(invalidRes.nextCalled, false);
@@ -154,20 +157,32 @@ test("validate middleware returns 400 validation errors for bypassed API request
       { field: "companyName", message: "Please enter a valid company name." },
       {
         field: "email",
-        message: "Please enter a valid corporate email address.",
+        message: "Please enter a valid email address.",
       },
     ]
   );
 
-  const validRes = runValidateMiddleware(
+  const validCorporateRes = runValidateMiddleware(
     buildValidPayload({
       companyName: "  Google123  ",
       email: "  Recruiter@Company.ORG  ",
     })
   );
 
-  assert.equal(validRes.nextCalled, true);
-  assert.equal(validRes.statusCode, null);
-  assert.equal(validRes.sanitizedBody.companyName, "Google123");
-  assert.equal(validRes.sanitizedBody.email, "recruiter@company.org");
+  assert.equal(validCorporateRes.nextCalled, true);
+  assert.equal(validCorporateRes.statusCode, null);
+  assert.equal(validCorporateRes.sanitizedBody.companyName, "Google123");
+  assert.equal(validCorporateRes.sanitizedBody.email, "recruiter@company.org");
+
+  const validPersonalRes = runValidateMiddleware(
+    buildValidPayload({
+      companyName: "  Acme & Co.  ",
+      email: "  Name@Gmail.com  ",
+    })
+  );
+
+  assert.equal(validPersonalRes.nextCalled, true);
+  assert.equal(validPersonalRes.statusCode, null);
+  assert.equal(validPersonalRes.sanitizedBody.companyName, "Acme & Co.");
+  assert.equal(validPersonalRes.sanitizedBody.email, "name@gmail.com");
 });
