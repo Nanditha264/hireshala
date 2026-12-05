@@ -560,7 +560,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           {
             aboutText ? (
               <div className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal whitespace-pre-line">
-                {/<[a-z][\s\S]*>/i.test(aboutText) ? (
+                {/<[a-z][^>]*>/i.test(aboutText) ? (
                   <div
                     className="[&_p]:mb-2.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5"
                     dangerouslySetInnerHTML={{ __html: aboutText }}
@@ -755,7 +755,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           item.additionalCompensation && (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
               <h3 className="font-bold text-base text-slate-900 mb-2">Additional Compensation</h3>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalCompensation)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalCompensation)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalCompensation }}
@@ -772,7 +772,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           item.additionalEmployeeBenefits && (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
               <h3 className="font-bold text-base text-slate-900 mb-2">Additional Employee Benefits</h3>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalEmployeeBenefits)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalEmployeeBenefits)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalEmployeeBenefits }}
@@ -792,7 +792,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <Info className="w-4 h-4 text-[#0046BD]" />
                 <h3 className="font-bold text-base text-slate-900">Additional Information</h3>
               </div>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalInfo)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalInfo)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalInfo }}
