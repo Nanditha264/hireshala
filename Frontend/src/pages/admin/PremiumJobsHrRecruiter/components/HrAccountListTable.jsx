@@ -176,7 +176,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
 
       {/* Table Content */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[960px]">
+        <table aria-label="HR Account List" className="w-full text-left border-collapse min-w-[1060px]">
           <thead>
             <tr className="bg-[#FAFBFD] border-b border-slate-200/70 text-[11px] font-medium text-slate-400 select-none">
               <th className="w-10 px-3 py-3 text-center">
@@ -191,7 +191,8 @@ const HrAccountListTable = memo(function HrAccountListTable({
                   className="w-4 h-4 rounded border-slate-300 text-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/20 cursor-pointer accent-[#005DF6]"
                 />
               </th>
-              <th className="px-3 py-3">HR Name / ID</th>
+              <th className="px-3 py-3 whitespace-nowrap">ID</th>
+              <th className="px-3 py-3 whitespace-nowrap">HR Name</th>
               <th className="px-3 py-3">Email ID</th>
               <th className="px-3 py-3">Mobile No.</th>
               <th className="px-3 py-3 text-center">Today</th>
@@ -205,7 +206,7 @@ const HrAccountListTable = memo(function HrAccountListTable({
           <tbody className="divide-y divide-slate-100 text-[11px] text-slate-600">
             {paginatedAccounts.length === 0 ? (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-slate-400 font-normal text-xs">
+                <td colSpan={11} className="py-12 text-center text-slate-400 font-normal text-xs">
                   No HR accounts found matching your search.
                 </td>
               </tr>
@@ -230,16 +231,14 @@ const HrAccountListTable = memo(function HrAccountListTable({
                       />
                     </td>
 
-                    {/* Name + ID */}
-                    <td className="px-3 py-2.5 whitespace-nowrap">
-                      <div>
-                        <span className="font-normal text-slate-700 block leading-snug">
-                          {hr.name}
-                        </span>
-                        <span className="text-[10px] text-blue-600 font-normal block leading-tight">
-                          {hr.hrId}
-                        </span>
-                      </div>
+                    {/* ID */}
+                    <td className="px-3 py-2.5 text-blue-600 font-normal whitespace-nowrap">
+                      {hr.hrId}
+                    </td>
+
+                    {/* HR Name */}
+                    <td className="px-3 py-2.5 text-slate-700 font-normal whitespace-nowrap">
+                      {hr.name}
                     </td>
 
                     {/* Email */}

@@ -268,8 +268,8 @@ export default function ManagedHiring() {
     (dataToExport = hrAccounts) => {
       try {
         const headers = [
-          "HR ID",
-          "Name",
+          "ID",
+          "HR Name",
           "Email",
           "Mobile",
           "Status",

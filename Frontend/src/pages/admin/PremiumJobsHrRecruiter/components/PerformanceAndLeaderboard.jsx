@@ -1,5 +1,65 @@
 import { memo, useState, useMemo } from "react";
 import { Star, Info } from "lucide-react";
+import CommonPagination from "../../../../components/admin/common/CommonPagination";
+
+const LEADERBOARD_PAGE_SIZE = 5;
+
+const paginateItems = (items, page) => {
+  const totalItems = items.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / LEADERBOARD_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const startIndex = (safePage - 1) * LEADERBOARD_PAGE_SIZE;
+  return {
+    totalItems,
+    totalPages,
+    safePage,
+    startIndex,
+    pageItems: items.slice(startIndex, startIndex + LEADERBOARD_PAGE_SIZE),
+  };
+};
+
+function LeaderboardPagination({ pagination, onPageChange }) {
+  if (pagination.totalItems === 0) return null;
+  return (
+    <CommonPagination
+      currentPage={pagination.safePage}
+      totalPages={pagination.totalPages}
+      totalItems={pagination.totalItems}
+      rowsPerPage={LEADERBOARD_PAGE_SIZE}
+      onPageChange={onPageChange}
+      showPageSize={false}
+      compact
+      itemLabel="HRs"
+      className="mt-4 !px-0 !pb-0 pt-3 border-t border-slate-100"
+    />
+  );
+}
+
+const PERIOD_OPTIONS = ["Today", "This month", "This year", "All time"];
+
+function PeriodFilterPills({ activePeriod, onSelect }) {
+  return (
+    <div className="flex items-center gap-1.5 mt-3.5">
+      {PERIOD_OPTIONS.map((p) => {
+        const isActive = activePeriod === p;
+        return (
+          <button
+            key={p}
+            type="button"
+            onClick={() => onSelect(p)}
+            className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
+              isActive
+                ? "bg-blue-50/80 text-[#005DF6] font-medium"
+                : "text-slate-500 hover:text-slate-700 font-normal"
+            }`}
+          >
+            {p}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
   hrAccounts = [],
@@ -7,9 +67,11 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
 }) {
   // Independent period states for each card
   const [leaderboardPeriod, setLeaderboardPeriod] = useState("This month");
+  const [leaderboardPage, setLeaderboardPage] = useState(1);
   const [summaryPeriod, setSummaryPeriod] = useState("This month");
   const [categoryPeriod, setCategoryPeriod] = useState("This month");
   const [rankingPeriod, setRankingPeriod] = useState("All time");
+  const [rankingPage, setRankingPage] = useState(1);
 
   // Dynamic helper to compute metrics from real hrAccounts and paidActivity
   const getPeriodData = useMemo(() => {
@@ -154,6 +216,16 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
     return Math.max(...leaderboardData.leaderboardHrs.map((h) => h.apps), 1);
   }, [leaderboardData.leaderboardHrs]);
 
+  const leaderboardPagination = useMemo(
+    () => paginateItems(leaderboardData.leaderboardHrs, leaderboardPage),
+    [leaderboardData.leaderboardHrs, leaderboardPage]
+  );
+
+  const rankingPagination = useMemo(
+    () => paginateItems(rankingData.leaderboardHrs, rankingPage),
+    [rankingData.leaderboardHrs, rankingPage]
+  );
+
   return (
     <div className="space-y-4 font-['Inter',sans-serif]">
       {/* Row 1: 1 No. pe "HR Performance & Leaderboard" aur Saath me "Selected Period Summary" */}
@@ -175,30 +247,18 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
               </span>
             </div>
 
-            {/* Time filter pills matching reference */}
-            <div className="flex items-center gap-1.5 mt-3.5">
-              {["Today", "This month", "This year", "All time"].map((p) => {
-                const isActive = leaderboardPeriod === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setLeaderboardPeriod(p)}
-                    className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-blue-50/80 text-[#005DF6] font-medium"
-                        : "text-slate-500 hover:text-slate-700 font-normal"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
+            <PeriodFilterPills
+              activePeriod={leaderboardPeriod}
+              onSelect={(p) => {
+                setLeaderboardPeriod(p);
+                setLeaderboardPage(1);
+              }}
+            />
 
             {/* Leaderboard rows with progress bars */}
             <div className="mt-4 space-y-3">
-              {leaderboardData.leaderboardHrs.map((hr, idx) => {
+              {leaderboardPagination.pageItems.map((hr, idx) => {
+                const globalRank = leaderboardPagination.startIndex + idx;
                 const pct =
                   maxLeaderboardApps > 0
                     ? Math.round((hr.apps / maxLeaderboardApps) * 100)
@@ -209,11 +269,11 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
                     className="flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="w-28 shrink-0 flex items-center gap-1.5">
-                      <span className="w-4 font-medium text-slate-400">
-                        {idx === 0 ? (
+                      <span className="min-w-5 font-medium text-slate-400">
+                        {globalRank === 0 ? (
                           <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 inline" />
                         ) : (
-                          idx + 1
+                          globalRank + 1
                         )}
                       </span>
                       <div className="min-w-0">
@@ -243,6 +303,10 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
                 );
               })}
             </div>
+            <LeaderboardPagination
+              pagination={leaderboardPagination}
+              onPageChange={setLeaderboardPage}
+            />
           </div>
 
           {/* Dynamic Alert Banner */}
@@ -268,26 +332,7 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
               </span>
             </div>
 
-            {/* Time filter pills */}
-            <div className="flex items-center gap-1.5 mt-3.5">
-              {["Today", "This month", "This year", "All time"].map((p) => {
-                const isActive = summaryPeriod === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setSummaryPeriod(p)}
-                    className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-blue-50/80 text-[#005DF6] font-medium"
-                        : "text-slate-500 hover:text-slate-700 font-normal"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
+            <PeriodFilterPills activePeriod={summaryPeriod} onSelect={setSummaryPeriod} />
 
             <div className="mt-5 divide-y divide-slate-100 text-xs">
               <div className="py-2.5 flex items-center justify-between">
@@ -363,26 +408,7 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
               </span>
             </div>
 
-            {/* Time filter pills */}
-            <div className="flex items-center gap-1.5 mt-3.5">
-              {["Today", "This month", "This year", "All time"].map((p) => {
-                const isActive = categoryPeriod === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setCategoryPeriod(p)}
-                    className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-blue-50/80 text-[#005DF6] font-medium"
-                        : "text-slate-500 hover:text-slate-700 font-normal"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
+            <PeriodFilterPills activePeriod={categoryPeriod} onSelect={setCategoryPeriod} />
 
             {/* Category progress bars */}
             <div className="mt-5 space-y-4">
@@ -440,30 +466,17 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
               </span>
             </div>
 
-            {/* Time filter pills */}
-            <div className="flex items-center gap-1.5 mt-3.5">
-              {["Today", "This month", "This year", "All time"].map((p) => {
-                const isActive = rankingPeriod === p;
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setRankingPeriod(p)}
-                    className={`px-3.5 py-1 rounded-full text-xs transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-blue-50/80 text-[#005DF6] font-medium"
-                        : "text-slate-500 hover:text-slate-700 font-normal"
-                    }`}
-                  >
-                    {p}
-                  </button>
-                );
-              })}
-            </div>
+            <PeriodFilterPills
+              activePeriod={rankingPeriod}
+              onSelect={(p) => {
+                setRankingPeriod(p);
+                setRankingPage(1);
+              }}
+            />
 
             {/* Ranked HR List */}
             <div className="mt-5 divide-y divide-slate-100">
-              {rankingData.leaderboardHrs.map((hr, idx) => (
+              {rankingPagination.pageItems.map((hr, idx) => (
                 <div
                   key={hr.id}
                   className="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between"
@@ -471,7 +484,7 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-medium text-slate-700">
-                        {idx + 1}. {hr.name}
+                        {rankingPagination.startIndex + idx + 1}. {hr.name}
                       </span>
                     </div>
                     <span className="text-[10px] font-normal block mt-0.5 text-slate-400">
@@ -490,6 +503,10 @@ const PerformanceAndLeaderboard = memo(function PerformanceAndLeaderboard({
                 </div>
               ))}
             </div>
+            <LeaderboardPagination
+              pagination={rankingPagination}
+              onPageChange={setRankingPage}
+            />
           </div>
 
           {/* Ranking Footer Alert */}
