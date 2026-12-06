@@ -127,63 +127,88 @@ test("student account creation stops after the final duplicate studentId retry",
 });
 
 test("saving a legacy student assigns an ID and retries only duplicate studentId errors", async () => {
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
   let attempts = 0;
   const account = {
     _id: "507f1f77bcf86cd7994390ab",
     role: "student",
     async save() {
-      attempts += 1;
-      if (attempts === 1) {
-        const error = new Error("Duplicate studentId");
-        error.code = 11000;
-        error.keyPattern = { studentId: 1 };
-        throw error;
-      }
       return this;
     },
   };
+  User.findOneAndUpdate = async (_filter, update) => {
+    attempts += 1;
+    if (attempts === 1) {
+      const error = new Error("Duplicate studentId");
+      error.code = 11000;
+      error.keyPattern = { studentId: 1 };
+      throw error;
+    }
+    account.studentId = update.$set.studentId;
+    return account;
+  };
 
-  const savedAccount = await User.saveStudentAccount(account);
+  try {
+    const savedAccount = await User.saveStudentAccount(account);
 
-  assert.equal(attempts, 2);
-  assert.equal(savedAccount, account);
-  assert.match(account.studentId, /^HS[A-F0-9]{6}$/);
+    assert.equal(attempts, 2);
+    assert.equal(savedAccount, account);
+    assert.match(account.studentId, /^HS[A-F0-9]{6}$/);
+  } finally {
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
 });
 
 test("saving a legacy student stops after the final duplicate studentId retry", async () => {
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
   let attempts = 0;
   const account = {
     _id: "507f1f77bcf86cd7994390ab",
     role: "candidate",
     async save() {
-      attempts += 1;
-      const error = new Error("Duplicate studentId");
-      error.code = 11000;
-      error.keyPattern = { studentId: 1 };
-      throw error;
+      return this;
     },
   };
+  User.findOneAndUpdate = async () => {
+    attempts += 1;
+    const error = new Error("Duplicate studentId");
+    error.code = 11000;
+    error.keyPattern = { studentId: 1 };
+    throw error;
+  };
 
-  await assert.rejects(User.saveStudentAccount(account), /Duplicate studentId/);
-  assert.equal(attempts, 5);
+  try {
+    await assert.rejects(User.saveStudentAccount(account), /Duplicate studentId/);
+    assert.equal(attempts, 5);
+  } finally {
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
 });
 
 test("saving a legacy student does not retry unrelated duplicate keys", async () => {
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
   let attempts = 0;
   const account = {
     _id: "507f1f77bcf86cd7994390ab",
     role: "student",
     async save() {
-      attempts += 1;
-      const error = new Error("Duplicate email");
-      error.code = 11000;
-      error.keyPattern = { email: 1 };
-      throw error;
+      return this;
     },
   };
+  User.findOneAndUpdate = async () => {
+    attempts += 1;
+    const error = new Error("Duplicate email");
+    error.code = 11000;
+    error.keyPattern = { email: 1 };
+    throw error;
+  };
 
-  await assert.rejects(User.saveStudentAccount(account), /Duplicate email/);
-  assert.equal(attempts, 1);
+  try {
+    await assert.rejects(User.saveStudentAccount(account), /Duplicate email/);
+    assert.equal(attempts, 1);
+  } finally {
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
 });
 
 test("saving a non-student or an identified student does not generate a replacement ID", async () => {

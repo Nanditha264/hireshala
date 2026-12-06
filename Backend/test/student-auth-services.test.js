@@ -331,6 +331,24 @@ test("Google login links a local student account and reads its candidate profile
   assert.equal(state.candidateCreates.length, 0);
 });
 
+test("Google login by Google ID fills a missing student ID", async () => {
+  const user = {
+    _id: { toString: () => "google-existing-user" },
+    email: "existing@example.com",
+    role: "student",
+    provider: "GOOGLE",
+  };
+  state.googleUser = user;
+  state.candidate = { firstName: "Existing", lastName: "Student" };
+
+  const result = await googleLoginService("valid-token");
+
+  assert.equal(state.savedStudentAccounts.length, 1);
+  assert.equal(state.savedStudentAccounts[0], user);
+  assert.equal(user.studentId, "HS000001");
+  assert.equal(result.user.firstName, "Existing");
+});
+
 test("Google login saves an already identified local user without regenerating the ID", async () => {
   let saves = 0;
   state.emailUser = {
