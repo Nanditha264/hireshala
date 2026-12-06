@@ -79,6 +79,23 @@ const COLUMN_CLASS = {
 const SUBTITLES = {
   corporateLaunchpad:
     "Update total fees, registration charges, commitments, candidate type, and add multiple profiles with plain text location & workmode details.",
+  internshipProgram:
+    "Update the program fee and selection timeline, and add the internship profiles students choose from, with plain text location & workmode details.",
+};
+
+// Sections whose candidates pick one of several admin-managed profiles, with the
+// wording and examples shown in the editor.
+const PROFILE_SECTIONS = {
+  corporateLaunchpad: {
+    hint: "Candidates pick one of these when they register. Write the location and workmode as plain text, e.g. Hybrid, On-site | Bengaluru, Pune.",
+    namePlaceholder: "e.g. Full-Stack Software Engineer",
+    locationPlaceholder: "e.g. Hybrid, On-site | Bengaluru, Pune, Hyderabad",
+  },
+  internshipProgram: {
+    hint: "Students pick one of these when they enroll. Write the location and workmode as plain text, e.g. Remote / Hybrid | Pan India.",
+    namePlaceholder: "e.g. Full-Stack Web Development",
+    locationPlaceholder: "e.g. Remote / Hybrid | Pan India",
+  },
 };
 
 // The modal frame used by every pricing section: navy header, scrolling body and a
@@ -598,16 +615,15 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
         </div>
       )}
 
-      {/* Specialized: Corporate Launchpad profiles (shown in the candidate form) */}
-      {formData.id === "corporateLaunchpad" && (
+      {/* Specialized: profiles (shown in the candidate form) */}
+      {PROFILE_SECTIONS[formData.id] && (
         <div className={fieldsWrapperClass}>
           <div className="space-y-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-5">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
                 <h4 className="text-sm font-semibold text-slate-800">Profiles</h4>
                 <p className="text-[11px] text-slate-500 font-light mt-0.5">
-                  Candidates pick one of these when they register. Write the location and
-                  workmode as plain text, e.g. Hybrid, On-site | Bengaluru, Pune.
+                  {PROFILE_SECTIONS[formData.id].hint}
                 </p>
               </div>
               <button
@@ -663,7 +679,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                     onChange={(e) =>
                       handleProfileChange(index, "profileName", e.target.value)
                     }
-                    placeholder="e.g. Full-Stack Software Engineer"
+                    placeholder={PROFILE_SECTIONS[formData.id].namePlaceholder}
                     className={INPUT_CLASS}
                   />
                 </div>
@@ -683,7 +699,7 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                     onChange={(e) =>
                       handleProfileChange(index, "locationAndWorkmode", e.target.value)
                     }
-                    placeholder="e.g. Hybrid, On-site | Bengaluru, Pune, Hyderabad"
+                    placeholder={PROFILE_SECTIONS[formData.id].locationPlaceholder}
                     className={`${INPUT_CLASS} resize-y`}
                   />
                 </div>

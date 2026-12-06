@@ -125,8 +125,8 @@ function PricingCardComponent({ data, onEdit, onToggle }) {
             </div>
           )}
 
-          {/* Specialized: Corporate Launchpad profiles shown to candidates */}
-          {id === "corporateLaunchpad" && (
+          {/* Specialized: Corporate Launchpad and Internship Program profiles shown to candidates */}
+          {(id === "corporateLaunchpad" || id === "internshipProgram") && (
             <div
               className={`mt-2.5 rounded-lg border border-slate-100 bg-slate-50/60 transition-opacity ${
                 !isAvailable ? "opacity-60" : ""
