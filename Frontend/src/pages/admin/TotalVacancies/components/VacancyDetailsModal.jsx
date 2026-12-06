@@ -1,34 +1,52 @@
 import { memo } from "react";
 import { X } from "lucide-react";
 
+const renderOptionalLink = (url) =>
+  url ? (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-xs font-semibold text-[#2563EB] hover:underline break-all"
+    >
+      {url}
+    </a>
+  ) : (
+    <p className="text-xs font-bold text-[#0F172A]">—</p>
+  );
+
 const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
   if (!isOpen || !vacancy) return null;
 
-  // Generate clean fallback information if certain fields aren't explicitly provided on a record
-  const slug = (vacancy.companyName || "company").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const recruiterSlug = (vacancy.recruiterName || "recruiter").toLowerCase().replace(/[^a-z0-9]/g, ".");
+  const fallbackPath =
+    vacancy.opportunityKind === "INTERNSHIP"
+      ? vacancy.id
+        ? `/internships/${vacancy.id}`
+        : ""
+      : vacancy.jobId
+        ? `/jobs/${vacancy.jobId}`
+        : vacancy.id
+          ? `/jobs/${vacancy.id}`
+          : "";
+  const jobUrl = vacancy.jobUrl || fallbackPath;
+  const qualification = vacancy.qualification || "—";
+  const skills = vacancy.skills || "—";
 
-  const jobUrl = vacancy.jobUrl || `https://www.${slug}.com/`;
-  const qualification = vacancy.qualification || "B.Tech / B.E. or equivalent experience";
-  const skills = vacancy.skills || "React, JavaScript, HTML, CSS, Problem Solving";
+  const recruiterEmail = vacancy.recruiterEmail || "—";
+  const recruiterMobile = vacancy.recruiterMobile || "—";
+  const recruiterWhatsApp = vacancy.recruiterWhatsApp || "—";
+  const recruiterDesignation = vacancy.recruiterDesignation || "—";
+  const employeeId = vacancy.employeeId || "—";
+  const recruiterWorkLocation = vacancy.recruiterLocation || vacancy.location || "—";
 
-  const recruiterEmail = vacancy.recruiterEmail || `${recruiterSlug}@${slug}.example`;
-  const recruiterMobile = vacancy.recruiterMobile || "+91 98765 21001";
-  const recruiterWhatsApp = vacancy.recruiterWhatsApp || "+91 98765 21001";
-  const recruiterDesignation = vacancy.recruiterDesignation || "Talent Acquisition Lead";
-  const employeeId = vacancy.employeeId || `TM-TA-${vacancy.sNo || 441}`;
-  const recruiterWorkLocation = vacancy.recruiterLocation || vacancy.location || "Bengaluru";
-
-  const officialEmail = vacancy.companyEmail || `careers@${slug}.example`;
-  const contactNumber = vacancy.companyContact || "+91 80678 90000";
-  const website = vacancy.companyWebsite || `https://www.${slug}.com/`;
-  const linkedin = vacancy.companyLinkedIn || `https://www.linkedin.com/company/${slug}/`;
-  const instagram = vacancy.companyInstagram || `https://www.instagram.com/${slug}/`;
-  const yearFounded = vacancy.yearFounded || "1986";
-  const headquarters = vacancy.headquarters || `${vacancy.location || "Pune"}, India`;
-  const completeAddress =
-    vacancy.companyAddress ||
-    `${vacancy.companyName} Campus, Tech Park, ${vacancy.location || "Bengaluru"}, India`;
+  const officialEmail = vacancy.companyEmail || "—";
+  const contactNumber = vacancy.companyContact || "—";
+  const website = vacancy.companyWebsite || "";
+  const linkedin = vacancy.companyLinkedIn || "";
+  const instagram = vacancy.companyInstagram || "";
+  const yearFounded = vacancy.yearFounded || "—";
+  const headquarters = vacancy.headquarters || "—";
+  const completeAddress = vacancy.companyAddress || "—";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto font-['Inter',sans-serif]">
@@ -159,14 +177,7 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
                   <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Job URL
                   </span>
-                  <a
-                    href={jobUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-[#2563EB] hover:underline break-all"
-                  >
-                    {jobUrl}
-                  </a>
+                  {renderOptionalLink(jobUrl)}
                 </div>
               </div>
 
@@ -294,40 +305,19 @@ const VacancyDetailsModal = ({ isOpen, onClose, vacancy }) => {
                   <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Website
                   </span>
-                  <a
-                    href={website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-[#2563EB] hover:underline break-all"
-                  >
-                    {website}
-                  </a>
+                  {renderOptionalLink(website)}
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     LinkedIn
                   </span>
-                  <a
-                    href={linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-[#2563EB] hover:underline break-all"
-                  >
-                    {linkedin}
-                  </a>
+                  {renderOptionalLink(linkedin)}
                 </div>
                 <div>
                   <span className="block text-[11px] font-medium text-[#64748B] mb-1">
                     Instagram
                   </span>
-                  <a
-                    href={instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-[#2563EB] hover:underline break-all"
-                  >
-                    {instagram}
-                  </a>
+                  {renderOptionalLink(instagram)}
                 </div>
 
                 {/* Row 3 */}

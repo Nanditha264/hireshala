@@ -57,7 +57,7 @@ export default function ViewJobModal({
   const location = formatLoc(job.location);
   const mode = job.mode ? (job.mode.charAt(0).toUpperCase() + job.mode.slice(1)) : 'Remote';
   const packageVal = job.package || job.salary || '12 LPA';
-  const openings = job.openings ?? (job.numberOfOpenings || 4);
+  const openings = job.openings ?? job.numberOfOpenings ?? 0;
   const applicationEndDate = job.deadline || job.applicationEndDate || '15 Nov 2026';
   const postType = job.postType || 'Paid';
   const rawStatus = (job.status || 'Under Review');
