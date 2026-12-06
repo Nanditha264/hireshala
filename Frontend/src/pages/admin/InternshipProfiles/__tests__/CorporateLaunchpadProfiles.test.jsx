@@ -34,7 +34,7 @@ describe("Corporate Launchpad Profiles page", () => {
 
     expect(await screen.findByText("Full-Stack Software Engineer")).toBeInTheDocument();
     expect(screen.getByText("Corporate Launchpad Profiles")).toBeInTheDocument();
-    for (const heading of ["Profile Name", "Location / Work mode", "Description", "Created On", "Status", "Actions"]) {
+    for (const heading of ["Profile Name", "Location / Work mode", "For", "Description", "Created On", "Status", "Actions"]) {
       expect(screen.getByText(heading)).toBeInTheDocument();
     }
     expect(screen.getByText("01 Dec 2026")).toBeInTheDocument();
@@ -55,6 +55,7 @@ describe("Corporate Launchpad Profiles page", () => {
         profileName: "Data Science",
         locationAndWorkmode: "",
         description: "",
+        candidateType: "BOTH",
       })
     );
   });

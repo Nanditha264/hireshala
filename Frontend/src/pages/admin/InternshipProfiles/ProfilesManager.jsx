@@ -12,7 +12,15 @@ const STATUS_FILTERS = [
   { value: "inactive", label: "Inactive" },
 ];
 
-const EMPTY_FORM = { profileName: "", locationAndWorkmode: "", description: "" };
+const CANDIDATE_TYPES = [
+  { value: "BOTH", label: "Both (Fresher & Experienced)" },
+  { value: "FRESHER", label: "Fresher" },
+  { value: "EXPERIENCED", label: "Experienced" },
+];
+
+const CANDIDATE_TYPE_LABELS = { BOTH: "Both", FRESHER: "Fresher", EXPERIENCED: "Experienced" };
+
+const EMPTY_FORM = { profileName: "", locationAndWorkmode: "", description: "", candidateType: "BOTH" };
 
 const formatDate = (value) => {
   const date = value ? new Date(value) : null;
@@ -36,6 +44,7 @@ function ProfileFormModal({ profile, onClose, onSaved, api, config }) {
           profileName: profile.profileName,
           locationAndWorkmode: profile.locationAndWorkmode,
           description: profile.description,
+          candidateType: profile.candidateType || "BOTH",
         }
       : EMPTY_FORM
   );
@@ -52,6 +61,7 @@ function ProfileFormModal({ profile, onClose, onSaved, api, config }) {
       profileName: form.profileName.trim(),
       locationAndWorkmode: form.locationAndWorkmode.trim(),
       description: form.description.trim(),
+      candidateType: form.candidateType,
     };
     const result = isEdit
       ? await api.update(profile.id, body)
@@ -120,6 +130,18 @@ function ProfileFormModal({ profile, onClose, onSaved, api, config }) {
             maxLength={400}
             placeholder={config.locationPlaceholder}
           />
+        </div>
+        <div>
+          <label htmlFor="ip-for" className="mb-1 block text-xs font-medium text-slate-600">
+            This profile is for
+          </label>
+          <select id="ip-for" className={inputClass} value={form.candidateType} onChange={set("candidateType")}>
+            {CANDIDATE_TYPES.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </div>
         <div>
           <label htmlFor="ip-description" className="mb-1 block text-xs font-medium text-slate-600">
@@ -299,12 +321,13 @@ export default function ProfilesManager({ api, config }) {
         )}
 
         <div className="overflow-x-auto rounded-xl border border-slate-200/80">
-          <table className="w-full min-w-[980px] border-collapse text-left">
+          <table className="w-full min-w-[1080px] border-collapse text-left">
             <thead>
               <tr className="border-b border-slate-200/70 bg-[#FAFBFD] text-[11px] font-medium text-slate-400">
                 <th className="px-4 py-3.5">S.No.</th>
                 <th className="px-4 py-3.5">Profile Name</th>
                 <th className="px-4 py-3.5">Location / Work mode</th>
+                <th className="px-4 py-3.5">For</th>
                 <th className="px-4 py-3.5">Description</th>
                 <th className="px-4 py-3.5">Created On</th>
                 <th className="px-4 py-3.5">Status</th>
@@ -314,7 +337,7 @@ export default function ProfilesManager({ api, config }) {
             <tbody className="divide-y divide-slate-100">
               {loading || visible.length === 0 ? (
                 <EmptyTableRow
-                  colSpan={7}
+                  colSpan={8}
                   isLoading={loading}
                   loadingText="Loading profiles..."
                   emptyText={
@@ -329,6 +352,11 @@ export default function ProfilesManager({ api, config }) {
                     <td className="px-4 py-3 text-slate-400">{index + 1}</td>
                     <td className="px-4 py-3 font-medium text-slate-800">{profile.profileName}</td>
                     <td className="px-4 py-3 text-slate-600">{profile.locationAndWorkmode || "—"}</td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <span className="inline-flex rounded-full border border-blue-200/70 bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-[#005DF6]">
+                        {CANDIDATE_TYPE_LABELS[profile.candidateType] || "Both"}
+                      </span>
+                    </td>
                     <td className="max-w-xs px-4 py-3 text-slate-500">
                       <p className="line-clamp-2" title={profile.description}>
                         {profile.description || "—"}

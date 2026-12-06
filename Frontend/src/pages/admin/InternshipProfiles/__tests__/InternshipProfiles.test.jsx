@@ -18,6 +18,7 @@ const profile = (over = {}) => ({
   profileName: "Data Science",
   locationAndWorkmode: "Remote | Pan India",
   description: "Python and ML projects.",
+  candidateType: "EXPERIENCED",
   isActive: true,
   createdAt: "2026-12-01T10:00:00.000Z",
   ...over,
@@ -33,7 +34,7 @@ describe("Internship Profiles page", () => {
     api.getInternshipProfiles.mockResolvedValue(
       ok([
         profile(),
-        profile({ id: "p2", profileName: "Cyber Security", description: "SOC work.", isActive: false, createdAt: "2026-11-20T10:00:00.000Z" }),
+        profile({ id: "p2", profileName: "Cyber Security", description: "SOC work.", candidateType: "BOTH", isActive: false, createdAt: "2026-11-20T10:00:00.000Z" }),
       ])
     );
   });
@@ -43,7 +44,7 @@ describe("Internship Profiles page", () => {
     render(<InternshipProfiles />);
 
     expect(await screen.findByText("Data Science")).toBeInTheDocument();
-    for (const heading of ["Profile Name", "Location / Work mode", "Description", "Created On", "Status", "Actions"]) {
+    for (const heading of ["Profile Name", "Location / Work mode", "For", "Description", "Created On", "Status", "Actions"]) {
       expect(screen.getByText(heading)).toBeInTheDocument();
     }
     const first = within(rows()[0]);
@@ -51,6 +52,8 @@ describe("Internship Profiles page", () => {
     expect(first.getByText("Python and ML projects.")).toBeInTheDocument();
     expect(first.getByText("01 Dec 2026")).toBeInTheDocument();
     expect(first.getByText("Active")).toBeInTheDocument();
+    expect(first.getByText("Experienced")).toBeInTheDocument();
+    expect(within(rows()[1]).getByText("Both")).toBeInTheDocument();
     expect(within(rows()[1]).getByText("Inactive")).toBeInTheDocument();
   });
 
@@ -91,6 +94,7 @@ describe("Internship Profiles page", () => {
     fireEvent.change(screen.getByLabelText("Profile name"), { target: { value: " UI Design " } });
     fireEvent.change(screen.getByLabelText("Location / Work mode"), { target: { value: "Hybrid | Pune" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Figma work." } });
+    fireEvent.change(screen.getByLabelText("This profile is for"), { target: { value: "FRESHER" } });
     fireEvent.click(save);
 
     await waitFor(() =>
@@ -98,6 +102,7 @@ describe("Internship Profiles page", () => {
         profileName: "UI Design",
         locationAndWorkmode: "Hybrid | Pune",
         description: "Figma work.",
+        candidateType: "FRESHER",
       })
     );
     await waitFor(() => expect(api.getInternshipProfiles).toHaveBeenCalledTimes(2));
@@ -111,6 +116,7 @@ describe("Internship Profiles page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Edit Data Science" }));
     const description = screen.getByLabelText("Description");
     expect(description).toHaveValue("Python and ML projects.");
+    expect(screen.getByLabelText("This profile is for")).toHaveValue("EXPERIENCED");
     fireEvent.change(description, { target: { value: "New text" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
@@ -119,6 +125,7 @@ describe("Internship Profiles page", () => {
         profileName: "Data Science",
         locationAndWorkmode: "Remote | Pan India",
         description: "New text",
+        candidateType: "EXPERIENCED",
       })
     );
   });
