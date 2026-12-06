@@ -1,5 +1,42 @@
 const toDate = (value) => (value ? new Date(value) : null);
 
+const amountOf = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : 0;
+};
+
+/**
+ * How much of the program fee the student has paid and how much is left.
+ * Same arithmetic the admin sees: portal payments plus verified offline entries.
+ * Returns null when there is no enrollment (or no fee) to measure against.
+ */
+export const buildLaunchpadFees = ({ payment, enrollment }) => {
+  const total = amountOf(enrollment?.totalFee);
+  if (!enrollment || total <= 0) return null;
+
+  const entries = Array.isArray(enrollment.payments) ? enrollment.payments : [];
+  const portalEntries = entries.filter((entry) => entry?.isOffline === false);
+  const offlineEntries = entries.filter(
+    (entry) =>
+      entry?.isOffline !== false &&
+      String(entry?.verification || "verified").toLowerCase().startsWith("verified")
+  );
+
+  const sum = (list) => list.reduce((acc, entry) => acc + amountOf(entry?.amount), 0);
+  const registrationPaid = portalEntries.length ? sum(portalEntries) : amountOf(payment?.amount);
+  const installmentsPaid = sum(offlineEntries);
+  const paid = registrationPaid + installmentsPaid;
+
+  return {
+    currency: "INR",
+    total,
+    paid,
+    remaining: Math.max(0, total - paid),
+    registrationPaid,
+    installmentsPaid,
+  };
+};
+
 /**
  * What the candidate sees on their own Corporate Launchpad page after registering:
  * the profile they chose, where they stand, and the steps so far.
@@ -68,6 +105,7 @@ export const buildLaunchpadStatus = ({ payment, application, enrollment }) => {
     selectedCandidateType:
       application?.selectedCandidateType || payment?.selectedCandidateType || null,
     status,
+    fees: buildLaunchpadFees({ payment, enrollment }),
     history,
   };
 };
