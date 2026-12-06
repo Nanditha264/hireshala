@@ -166,6 +166,67 @@ function Detail({ label, children, action }) {
  * the profile they chose, where their registration stands and the steps so far.
  * Renders nothing for anyone who has not registered, or if the status cannot be loaded.
  */
+const formatRupees = (value) =>
+  `\u20B9${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+
+// The amount worth showing under a step: what was paid at registration, and what is
+// still due (or settled) on the program-payment step.
+const stepAmount = (step, fees) => {
+  if (!fees) return null;
+  if (step.key === "registered" && step.state === "done" && fees.registrationPaid > 0) {
+    return `${formatRupees(fees.registrationPaid)} paid`;
+  }
+  if (step.key === "completed") {
+    return fees.remaining > 0
+      ? `${formatRupees(fees.remaining)} remaining`
+      : `${formatRupees(fees.total)} paid in full`;
+  }
+  return null;
+};
+
+function FeeSummary({ fees }) {
+  const percent = Math.min(100, Math.round((fees.paid / fees.total) * 100));
+  const cleared = fees.remaining <= 0;
+
+  return (
+    <div
+      aria-label="Program fee summary"
+      className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3"
+    >
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <p className="text-[11px] font-medium text-slate-500">Paid so far</p>
+          <p className="text-sm font-bold text-emerald-600">{formatRupees(fees.paid)}</p>
+        </div>
+        <div>
+          <p className="text-[11px] font-medium text-slate-500">{cleared ? "Fully paid" : "Remaining"}</p>
+          <p className={`text-sm font-bold ${cleared ? "text-emerald-600" : "text-amber-600"}`}>
+            {formatRupees(fees.remaining)}
+          </p>
+        </div>
+        <div>
+          <p className="text-[11px] font-medium text-slate-500">Total program fee</p>
+          <p className="text-sm font-bold text-slate-800">{formatRupees(fees.total)}</p>
+        </div>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Program fee paid"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
+      >
+        <div
+          className={`h-full rounded-full ${cleared ? "bg-emerald-500" : "bg-[#0052CC]"}`}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      <p className="mt-1.5 text-[11px] text-slate-400">{percent}% of the program fee paid</p>
+    </div>
+  );
+}
+
 export default function LaunchpadStatusCard({ onRegisteredChange }) {
   const [info, setInfo] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -340,6 +401,7 @@ export default function LaunchpadStatusCard({ onRegisteredChange }) {
       </div>
 
       <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-4 pl-6">
+        {info.fees && <FeeSummary fees={info.fees} />}
         <ol className="grid grid-cols-1 lg:grid-flow-col lg:auto-cols-fr">
           {steps.map((step, index) => {
             const next = steps[index + 1];
@@ -390,6 +452,11 @@ export default function LaunchpadStatusCard({ onRegisteredChange }) {
                   >
                     {step.label}
                   </p>
+                  {stepAmount(step, info.fees) && (
+                    <p className="mt-0.5 text-[11px] font-semibold text-slate-700">
+                      {stepAmount(step, info.fees)}
+                    </p>
+                  )}
                   {formatDate(step.date) ? (
                     <p className="mt-0.5 text-[11px] font-medium text-slate-500">{formatDate(step.date)}</p>
                   ) : (
