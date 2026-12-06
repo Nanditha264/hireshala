@@ -84,6 +84,7 @@ export const initialPricingData = {
     programAmount: "",
     selectionTimeline: "",
     programName: "Internship Program",
+    profiles: [],
     description: "",
     disabledDescription: "Internship program applications are currently closed. New batches will open soon.",
   },

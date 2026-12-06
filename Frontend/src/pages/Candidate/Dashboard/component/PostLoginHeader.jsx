@@ -189,11 +189,17 @@ export default function PostLoginHeader({
           </button>
 
           <div className="flex items-center justify-center shrink-0">
-            <img
-              src={frame50Logo}
-              alt="Hireshala"
-              className="lg:hidden w-[175px] h-[41.48px] object-contain shrink-0"
-            />
+            <Link
+              to="/student/dashboard"
+              aria-label="Go to candidate dashboard"
+              className="lg:hidden flex items-center shrink-0"
+            >
+              <img
+                src={frame50Logo}
+                alt="Hireshala"
+                className="w-[175px] h-[41.48px] object-contain shrink-0"
+              />
+            </Link>
             <h1
               className={`hidden lg:flex h-[32px] text-[24px] font-bold leading-[32px] tracking-tight items-center whitespace-nowrap shrink-0 ${isPremiumTheme ? "text-white" : "text-[#002068]"
                 }`}

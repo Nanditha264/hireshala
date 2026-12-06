@@ -9,6 +9,7 @@ import {
   Clock,
   Copy,
   RefreshCw,
+  Hourglass,
 } from "lucide-react";
 import { getCorporateLaunchpadStatus } from "../../../../../services/candidate/corporateLaunchpadServices";
 
@@ -166,7 +167,97 @@ function Detail({ label, children, action }) {
  * the profile they chose, where their registration stands and the steps so far.
  * Renders nothing for anyone who has not registered, or if the status cannot be loaded.
  */
-export default function LaunchpadStatusCard() {
+const formatRupees = (value) =>
+  `\u20B9${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+
+// The amount worth showing under a step: what was paid at registration, and what is
+// still due (or settled) on the program-payment step.
+const stepAmount = (step, fees) => {
+  if (!fees) return null;
+  if (step.key === "registered" && step.state === "done" && fees.registrationPaid > 0) {
+    return `${formatRupees(fees.registrationPaid)} paid`;
+  }
+  if (step.key === "completed" && fees.remaining > 0) {
+    return `${formatRupees(fees.remaining)} remaining`;
+  }
+  return null;
+};
+
+function FeeStat({ label, value, dot, valueClass }) {
+  return (
+    <div className="min-w-0 px-4 first:pl-0 last:pr-0">
+      <p className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+        <span className={`h-2 w-2 rounded-full ${dot}`} />
+        {label}
+      </p>
+      <p className={`mt-1 truncate text-lg font-bold leading-tight tracking-tight ${valueClass}`}>{value}</p>
+    </div>
+  );
+}
+
+function FeeSummary({ fees }) {
+  const percent = Math.min(100, Math.round((fees.paid / fees.total) * 100));
+  const cleared = fees.remaining <= 0;
+  const radius = 26;
+  const circumference = 2 * Math.PI * radius;
+
+  return (
+    <div
+      aria-label="Program fee summary"
+      className="mb-4 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm transition-shadow duration-200 hover:shadow-md sm:flex-row sm:items-center sm:gap-5"
+    >
+      <div
+        role="progressbar"
+        aria-label="Program fee paid"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="relative h-16 w-16 shrink-0"
+      >
+        <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90">
+          <circle cx="32" cy="32" r={radius} fill="none" strokeWidth="7" className="stroke-slate-100" />
+          <circle
+            cx="32"
+            cy="32"
+            r={radius}
+            fill="none"
+            strokeWidth="7"
+            strokeLinecap="round"
+            className={cleared ? "stroke-emerald-500" : "stroke-[#0052CC]"}
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - percent / 100)}
+            style={{ transition: "stroke-dashoffset 900ms cubic-bezier(.2,.8,.2,1)" }}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold text-slate-800">
+          {percent}%
+        </span>
+      </div>
+
+      <div className="grid flex-1 grid-cols-3 divide-x divide-slate-200">
+        <FeeStat label="Amount Paid" value={formatRupees(fees.paid)} dot="bg-emerald-500" valueClass="text-emerald-600" />
+        <FeeStat
+          label="Remaining Amount"
+          value={formatRupees(fees.remaining)}
+          dot={cleared ? "bg-emerald-500" : "bg-amber-500"}
+          valueClass={cleared ? "text-emerald-600" : "text-amber-600"}
+        />
+        <FeeStat label="Total Program Fee" value={formatRupees(fees.total)} dot="bg-slate-400" valueClass="text-slate-800" />
+      </div>
+
+      <span
+        className={`inline-flex shrink-0 items-center gap-1.5 self-start rounded-full px-3 py-1 text-[11px] font-semibold ring-1 ring-inset sm:self-center ${
+          cleared ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-blue-50 text-[#0052CC] ring-blue-200"
+        }`}
+      >
+        {cleared ? <BadgeCheck size={13} /> : <Hourglass size={13} />}
+        {cleared ? "All dues cleared" : `${percent}% paid`}
+      </span>
+    </div>
+  );
+}
+
+export default function LaunchpadStatusCard({ onRegisteredChange }) {
   const [info, setInfo] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -210,6 +301,12 @@ export default function LaunchpadStatusCard() {
       clearTimeout(spinTimer.current);
     };
   }, [fetchStatus]);
+
+  // Let the page know, so it can hide the register buttons once the candidate has registered.
+  const isRegistered = Boolean(info);
+  useEffect(() => {
+    onRegisteredChange?.(isRegistered);
+  }, [isRegistered, onRegisteredChange]);
 
   const refresh = async () => {
     if (refreshing) return;
@@ -334,6 +431,7 @@ export default function LaunchpadStatusCard() {
       </div>
 
       <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-4 pl-6">
+        {info.fees && <FeeSummary fees={info.fees} />}
         <ol className="grid grid-cols-1 lg:grid-flow-col lg:auto-cols-fr">
           {steps.map((step, index) => {
             const next = steps[index + 1];
@@ -384,6 +482,11 @@ export default function LaunchpadStatusCard() {
                   >
                     {step.label}
                   </p>
+                  {stepAmount(step, info.fees) && (
+                    <p className="mt-0.5 text-[11px] font-semibold text-slate-700">
+                      {stepAmount(step, info.fees)}
+                    </p>
+                  )}
                   {formatDate(step.date) ? (
                     <p className="mt-0.5 text-[11px] font-medium text-slate-500">{formatDate(step.date)}</p>
                   ) : (

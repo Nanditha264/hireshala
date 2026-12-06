@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-export default function CorporateCtaBar({ onRegister, onTalk, programData }) {
+export default function CorporateCtaBar({ onRegister, onTalk, programData, isRegistered = false }) {
   const isAvailable = programData ? programData.isActive !== false : true;
 
   return (
@@ -16,14 +16,16 @@ export default function CorporateCtaBar({ onRegister, onTalk, programData }) {
         </div>
 
         <div className="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onRegister}
-            className="h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0F2D6B] font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer select-none whitespace-nowrap"
-          >
-            <span>{isAvailable ? "Register Now" : "View Notice"}</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
+          {!isRegistered && (
+            <button
+              type="button"
+              onClick={onRegister}
+              className="h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0F2D6B] font-bold text-xs sm:text-sm px-5 sm:px-6 rounded-xl shadow-xs transition-all active:scale-98 cursor-pointer select-none whitespace-nowrap"
+            >
+              <span>{isAvailable ? "Register Now" : "View Notice"}</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          )}
 
           <button
             type="button"

@@ -127,6 +127,39 @@ describe("PricingControls", () => {
   ).not.toBeInTheDocument();
 });
 
+  it("loads the internship profiles from the server and saves them back with the program", async () => {
+    getAdminPricingModels.mockResolvedValue([
+      {
+        ...models[0],
+        profiles: [
+          { profileName: "Cyber Security", locationAndWorkmode: "Remote | Pan India", description: "SOC work." },
+          { profileName: "  ", locationAndWorkmode: "ignored", description: "" },
+        ],
+      },
+      models[1],
+    ]);
+    updateAdminPricingModel.mockResolvedValueOnce({});
+
+    render(<PricingControls />);
+    await waitFor(() => screen.getByTestId("card-internshipProgram"));
+    fireEvent.click(screen.getByRole("button", { name: "edit internshipProgram" }));
+
+    expect(screen.getByDisplayValue("Cyber Security")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(updateAdminPricingModel).toHaveBeenCalledWith(
+        "int-1",
+        expect.objectContaining({
+          // Blank profiles are dropped, and the editor's own card ids are never sent.
+          profiles: [
+            { profileName: "Cyber Security", locationAndWorkmode: "Remote | Pan India", description: "SOC work." },
+          ],
+        })
+      );
+    });
+  });
+
   it("toggles API-backed availability and handles a missing pricing id", async () => {
     const first = render(<PricingControls />);
     await waitFor(() => screen.getByTestId("card-corporateLaunchpad"));
