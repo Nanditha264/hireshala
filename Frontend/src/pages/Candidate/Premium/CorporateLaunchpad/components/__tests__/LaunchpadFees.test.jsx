@@ -53,7 +53,7 @@ describe("Launchpad fee breakdown", () => {
     render(<LaunchpadStatusCard />);
 
     expect(await screen.findByText("All dues cleared")).toBeInTheDocument();
-    expect(screen.queryByText(/20B9[d,]+ remaining/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\u20B9[\d,]+ remaining$/)).not.toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
 
