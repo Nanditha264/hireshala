@@ -85,6 +85,23 @@ const registerService = async(userData)=>{
 
     });
 
+    if (user.role === ROLES.RECRUITER) {
+        const existingRecruiter = await Recruiter.findOne({ userId: user._id }).lean();
+        if (!existingRecruiter) {
+            const safeFirst = String(firstName || "").trim().length >= 2 ? String(firstName).trim() : "Recruiter";
+            const safeLast = String(lastName || "").trim().length >= 2 ? String(lastName).trim() : "Account";
+            await Recruiter.create({
+                userId: user._id,
+                firstName: safeFirst,
+                lastName: safeLast,
+                companyName: "Pending Company",
+                personalEmail: String(email || "").toLowerCase().trim(),
+                accountStatus: "under_review",
+                profileCompleted: false,
+            });
+        }
+    }
+
     await createWelcomeNotification(user, { source: "signup" });
 
 

@@ -1,7 +1,48 @@
 import Recruiter from "../../../recruiter/models/recruiter.model.js";
+import User from "../../../auth/models/user.model.js";
+import { ROLES } from "../../../../constants/roles.constant.js";
 import { findDeletedRecruiterIds } from "../../recruiter-management/repositories/recruiter-access.repository.js";
 
+export const ensureRecruiterProfilesForUsers = async () => {
+  const recruiterUsers = await User.find({ role: ROLES.RECRUITER })
+    .select("_id email firstName lastName")
+    .lean();
+  if (!recruiterUsers.length) return;
+
+  const existingUserIds = new Set(
+    (await Recruiter.find({ userId: { $in: recruiterUsers.map((u) => u._id) } })
+      .select("userId")
+      .lean()
+    ).map((r) => String(r.userId))
+  );
+
+  const missingUsers = recruiterUsers.filter((u) => !existingUserIds.has(String(u._id)));
+  if (!missingUsers.length) return;
+
+  const docs = missingUsers.map((u) => {
+    const emailPrefix = String(u.email || "").split("@")[0] || "Recruiter";
+    const safeFirst = String(u.firstName || "").trim().length >= 2
+      ? String(u.firstName).trim()
+      : (emailPrefix.length >= 2 ? emailPrefix.slice(0, 30) : "Recruiter");
+    const safeLast = String(u.lastName || "").trim().length >= 2
+      ? String(u.lastName).trim()
+      : "Account";
+    return {
+      userId: u._id,
+      firstName: safeFirst,
+      lastName: safeLast,
+      companyName: "Pending Company",
+      personalEmail: String(u.email || "").toLowerCase().trim(),
+      accountStatus: "under_review",
+      profileCompleted: false,
+    };
+  });
+
+  await Recruiter.insertMany(docs, { ordered: false }).catch(() => {});
+};
+
 export const getRecruiterStats = async () => {
+  await ensureRecruiterProfilesForUsers();
   const deletedIds = await findDeletedRecruiterIds();
 
   const stats = await Recruiter.aggregate([
@@ -54,6 +95,7 @@ export const findRecruiters = async ({
   page = 1,
   limit = 10,
 }) => {
+  await ensureRecruiterProfilesForUsers();
   const skip = (page - 1) * limit;
 
   const query = { _id: { $nin: await findDeletedRecruiterIds() } };
