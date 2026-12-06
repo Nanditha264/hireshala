@@ -5,12 +5,20 @@ import Interview from "../../interview/models/interview.model.js";
 
 const escapeRegex = (value) => String(value || "").trim().replace(/[.*+?{}()[\]\\/]/g, "\\$&");
 
-const isPremiumRecord = (record) =>
-  record.isManaged === true ||
-  record.postedByType === JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
-  record.postedByType === INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
-  String(record.postingPlan || "").toUpperCase() === "PREMIUM" ||
-  String(record.plan || "").toUpperCase() === "PREMIUM";
+const isPremiumRecord = (record) => {
+  const recruiter = record.recruiterId && typeof record.recruiterId === "object" ? record.recruiterId : {};
+  return (
+    record.isManaged === true ||
+    recruiter.isManagedHiringHr === true ||
+    recruiter.isAdminManaged === true ||
+    Boolean(recruiter.managedHiringHrId) ||
+    record.badge === "Managed by Hireshala" ||
+    record.postedByType === JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
+    record.postedByType === INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
+    String(record.postingPlan || "").toUpperCase() === "PREMIUM" ||
+    String(record.plan || "").toUpperCase() === "PREMIUM"
+  );
+};
 
 const recruiterDisplayId = (recruiter) =>
   recruiter?.employeeId || recruiter?.idNumber || String(recruiter?._id || "");
@@ -158,8 +166,8 @@ export const getPremiumOpportunitiesService = async (query = {}) => {
         .some((value) => searchRegex.test(String(value || "")))
     );
   }
-  if (query.type && query.type !== "All") opportunities = opportunities.filter((item) => item.type === query.type);
-  if (query.status && query.status !== "All") opportunities = opportunities.filter((item) => item.status === query.status);
+  if (query.type && query.type !== "All" && query.type !== "All Types") opportunities = opportunities.filter((item) => item.type === query.type);
+  if (query.status && query.status !== "All" && query.status !== "All Status") opportunities = opportunities.filter((item) => item.status === query.status);
 
   opportunities.sort((a, b) => new Date(b.rawPostedDate || 0).getTime() - new Date(a.rawPostedDate || 0).getTime());
 

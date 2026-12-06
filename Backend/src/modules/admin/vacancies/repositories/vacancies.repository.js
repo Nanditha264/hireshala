@@ -75,10 +75,15 @@ export const getVacancySummary = async () => {
 };
 
 const isPremiumOpportunity = (doc) => {
+  const recruiter = doc?.recruiterId && typeof doc.recruiterId === "object" ? doc.recruiterId : {};
   const plan = String(doc?.plan || "").toUpperCase();
   const postingPlan = String(doc?.postingPlan || "").toUpperCase();
   return (
     doc?.isManaged === true ||
+    recruiter.isManagedHiringHr === true ||
+    recruiter.isAdminManaged === true ||
+    Boolean(recruiter.managedHiringHrId) ||
+    doc?.badge === "Managed by Hireshala" ||
     doc?.postedByType === JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
     doc?.postedByType === INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA ||
     Boolean(doc?.isPaid) ||

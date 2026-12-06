@@ -13,6 +13,21 @@ import { findCandidateByUserId } from "../../candidate/repositories/candidate.re
 import ApiError from "../../../utils/apiError.util.js";
 import InternshipEnrollment from "../../admin/enrollment-management/models/internship-enrollment.model.js";
 import logger from "../../../config/logger.config.js";
+import Payment from "../../payment/models/payment.model.js";
+
+/**
+ * Clean what the enrollment form sent about the candidate's choice.
+ * Anything that is not plain text becomes null, and it never blocks a payment.
+ */
+export const cleanInternshipSelection = (input = {}) => {
+  const text = (value, max) =>
+    typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+
+  return {
+    selectedProfile: text(input?.profile, 150),
+    selectedCandidateType: text(input?.candidateType, 50),
+  };
+};
 
 /**
  * Atomically ensures an InternshipEnrollment exists for a candidate
@@ -235,7 +250,7 @@ const getPaymentQuote = async (userId) => {
 /**
  * Create Razorpay order for Internship Program enrollment.
  */
-const createOrder = async (userId) => {
+const createOrder = async (userId, selection = {}) => {
   const candidate = await findCandidateByUserId(userId);
 
   if (!candidate) {
@@ -291,6 +306,23 @@ const createOrder = async (userId) => {
         ? "Online payments are not available right now. Please try again later."
         : "Could not start the payment. Please try again."
     );
+  }
+
+  /*
+   * Remember the profile and candidate type the candidate chose, so the admin
+   * enrollments table can show them. This never changes the price or the order,
+   * and a failure here must not stop the payment.
+   */
+  const { selectedProfile, selectedCandidateType } = cleanInternshipSelection(selection);
+  if (selectedProfile || selectedCandidateType) {
+    try {
+      await Payment.updateOne(
+        { razorpayOrderId: order.id, userId },
+        { $set: { selectedProfile, selectedCandidateType } }
+      );
+    } catch (error) {
+      logger.warn(`Could not save the Internship Program profile choice: ${error?.message}`);
+    }
   }
 
   return {
