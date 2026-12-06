@@ -8,9 +8,9 @@ import CurrentAddress from "../Components/CurrentAddress";
 import PermanentAddress from "../Components/PermanentAddress";
 import SaveAndContinue from "../Components/SaveAndContinue";
 import CandidateUpdateEmailModal from "../../../auth/UpdateEmail/CandidateUpdateEmailModal";
-import { updateCandidatePersonal, getCandidateProfile } from "../../../../services/candidate/candidateServices.js";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import { updateCandidatePersonal } from "../../../../services/candidate/candidateServices.js";
 import { formDataStorage } from "../../../../utils/helper/storageHelper";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 import {
   INDIAN_PIN_REGEX,
   lookupIndianPincode,
@@ -41,26 +41,6 @@ const DIGIT_ONLY_FIELDS = {
 };
 
 const STORAGE_KEY = "candidate_personal_info";
-
-const getSignupInfo = () => {
-  try {
-    const signupInfo = tokenStorage.getCandidateSignupInfo() || {};
-    let first = signupInfo.firstName || tokenStorage.getCandidateFirstName() || "";
-    let last = signupInfo.lastName || tokenStorage.getCandidateLastName() || "";
-    let email = signupInfo.email || tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "";
-
-    if (!first && tokenStorage.getUserName()) {
-      const parts = tokenStorage.getUserName().trim().split(" ");
-      first = parts[0] || "";
-      last = parts.slice(1).join(" ") || "";
-    }
-
-    return { first, last, email };
-  } catch (err) {
-    console.error("Failed to retrieve signup info:", err);
-    return { first: "", last: "", email: "" };
-  }
-};
 
 const INITIAL_FORM_DATA = {
   firstName: "",
@@ -151,96 +131,79 @@ const scrollToFirstError = (errorMap) => {
 
 function PersonalInfo() {
   const [formData, setFormData] = useState(() => {
-    const signup = getSignupInfo();
     try {
       const savedData = formDataStorage.get(STORAGE_KEY);
       if (savedData) {
         return {
           ...INITIAL_FORM_DATA,
           ...savedData,
-          firstName: signup.first || savedData.firstName || "",
-          lastName: signup.last || savedData.lastName || "",
-          email: signup.email || savedData.email || "",
         };
       }
     } catch (e) {
       console.error("Failed to load personal info from localStorage:", e);
     }
-    return {
-      ...INITIAL_FORM_DATA,
-      firstName: signup.first || "",
-      lastName: signup.last || "",
-      email: signup.email || "",
-    };
+    return { ...INITIAL_FORM_DATA };
   });
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const { profile, isLoading: isProfileLoading, error: profileError } =
+    useCandidateProfile();
   const navigate = useNavigate();
   const latestFormDataRef = useRef(formData);
   const activeLookupSeqRef = useRef({ current: 0, permanent: 0 });
   const debounceTimersRef = useRef({ current: null, permanent: null });
 
   useEffect(() => {
-    let isMounted = true;
+    if (isProfileLoading || profileError) return;
 
-    const loadProfileData = async () => {
+    const personal = profile.personal || {};
+    const current = personal.currentAddress || {};
+    const permanent = personal.permanentAddress || {};
+    let dobStr = "";
+    if (personal.dateOfBirth) {
       try {
-        const res = await getCandidateProfile();
-        if (res?.success && isMounted) {
-          const c = res.data?.data || res.data || {};
-          const personal = c.personal || {};
-          const current = personal.currentAddress || {};
-          const permanent = personal.permanentAddress || {};
-
-          let dobStr = "";
-          if (personal.dateOfBirth) {
-            try {
-              dobStr = new Date(personal.dateOfBirth).toISOString().split("T")[0];
-            } catch {
-              dobStr = String(personal.dateOfBirth).slice(0, 10);
-            }
-          }
-
-          setFormData((prev) => {
-            const updated = {
-              ...prev,
-              firstName: c.firstName || prev.firstName || "",
-              lastName: c.lastName || prev.lastName || "",
-              email: c.email || prev.email || "",
-              gender: personal.gender || prev.gender || "",
-              contactNumber: personal.contactNumber || prev.contactNumber || "",
-              whatsappNumber: personal.whatsappNumber || prev.whatsappNumber || "",
-              sameAsContact: Boolean(personal.contactNumber && personal.contactNumber === personal.whatsappNumber),
-              dob: dobStr || prev.dob || "",
-              currentState: current.state || prev.currentState || "",
-              currentCity: current.city || prev.currentCity || "",
-              currentPin: current.pincode || prev.currentPin || "",
-              currentAddress: current.addressLine1 || prev.currentAddress || "",
-              permanentState: permanent.state || prev.permanentState || "",
-              permanentCity: permanent.city || prev.permanentCity || "",
-              permanentPin: permanent.pincode || prev.permanentPin || "",
-              permanentAddress: permanent.addressLine1 || prev.permanentAddress || "",
-              sameAsCurrent: permanent.sameAsCurrent !== undefined ? permanent.sameAsCurrent : prev.sameAsCurrent,
-            };
-            try {
-              formDataStorage.save(STORAGE_KEY, updated);
-            } catch (err) {
-              console.debug("Failed to persist personal info draft:", err);
-            }
-            return updated;
-          });
-        }
-      } catch (err) {
-        console.error("Failed to load candidate personal profile:", err);
+        dobStr = new Date(personal.dateOfBirth).toISOString().split("T")[0];
+      } catch {
+        dobStr = String(personal.dateOfBirth).slice(0, 10);
       }
-    };
+    }
 
+    setFormData((prev) => {
+      const updated = {
+        ...prev,
+        firstName: profile.firstName,
+        lastName: profile.lastName,
+        email: profile.email,
+        gender: personal.gender || prev.gender || "",
+        contactNumber: personal.contactNumber || prev.contactNumber || "",
+        whatsappNumber: personal.whatsappNumber || prev.whatsappNumber || "",
+        sameAsContact: Boolean(
+          personal.contactNumber &&
+            personal.contactNumber === personal.whatsappNumber
+        ),
+        dob: dobStr || prev.dob || "",
+        currentState: current.state || prev.currentState || "",
+        currentCity: current.city || prev.currentCity || "",
+        currentPin: current.pincode || prev.currentPin || "",
+        currentAddress: current.addressLine1 || prev.currentAddress || "",
+        permanentState: permanent.state || prev.permanentState || "",
+        permanentCity: permanent.city || prev.permanentCity || "",
+        permanentPin: permanent.pincode || prev.permanentPin || "",
+        permanentAddress: permanent.addressLine1 || prev.permanentAddress || "",
+        sameAsCurrent:
+          permanent.sameAsCurrent !== undefined
+            ? permanent.sameAsCurrent
+            : prev.sameAsCurrent,
+      };
+      formDataStorage.save(STORAGE_KEY, updated);
+      return updated;
+    });
+  }, [profile, isProfileLoading, profileError]);
+
+  useEffect(() => {
     const timers = debounceTimersRef.current;
-    void loadProfileData();
-
     return () => {
-      isMounted = false;
       clearTimeout(timers.current);
       clearTimeout(timers.permanent);
     };
@@ -598,9 +561,6 @@ function PersonalInfo() {
         const response = await updateCandidatePersonal(personalData);
 
         if (response.success) {
-          // Store firstName from formData to localStorage
-          tokenStorage.setCandidateFirstName(formData.firstName);
-
           // Keep data in localStorage - user might come back to this step
           // Data will only be cleared after final form submission
 
@@ -639,6 +599,22 @@ function PersonalInfo() {
     // On a phone the failing field is often far off screen, so jump to it.
     scrollToFirstError(newErrors);
   };
+
+  if (isProfileLoading || profileError) {
+    return (
+      <div className="min-h-screen bg-[#F6F8FC]">
+        <Header />
+        <div
+          role={profileError ? "alert" : "status"}
+          className="flex min-h-[50vh] items-center justify-center text-sm text-slate-600"
+        >
+          {profileError
+            ? "Unable to load your profile. Please retry."
+            : "Loading profile..."}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F6F8FC]">

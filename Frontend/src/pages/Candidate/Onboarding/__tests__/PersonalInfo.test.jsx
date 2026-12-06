@@ -340,7 +340,7 @@ describe("PersonalInfo address pincode matching", () => {
     );
 
     const sameCheckbox = await screen.findByLabelText("Same as Current Address");
-    expect(sameCheckbox).toBeChecked();
+    await waitFor(() => expect(sameCheckbox).toBeChecked());
 
     const currentPin = container.querySelector('input[name="currentPin"]');
     const currentAddress = container.querySelector('[name="currentAddress"]');

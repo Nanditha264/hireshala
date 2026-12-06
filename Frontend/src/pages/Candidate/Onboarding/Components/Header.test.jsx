@@ -3,19 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Header from "./Header";
 
-const studentIdHookMock = vi.hoisted(() => ({
-  useCandidateStudentId: vi.fn(),
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
 }));
 
-vi.mock("../../../../hooks/useCandidateStudentId", () => studentIdHookMock);
-vi.mock("../../../../utils/helper/tokenStorage", () => ({
-  tokenStorage: {
-    getCandidateFirstName: () => "Cached",
-    getCandidateLastName: () => "User",
-    getCandidateEmail: () => "cached@example.com",
-    getUserEmail: () => "cached@example.com",
-  },
-}));
+vi.mock("../../../../hooks/useCandidateProfile", () => candidateProfileHookMock);
 vi.mock("../../../../hooks/useLogout", () => ({
   useLogout: () => ({
     isLogoutModalOpen: false,
@@ -35,7 +27,15 @@ vi.mock("../../../../components/Common_ui/Avatar/UserAvatar", () => ({
 describe("onboarding header student ID", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    studentIdHookMock.useCandidateStudentId.mockReturnValue("BACKEND-STUDENT-ID");
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {
+        firstName: "Bina",
+        lastName: "Shah",
+        email: "bina@example.com",
+        studentId: "BACKEND-STUDENT-ID",
+      },
+      isLoading: false,
+    });
   });
 
   it("shows the backend student ID instead of the cached ID", async () => {
@@ -49,6 +49,27 @@ describe("onboarding header student ID", () => {
 
     expect(await screen.findByText("ID: BACKEND-STUDENT-ID")).toBeInTheDocument();
     expect(screen.queryByText("ID: CACHED-ID")).not.toBeInTheDocument();
+    expect(screen.getByText("Bina Shah")).toBeInTheDocument();
+    expect(screen.getByText("bina@example.com")).toBeInTheDocument();
+  });
+
+  it("shows loading instead of cached identity while the profile is pending", () => {
+    localStorage.setItem("candidate-firstName", "Stale");
+    localStorage.setItem("candidate-unique-id", "CACHED-ID");
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {},
+      isLoading: true,
+    });
+
+    render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getByText("ID: Loading...")).toBeInTheDocument();
+    expect(screen.queryByText("Stale")).not.toBeInTheDocument();
   });
 
   it("redirects to candidate home (/student/dashboard) when clicking the Hireshala logo", () => {

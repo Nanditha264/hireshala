@@ -3,7 +3,6 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import CorporateHelpModal from "../CorporateHelpModal";
 import PrivateApi from "../../../../../../utils/privateApi";
 import toast from "react-hot-toast";
-import { tokenStorage } from "../../../../../../utils/helper/tokenStorage";
 
 vi.mock("../../../../../../utils/privateApi", () => ({
   default: {
@@ -18,12 +17,10 @@ vi.mock("react-hot-toast", () => ({
   },
 }));
 
-vi.mock("../../../../../../utils/helper/tokenStorage", () => ({
-  tokenStorage: {
-    getUserName: vi.fn(),
-    getCandidateEmail: vi.fn(),
-  },
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
 }));
+vi.mock("../../../../../../hooks/useCandidateProfile", () => candidateProfileHookMock);
 
 vi.mock("../../../../../../components/Common_ui/Select/Select", () => ({
   default: ({ value, onChange, placeholder, error }) => (
@@ -44,8 +41,10 @@ describe("CorporateHelpModal Component", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    tokenStorage.getUserName.mockReturnValue("");
-    tokenStorage.getCandidateEmail.mockReturnValue("");
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {},
+      isLoading: false,
+    });
   });
 
   describe("A. Modal Visibility", () => {
@@ -82,31 +81,38 @@ describe("CorporateHelpModal Component", () => {
       expect(mockOnClose).toHaveBeenCalledTimes(1);
     });
 
-    it("stops propagation on modal content card click", () => {
+    it("does not close when clicking modal content", () => {
       render(<CorporateHelpModal isOpen={true} onClose={mockOnClose} />);
       const modalHeading = screen.getByText("Help & Enquiry");
       const card = modalHeading.closest(".relative");
       expect(card).toBeDefined();
-      const clickEvent = new MouseEvent("click", { bubbles: true, cancelable: true });
-      const spiedStop = vi.spyOn(clickEvent, "stopPropagation");
-      card.dispatchEvent(clickEvent);
-      expect(spiedStop).toHaveBeenCalled();
+      fireEvent.click(card);
+      expect(mockOnClose).not.toHaveBeenCalled();
     });
   });
 
-  describe("B. Auto-fill from tokenStorage", () => {
-    it("pre-fills name and email from tokenStorage if available", () => {
-      tokenStorage.getUserName.mockReturnValue("Jane Doe");
-      tokenStorage.getCandidateEmail.mockReturnValue("jane@example.com");
+  describe("B. Auto-fill from candidate profile", () => {
+    it("pre-fills name and email from the profile API", () => {
+      candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+        profile: {
+          firstName: "Jane",
+          lastName: "Doe",
+          email: "jane@example.com",
+        },
+        isLoading: false,
+      });
 
       render(<CorporateHelpModal isOpen={true} onClose={mockOnClose} />);
       expect(screen.getByPlaceholderText("Your name").value).toBe("Jane Doe");
       expect(screen.getByPlaceholderText("you@example.com").value).toBe("jane@example.com");
     });
 
-    it("handles null / missing tokenStorage values gracefully", () => {
-      tokenStorage.getUserName.mockReturnValue(null);
-      tokenStorage.getCandidateEmail.mockReturnValue(null);
+    it("does not use cached identity when the profile has no values", () => {
+      localStorage.setItem("candidate-firstName", "Stale");
+      localStorage.setItem("candidate-signup-info", JSON.stringify({
+        firstName: "Stale",
+        email: "stale@example.com",
+      }));
 
       render(<CorporateHelpModal isOpen={true} onClose={mockOnClose} />);
       expect(screen.getByPlaceholderText("Your name").value).toBe("");

@@ -1,14 +1,9 @@
 import { useState } from "react";
 import { Copy, Check, ShieldCheck } from "lucide-react";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const ProfileHeader = ({ profileData }) => {
   const [copied, setCopied] = useState(false);
-  const studentId =
-    profileData?.uniqueId ||
-    profileData?.studentId ||
-    tokenStorage.getCandidateUniqueId() ||
-    (profileData?._id ? `HRS${String(profileData._id).slice(-5).toUpperCase()}` : "");
+  const studentId = profileData?.studentId || "";
 
   const handleCopy = () => {
     if (studentId) {
