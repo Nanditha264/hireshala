@@ -16,14 +16,19 @@ const SHARED_AUTH_STORAGE_KEYS = [
   "userType",
 ];
 
+const LEGACY_CANDIDATE_PROFILE_KEYS = [
+  "candidate-firstName",
+  "candidate-lastName",
+  "candidate-unique-id",
+  "profileCompletedAt",
+];
+
 export const AUTH_STORAGE_KEYS = [
   ...SHARED_AUTH_STORAGE_KEYS,
-  "candidate-unique-id",
+  ...LEGACY_CANDIDATE_PROFILE_KEYS,
   "recruiter-unique-id",
   "recruiter-signup-info",
   "candidate-signup-info",
-  "candidate-firstName",
-  "candidate-lastName",
   "pendingCandidateSignup",
   "recruiterPortalMode",
   "managedHiringLocalSession"
@@ -31,9 +36,7 @@ export const AUTH_STORAGE_KEYS = [
 
 const CANDIDATE_AUTH_STORAGE_KEYS = [
   ...SHARED_AUTH_STORAGE_KEYS,
-  "candidate-unique-id",
-  "candidate-firstName",
-  "candidate-lastName",
+  ...LEGACY_CANDIDATE_PROFILE_KEYS,
   "pendingCandidateSignup",
 ];
 

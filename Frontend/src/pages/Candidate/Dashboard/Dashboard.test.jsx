@@ -42,14 +42,6 @@ vi.mock("../../../components/cards/OpportunityCard/opportunityUtils", () => ({
   }),
 }));
 
-const tokenStorageMock = vi.hoisted(() => ({
-  getCandidateFirstName: vi.fn(),
-  getUserName: vi.fn(),
-}));
-vi.mock("../../../utils/helper/tokenStorage", () => ({
-  tokenStorage: tokenStorageMock,
-}));
-
 const servicesMock = vi.hoisted(() => ({
   getCandidateProfile: vi.fn(),
   getCandidateDashboard: vi.fn(),
@@ -87,10 +79,11 @@ describe("StudentPostLoginDashboard", () => {
     vi.clearAllMocks();
     localStorage.clear();
     mockOutletContext.mockReturnValue({ isSidebarOpen: true });
-    tokenStorageMock.getCandidateFirstName.mockReturnValue("");
-    tokenStorageMock.getUserName.mockReturnValue("");
     servicesMock.getCandidateDashboard.mockResolvedValue({ success: false });
-    servicesMock.getCandidateProfile.mockResolvedValue({ success: false });
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: {} },
+    });
     jobsState.allJobs = [];
     internshipsState.allInternships = [];
   });
@@ -101,34 +94,19 @@ describe("StudentPostLoginDashboard", () => {
 
   /* ── Greeting / name ── */
 
-  it("shows fallback name 'Candidate' when no name is available", async () => {
+  it("shows an unavailable placeholder when the profile has no name", async () => {
     renderDashboard();
-    expect(screen.getByText(/Welcome back, Candidate/)).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome back, Profile unavailable/)).toBeInTheDocument();
     await waitFor(() => expect(servicesMock.getCandidateProfile).toHaveBeenCalled());
   });
 
-  it("uses first name from tokenStorage.getCandidateFirstName", async () => {
-    tokenStorageMock.getCandidateFirstName.mockReturnValue("Asha");
+  it("uses first name from the candidate profile", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { firstName: "Asha" } },
+    });
     renderDashboard();
-    expect(screen.getByText(/Welcome back, Asha/)).toBeInTheDocument();
-    await waitFor(() => expect(servicesMock.getCandidateDashboard).toHaveBeenCalled());
-  });
-
-  it("uses first word of stored user name when no candidate first name", async () => {
-    tokenStorageMock.getUserName.mockReturnValue("Ravi Kumar");
-    renderDashboard();
-    expect(screen.getByText(/Welcome back, Ravi/)).toBeInTheDocument();
-    await waitFor(() => expect(servicesMock.getCandidateDashboard).toHaveBeenCalled());
-  });
-
-  it("handles tokenStorage helpers not being functions", async () => {
-    tokenStorageMock.getCandidateFirstName = undefined;
-    tokenStorageMock.getUserName = undefined;
-    renderDashboard();
-    expect(screen.getByText(/Welcome back, Candidate/)).toBeInTheDocument();
-    await waitFor(() => expect(servicesMock.getCandidateDashboard).toHaveBeenCalled());
-    tokenStorageMock.getCandidateFirstName = vi.fn().mockReturnValue("");
-    tokenStorageMock.getUserName = vi.fn().mockReturnValue("");
+    expect(await screen.findByText(/Welcome back, Asha/)).toBeInTheDocument();
   });
 
   it("updates first name from profile response", async () => {
@@ -140,13 +118,13 @@ describe("StudentPostLoginDashboard", () => {
     expect(await screen.findByText(/Welcome back, Priya/)).toBeInTheDocument();
   });
 
-  it("updates first name from dashboard response", async () => {
+  it("does not use a dashboard name in place of the profile response", async () => {
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
       data: { firstName: "Neha", profileCompleted: false },
     });
     renderDashboard();
-    expect(await screen.findByText(/Welcome back, Neha/)).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome back, Profile unavailable/)).toBeInTheDocument();
   });
 
   it("updates first name from profile.userId.firstName", async () => {
@@ -274,72 +252,84 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
 
   /* ── Profile completion percentage ── */
 
-  it("takes completion percentage from dashboard.profileCompletionPercentage", async () => {
+  it("takes completion percentage from the candidate profile", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: {
+        data: {
+          profileCompleted: true,
+          profileCompletionPercentage: 85,
+        },
+      },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
-      data: { data: { profileCompleted: true, profileCompletionPercentage: 85 } },
+      data: { profileCompleted: true },
     });
     renderDashboard();
     expect(await screen.findByText("Profile 85")).toBeInTheDocument();
   });
 
-  it("falls back to dashboard.completionPercentage", async () => {
+  it("accepts completionPercentage from the candidate profile", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, completionPercentage: 70 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
-      data: { profileCompleted: true, completionPercentage: 70 },
+      data: { profileCompleted: true },
     });
     renderDashboard();
     expect(await screen.findByText("Profile 70")).toBeInTheDocument();
   });
 
-  it("falls back to dashboard.percentage", async () => {
+  it("accepts percentage from the candidate profile", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, percentage: 60 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
-      data: { profileCompleted: true, percentage: 60 },
+      data: { profileCompleted: true },
     });
     renderDashboard();
     expect(await screen.findByText("Profile 60")).toBeInTheDocument();
   });
 
-  it("falls back to profile percentages", async () => {
+  it("does not show the completion card while profile completion is below 100%", async () => {
     servicesMock.getCandidateProfile.mockResolvedValue({
       success: true,
-      data: { profileCompletionPercentage: 40 },
+      data: { data: { profileCompletionPercentage: 40 } },
     });
+    renderDashboard();
+    await waitFor(() => expect(servicesMock.getCandidateProfile).toHaveBeenCalled());
+    expect(screen.queryByTestId("profile-card")).not.toBeInTheDocument();
+  });
+
+  it("does not display an invalid profile completion percentage", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, profileCompletionPercentage: "abc" } },
+    });
+    renderDashboard();
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
       data: { profileCompleted: true },
     });
-    renderDashboard();
-    expect(await screen.findByText("Profile 40")).toBeInTheDocument();
-  });
-
-  it("falls back to profile.completionPercentage", async () => {
-    servicesMock.getCandidateProfile.mockResolvedValue({
-      success: true,
-      data: { completionPercentage: 30 },
-    });
-    servicesMock.getCandidateDashboard.mockResolvedValue({
-      success: true,
-      data: { profileCompleted: true },
-    });
-    renderDashboard();
-    expect(await screen.findByText("Profile 30")).toBeInTheDocument();
-  });
-
-  it("coerces invalid percentage to 0", async () => {
-    servicesMock.getCandidateDashboard.mockResolvedValue({
-      success: true,
-      data: { profileCompleted: true, profileCompletionPercentage: "abc" },
-    });
-    renderDashboard();
-    expect(await screen.findByText("Profile 0")).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Profile completion is unavailable.",
+    );
+    expect(screen.queryByTestId("profile-card")).not.toBeInTheDocument();
   });
 
   /* ── Profile card visibility (localStorage logic) ── */
 
   it("hides the profile card while profile is incomplete and clears saved timestamp", async () => {
     localStorage.setItem("profileCompletedAt", "123");
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: false, profileCompletionPercentage: 80 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
       data: { profileCompleted: false },
@@ -352,9 +342,13 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
   });
 
   it("stores completion timestamp and shows bottom card on first completion", async () => {
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, profileCompletionPercentage: 100 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
-      data: { profileCompleted: true, profileCompletionPercentage: 100 },
+      data: { profileCompleted: true },
     });
     renderDashboard();
     expect(await screen.findByTestId("profile-card")).toBeInTheDocument();
@@ -363,6 +357,10 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
 
   it("shows bottom card when completed less than a month ago", async () => {
     localStorage.setItem("profileCompletedAt", String(Date.now() - 1000));
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, profileCompletionPercentage: 100 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
       data: { profileCompleted: true },
@@ -376,6 +374,10 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
       "profileCompletedAt",
       String(Date.now() - ONE_MONTH_MS - 1000)
     );
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, profileCompletionPercentage: 100 } },
+    });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
       data: { profileCompleted: true },
@@ -390,6 +392,10 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
   it("does not crash when localStorage throws", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new Error("blocked");
+    });
+    servicesMock.getCandidateProfile.mockResolvedValue({
+      success: true,
+      data: { data: { profileCompleted: true, profileCompletionPercentage: 100 } },
     });
     servicesMock.getCandidateDashboard.mockResolvedValue({
       success: true,
@@ -410,7 +416,7 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
     renderDashboard();
     await waitFor(() =>
       expect(errorSpy).toHaveBeenCalledWith(
-        "Failed to fetch profile completion:",
+        "Failed to fetch candidate dashboard:",
         expect.any(Error)
       )
     );
@@ -421,7 +427,7 @@ expect(uniqueText("card-job")).toEqual(["Job A"]);
     servicesMock.getCandidateProfile.mockRejectedValue(new Error("fail"));
     renderDashboard();
     await waitFor(() => expect(servicesMock.getCandidateDashboard).toHaveBeenCalled());
-    expect(screen.getByText(/Welcome back, Candidate/)).toBeInTheDocument();
+    expect(await screen.findByText(/Welcome back, Profile unavailable/)).toBeInTheDocument();
     expect(screen.queryByTestId("profile-card")).not.toBeInTheDocument();
   });
 });

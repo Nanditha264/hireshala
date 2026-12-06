@@ -16,9 +16,8 @@ import ContactSupport from "./ContactSupport";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
 import { useLogout } from "../../../../hooks/useLogout";
-import { getCandidateProfile, getUnreadNotificationCount } from "../../../../services/candidate/candidateServices";
-
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import { getUnreadNotificationCount } from "../../../../services/candidate/candidateServices";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 
 function getHeaderTitle(isCorporateLaunchpad, isInternshipProgram, defaultTitle) {
   if (isCorporateLaunchpad) return "Corporate Launchpad";
@@ -90,40 +89,7 @@ export default function PostLoginHeader({
     { type: "link", to: "/candidate/settings", IconComponent: SettingsIcon, label: "Settings" },
     { type: "action", action: () => setIsContactOpen(true), IconComponent: MailIcon, label: "Contact Us" },
   ];
-  const [profileData, setProfileData] = useState(() => {
-    const fn = typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
-    const ln = typeof tokenStorage?.getCandidateLastName === "function" ? tokenStorage.getCandidateLastName() : "";
-    const em = typeof tokenStorage?.getCandidateEmail === "function" ? tokenStorage.getCandidateEmail() : "";
-    const uid = typeof tokenStorage?.getCandidateUniqueId === "function" ? tokenStorage.getCandidateUniqueId() : "";
-    return { firstName: fn, lastName: ln, email: em, uniqueId: uid };
-  });
-
-  useEffect(() => {
-    const fetchProfileName = async () => {
-      try {
-        const res = await getCandidateProfile();
-        if (res?.success) {
-          const candidateObj = res.data?.data || res.data;
-          if (candidateObj) {
-            const fName = candidateObj.firstName || candidateObj.first || "";
-            const lName = candidateObj.lastName || candidateObj.last || "";
-            const em = candidateObj.email || "";
-            const uid = candidateObj.uniqueId || candidateObj.studentId || tokenStorage.getCandidateUniqueId();
-            if (fName || lName) {
-              tokenStorage.setCandidateSignupInfo(fName, lName, em);
-            }
-            if (uid) {
-              tokenStorage.setCandidateUniqueId(uid);
-            }
-            setProfileData({ firstName: fName, lastName: lName, email: em, uniqueId: uid });
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch header candidate profile:", err);
-      }
-    };
-    void fetchProfileName();
-  }, []);
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile();
 
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -155,18 +121,16 @@ export default function PostLoginHeader({
     };
   }, [isNotificationsOpen]);
 
-  const candidateFirstName = profileData.firstName || (typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "");
-  const candidateLastName = profileData.lastName || (typeof tokenStorage?.getCandidateLastName === "function" ? tokenStorage.getCandidateLastName() : "");
-  const candidateEmail = profileData.email || (typeof tokenStorage?.getCandidateEmail === "function" ? tokenStorage.getCandidateEmail() : "");
-
-  const storedName = typeof tokenStorage?.getUserName === "function" ? tokenStorage.getUserName() : "";
-  const storedEmail = typeof tokenStorage?.getUserEmail === "function" ? tokenStorage.getUserEmail() : "";
-
-  const fullName = (candidateFirstName || candidateLastName)
-    ? `${candidateFirstName} ${candidateLastName}`.trim()
-    : storedName || "Candidate";
-  const userEmail = candidateEmail || storedEmail || "";
-  const firstName = candidateFirstName || (storedName ? storedName.split(" ")[0] : "Candidate");
+  const candidateFirstName = profile.firstName;
+  const candidateLastName = profile.lastName;
+  const fullName = isProfileLoading
+    ? "Loading profile..."
+    : `${candidateFirstName || ""} ${candidateLastName || ""}`.trim() ||
+      "Unavailable";
+  const userEmail = profile.email;
+  const firstName = isProfileLoading
+    ? "Loading..."
+    : candidateFirstName || "Unavailable";
 
   return (
     <header
@@ -294,7 +258,9 @@ export default function PostLoginHeader({
                           {fullName}
                         </p>
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
-                          ID: {profileData.uniqueId || tokenStorage.getCandidateUniqueId()}
+                          ID: {isProfileLoading
+                            ? "Loading..."
+                            : profile.studentId || "Unavailable"}
                         </span>
                       </div>
                       <p className="text-[14px] text-[#4A5568] mt-1 break-all truncate">

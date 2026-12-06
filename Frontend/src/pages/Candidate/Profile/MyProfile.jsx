@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import ProfileHeader from "./components/ProfileHeader";
 import PersonalInformation from "./components/PersonalInformation";
@@ -7,50 +7,14 @@ import ProfessionalSummary from "./components/ProfessionalSummary";
 import CareerPreferences from "./components/CareerPreferences";
 import ResumeSection from "./components/ResumeSection";
 
-import { getCandidateProfile } from "../../../services/candidate/candidateServices";
-import { tokenStorage } from "../../../utils/helper/tokenStorage";
+import { useCandidateProfile } from "../../../hooks/useCandidateProfile";
 import CandidateUpdateEmailModal from "../../auth/UpdateEmail/CandidateUpdateEmailModal";
 
 const MyProfile = () => {
-  const [profileData, setProfileData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { profile, isLoading: loading, error } = useCandidateProfile();
+  const [updatedEmail, setUpdatedEmail] = useState("");
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const result = await getCandidateProfile();
-
-        if (result?.success) {
-          // The API response wraps the candidate object in a `data` field
-          const candidateObj = result.data?.data || result.data || {};
-          
-          // Safe fallback for email, firstName, and lastName without direct object mutation
-          const email =
-            candidateObj.email ||
-            candidateObj.userId?.email ||
-            tokenStorage.getCandidateEmail() ||
-            tokenStorage.getUserEmail() ||
-            "";
-          const firstName = candidateObj.firstName || tokenStorage.getCandidateFirstName() || "";
-          const lastName = candidateObj.lastName || tokenStorage.getCandidateLastName() || "";
-
-          setProfileData({
-            ...candidateObj,
-            email,
-            firstName,
-            lastName,
-          });
-        }
-      } catch (error) {
-        console.error("Failed to fetch candidate profile:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void fetchProfile();
-  }, []);
+  const profileData = updatedEmail ? { ...profile, email: updatedEmail } : profile;
 
   if (loading) {
     return (
@@ -59,6 +23,14 @@ const MyProfile = () => {
           <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
           <span className="text-sm font-medium text-slate-600">Loading profile...</span>
         </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div role="alert" className="w-full min-h-screen flex items-center justify-center bg-[#F4F8FA]">
+        Unable to load your profile. Please retry.
       </div>
     );
   }
@@ -84,11 +56,7 @@ const MyProfile = () => {
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
         currentUserEmail={profileData?.email}
-        onEmailUpdated={(normalizedEmail) => {
-          setProfileData((prev) =>
-            prev ? { ...prev, email: normalizedEmail } : prev,
-          );
-        }}
+        onEmailUpdated={setUpdatedEmail}
       />
     </div>
   );

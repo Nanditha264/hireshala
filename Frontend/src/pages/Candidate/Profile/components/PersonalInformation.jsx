@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 
 const PersonalInformation = ({ profileData, onEditEmail }) => {
   const personal = profileData?.personal || {};
@@ -42,12 +41,7 @@ const PersonalInformation = ({ profileData, onEditEmail }) => {
       })
     : "-";
 
-  const candidateId =
-    profileData?.uniqueId ||
-    profileData?.studentId ||
-    tokenStorage.getCandidateUniqueId() ||
-    (profileData?._id ? `HRS${String(profileData._id).slice(-5).toUpperCase()}` : "") ||
-    "-";
+  const candidateId = profileData?.studentId || "-";
 
   const infoFields = [
     {

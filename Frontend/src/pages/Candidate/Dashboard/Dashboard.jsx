@@ -5,8 +5,8 @@ import ProfileCompletionCard from "./component/ProfileCompletionCard";
 import AnimatedPromoBanner from "./component/AnimatedPromoBanner";
 import OpportunityCard from "../../../components/cards/OpportunityCard/OpportunityCard";
 import { getOpportunityGridConfig } from "../../../components/cards/OpportunityCard/opportunityUtils";
-import { tokenStorage } from "../../../utils/helper/tokenStorage";
-import { getCandidateProfile, getCandidateDashboard } from "../../../services/candidate/candidateServices";
+import { getCandidateDashboard } from "../../../services/candidate/candidateServices";
+import { useCandidateProfile } from "../../../hooks/useCandidateProfile";
 import { useJobs } from "../../../features/jobs/hooks/useJobs";
 import { useInternships } from "../../../features/internships/hooks/useInternships";
 import { isDeadlineExpired, isManagedOpportunity } from "../../../utils/helper/opportunityFormatter";
@@ -174,64 +174,34 @@ export default function StudentPostLoginDashboard() {
   }, [activeInternships, activeJobs]);
 
   const [dashboardData, setDashboardData] = useState(null);
-  const [completionPercentage, setCompletionPercentage] = useState(0);
-  const [candidateFirstName, setCandidateFirstName] = useState(() => {
-    return typeof tokenStorage?.getCandidateFirstName === "function" ? tokenStorage.getCandidateFirstName() : "";
-  });
+  const { profile, isLoading: isProfileLoading, error: profileError } =
+    useCandidateProfile();
+  const completionPercentage = profile.completionPercentage;
 
   useEffect(() => {
     const fetchProgress = async () => {
       try {
-        const [dashRes, profileRes] = await Promise.allSettled([
-          getCandidateDashboard(),
-          getCandidateProfile(),
-        ]);
-
-        const dashObj =
-          dashRes.status === "fulfilled" && dashRes.value?.success
-            ? dashRes.value.data?.data || dashRes.value.data
-            : null;
-
-        const profileObj =
-          profileRes.status === "fulfilled" && profileRes.value?.success
-            ? profileRes.value.data?.data || profileRes.value.data
-            : null;
+        const dashRes = await getCandidateDashboard();
+        const dashObj = dashRes?.success
+          ? dashRes.data?.data || dashRes.data
+          : null;
 
         if (dashObj) {
           setDashboardData(dashObj);
         }
-
-        const fetchedPercentage =
-          dashObj?.profileCompletionPercentage ??
-          dashObj?.completionPercentage ??
-          dashObj?.percentage ??
-          profileObj?.profileCompletionPercentage ??
-          profileObj?.completionPercentage;
-
-        if (fetchedPercentage !== undefined && fetchedPercentage !== null) {
-          setCompletionPercentage(Number(fetchedPercentage) || 0);
-        }
-
-        const fetchedFirstName =
-          profileObj?.firstName ||
-          dashObj?.firstName ||
-          profileObj?.userId?.firstName;
-
-        if (fetchedFirstName) {
-          setCandidateFirstName(fetchedFirstName);
-        }
       } catch (error) {
-        console.error("Failed to fetch profile completion:", error);
+        console.error("Failed to fetch candidate dashboard:", error);
       }
     };
     void fetchProgress();
   }, []);
 
-  const isProfileComplete =
-  Boolean(dashboardData?.profileCompleted);
-
-  const storedName = typeof tokenStorage?.getUserName === "function" ? tokenStorage.getUserName() : "";
-  const firstName = candidateFirstName || (storedName ? storedName.split(" ")[0] : "Candidate");
+  const isProfileComplete = profile.isComplete;
+  const firstName = isProfileLoading
+    ? "Loading..."
+    : profileError || !profile.firstName
+      ? "Profile unavailable"
+      : profile.firstName;
 
   const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
 const COMPLETED_AT_KEY = "profileCompletedAt";
@@ -288,6 +258,11 @@ useEffect(() => {
       <div className="w-full mb-6">
         <AnimatedPromoBanner />
       </div>
+      {!isProfileLoading && completionPercentage === null && (
+        <p role="status" className="w-full text-sm text-slate-600">
+          Profile completion is unavailable.
+        </p>
+      )}
 
       {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
 {/* <div className={`w-full mb-6 ${isProfileComplete ? "order-last mt-6" : ""}`}>
@@ -340,7 +315,9 @@ useEffect(() => {
       </div>
 
        {/* Separate Full-Width Stretched Container for Complete Your Profile Card */}
-       {isProfileComplete && !showTopCard && (
+       {isProfileComplete &&
+         completionPercentage !== null &&
+         !showTopCard && (
 <div className={`w-full mb-6 ${isProfileComplete ? "order-last mt-6" : ""}`}>
   <ProfileCompletionCard
     percentage={completionPercentage}

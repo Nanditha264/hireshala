@@ -87,6 +87,7 @@ export default defineConfig({
       "src/utils/helper/storageHelper.js",
       "src/utils/helper/tokenStorage.js",
       "src/hooks/useCandidateStudentId.js",
+      "src/hooks/useCandidateProfile.js",
       "src/pages/admin/Dashboard/**",
       "src/pages/recruiter/PostOpportunity/postingHelpers.js",
       "src/components/Common_ui/RichTextContent.jsx",
