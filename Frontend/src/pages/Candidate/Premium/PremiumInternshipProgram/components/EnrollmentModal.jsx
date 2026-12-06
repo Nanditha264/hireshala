@@ -1,6 +1,6 @@
 import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -38,40 +38,22 @@ const readCandidateProfile = () => {
 
 const CANDIDATE_TYPES = ["Student", "Fresher"];
 
-const INTERNSHIP_PROFILES = {
-  "HR & Talent Acquisition": {
-    pills: ["8 Weeks", "Hybrid / On-site", "Bhopal, Indore, Delhi NCR & Bengaluru"],
-    overview:
-      "Offered in Hybrid and On-site modes across Bhopal, Indore, Delhi NCR, and Bengaluru, this 8-week people operations track immerses you in live candidate sourcing, ATS screening, interview coordination, and partner onboarding workflows.",
-    eligibility: "BBA, MBA, B.Com, BA or Any Graduate (Students & Freshers)",
-  },
-  "Full-Stack Web Development": {
-    pills: ["8 Weeks / 3 Months", "Remote / Hybrid", "Pan India"],
-    overview:
-      "Available in Remote and Hybrid modes across Pan India, Bengaluru, Pune, and Hyderabad, this structured engineering cohort guides you through building production web apps with modern frontends, REST APIs, databases, and cloud deployments.",
-    eligibility: "B.Tech / B.E. (CSE/IT/ECE), BCA, MCA, B.Sc IT (Students & Freshers)",
-  },
-  "Data Analytics & Business Intelligence": {
-    pills: ["8 Weeks", "Remote", "Pan India"],
-    overview:
-      "Delivered fully Remote across Pan India with live mentor check-ins, this 8-week analytical track trains you to clean real business datasets with SQL and Python and deliver executive Power BI and Tableau dashboards.",
-    eligibility: "B.Tech, BCA, MCA, B.Sc, B.Com, BBA or MBA (Students & Freshers)",
-  },
-  "Digital Marketing & Growth": {
-    pills: ["8 Weeks", "Remote / Hybrid", "Pan India & Metro Hubs"],
-    overview:
-      "Conducted in Remote and Hybrid modes across Pan India, Mumbai, Delhi NCR, and Indore, this 8-week growth marketing track lets you execute live SEO audits, paid acquisition campaigns, and conversion analytics for partner startups.",
-    eligibility: "BBA, MBA, B.Com, Mass Comm or Any Undergraduate / Fresher",
-  },
-  "UI/UX & Product Design": {
-    pills: ["8 Weeks", "Remote", "Pan India"],
-    overview:
-      "Run in Remote mode across Pan India, this 8-week product design studio walks you through user research, wireframing, Figma design systems, usability testing, and developer-ready interactive prototypes.",
-    eligibility: "B.Des, B.Tech, BCA, B.Sc or Any Design-Focused Student / Fresher",
-  },
-};
+// The profiles the admin set up in Pricing Management.
+const readProfiles = (programData) =>
+  (Array.isArray(programData?.profiles) ? programData.profiles : [])
+    .map((profile) => ({
+      name: String(profile?.profileName || "").trim(),
+      locationAndWorkmode: String(profile?.locationAndWorkmode || "").trim(),
+      description: String(profile?.description || "").trim(),
+    }))
+    .filter((profile) => profile.name);
 
-const PROFILE_NAMES = Object.keys(INTERNSHIP_PROFILES);
+// "Remote / Hybrid | Pan India" -> ["Remote / Hybrid", "Pan India"]
+const buildProfilePills = (profile) =>
+  profile.locationAndWorkmode
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
@@ -105,7 +87,8 @@ useEffect(() => {
 }, [isOpen]);
 
 const selectionTimeline = programData?.selectionTimeline || 30;
-const selectedProfile = INTERNSHIP_PROFILES[form.profile];
+const profiles = useMemo(() => readProfiles(programData), [programData]);
+const selectedProfile = profiles.find((profile) => profile.name === form.profile);
 
   const formattedPrice =
     programData?.price != null
@@ -143,7 +126,10 @@ const selectedProfile = INTERNSHIP_PROFILES[form.profile];
     setIsSubmitting(true);
 
     try {
-      const paymentResp = await createInternshipProgramPaymentOrder();
+      const paymentResp = await createInternshipProgramPaymentOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
       const order = paymentResp?.data?.data || paymentResp?.data;
 
       if (!paymentResp?.data?.success && !order?.id) {
@@ -255,7 +241,10 @@ const selectedProfile = INTERNSHIP_PROFILES[form.profile];
     try {
       let order = activeOrder;
       if (!order?.id) {
-        const paymentResp = await createInternshipProgramPaymentOrder();
+        const paymentResp = await createInternshipProgramPaymentOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
         order = paymentResp?.data?.data || paymentResp?.data;
       }
 
@@ -389,59 +378,57 @@ const selectedProfile = INTERNSHIP_PROFILES[form.profile];
           </select>
         </div>
 
-        <div className="sm:col-span-2">
-          <label htmlFor="profile" className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Profile <span className="text-red-500">*</span>
-          </label>
-          <select
-            id="profile"
-            name="profile"
-            value={form.profile}
-            onChange={handleChange}
-            className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] bg-white"
-          >
-            <option value="">Choose an internship profile to view track details</option>
-            {/* paste the <option> list from your HTML file here */}
-            {PROFILE_NAMES.map((name) => (
-  <option key={name} value={name}>
-    {name}
-  </option>
-))}
-          </select>
-        </div>
+        {profiles.length > 0 && (
+          <div className="sm:col-span-2">
+            <label htmlFor="profile" className="block text-sm font-semibold text-slate-800 mb-1.5">
+              Profile <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="profile"
+              name="profile"
+              value={form.profile}
+              onChange={handleChange}
+              className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] bg-white"
+            >
+              <option value="">Choose an internship profile to view track details</option>
+              {profiles.map((profile) => (
+                <option key={profile.name} value={profile.name}>
+                  {profile.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {selectedProfile && (
-  <div className="sm:col-span-2 bg-[#F8FAFC] border border-slate-200 border-l-[3px] border-l-[#0B2E7A] rounded-r-2xl rounded-l-md px-4 sm:px-5 py-4 space-y-2.5">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
-        {form.profile}
-      </h3>
-      <div className="flex flex-wrap items-center gap-1.5">
-        {selectedProfile.pills.map((tag, index) => (
-          <span
-            key={tag}
-            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight ${
-              index === 0
-                ? "bg-[#0B2E7A] text-white"
-                : "bg-blue-100/80 text-[#0B2E7A] border border-blue-200/80"
-            }`}
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
+          <div className="sm:col-span-2 bg-[#F8FAFC] border border-slate-200 border-l-[3px] border-l-[#0B2E7A] rounded-r-2xl rounded-l-md px-4 sm:px-5 py-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                {selectedProfile.name}
+              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {buildProfilePills(selectedProfile).map((tag, index) => (
+                  <span
+                    key={tag}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight ${
+                      index === 0
+                        ? "bg-[#0B2E7A] text-white"
+                        : "bg-blue-100/80 text-[#0B2E7A] border border-blue-200/80"
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
 
-    <p className="text-[13px] text-slate-600 leading-relaxed">
-      {selectedProfile.overview}
-    </p>
-
-    <p className="text-xs text-slate-500 border-t border-slate-200 pt-2.5">
-      <span className="font-semibold text-slate-700">Eligible:</span>{" "}
-      {selectedProfile.eligibility}
-    </p>
-  </div>
-)}
+            {selectedProfile.description && (
+              <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-line">
+                {selectedProfile.description}
+              </p>
+            )}
+          </div>
+        )}
 
         <label className="sm:col-span-2 flex items-start gap-3 text-sm text-slate-600 cursor-pointer">
           <input

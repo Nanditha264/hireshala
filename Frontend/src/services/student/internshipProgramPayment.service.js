@@ -1,13 +1,17 @@
-
 import apiClient from "../../utils/privateApi";
 
 /**
  * Create Razorpay order for the Premium Internship Program.
- * The backend determines the configured program fee.
+ * The backend determines the configured program fee. The profile and candidate
+ * type the student chose are sent along only so the admin can see them.
  */
-export const createInternshipProgramPaymentOrder = async () => {
+export const createInternshipProgramPaymentOrder = async ({ profile, candidateType } = {}) => {
   return apiClient.post(
-    "/premium/internship-program/payment/order"
+    "/premium/internship-program/payment/order",
+    {
+      profile: profile || undefined,
+      candidateType: candidateType || undefined,
+    }
   );
 };
 
@@ -36,4 +40,3 @@ export const verifyInternshipProgramPayment = async ({
     }
   );
 };
-

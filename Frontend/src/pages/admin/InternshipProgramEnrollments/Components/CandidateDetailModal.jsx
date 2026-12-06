@@ -105,6 +105,14 @@ export default function CandidateDetailModal({
             </div>
             <div>
               <span className="text-[11px] text-slate-500 font-medium block">
+                Role
+              </span>
+              <span className="text-sm font-bold text-[#0F172A] mt-0.5 block truncate">
+                {candidate.selectedProfile || "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-[11px] text-slate-500 font-medium block">
                 Enrollment Date
               </span>
               <span className="text-sm font-semibold text-[#0F172A] mt-0.5 block">
