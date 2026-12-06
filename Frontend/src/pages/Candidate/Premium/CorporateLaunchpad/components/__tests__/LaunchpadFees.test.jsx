@@ -38,7 +38,9 @@ describe("Launchpad fee breakdown", () => {
     render(<LaunchpadStatusCard />);
 
     expect(await screen.findByLabelText("Program fee summary")).toBeInTheDocument();
-    expect(screen.getByText("₹5,000", { selector: "span.font-bold" })).toBeInTheDocument();
+    expect(screen.getByText("Amount Paid")).toBeInTheDocument();
+    expect(screen.getByText("Remaining Amount")).toBeInTheDocument();
+    expect(screen.getByText("Total Program Fee")).toBeInTheDocument();
     expect(screen.getByText("\u20B91,20,000")).toBeInTheDocument();
     expect(screen.getByText("\u20B95,000 paid")).toBeInTheDocument();
     expect(screen.getByText("\u20B91,15,000 remaining")).toBeInTheDocument();
