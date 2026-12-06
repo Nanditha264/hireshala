@@ -90,10 +90,24 @@ export default function PremiumOpportunities() {
           setError(result?.message || "Could not load premium opportunities.");
           return;
         }
-        const data = result.data?.data || result.data || {};
-        setOpportunities(Array.isArray(data.opportunities) ? data.opportunities : []);
-        setStats(data.stats || EMPTY_STATS);
-        setPagination(data.pagination || { page: 1, limit: rowsPerPage, total: 0, totalPages: 1 });
+        const payload = result.data?.data || result.data || {};
+        const list = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload.opportunities)
+          ? payload.opportunities
+          : Array.isArray(payload.items)
+          ? payload.items
+          : [];
+        setOpportunities(list);
+        setStats(payload.stats || EMPTY_STATS);
+        setPagination(
+          payload.pagination || {
+            page: currentPage,
+            limit: rowsPerPage,
+            total: list.length,
+            totalPages: Math.max(1, Math.ceil(list.length / rowsPerPage)),
+          }
+        );
       } catch (err) {
         if (isActive) setError(err?.message || "Could not load premium opportunities.");
       } finally {
@@ -184,6 +198,12 @@ export default function PremiumOpportunities() {
         )}
 
         <OpportunityTable
+          hasActiveFilters={Boolean(
+            debouncedSearch.trim() ||
+              activeTab !== "All" ||
+              (statusFilter && statusFilter !== "All" && statusFilter !== "All Status") ||
+              (typeFilter && typeFilter !== "All" && typeFilter !== "All Types")
+          )}
           opportunities={opportunities}
           loading={loading}
           totalItems={pagination.total}
