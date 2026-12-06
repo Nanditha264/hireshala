@@ -26,9 +26,11 @@ export const buildLaunchpadFees = ({ payment, enrollment }) => {
   );
 
   const sum = (list) => list.reduce((acc, entry) => acc + amountOf(entry?.amount), 0);
-  const registrationPaid = portalEntries.length ? sum(portalEntries) : amountOf(payment?.amount);
-  const installmentsPaid = sum(offlineEntries);
-  const paid = registrationPaid + installmentsPaid;
+  const paid = (portalEntries.length ? sum(portalEntries) : amountOf(payment?.amount)) + sum(offlineEntries);
+  // The registration fee is what the student actually paid on the portal, never more
+  // than the total; anything beyond it was recorded by the admin as installments.
+  const registrationPaid = Math.min(paid, amountOf(payment?.amount));
+  const installmentsPaid = paid - registrationPaid;
 
   return {
     currency: "INR",
