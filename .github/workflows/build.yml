@@ -1,0 +1,118 @@
+
+name: SonarQube
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    name: Build and analyze
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Run managed hiring, admin, and career guidance tests with coverage
+        working-directory: Frontend
+        run: >-
+          ./node_modules/.bin/vitest run --coverage
+          src/services/admin/__tests__/admin-jobs.test.js
+          src/services/admin/__tests__/admin-recruiters.test.js
+          src/services/admin/__tests__/admin-internships.test.js
+          src/utils/helper/__tests__/adminMapperUtils.test.js
+          src/pages/admin/PostedInternships
+          src/pages/admin/PostedJobs
+          src/pages/admin/RecruiterAccounts
+          src/pages/recruiter/Dashboard/component/__tests__
+          src/pages/recruiter/RecruiterProfile
+          src/pages/recruiter/recruiterInfo/companyInfo
+          src/pages/admin/UnderReview
+          src/pages/admin/MyProfile/components/PersonalInfoCard.test.jsx
+          src/pages/Candidate/Premium/PremiumInternshipProgram/components/__tests__/InternshipEnquiryModal.test.jsx
+          src/__tests__/internship-application-submission.test.jsx
+          src/pages/admin/InternshipProgramEnquiries/__tests__/InternshipProgramEnquiries.test.jsx
+          src/utils/__tests__/api.test.js
+          src/__tests__/career-guidance-page.test.jsx
+          src/__tests__/career-support-dashboard.test.jsx
+          src/__tests__/career-support.test.jsx
+          src/__tests__/consultation-form-full.test.jsx
+          src/__tests__/hireshala-services.test.jsx
+          src/__tests__/program-pricing-hook.test.jsx
+          src/pages/admin/CollegeTpoEnquiries
+          src/__tests__/college-tpo-enquiries.test.jsx
+          src/components/Common_ui/Select/__tests__/Select.test.jsx
+          src/services/admin/__tests__/premiumOpportunitiesService.test.js
+          src/pages/Candidate/Premium/CorporateLaunchpad/components/__tests__/CorporateRegistrationModal.test.jsx
+          src/pages/admin/InternshipProgramEnrollments/__tests__/InternshipProgramEnrollments.test.jsx
+          src/services/admin/__tests__/internship-program-enrollments.test.js
+          src/pages/admin/CareerSupportTickets
+          src/services/admin/__tests__/career-support-tickets.test.js
+          src/pages/admin/CareerSupportEnrollments
+          src/services/admin/__tests__/career-support-enrollments.test.js
+          src/__tests__/career-support-plan-sessions.test.jsx
+          src/pages/admin/PricingManagement
+          src/__tests__/resources-pages.test.jsx
+          src/__tests__/bug-fixes-5.test.jsx
+          src/pages/admin/SubAdminManagement
+          src/pages/admin/SelectedStudents
+          src/services/admin/__tests__/selectedStudentsService.test.js
+          src/utils/helper/__tests__/roleUtils.test.js
+          src/services/admin/__tests__/admin-recruiter-plans.test.js
+          src/services/admin/__tests__/payment-management.test.js
+          src/pages/admin/PaymentManagement
+          src/__tests__/manager-portal-routing.test.jsx
+          src/pages/Candidate/Dashboard/component/Banner1.test.jsx
+          src/pages/Candidate/Dashboard/component/Banner2.test.jsx
+          src/__tests__/candidate-view-modal.test.jsx
+          src/pages/recruiter/__tests__/RecruiterPlanSync.test.jsx
+          src/pages/admin/StudentAccounts/components/__tests__/StudentAccountsAnalytics.test.jsx
+          src/**tests**/sidebar.test.jsx
+          src/pages/Candidate/Onboarding/Components/Header.test.jsx
+          src/pages/auth/**tests**/CandidateVerification.test.jsx
+          src/services/candidate/candidate-auth/**tests**/candidate-authentication.test.js
+          src/utils/helper/**tests**/tokenStorage.test.js
+          src/hooks/**tests**/useCandidateStudentId.test.js
+          src/components/admin/common/CommonPagination.jsx
+          src/pages/admin/PremiumJobManagerManagement/components/ManagerPagination.jsx
+          src/pages/admin/Dashboard
+          src/pages/recruiter/PostOpportunity/__tests__/PostJobPayment.test.jsx
+          src/pages/Candidate/Onboarding
+
+      - name: Normalize LCOV paths for SonarQube
+        run: sed -i 's#^SF:#SF:Frontend/#' Frontend/coverage/lcov.info
+
+      - name: Cache SonarQube analysis data
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: SonarQube Scan
+        if: github.event_name != 'pull_request' || (github.head_ref != 'feature/frontend-fixes-clean' && github.head_ref != 'feature/admin-premium-jobs-hr-recruiter-portal-frontend-fixes')
+        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=wyreflowtechnologies
+            -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
+            -Dsonar.javascript.lcov.reportPaths=Frontend/coverage/lcov.info
