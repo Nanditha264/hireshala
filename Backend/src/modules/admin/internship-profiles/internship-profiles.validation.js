@@ -13,10 +13,15 @@ const nameField = z.preprocess(
   text("Profile name", 150).min(1, "Profile name is required")
 );
 
+const candidateTypeField = z.enum(["FRESHER", "EXPERIENCED", "BOTH"], {
+  errorMap: () => ({ message: "Choose Fresher, Experienced or Both" }),
+});
+
 const createSchema = z.object({
   profileName: nameField,
   locationAndWorkmode: text("Location & workmode", 400).optional().default(""),
   description: text("Description", 1000).optional().default(""),
+  candidateType: candidateTypeField.optional().default("BOTH"),
 });
 
 const updateSchema = z
@@ -24,6 +29,7 @@ const updateSchema = z
     profileName: text("Profile name", 150).min(1, "Profile name cannot be empty").optional(),
     locationAndWorkmode: text("Location & workmode", 400).optional(),
     description: text("Description", 1000).optional(),
+    candidateType: candidateTypeField.optional(),
     isActive: z.boolean({ invalid_type_error: "isActive must be true or false" }).optional(),
   })
   .refine((body) => Object.keys(body).length > 0, { message: "Nothing to update" });

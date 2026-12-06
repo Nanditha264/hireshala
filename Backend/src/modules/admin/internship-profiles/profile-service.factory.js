@@ -18,13 +18,14 @@ export const createProfileService = (KEY, label) => {
   const withIdentity = (profiles, fallbackDate) => {
     let changed = false;
     const result = (profiles || []).map((profile) => {
-      const missing = !profile._id || !profile.createdAt || typeof profile.isActive !== "boolean";
+      const missing = !profile._id || !profile.createdAt || typeof profile.isActive !== "boolean" || !profile.candidateType;
       if (missing) changed = true;
       return {
         _id: profile._id || new mongoose.Types.ObjectId(),
         profileName: profile.profileName,
         locationAndWorkmode: profile.locationAndWorkmode || "",
         description: profile.description || "",
+        candidateType: profile.candidateType || "BOTH",
         isActive: typeof profile.isActive === "boolean" ? profile.isActive : true,
         createdAt: profile.createdAt || fallbackDate || new Date(),
       };
@@ -52,6 +53,7 @@ export const createProfileService = (KEY, label) => {
     profileName: profile.profileName,
     locationAndWorkmode: profile.locationAndWorkmode,
     description: profile.description,
+    candidateType: profile.candidateType,
     isActive: profile.isActive,
     createdAt: profile.createdAt,
   });
@@ -89,6 +91,7 @@ export const createProfileService = (KEY, label) => {
       profileName: input.profileName,
       locationAndWorkmode: input.locationAndWorkmode || "",
       description: input.description || "",
+      candidateType: input.candidateType || "BOTH",
       isActive: true,
       createdAt: new Date(),
     };
@@ -114,7 +117,7 @@ export const createProfileService = (KEY, label) => {
     }
 
     const next = { ...profiles[index] };
-    for (const field of ["profileName", "locationAndWorkmode", "description", "isActive"]) {
+    for (const field of ["profileName", "locationAndWorkmode", "description", "candidateType", "isActive"]) {
       if (changes[field] !== undefined) next[field] = changes[field];
     }
     const updated = profiles.map((profile, i) => (i === index ? next : profile));

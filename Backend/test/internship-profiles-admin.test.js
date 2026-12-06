@@ -210,3 +210,31 @@ test("saving the Launchpad pricing never rewrites its profiles either", async ()
   }
   assert.equal("profiles" in applied, false);
 });
+
+test("each profile says who it is for, defaulting to both", async () => {
+  const { validateCreateInternshipProfile, validateUpdateInternshipProfile } = await import(
+    "../src/modules/admin/internship-profiles/internship-profiles.validation.js"
+  );
+  const run = (validator, body) =>
+    new Promise((resolve) => {
+      const req = { body };
+      validator(req, {}, (error) => resolve({ error, body: req.validatedBody }));
+    });
+
+  assert.equal((await run(validateCreateInternshipProfile, { profileName: "A" })).body.candidateType, "BOTH");
+  assert.equal((await run(validateCreateInternshipProfile, { profileName: "A", candidateType: "FRESHER" })).body.candidateType, "FRESHER");
+  assert.ok((await run(validateCreateInternshipProfile, { profileName: "A", candidateType: "KID" })).error);
+  assert.equal((await run(validateUpdateInternshipProfile, { candidateType: "EXPERIENCED" })).body.candidateType, "EXPERIENCED");
+
+  const state = fakeRecord([old("Data Science")]);
+  try {
+    const [legacy] = await service.listInternshipProfiles();
+    assert.equal(legacy.candidateType, "BOTH", "older profiles are for everyone");
+    const created = await service.createInternshipProfile({ profileName: "Junior Dev", candidateType: "FRESHER" });
+    assert.equal(created.candidateType, "FRESHER");
+    const edited = await service.updateInternshipProfile(created.id, { candidateType: "EXPERIENCED" });
+    assert.equal(edited.candidateType, "EXPERIENCED");
+  } finally {
+    state.restore();
+  }
+});

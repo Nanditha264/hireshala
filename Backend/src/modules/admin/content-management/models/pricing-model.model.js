@@ -152,6 +152,7 @@ const pricingModelSchema = new mongoose.Schema(
             locationAndWorkmode: { type: String, trim: true, maxlength: 400, default: "" },
             description: { type: String, trim: true, maxlength: 1000, default: "" },
             // Used by the Internship Profiles page; Launchpad profiles ignore them.
+            candidateType: { type: String, enum: ["FRESHER", "EXPERIENCED", "BOTH"], default: "BOTH" },
             isActive: { type: Boolean, default: true },
             createdAt: { type: Date, default: Date.now },
           }
