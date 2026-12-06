@@ -38,8 +38,7 @@ describe("Launchpad fee breakdown", () => {
     render(<LaunchpadStatusCard />);
 
     expect(await screen.findByLabelText("Program fee summary")).toBeInTheDocument();
-    expect(screen.getByText("Paid so far")).toBeInTheDocument();
-    expect(screen.getByText("Remaining")).toBeInTheDocument();
+    expect(screen.getByText("₹5,000", { selector: "span.font-bold" })).toBeInTheDocument();
     expect(screen.getByText("\u20B91,20,000")).toBeInTheDocument();
     expect(screen.getByText("\u20B95,000 paid")).toBeInTheDocument();
     expect(screen.getByText("\u20B91,15,000 remaining")).toBeInTheDocument();
@@ -52,8 +51,8 @@ describe("Launchpad fee breakdown", () => {
     );
     render(<LaunchpadStatusCard />);
 
-    expect(await screen.findByText("Fully paid")).toBeInTheDocument();
-    expect(screen.getByText("\u20B91,20,000 paid in full")).toBeInTheDocument();
+    expect(await screen.findByText(/Fully paid/)).toBeInTheDocument();
+    expect(screen.queryByText(/remaining/i)).not.toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
   });
 

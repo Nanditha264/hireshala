@@ -176,10 +176,8 @@ const stepAmount = (step, fees) => {
   if (step.key === "registered" && step.state === "done" && fees.registrationPaid > 0) {
     return `${formatRupees(fees.registrationPaid)} paid`;
   }
-  if (step.key === "completed") {
-    return fees.remaining > 0
-      ? `${formatRupees(fees.remaining)} remaining`
-      : `${formatRupees(fees.total)} paid in full`;
+  if (step.key === "completed" && fees.remaining > 0) {
+    return `${formatRupees(fees.remaining)} remaining`;
   }
   return null;
 };
@@ -189,40 +187,33 @@ function FeeSummary({ fees }) {
   const cleared = fees.remaining <= 0;
 
   return (
-    <div
-      aria-label="Program fee summary"
-      className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3"
-    >
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div>
-          <p className="text-[11px] font-medium text-slate-500">Paid so far</p>
-          <p className="text-sm font-bold text-emerald-600">{formatRupees(fees.paid)}</p>
-        </div>
-        <div>
-          <p className="text-[11px] font-medium text-slate-500">{cleared ? "Fully paid" : "Remaining"}</p>
-          <p className={`text-sm font-bold ${cleared ? "text-emerald-600" : "text-amber-600"}`}>
-            {formatRupees(fees.remaining)}
-          </p>
-        </div>
-        <div>
-          <p className="text-[11px] font-medium text-slate-500">Total program fee</p>
-          <p className="text-sm font-bold text-slate-800">{formatRupees(fees.total)}</p>
-        </div>
-      </div>
+    <div aria-label="Program fee summary" className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
+      <p className="text-xs text-slate-500">
+        Paid <span className="font-bold text-emerald-600">{formatRupees(fees.paid)}</span>
+      </p>
+      <p className="text-xs text-slate-500">
+        {cleared ? "Fully paid" : "Remaining"}{" "}
+        <span className={`font-bold ${cleared ? "text-emerald-600" : "text-amber-600"}`}>
+          {formatRupees(fees.remaining)}
+        </span>
+      </p>
+      <p className="text-xs text-slate-500">
+        Total <span className="font-bold text-slate-700">{formatRupees(fees.total)}</span>
+      </p>
       <div
         role="progressbar"
         aria-label="Program fee paid"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"
+        className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-slate-200"
       >
         <div
           className={`h-full rounded-full ${cleared ? "bg-emerald-500" : "bg-[#0052CC]"}`}
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-1.5 text-[11px] text-slate-400">{percent}% of the program fee paid</p>
+      <span className="text-[11px] font-medium text-slate-400">{percent}%</span>
     </div>
   );
 }
