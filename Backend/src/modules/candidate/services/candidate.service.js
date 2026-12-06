@@ -95,9 +95,10 @@ const getCandidateProfile = async (userId) => {
   const candidateObj = candidate.toObject ? candidate.toObject() : { ...candidate };
 
   // Attach email from populated user
-  if (!candidateObj.email && candidate.userId?.email) {
-    candidateObj.email = candidate.userId.email;
+  if (!candidateObj.email && candidateObj.userId?.email) {
+    candidateObj.email = candidateObj.userId.email;
   }
+  candidateObj.studentId = candidateObj.userId?.studentId;
 
   // Ensure permanentAddress fields are easily accessible to frontend
   if (candidateObj.personal?.permanentAddress) {
