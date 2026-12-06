@@ -805,7 +805,6 @@ const formatEnrollmentFields = (
 
   const feePaid = payment?.amount != null ? `₹${payment.amount.toLocaleString("en-IN")}` : null;
   const internshipProfile =
-    payment?.selectedProfile ||
     enrollment.applicationId?.internshipProgramSelection?.internshipProgram ||
     enrollment.internshipId?.title ||
     "Internship Program";
@@ -823,6 +822,9 @@ const formatEnrollmentFields = (
     paymentDate: paymentTimestamp ? paymentTimestamp.toISOString() : null,
     feePaid,
     internshipProfile,
+    // The profile (role) the student picked in the enrollment form; null for
+    // enrollments made before students could choose one.
+    selectedProfile: payment?.selectedProfile || null,
     college: candidate?.academics?.higherEducation?.collegeName || null,
     branch: candidate?.academics?.higherEducation?.stream || null,
     degree: candidate?.academics?.higherEducation?.degree || null,

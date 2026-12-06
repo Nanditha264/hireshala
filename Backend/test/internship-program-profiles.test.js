@@ -22,6 +22,15 @@ const { default: PricingModel } = await import(
 const { seedPricingModels, DEFAULT_INTERNSHIP_PROFILES, DEFAULT_LAUNCHPAD_PROFILES } = await import(
   "../src/modules/admin/content-management/helpers/seed-pricing.helper.js"
 );
+const { getEnrollmentsService } = await import(
+  "../src/modules/admin/enrollment-management/services/enrollment-management.service.js"
+);
+const { default: InternshipEnrollment } = await import(
+  "../src/modules/admin/enrollment-management/models/internship-enrollment.model.js"
+);
+const { PAYMENT_MODULES, PAYMENT_STATUSES } = await import(
+  "../src/modules/payment/models/payment.model.js"
+);
 const { validateUpdatePricing } = await import(
   "../src/modules/admin/content-management/validations/content-management.validation.js"
 );
@@ -176,4 +185,61 @@ test("startup fills profiles only on an Internship Program record that never had
     (call) => call.filter.key === "CAREER_LAUNCHPAD" && call.update.$set?.profiles
   );
   assert.deepEqual(launchpadFill.update.$set.profiles, DEFAULT_LAUNCHPAD_PROFILES);
+});
+
+test("the admin enrollments list returns the profile each student picked, and keeps the program label", async () => {
+  const picked = new mongoose.Types.ObjectId();
+  const notPicked = new mongoose.Types.ObjectId();
+  const row = (id) => ({
+    _id: new mongoose.Types.ObjectId(),
+    candidateId: { _id: id, firstName: "A", lastName: "B", userId: { email: "a@b.c" } },
+    applicationId: { internshipProgramSelection: { internshipProgram: "PREMIUM_INTERNSHIP_PROGRAM" } },
+    status: "PENDING",
+    createdAt: new Date("2026-12-02"),
+  });
+  const payment = (id, extra = {}) => ({
+    referenceId: id,
+    moduleType: PAYMENT_MODULES.INTERNSHIP_PROGRAM,
+    paymentStatus: PAYMENT_STATUSES.SUCCESS,
+    amount: 50000,
+    ...extra,
+  });
+
+  const result = await withStubs(
+    [
+      [
+        InternshipEnrollment,
+        "find",
+        () => ({
+          populate: () => ({
+            populate: () => ({
+              populate: () => ({
+                populate: () => ({
+                  sort: () => ({
+                    skip: () => ({ limit: () => ({ lean: async () => [row(picked), row(notPicked)] }) }),
+                  }),
+                }),
+              }),
+            }),
+          }),
+        }),
+      ],
+      [InternshipEnrollment, "countDocuments", async () => 2],
+      [
+        Payment,
+        "find",
+        () => ({
+          lean: async () => [payment(picked, { selectedProfile: "Cyber Security" }), payment(notPicked)],
+        }),
+      ],
+    ],
+    () => getEnrollmentsService({ page: 1, limit: 10 })
+  );
+
+  const byId = (id) => result.students.find((student) => String(student.candidateId) === String(id));
+  assert.equal(byId(picked).selectedProfile, "Cyber Security");
+  // An enrollment made before students could choose shows nothing, not a made-up role.
+  assert.equal(byId(notPicked).selectedProfile, null);
+  // The program label column is unchanged.
+  assert.equal(byId(picked).internshipProfile, "PREMIUM_INTERNSHIP_PROGRAM");
 });
