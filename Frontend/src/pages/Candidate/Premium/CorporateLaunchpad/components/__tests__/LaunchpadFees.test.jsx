@@ -43,6 +43,7 @@ describe("Launchpad fee breakdown", () => {
     expect(screen.getByText("\u20B95,000 paid")).toBeInTheDocument();
     expect(screen.getByText("\u20B91,15,000 remaining")).toBeInTheDocument();
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "4");
+    expect(screen.getByText("4% paid")).toBeInTheDocument();
   });
 
   it("says fully paid when nothing is left", async () => {

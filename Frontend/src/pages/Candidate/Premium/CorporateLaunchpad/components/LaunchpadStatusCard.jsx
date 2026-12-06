@@ -9,6 +9,9 @@ import {
   Clock,
   Copy,
   RefreshCw,
+  CircleCheck,
+  Hourglass,
+  Landmark,
 } from "lucide-react";
 import { getCorporateLaunchpadStatus } from "../../../../../services/candidate/corporateLaunchpadServices";
 
@@ -182,38 +185,79 @@ const stepAmount = (step, fees) => {
   return null;
 };
 
+function FeeChip({ icon: Icon, label, value, tone }) {
+  return (
+    <div
+      className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-3 py-2 ring-1 ring-inset transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${tone.box}`}
+    >
+      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${tone.icon}`}>
+        <Icon size={16} strokeWidth={2.3} />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium leading-none text-slate-500">{label}</p>
+        <p className={`mt-1 truncate text-[15px] font-bold leading-none ${tone.value}`}>{value}</p>
+      </div>
+    </div>
+  );
+}
+
 function FeeSummary({ fees }) {
   const percent = Math.min(100, Math.round((fees.paid / fees.total) * 100));
   const cleared = fees.remaining <= 0;
 
   return (
-    <div aria-label="Program fee summary" className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1.5">
-      <p className="text-xs text-slate-500">
-        Paid <span className="font-bold text-emerald-600">{formatRupees(fees.paid)}</span>
-      </p>
-      <p className="text-xs text-slate-500">
-        {cleared ? "Fully paid" : "Remaining"}{" "}
-        <span className={`font-bold ${cleared ? "text-emerald-600" : "text-amber-600"}`}>
-          {formatRupees(fees.remaining)}
-        </span>
-      </p>
-      <p className="text-xs text-slate-500">
-        Total <span className="font-bold text-slate-700">{formatRupees(fees.total)}</span>
-      </p>
-      <div
-        role="progressbar"
-        aria-label="Program fee paid"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={percent}
-        className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-slate-200"
-      >
-        <div
-          className={`h-full rounded-full ${cleared ? "bg-emerald-500" : "bg-[#0052CC]"}`}
-          style={{ width: `${percent}%` }}
+    <div aria-label="Program fee summary" className="mb-4">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <FeeChip
+          icon={CircleCheck}
+          label="Paid"
+          value={<span className="font-bold">{formatRupees(fees.paid)}</span>}
+          tone={{ box: "bg-emerald-50/70 ring-emerald-200/70", icon: "bg-emerald-100 text-emerald-600", value: "text-emerald-700" }}
+        />
+        <FeeChip
+          icon={cleared ? BadgeCheck : Hourglass}
+          label={cleared ? "Fully paid" : "Remaining"}
+          value={formatRupees(fees.remaining)}
+          tone={
+            cleared
+              ? { box: "bg-emerald-50/70 ring-emerald-200/70", icon: "bg-emerald-100 text-emerald-600", value: "text-emerald-700" }
+              : { box: "bg-amber-50/70 ring-amber-200/70", icon: "bg-amber-100 text-amber-600", value: "text-amber-700" }
+          }
+        />
+        <FeeChip
+          icon={Landmark}
+          label="Total program fee"
+          value={formatRupees(fees.total)}
+          tone={{ box: "bg-white ring-slate-200", icon: "bg-slate-100 text-slate-600", value: "text-slate-800" }}
         />
       </div>
-      <span className="text-[11px] font-medium text-slate-400">{percent}%</span>
+
+      <div className="mt-2.5 flex items-center gap-3">
+        <div
+          role="progressbar"
+          aria-label="Program fee paid"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/80"
+        >
+          <div
+            className={`launchpad-bar relative h-full rounded-full bg-gradient-to-r ${
+              cleared ? "from-emerald-400 to-emerald-600" : "from-sky-400 to-[#0052CC]"
+            }`}
+            style={{ width: `${percent}%`, transformOrigin: "left", animation: "launchpadBar 900ms cubic-bezier(.2,.8,.2,1) both" }}
+          >
+            <span className="launchpad-shine absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+          </div>
+        </div>
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ring-inset ${
+            cleared ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-blue-50 text-[#0052CC] ring-blue-200"
+          }`}
+        >
+          {percent}% paid
+        </span>
+      </div>
     </div>
   );
 }
@@ -317,7 +361,10 @@ export default function LaunchpadStatusCard({ onRegisteredChange }) {
       <style>{`
         @keyframes launchpadLineX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @keyframes launchpadLineY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-        @media (prefers-reduced-motion: reduce) { .launchpad-line { animation: none !important; } }
+        @keyframes launchpadBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes launchpadShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+        .launchpad-shine { animation: launchpadShine 2.4s ease-in-out 1s infinite; }
+        @media (prefers-reduced-motion: reduce) { .launchpad-line, .launchpad-bar, .launchpad-shine { animation: none !important; } }
       `}</style>
 
       <span className={`absolute inset-y-0 left-0 w-1 bg-gradient-to-b ${theme.edge}`} />
