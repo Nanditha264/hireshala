@@ -3,8 +3,7 @@ import { X, ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import PrivateApi from "../../../../../utils/privateApi";
 import Select from "../../../../../components/Common_ui/Select/Select";
-
-import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
+import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
 
 // Display label -> API enum value
 const TOPICS = [
@@ -54,20 +53,22 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile({
+    enabled: isOpen,
+  });
 
   useEffect(() => {
-    if (isOpen) {
-      const savedName = tokenStorage.getUserName?.() || "";
-      const savedEmail = tokenStorage.getCandidateEmail?.() || "";
-
+    if (isOpen && !isProfileLoading) {
       setFormData((prev) => ({
         ...prev,
-        fullName: prev.fullName || savedName,
-        email: prev.email || savedEmail,
+        fullName:
+          prev.fullName ||
+          `${profile.firstName || ""} ${profile.lastName || ""}`.trim(),
+        email: prev.email || profile.email || "",
       }));
       setErrors({});
     }
-  }, [isOpen]);
+  }, [isOpen, isProfileLoading, profile]);
 
   if (!isOpen) return null;
 
@@ -173,6 +174,11 @@ export default function CorporateHelpModal({ isOpen, onClose }) {
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 sm:p-7 pt-5 space-y-4">
+          {isProfileLoading && (
+            <p role="status" className="text-sm text-slate-500">
+              Loading profile...
+            </p>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormField
               label="Full Name *"

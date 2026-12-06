@@ -7,21 +7,6 @@ import { changeEmail as changeCandidateEmail } from "./candidate-auth/candidate-
 async function getCandidateProfile() {
   try {
     const response = await PrivateApi.get("/candidate/profile");
-    if (response?.data) {
-      const candidateObj = response.data?.data || response.data;
-      if (candidateObj) {
-        const fName = candidateObj.firstName || candidateObj.first || "";
-        const lName = candidateObj.lastName || candidateObj.last || "";
-        const email = candidateObj.email || "";
-        const uid = candidateObj.uniqueId || candidateObj.studentId || "";
-        if (fName || lName) {
-          tokenStorage.setCandidateSignupInfo(fName, lName, email);
-        }
-        if (uid) {
-          tokenStorage.setCandidateUniqueId(uid);
-        }
-      }
-    }
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);

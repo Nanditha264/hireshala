@@ -5,21 +5,15 @@ import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
 import ContactSupport from "../../Dashboard/component/ContactSupport";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { useLogout } from "../../../../hooks/useLogout";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
-import { useCandidateStudentId } from "../../../../hooks/useCandidateStudentId";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 
-function Header({
-  userName,
-  fullName,
-  email,
-  avatar = profileAvatar,
-}) {
+function Header({ avatar = profileAvatar }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
-  const studentId = useCandidateStudentId();
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile();
   const profileRef = useRef(null);
   const navigate = useNavigate();
 
@@ -30,13 +24,13 @@ function Header({
     handleSignOut,
   } = useLogout("candidate");
 
-  const resolvedFirstName = userName || tokenStorage.getCandidateFirstName() || "User";
-  const resolvedFullName =
-    fullName ||
-    `${tokenStorage.getCandidateFirstName()} ${tokenStorage.getCandidateLastName()}`.trim() ||
-    "User";
-  const resolvedEmail =
-    email || tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "user@email.com";
+  const resolvedFirstName = isProfileLoading
+    ? "Loading..."
+    : profile.firstName || "Unavailable";
+  const resolvedFullName = isProfileLoading
+    ? "Loading profile..."
+    : `${profile.firstName || ""} ${profile.lastName || ""}`.trim() ||
+      "Unavailable";
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
@@ -110,11 +104,13 @@ function Header({
                       {resolvedFullName}
                     </p>
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
-                      ID: {studentId}
+                      ID: {isProfileLoading
+                        ? "Loading..."
+                        : profile.studentId || "Unavailable"}
                     </span>
                   </div>
                   <p className="text-[14px] text-[#2D3748] mt-1 break-all truncate">
-                    {resolvedEmail}
+                    {profile.email}
                   </p>
                 </div>
 

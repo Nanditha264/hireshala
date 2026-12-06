@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Logo from "../../../../assets/images/Hireshala_Logo.svg";
 import ProgramDisabledModal from "../../../../components/ProgramDisabledModal";
-import { useCandidateStudentId } from "../../../../hooks/useCandidateStudentId";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 
 /* --- PURE STYLE HELPERS --- */
 function getItemClass(open, isPremiumTheme, isActive) {
@@ -258,7 +258,8 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
   const isApplicationsActive = path.includes("/applications");
   const isSettingsActive = path.includes("/settings");
   const [copiedId, setCopiedId] = React.useState(false);
-  const studentId = useCandidateStudentId();
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile();
+  const studentId = profile.studentId;
 
   const handleCopyId = (e) => {
     e?.preventDefault?.();
@@ -395,15 +396,16 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
                     Student ID
                   </span>
                   <span className="font-mono font-bold text-xs text-[#003996] truncate mt-0.5">
-                    {studentId}
+                    {isProfileLoading ? "Loading..." : studentId || "Unavailable"}
                   </span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCopyId}
+                disabled={isProfileLoading || !studentId}
                 className="p-1 rounded-md text-slate-400 hover:text-blue-600 hover:bg-white transition-all cursor-pointer shrink-0"
-                title="Copy Student ID"
+                title={isProfileLoading ? "Loading Student ID" : "Copy Student ID"}
               >
                 {copiedId ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
               </button>
@@ -412,7 +414,12 @@ export default function PostLoginSidebar({ isOpen, onToggle }) {
             <button
               type="button"
               onClick={handleCopyId}
-              title={`Student ID: ${studentId} (Click to copy)`}
+              disabled={isProfileLoading || !studentId}
+              title={
+                isProfileLoading
+                  ? "Loading Student ID"
+                  : `Student ID: ${studentId || "Unavailable"}`
+              }
               className="w-10 h-10 rounded-xl bg-blue-50 text-[#003996] flex items-center justify-center border border-blue-200/70 hover:bg-blue-100 transition-colors cursor-pointer"
             >
               {copiedId ? <Check size={16} className="text-emerald-600" /> : <ShieldCheck size={18} />}

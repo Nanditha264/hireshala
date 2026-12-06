@@ -9,32 +9,7 @@ import {
   createInternshipProgramPaymentOrder,
   verifyInternshipProgramPayment,
 } from "../../../../../services/student/internshipProgramPayment.service";
-
-const getFullName = (user) => {
-  if (!user) return "";
-  if (user.fullName) return user.fullName;
-  if (user.name) return user.name;
-  return [user.firstName, user.lastName].filter(Boolean).join(" ");
-};
-
-const readJson = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key) || "null");
-  } catch {
-    return null;
-  }
-};
-
-const readCandidateProfile = () => {
-  const user = readJson("user");
-  const signup = readJson("candidate-signup-info");
-  const personal = readJson("candidate_personal_info")?.data;
-
-  return {
-    fullName: getFullName(user) || getFullName(signup) || getFullName(personal),
-    email: user?.email || signup?.email || personal?.email || "",
-  };
-};
+import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
 
 const CANDIDATE_TYPES = ["Student", "Fresher"];
 
@@ -57,6 +32,9 @@ const buildProfilePills = (profile) =>
 
 export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile({
+    enabled: isOpen,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
@@ -76,15 +54,15 @@ const handleChange = (e) => {
 };
 
 useEffect(() => {
-  if (!isOpen) return;
-
-  const profile = readCandidateProfile();
+  if (!isOpen || isProfileLoading) return;
   setForm((prev) => ({
     ...prev,
-    fullName: prev.fullName || profile.fullName,
-    email: prev.email || profile.email,
+    fullName:
+      prev.fullName ||
+      `${profile.firstName || ""} ${profile.lastName || ""}`.trim(),
+    email: prev.email || profile.email || "",
   }));
-}, [isOpen]);
+}, [isOpen, isProfileLoading, profile]);
 
 const selectionTimeline = programData?.selectionTimeline || 30;
 const profiles = useMemo(() => readProfiles(programData), [programData]);

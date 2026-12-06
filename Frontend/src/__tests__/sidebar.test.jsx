@@ -3,12 +3,12 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-const studentIdHookMock = vi.hoisted(() => ({
-  useCandidateStudentId: vi.fn(),
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
 }));
 
 vi.mock("../components/ProgramDisabledModal", () => ({ default: () => null }));
-vi.mock("../hooks/useCandidateStudentId", () => studentIdHookMock);
+vi.mock("../hooks/useCandidateProfile", () => candidateProfileHookMock);
 
 import PostLoginSidebar from "../pages/Candidate/Dashboard/component/PostLoginSidebar";
 
@@ -20,7 +20,10 @@ describe("PostLoginSidebar", () => {
     localStorage.clear();
     localStorage.setItem("candidate-unique-id", "CACHED-ID");
     window.innerWidth = 1024;
-    studentIdHookMock.useCandidateStudentId.mockReturnValue("HS-123");
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: { studentId: "HS-123" },
+      isLoading: false,
+    });
   });
 
   it("renders navigation, active state, premium section and backend student id", async () => {

@@ -133,6 +133,7 @@ describe("candidate signup", () => {
     localStorage.setItem("candidate-firstName", "Old");
     localStorage.setItem("candidate-lastName", "User");
     localStorage.setItem("candidate-unique-id", "HRS999");
+    localStorage.setItem("profileCompletedAt", "123");
     sessionStorage.setItem("pendingCandidateSignup", "{}");
 
     clearAuthStorage();
@@ -140,6 +141,7 @@ describe("candidate signup", () => {
     expect(localStorage.getItem("candidate-firstName")).toBeNull();
     expect(localStorage.getItem("candidate-lastName")).toBeNull();
     expect(localStorage.getItem("candidate-unique-id")).toBeNull();
+    expect(localStorage.getItem("profileCompletedAt")).toBeNull();
     expect(sessionStorage.getItem("pendingCandidateSignup")).toBeNull();
   });
 
