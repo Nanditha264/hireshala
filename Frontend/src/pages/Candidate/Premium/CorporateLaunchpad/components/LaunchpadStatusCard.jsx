@@ -166,7 +166,7 @@ function Detail({ label, children, action }) {
  * the profile they chose, where their registration stands and the steps so far.
  * Renders nothing for anyone who has not registered, or if the status cannot be loaded.
  */
-export default function LaunchpadStatusCard() {
+export default function LaunchpadStatusCard({ onRegisteredChange }) {
   const [info, setInfo] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -210,6 +210,12 @@ export default function LaunchpadStatusCard() {
       clearTimeout(spinTimer.current);
     };
   }, [fetchStatus]);
+
+  // Let the page know, so it can hide the register buttons once the candidate has registered.
+  const isRegistered = Boolean(info);
+  useEffect(() => {
+    onRegisteredChange?.(isRegistered);
+  }, [isRegistered, onRegisteredChange]);
 
   const refresh = async () => {
     if (refreshing) return;
