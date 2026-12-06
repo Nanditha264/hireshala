@@ -151,8 +151,10 @@ const pricingModelSchema = new mongoose.Schema(
             profileName: { type: String, required: true, trim: true, maxlength: 150 },
             locationAndWorkmode: { type: String, trim: true, maxlength: 400, default: "" },
             description: { type: String, trim: true, maxlength: 1000, default: "" },
-          },
-          { _id: false }
+            // Used by the Internship Profiles page; Launchpad profiles ignore them.
+            isActive: { type: Boolean, default: true },
+            createdAt: { type: Date, default: Date.now },
+          }
         ),
       ],
       default: undefined,

@@ -15,6 +15,7 @@ import { requireAdminModulePermission, adminMiddleware } from "../../middlewares
 import CareerGuidanceManagementRouter from "./career-guidance-management/routes/career-guidance-management.routes.js";
 import JobManagementRouter from "./job-management/routes/job-management.routes.js";
 import ContentManagementRouter from "./content-management/routes/content-management.routes.js";
+import InternshipProfilesRouter from "./internship-profiles/internship-profiles.routes.js";
 import internshipListRoutes from "./internship-list/index.js";
 import premiumManagementRoutes from "./premium-management/index.js";
 import candidateManagementRoutes from "./candidate-management/index.js";
@@ -136,6 +137,12 @@ router.use("/content-management",
   authMiddleware,
   requireAdminModulePermission("content-management"),
   ContentManagementRouter
+);
+
+router.use("/internship-profiles",
+  authMiddleware,
+  requireAdminModulePermission("content-management"),
+  InternshipProfilesRouter
 );
 
 router.use("/content",
