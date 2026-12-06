@@ -57,6 +57,23 @@ describe("Internship Profiles page", () => {
     expect(within(rows()[1]).getByText("Inactive")).toBeInTheDocument();
   });
 
+  it("shows total, active and inactive counts above the table, and a card click filters it", async () => {
+    render(<InternshipProfiles />);
+    await screen.findByText("Data Science");
+
+    const card = (title) => screen.getByText(title).closest("button");
+    expect(within(card("Total Internship Profiles")).getByText("2")).toBeInTheDocument();
+    expect(within(card("Active Profiles")).getByText("1")).toBeInTheDocument();
+    expect(within(card("Inactive Profiles")).getByText("1")).toBeInTheDocument();
+
+    fireEvent.click(card("Inactive Profiles"));
+    expect(screen.queryByText("Data Science")).not.toBeInTheDocument();
+    expect(screen.getByText("Cyber Security")).toBeInTheDocument();
+
+    // The counts always describe every profile, not just the ones in view.
+    expect(within(card("Total Internship Profiles")).getByText("2")).toBeInTheDocument();
+  });
+
   it("searches by name, location and description", async () => {
     render(<InternshipProfiles />);
     await screen.findByText("Data Science");

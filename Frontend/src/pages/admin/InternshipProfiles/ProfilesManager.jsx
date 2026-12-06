@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import { Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { CheckCircle2, Layers, Pencil, Plus, Power, PowerOff, Trash2 } from "lucide-react";
 import AdminPageHeader from "../../../components/admin/common/AdminPageHeader";
+import AdminStatsGrid from "../../../components/admin/common/AdminStatsGrid";
 import AdminSearchBar from "../../../components/admin/common/AdminSearchBar";
 import AdminModal from "../../../components/admin/common/AdminModal";
 import EmptyTableRow from "../../../components/admin/common/EmptyTableRow";
@@ -255,6 +256,15 @@ export default function ProfilesManager({ api, config }) {
     });
   }, [profiles, search, status]);
 
+  const stats = useMemo(() => {
+    const active = profiles.filter((profile) => profile.isActive).length;
+    return [
+      { id: "all", title: config.totalLabel, value: profiles.length, icon: Layers, tone: "blue", subtext: "Click to show all" },
+      { id: "active", title: "Active Profiles", value: active, icon: CheckCircle2, tone: "emerald", subtext: `Shown to ${config.audience.toLowerCase()}` },
+      { id: "inactive", title: "Inactive Profiles", value: profiles.length - active, icon: PowerOff, tone: "amber", subtext: `Hidden from ${config.audience.toLowerCase()}` },
+    ];
+  }, [profiles, config.totalLabel]);
+
   const toggleActive = async (profile) => {
     const result = await api.update(profile.id, { isActive: !profile.isActive });
     if (result?.success) {
@@ -283,6 +293,13 @@ export default function ProfilesManager({ api, config }) {
             Add Profile
           </button>
         }
+      />
+
+      <AdminStatsGrid
+        stats={stats}
+        columns="grid-cols-1 sm:grid-cols-3"
+        activeCardId={status}
+        onCardClick={(card) => setStatus(card.id)}
       />
 
       <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">

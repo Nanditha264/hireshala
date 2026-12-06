@@ -17,6 +17,7 @@ const api = {
 const config = {
   icon: Rocket,
   title: "Corporate Launchpad Profiles",
+  totalLabel: "Total Corporate Profiles",
   subtitle: "Create the profiles candidates choose from when they register for the Corporate Launchpad.",
   audience: "Candidates",
   keepNote: "Registrations that already chose it keep their saved profile.",

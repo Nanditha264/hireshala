@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, cleanup, waitFor, within } from "@testing-library/react";
 
 const api = vi.hoisted(() => ({
   getLaunchpadProfiles: vi.fn(),
@@ -38,6 +38,17 @@ describe("Corporate Launchpad Profiles page", () => {
       expect(screen.getByText(heading)).toBeInTheDocument();
     }
     expect(screen.getByText("01 Dec 2026")).toBeInTheDocument();
+  });
+
+  it("shows total, active and inactive counts above the table", async () => {
+    render(<CorporateLaunchpadProfiles />);
+    await screen.findByText("Full-Stack Software Engineer");
+
+    const card = (title) => screen.getByText(title).closest("button");
+    expect(within(card("Total Corporate Profiles")).getByText("1")).toBeInTheDocument();
+    expect(within(card("Active Profiles")).getByText("1")).toBeInTheDocument();
+    expect(within(card("Inactive Profiles")).getByText("0")).toBeInTheDocument();
+    expect(screen.getByText("Shown to candidates")).toBeInTheDocument();
   });
 
   it("talks about candidates and registering, and creates through the Launchpad API", async () => {

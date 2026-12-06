@@ -17,6 +17,7 @@ const api = {
 const config = {
   icon: Briefcase,
   title: "Internship Profiles",
+  totalLabel: "Total Internship Profiles",
   subtitle: "Create the profiles students choose from when they enroll in the Internship Program.",
   audience: "Students",
   keepNote: "Enrollments that already chose it keep their saved role.",
