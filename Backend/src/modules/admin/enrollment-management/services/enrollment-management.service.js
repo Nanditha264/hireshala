@@ -805,6 +805,7 @@ const formatEnrollmentFields = (
 
   const feePaid = payment?.amount != null ? `₹${payment.amount.toLocaleString("en-IN")}` : null;
   const internshipProfile =
+    payment?.selectedProfile ||
     enrollment.applicationId?.internshipProgramSelection?.internshipProgram ||
     enrollment.internshipId?.title ||
     "Internship Program";
