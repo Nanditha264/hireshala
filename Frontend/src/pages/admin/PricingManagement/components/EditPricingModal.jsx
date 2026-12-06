@@ -31,6 +31,10 @@ const INPUT_CLASS =
 // How the fields of a section are grouped into cards. Sections not listed here
 // keep the single plain grid.
 const FIELD_GROUPS = {
+  internshipProgram: [
+    { title: "Program fee & timeline", hint: "What students pay, and how long selection takes.", columns: 2, keys: ["programAmount", "selectionTimeline"] },
+    { title: "Program information", hint: "Shown on the student page.", columns: 1, keys: ["programName", "description"] },
+  ],
   corporateLaunchpad: [
     { title: "Program fees", hint: "What candidates pay, and when.", columns: 2, keys: ["totalAmount", "registrationCharge"] },
     { title: "Program setup", hint: "Duration, seats and deployment.", columns: 3, keys: ["programDuration", "candidateWaitlist", "deploymentCommitment"] },
@@ -351,6 +355,8 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
   const launchpadTotal = Number(formData.totalAmount) || 0;
   const launchpadRegistration = Number(formData.registrationCharge) || 0;
   const launchpadRemaining = Math.max(0, launchpadTotal - launchpadRegistration);
+  const internshipFee = Number(formData.programAmount) || 0;
+  const internshipTimeline = Number(formData.selectionTimeline) || 0;
   const IconComponent = ICONS_MAP[formData.iconType] || IndianRupee;
   const isStarIcon = formData.iconType === "star";
   const fieldsWrapperClass = formData.isAvailable
@@ -594,6 +600,21 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                 ))}
               </div>
 
+              {formData.id === "internshipProgram" && section.title === "Program fee & timeline" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-gradient-to-r from-blue-50/80 to-slate-50 p-3 ring-1 ring-inset ring-blue-100/70">
+                  <div>
+                    <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Students pay</span>
+                    <span className="text-sm font-semibold text-[#005DF6] tabular-nums">{formatRupees(internshipFee)}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Refundable if not selected within</span>
+                    <span className="text-sm font-semibold text-slate-800 tabular-nums">
+                      {internshipTimeline > 0 ? `${internshipTimeline} days` : "—"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {formData.id === "corporateLaunchpad" && section.title === "Program fees" && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-gradient-to-r from-blue-50/80 to-slate-50 p-3 ring-1 ring-inset ring-blue-100/70">
                   <div>
@@ -620,11 +641,16 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
         <div className={fieldsWrapperClass}>
           <div className="space-y-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-5">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h4 className="text-sm font-semibold text-slate-800">Profiles</h4>
-                <p className="text-[11px] text-slate-500 font-light mt-0.5">
-                  {PROFILE_SECTIONS[formData.id].hint}
-                </p>
+              <div className="flex items-start gap-2.5">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-[#005DF6] ring-1 ring-inset ring-blue-100">
+                  {(groups ? groups.length : 0) + 1}
+                </span>
+                <div>
+                  <h4 className="text-xs font-semibold text-slate-800">Profiles</h4>
+                  <p className="text-[11px] text-slate-500 font-light mt-0.5">
+                    {PROFILE_SECTIONS[formData.id].hint}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

@@ -123,3 +123,45 @@ describe("Internship Program profiles editor", () => {
     expect(screen.getByText("1 configured")).toBeInTheDocument();
   });
 });
+
+describe("Internship Program editor layout", () => {
+  afterEach(cleanup);
+
+  it("groups the fields into numbered, labelled cards, with profiles as the last one", () => {
+    renderEditor();
+
+    expect(screen.getByText("Program fee & timeline")).toBeInTheDocument();
+    expect(screen.getByText("Program information")).toBeInTheDocument();
+    expect(screen.getByText("Profiles")).toBeInTheDocument();
+    // Two field cards, then the profiles card: 1, 2, 3.
+    for (const number of ["1", "2", "3"]) {
+      expect(screen.getByText(number)).toBeInTheDocument();
+    }
+  });
+
+  it("shows what students pay and the refund window, and follows the admin's edits", () => {
+    renderEditor();
+
+    expect(screen.getByText("Students pay")).toBeInTheDocument();
+    expect(screen.getByText("₹50,000", { selector: "span.tabular-nums" })).toBeInTheDocument();
+    expect(screen.getByText("30 days")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByDisplayValue("50000"), { target: { value: "65000" } });
+    fireEvent.change(screen.getByDisplayValue("30"), { target: { value: "45" } });
+
+    expect(screen.getByText("₹65,000", { selector: "span.tabular-nums" })).toBeInTheDocument();
+    expect(screen.getByText("45 days")).toBeInTheDocument();
+  });
+
+  it("shows a dash instead of 0 days while the timeline is empty", () => {
+    renderEditor(internship({ selectionTimeline: "" }));
+
+    expect(screen.getByText("Refundable if not selected within").nextSibling).toHaveTextContent("—");
+  });
+
+  it("does not add the fee summary to the other programs", () => {
+    renderEditor(internship({ id: "corporateLaunchpad", totalAmount: 1000, registrationCharge: 100 }));
+
+    expect(screen.queryByText("Students pay")).not.toBeInTheDocument();
+  });
+});
