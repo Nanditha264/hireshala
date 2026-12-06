@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, LayoutDashboard } from "lucide-react";
 import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/avatar.png";
@@ -61,11 +61,17 @@ function Header({
     <>
       <header className="sticky top-0 z-30 w-full h-[64px] md:h-[79px] bg-[#012C95] flex items-center justify-between pl-2 pr-3 md:pr-5">
         <div className="flex items-center min-w-0 overflow-hidden">
-          <img
-            src={logo}
-            alt="Hireshala Logo"
-            className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
-          />
+          <Link
+            to="/student/dashboard"
+            aria-label="Go to candidate dashboard"
+            className="flex items-center shrink-0"
+          >
+            <img
+              src={logo}
+              alt="Hireshala Logo"
+              className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
+            />
+          </Link>
         </div>
 
         <div className="flex items-center gap-2 md:gap-5 shrink-0 pr-2 md:pr-6">
