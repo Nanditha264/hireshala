@@ -16,6 +16,7 @@ const { default: candidateRepository } = await import(
 const { default: candidateService } = await import(
   "../src/modules/candidate/services/candidate.service.js"
 );
+const { default: User } = await import("../src/modules/auth/models/user.model.js");
 test("completed education credentials do not require language entries", () => {
   assert.equal(
     getSectionStatus({
@@ -105,46 +106,108 @@ test("candidate with a true experience flag and no entries remains incomplete", 
 
 test("candidate profile returns the persisted student ID from the populated user", async () => {
   const originalGetProfile = candidateRepository.getProfile;
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  let persistedStudentId;
+  User.findOneAndUpdate = async (_filter, update) => {
+    persistedStudentId = update.$set.studentId;
+    return { studentId: persistedStudentId };
+  };
   candidateRepository.getProfile = async (userId) => ({
     _id: "candidate-id",
     userId: {
       _id: userId,
       email: "student@example.com",
-      studentId: "HS000123",
+      role: "student",
+      async save() {
+        return this;
+      },
     },
     firstName: "Student",
     lastName: "Example",
   });
 
   try {
-    const profile = await candidateService.getCandidateProfile("mongo-user-id");
+    const profile = await candidateService.getCandidateProfile("507f1f77bcf86cd7994390ab");
 
-    assert.equal(profile.studentId, "HS000123");
+    assert.equal(persistedStudentId, "HS4390AB");
+    assert.equal(profile.studentId, persistedStudentId);
+    assert.equal(profile.userId.studentId, persistedStudentId);
     assert.notEqual(profile.studentId, profile.userId._id);
   } finally {
     candidateRepository.getProfile = originalGetProfile;
+    User.findOneAndUpdate = originalFindOneAndUpdate;
   }
 });
 
-test("candidate profile leaves student ID absent when the populated user has none", async () => {
+test("candidate profile does not change an existing student ID", async () => {
   const originalGetProfile = candidateRepository.getProfile;
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  User.findOneAndUpdate = async () => {
+    assert.fail("existing student ID should not be reassigned");
+  };
   candidateRepository.getProfile = async (userId) => ({
     _id: "candidate-id",
     userId: {
       _id: userId,
       email: "student@example.com",
+      role: "candidate",
+      studentId: "HS000123",
+      async save() {
+        return this;
+      },
     },
     firstName: "Student",
     lastName: "Example",
   });
 
   try {
-    const profile = await candidateService.getCandidateProfile("mongo-user-id");
+    const profile = await candidateService.getCandidateProfile("507f1f77bcf86cd7994390ab");
 
-    assert.equal(profile.studentId, undefined);
+    assert.equal(profile.studentId, "HS000123");
+    assert.equal(profile.userId.studentId, "HS000123");
     assert.notEqual(profile.studentId, profile.userId._id);
   } finally {
     candidateRepository.getProfile = originalGetProfile;
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+test("concurrent candidate profile requests return the one atomically assigned ID", async () => {
+  const originalGetProfile = candidateRepository.getProfile;
+  const originalFindOneAndUpdate = User.findOneAndUpdate;
+  const originalFindById = User.findById;
+  let persistedStudentId;
+  User.findOneAndUpdate = async (_filter, update) => {
+    if (persistedStudentId) return null;
+    persistedStudentId = update.$set.studentId;
+    return { studentId: persistedStudentId };
+  };
+  User.findById = async () => ({ studentId: persistedStudentId });
+  candidateRepository.getProfile = async (userId) => ({
+    _id: `candidate-${userId}`,
+    userId: {
+      _id: userId,
+      role: "student",
+      async save() {
+        return this;
+      },
+    },
+  });
+
+  try {
+    const [first, second] = await Promise.all([
+      candidateService.getCandidateProfile("507f1f77bcf86cd7994390ab"),
+      candidateService.getCandidateProfile("507f1f77bcf86cd7994390ab"),
+    ]);
+
+    assert.match(persistedStudentId, /^HS[A-F0-9]{6}$/);
+    assert.equal(first.studentId, persistedStudentId);
+    assert.equal(second.studentId, persistedStudentId);
+    assert.equal(first.userId.studentId, second.userId.studentId);
+  } finally {
+    candidateRepository.getProfile = originalGetProfile;
+    User.findOneAndUpdate = originalFindOneAndUpdate;
+    User.findById = originalFindById;
   }
 });
 

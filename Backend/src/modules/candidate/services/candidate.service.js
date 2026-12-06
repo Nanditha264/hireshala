@@ -3,6 +3,7 @@ import candidateRepository from "../repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
 import { calculateProfileCompletion } from "../helper/profileCompletion.helper.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
+import { ROLES } from "../../../constants/roles.constant.js";
 
 // Register Candidate
 const registerCandidate = async (data) => {
@@ -92,7 +93,21 @@ const getCandidateProfile = async (userId) => {
     throw new ApiError(404, "Candidate profile not found");
   }
 
+  let populatedUser = candidate.userId;
+  if (
+    populatedUser &&
+    [ROLES.STUDENT, ROLES.CANDIDATE].includes(populatedUser.role) &&
+    !populatedUser.studentId
+  ) {
+    populatedUser = await User.saveStudentAccount(populatedUser);
+  }
+
   const candidateObj = candidate.toObject ? candidate.toObject() : { ...candidate };
+  if (populatedUser) {
+    candidateObj.userId = populatedUser.toObject
+      ? populatedUser.toObject()
+      : { ...populatedUser };
+  }
 
   // Attach email from populated user
   if (!candidateObj.email && candidateObj.userId?.email) {

@@ -45,7 +45,12 @@ const saveGoogleLink = async (user, googleId) => {
 
 const findOrCreateGoogleUser = async ({ sub, email }) => {
   let user = await findUserByGoogleId(sub);
-  if (user) return { user, isNewUser: false };
+  if (user) {
+    if ([ROLES.STUDENT, ROLES.CANDIDATE].includes(user.role) && !user.studentId) {
+      user = await User.saveStudentAccount(user);
+    }
+    return { user, isNewUser: false };
+  }
 
   user = await findUserByEmail(email);
   if (user?.provider === "LOCAL") {

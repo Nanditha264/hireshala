@@ -133,14 +133,38 @@ userSchema.statics.saveStudentAccount = async function(user) {
         return await user.save();
     }
 
+    await user.save();
+
     let studentId = buildStudentId(user._id);
     const maxAttempts = 5;
 
     for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
-        user.studentId = studentId;
-
         try {
-            return await user.save();
+            const savedUser = await this.findOneAndUpdate(
+                {
+                    _id: user._id,
+                    $or: [
+                        { studentId: { $exists: false } },
+                        { studentId: null },
+                        { studentId: "" },
+                    ],
+                },
+                { $set: { studentId } },
+                { new: true, runValidators: true },
+            );
+
+            if (savedUser) {
+                user.studentId = savedUser.studentId;
+                return user;
+            }
+
+            const existingUser = await this.findById(user._id);
+            if (!existingUser) {
+                throw new Error("Student account not found while assigning studentId");
+            }
+
+            user.studentId = existingUser.studentId;
+            return user;
         } catch (error) {
             if (!isStudentIdDuplicateError(error) || attempt === maxAttempts - 1) {
                 throw error;
