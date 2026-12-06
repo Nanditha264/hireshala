@@ -1,63 +1,6 @@
 import { memo } from "react";
 import { DashboardCard, DashboardDataTable } from "./DashboardPrimitives";
-
-const JOBS_INTERNSHIPS_KPIS = [
-  {
-    id: "total-jobs-posted",
-    label: "Total Jobs Posted",
-    value: "3,420",
-    subtext: "All-time full-time postings",
-    labelClassName: "text-slate-800",
-    valueClassName: "text-slate-900",
-    subtextClassName: "text-blue-600/80",
-  },
-  {
-    id: "total-internships-posted",
-    label: "Total Internships Posted",
-    value: "1,890",
-    subtext: "All-time internship postings",
-    labelClassName: "text-slate-800",
-    valueClassName: "text-slate-900",
-    subtextClassName: "text-blue-600/80",
-  },
-  {
-    id: "active-opportunities",
-    label: "Active Opportunities",
-    value: "1,284",
-    subtext: "Currently accepting applications",
-    labelClassName: "text-slate-800",
-    valueClassName: "text-slate-900",
-    subtextClassName: "text-emerald-700/80",
-  },
-  {
-    id: "expired-opportunities",
-    label: "Expired Opportunities",
-    value: "4,026",
-    subtext: "Past live visibility window",
-    labelClassName: "text-slate-800",
-    valueClassName: "text-slate-900",
-    subtextClassName: "text-amber-700/80",
-  },
-];
-
-const OPPORTUNITIES_STATUS_ROWS = [
-  {
-    type: "Full-Time",
-    total: "3,420",
-    free: "2,410",
-    paid: "1,010",
-    active: "842",
-    applications: "1,48,920",
-  },
-  {
-    type: "Internships",
-    total: "1,890",
-    free: "1,465",
-    paid: "425",
-    active: "442",
-    applications: "96,480",
-  },
-];
+import { createEmptyJobsAndInternships } from "../data/masterDashboardData";
 
 const OPPORTUNITIES_STATUS_COLUMNS = [
   { key: "type", label: "Post Type", cellClassName: "font-semibold text-slate-800 whitespace-nowrap" },
@@ -80,26 +23,12 @@ const OPPORTUNITIES_STATUS_COLUMNS = [
   },
 ];
 
-const FREE_VS_PAID_MIX = [
-  {
-    label: "Full-Time (3,420)",
-    labelClassName: "text-slate-800",
-    freeText: "2,410",
-    paidText: "1,010",
-    freePercent: 66,
-    paidPercent: 28,
-  },
-  {
-    label: "Internships (1,890)",
-    labelClassName: "text-[#1D4ED8]",
-    freeText: "1,465",
-    paidText: "425",
-    freePercent: 40,
-    paidPercent: 12,
-  },
-];
+function JobsVacanciesUsersSection({ data }) {
+  const payload = data || createEmptyJobsAndInternships();
+  const kpis = payload.kpis || [];
+  const statusRows = payload.statusRows || [];
+  const mixItems = payload.freeVsPaidMix || [];
 
-function JobsVacanciesUsersSection() {
   return (
     <section id="sec-jobs-internships" className="space-y-4 min-w-0">
       <div>
@@ -111,29 +40,27 @@ function JobsVacanciesUsersSection() {
         </p>
       </div>
 
-      {/* 4-Column KPI Cards — Compact Platform Overview Scale */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {JOBS_INTERNSHIPS_KPIS.map((item) => (
+        {kpis.map((item) => (
           <div
             key={item.id}
             className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between min-w-0"
           >
-            <div className={`text-[11.5px] font-medium leading-snug ${item.labelClassName}`}>
+            <div className={`text-[11.5px] font-medium leading-snug ${item.labelClassName || "text-slate-800"}`}>
               {item.label}
             </div>
             <div
-              className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${item.valueClassName}`}
+              className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${item.valueClassName || "text-slate-900"}`}
             >
               {item.value}
             </div>
-            <div className={`text-[11px] mt-1 leading-snug ${item.subtextClassName}`}>
+            <div className={`text-[11px] mt-1 leading-snug ${item.subtextClassName || "text-slate-500"}`}>
               {item.subtext}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Opportunities Status Breakdown (7 cols) + Free vs Paid Post Mix (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
         <div className="lg:col-span-7 min-w-0">
           <DashboardCard
@@ -142,7 +69,7 @@ function JobsVacanciesUsersSection() {
           >
             <DashboardDataTable
               columns={OPPORTUNITIES_STATUS_COLUMNS}
-              rows={OPPORTUNITIES_STATUS_ROWS}
+              rows={statusRows}
               rowKey={(row) => row.type}
             />
           </DashboardCard>
@@ -167,19 +94,19 @@ function JobsVacanciesUsersSection() {
             className="h-full min-w-0"
           >
             <div className="rounded-xl bg-slate-50/70 border border-slate-200/70 p-3.5 space-y-3.5">
-              {FREE_VS_PAID_MIX.map((item) => (
+              {mixItems.map((item) => (
                 <div key={item.label} className="space-y-1.5">
-                  <div className={`text-[11.5px] font-bold ${item.labelClassName}`}>
+                  <div className={`text-[11.5px] font-bold ${item.labelClassName || "text-slate-800"}`}>
                     {item.label}
                   </div>
                   <div className="h-3 w-full rounded-full bg-slate-200/70 overflow-hidden flex gap-0.5 p-0.5">
                     <div
                       className="h-full rounded-l-full bg-[#94A3B8] transition-all duration-300"
-                      style={{ width: `${item.freePercent}%` }}
+                      style={{ width: `${item.freePercent ?? 0}%` }}
                     />
                     <div
                       className="h-full rounded-r-full bg-[#1D4ED8] transition-all duration-300"
-                      style={{ width: `${item.paidPercent}%` }}
+                      style={{ width: `${item.paidPercent ?? 0}%` }}
                     />
                   </div>
                   <div className="text-[11px] text-slate-500 tabular-nums">

@@ -1,15 +1,18 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
-import { getAdminVacanciesSummary } from "../../../services/admin/admin-vacancies";
+import { getAdminVacancies, getAdminVacanciesSummary } from "../../../services/admin/admin-vacancies";
 import VacancyStatsCards from "./components/VacancyStatsCards";
 import VacancyFilters from "./components/VacancyFilters";
 import VacancyTable from "./components/VacancyTable";
 import VacancyDetailsModal from "./components/VacancyDetailsModal";
-import { INITIAL_VACANCIES } from "./data/mockVacanciesData";
 
 export default function TotalVacancies() {
-  const [vacancies] = useState(INITIAL_VACANCIES);
+  const [vacancies, setVacancies] = useState([]);
+  const [vacanciesStats, setVacanciesStats] = useState(null);
+  const [vacanciesLoading, setVacanciesLoading] = useState(true);
+  const [vacanciesError, setVacanciesError] = useState("");
+  const [vacanciesReloadKey, setVacanciesReloadKey] = useState(0);
   const [vacancySummary, setVacancySummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
@@ -59,8 +62,58 @@ export default function TotalVacancies() {
     };
   }, [summaryReloadKey]);
 
-  // Dynamically calculate stats by summing up numberOfOpenings across vacancies
+  useEffect(() => {
+    let isActive = true;
+
+    const loadVacancies = async () => {
+      if (typeof getAdminVacancies !== "function") {
+        setVacancies([]);
+        setVacanciesStats(null);
+        setVacanciesError("");
+        setVacanciesLoading(false);
+        return;
+      }
+
+      setVacanciesLoading(true);
+      setVacanciesError("");
+
+      try {
+        const result = await getAdminVacancies();
+        if (!isActive) return;
+
+        if (!result?.success) {
+          setVacancies([]);
+          setVacanciesStats(null);
+          setVacanciesError(result?.message || "Failed to load active vacancies.");
+          return;
+        }
+
+        const payload = result.data?.data ?? result.data ?? {};
+        setVacancies(Array.isArray(payload.vacancies) ? payload.vacancies : []);
+        setVacanciesStats(payload.stats || null);
+      } catch (error) {
+        if (!isActive) return;
+        setVacancies([]);
+        setVacanciesStats(null);
+        setVacanciesError(error?.message || "Failed to load active vacancies.");
+      } finally {
+        if (isActive) setVacanciesLoading(false);
+      }
+    };
+
+    void loadVacancies();
+
+    return () => {
+      isActive = false;
+    };
+  }, [vacanciesReloadKey]);
+
+  // Dynamically calculate stats by summing up numberOfOpenings across live vacancies
   const dynamicStats = useMemo(() => {
+    if (vacanciesStats) {
+      return vacanciesStats;
+    }
+
     let totalOpenings = 0;
     let jobOpenings = 0;
     let internshipOpenings = 0;
@@ -97,7 +150,7 @@ export default function TotalVacancies() {
       activeInternships,
       activePremium,
     };
-  }, [vacancies]);
+  }, [vacancies, vacanciesStats]);
 
   // Filters State for all table columns
   const [search, setSearch] = useState("");
@@ -160,7 +213,7 @@ export default function TotalVacancies() {
       if (minCtc.trim() !== "") {
         const ctcNum = Number.parseFloat(minCtc);
         if (!Number.isNaN(ctcNum)) {
-          if (item.category !== "Internship") {
+          if (item.category !== "Internship" && item.opportunityKind !== "INTERNSHIP") {
             if (item.ctcVal === null || item.ctcVal === undefined || item.ctcVal < ctcNum) {
               return false;
             }
@@ -387,6 +440,9 @@ export default function TotalVacancies() {
         onRowsPerPageChange={handleRowsPerPageChange}
         onSelectVacancy={handleSelectVacancy}
         onExportReport={handleExportReport}
+        isLoading={vacanciesLoading}
+        loadError={vacanciesError}
+        onRetry={() => setVacanciesReloadKey((key) => key + 1)}
       />
 
       {/* Vacancy Details Modal */}
