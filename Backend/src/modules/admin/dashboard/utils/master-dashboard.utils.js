@@ -325,7 +325,7 @@ const sumConfirmedRevenue = (payments, range = null, serviceName = null) => {
 };
 
 const classifyStandardStatus = (doc, pendingValues, inProgressValues) => {
-  const status = String(doc?.status || "").toUpperCase();
+  const status = String(doc?.status || "").trim().toUpperCase();
   if (inProgressValues.includes(status)) return "inProgress";
   if (pendingValues.includes(status) || !status) return "pending";
   return "resolved";
@@ -432,15 +432,26 @@ const buildContext = (raw, filter, now) => {
     SELECTION_STATUS_SET.has(app.status)
   );
 
+  const allPremiumEnquiries = raw.premiumEnquiries || [];
+  const generalStudentEnquiries = allPremiumEnquiries.filter(
+    (d) => !d?.program || String(d.program).toUpperCase() === "GENERAL"
+  );
+  const internshipPremiumEnquiries = allPremiumEnquiries.filter(
+    (d) => String(d?.program || "").toUpperCase() === "PREMIUM_INTERNSHIP"
+  );
+  const launchpadPremiumEnquiries = allPremiumEnquiries.filter(
+    (d) => String(d?.program || "").toUpperCase() === "CORPORATE_LAUNCHPAD"
+  );
+
   const enquiryChannels = [
     buildEnquiryChannelStats({
       id: "student-general",
       category: "Student Contact Us",
       route: "/admin/student-enquiries",
-      docs: raw.premiumEnquiries,
+      docs: generalStudentEnquiries,
       todayBounds,
       monthBounds: currentMonthBounds,
-      classifier: (d) => classifyStandardStatus(d, ["PENDING"], ["IN_PROGRESS"]),
+      classifier: (d) => classifyStandardStatus(d, ["PENDING", "NEW"], ["IN_PROGRESS"]),
     }),
     buildEnquiryChannelStats({
       id: "college-tpo",
@@ -464,28 +475,28 @@ const buildContext = (raw, filter, now) => {
       id: "recruiter-enquiry",
       category: "Recruiter Enquiries",
       route: "/admin/recruiter-enquiries",
-      docs: raw.recruiterEnquiries,
+      docs: raw.tickets || [],
       todayBounds,
       monthBounds: currentMonthBounds,
-      classifier: (d) => classifyStandardStatus(d, ["NEW", "PENDING"], ["IN_PROGRESS", "CONTACTED"]),
+      classifier: (d) => classifyStandardStatus(d, ["OPEN", "PENDING", "NEW"], ["IN_PROGRESS", "CONTACTED"]),
     }),
     buildEnquiryChannelStats({
       id: "internship-program",
       category: "Internship Program Enquiry",
       route: "/admin/internship-program-enquiries",
-      docs: raw.internshipProgramQueries,
+      docs: [...internshipPremiumEnquiries, ...(raw.internshipProgramQueries || [])],
       todayBounds,
       monthBounds: currentMonthBounds,
-      classifier: (d) => classifyStandardStatus(d, ["PENDING"], ["IN_PROGRESS"]),
+      classifier: (d) => classifyStandardStatus(d, ["PENDING", "NEW"], ["IN_PROGRESS"]),
     }),
     buildEnquiryChannelStats({
       id: "corporate-launchpad",
       category: "Corporate Launchpad",
       route: "/admin/corporate-launchpad-enquiries",
-      docs: raw.launchpadHelpEnquiries,
+      docs: [...launchpadPremiumEnquiries, ...(raw.launchpadHelpEnquiries || [])],
       todayBounds,
       monthBounds: currentMonthBounds,
-      classifier: (d) => classifyStandardStatus(d, ["NEW"], ["IN_PROGRESS"]),
+      classifier: (d) => classifyStandardStatus(d, ["NEW", "PENDING"], ["IN_PROGRESS"]),
     }),
   ];
 

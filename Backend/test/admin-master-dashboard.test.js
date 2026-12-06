@@ -374,7 +374,16 @@ test("buildMasterDashboardPayload computes live metrics across all 9 sections an
       { _id: oid(), status: "COMPLETED", createdAt: novDay },
     ],
     recruiterEnquiries: [{ _id: oid(), createdAt: novDay }],
-    premiumEnquiries: [{ _id: oid(), status: "RESOLVED", createdAt: novDay }],
+    tickets: [
+      { _id: oid(), status: "OPEN", createdAt: decToday },
+      { _id: oid(), status: "RESOLVED", createdAt: novDay },
+    ],
+    premiumEnquiries: [
+      { _id: oid(), program: "GENERAL", status: "RESOLVED", createdAt: novDay },
+      { _id: oid(), program: "GENERAL", status: "PENDING", createdAt: decToday },
+      { _id: oid(), program: "PREMIUM_INTERNSHIP", status: "PENDING", createdAt: decToday },
+      { _id: oid(), program: "CORPORATE_LAUNCHPAD", status: "RESOLVED", createdAt: decToday },
+    ],
     internshipProgramQueries: [{ _id: oid(), status: "IN_PROGRESS", createdAt: decToday }],
     launchpadHelpEnquiries: [{ _id: oid(), status: "NEW", createdAt: decToday }],
     payments: [
@@ -499,6 +508,35 @@ test("buildMasterDashboardPayload computes live metrics across all 9 sections an
   assert.equal(
     payload.recruiterCompany.planRows.some((r) => r.company === "Deleted Co"),
     false
+  );
+
+  // Section 08: Enquiry management splits PremiumEnquiry by program and uses Ticket for recruiter enquiries
+  const enqById = Object.fromEntries(
+    payload.enquiryManagement.sources.map((s) => [s.id, s])
+  );
+  assert.equal(enqById["student-general"].numericTotal, 2);
+  assert.equal(enqById["student-general"].numericPending, 1);
+  assert.equal(enqById["recruiter-enquiry"].numericTotal, 2);
+  assert.equal(enqById["recruiter-enquiry"].numericPending, 1);
+  assert.equal(enqById["recruiter-enquiry"].today, "1");
+  assert.equal(enqById["internship-program"].numericTotal, 2);
+  assert.equal(enqById["corporate-launchpad"].numericTotal, 2);
+  assert.equal(cardById(payload.enquiryManagement.kpis, "total-enquiries").value, "11");
+  assert.equal(cardById(payload.enquiryManagement.kpis, "new-pending-enquiries").value, "7");
+  assert.equal(cardById(payload.enquiryManagement.kpis, "resolved-enquiries").value, "4");
+
+  // Section 02 downstream check for Internship Program & Corporate Launchpad enquiry totals
+  assert.equal(
+    cardById(payload.modelWiseBusiness, "internship-program").metrics.find(
+      (m) => m.label === "Total enquiries"
+    ).value,
+    "2"
+  );
+  assert.equal(
+    cardById(payload.modelWiseBusiness, "corporate-launchpad").metrics.find(
+      (m) => m.label === "Total enquiries"
+    ).value,
+    "2"
   );
 });
 
