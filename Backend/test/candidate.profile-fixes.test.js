@@ -103,6 +103,74 @@ test("candidate with a true experience flag and no entries remains incomplete", 
   );
 });
 
+test("candidate profile returns the persisted student ID from the populated user", async () => {
+  const originalGetProfile = candidateRepository.getProfile;
+  candidateRepository.getProfile = async (userId) => ({
+    _id: "candidate-id",
+    userId: {
+      _id: userId,
+      email: "student@example.com",
+      studentId: "HS000123",
+    },
+    firstName: "Student",
+    lastName: "Example",
+  });
+
+  try {
+    const profile = await candidateService.getCandidateProfile("mongo-user-id");
+
+    assert.equal(profile.studentId, "HS000123");
+    assert.notEqual(profile.studentId, profile.userId._id);
+  } finally {
+    candidateRepository.getProfile = originalGetProfile;
+  }
+});
+
+test("candidate profile leaves student ID absent when the populated user has none", async () => {
+  const originalGetProfile = candidateRepository.getProfile;
+  candidateRepository.getProfile = async (userId) => ({
+    _id: "candidate-id",
+    userId: {
+      _id: userId,
+      email: "student@example.com",
+    },
+    firstName: "Student",
+    lastName: "Example",
+  });
+
+  try {
+    const profile = await candidateService.getCandidateProfile("mongo-user-id");
+
+    assert.equal(profile.studentId, undefined);
+    assert.notEqual(profile.studentId, profile.userId._id);
+  } finally {
+    candidateRepository.getProfile = originalGetProfile;
+  }
+});
+
+test("candidate profile query selects student ID from the populated user", async () => {
+  const originalFindOne = Candidate.findOne;
+  let populateArguments;
+  Candidate.findOne = (filter) => ({
+    populate: (...args) => {
+      populateArguments = { filter, args };
+      return "profile-query";
+    },
+  });
+
+  try {
+    const result = candidateRepository.getProfile("mongo-user-id");
+
+    assert.equal(result, "profile-query");
+    assert.deepEqual(populateArguments, {
+      filter: { userId: "mongo-user-id" },
+      args: ["userId", "email isActive role isEmailVerified studentId"],
+    });
+  } finally {
+    Candidate.findOne = originalFindOne;
+  }
+});
+
 test("resume repository removes only the authenticated user's resume", async () => {
   const originalFindOneAndUpdate = Candidate.findOneAndUpdate;
   let args;
