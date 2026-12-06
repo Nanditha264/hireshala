@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 
-export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
+export default function ProgramInvestment({ onEnroll, onAsk, programData, isRegistered = false }) {
   const totalAmount = programData?.price ?? 120000;
   const registrationCharge = programData?.registrationCharge ?? 1000;
   const remainingFee = Math.max(0, totalAmount - registrationCharge);
@@ -107,14 +107,16 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData }) {
 
             {/* Actions */}
             <div className="mt-4 space-y-2">
-              <button
-                type="button"
-                onClick={onEnroll}
-                className="w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-5 rounded-xl shadow-[0_4px_12px_rgba(0,82,204,0.2)] hover:shadow-[0_6px_16px_rgba(0,82,204,0.3)] transition-all cursor-pointer"
-              >
-                <span>{isAvailable ? `Register for ${formattedReg}` : "View Notice"}</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              </button>
+              {!isRegistered && (
+                <button
+                  type="button"
+                  onClick={onEnroll}
+                  className="w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-5 rounded-xl shadow-[0_4px_12px_rgba(0,82,204,0.2)] hover:shadow-[0_6px_16px_rgba(0,82,204,0.3)] transition-all cursor-pointer"
+                >
+                  <span>{isAvailable ? `Register for ${formattedReg}` : "View Notice"}</span>
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </button>
+              )}
 
               <button
                 type="button"
