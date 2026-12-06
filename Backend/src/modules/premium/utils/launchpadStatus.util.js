@@ -1,5 +1,7 @@
 const toDate = (value) => (value ? new Date(value) : null);
 
+const DEFAULT_TOTAL_PROGRAM_FEE = 120000;
+
 const amountOf = (value) => {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number : 0;
@@ -8,11 +10,12 @@ const amountOf = (value) => {
 /**
  * How much of the program fee the student has paid and how much is left.
  * Same arithmetic the admin sees: portal payments plus verified offline entries.
- * Returns null when there is no enrollment (or no fee) to measure against.
+ * Returns null when there is no enrollment to measure against.
  */
 export const buildLaunchpadFees = ({ payment, enrollment }) => {
-  const total = amountOf(enrollment?.totalFee);
-  if (!enrollment || total <= 0) return null;
+  if (!enrollment) return null;
+  // Same fallback the admin enrollments view uses when no fee was stored.
+  const total = amountOf(enrollment.totalFee) || DEFAULT_TOTAL_PROGRAM_FEE;
 
   const entries = Array.isArray(enrollment.payments) ? enrollment.payments : [];
   const portalEntries = entries.filter((entry) => entry?.isOffline === false);

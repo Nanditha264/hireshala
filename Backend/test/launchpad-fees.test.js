@@ -7,7 +7,10 @@ const enrollment = (extra = {}) => ({ status: "ONGOING", totalFee: 120000, payme
 
 test("no enrollment means no fee breakdown", () => {
   assert.equal(buildLaunchpadFees({ payment: { amount: 1000 }, enrollment: null }), null);
-  assert.equal(buildLaunchpadFees({ payment: null, enrollment: enrollment({ totalFee: 0 }) }), null);
+  // A missing fee falls back to the default program fee, like the admin view.
+  const fallback = buildLaunchpadFees({ payment: { amount: 5000 }, enrollment: enrollment({ totalFee: undefined }) });
+  assert.equal(fallback.total, 120000);
+  assert.equal(fallback.remaining, 115000);
 });
 
 test("only the registration payment so far", () => {
