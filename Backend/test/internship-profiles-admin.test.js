@@ -164,3 +164,49 @@ test("saving the Internship Program pricing never rewrites its profiles", async 
   assert.equal(applied.price, 100);
   assert.equal("profiles" in applied, false);
 });
+
+test("Launchpad profiles use the Launchpad record, not the Internship one", async () => {
+  const { listLaunchpadProfiles, createLaunchpadProfile } = await import(
+    "../src/modules/admin/launchpad-profiles/launchpad-profiles.service.js"
+  );
+  const filters = [];
+  const originals = { findOne: PricingModel.findOne, updateOne: PricingModel.updateOne };
+  let saved = [];
+  PricingModel.findOne = (filter) => {
+    filters.push(filter);
+    return { select: () => ({ lean: async () => ({ createdAt: new Date("2026-11-01"), profiles: saved.map((p) => ({ ...p })) }) }) };
+  };
+  PricingModel.updateOne = async (filter, update) => {
+    filters.push(filter);
+    saved = update.$set.profiles;
+  };
+  try {
+    await createLaunchpadProfile({ profileName: "Full-Stack Engineer", locationAndWorkmode: "Hybrid | Pune", description: "" });
+    const list = await listLaunchpadProfiles();
+    assert.deepEqual(list.map((p) => p.profileName), ["Full-Stack Engineer"]);
+  } finally {
+    Object.assign(PricingModel, originals);
+  }
+  assert.ok(filters.length > 0 && filters.every((f) => f.key === "CAREER_LAUNCHPAD"));
+});
+
+test("saving the Launchpad pricing never rewrites its profiles either", async () => {
+  const originals = { findById: PricingModel.findById, findByIdAndUpdate: PricingModel.findByIdAndUpdate };
+  let applied;
+  PricingModel.findById = () => ({ select: () => ({ lean: async () => ({ key: "CAREER_LAUNCHPAD" }) }) });
+  PricingModel.findByIdAndUpdate = async (_id, update) => {
+    applied = update.$set;
+    return { _id };
+  };
+  const res = { status() { return this; }, json() { return this; } };
+  try {
+    await updatePricingModelController(
+      { validatedParams: { pricingId: "x" }, validatedBody: { price: 100, profiles: [{ profileName: "Wipe" }] } },
+      res,
+      () => {}
+    );
+  } finally {
+    Object.assign(PricingModel, originals);
+  }
+  assert.equal("profiles" in applied, false);
+});

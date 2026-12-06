@@ -241,10 +241,11 @@ export const updatePricingModelController = asyncHandler(async (req, res) => {
   const { pricingId } = req.validatedParams;
   const changes = { ...req.validatedBody };
 
-  // Internship profiles are managed on their own page; a pricing save never rewrites them.
+  // Internship and Launchpad profiles are managed on their own pages; a pricing save never rewrites them.
   if (changes.profiles !== undefined) {
     const existing = await PricingModel.findById(pricingId).select("key").lean();
-    if (existing?.key === PRICING_KEYS.INTERNSHIP_PROGRAM) delete changes.profiles;
+    const profileKeys = [PRICING_KEYS.INTERNSHIP_PROGRAM, PRICING_KEYS.CAREER_LAUNCHPAD];
+    if (profileKeys.includes(existing?.key)) delete changes.profiles;
   }
 
   const updatedPricing = await PricingModel.findByIdAndUpdate(
