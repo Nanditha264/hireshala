@@ -59,12 +59,7 @@ const InternshipEnrollmentDashboard = lazy(
       "../pages/Candidate/Premium/PremiumInternshipProgram/InternshipEnrollmentDashboard"
     ),
 );
-const PremiumInternshipApplicationForm = lazy(
-  () =>
-    import(
-      "../pages/Candidate/Premium/PremiumInternshipProgram/PremiumInternshipApplicationForm"
-    ),
-);
+
 const MyProfile = lazy(() => import("../pages/Candidate/Profile/MyProfile"));
 const NotificationPage = lazy(
   () => import("../pages/Candidate/Notifications/NotificationPage"),
@@ -227,10 +222,7 @@ export default function StudentPortalRoute() {
               path="corporate-launchpad"
               element={<CorporateLaunchpad />}
             />
-            <Route
-              path="premium/internship-program/apply"
-              element={<PremiumInternshipApplicationForm />}
-            />
+
             <Route
               path="go-premium"
               element={<Navigate to="internship-program" replace />}
