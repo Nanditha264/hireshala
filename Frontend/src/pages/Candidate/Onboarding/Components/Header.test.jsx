@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Header from "./Header";
 
 const studentIdHookMock = vi.hoisted(() => ({
@@ -49,6 +49,23 @@ describe("onboarding header student ID", () => {
 
     expect(await screen.findByText("ID: BACKEND-STUDENT-ID")).toBeInTheDocument();
     expect(screen.queryByText("ID: CACHED-ID")).not.toBeInTheDocument();
+  });
+
+  it("redirects to candidate home (/student/dashboard) when clicking the Hireshala logo", () => {
+    render(
+      <MemoryRouter initialEntries={["/personal-info"]}>
+        <Routes>
+          <Route path="/personal-info" element={<Header />} />
+          <Route path="/student/dashboard" element={<div>Candidate Home</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const logoLink = screen.getByRole("link", { name: /go to candidate dashboard/i });
+    expect(logoLink).toHaveAttribute("href", "/student/dashboard");
+
+    fireEvent.click(logoLink);
+    expect(screen.getByText("Candidate Home")).toBeInTheDocument();
   });
 
 });

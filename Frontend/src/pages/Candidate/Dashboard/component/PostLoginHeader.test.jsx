@@ -412,6 +412,12 @@ describe("PostLoginHeader", () => {
     expect(screen.queryByText("Sign Out")).not.toBeInTheDocument();
   });
 
+  it("links the mobile Hireshala logo to /student/dashboard", async () => {
+    await renderHeader({}, "/student/opportunities/internship");
+    const logoLink = screen.getByRole("link", { name: /go to candidate dashboard/i });
+    expect(logoLink).toHaveAttribute("href", "/student/dashboard");
+  });
+
   it("wires the logout modal cancel and confirm actions", async () => {
     logoutMock.isLogoutModalOpen = true;
     const user = userEvent.setup();
