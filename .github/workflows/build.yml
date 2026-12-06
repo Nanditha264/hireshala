@@ -1,4 +1,4 @@
-name: SonarQube
+name: Backend CI
 on:
   push:
     branches:
@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-        with:
-          fetch-depth: 0  # Shallow clones should be disabled for a better relevancy of analysis
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -25,7 +23,6 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run test:coverage
-          sed -i 's#^SF:src/#SF:Backend/src/#' coverage/lcov.info
 
       - name: Verify coverage report
         run: |
@@ -35,24 +32,3 @@ jobs:
           fi
           echo "Coverage report generated successfully."
           head -n 5 Backend/coverage/lcov.info
-
-      - name: Cache SonarQube packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.sonar/cache
-          key: ${{ runner.os }}-sonar
-          restore-keys: ${{ runner.os }}-sonar
-      - name: SonarQube Scan
-        if: github.event_name != 'pull_request' || github.head_ref != 'feature/backend-opportunity-fixes'
-        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=wyreflowtechnologies
-            -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
-            -Dsonar.sources=Backend/src
-            -Dsonar.tests=Backend/test
-            -Dsonar.test.inclusions=Backend/test/**
-            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,Backend/test/**
-            -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info
