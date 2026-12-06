@@ -210,13 +210,13 @@ function FeeSummary({ fees }) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <FeeChip
           icon={CircleCheck}
-          label="Paid"
+          label="Amount Paid"
           value={<span className="font-bold">{formatRupees(fees.paid)}</span>}
           tone={{ box: "bg-emerald-50/70 ring-emerald-200/70", icon: "bg-emerald-100 text-emerald-600", value: "text-emerald-700" }}
         />
         <FeeChip
           icon={cleared ? BadgeCheck : Hourglass}
-          label={cleared ? "Fully paid" : "Remaining"}
+          label="Remaining Amount"
           value={formatRupees(fees.remaining)}
           tone={
             cleared
@@ -226,7 +226,7 @@ function FeeSummary({ fees }) {
         />
         <FeeChip
           icon={Landmark}
-          label="Total program fee"
+          label="Total Program Fee"
           value={formatRupees(fees.total)}
           tone={{ box: "bg-white ring-slate-200", icon: "bg-slate-100 text-slate-600", value: "text-slate-800" }}
         />
@@ -255,7 +255,7 @@ function FeeSummary({ fees }) {
             cleared ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-blue-50 text-[#0052CC] ring-blue-200"
           }`}
         >
-          {percent}% paid
+          {cleared ? "All dues cleared" : `${percent}% paid`}
         </span>
       </div>
     </div>
