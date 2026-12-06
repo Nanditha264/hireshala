@@ -170,6 +170,50 @@ export const DEFAULT_LAUNCHPAD_PROFILES = [
   },
 ];
 
+// The profiles students could pick in the Internship Program enrollment form before
+// they became editable. Used to fill an existing Internship Program record that has
+// never had profiles, so nothing disappears from the form. Admin edits are never
+// overwritten.
+export const DEFAULT_INTERNSHIP_PROFILES = [
+  {
+    profileName: "HR & Talent Acquisition",
+    locationAndWorkmode: "Hybrid / On-site | Bhopal, Indore, Delhi NCR & Bengaluru",
+    description:
+      "Offered in Hybrid and On-site modes across Bhopal, Indore, Delhi NCR, and Bengaluru, this 8-week people operations track immerses you in live candidate sourcing, ATS screening, interview coordination, and partner onboarding workflows.\n\nEligibility: BBA, MBA, B.Com, BA or Any Graduate (Students & Freshers)",
+  },
+  {
+    profileName: "Full-Stack Web Development",
+    locationAndWorkmode: "Remote / Hybrid | Pan India",
+    description:
+      "Available in Remote and Hybrid modes across Pan India, Bengaluru, Pune, and Hyderabad, this structured engineering cohort guides you through building production web apps with modern frontends, REST APIs, databases, and cloud deployments.\n\nEligibility: B.Tech / B.E. (CSE/IT/ECE), BCA, MCA, B.Sc IT (Students & Freshers)",
+  },
+  {
+    profileName: "Data Analytics & Business Intelligence",
+    locationAndWorkmode: "Remote | Pan India",
+    description:
+      "Delivered fully Remote across Pan India with live mentor check-ins, this 8-week analytical track trains you to clean real business datasets with SQL and Python and deliver executive Power BI and Tableau dashboards.\n\nEligibility: B.Tech, BCA, MCA, B.Sc, B.Com, BBA or MBA (Students & Freshers)",
+  },
+  {
+    profileName: "Digital Marketing & Growth",
+    locationAndWorkmode: "Remote / Hybrid | Pan India & Metro Hubs",
+    description:
+      "Conducted in Remote and Hybrid modes across Pan India, Mumbai, Delhi NCR, and Indore, this 8-week growth marketing track lets you execute live SEO audits, paid acquisition campaigns, and conversion analytics for partner startups.\n\nEligibility: BBA, MBA, B.Com, Mass Comm or Any Undergraduate / Fresher",
+  },
+  {
+    profileName: "UI/UX & Product Design",
+    locationAndWorkmode: "Remote | Pan India",
+    description:
+      "Run in Remote mode across Pan India, this 8-week product design studio walks you through user research, wireframing, Figma design systems, usability testing, and developer-ready interactive prototypes.\n\nEligibility: B.Des, B.Tech, BCA, B.Sc or Any Design-Focused Student / Fresher",
+  },
+];
+
+const backfillInternshipProfiles = async () => {
+  await PricingModel.updateOne(
+    { key: PRICING_KEYS.INTERNSHIP_PROGRAM, profiles: { $exists: false } },
+    { $set: { profiles: DEFAULT_INTERNSHIP_PROFILES } }
+  );
+};
+
 const backfillLaunchpadProfiles = async () => {
   await PricingModel.updateOne(
     { key: PRICING_KEYS.CAREER_LAUNCHPAD, profiles: { $exists: false } },
@@ -204,6 +248,7 @@ export const seedPricingModels = async () => {
 
       await PricingModel.insertMany(defaultPricingModels);
       await backfillLaunchpadProfiles();
+      await backfillInternshipProfiles();
 
       logger.info("Default pricing models seeded successfully.");
       return;
@@ -232,6 +277,7 @@ export const seedPricingModels = async () => {
     }
 
     await backfillLaunchpadProfiles();
+    await backfillInternshipProfiles();
   } catch (error) {
     logger.error("Error seeding default pricing models:", error);
   }

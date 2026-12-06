@@ -96,7 +96,8 @@ const paymentSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    // Corporate Launchpad: what the candidate chose in the registration form.
+    // Corporate Launchpad and Internship Program: what the candidate chose in the
+    // registration form.
     selectedProfile: {
       type: String,
       trim: true,
