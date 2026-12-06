@@ -259,6 +259,13 @@ describe("Premium Job Manager portal, sidebar, login, and routing", () => {
   describe("AdminHeader", () => {
     it("displays admin identity and menu items", () => {
       localStorage.setItem("userRole", "admin");
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          name: "Shekhar Malhotra",
+          email: "shekharmalhotra21@gmail.com",
+        })
+      );
 
       render(
         <MemoryRouter initialEntries={["/admin/dashboard"]}>
