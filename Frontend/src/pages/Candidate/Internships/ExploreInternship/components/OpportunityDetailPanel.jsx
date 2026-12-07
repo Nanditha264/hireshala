@@ -253,6 +253,11 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const baseSection = isManagedRole
     ? "/student/premium-opportunities"
     : "/student/opportunities";
+  const shareBasePath = isManagedRole
+    ? `/premium-opportunities/${targetRouteType}`
+    : isJob
+      ? "/jobs"
+      : "/internships";
 
   const applyPath = currentId
     ? `${baseSection}/${targetRouteType}/apply/${currentId}`
@@ -836,7 +841,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
         badge={isManagedRole ? "Managed by HireShala" : (item?.badge || "Posted Directly by Company")}
         shareUrl={
           typeof window !== "undefined" && currentId
-            ? `${window.location.origin}${baseSection}/${targetRouteType}/${currentId}`
+            ? `${window.location.origin}${shareBasePath}/${currentId}`
             : (typeof window !== "undefined" ? window.location.href : "")
         }
         isOpen={isShareModalOpen}
