@@ -15,7 +15,7 @@ import logger from "../../../config/logger.config.js";
 
 // Public responses never include the recruiter (no personal data).
 export const publicInternshipBaseSelect =
-  "title companyId department category postedByType isManaged badge workMode location internshipType internshipDuration skills stipend numberOfOpenings applicationDeadline status createdAt";
+  "internshipId title companyId department category postedByType isManaged badge workMode location internshipType internshipDuration skills stipend numberOfOpenings applicationDeadline status createdAt";
 
 // The owner's own views also carry the recruiter reference.
 const recruiterInternshipBaseSelect = `${publicInternshipBaseSelect} recruiterId views`;

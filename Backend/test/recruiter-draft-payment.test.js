@@ -11,6 +11,9 @@ const { default: Job, JOB_STATUS } = await import("../src/modules/job/models/job
 const { default: Internship, INTERNSHIP_STATUS } = await import(
   "../src/modules/internship/models/internship.model.js"
 );
+const { default: InternshipCounter } = await import(
+  "../src/modules/internship/models/internshipCounter.model.js"
+);
 const { default: SavedInternship } = await import(
   "../src/modules/internship/models/saved-internship.model.js"
 );
@@ -200,6 +203,12 @@ test("createInternshipService resolves starter plan cleanly without ReferenceErr
       isAdminManaged: false,
     }),
   }));
+  mock.method(Internship, "find", () => ({
+    select: () => ({ lean: async () => [] }),
+  }));
+  mock.method(InternshipCounter, "updateOne", async () => ({ acknowledged: true }));
+  let seq = 0;
+  mock.method(InternshipCounter, "findOneAndUpdate", async () => ({ sequence: ++seq }));
   mock.method(Internship, "create", async (doc) => {
     savedPayload = doc;
     return { _id: oid(), ...doc };
