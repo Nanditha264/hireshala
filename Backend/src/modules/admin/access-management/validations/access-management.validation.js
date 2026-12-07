@@ -23,6 +23,7 @@ const subAdminFields = {
   permissions: permissionsSchema,
   expiryDate: z.coerce.date().nullable().optional(),
   isActive: z.boolean().optional(),
+  canExportCsv: z.boolean().optional(),
 };
 
 export const createSubAdminSchema = z.object({

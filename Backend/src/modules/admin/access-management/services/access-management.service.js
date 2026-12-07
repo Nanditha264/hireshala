@@ -102,6 +102,7 @@ const formatProfile = (profile) => ({
   permissions: profile.permissions,
   expiryDate: profile.expiryDate,
   isActive: profile.isActive,
+  canExportCsv: Boolean(profile.canExportCsv),
   lastLogin: profile.user?.lastLogin || null,
   createdAt: profile.createdAt,
   createdBy: profile.createdBy,
@@ -211,6 +212,7 @@ export const addSubAdmin = async (payload, createdBy) => {
       permissions: normalisePermissions(payload.permissions?.length ? payload.permissions : role.permissions || []),
       expiryDate: payload.expiryDate || null,
       isActive: payload.isActive ?? true,
+      canExportCsv: Boolean(payload.canExportCsv),
       createdBy
     });
 
@@ -261,7 +263,7 @@ export const editSubAdmin = async (id, payload) => {
   }
   const updates = {};
 
-  ["fullName", "expiryDate", "isActive"].forEach((key) => {
+  ["fullName", "expiryDate", "isActive", "canExportCsv"].forEach((key) => {
     if (payload[key] !== undefined)
       updates[key] = payload[key];
   });
