@@ -12,7 +12,6 @@ const InternshipForm = ({ internships = [], setInternships }) => {
       title="Internship Experience"
       items={internships}
       setItems={setInternships}
-      isInternship={true}
       idPrefix="internship"
       updateButtonText="Update Internship Experience"
       addButtonText="Add Internship Experience +"

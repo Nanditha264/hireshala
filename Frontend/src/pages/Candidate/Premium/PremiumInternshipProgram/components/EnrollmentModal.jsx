@@ -10,6 +10,7 @@ import {
   verifyInternshipProgramPayment,
 } from "../../../../../services/student/internshipProgramPayment.service";
 import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
+import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
 
 const CANDIDATE_TYPES = ["Student", "Fresher"];
 
@@ -33,41 +34,37 @@ const buildProfilePills = (profile) =>
 
 export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
-  const { profile, isLoading: isProfileLoading } = useCandidateProfile({
-    enabled: isOpen,
-  });
+  const { profile } = useCandidateProfile({ enabled: isOpen });
+  const [storedCandidate] = useState(() => ({
+    fullName: tokenStorage.getUserName(),
+    email: tokenStorage.getUserEmail(),
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
 
   const [form, setForm] = useState({
-  fullName: "",
-  mobile: "",
-  email: "",
-  candidateType: "",
-  profile: "",
-  agreed: false,
-});
+    fullName: null,
+    mobile: "",
+    email: null,
+    candidateType: "",
+    profile: "",
+    agreed: false,
+  });
 
-const handleChange = (e) => {
-  const { name, value, type, checked } = e.target;
-  setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
-};
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  };
 
-useEffect(() => {
-  if (!isOpen || isProfileLoading) return;
-  setForm((prev) => ({
-    ...prev,
-    fullName:
-      prev.fullName ||
-      `${profile.firstName || ""} ${profile.lastName || ""}`.trim(),
-    email: prev.email || profile.email || "",
-  }));
-}, [isOpen, isProfileLoading, profile]);
-
-const selectionTimeline = programData?.selectionTimeline || 30;
-const profiles = useMemo(() => readProfiles(programData), [programData]);
-const selectedProfile = profiles.find((profile) => profile.name === form.profile);
+  const selectionTimeline = programData?.selectionTimeline || 30;
+  const profiles = useMemo(() => readProfiles(programData), [programData]);
+  const selectedProfile = profiles.find((profile) => profile.name === form.profile);
+  const profileFullName =
+    `${profile.firstName || ""} ${profile.lastName || ""}`.trim();
+  const fullName =
+    form.fullName ?? (storedCandidate.fullName || profileFullName);
+  const email = form.email ?? (storedCandidate.email || profile.email);
 
   const formattedPrice =
     programData?.price != null
@@ -293,7 +290,7 @@ const selectedProfile = profiles.find((profile) => profile.name === form.profile
           <input
             id="fullName"
             name="fullName"
-            value={form.fullName}
+            value={fullName}
             onChange={handleChange}
             placeholder="Enter your full name"
             className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-100"
@@ -329,7 +326,7 @@ const selectedProfile = profiles.find((profile) => profile.name === form.profile
             id="email"
             type="email"
             name="email"
-            value={form.email}
+            value={email}
             onChange={handleChange}
             placeholder="you@example.com"
             className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-100"

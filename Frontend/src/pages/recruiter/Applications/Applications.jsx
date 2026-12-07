@@ -228,6 +228,27 @@ const Applications = () => {
       if (res.success && res.data) {
         const fullProfile = res.data.data || res.data;
         const detailCandidate = fullProfile.candidate || {};
+        const detailExperience = detailCandidate.experience || {};
+        const experienceItems = [
+          ...(Array.isArray(detailExperience.internshipExperiences)
+            ? detailExperience.internshipExperiences.map((experience) => ({
+                ...experience,
+                experienceType: "Internship Experience",
+              }))
+            : []),
+          ...(Array.isArray(detailExperience.fullTimeExperiences)
+            ? detailExperience.fullTimeExperiences.map((experience) => ({
+                ...experience,
+                experienceType: "Full-Time Work Experience",
+              }))
+            : []),
+        ];
+        const detailWorkExperience =
+          experienceItems.length > 0
+            ? experienceItems
+            : Array.isArray(detailCandidate.workExperience)
+              ? detailCandidate.workExperience
+              : [];
         const detailSkills =
           Array.isArray(detailCandidate.skills) && detailCandidate.skills.length > 0
             ? detailCandidate.skills.join(", ")
@@ -248,6 +269,13 @@ const Applications = () => {
           phone: detailPhone || prev?.phone || prev?.mobile || "",
           mobile: detailPhone || prev?.mobile || prev?.phone || "",
           skills: detailSkills || prev?.skills || "",
+          workExperience: detailWorkExperience.map((experience) => ({
+            ...experience,
+            title: experience.jobTitle || experience.title || "",
+            company: experience.companyName || experience.company || "",
+            experienceType:
+              experience.experienceType || experience.typeLabel || "Work Experience",
+          })),
           salary: prev?.salary || "",
           resume: fullProfile.resume || prev?.resume,
           resumeUrl: fullProfile.resume?.url || fullProfile.resume?.secureUrl || prev?.resumeUrl,

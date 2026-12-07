@@ -78,7 +78,7 @@ test("clicking the overlay closes, clicking inside does not", () => {
   const { props } = setup();
   fireEvent.mouseDown(document.querySelector(".ce-modal"));
   expect(props.onClose).not.toHaveBeenCalled();
-  fireEvent.mouseDown(document.querySelector(".ce-overlay"));
+  fireEvent.click(document.querySelector(".ce-backdrop"));
   expect(props.onClose).toHaveBeenCalledTimes(1);
 });
 
