@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main, develop]
   push:
-    branches: [main, develop, ci/dockerhub-and-sonar-hold]
+    branches: [main, develop]
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +16,6 @@ jobs:
     name: Backend tests, coverage and dependency audit
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Least-privilege:  repository read permission
     permissions:
       contents: read
     defaults:
@@ -93,7 +92,7 @@ jobs:
 
       - name: Build frontend
         env:
-          VITE_BASE_URL: https://ci.example.invalid
+          VITE_BASE_URL: https://api.hireshala.com
           VITE_GOOGLE_CLIENT_ID: ci-placeholder.apps.exampleusercontent.com
           VITE_RAZORPAY_KEY_ID: rzp_test_ci_placeholder
           VITE_SUPER_ADMIN_ROUTE: ci-admin-placeholder
@@ -149,7 +148,7 @@ jobs:
           DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
           DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/ci/dockerhub-and-sonar-hold" ]; } && [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
             echo "push_enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "push_enabled=false" >> "$GITHUB_OUTPUT"
@@ -181,7 +180,7 @@ jobs:
           file: ./Frontend/Dockerfile
           push: ${{ steps.dockerhub_check.outputs.push_enabled == 'true' }}
           build-args: |
-            VITE_BASE_URL=${{ vars.VITE_BASE_URL || 'https://ci.example.invalid' }}
+            VITE_BASE_URL=${{ vars.VITE_BASE_URL || 'https://api.hireshala.com' }}
             VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID || 'ci-placeholder.apps.exampleusercontent.com' }}
             VITE_RAZORPAY_KEY_ID=${{ vars.VITE_RAZORPAY_KEY_ID || 'rzp_test_ci_placeholder' }}
             VITE_SUPER_ADMIN_ROUTE=${{ secrets.VITE_SUPER_ADMIN_ROUTE || 'ci-admin-placeholder' }}
@@ -233,43 +232,3 @@ jobs:
 
       - name: Scan dependencies, secrets and configuration
         run: trivy fs . --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 --format table
-
-  sonar:
-    name: SonarCloud analysis (hold / non-blocking)
-    runs-on: ubuntu-latest
-    needs: [backend, frontend, docker, gitleaks, trivy]
-    continue-on-error: true
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
-    # Non-blocking while SonarCloud free plan (50k LOC limit) is below repo size (~224k LOC)
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository with full history
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Download backend coverage
-        uses: actions/download-artifact@v5
-        with:
-          name: backend-coverage
-          path: Backend/coverage
-
-      - name: Download frontend coverage
-        uses: actions/download-artifact@v5
-        with:
-          name: frontend-coverage
-          path: Frontend/coverage
-
-      - name: SonarCloud scan (non-blocking)
-        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        with:
-          args: >
-            -Dsonar.organization=wyreflow
-            -Dsonar.projectKey=Wyreflow_hireshala
-            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**,**/test/**,**/__tests__/**,**/*.test.js,**/*.test.jsx
-            -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
-            -Dsonar.qualitygate.wait=false
