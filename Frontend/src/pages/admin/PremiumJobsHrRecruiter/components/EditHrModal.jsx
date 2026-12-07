@@ -124,10 +124,14 @@ const EditHrModal = memo(function EditHrModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* HR Full Name */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-name"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 HR Full Name
               </label>
               <input
+                id="edit-hr-name"
                 type="text"
                 required
                 value={formData.name}
@@ -141,10 +145,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Work Email */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-email"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Work Email
               </label>
               <input
+                id="edit-hr-email"
                 type="email"
                 required
                 value={formData.email}
@@ -158,10 +166,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Mobile No. */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-mobile"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Mobile No.
               </label>
               <input
+                id="edit-hr-mobile"
                 type="tel"
                 inputMode="numeric"
                 maxLength={10}
@@ -178,10 +190,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Account Status */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-status"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Account Status
               </label>
               <select
+                id="edit-hr-status"
                 value={formData.status}
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, status: e.target.value }))
@@ -195,10 +211,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Role / Designation */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-role"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Role / Designation
               </label>
               <input
+                id="edit-hr-role"
                 type="text"
                 value={formData.role}
                 onChange={(e) =>
@@ -211,10 +231,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* HR ID */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-id"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 HR ID
               </label>
               <input
+                id="edit-hr-id"
                 type="text"
                 value={formData.hrId}
                 onChange={(e) =>
@@ -227,10 +251,14 @@ const EditHrModal = memo(function EditHrModal({
 
             {/* Job Posting Limit */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="edit-hr-job-limit"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Job Posting Limit
               </label>
               <input
+                id="edit-hr-job-limit"
                 type="text"
                 inputMode="numeric"
                 maxLength={4}
