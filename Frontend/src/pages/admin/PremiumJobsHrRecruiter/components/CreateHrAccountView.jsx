@@ -382,6 +382,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Option 1: Active */}
               <label
+                htmlFor="create-hr-status-active"
                 onClick={() =>
                   setFormData((p) => ({ ...p, status: "Active" }))
                 }
@@ -391,6 +392,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }`}
               >
                 <input
+                  id="create-hr-status-active"
                   type="radio"
                   name="accountStatus"
                   value="Active"
@@ -400,18 +402,19 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }
                   className="mt-0.5 accent-[#005DF6] cursor-pointer"
                 />
-                <div>
+                <span className="block">
                   <span className="text-xs font-medium text-slate-700 block">
                     Active
                   </span>
                   <span className="text-xs text-slate-400 font-normal block mt-0.5">
                     HR can access the portal.
                   </span>
-                </div>
+                </span>
               </label>
 
               {/* Option 2: Inactive */}
               <label
+                htmlFor="create-hr-status-inactive"
                 onClick={() =>
                   setFormData((p) => ({ ...p, status: "Inactive" }))
                 }
@@ -421,6 +424,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }`}
               >
                 <input
+                  id="create-hr-status-inactive"
                   type="radio"
                   name="accountStatus"
                   value="Inactive"
@@ -430,14 +434,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }
                   className="mt-0.5 accent-[#005DF6] cursor-pointer"
                 />
-                <div>
+                <span className="block">
                   <span className="text-xs font-medium text-slate-700 block">
                     Inactive
                   </span>
                   <span className="text-xs text-slate-400 font-normal block mt-0.5">
                     HR access remains disabled.
                   </span>
-                </div>
+                </span>
               </label>
             </div>
           </div>
