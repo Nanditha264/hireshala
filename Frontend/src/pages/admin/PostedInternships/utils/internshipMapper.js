@@ -57,7 +57,7 @@ export const mapBackendInternship = (internship) => {
 
   return {
     id,
-    uniqueId: `INT-${id.slice(-6).toUpperCase()}`,
+    uniqueId: internship.internshipId || "",
     title: internship.title || "",
     company: company.organizationName || "",
     mode: lookup(WORK_MODE_TO_UI, internship.workMode) || "",

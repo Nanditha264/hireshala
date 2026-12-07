@@ -22,7 +22,7 @@ export default function ViewInternshipModal({
   if (!isOpen || !internship) return null;
 
   const title = internship.title || 'Internship Details';
-  const uniqueId = internship.uniqueId || 'INT-101';
+  const uniqueId = internship.uniqueId || '-';
   const company = internship.company || 'Company';
   const postedDate = internship.postedDate || '28 Oct 2026';
   const recruiterName = internship.recruiterName || 'Recruiter';

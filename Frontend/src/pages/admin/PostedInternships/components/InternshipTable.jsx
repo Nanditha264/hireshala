@@ -26,6 +26,7 @@ import OpportunityTableHead from '../../../../components/admin/common/Opportunit
 
 const INTERNSHIP_TABLE_COLUMNS = buildOpportunityTableColumns({
   profileLabel: 'Internship Profile',
+  idLabel: 'Internship ID',
   compensationLabel: 'Stipend',
   includePostType: true,
 });
@@ -527,12 +528,12 @@ export default function InternshipTable({
 
       {/* 4. Table Area with Crisp Clean Alignment and Light Typography */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1660px] text-left border-collapse text-[11px]">
+        <table className="w-full min-w-[1790px] text-left border-collapse text-[11px]">
           <OpportunityTableHead columns={INTERNSHIP_TABLE_COLUMNS} />
           <tbody className="divide-y divide-slate-100 bg-white text-[11px] font-normal">
             {paginatedInternships.length === 0 ? (
               <EmptyTableRow
-                colSpan={16}
+                colSpan={INTERNSHIP_TABLE_COLUMNS.length + 1}
                 isLoading={isLoading}
                 loadingText="Loading internship posts..."
                 emptyText="No internship posts found matching your search and filter criteria."
@@ -555,6 +556,11 @@ export default function InternshipTable({
                     {/* 2. INTERNSHIP PROFILE */}
                     <td className="px-3 py-2.5 text-left font-normal text-slate-700 whitespace-nowrap">
                       {item.title}
+                    </td>
+
+                    {/* 3. INTERNSHIP ID */}
+                    <td className="px-3 py-2.5 text-left text-blue-600 font-normal whitespace-nowrap">
+                      {item.uniqueId || "-"}
                     </td>
 
                     {/* 3. RECRUITER NAME */}

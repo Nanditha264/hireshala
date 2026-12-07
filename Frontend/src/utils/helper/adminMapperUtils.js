@@ -63,13 +63,15 @@ export const buildOpportunityCsvHeaders = ({
 export const buildOpportunityTableColumns = ({
   profileLabel,
   includeJobId = false,
+  idLabel = includeJobId ? "Job ID" : "",
+  idKey = includeJobId ? "jobId" : "internshipId",
   compensationLabel,
   includePostType = false,
 }) => {
   const specs = [
     "sno|S.No|text-center w-[50px]",
     `profile|${profileLabel}|text-left min-w-[200px] whitespace-nowrap`,
-    ...(includeJobId ? ["jobId|Job ID|text-left min-w-[130px] whitespace-nowrap"] : []),
+    ...(idLabel ? [`${idKey}|${idLabel}|text-left min-w-[130px] whitespace-nowrap`] : []),
     "recruiterName|Recruiter Name|text-left min-w-[140px] whitespace-nowrap",
     "recruiterId|Recruiter ID|text-left min-w-[140px] whitespace-nowrap",
     "companyName|Company Name|text-left min-w-[150px] whitespace-nowrap",
