@@ -32,15 +32,20 @@ const Dashboard = () => {
   useEffect(() => {
     let active = true;
     const reqId = ++requestIdRef.current;
-    getMasterAdminDashboard({ month: "ALL_MONTHS", date: "" }).then((res) => {
-      if (!active || reqId !== requestIdRef.current) return;
-      if (res?.success && res.data) {
-        setDashboardData(res.data);
-        setError("");
-      } else {
-        setError(res?.message || "Failed to load dashboard data.");
-      }
-    });
+    getMasterAdminDashboard({ month: "ALL_MONTHS", date: "" })
+      .then((res) => {
+        if (!active || reqId !== requestIdRef.current) return;
+        if (res?.success && res.data) {
+          setDashboardData(res.data);
+          setError("");
+        } else {
+          setError(res?.message || "Failed to load dashboard data.");
+        }
+      })
+      .catch(() => {
+        if (!active || reqId !== requestIdRef.current) return;
+        setError("Failed to load dashboard data.");
+      });
     return () => {
       active = false;
     };

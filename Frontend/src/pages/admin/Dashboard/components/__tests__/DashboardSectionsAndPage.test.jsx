@@ -109,4 +109,18 @@ describe("Dashboard page integration", () => {
       expect(screen.queryByRole("alert")).toBeNull();
     });
   });
+
+  it("shows an error alert if the initial dashboard fetch rejects", async () => {
+    mockGetMasterAdminDashboard.mockRejectedValueOnce(new Error("Network error"));
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert").textContent).toContain("Failed to load dashboard data.");
+    });
+  });
 });
