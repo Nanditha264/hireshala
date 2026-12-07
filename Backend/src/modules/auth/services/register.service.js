@@ -90,7 +90,7 @@ const registerService = async(userData)=>{
         if (!existingRecruiter) {
             const safeFirst = String(firstName || "").trim().length >= 2 ? String(firstName).trim() : "Recruiter";
             const safeLast = String(lastName || "").trim().length >= 2 ? String(lastName).trim() : "Account";
-            await Recruiter.create({
+            await Recruiter.createWithRecruiterUniqueId({
                 userId: user._id,
                 firstName: safeFirst,
                 lastName: safeLast,

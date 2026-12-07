@@ -413,7 +413,7 @@ export const createManagedHrAccount = async (data = {}) => {
     : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
   if (!recruiter) {
-    recruiter = await Recruiter.create({
+    recruiter = await Recruiter.createWithRecruiterUniqueId({
       userId: user._id,
       firstName,
       lastName,

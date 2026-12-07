@@ -9,6 +9,7 @@ import {
   formatDateReadable,
   toIsoDateString,
 } from "../../../recruiter/helper/recruiterPlan.helper.js";
+import { buildPrefixedId } from "../../../auth/utils/student-id.util.js";
 
 /**
  * Count deleted free opportunities for a recruiter within the current month.
@@ -36,10 +37,19 @@ function getDeletedThisMonthCount(recruiter, now) {
 /**
  * Format a short, readable Unique ID from a Recruiter document.
  */
-function buildUniqueId(rec) {
-  const hex = String(rec._id || "").slice(-6).toUpperCase();
-  return hex ? `HSR-${hex}` : "HSR-000000";
+export function buildUniqueId(rec) {
+  return rec.recruiterUniqueId || buildPrefixedId(rec._id, "HSR");
 }
+
+export const matchesRecruiterPlanSearch = (values, search) => {
+  const normalize = (value) =>
+    String(value || "").replace(/-/g, "").toLowerCase();
+  const searchText = normalize(search);
+  return (
+    !searchText ||
+    normalize(values.filter(Boolean).join(" ")).includes(searchText)
+  );
+};
 
 /**
  * Aggregate monthly & lifetime free/paid posting counts for a list of recruiter IDs.
@@ -146,7 +156,7 @@ async function aggregatePostingCounts(recruiterIds, now) {
  * Transform a Recruiter doc + aggregated counts + freePricing into the DTO
  * expected by the Recruiter Plan Management UI.
  */
-function mapRecruiterToPlanDto(rec, counts, freePricing, now) {
+export function mapRecruiterToPlanDto(rec, counts, freePricing, now) {
   const eff = getEffectiveRecruiterPlan(rec, freePricing, now);
   const cfg = rec.planConfig || {};
   const user = rec.userId && typeof rec.userId === "object" ? rec.userId : {};
@@ -225,6 +235,7 @@ export const findRecruitersForPlanManagement = async ({
 
   const [recruiters, freePricing] = await Promise.all([
     Recruiter.find(baseMatch)
+      .select("+recruiterUniqueId")
       .populate("userId", "email phone")
       .populate(
         "companyId",
@@ -261,19 +272,21 @@ export const findRecruitersForPlanManagement = async ({
   };
 
   // Search + filter
-  const searchVal = String(search || "").trim().toLowerCase();
+  const searchText = String(search || "").trim();
   const filtered = allDtos.filter((rec) => {
-    if (searchVal) {
-      const hay = [
-        rec.uniqueId,
-        rec.recruiterName,
-        rec.companyName,
-        rec.email,
-        rec.mobile,
-      ]
-        .join(" ")
-        .toLowerCase();
-      if (!hay.includes(searchVal)) return false;
+    if (
+      !matchesRecruiterPlanSearch(
+        [
+          rec.uniqueId,
+          rec.recruiterName,
+          rec.companyName,
+          rec.email,
+          rec.mobile,
+        ],
+        searchText
+      )
+    ) {
+      return false;
     }
 
     if (filter === "Default") return rec.planType === "Default";
@@ -321,6 +334,7 @@ export const findRecruiterPlanById = async (recruiterId) => {
   const now = new Date();
   const [rec, freePricing] = await Promise.all([
     Recruiter.findById(recruiterId)
+      .select("+recruiterUniqueId")
       .populate("userId", "email phone")
       .populate(
         "companyId",

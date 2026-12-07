@@ -100,7 +100,7 @@ const run = async () => {
       ROLES.RECRUITER,
       DEMO.recruiterPassword
     );
-    const recruiter = await Recruiter.findOneAndUpdate(
+    const recruiter = await Recruiter.findOneAndUpdateWithRecruiterUniqueId(
       { userId: recruiterUser._id },
       {
         $set: {
