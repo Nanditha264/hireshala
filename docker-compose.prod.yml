@@ -1,0 +1,56 @@
+name: hireshala-prod
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: hireshala-mongo
+    restart: unless-stopped
+    volumes:
+      - hireshala_mongo_data:/data/db
+    networks:
+      - hireshala-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ${DOCKERHUB_USERNAME}/hireshala-backend:${IMAGE_TAG:-latest}
+    container_name: hireshala-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - /opt/hireshala/.env
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+    ports:
+      - "127.0.0.1:5001:5001"
+    volumes:
+      # Persistent local storage (/opt/hireshala/storage/uploads -> container uploads path)
+      - /opt/hireshala/storage/uploads:/app/uploads
+    networks:
+      - hireshala-net
+
+  frontend:
+    image: ${DOCKERHUB_USERNAME}/hireshala-frontend:${IMAGE_TAG:-latest}
+    container_name: hireshala-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - hireshala-net
+
+volumes:
+  hireshala_mongo_data:
+    name: hireshala_mongo_data
+
+networks:
+  hireshala-net:
+    name: hireshala-net
+    driver: bridge

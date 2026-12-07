@@ -1,0 +1,57 @@
+name: Deploy HireShala to Hostinger VPS
+
+on:
+  workflow_run:
+    workflows: ["HireShala CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hireshala-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Hostinger VPS (/opt/hireshala)
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Copy docker-compose.prod.yml to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          source: "docker-compose.prod.yml"
+          target: "/opt/hireshala"
+
+      - name: Pull latest images and restart HireShala stack
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT || 22 }}
+          script: |
+            set -euo pipefail
+            mkdir -p /opt/hireshala/storage/uploads/{resumes,logos,profiles,certificates}
+            cd /opt/hireshala
+
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+            export DOCKERHUB_USERNAME="${{ secrets.DOCKERHUB_USERNAME }}"
+            export IMAGE_TAG="latest"
+
+            docker compose -p hireshala-prod -f docker-compose.prod.yml pull
+            docker compose -p hireshala-prod -f docker-compose.prod.yml up -d --remove-orphans
+
+            # Sirf dangling unused images clean karega (Incruit ke running containers/volumes ko bilkul touch nahi karega)
+            docker image prune -f

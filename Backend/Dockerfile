@@ -6,7 +6,6 @@ COPY package*.json ./
 
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
-
 COPY server.js ./
 COPY src ./src
 COPY scripts ./scripts
@@ -14,6 +13,6 @@ COPY scripts ./scripts
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup && chown -R appuser:appgroup /app
 USER appuser
 
-EXPOSE 5000
+EXPOSE 5001
 
 CMD ["node", "server.js"]
