@@ -13,6 +13,9 @@ export const getRecruiterBasePath = (pathname = "") => {
   return "/recruiter";
 };
 
+export const MANAGED_RECRUITER_LOGIN_ROUTE =
+  import.meta.env.VITE_MANAGED_RECRUITER_ROUTE || "/hs-managed-hr-9874/login";
+
 export const isManagedHiringPortalPath = (pathname = "") =>
   pathname.startsWith("/premium-hr-recruiter") ||
   pathname.startsWith("/recruiter-manage-hiring");

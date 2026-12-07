@@ -3,6 +3,10 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
 import { clearAuthStorage } from "../utils/helper/storageHelper";
+import {
+  MANAGED_RECRUITER_LOGIN_ROUTE,
+  isManagedHiringPortalPath,
+} from "../utils/helper/recruiterBasePath";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import { logoutHandler as recruiterLogoutHandler } from "../services/recuriter/recruiter-auth";
 import { logoutHandler as candidateLogoutHandler } from "../services/constants/constantServices";
@@ -39,6 +43,10 @@ export function useLogout(role = "recruiter") {
   const handleSignOut = useCallback(async () => {
     setIsLogoutModalOpen(false);
     const config = LOGOUT_CONFIGS[role] || LOGOUT_CONFIGS.recruiter;
+    const isManagedPortalLogout =
+      role === "recruiter" &&
+      (isManagedHiringPortalPath(window.location.pathname) ||
+        localStorage.getItem("recruiterPortalMode") === "managed_hiring");
 
     if (config.handler) {
       try {
@@ -51,7 +59,9 @@ export function useLogout(role = "recruiter") {
     tokenStorage.removeToken();
     clearAuthStorage();
     toast.success(config.message);
-    navigate(config.redirect, { replace: true });
+    navigate(isManagedPortalLogout ? MANAGED_RECRUITER_LOGIN_ROUTE : config.redirect, {
+      replace: true,
+    });
   }, [role, navigate]);
 
   return {

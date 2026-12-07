@@ -24,7 +24,7 @@ import {
 const EMAIL_MAX = 100;
 const PASSWORD_MAX = 50;
 
-export default function RecruiterLogin() {
+export default function RecruiterLogin({ isManagedPortal = false }) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -38,6 +38,37 @@ export default function RecruiterLogin() {
   const [touched, setTouched] = useState({ email: false, password: false });
 
   useEffect(() => {
+    if (isManagedPortal) {
+      let metaRobots = document.querySelector('meta[name="robots"]');
+      if (!metaRobots) {
+        metaRobots = document.createElement("meta");
+        metaRobots.setAttribute("name", "robots");
+        document.head.appendChild(metaRobots);
+      }
+      metaRobots.setAttribute(
+        "content",
+        "noindex, nofollow, noarchive, nosnippet, noimageindex"
+      );
+
+      let metaGoogle = document.querySelector('meta[name="googlebot"]');
+      if (!metaGoogle) {
+        metaGoogle = document.createElement("meta");
+        metaGoogle.setAttribute("name", "googlebot");
+        document.head.appendChild(metaGoogle);
+      }
+      metaGoogle.setAttribute(
+        "content",
+        "noindex, nofollow, noarchive, nosnippet"
+      );
+
+      document.title = "Managed Hiring Portal | Hireshala";
+
+      return () => {
+        metaRobots?.remove();
+        metaGoogle?.remove();
+      };
+    }
+
     setAuthMeta({
       title: "Recruiter Login | Hireshala",
       description:
@@ -56,7 +87,8 @@ export default function RecruiterLogin() {
       // Clear the state to prevent showing message on refresh
       window.history.replaceState({}, document.title);
     }
-  }, [location]);
+    return undefined;
+  }, [location, isManagedPortal]);
 
   const validateLoginEmail = (val) =>
     validateEmail(val, { isCorporate: true, maxLength: EMAIL_MAX });
@@ -91,7 +123,11 @@ export default function RecruiterLogin() {
     setIsSubmitting(true);
 
     try {
-      const result = await recruiterLogin({ email, password });
+      const result = await recruiterLogin({
+        email,
+        password,
+        portalType: isManagedPortal ? "managed" : "recruiter",
+      });
 
       if (result.success) {
         const isManagedHiring = Boolean(
@@ -249,7 +285,7 @@ export default function RecruiterLogin() {
               lg:text-4xl
             "
           >
-            Welcome Recruiter
+            {isManagedPortal ? "Welcome Managed HR" : "Welcome Recruiter"}
           </h1>
   
           {/* DESCRIPTION */}
@@ -578,32 +614,34 @@ export default function RecruiterLogin() {
           </form>
   
           {/* CREATE ACCOUNT */}
-          <p
-            className="
-              mt-4
-              text-center
-              text-sm
-              font-normal
-              text-[#434655]
-              font-inter
-  
-              sm:mt-5
-              sm:text-base
-            "
-          >
-            Don't have an account?{" "}
-            <Link
-              to="/recruiter-signup"
+          {!isManagedPortal && (
+            <p
               className="
-                font-semibold
-                text-[#004AC6]
-                hover:underline
+                mt-4
+                text-center
+                text-sm
+                font-normal
+                text-[#434655]
                 font-inter
+    
+                sm:mt-5
+                sm:text-base
               "
             >
-              Create Account
-            </Link>
-          </p>
+              Don't have an account?{" "}
+              <Link
+                to="/recruiter-signup"
+                className="
+                  font-semibold
+                  text-[#004AC6]
+                  hover:underline
+                  font-inter
+                "
+              >
+                Create Account
+              </Link>
+            </p>
+          )}
         </div>
       </main>
   
