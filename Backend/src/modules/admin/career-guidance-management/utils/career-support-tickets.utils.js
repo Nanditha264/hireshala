@@ -69,13 +69,14 @@ export const buildTicketRow = ({ booking, ticket, candidate }) => {
     : [];
 
   const candidateName = [candidate?.firstName, candidate?.lastName].filter(Boolean).join(" ");
+  const studentId = textOrDash(candidate?.userId?.studentId);
 
   return {
     id: String(ticket._id),
     ticketId: textOrDash(ticket.ticketId),
     studentName: textOrDash(booking.fullName || candidateName),
-    // The same id the student sees as their Student ID.
-    uniqueId: textOrDash(candidate?.userId || booking.candidateId),
+    studentId,
+    uniqueId: studentId,
     mobile: textOrDash(booking.mobileNumber || candidate?.personal?.contactNumber),
     email: textOrDash(booking.emailAddress),
     availability: textOrDash(ticket.availability),
