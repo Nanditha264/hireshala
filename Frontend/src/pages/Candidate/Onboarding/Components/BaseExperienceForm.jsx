@@ -299,7 +299,7 @@ const today = new Date().toISOString().split("T")[0];
         </div>
 
         {/* Duration (Only for Internship) */}
-        {isInternship && (
+        {/* {isInternship && (
           <div className="flex flex-col min-w-0">
             <Select
               label="Duration"
@@ -310,7 +310,7 @@ const today = new Date().toISOString().split("T")[0];
               error={errors.duration}
             />
           </div>
-        )}
+        )} */}
 
         {/* Last Working Date */}
         <div className="flex flex-col min-w-0">

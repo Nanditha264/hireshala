@@ -332,6 +332,30 @@ describe("Recruiter Applications mapping & rendering", () => {
             email: "nand@example.com",
             phone: "9111222333",
             skills: ["JavaScript", "CSS"],
+            experience: {
+              fullTimeExperiences: [
+                {
+                  jobTitle: "Frontend Developer",
+                  companyName: "Acme Ltd",
+                  startDate: "2022-01-01",
+                  endDate: "2023-02-01",
+                },
+              ],
+              internshipExperiences: [
+                {
+                  jobTitle: "Web Development Intern",
+                  companyName: "Beta Labs",
+                  startDate: "2024-01-01",
+                  endDate: "2024-03-01",
+                },
+                {
+                  jobTitle: "UX Design Intern",
+                  companyName: "Gamma Studio",
+                  startDate: "2025-11-01",
+                  currentlyWorking: false,
+                },
+              ],
+            },
           },
           internshipId: {
             _id: "int-10",
@@ -365,6 +389,16 @@ describe("Recruiter Applications mapping & rendering", () => {
       expect(screen.getAllByText("9111222333").length).toBeGreaterThanOrEqual(2);
       expect(screen.getByText("JavaScript")).toBeInTheDocument();
       expect(screen.getByText("CSS")).toBeInTheDocument();
+      expect(screen.getByText("Frontend Developer")).toBeInTheDocument();
+      expect(screen.getByText("Acme Ltd")).toBeInTheDocument();
+      expect(screen.getByText("Web Development Intern")).toBeInTheDocument();
+      expect(screen.getByText("Beta Labs")).toBeInTheDocument();
+      expect(screen.getByText("UX Design Intern")).toBeInTheDocument();
+      expect(screen.getByText("Period: Nov 2025 - Present")).toBeInTheDocument();
+      expect(screen.getAllByText("Internship Experience")).toHaveLength(2);
+      expect(screen.getByText("Full-Time Work Experience")).toBeInTheDocument();
+      expect(screen.getAllByText("Experience: 1 year 1 month").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Experience: 2 months").length).toBeGreaterThan(0);
     });
 
     it("keeps Shortlist visible for Applied candidates and keeps Reject and Select Candidate functional", async () => {
