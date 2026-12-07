@@ -60,22 +60,14 @@ const logoutMock = vi.hoisted(() => ({
 vi.mock("../../../../hooks/useLogout", () => ({ useLogout: () => logoutMock }));
 
 const servicesMock = vi.hoisted(() => ({
-  getCandidateProfile: vi.fn(),
   getUnreadNotificationCount: vi.fn(),
 }));
 vi.mock("../../../../services/candidate/candidateServices", () => servicesMock);
 
-const tokenMock = vi.hoisted(() => ({
-  getCandidateFirstName: vi.fn(),
-  getCandidateLastName: vi.fn(),
-  getCandidateEmail: vi.fn(),
-  getCandidateUniqueId: vi.fn(),
-  getUserName: vi.fn(),
-  getUserEmail: vi.fn(),
-  setCandidateSignupInfo: vi.fn(),
-  setCandidateUniqueId: vi.fn(),
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
 }));
-vi.mock("../../../../utils/helper/tokenStorage", () => ({ tokenStorage: tokenMock }));
+vi.mock("../../../../hooks/useCandidateProfile", () => candidateProfileHookMock);
 
 /* ───────────── Helpers ───────────── */
 
@@ -99,8 +91,10 @@ const hasUnreadDot = () => bellButton().querySelector("span") !== null;
 describe("PostLoginHeader", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    Object.keys(tokenMock).forEach((k) => tokenMock[k].mockReturnValue(""));
-    servicesMock.getCandidateProfile.mockResolvedValue({ success: false });
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {},
+      isLoading: false,
+    });
     servicesMock.getUnreadNotificationCount.mockResolvedValue({ success: false });
     logoutMock.isLogoutModalOpen = false;
   });
@@ -175,116 +169,53 @@ describe("PostLoginHeader", () => {
     expect(screen.getByTestId("loc").textContent).toBe("");
   });
 
-  /* ── Names and fallbacks ── */
+  /* ── Profile identity ── */
 
-  it("uses stored candidate details and opens the dropdown", async () => {
-    tokenMock.getCandidateFirstName.mockReturnValue("Asha");
-    tokenMock.getCandidateLastName.mockReturnValue("Verma");
-    tokenMock.getCandidateEmail.mockReturnValue("asha@x.com");
-    tokenMock.getCandidateUniqueId.mockReturnValue("HS123");
-    const user = userEvent.setup();
-    await renderHeader();
-
-    await user.click(profileButton());
-
-    expect(screen.getByText("Asha Verma")).toBeInTheDocument();
-    expect(screen.getByText("asha@x.com")).toBeInTheDocument();
-    expect(screen.getByText("ID: HS123")).toBeInTheDocument();
-  });
-
-  it("falls back to the stored user name and email", async () => {
-    tokenMock.getUserName.mockReturnValue("Ravi Kumar");
-    tokenMock.getUserEmail.mockReturnValue("ravi@x.com");
-    const user = userEvent.setup();
-    await renderHeader();
-
-    expect(screen.getByTestId("avatar")).toHaveTextContent("Ravi");
-    await user.click(profileButton());
-    expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
-    expect(screen.getByText("ravi@x.com")).toBeInTheDocument();
-  });
-
-  it("falls back to 'Candidate' when there is no name", async () => {
-    const user = userEvent.setup();
-    await renderHeader();
-    expect(screen.getByTestId("avatar")).toHaveTextContent("Candidate");
-
-    await user.click(profileButton());
-    expect(screen.getAllByText("Candidate").length).toBeGreaterThan(1);
-  });
-
-  it("does not crash when tokenStorage helpers are missing", async () => {
-    const saved = { ...tokenMock };
-    Object.keys(tokenMock).forEach((k) => {
-      tokenMock[k] = undefined;
-    });
-    try {
-      await renderHeader();
-      expect(screen.getByTestId("avatar")).toHaveTextContent("Candidate");
-    } finally {
-      Object.assign(tokenMock, saved);
-    }
-  });
-
-  /* ── Profile fetch ── */
-
-  it("updates the name and saves details from the profile response", async () => {
-    servicesMock.getCandidateProfile.mockResolvedValue({
-      success: true,
-      data: { data: { firstName: "Priya", lastName: "S", email: "p@x.com", uniqueId: "U1" } },
+  it("shows candidate identity from the profile hook", async () => {
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {
+        firstName: "Priya",
+        lastName: "S",
+        email: "p@x.com",
+        studentId: "U1",
+      },
+      isLoading: false,
     });
     const user = userEvent.setup();
     await renderHeader();
 
-    await waitFor(() => expect(tokenMock.setCandidateUniqueId).toHaveBeenCalledWith("U1"));
-    expect(tokenMock.setCandidateSignupInfo).toHaveBeenCalledWith("Priya", "S", "p@x.com");
-
     await user.click(profileButton());
+
     expect(screen.getByText("Priya S")).toBeInTheDocument();
+    expect(screen.getByText("p@x.com")).toBeInTheDocument();
     expect(screen.getByText("ID: U1")).toBeInTheDocument();
   });
 
-  it("accepts the alternate profile shape (res.data, first/last/studentId)", async () => {
-    servicesMock.getCandidateProfile.mockResolvedValue({
-      success: true,
-      data: { first: "Sam", last: "Lee", studentId: "S9" },
+  it("does not substitute cached values while the profile is loading", async () => {
+    localStorage.setItem("candidate-firstName", "Stale");
+    localStorage.setItem("candidate-unique-id", "STALE-ID");
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {},
+      isLoading: true,
     });
+    const user = userEvent.setup();
     await renderHeader();
-    await waitFor(() => expect(tokenMock.setCandidateUniqueId).toHaveBeenCalledWith("S9"));
-    expect(tokenMock.setCandidateSignupInfo).toHaveBeenCalledWith("Sam", "Lee", "");
+
+    await user.click(profileButton());
+
+    expect(screen.getByText("Loading profile...")).toBeInTheDocument();
+    expect(screen.queryByText(/ID: STALE-ID/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Stale")).not.toBeInTheDocument();
   });
 
-  it("skips saving names and uses the stored id when the profile has no names", async () => {
-    tokenMock.getCandidateUniqueId.mockReturnValue("FALLBACK");
-    servicesMock.getCandidateProfile.mockResolvedValue({
-      success: true,
-      data: { data: {} },
-    });
+  it("shows unavailable identity when the profile omits those fields", async () => {
+    const user = userEvent.setup();
     await renderHeader();
-    await waitFor(() =>
-      expect(tokenMock.setCandidateUniqueId).toHaveBeenCalledWith("FALLBACK")
-    );
-    expect(tokenMock.setCandidateSignupInfo).not.toHaveBeenCalled();
-  });
 
-  it("does nothing when the profile response has no data", async () => {
-    servicesMock.getCandidateProfile.mockResolvedValue({ success: true, data: null });
-    await renderHeader();
-    await waitFor(() => expect(servicesMock.getCandidateProfile).toHaveBeenCalled());
-    expect(tokenMock.setCandidateSignupInfo).not.toHaveBeenCalled();
-    expect(tokenMock.setCandidateUniqueId).not.toHaveBeenCalled();
-  });
+    await user.click(profileButton());
 
-  it("logs a profile fetch failure", async () => {
-    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    servicesMock.getCandidateProfile.mockRejectedValue(new Error("fail"));
-    await renderHeader();
-    await waitFor(() =>
-      expect(spy).toHaveBeenCalledWith(
-        "Failed to fetch header candidate profile:",
-        expect.any(Error)
-      )
-    );
+    expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
+    expect(screen.getByText("ID: Unavailable")).toBeInTheDocument();
   });
 
   /* ── Unread notifications ── */
@@ -410,6 +341,12 @@ describe("PostLoginHeader", () => {
 
     expect(logoutMock.openLogoutModal).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Sign Out")).not.toBeInTheDocument();
+  });
+
+  it("links the mobile Hireshala logo to /student/dashboard", async () => {
+    await renderHeader({}, "/student/opportunities/internship");
+    const logoLink = screen.getByRole("link", { name: /go to candidate dashboard/i });
+    expect(logoLink).toHaveAttribute("href", "/student/dashboard");
   });
 
   it("wires the logout modal cancel and confirm actions", async () => {

@@ -73,7 +73,7 @@ export function useManagedHiringData() {
   }, [filteredOpportunities, visibleCount]);
 
   const hasMore = visibleCount < filteredOpportunities.length;
-  const isLoadingMore = jobsLoading || intLoading;
+  const isLoadingMore = false;
 
   const loadMore = useCallback(() => {
     setVisibleCount((prev) => prev + 8);

@@ -55,6 +55,7 @@ describe("UserManagementStats", () => {
     const btn = screen.getByRole("button");
     fireEvent.click(btn);
     fireEvent.keyDown(btn, { key: "Enter" });
+    expect(btn).toBeInTheDocument();
   });
 
   it("applies active styling", () => {

@@ -737,3 +737,99 @@ test("updateInternshipService enforces monthly quota (including deletedOpportuni
     }
   );
 });
+
+test("recruiterPaymentService resolves jobs by ObjectId and custom jobId code without CastError", async () => {
+  const { default: recruiterPaymentService } = await import(
+    "../src/modules/recruiter/services/recruiterPayment.service.js"
+  );
+  const { default: paymentService } = await import(
+    "../src/modules/payment/services/payment.service.js"
+  );
+
+  const userId = oid();
+  const recruiterId = oid();
+  const jobObjectId = oid();
+  const recruiterDoc = {
+    _id: recruiterId,
+    isAdminManaged: false,
+    isManagedHiringHr: false,
+    personalEmail: "hr@company.com",
+    companyEmail: "hr@company.com",
+  };
+  const jobDoc = {
+    _id: jobObjectId,
+    jobId: "HSPJ64",
+    recruiterId,
+    title: "Software Engineer",
+    status: "PENDING_PAYMENT",
+    isPaid: false,
+  };
+
+  let findByIdCalls = 0;
+  let findOneFilter = null;
+  let createdOrderArgs = null;
+
+  await withStubs(
+    [
+      [Recruiter, "findOne", () => ({ select: async () => recruiterDoc })],
+      [
+        Job,
+        "findById",
+        async (id) => {
+          findByIdCalls += 1;
+          return String(id) === String(jobObjectId) ? jobDoc : null;
+        },
+      ],
+      [
+        Job,
+        "findOne",
+        async (filter) => {
+          findOneFilter = filter;
+          return filter?.jobId === "HSPJ64" ? jobDoc : null;
+        },
+      ],
+      [PricingModel, "findOne", () => ({ lean: async () => ({ price: 2999, currency: "INR", isActive: true }) })],
+      [
+        paymentService,
+        "createPaymentOrder",
+        async (args) => {
+          createdOrderArgs = args;
+          return { id: "order_test_1", amount: 299900, currency: "INR" };
+        },
+      ],
+    ],
+    async () => {
+      // 1. Custom jobId string ("HSPJ64") resolves via findOne({ jobId }) without calling findById
+      const orderFromCustomId = await recruiterPaymentService.createPaymentOrder({
+        userId,
+        opportunityType: "job",
+        opportunityId: "HSPJ64",
+      });
+      assert.equal(findByIdCalls, 0);
+      assert.deepStrictEqual(findOneFilter, { jobId: "HSPJ64" });
+      assert.equal(String(createdOrderArgs.referenceId), String(jobObjectId));
+      assert.equal(String(orderFromCustomId.opportunityId), String(jobObjectId));
+      assert.equal(orderFromCustomId.amountInRupees, 2999);
+
+      // 2. Valid MongoDB ObjectId resolves via findById
+      const orderFromObjectId = await recruiterPaymentService.createPaymentOrder({
+        userId,
+        opportunityType: "job",
+        opportunityId: String(jobObjectId),
+      });
+      assert.equal(findByIdCalls, 1);
+      assert.equal(String(orderFromObjectId.opportunityId), String(jobObjectId));
+
+      // 3. Invalid non-ObjectId for internship returns clean 404 ApiError instead of CastError
+      await assert.rejects(
+        () =>
+          recruiterPaymentService.createPaymentOrder({
+            userId,
+            opportunityType: "internship",
+            opportunityId: "HSPI99",
+          }),
+        (err) => err?.statusCode === 404 && /Internship opportunity not found/i.test(err.message)
+      );
+    }
+  );
+});

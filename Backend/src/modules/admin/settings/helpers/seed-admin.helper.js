@@ -9,18 +9,20 @@ import AdminProfile from "../models/adminProfile.model.js";
  */
 export const saveAdmin = async (overrides = {}) => {
   try {
-    const existingAdminCount = await AdminProfile.countDocuments();
-    if (existingAdminCount > 0) {
-      return { created: false, reason: "AdminProfile already exists" };
-    }
-
     const email = (
       overrides.email ||
+      process.env.SEED_ADMIN_EMAIL ||
       process.env.ADMIN_EMAIL ||
       "hireshala@gmail.com"
     )
       .toLowerCase()
       .trim();
+
+    const existingAdminUserCount = await User.countDocuments({ role: ROLES.ADMIN });
+    if (existingAdminUserCount > 0 && !overrides.email) {
+      logger.info(`saveAdmin skipped: ${existingAdminUserCount} admin user(s) already exist`);
+      return { created: false, reason: "Admin user already exists" };
+    }
     const password =
       overrides.password ||
       process.env.SEED_ADMIN_PASSWORD ||
@@ -53,18 +55,21 @@ export const saveAdmin = async (overrides = {}) => {
       });
     }
 
-    await AdminProfile.create({
-      userId: user._id,
-      name,
-      phone,
-      designation,
-      organizationName,
-      email,
-      officialBusinessEmail,
-      companyWebsite,
-      country,
-      stateProvince,
-    });
+    const existingProfile = await AdminProfile.findOne({ userId: user._id });
+    if (!existingProfile) {
+      await AdminProfile.create({
+        userId: user._id,
+        name,
+        phone,
+        designation,
+        organizationName,
+        email,
+        officialBusinessEmail,
+        companyWebsite,
+        country,
+        stateProvince,
+      });
+    }
 
     logger.info(`Admin account seeded successfully for ${email}`);
     return { created: true, email };

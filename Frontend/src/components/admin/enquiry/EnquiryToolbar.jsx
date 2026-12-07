@@ -45,9 +45,9 @@ export default function EnquiryToolbar({
       <div className="flex items-end gap-2 sm:gap-2.5 flex-wrap lg:flex-nowrap shrink-0">
         {/* Status Dropdown */}
         <div className="flex flex-col gap-1 shrink-0">
-          <label className="text-[11px] font-normal text-slate-400 select-none">
+          <span className="text-[11px] font-normal text-slate-400 select-none">
             Status
-          </label>
+          </span>
           <EnquiryStatusDropdown
             value={statusValue}
             onChange={onStatusChange}

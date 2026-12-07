@@ -32,12 +32,22 @@ const getInputClass = (hasError) =>
       : "border-slate-200 focus:border-[#1565D8]"
   }`;
 
-const FormField = memo(function FormField({ label, required, error, children }) {
+const FormField = memo(function FormField({ label, htmlFor, required, error, children }) {
   return (
     <div>
-      <label className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none">
-        {label} {required && <span className="text-rose-500">*</span>}
-      </label>
+      {htmlFor ? (
+        <label
+          htmlFor={htmlFor}
+          aria-label={typeof label === "string" ? label : "Form field"}
+          className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none"
+        >
+          {label} {required && <span className="text-rose-500">*</span>}
+        </label>
+      ) : (
+        <span className="block text-[12px] font-medium text-slate-600 mb-1.5 select-none">
+          {label} {required && <span className="text-rose-500">*</span>}
+        </span>
+      )}
       {children}
       {error && <p className="text-[11.5px] text-rose-500 mt-1">{error}</p>}
     </div>
@@ -211,22 +221,26 @@ const PermissionRow = memo(function PermissionRow({
   return (
     <tr className="hover:bg-slate-50/70 transition-colors">
       <td className="py-3 px-4">
-        <label className="inline-flex items-center gap-3 cursor-pointer select-none">
+        <div className="inline-flex items-center gap-3 select-none">
           <input
+            id={`module-page-${module.id}`}
             type="checkbox"
             checked={isPageGranted}
             onChange={() => onTogglePage(module.id)}
             className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 cursor-pointer accent-[#1565D8] shrink-0"
           />
-          <span className="flex flex-wrap items-center gap-2">
+          <label
+            htmlFor={`module-page-${module.id}`}
+            className="flex flex-wrap items-center gap-2 cursor-pointer"
+          >
             <span className="text-[13px] font-medium text-slate-700">
               {module.label}
             </span>
             <span className="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">
               {module.group}
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
       </td>
 
       <td className="py-3 px-4 whitespace-nowrap">
@@ -243,7 +257,7 @@ const PermissionRow = memo(function PermissionRow({
 
       {["view", "edit"].map((field) => (
         <td key={field} className="py-3 px-4 whitespace-nowrap">
-          <label
+          <div
             className={`inline-flex items-center gap-2 select-none ${
               isPageGranted
                 ? "cursor-pointer"
@@ -251,20 +265,22 @@ const PermissionRow = memo(function PermissionRow({
             }`}
           >
             <input
+              id={`module-${field}-${module.id}`}
               type="checkbox"
               disabled={!isPageGranted}
               checked={Boolean(perm?.[field])}
               onChange={() => onToggleField(module.id, field)}
               className="w-4 h-4 rounded border-slate-300 text-[#1565D8] focus:ring-[#1565D8]/20 accent-[#1565D8] disabled:cursor-not-allowed"
             />
-            <span
+            <label
+              htmlFor={`module-${field}-${module.id}`}
               className={`text-[13px] capitalize ${
-                isPageGranted ? "text-slate-600" : "text-slate-400"
+                isPageGranted ? "text-slate-600 cursor-pointer" : "text-slate-400"
               }`}
             >
               {field}
-            </span>
-          </label>
+            </label>
+          </div>
         </td>
       ))}
     </tr>
@@ -303,7 +319,7 @@ const validateSubAdminForm = (formData, permissions, isEdit) => {
 
   if (!formData.email.trim()) {
     errors.email = "Email ID is required";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+  } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(formData.email)) {
     errors.email = "Please enter a valid email address";
   }
 
@@ -514,8 +530,9 @@ export default function CreateSubAdminModal({
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-4">
-            <FormField label="Full Name" required error={errors.fullName}>
+            <FormField label="Full Name" htmlFor="subadmin-full-name" required error={errors.fullName}>
               <input
+                id="subadmin-full-name"
                 type="text"
                 value={formData.fullName}
                 onChange={(e) => handleChange("fullName", e.target.value)}
@@ -524,8 +541,9 @@ export default function CreateSubAdminModal({
               />
             </FormField>
 
-            <FormField label="Email ID" required error={errors.email}>
+            <FormField label="Email ID" htmlFor="subadmin-email" required error={errors.email}>
               <input
+                id="subadmin-email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleChange("email", e.target.value)}
@@ -536,8 +554,9 @@ export default function CreateSubAdminModal({
 
             {/* TODO: Mobile Number hidden until backend supports a mobile field. */}
 
-            <FormField label="Role" required error={errors.roleId}>
+            <FormField label="Role" htmlFor="subadmin-role" required error={errors.roleId}>
               <select
+                id="subadmin-role"
                 value={formData.roleId}
                 onChange={(e) => handleChange("roleId", e.target.value)}
                 disabled={rolesLoading && roles.length === 0}
@@ -563,11 +582,13 @@ export default function CreateSubAdminModal({
 
             <FormField
               label={isEdit ? "New Password" : "Password"}
+              htmlFor="subadmin-password"
               required={!isEdit}
               error={errors.password}
             >
               <div className="flex items-center gap-2">
                 <input
+                  id="subadmin-password"
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
                   onChange={(e) => handleChange("password", e.target.value)}
@@ -590,10 +611,12 @@ export default function CreateSubAdminModal({
 
             <FormField
               label={isEdit ? "Confirm New Password" : "Confirm Password"}
+              htmlFor="subadmin-confirm-password"
               required={!isEdit}
               error={errors.confirmPassword}
             >
               <input
+                id="subadmin-confirm-password"
                 type="password"
                 value={formData.confirmPassword}
                 onChange={(e) =>

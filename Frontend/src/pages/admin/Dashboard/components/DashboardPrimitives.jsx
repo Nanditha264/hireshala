@@ -89,14 +89,16 @@ export const DashboardIcon = memo(function DashboardIcon({
     </div>
   );
 });
-
 export const StatusBadge = memo(function StatusBadge({ label, tone = "emerald" }) {
-  const cls = BADGE_TONE_CLASSES[tone] || BADGE_TONE_CLASSES.slate;
+  const text = typeof label === "object" && label !== null ? label.label : label;
+  const resolvedTone = typeof label === "object" && label !== null ? label.tone || tone : tone;
+  if (!text) return null;
+  const cls = BADGE_TONE_CLASSES[resolvedTone] || BADGE_TONE_CLASSES.slate;
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-medium border ${cls}`}
+      className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-medium border ${cls}`}
     >
-      {label}
+      {text}
     </span>
   );
 });
@@ -109,14 +111,36 @@ export const SectionHeader = memo(function SectionHeader({
   rightTone = "slate",
   rightAction,
 }) {
-  const rightColor =
-    rightTone === "emerald"
-      ? "text-emerald-600"
-      : rightTone === "amber"
-      ? "text-amber-600"
-      : rightTone === "blue"
-      ? "text-[#1565D8]"
-      : "text-slate-400";
+  let rightColor = "text-slate-400";
+
+  if (rightTone === "emerald") {
+    rightColor = "text-emerald-600";
+  } else if (rightTone === "amber") {
+    rightColor = "text-amber-600";
+  } else if (rightTone === "blue") {
+    rightColor = "text-[#1565D8]";
+  }
+
+  let rightContent = null;
+
+  if (rightAction) {
+    rightContent = (
+      <button
+        type="button"
+        onClick={rightAction.onClick}
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1565D8] hover:text-[#012C95] hover:underline cursor-pointer self-start sm:self-auto"
+      >
+        <span>{rightAction.label}</span>
+        <ArrowRight size={12} />
+      </button>
+    );
+  } else if (rightText) {
+    rightContent = (
+      <span className={`text-[11px] font-medium ${rightColor} self-start sm:self-auto`}>
+        {rightText}
+      </span>
+    );
+  }
 
   return (
     <div
@@ -133,23 +157,93 @@ export const SectionHeader = memo(function SectionHeader({
           </p>
         )}
       </div>
-      {rightAction ? (
-        <button
-          type="button"
-          onClick={rightAction.onClick}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1565D8] hover:text-[#012C95] hover:underline cursor-pointer self-start sm:self-auto"
-        >
-          <span>{rightAction.label}</span>
-          <ArrowRight size={12} />
-        </button>
-      ) : rightText ? (
-        <span className={`text-[11px] font-medium ${rightColor} self-start sm:self-auto`}>
-          {rightText}
-        </span>
-      ) : null}
+      {rightContent}
     </div>
   );
 });
+
+function KpiCardHeader({ icon, iconTone, badge, compact }) {
+  return (
+    <div
+      className={`flex items-start ${
+        icon ? "justify-between" : "justify-end"
+      } gap-2 ${compact ? "mb-1.5" : "mb-2.5"}`}
+    >
+      {icon && <DashboardIcon name={icon} tone={iconTone} />}
+      {badge && <StatusBadge label={badge.label} tone={badge.tone} />}
+    </div>
+  );
+}
+
+function KpiCardValueFirst({ compact, value, label, subtext, subtextTone, footer }) {
+  return (
+    <div>
+      <div
+        className={`${
+          compact ? "text-[17px] sm:text-[18px]" : "text-[18px] sm:text-[19px]"
+        } font-bold text-slate-900 tracking-tight leading-tight tabular-nums`}
+      >
+        {value}
+      </div>
+      <div
+        className={`${compact ? "text-[10.5px]" : "text-[11px]"} font-medium text-slate-600 leading-snug mt-1`}
+      >
+        {label}
+      </div>
+      {subtext && (
+        <p
+          className={`${compact ? "text-[10px]" : "text-[10.5px]"} font-medium leading-snug mt-5 ${
+            SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
+          }`}
+        >
+          {subtext}
+        </p>
+      )}
+      {footer && (
+        <p className="text-[10.5px] text-slate-400 font-normal mt-2 pt-2 border-t border-slate-100">
+          {footer}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function KpiCardLabelFirst({ compact, icon, badge, label, value, subtext, subtextTone }) {
+  return (
+    <div className="flex flex-col justify-start">
+      <div className="flex items-start justify-between gap-1">
+        <div
+          className={`${compact ? "text-[9.5px]" : "text-[10px]"} font-medium text-slate-600 leading-snug`}
+          title={label}
+        >
+          {label}
+        </div>
+        {!icon && badge && (
+          <div className="shrink-0">
+            <StatusBadge label={badge.label} tone={badge.tone} />
+          </div>
+        )}
+      </div>
+      <div
+        className={`${
+          compact ? "text-[14px] sm:text-[15px]" : "text-[15px] sm:text-[16px]"
+        } font-bold text-slate-900 tracking-tight leading-tight tabular-nums mt-4`}
+      >
+        {value}
+      </div>
+      {subtext && (
+        <p
+          className={`${compact ? "text-[9px]" : "text-[9.5px]"} mt-3 font-medium leading-snug ${
+            SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
+          }`}
+          title={subtext}
+        >
+          {subtext}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export const KpiCard = memo(function KpiCard({
   icon,
@@ -161,55 +255,44 @@ export const KpiCard = memo(function KpiCard({
   subtextTone = "slate",
   footer,
   valueFirst = false,
+  compact = false,
 }) {
-  const hasHeader = Boolean(icon || badge);
+  const showTopHeader = Boolean(icon || (badge && valueFirst));
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:border-slate-300/80 transition-colors flex flex-col justify-between">
-      {hasHeader && (
-        <div className="flex items-start justify-between gap-2 mb-2.5">
-          {icon ? <DashboardIcon name={icon} tone={iconTone} /> : <span />}
-          {badge && <StatusBadge label={badge.label} tone={badge.tone} />}
-        </div>
+    <div
+      className={`bg-white rounded-2xl border border-slate-200/80 ${
+        compact ? "p-3.5" : "px-3.5 py-4"
+      } shadow-2xs hover:border-slate-300/80 transition-colors flex flex-col justify-between`}
+    >
+      {showTopHeader && (
+        <KpiCardHeader
+          icon={icon}
+          iconTone={iconTone}
+          badge={badge}
+          compact={compact}
+        />
       )}
 
       {valueFirst ? (
-        <div>
-          <div className="text-[17px] sm:text-[18px] font-semibold text-slate-800 tracking-tight leading-snug tabular-nums">
-            {value}
-          </div>
-          <div className="text-[11px] font-medium text-slate-600 mt-1">{label}</div>
-          {subtext && (
-            <p
-              className={`text-[10.5px] font-normal mt-0.5 ${
-                SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
-              }`}
-            >
-              {subtext}
-            </p>
-          )}
-          {footer && (
-            <p className="text-[10.5px] text-slate-400 font-normal mt-2 pt-2 border-t border-slate-100">
-              {footer}
-            </p>
-          )}
-        </div>
+        <KpiCardValueFirst
+          compact={compact}
+          value={value}
+          label={label}
+          subtext={subtext}
+          subtextTone={subtextTone}
+          footer={footer}
+        />
       ) : (
-        <div>
-          <div className="text-[11px] font-medium text-slate-500">{label}</div>
-          <div className="text-[17px] sm:text-[18px] font-semibold text-slate-800 tracking-tight mt-1 leading-snug tabular-nums">
-            {value}
-          </div>
-          {subtext && (
-            <p
-              className={`text-[10.5px] mt-1 font-normal ${
-                SUBTEXT_TONE_CLASSES[subtextTone] || "text-slate-400"
-              }`}
-            >
-              {subtext}
-            </p>
-          )}
-        </div>
+        <KpiCardLabelFirst
+          compact={compact}
+          icon={icon}
+          badge={badge}
+          label={label}
+          value={value}
+          subtext={subtext}
+          subtextTone={subtextTone}
+        />
       )}
     </div>
   );
@@ -280,6 +363,12 @@ export const DashboardCard = memo(function DashboardCard({
   );
 });
 
+const getTableCellPadding = (index, columnCount) => {
+  if (index === 0) return "pr-4";
+  if (index === columnCount - 1) return "pl-4";
+  return "px-3.5";
+};
+
 export const DashboardDataTable = memo(function DashboardDataTable({
   columns = [],
   rows = [],
@@ -294,13 +383,10 @@ export const DashboardDataTable = memo(function DashboardDataTable({
             {columns.map((col, idx) => (
               <th
                 key={col.key || idx}
-                className={`py-2 ${
-                  idx === 0
-                    ? "pr-4"
-                    : idx === columns.length - 1
-                    ? "pl-4"
-                    : "px-3.5"
-                } ${col.headerClassName || ""}`}
+                className={`py-2 ${getTableCellPadding(
+                  idx,
+                  columns.length
+                )} ${col.headerClassName || ""}`}
               >
                 {col.label}
               </th>
@@ -316,13 +402,10 @@ export const DashboardDataTable = memo(function DashboardDataTable({
               {columns.map((col, cIdx) => (
                 <td
                   key={col.key || cIdx}
-                  className={`py-2.5 ${
-                    cIdx === 0
-                      ? "pr-4"
-                      : cIdx === columns.length - 1
-                      ? "pl-4"
-                      : "px-3.5"
-                  } ${col.cellClassName || "text-slate-600"}`}
+                  className={`py-2.5 ${getTableCellPadding(
+                    cIdx,
+                    columns.length
+                  )} ${col.cellClassName || "text-slate-600"}`}
                 >
                   {col.render ? col.render(row, rIdx) : row[col.key]}
                 </td>
@@ -390,5 +473,40 @@ export const ActionQueueCard = memo(function ActionQueueCard({
         ))}
       </div>
     </DashboardCard>
+  );
+});
+
+export const SimpleKpiCard = memo(function SimpleKpiCard({
+  label,
+  value,
+  subtext,
+  labelClassName = "text-slate-600",
+  valueClassName = "text-slate-900",
+}) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between min-w-0">
+      <div className={`text-[11.5px] font-medium leading-snug ${labelClassName}`}>{label}</div>
+      <div className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${valueClassName}`}>
+        {value}
+      </div>
+      {subtext && <div className="text-[11px] text-slate-500 mt-1 leading-snug">{subtext}</div>}
+    </div>
+  );
+});
+
+export const SimpleKpiGrid = memo(function SimpleKpiGrid({ items, className }) {
+  return (
+    <div className={className}>
+      {items.map((item) => (
+        <SimpleKpiCard
+          key={item.id}
+          label={item.label}
+          value={item.value}
+          subtext={item.subtext}
+          labelClassName={item.labelClassName}
+          valueClassName={item.valueClassName}
+        />
+      ))}
+    </div>
   );
 });

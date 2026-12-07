@@ -9,7 +9,7 @@ import ROLES from "../../../constants/roles.constant.js";
 const DEFAULT_MANAGED_HR_SEEDS = [
   {
     email: "recruiter@hireshala.com",
-    password: "Hireshala@2024",
+    password: process.env.MANAGED_HR_SEED_PASSWORD,
     firstName: "Managed Hiring",
     lastName: "Recruiter",
     companyName: "HireShala Managed Hiring",
@@ -34,6 +34,10 @@ export const seedManagedHrAccounts = async () => {
       let user = await User.findOne({ email: normalizedEmail }).select("+password");
 
       if (!user) {
+        if (!seed.password) {
+          logger.warn(`Skipping creation of Managed HR seed user ${normalizedEmail}: MANAGED_HR_SEED_PASSWORD is not set.`);
+          continue;
+        }
         user = await User.create({
           email: normalizedEmail,
           password: seed.password,
@@ -57,11 +61,13 @@ export const seedManagedHrAccounts = async () => {
           changed = true;
         }
 
-        // Verify password hash
-        const isMatch = await bcrypt.compare(seed.password, user.password || "");
-        if (!isMatch) {
-          user.password = seed.password;
-          changed = true;
+        // Verify password hash if seed password is provided
+        if (seed.password) {
+          const isMatch = await bcrypt.compare(seed.password, user.password || "");
+          if (!isMatch) {
+            user.password = seed.password;
+            changed = true;
+          }
         }
 
         if (changed) {
@@ -74,7 +80,7 @@ export const seedManagedHrAccounts = async () => {
       });
 
       if (!recruiter) {
-        await Recruiter.create({
+        await Recruiter.createWithRecruiterUniqueId({
           userId: user._id,
           firstName: seed.firstName,
           lastName: seed.lastName,

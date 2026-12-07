@@ -99,7 +99,7 @@ const getCandidateApplications = async (
     return {
       ...app,
       resume: app.resume || resumeObj,
-      resumeId: app.resumeId || (resumeObj?.url ? resumeObj : resumeObj),
+      resumeId: app.resumeId || resumeObj,
     };
   });
 
@@ -375,7 +375,7 @@ const getRecruiterApplications = async ({
       ...app,
       candidateId: candidateObj,
       resume: app.resume || resumeObj,
-      resumeId: app.resumeId || (resumeObj?.url ? resumeObj : resumeObj),
+      resumeId: app.resumeId || resumeObj,
     };
   });
 

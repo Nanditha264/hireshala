@@ -73,8 +73,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <label htmlFor="add-user-name" className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
               <input
+                id="add-user-name"
                 type="text"
                 name="name"
                 value={formData.name}
@@ -86,8 +87,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email ID *</label>
+              <label htmlFor="add-user-email" className="block text-xs font-semibold text-slate-700 mb-1">Email ID *</label>
               <input
+                id="add-user-email"
                 type="email"
                 name="email"
                 value={formData.email}
@@ -99,8 +101,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+              <label htmlFor="add-user-mobile" className="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
               <input
+                id="add-user-mobile"
                 type="tel"
                 name="mobileNo"
                 value={formData.mobileNo}
@@ -112,8 +115,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
+              <label htmlFor="add-user-gender" className="block text-xs font-semibold text-slate-700 mb-1">Gender</label>
               <select
+                id="add-user-gender"
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
@@ -126,8 +130,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Current City</label>
+              <label htmlFor="add-user-city" className="block text-xs font-semibold text-slate-700 mb-1">Current City</label>
               <input
+                id="add-user-city"
                 type="text"
                 name="currentCity"
                 value={formData.currentCity}
@@ -137,8 +142,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Current State</label>
+              <label htmlFor="add-user-state" className="block text-xs font-semibold text-slate-700 mb-1">Current State</label>
               <input
+                id="add-user-state"
                 type="text"
                 name="currentState"
                 value={formData.currentState}
@@ -148,8 +154,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">College Name</label>
+              <label htmlFor="add-user-college" className="block text-xs font-semibold text-slate-700 mb-1">College Name</label>
               <input
+                id="add-user-college"
                 type="text"
                 name="collegeName"
                 value={formData.collegeName}
@@ -160,8 +167,9 @@ export default function AddUserModal({ isOpen, onClose, onAddUser }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Degree</label>
+              <label htmlFor="add-user-degree" className="block text-xs font-semibold text-slate-700 mb-1">Degree</label>
               <input
+                id="add-user-degree"
                 type="text"
                 name="degree"
                 value={formData.degree}

@@ -32,28 +32,40 @@ export default function GoogleButton({
       const response = await googleLoginHandler(idToken);
 
       if (response.success) {
-        // Get user data
+        // Get user data (session is already hydrated by finalizeCandidateAuthSession)
         const user = response.data?.data?.user;
-        const accessToken = response.data?.data?.accessToken;
 
-        // Save access token
-        if (accessToken) {
-          tokenStorage.setToken(accessToken);
-        }
-
-        // Save user data
         if (user) {
-          const fName = user.firstName || user.givenName || user.name?.split(" ")[0] || user.email?.split("@")[0] || "User";
-          const lName = user.lastName || user.familyName || user.name?.split(" ").slice(1).join(" ") || "";
+          const fName =
+            user.firstName ||
+            user.givenName ||
+            user.name?.split(" ")[0] ||
+            user.email?.split("@")[0] ||
+            "User";
+          const lName =
+            user.lastName ||
+            user.familyName ||
+            user.name?.split(" ").slice(1).join(" ") ||
+            "";
           const uId = user._id || user.id || user.candidateId;
           const userRole = user.role || "candidate";
+          const provider = user.authProvider || user.provider || "GOOGLE";
+
+          let existingUser = {};
+          try {
+            const raw = localStorage.getItem("user");
+            if (raw) existingUser = JSON.parse(raw);
+          } catch {
+            // Ignore malformed storage
+          }
 
           const userData = {
+            ...existingUser,
             name: user.name || `${fName} ${lName}`.trim() || fName,
             firstName: fName,
             lastName: lName,
             role: userRole,
-            type: user.provider || "GOOGLE",
+            type: provider,
             email: user.email,
             _id: uId,
             id: uId,
@@ -63,14 +75,16 @@ export default function GoogleButton({
 
           safeSetItem("user", JSON.stringify(userData));
           safeSetItem("userRole", userRole);
-          safeSetItem("userType", user.provider || "GOOGLE");
+          safeSetItem("userType", provider);
           tokenStorage.setCandidateSignupInfo(fName, lName, user.email || "");
         }
 
         toast.success("Login successful!");
         await handleCandidateLoginRedirect(navigate, response);
       } else {
-        toast.error(response.message || "Google login failed");
+        toast.error(response.message || "Google login failed", {
+          id: "google-login-error",
+        });
       }
     } catch (error) {
       console.error("Google login error:", error);

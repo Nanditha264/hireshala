@@ -12,6 +12,9 @@ const VacancyTable = ({
   onRowsPerPageChange,
   onSelectVacancy,
   onExportReport,
+  isLoading = false,
+  loadError = "",
+  onRetry,
 }) => {
   const totalPages = Math.max(1, Math.ceil(totalItems / rowsPerPage));
 
@@ -95,7 +98,28 @@ const VacancyTable = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#F8FAFC]">
-            {vacancies.length === 0 ? (
+            {loadError ? (
+              <tr>
+                <td colSpan={19} className="py-12 text-center text-xs text-red-600">
+                  <span>{loadError}</span>
+                  {onRetry && (
+                    <button
+                      type="button"
+                      onClick={onRetry}
+                      className="ml-2 font-semibold text-[#2563EB] underline cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ) : isLoading ? (
+              <tr>
+                <td colSpan={19} className="py-12 text-center text-xs text-[#64748B]">
+                  Loading active vacancies...
+                </td>
+              </tr>
+            ) : vacancies.length === 0 ? (
               <tr>
                 <td colSpan={19} className="py-12 text-center text-xs text-[#94A3B8]">
                   No vacancies found matching your filters.
@@ -202,7 +226,12 @@ const VacancyTable = ({
                     {/* Job URL */}
                     <td className="py-3.5 px-3.5 whitespace-nowrap">
                       <a
-                        href={item.jobUrl || `/jobs/${item.jobId}`}
+                        href={
+                          item.jobUrl ||
+                          (item.opportunityKind === "INTERNSHIP"
+                            ? `/internships/${item.id}`
+                            : `/jobs/${item.jobId || item.id}`)
+                        }
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}

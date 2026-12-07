@@ -199,6 +199,16 @@ test("stats use the current date and unique students", () => {
   assert.equal(internships.avgOfferedBasis, "stipend");
 });
 
+test("stats count rows with missing student IDs by their distinct row IDs", () => {
+  const rows = [
+    { id: "selection-1", candidateId: "student-1", selectionDate: "2026-12-02" },
+    { id: "selection-2", candidateId: "student-1", selectionDate: "2026-12-02" },
+    { id: "selection-3", candidateId: "student-2", selectionDate: "2026-12-02" },
+  ];
+
+  assert.equal(computeStats(rows, "all", new Date("2026-12-02T10:00:00Z")).totalUnique, 2);
+});
+
 test("filters and distinct option lists are derived from live rows", () => {
   const rows = [
     {

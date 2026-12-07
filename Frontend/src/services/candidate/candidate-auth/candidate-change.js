@@ -1,85 +1,140 @@
-import privateApi from "../../../utils/api";
+import PrivateApi from "../../../utils/privateApi";
 import ApiResponseMessage from "../../../utils/helper/apiResponseMessage";
+import { safeSetItem } from "../../../utils/helper/storageHelper";
+import { tokenStorage } from "../../../utils/helper/tokenStorage";
 
-async function changePassword({
-  currentPassword,
-  newPassword,
-  confirmPassword,
-}) {
+const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+
+const SUPPRESS_TOAST_CONFIG = { skipToast: true, suppressErrorToast: true };
+
+async function runPrivateRequest(requestFn, errorLabel) {
   try {
-    const response = await privateApi.patch(
-      "/auth/change-password",
-      {
-        currentPassword,
-        newPassword,
-        confirmPassword,
+    const response = await requestFn();
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    console.error(`${errorLabel}:`, err.response?.data?.message || err.message);
+    return ApiResponseMessage.err(err);
+  }
+}
+
+function syncUpdatedEmailSession(updatedEmail, responseData) {
+  if (!updatedEmail) return;
+
+  const rotatedToken =
+    responseData?.data?.accessToken || responseData?.accessToken;
+  if (rotatedToken) {
+    tokenStorage.setToken(rotatedToken);
+  }
+
+  const updatedProvider =
+    responseData?.data?.user?.authProvider ||
+    responseData?.data?.user?.provider ||
+    responseData?.data?.authProvider ||
+    responseData?.data?.provider;
+  const hasPasswordFlag =
+    typeof responseData?.data?.hasPassword === "boolean"
+      ? responseData.data.hasPassword
+      : responseData?.data?.user?.hasPassword;
+
+  try {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      parsed.email = updatedEmail;
+      if (updatedProvider) {
+        parsed.authProvider = updatedProvider;
+        parsed.provider = updatedProvider;
+        parsed.type = updatedProvider;
       }
-    );
+      if (typeof hasPasswordFlag === "boolean") {
+        parsed.hasPassword = hasPasswordFlag;
+      }
+      safeSetItem("user", JSON.stringify(parsed));
+    }
 
-    return ApiResponseMessage.success(response.data);
+    if (updatedProvider) {
+      safeSetItem("userType", updatedProvider);
+    }
+
+    if (localStorage.getItem("email")) {
+      safeSetItem("email", updatedEmail);
+    }
+
+    const signupInfo = tokenStorage.getCandidateSignupInfo?.();
+    if (
+      signupInfo &&
+      (signupInfo.email || signupInfo.firstName || signupInfo.lastName)
+    ) {
+      tokenStorage.setCandidateSignupInfo(
+        signupInfo.firstName,
+        signupInfo.lastName,
+        updatedEmail,
+      );
+    }
   } catch (err) {
-    console.error("Change password failed:", err);
-
-    return ApiResponseMessage.err(err);
+    console.error("Failed to sync updated email in storage:", err);
   }
 }
-// clear not bugs
-async function sendEmailOtp({ email, purpose }) {
-  try {
-    const response = await privateApi.post("/auth/send-otp", {
-      email,
-      purpose,
-    });
 
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error("Send OTP failed:", err);
-    return ApiResponseMessage.err(err);
-  }
+function changePassword({ currentPassword, newPassword, confirmPassword }) {
+  return runPrivateRequest(
+    () =>
+      PrivateApi.patch(
+        "/auth/change-password",
+        { currentPassword, newPassword, confirmPassword },
+        SUPPRESS_TOAST_CONFIG,
+      ),
+    "Change password failed",
+  );
 }
-// no bugs
-async function verifyEmailOtp({ email, otp, purpose }) {
-  try {
-    const response = await privateApi.post("/auth/verify-otp", {
-      email,
-      otp,
-      purpose,
-    });
 
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error(
-      "Verify OTP failed:",
-      err.response?.data?.message || err.message
-    );
-
-    return ApiResponseMessage.err(err);
-  }
+function sendEmailOtp({ email, purpose }) {
+  return runPrivateRequest(
+    () =>
+      PrivateApi.post(
+        "/auth/send-otp",
+        { email: normalizeEmail(email), purpose },
+        SUPPRESS_TOAST_CONFIG,
+      ),
+    "Send OTP failed",
+  );
 }
-// for candidates change Email is doesn't work.
+
+function verifyEmailOtp({ email, otp, purpose }) {
+  return runPrivateRequest(
+    () =>
+      PrivateApi.post(
+        "/auth/verify-otp",
+        { email: normalizeEmail(email), otp, purpose },
+        SUPPRESS_TOAST_CONFIG,
+      ),
+    "Verify OTP failed",
+  );
+}
+
 async function changeEmail(newEmail) {
-  try {
-    const response = await privateApi.patch("/auth/change-email", {
-      newEmail,
-    });
-
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error("Change email failed:", err);
-    return ApiResponseMessage.err(err);
+  const normalizedEmail = normalizeEmail(newEmail);
+  const result = await runPrivateRequest(
+    () =>
+      PrivateApi.patch(
+        "/auth/change-email",
+        { newEmail: normalizedEmail },
+        SUPPRESS_TOAST_CONFIG,
+      ),
+    "Change email failed",
+  );
+  if (result.success) {
+    syncUpdatedEmailSession(normalizedEmail, result.data);
   }
+  return result;
 }
 
-async function getCurrentUser() {
-  try {
-    const response = await privateApi.get("/auth/me");
-
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    console.error("Get current user failed:", err);
-
-    return ApiResponseMessage.err(err);
-  }
+function getCurrentUser() {
+  return runPrivateRequest(
+    () => PrivateApi.get("/auth/me"),
+    "Get current user failed",
+  );
 }
 
 export {

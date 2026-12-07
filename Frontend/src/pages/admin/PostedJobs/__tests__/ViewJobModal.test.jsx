@@ -80,4 +80,30 @@ describe('ViewJobModal status actions', () => {
     await Promise.resolve();
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('renders HTML description and responsibilities as formatted elements instead of raw tags', () => {
+    const htmlJob = {
+      ...job,
+      description:
+        '<p><strong>Experience:</strong> 5+ Years</p><h3>About the Role</h3><p>Lead academic operations.</p>',
+      responsibilities:
+        '<h3>Key Responsibilities</h3><ul><li><p>Oversee school operations.</p></li><li><p>Support teachers.</p></li></ul>',
+    };
+
+    const { container } = render(
+      <ViewJobModal
+        isOpen
+        onClose={vi.fn()}
+        job={htmlJob}
+        onStatusChange={vi.fn()}
+        onOpenApplications={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('About the Role').tagName).toBe('H3');
+    expect(screen.getByText('Key Responsibilities').tagName).toBe('H3');
+    expect(screen.getByText('Oversee school operations.')).toBeTruthy();
+    expect(container.textContent).not.toContain('<h3>');
+    expect(container.textContent).not.toContain('<ul>');
+  });
 });

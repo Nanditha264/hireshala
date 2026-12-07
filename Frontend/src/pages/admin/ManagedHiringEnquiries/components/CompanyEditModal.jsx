@@ -44,7 +44,12 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="fixed inset-0 cursor-default" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
 
       <div className="relative z-10 w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-[#F8FAFC]">
@@ -63,10 +68,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-name"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Company Name
               </label>
               <input
+                id="edit-company-name"
                 type="text"
                 value={formData.companyName}
                 onChange={(e) => handleChange("companyName", e.target.value)}
@@ -76,10 +85,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-contact"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Contact Person
               </label>
               <input
+                id="edit-company-contact"
                 type="text"
                 value={formData.contactPerson}
                 onChange={(e) => handleChange("contactPerson", e.target.value)}
@@ -89,10 +102,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-email"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Work Email
               </label>
               <input
+                id="edit-company-email"
                 type="email"
                 value={formData.workEmail}
                 onChange={(e) => handleChange("workEmail", e.target.value)}
@@ -102,10 +119,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-mobile"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Mobile No.
               </label>
               <input
+                id="edit-company-mobile"
                 type="text"
                 value={formData.mobileNo}
                 onChange={(e) => handleChange("mobileNo", e.target.value)}
@@ -115,10 +136,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-hiring-type"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Hiring Type
               </label>
               <select
+                id="edit-company-hiring-type"
                 value={formData.hiringType}
                 onChange={(e) => handleChange("hiringType", e.target.value)}
                 className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-white"
@@ -131,10 +156,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-job-role"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Job Role
               </label>
               <input
+                id="edit-company-job-role"
                 type="text"
                 value={formData.jobRole}
                 onChange={(e) => handleChange("jobRole", e.target.value)}
@@ -143,10 +172,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-openings"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 No. of Openings
               </label>
               <input
+                id="edit-company-openings"
                 type="number"
                 value={formData.openings}
                 onChange={(e) => handleChange("openings", Number(e.target.value))}
@@ -156,10 +189,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="edit-company-location"
+                className="block text-xs font-semibold text-slate-700 mb-1"
+              >
                 Job Location
               </label>
               <input
+                id="edit-company-location"
                 type="text"
                 value={formData.jobLocation}
                 onChange={(e) => handleChange("jobLocation", e.target.value)}
@@ -169,10 +206,14 @@ export default function CompanyEditModal({ isOpen, onClose, enquiry, onSave }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label
+              htmlFor="edit-company-notes"
+              className="block text-xs font-semibold text-slate-700 mb-1"
+            >
               Internal Notes
             </label>
             <textarea
+              id="edit-company-notes"
               rows={3}
               value={formData.notes}
               onChange={(e) => handleChange("notes", e.target.value)}

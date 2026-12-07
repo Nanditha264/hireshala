@@ -8,14 +8,45 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import UpdatePassword from "../../auth/UpdatePassword/UpdatePassword";
-import UpdateEmail from "../../auth/UpdateEmail/UpdateEmail";
+import CandidateUpdateEmailModal from "../../auth/UpdateEmail/CandidateUpdateEmailModal";
 
-import {
-  sendEmailOtp,
-  verifyEmailOtp,
-  changeEmail,
-  getCurrentUser,
-} from "../../../services/candidate/candidate-auth/candidate-change";
+import { getCurrentUser } from "../../../services/candidate/candidate-auth/candidate-change";
+
+const getProviderName = (record) => {
+  const provider =
+    record?.authProvider ||
+    record?.provider ||
+    record?.loginMethod ||
+    record?.type;
+  return typeof provider === "string" ? provider.trim().toLowerCase() : "";
+};
+
+const detectGoogleAccount = (currentUser) => {
+  if (currentUser?.hasPassword === true) {
+    return false;
+  }
+  const provider = getProviderName(currentUser);
+  if (provider) {
+    return provider === "google";
+  }
+  if (currentUser?.isGoogleUser === true) {
+    return true;
+  }
+  try {
+    const storedType = localStorage.getItem("userType");
+    if (storedType && storedType.toLowerCase() === "google") {
+      return true;
+    }
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      return false;
+    }
+    const parsed = JSON.parse(storedUser);
+    return parsed?.hasPassword !== true && getProviderName(parsed) === "google";
+  } catch {
+    return false;
+  }
+};
 
 export default function Settings() {
   const [currentUser, setCurrentUser] = useState(null);
@@ -39,6 +70,8 @@ export default function Settings() {
 
     void fetchCurrentUser();
   }, []);
+
+  const isGoogleAccount = detectGoogleAccount(currentUser);
 
   const userInitial =
     currentUser?.name?.charAt(0)?.toUpperCase() ||
@@ -130,20 +163,22 @@ export default function Settings() {
                   </div>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold font-hanken text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full">
                     <Lock className="size-2.5 text-blue-600" />
-                    <span>Protected</span>
+                    <span>{isGoogleAccount ? "Google Sign-In" : "Protected"}</span>
                   </span>
                 </div>
 
                 {/* Input-style preview box */}
                 <div className="bg-slate-50/80 border border-slate-200 rounded-lg px-3 py-1.5 flex items-center justify-between">
                   <span className="font-mono text-xs tracking-widest text-slate-500 select-none">
-                    ••••••••••••••••
+                    {isGoogleAccount ? "Managed via Google" : "••••••••••••••••"}
                   </span>
                   <Lock className="size-3.5 text-slate-400" />
                 </div>
 
                 <p className="font-hanken text-xs text-slate-500 leading-normal font-normal">
-                  Keep your account secure with a strong password. We recommend updating it regularly.
+                  {isGoogleAccount
+                    ? "Password reset is unavailable because this account uses Google Sign-In and does not have a local password. Sign in with Continue with Google or manage your password in your Google Account."
+                    : "Keep your account secure with a strong password. We recommend updating it regularly."}
                 </p>
               </div>
 
@@ -151,11 +186,14 @@ export default function Settings() {
               <div className="mt-3.5 pt-3 border-t border-slate-100">
                 <button
                   type="button"
+                  disabled={isGoogleAccount}
                   onClick={() => setIsPasswordModalOpen(true)}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold font-hanken text-sm px-4 transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold font-hanken text-sm px-4 transition-all shadow-2xs hover:shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[#0052CC]"
                 >
                   <KeyRound className="size-3.5" />
-                  <span>Change Password</span>
+                  <span>
+                    {isGoogleAccount ? "Managed by Google" : "Change Password"}
+                  </span>
                 </button>
               </div>
             </div>
@@ -278,6 +316,8 @@ export default function Settings() {
         {/* Modals remain 100% connected */}
         <UpdatePassword
           isOpen={isPasswordModalOpen}
+          isGoogleAccount={isGoogleAccount}
+          portal="candidate"
           onClose={() => setIsPasswordModalOpen(false)}
           onSubmit={(data) => {
             console.log("Password update data:", data);
@@ -289,70 +329,12 @@ export default function Settings() {
           }}
         />
         {/* update email popup*/}
-        <UpdateEmail
+        <CandidateUpdateEmailModal
           isOpen={isEmailModalOpen}
           onClose={() => setIsEmailModalOpen(false)}
           currentUserEmail={currentUser?.email}
-          onSendOtp={async (email) => {
-            const response = await sendEmailOtp({
-              email,
-              purpose: "CHANGE_EMAIL_CURRENT",
-            });
-            if (!response.success) {
-              throw new Error(response.error?.message || response.message);
-            }
-          }}
-          onVerifyOtp={async ({ email, otp }) => {
-            const response = await verifyEmailOtp({
-              email,
-              otp,
-              purpose: "CHANGE_EMAIL_CURRENT",
-            });
-            if (!response.success) {
-              throw new Error(response.error?.message || response.message);
-            }
-            return true;
-          }}
-          onSendNewOtp={async (email) => {
-            const response = await sendEmailOtp({
-              email,
-              purpose: "CHANGE_EMAIL",
-            });
-            if (!response.success) {
-              throw new Error(
-                response.error?.message ||
-                response.message ||
-                "Failed to send email OTP."
-              );
-            }
-          }}
-          onVerifyNewOtp={async ({ email, otp }) => {
-            const response = await verifyEmailOtp({
-              email,
-              otp,
-              purpose: "CHANGE_EMAIL",
-            });
-            if (!response.success) {
-              throw new Error(
-                response.error?.message ||
-                response.message ||
-                "OTP verification failed."
-              );
-            }
-            return true;
-          }}
-          onSubmit={async ({ newEmail }) => {
-            const response = await changeEmail(newEmail);
-            if (!response.success) {
-              throw new Error(
-                response.error?.message ||
-                response.message ||
-                "Failed to update email."
-              );
-            }
-            setCurrentUser((user) => ({ ...user, email: newEmail }));
-            toast.success("Email updated successfully!");
-            return true;
+          onEmailUpdated={(normalizedEmail) => {
+            setCurrentUser((user) => ({ ...user, email: normalizedEmail }));
           }}
         />
       </div>

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { X } from 'lucide-react';
+import { OpportunityDetailSections, normalizeResponsibilities } from '../../../../components/Common_ui/RichTextContent';
 
 export default function ViewInternshipModal({
   isOpen,
@@ -8,32 +9,20 @@ export default function ViewInternshipModal({
   onStatusChange,
   onOpenApplications,
 }) {
-  // Normalize responsibilities: cleanly handle strings with \n, arrays, and bullet points
+  // Normalize responsibilities: preserve HTML strings intact; otherwise normalize plain-text bullets
   const normalizedResponsibilities = useMemo(() => {
     if (!internship) return [];
-    let rawItems;
-    if (Array.isArray(internship.responsibilities)) {
-      rawItems = internship.responsibilities.flatMap((r) =>
-        typeof r === 'string' ? r.split(/\\n|\n/) : [r]
-      );
-    } else if (typeof internship.responsibilities === 'string') {
-      rawItems = internship.responsibilities.split(/\\n|\n/);
-    } else {
-      rawItems = [
-        'Draft social media content',
-        'Track campaign performance',
-        'Research audience and competitors',
-      ];
-    }
-    return rawItems
-      .map((item) => (typeof item === 'string' ? item.replace(/^[•\-*]\s*/, '').trim() : item))
-      .filter(Boolean);
+    return normalizeResponsibilities(internship.responsibilities, [
+      'Draft social media content',
+      'Track campaign performance',
+      'Research audience and competitors',
+    ]);
   }, [internship]);
 
   if (!isOpen || !internship) return null;
 
   const title = internship.title || 'Internship Details';
-  const uniqueId = internship.uniqueId || 'INT-101';
+  const uniqueId = internship.uniqueId || '-';
   const company = internship.company || 'Company';
   const postedDate = internship.postedDate || '28 Oct 2026';
   const recruiterName = internship.recruiterName || 'Recruiter';
@@ -280,70 +269,7 @@ export default function ViewInternshipModal({
             </div>
           </div>
 
-          {/* Section: About the role */}
-          <div className="space-y-1 pt-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              About the role
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {about}
-            </p>
-          </div>
-
-          {/* Section: Roles and responsibilities */}
-          <div className="space-y-1.5">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Roles and responsibilities
-            </h4>
-            <div className="space-y-1 font-normal text-xs text-slate-600">
-              {normalizedResponsibilities.map((r, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <span className="text-slate-400 leading-tight">•</span>
-                  <span>{r}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Section: Who can apply */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Who can apply
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {whoCanApply}
-            </p>
-          </div>
-
-          {/* Section: Requirements and skills */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Requirements and skills
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {skills}
-            </p>
-          </div>
-
-          {/* Section: Perks and benefits */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Perks and benefits
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {perks}
-            </p>
-          </div>
-
-          {/* Section: Additional information */}
-          <div className="space-y-1">
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight">
-              Additional information
-            </h4>
-            <p className="text-xs text-slate-600 leading-relaxed font-normal">
-              {additionalInfo}
-            </p>
-          </div>
+          <OpportunityDetailSections details={{ about, responsibilities: normalizedResponsibilities, whoCanApply, skills, perks, additionalInfo }} />
 
           {/* Section: Recruiter contact */}
           <div className="space-y-2">

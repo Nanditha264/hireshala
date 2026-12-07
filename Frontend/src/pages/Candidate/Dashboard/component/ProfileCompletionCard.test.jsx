@@ -35,7 +35,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { describe, beforeEach, test, expect, vi } from 'vitest';
 import ProfileCompletionCard from './ProfileCompletionCard';
 import { getCandidateDashboard } from '../../../../services/candidate/candidateServices';
 

@@ -8,8 +8,6 @@ import {
   Star,
   ChevronDown,
   Save,
-  Plus,
-  Trash2,
   X,
   Check,
 } from "lucide-react";
@@ -31,6 +29,10 @@ const INPUT_CLASS =
 // How the fields of a section are grouped into cards. Sections not listed here
 // keep the single plain grid.
 const FIELD_GROUPS = {
+  internshipProgram: [
+    { title: "Program fee & timeline", hint: "What students pay, and how long selection takes.", columns: 2, keys: ["programAmount", "selectionTimeline"] },
+    { title: "Program information", hint: "Shown on the student page.", columns: 1, keys: ["programName", "description"] },
+  ],
   corporateLaunchpad: [
     { title: "Program fees", hint: "What candidates pay, and when.", columns: 2, keys: ["totalAmount", "registrationCharge"] },
     { title: "Program setup", hint: "Duration, seats and deployment.", columns: 3, keys: ["programDuration", "candidateWaitlist", "deploymentCommitment"] },
@@ -48,21 +50,7 @@ const parseCandidateTypes = (value) => {
   return CANDIDATE_TYPE_OPTIONS.filter((option) => text.includes(option.toLowerCase().slice(0, 6)));
 };
 
-// Each profile card gets an id of its own, so adding or removing one never makes the
-// others swap their text. The id is only used here and is never sent to the server.
-let profileUidCounter = 0;
-const nextProfileUid = () => {
-  profileUidCounter += 1;
-  return `profile-${profileUidCounter}`;
-};
-
-const cloneSection = (section) => {
-  const copy = JSON.parse(JSON.stringify(section));
-  if (Array.isArray(copy.profiles)) {
-    copy.profiles = copy.profiles.map((profile) => ({ ...profile, uid: profile.uid || nextProfileUid() }));
-  }
-  return copy;
-};
+const cloneSection = (section) => JSON.parse(JSON.stringify(section));
 
 // Sessions must be a whole number from 1 to the limit.
 const isValidSessions = (value) => {
@@ -78,7 +66,9 @@ const COLUMN_CLASS = {
 
 const SUBTITLES = {
   corporateLaunchpad:
-    "Update total fees, registration charges, commitments, candidate type, and add multiple profiles with plain text location & workmode details.",
+    "Update total fees, registration charges, commitments and candidate type. Launchpad profiles are managed under Corporate Launchpad → Corporate Launchpad Profiles.",
+  internshipProgram:
+    "Update the program fee and selection timeline. Internship profiles are managed under Internship Program → Internship Profiles.",
 };
 
 // The modal frame used by every pricing section: navy header, scrolling body and a
@@ -334,6 +324,8 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
   const launchpadTotal = Number(formData.totalAmount) || 0;
   const launchpadRegistration = Number(formData.registrationCharge) || 0;
   const launchpadRemaining = Math.max(0, launchpadTotal - launchpadRegistration);
+  const internshipFee = Number(formData.programAmount) || 0;
+  const internshipTimeline = Number(formData.selectionTimeline) || 0;
   const IconComponent = ICONS_MAP[formData.iconType] || IndianRupee;
   const isStarIcon = formData.iconType === "star";
   const fieldsWrapperClass = formData.isAvailable
@@ -408,32 +400,6 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
           features: list,
         },
       },
-    }));
-  };
-
-  const handleProfileChange = (index, field, value) => {
-    setFormData((prev) => ({
-      ...prev,
-      profiles: (prev.profiles || []).map((profile, i) =>
-        i === index ? { ...profile, [field]: value } : profile
-      ),
-    }));
-  };
-
-  const handleAddProfile = () => {
-    setFormData((prev) => ({
-      ...prev,
-      profiles: [
-        ...(prev.profiles || []),
-        { uid: nextProfileUid(), profileName: "", locationAndWorkmode: "", description: "" },
-      ],
-    }));
-  };
-
-  const handleRemoveProfile = (index) => {
-    setFormData((prev) => ({
-      ...prev,
-      profiles: (prev.profiles || []).filter((_, i) => i !== index),
     }));
   };
 
@@ -577,6 +543,21 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
                 ))}
               </div>
 
+              {formData.id === "internshipProgram" && section.title === "Program fee & timeline" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-gradient-to-r from-blue-50/80 to-slate-50 p-3 ring-1 ring-inset ring-blue-100/70">
+                  <div>
+                    <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Students pay</span>
+                    <span className="text-sm font-semibold text-[#005DF6] tabular-nums">{formatRupees(internshipFee)}</span>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">Refundable if not selected within</span>
+                    <span className="text-sm font-semibold text-slate-800 tabular-nums">
+                      {internshipTimeline > 0 ? `${internshipTimeline} days` : "—"}
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {formData.id === "corporateLaunchpad" && section.title === "Program fees" && (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl bg-gradient-to-r from-blue-50/80 to-slate-50 p-3 ring-1 ring-inset ring-blue-100/70">
                   <div>
@@ -595,125 +576,6 @@ function EditPricingModalComponent({ section, isOpen, onClose, onSave }) {
               )}
             </div>
           ))}
-        </div>
-      )}
-
-      {/* Specialized: Corporate Launchpad profiles (shown in the candidate form) */}
-      {formData.id === "corporateLaunchpad" && (
-        <div className={fieldsWrapperClass}>
-          <div className="space-y-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs sm:p-5">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div>
-                <h4 className="text-sm font-semibold text-slate-800">Profiles</h4>
-                <p className="text-[11px] text-slate-500 font-light mt-0.5">
-                  Candidates pick one of these when they register. Write the location and
-                  workmode as plain text, e.g. Hybrid, On-site | Bengaluru, Pune.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleAddProfile}
-                disabled={!formData.isAvailable}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#005DF6] hover:bg-blue-700 hover:-translate-y-px active:translate-y-0 rounded-xl shadow-md shadow-blue-500/25 transition-all cursor-pointer disabled:opacity-50"
-              >
-                <Plus size={13} />
-                <span>Add Profile</span>
-              </button>
-            </div>
-
-            {(formData.profiles || []).length === 0 && (
-              <p className="rounded-lg border border-dashed border-slate-200 px-3 py-4 text-center text-xs font-light text-slate-400">
-                No profiles yet. Candidates will not see a profile choice until you add one.
-              </p>
-            )}
-
-            {(formData.profiles || []).map((profile, index) => (
-              <div
-                key={profile.uid}
-                className="group relative overflow-hidden p-4 rounded-2xl border border-slate-200/80 bg-white shadow-2xs space-y-3 transition-shadow hover:shadow-md hover:border-slate-300"
-              >
-                <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#005DF6] to-sky-400" />
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold tracking-wide text-[#012C95]">
-                    PROFILE #{index + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveProfile(index)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 hover:bg-rose-100 rounded-md transition-colors cursor-pointer"
-                  >
-                    <Trash2 size={11} />
-                    <span>Remove</span>
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor={`profile-name-${profile.uid}`}
-                    className="block text-[11px] font-medium text-slate-600 mb-1"
-                  >
-                    Profile Name
-                  </label>
-                  <input
-                    id={`profile-name-${profile.uid}`}
-                    type="text"
-                    maxLength={150}
-                    value={profile.profileName || ""}
-                    onChange={(e) =>
-                      handleProfileChange(index, "profileName", e.target.value)
-                    }
-                    placeholder="e.g. Full-Stack Software Engineer"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor={`profile-location-${profile.uid}`}
-                    className="block text-[11px] font-medium text-slate-600 mb-1"
-                  >
-                    Location &amp; Workmode
-                  </label>
-                  <textarea
-                    id={`profile-location-${profile.uid}`}
-                    rows={2}
-                    maxLength={400}
-                    value={profile.locationAndWorkmode || ""}
-                    onChange={(e) =>
-                      handleProfileChange(index, "locationAndWorkmode", e.target.value)
-                    }
-                    placeholder="e.g. Hybrid, On-site | Bengaluru, Pune, Hyderabad"
-                    className={`${INPUT_CLASS} resize-y`}
-                  />
-                </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor={`profile-description-${profile.uid}`}
-                    className="block text-[11px] font-medium text-slate-600 mb-1"
-                  >
-                    Description
-                  </label>
-                  <textarea
-                    id={`profile-description-${profile.uid}`}
-                    rows={3}
-                    maxLength={1000}
-                    value={profile.description || ""}
-                    onChange={(e) =>
-                      handleProfileChange(index, "description", e.target.value)
-                    }
-                    placeholder="What this profile involves. Candidates see exactly this text when they choose it."
-                    className={`${INPUT_CLASS} resize-y`}
-                  />
-                  <span className="mt-1 block text-right text-[10px] font-light text-slate-400">
-                    {(profile.description || "").length}/1000
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 

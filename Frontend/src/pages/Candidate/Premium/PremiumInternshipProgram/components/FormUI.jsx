@@ -1,14 +1,14 @@
 import React from "react";
 import { ChevronDown, Check, Link2, ExternalLink } from "lucide-react";
-import { sanitizeAndValidateUrl } from "../../../components/ApplyShared/ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../../utils/helper/resumeUrlValidator";
 
 // Flat replacements for the nested ternaries Sonar flagged
-export const fieldBorder = (hasError, isLink) => {
+const fieldBorder = (hasError, isLink) => {
   if (hasError) return "border-[#DC2626]";
   return isLink ? "border-[#E2E8F0]" : "border-[#CCCCCC]";
 };
 
-export const dropdownBorder = (hasError, isCompact) => {
+const dropdownBorder = (hasError, isCompact) => {
   if (hasError) return "border-[#DC2626]";
   return isCompact ? "border-[#E2E8F0]" : "border-[#CCCCCC]";
 };

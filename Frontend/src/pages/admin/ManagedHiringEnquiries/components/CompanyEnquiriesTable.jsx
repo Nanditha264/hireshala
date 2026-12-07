@@ -1,7 +1,5 @@
 import {
   ArrowDownToLine,
-  ChevronLeft,
-  ChevronRight,
   Loader2,
 } from "lucide-react";
 import ViewButton from "../../../../components/admin/common/ViewButton";
@@ -90,9 +88,6 @@ export default function CompanyEnquiriesTable({
       </div>
     );
   };
-
-  const start = enquiries.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const end = enquiries.length ? start + enquiries.length - 1 : 0;
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">

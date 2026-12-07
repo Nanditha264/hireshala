@@ -50,13 +50,6 @@ const mapApiPricingToSection = (pricing, sectionId) => {
       candidateWaitlist: pricing.candidateWaitlist ?? 500,
       deploymentCommitment: pricing.deploymentCommitment ?? 60,
       candidateType: pricing.candidateType ?? "",
-      profiles: Array.isArray(pricing.profiles)
-        ? pricing.profiles.map((profile) => ({
-            profileName: profile?.profileName ?? "",
-            locationAndWorkmode: profile?.locationAndWorkmode ?? "",
-            description: profile?.description ?? "",
-          }))
-        : [],
       description: pricing.description ?? "",
       isAvailable: pricing.isActive !== false,
       disabledDescription: pricing.disabledDescription ?? "",
@@ -134,13 +127,6 @@ const buildApiPayload = (sectionId, section) => {
     payload.candidateWaitlist = Number(section.candidateWaitlist);
     payload.deploymentCommitment = Number(section.deploymentCommitment);
     payload.candidateType = (section.candidateType || "").trim();
-    payload.profiles = (section.profiles || [])
-      .map((profile) => ({
-        profileName: (profile.profileName || "").trim(),
-        locationAndWorkmode: (profile.locationAndWorkmode || "").trim(),
-        description: (profile.description || "").trim(),
-      }))
-      .filter((profile) => profile.profileName);
   }
 
   if (sectionId === "careerSupport") {

@@ -477,6 +477,88 @@ router.get(
   candidateManagementController.getStudentResume,
 );
 
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}/payments:
+ *   get:
+ *     summary: Get successful payment history for a candidate
+ *     description: Returns only successful online payments belonging to the candidate, including payments referenced by the candidate for Corporate Launchpad and Internship Program.
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID or Unique ID
+ *     responses:
+ *       200:
+ *         description: Student payment history fetched successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students/:id/payments",
+  candidateManagementController.getStudentPaymentHistory,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}/program-enrollments:
+ *   get:
+ *     summary: Get program enrollments for a candidate
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID or Unique ID
+ *     responses:
+ *       200:
+ *         description: Student program enrollments fetched successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students/:id/program-enrollments",
+  candidateManagementController.getStudentProgramEnrollments,
+);
+
+/**
+ * @swagger
+ * /api/v1/admin/candidate-management/students/{id}/paid-services:
+ *   get:
+ *     summary: Get paid services and activities for a candidate
+ *     tags:
+ *       - Candidate Management
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Candidate ID or User ID or Unique ID
+ *     responses:
+ *       200:
+ *         description: Student paid services fetched successfully
+ *       404:
+ *         description: Student not found
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/students/:id/paid-services",
+  candidateManagementController.getStudentPaidServices,
+);
+
 router.patch(
   "/students/:id",
   candidateManagementController.updateStudent,

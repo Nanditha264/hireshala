@@ -11,18 +11,19 @@ const mocks = vi.hoisted(() => ({
   shouldUseApprovalBypass: vi.fn(),
   createOrder: vi.fn(),
   verifyPayment: vi.fn(),
-  user: { name: "", email: "" },
+  profile: { firstName: "", lastName: "", email: "" },
+  profileLoading: false,
 }));
 
 vi.mock("react-router-dom", () => ({ useNavigate: () => mocks.navigate }));
 vi.mock("react-hot-toast", () => ({
   default: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
-vi.mock("../../../../../../utils/helper/tokenStorage", () => ({
-  tokenStorage: {
-    getUserName: () => mocks.user.name,
-    getUserEmail: () => mocks.user.email,
-  },
+vi.mock("../../../../../../hooks/useCandidateProfile", () => ({
+  useCandidateProfile: () => ({
+    profile: mocks.profile,
+    isLoading: mocks.profileLoading,
+  }),
 }));
 vi.mock("../../../../../../utils/helper/loadRazorpay", () => ({
   loadRazorpay: mocks.loadRazorpay,
@@ -93,8 +94,8 @@ const clickProceed = () => fireEvent.click(screen.getByRole("button", { name: /p
 describe("CorporateRegistrationModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.user.name = "";
-    mocks.user.email = "";
+    mocks.profile = { firstName: "", lastName: "", email: "" };
+    mocks.profileLoading = false;
     mocks.shouldUseApprovalBypass.mockReturnValue(false);
     mocks.loadRazorpay.mockResolvedValue(true);
     mocks.createOrder.mockResolvedValue(orderResponse);
@@ -127,8 +128,11 @@ describe("CorporateRegistrationModal", () => {
   });
 
   it("prefills name and email from the logged-in user", () => {
-    mocks.user.name = "Prefilled Name";
-    mocks.user.email = "prefilled@example.com";
+    mocks.profile = {
+      firstName: "Prefilled",
+      lastName: "Name",
+      email: "prefilled@example.com",
+    };
     renderModal();
     expect(screen.getByLabelText(/full name/i)).toHaveValue("Prefilled Name");
     expect(screen.getByLabelText(/email id/i)).toHaveValue("prefilled@example.com");
@@ -213,6 +217,21 @@ describe("CorporateRegistrationModal", () => {
       "Cloud & DevOps",
     ]);
     expect(screen.queryByRole("option", { name: "Full-Stack Software Engineer" })).not.toBeInTheDocument();
+  });
+
+  it("does not offer a profile the admin has set inactive", () => {
+    renderModal({
+      programData: {
+        ...programData,
+        profiles: [
+          { profileName: "Data Science", locationAndWorkmode: "Remote | Pan India" },
+          { profileName: "Hidden Role", locationAndWorkmode: "Remote | Pan India", isActive: false },
+        ],
+      },
+    });
+
+    expect(screen.getByRole("option", { name: "Data Science" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "Hidden Role" })).not.toBeInTheDocument();
   });
 
   it("builds the candidate type choices from the admin's text", () => {

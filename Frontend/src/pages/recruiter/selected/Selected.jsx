@@ -87,7 +87,7 @@ const Selected = () => {
       }
     };
 
-    fetchSelected();
+    void fetchSelected();
 
     return () => {
       isMounted = false;

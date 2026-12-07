@@ -78,10 +78,30 @@ const formatDisplayDate = (val, fallback = "-") => {
   });
 };
 
+const stripHtmlTags = (input) => {
+  let out = "";
+  let inTag = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === "<") {
+      inTag = true;
+    } else if (ch === ">") {
+      if (inTag) {
+        inTag = false;
+        out += " ";
+      } else {
+        out += ch;
+      }
+    } else if (!inTag) {
+      out += ch;
+    }
+  }
+  return out;
+};
+
 const cleanHtmlText = (str) => {
   if (!str) return "";
-  return String(str)
-    .replace(/<[^>]*>/g, " ")
+  return stripHtmlTags(String(str))
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
@@ -106,18 +126,20 @@ const parseListItems = (val) => {
         : String(item);
 
     if (/<li[^>]*>/i.test(str)) {
-      const matches = [...str.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)];
-      for (const m of matches) {
-        const cleaned = cleanHtmlText(m[1]);
+      const parts = str.split(/<li[^>]*>/i).slice(1);
+      for (const part of parts) {
+        const endIdx = part.search(/<\/li>/i);
+        const cleaned = cleanHtmlText(endIdx === -1 ? part : part.slice(0, endIdx));
         if (cleaned) result.push(cleaned);
       }
     } else if (/<p[^>]*>/i.test(str)) {
-      const matches = [...str.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)];
-      for (const m of matches) {
-        const cleaned = cleanHtmlText(m[1]);
+      const parts = str.split(/<p[^>]*>/i).slice(1);
+      for (const part of parts) {
+        const endIdx = part.search(/<\/p>/i);
+        const cleaned = cleanHtmlText(endIdx === -1 ? part : part.slice(0, endIdx));
         if (cleaned) result.push(cleaned);
       }
-    } else if (/<[a-z][\s\S]*>/i.test(str)) {
+    } else if (/<[a-z][^>]*>/i.test(str)) {
       const cleaned = cleanHtmlText(str);
       if (cleaned) {
         const lines = cleaned
@@ -180,7 +202,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const [appliedIds, setAppliedIds] = useState(loadAppliedIdsFromStorage);
 
   useEffect(() => {
-    getCandidateApplications().then((res) => {
+    void getCandidateApplications().then((res) => {
       if (!res?.success) return;
       const d = res.data?.data || res.data || {};
       const appsList = Array.isArray(d) ? d : d.applications || d.data?.applications || [];
@@ -231,6 +253,11 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
   const baseSection = isManagedRole
     ? "/student/premium-opportunities"
     : "/student/opportunities";
+  const shareBasePath = isManagedRole
+    ? `/premium-opportunities/${targetRouteType}`
+    : isJob
+      ? "/jobs"
+      : "/internships";
 
   const applyPath = currentId
     ? `${baseSection}/${targetRouteType}/apply/${currentId}`
@@ -370,7 +397,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                   <span className="inline-flex items-center gap-1.5 font-medium text-slate-600">
                     <Users className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={1.8} />
                     <span>
-                      {isNaN(Number(openingsDisplay))
+                      {Number.isNaN(Number(openingsDisplay))
                         ? openingsDisplay
                         : Number(openingsDisplay).toLocaleString()}
                     </span>
@@ -519,7 +546,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                   Openings
                 </p>
                 <p className="mt-0.5 text-xs sm:text-sm font-bold text-slate-900 truncate">
-                  {isNaN(Number(openingsDisplay))
+                  {Number.isNaN(Number(openingsDisplay))
                     ? openingsDisplay || "-"
                     : Number(openingsDisplay).toLocaleString()}
                 </p>
@@ -560,7 +587,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           {
             aboutText ? (
               <div className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal whitespace-pre-line">
-                {/<[a-z][\s\S]*>/i.test(aboutText) ? (
+                {/<[a-z][^>]*>/i.test(aboutText) ? (
                   <div
                     className="[&_p]:mb-2.5 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-5"
                     dangerouslySetInnerHTML={{ __html: aboutText }}
@@ -755,7 +782,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           item.additionalCompensation && (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
               <h3 className="font-bold text-base text-slate-900 mb-2">Additional Compensation</h3>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalCompensation)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalCompensation)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalCompensation }}
@@ -772,7 +799,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
           item.additionalEmployeeBenefits && (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-2xs">
               <h3 className="font-bold text-base text-slate-900 mb-2">Additional Employee Benefits</h3>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalEmployeeBenefits)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalEmployeeBenefits)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalEmployeeBenefits }}
@@ -792,7 +819,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
                 <Info className="w-4 h-4 text-[#0046BD]" />
                 <h3 className="font-bold text-base text-slate-900">Additional Information</h3>
               </div>
-              {/<[a-z][\s\S]*>/i.test(String(item.additionalInfo)) ? (
+              {/<[a-z][^>]*>/i.test(String(item.additionalInfo)) ? (
                 <div
                   className="text-xs sm:text-sm text-slate-700 [&_p]:mb-1 [&_ul]:list-disc [&_ul]:pl-5"
                   dangerouslySetInnerHTML={{ __html: item.additionalInfo }}
@@ -814,7 +841,7 @@ export default function OpportunityDetailPanel({ item, type = "internship", onBa
         badge={isManagedRole ? "Managed by HireShala" : (item?.badge || "Posted Directly by Company")}
         shareUrl={
           typeof window !== "undefined" && currentId
-            ? `${window.location.origin}${baseSection}/${targetRouteType}/${currentId}`
+            ? `${window.location.origin}${shareBasePath}/${currentId}`
             : (typeof window !== "undefined" ? window.location.href : "")
         }
         isOpen={isShareModalOpen}

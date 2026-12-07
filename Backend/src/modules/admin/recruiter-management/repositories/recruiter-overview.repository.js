@@ -39,5 +39,5 @@ export const countApplicationsForPosts = async (postIds) =>
 export const findApplicationsWithStatus = async (postIds, statuses) =>
   Application.find({ status: { $in: statuses }, ...forPosts(postIds) })
     .sort({ updatedAt: -1 })
-    .populate("candidateId", "firstName lastName email")
+    .populate("candidateId", "firstName lastName email studentId")
     .lean();

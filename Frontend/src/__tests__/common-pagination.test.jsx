@@ -166,6 +166,10 @@ describe("CommonPagination", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Page 2" }));
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByRole("button", { name: "Page 1" })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
   });
 
   it("does not navigate beyond the first or last page", () => {

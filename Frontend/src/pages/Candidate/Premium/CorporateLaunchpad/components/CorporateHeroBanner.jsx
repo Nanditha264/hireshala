@@ -4,6 +4,7 @@ export default function CorporateHeroBanner({
   onQuestion,
   onApply,
   programData,
+  isRegistered = false,
 }) {
   const totalAmount = programData?.price ?? 120000;
   const registrationCharge = programData?.registrationCharge ?? 1000;
@@ -54,9 +55,10 @@ export default function CorporateHeroBanner({
             </p>
 
             {/* Registration Waiting List Badge (from 2nd image) */}
-            <div
+            <button
+              type="button"
               onClick={onApply}
-              className="mt-4 sm:mt-5 bg-white rounded-2xl border border-blue-100/90 p-3 sm:p-3.5 shadow-sm flex items-center gap-3 sm:gap-4 max-w-xl hover:shadow-md transition-all duration-200 cursor-pointer"
+              className="mt-4 sm:mt-5 w-full text-left bg-white rounded-2xl border border-blue-100/90 p-3 sm:p-3.5 shadow-sm flex items-center gap-3 sm:gap-4 max-w-xl hover:shadow-md transition-all duration-200 cursor-pointer"
             >
               {/* Overlapping Avatar Chips */}
               <div className="flex items-center shrink-0">
@@ -83,18 +85,20 @@ export default function CorporateHeroBanner({
                   Register today to start your {programName} journey.
                 </p>
               </div>
-            </div>
+            </button>
 
             {/* Action Buttons */}
             <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-3 sm:gap-4">
-              <button
-                type="button"
-                onClick={onApply}
-                className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-bold text-sm sm:text-base px-6 sm:px-7 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
-              >
-                <span>{isAvailable ? "Register Now" : "View Notice"}</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-              </button>
+              {!isRegistered && (
+                <button
+                  type="button"
+                  onClick={onApply}
+                  className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-bold text-sm sm:text-base px-6 sm:px-7 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
+                >
+                  <span>{isAvailable ? "Register Now" : "View Notice"}</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              )}
 
               <button
                 type="button"
@@ -167,15 +171,17 @@ export default function CorporateHeroBanner({
               </p>
             </div>
 
-            {/* Begin Registration Button */}
-            <button
-              type="button"
-              onClick={onApply}
-              className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
-            >
-              <span>{isAvailable ? "Begin Registration" : "View Registration Notice"}</span>
-              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-            </button>
+            {/* Begin Registration Button (hidden once the candidate has registered) */}
+            {!isRegistered && (
+              <button
+                type="button"
+                onClick={onApply}
+                className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
+              >
+                <span>{isAvailable ? "Begin Registration" : "View Registration Notice"}</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            )}
           </div>
         </div>
       </div>

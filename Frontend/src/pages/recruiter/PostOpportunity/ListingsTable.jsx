@@ -1,6 +1,7 @@
 import { useMemo, useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
+import { formatDateStr } from "../../../utils/helper/detailsDataHelper";
 import Loader from "../../../components/Common_ui/Loader/Loader";
 import CommonPagination from "../../../components/admin/common/CommonPagination";
 import ConfirmationModal from "../Dashboard/component/ConfirmationModal";
@@ -79,7 +80,7 @@ const ListingsTable = ({
     const unique = Array.from(
       new Set(listings.map((item) => item?.jobTitle || item?.title).filter(Boolean))
     );
-    return unique.sort();
+    return unique.sort((a, b) => a.localeCompare(b));
   }, [propPositionOptions, listings]);
 
   const handlePositionChange = (val) => {
@@ -96,6 +97,7 @@ const ListingsTable = ({
   const actionMenuRef = useRef(null);
 
   const [activeActionMenuId, setActiveActionMenuId] = useState(null);
+  const [actionMenuStyle, setActionMenuStyle] = useState(null);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -110,8 +112,17 @@ const ListingsTable = ({
         setActiveActionMenuId(null);
       }
     };
+    const handleViewportChange = () => {
+      setActiveActionMenuId(null);
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    window.addEventListener("scroll", handleViewportChange, { capture: true, passive: true });
+    window.addEventListener("resize", handleViewportChange, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleViewportChange, { capture: true });
+      window.removeEventListener("resize", handleViewportChange);
+    };
   }, []);
 
   const statsCounts = useMemo(() => {
@@ -213,9 +224,13 @@ const ListingsTable = ({
     const { type, item } = activeConfirmModal;
     setActiveConfirmModal(null);
 
+    const rowId = item.id ?? item._id;
+    const isInternItem = Boolean(
+      item.isInternship || item.rawJob?.stipend || item.rawJob?.internshipDuration
+    );
+
     if (type === "edit") {
-      const isIntern = item.isInternship || Boolean(item.rawJob?.stipend || item.rawJob?.internshipDuration);
-      const targetPath = isIntern
+      const targetPath = isInternItem
         ? `${basePath}/post-internship`
         : `${basePath}/post-job`;
 
@@ -226,11 +241,11 @@ const ListingsTable = ({
       });
     } else if (type === "delete") {
       if (onDeleteJob) {
-        onDeleteJob(item.id, item.isInternship);
+        onDeleteJob(rowId, isInternItem);
       }
     } else if (type === "close" || type === "reopen") {
       if (onToggleCloseJob) {
-        onToggleCloseJob(item.id, item.isInternship, item.status);
+        onToggleCloseJob(rowId, isInternItem, item.status);
       }
     }
   };
@@ -271,19 +286,18 @@ const ListingsTable = ({
           ===================================================== */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 md:gap-5 w-full">
         {/* Jobs Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Jobs" ? "All" : "Jobs"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Jobs"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Jobs"
             ? "border-blue-500 bg-blue-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-blue-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Jobs
             </span>
@@ -293,22 +307,21 @@ const ListingsTable = ({
               {statsCounts.jobs}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Internships Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Internships" ? "All" : "Internships"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Internships"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Internships"
             ? "border-purple-500 bg-purple-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-purple-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Internships
             </span>
@@ -318,22 +331,21 @@ const ListingsTable = ({
               {statsCounts.internships}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Active Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Active" ? "All" : "Active"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Active"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Active"
             ? "border-emerald-500 bg-emerald-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-emerald-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Active
             </span>
@@ -343,22 +355,21 @@ const ListingsTable = ({
               {statsCounts.active}
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Closed Card */}
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => {
             setSelectedFilter((prev) => (prev === "Closed" ? "All" : "Closed"));
             setLocalPage(1);
           }}
-          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all ${selectedFilter === "Closed"
+          className={`bg-white rounded-xl border p-3.5 sm:p-4 shadow-2xs flex flex-col justify-between h-[90px] relative overflow-hidden group cursor-pointer transition-all text-left w-full ${selectedFilter === "Closed"
             ? "border-rose-500 bg-rose-50/20 shadow-xs"
             : "border-slate-200/90 hover:border-rose-200 hover:shadow-xs"
             }`}
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-slate-500 text-xs font-medium tracking-wide truncate">
               Closed
             </span>
@@ -368,7 +379,7 @@ const ListingsTable = ({
               {statsCounts.closed}
             </span>
           </div>
-        </div>
+        </button>
       </div>
 
       {/* =====================================================
@@ -466,7 +477,7 @@ const ListingsTable = ({
 
         {/* Table Content */}
         <div className="w-full overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
+          <table className="w-full text-left border-collapse min-w-[1050px]">
             <thead>
               <tr className="border-b border-slate-200/80 bg-slate-50/70 text-slate-500 text-[11px] font-medium uppercase tracking-wider h-9">
                 <th className="py-2 px-4 text-left whitespace-nowrap">S.NO.</th>
@@ -476,6 +487,8 @@ const ListingsTable = ({
                 <th className="py-2 px-4 text-left whitespace-nowrap">LOCATION</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">MODE</th>
                 <th className="py-2 px-4 text-center whitespace-nowrap">APPLICATIONS</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">POSTED ON</th>
+                <th className="py-2 px-4 text-left whitespace-nowrap">DEADLINE</th>
                 <th className="py-2 px-4 text-left whitespace-nowrap">STATUS</th>
                 <th className="py-2 px-4 text-center whitespace-nowrap">ACTIONS</th>
               </tr>
@@ -483,33 +496,35 @@ const ListingsTable = ({
             <tbody className="divide-y divide-slate-100">
               {loading && (
                 <tr>
-                  <td colSpan="9" className="py-10 text-center text-slate-400">
+                  <td colSpan="10" className="py-10 text-center text-slate-400">
                     <Loader size="medium" text="Loading opportunities..." />
                   </td>
                 </tr>
               )}
               {!loading && paginatedListings.length === 0 && (
                 <tr>
-                  <td colSpan="9" className="py-10 text-center text-slate-400 text-xs font-medium">
+                  <td colSpan="10" className="py-10 text-center text-slate-400 text-xs font-medium">
                     No posted opportunities found.
                   </td>
                 </tr>
               )}
               {!loading && paginatedListings.length > 0 &&
                 paginatedListings.map((item, index) => {
+                  const rowId = item.id ?? item._id ?? index;
                   const sno = (currentPage - 1) * ITEMS_PER_PAGE + index + 1;
                   const rawStatusNormalized = String(
                     item.rawStatus || item.status || item.rawJob?.status || ""
                   ).toUpperCase().replace(/[-_]/g, " ");
                   const isUnderReview = rawStatusNormalized.includes("REVIEW");
                   const isDraft = rawStatusNormalized === "DRAFT";
+                  const isPendingPayment = rawStatusNormalized === "PENDING PAYMENT";
                   const isRejected = ["REJECT", "REJECTED"].includes(rawStatusNormalized);
-                  const isActiveStatus = !isUnderReview && !isDraft && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
-                  const isEditable = ["DRAFT", "REJECT", "REJECTED"].includes(rawStatusNormalized);
+                  const isActiveStatus = !isUnderReview && !isDraft && !isPendingPayment && !isRejected && (rawStatusNormalized === "ACTIVE" || rawStatusNormalized === "PUBLISHED" || item.status === "Active");
+                  const isEditable = ["DRAFT", "REJECT", "REJECTED", "PENDING PAYMENT"].includes(rawStatusNormalized);
 
                   return (
                     <tr
-                      key={item.id}
+                      key={rowId}
                       className="hover:bg-slate-50/60 transition-colors"
                     >
                       {/* S.NO */}
@@ -571,12 +586,36 @@ const ListingsTable = ({
                         </button>
                       </td>
 
+                      {/* POSTED ON */}
+                      <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left">
+                        {formatDateStr(
+                          item.datePosted && item.datePosted !== "N/A"
+                            ? item.datePosted
+                            : item.rawJob?.createdAt || item.rawJob?.publishedAt || item.rawJob?.datePosted
+                        ) || "—"}
+                      </td>
+
+                      {/* DEADLINE */}
+                      <td className="py-2.5 px-4 text-xs text-slate-600 font-normal whitespace-nowrap text-left">
+                        {formatDateStr(
+                          item.applicationDeadline ||
+                          item.rawJob?.applicationDeadline ||
+                          item.rawJob?.applicationEndDate ||
+                          item.rawJob?.deadline
+                        ) || "—"}
+                      </td>
+
                       {/* STATUS */}
                       <td className="py-2.5 px-4 whitespace-nowrap text-left">
                         {isUnderReview ? (
                           <span className="bg-amber-50 text-amber-700 border border-amber-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                             Under Review
+                          </span>
+                        ) : isPendingPayment ? (
+                          <span className="bg-orange-50 text-orange-700 border border-orange-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                            Pending Payment
                           </span>
                         ) : isDraft ? (
                           <span className="bg-slate-100 text-slate-700 border border-slate-200/60 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">
@@ -627,7 +666,21 @@ const ListingsTable = ({
                               onMouseDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveActionMenuId((prev) => (prev === item.id ? null : item.id));
+                                if (activeActionMenuId === rowId) {
+                                  setActiveActionMenuId(null);
+                                  return;
+                                }
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                const estimatedHeight = isEditable || isActiveStatus ? 92 : 48;
+                                const spaceBelow = window.innerHeight - rect.bottom;
+                                const openUpward = spaceBelow < estimatedHeight && rect.top > estimatedHeight;
+                                setActionMenuStyle({
+                                  right: `${Math.max(8, window.innerWidth - rect.right)}px`,
+                                  ...(openUpward
+                                    ? { bottom: `${Math.max(8, window.innerHeight - rect.top + 6)}px` }
+                                    : { top: `${rect.bottom + 6}px` }),
+                                });
+                                setActiveActionMenuId(rowId);
                               }}
                               className="size-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-50 transition cursor-pointer border border-slate-200"
                               aria-label="More options"
@@ -635,13 +688,13 @@ const ListingsTable = ({
                               <MoreVertical className="w-3.5 h-3.5" />
                             </button>
 
-                            {/* Dropdown Menu */}
-                            {activeActionMenuId === item.id && (
+                            {/* Dropdown Menu (fixed positioning avoids clipping inside overflow-x-auto / overflow-hidden) */}
+                            {activeActionMenuId === rowId && (
                               <div
                                 ref={actionMenuRef}
-                                onMouseDown={(e) => e.stopPropagation()}
-                                onClick={(e) => e.stopPropagation()}
-                                className="absolute right-0 top-full mt-1.5 w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
+                                role="menu"
+                                style={actionMenuStyle || undefined}
+                                className="fixed w-36 bg-white border border-slate-200 rounded-lg shadow-lg z-50 py-1 overflow-hidden text-left"
                               >
                                 {isEditable && (
                                   <button

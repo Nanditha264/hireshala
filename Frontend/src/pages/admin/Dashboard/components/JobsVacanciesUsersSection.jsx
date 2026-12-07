@@ -1,171 +1,125 @@
 import { memo } from "react";
-import { Briefcase } from "lucide-react";
-import {
-  SectionHeader,
-  KpiCard,
-  DashboardCard,
-  DashboardDataTable,
-  DistributionCard,
-} from "./DashboardPrimitives";
-import {
-  JOBS_INTERNSHIP_KPI_CARDS,
-  OPPORTUNITY_STATUS_ROWS,
-  LIVE_VACANCY_KPI_CARDS,
-  VACANCY_TYPE_DISTRIBUTION,
-  WORK_MODE_DISTRIBUTION,
-  VACANCY_INVENTORY_ROWS,
-  CANDIDATE_ACTIVITY_KPI_CARDS,
-  CANDIDATE_PREFERENCES_ROWS,
-  PLATFORM_ACTIVITY_SUMMARY,
-} from "../data/masterDashboardData";
+import { DashboardCard, DashboardDataTable } from "./DashboardPrimitives";
+import { createEmptyJobsAndInternships } from "../data/masterDashboardData";
 
-const OPPORTUNITY_COLUMNS = [
-  { key: "type", label: "Post Type", cellClassName: "font-semibold text-slate-800" },
-  { key: "totalPosts", label: "Total Posts" },
-  { key: "freePosts", label: "Free Posts" },
-  { key: "premiumPosts", label: "Premium Posts" },
-  { key: "active", label: "Active", cellClassName: "text-slate-700 font-medium" },
-  { key: "applications", label: "Applications", cellClassName: "font-semibold text-slate-800" },
+const OPPORTUNITIES_STATUS_COLUMNS = [
+  { key: "type", label: "Post Type", cellClassName: "font-semibold text-slate-800 whitespace-nowrap" },
+  { key: "total", label: "Total Posts", cellClassName: "font-bold text-slate-900 tabular-nums" },
+  { key: "free", label: "Free Posts", cellClassName: "text-slate-500 tabular-nums" },
+  { key: "paid", label: "Paid Posts", cellClassName: "font-bold text-[#1D4ED8] tabular-nums" },
+  {
+    key: "active",
+    label: "Active",
+    render: (row) => (
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-[#047857] text-[10.5px] font-semibold tabular-nums">
+        {row.active}
+      </span>
+    ),
+  },
+  {
+    key: "applications",
+    label: "Total Applications",
+    cellClassName: "font-bold text-[#4F46E5] tabular-nums",
+  },
 ];
 
-const OPPORTUNITY_SUMMARY = [
-  { label: "Active Posts", value: "486", valueClassName: "text-emerald-600" },
-  { label: "Expired Posts", value: "74", valueClassName: "text-amber-600" },
-  { label: "Closed Posts", value: "32", valueClassName: "text-slate-800" },
-];
+function JobsVacanciesUsersSection({ data }) {
+  const payload = data || createEmptyJobsAndInternships();
+  const kpis = payload.kpis || [];
+  const statusRows = payload.statusRows || [];
+  const mixItems = payload.freeVsPaidMix || [];
 
-const VACANCY_INVENTORY_COLUMNS = [
-  { key: "metric", label: "Vacancy Metric", cellClassName: "font-semibold text-slate-800" },
-  { key: "count", label: "Count", cellClassName: "font-semibold text-slate-800" },
-  { key: "description", label: "Description", cellClassName: "text-slate-500" },
-];
-
-const PREFERENCES_COLUMNS = [
-  { key: "category", label: "Category", cellClassName: "font-semibold text-slate-800" },
-  { key: "candidates", label: "Candidates" },
-  { key: "share", label: "Share", cellClassName: "text-slate-600" },
-];
-
-function JobsVacanciesUsersSection() {
   return (
-    <>
-      {/* 04. Jobs & Internship Analytics */}
-      <section className="space-y-4">
-        <SectionHeader
-          title="04. Jobs & Internship Analytics"
-          subtitle="Recruiter posting activity and opportunity performance"
-        />
+    <section id="sec-jobs-internships" className="space-y-4 min-w-0">
+      <div>
+        <h2 className="text-base sm:text-lg font-bold text-slate-900">
+          04. Jobs &amp; Internships Analysis
+        </h2>
+        <p className="text-xs text-slate-500 mt-0.5">
+          Total postings, active vs expired status, and free vs paid stacked comparison
+        </p>
+      </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {JOBS_INTERNSHIP_KPI_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} />
-          ))}
-        </div>
-
-        <DashboardCard
-          title="Opportunity Status Breakdown"
-          summaryMetrics={OPPORTUNITY_SUMMARY}
-          footnote="*Illustrative figure only; reconcile post totals and active counts against actual records."
-        >
-          <DashboardDataTable
-            columns={OPPORTUNITY_COLUMNS}
-            rows={OPPORTUNITY_STATUS_ROWS}
-            rowKey={(row) => row.type}
-            minWidthClass="min-w-[540px]"
-          />
-        </DashboardCard>
-      </section>
-
-      {/* 05. Live Vacancies on HireShala Portal */}
-      <section className="space-y-4">
-        <SectionHeader
-          title="05. Live Vacancies on HireShala Portal"
-          subtitle="Actual open positions across published and active opportunities"
-          rightText="Live inventory"
-          rightTone="emerald"
-        />
-
-        <div className="bg-blue-50/60 border border-blue-200/80 rounded-2xl p-5 flex items-center justify-between gap-4">
-          <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-wider text-blue-600 block">
-              Total Live Vacancies
-            </span>
-            <div className="text-xl sm:text-2xl font-semibold text-blue-600 mt-1 tracking-tight">
-              2,100
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {kpis.map((item) => (
+          <div
+            key={item.id}
+            className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between min-w-0"
+          >
+            <div className={`text-[11.5px] font-medium leading-snug ${item.labelClassName || "text-slate-800"}`}>
+              {item.label}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Total available openings across all live opportunities
-            </p>
+            <div
+              className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${item.valueClassName || "text-slate-900"}`}
+            >
+              {item.value}
+            </div>
+            <div className={`text-[11px] mt-1 leading-snug ${item.subtextClassName || "text-slate-500"}`}>
+              {item.subtext}
+            </div>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-            <Briefcase size={18} />
-          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
+        <div className="lg:col-span-7 min-w-0">
+          <DashboardCard
+            title="Opportunities Status Breakdown"
+            className="h-full min-w-0 overflow-hidden text-[11.5px]"
+          >
+            <DashboardDataTable
+              columns={OPPORTUNITIES_STATUS_COLUMNS}
+              rows={statusRows}
+              rowKey={(row) => row.type}
+            />
+          </DashboardCard>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {LIVE_VACANCY_KPI_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} valueFirst />
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <DistributionCard
-            title="Vacancy Type Distribution"
-            subtitle="Fresher and experienced are included within full-time vacancies"
-            items={VACANCY_TYPE_DISTRIBUTION}
-          />
-          <DistributionCard
-            title="Work Mode Vacancy Distribution"
-            subtitle="Illustrative opening count"
-            items={WORK_MODE_DISTRIBUTION}
-          />
-        </div>
-
-        <DashboardCard
-          title="Vacancy Inventory Management"
-          footnote="Important: Vacancy counts must sum the number_of_openings field for active, published, non-expired jobs and internships. Fresher and experienced figures are subdivisions of full-time vacancies and must not be added again to the total. Subtract filled positions only where the remaining openings field is maintained."
-        >
-          <DashboardDataTable
-            columns={VACANCY_INVENTORY_COLUMNS}
-            rows={VACANCY_INVENTORY_ROWS}
-            rowKey={(row) => row.metric}
-          />
-        </DashboardCard>
-      </section>
-
-      {/* 06. Candidate Activity & User Management */}
-      <section className="space-y-4">
-        <SectionHeader
-          title="06. Candidate Activity & User Management"
-          subtitle="Candidate registrations, preferences and platform engagement"
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {CANDIDATE_ACTIVITY_KPI_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} />
-          ))}
-        </div>
-
-        <DashboardCard title="Candidate Opportunity Preferences">
-          <DashboardDataTable
-            columns={PREFERENCES_COLUMNS}
-            rows={CANDIDATE_PREFERENCES_ROWS}
-            rowKey={(row) => row.category}
-          />
-        </DashboardCard>
-
-        <DashboardCard title="Platform Activity Summary">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-y-5 gap-x-6">
-            {PLATFORM_ACTIVITY_SUMMARY.map((item) => (
-              <div key={item.label}>
-                <div className="text-[11px] text-slate-400">{item.label}</div>
-                <div className="text-sm font-semibold text-slate-700 mt-0.5">{item.value}</div>
+        <div className="lg:col-span-5 min-w-0">
+          <DashboardCard
+            title="Free vs Paid Post Mix"
+            subtitle="Stacked comparison across Full-Time and Internships"
+            action={
+              <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600 shrink-0">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#94A3B8] inline-block" />
+                  <span>Free</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#1D4ED8] inline-block" />
+                  <span>Paid</span>
+                </span>
               </div>
-            ))}
-          </div>
-        </DashboardCard>
-      </section>
-    </>
+            }
+            className="h-full min-w-0"
+          >
+            <div className="rounded-xl bg-slate-50/70 border border-slate-200/70 p-3.5 space-y-3.5">
+              {mixItems.map((item) => (
+                <div key={item.label} className="space-y-1.5">
+                  <div className={`text-[11.5px] font-bold ${item.labelClassName || "text-slate-800"}`}>
+                    {item.label}
+                  </div>
+                  <div className="h-3 w-full rounded-full bg-slate-200/70 overflow-hidden flex gap-0.5 p-0.5">
+                    <div
+                      className="h-full rounded-l-full bg-[#94A3B8] transition-all duration-300"
+                      style={{ width: `${item.freePercent ?? 0}%` }}
+                    />
+                    <div
+                      className="h-full rounded-r-full bg-[#1D4ED8] transition-all duration-300"
+                      style={{ width: `${item.paidPercent ?? 0}%` }}
+                    />
+                  </div>
+                  <div className="text-[11px] text-slate-500 tabular-nums">
+                    Free: <span className="font-semibold text-slate-700">{item.freeText}</span> · Paid:{" "}
+                    <span className="font-semibold text-[#1D4ED8]">{item.paidText}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </DashboardCard>
+        </div>
+      </div>
+    </section>
   );
 }
 

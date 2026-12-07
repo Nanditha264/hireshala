@@ -3,6 +3,7 @@ import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
 import { clearAuthStorage } from "./helper/storageHelper";
 import { normalizeRole, isManagerRole } from "./helper/roleUtils";
+import { MANAGED_RECRUITER_LOGIN_ROUTE } from "./helper/recruiterBasePath";
 import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
@@ -11,7 +12,10 @@ import {
 
 const getLoginRedirectPath = () => {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
-  const role = String(localStorage.getItem("userRole") || "").toLowerCase();
+  const role =
+    typeof localStorage !== "undefined"
+      ? String(localStorage.getItem("userRole") || "").toLowerCase()
+      : "";
 
   if (
     path.startsWith("/admin") ||
@@ -24,13 +28,18 @@ const getLoginRedirectPath = () => {
   }
 
   if (
-    path.startsWith("/recruiter") ||
     path.startsWith("/premium-hr-recruiter") ||
     path.startsWith("/recruiter-manage-hiring") ||
-    role === "recruiter" ||
-    role === "employer" ||
     role === "managed_hiring_recruiter" ||
     role === "managed_recruiter"
+  ) {
+    return MANAGED_RECRUITER_LOGIN_ROUTE;
+  }
+
+  if (
+    path.startsWith("/recruiter") ||
+    role === "recruiter" ||
+    role === "employer"
   ) {
     return "/recruiter-login";
   }
@@ -43,6 +52,32 @@ const getLoginRedirectPath = () => {
     return "/candidate-login";
   }
   return "/";
+};
+
+let pendingRedirectTimer = null;
+
+export const clearPendingLoginRedirect = () => {
+  if (pendingRedirectTimer !== null) {
+    clearTimeout(pendingRedirectTimer);
+    pendingRedirectTimer = null;
+  }
+};
+
+const scheduleLoginRedirect = (delayMs) => {
+  const redirectPath = getLoginRedirectPath();
+  if (!redirectPath || typeof window === "undefined") {
+    return null;
+  }
+
+  clearPendingLoginRedirect();
+  pendingRedirectTimer = setTimeout(() => {
+    pendingRedirectTimer = null;
+    if (typeof window !== "undefined" && window.location?.replace) {
+      window.location.replace(redirectPath);
+    }
+  }, delayMs);
+
+  return pendingRedirectTimer;
 };
 
 const PrivateApi = axios.create({
@@ -63,6 +98,7 @@ PrivateApi.interceptors.request.use(
       }
 
       // Start or reset the token expiration watcher
+      clearPendingLoginRedirect();
       startTokenExpirationWatcher(data.token);
 
       return config;
@@ -73,12 +109,7 @@ PrivateApi.interceptors.request.use(
     clearAuthStorage();
 
     // Redirect to relevant login page after brief pause
-    const redirectPath = getLoginRedirectPath();
-    if (redirectPath) {
-      setTimeout(() => {
-        window.location.replace(redirectPath);
-      }, 1200);
-    }
+    scheduleLoginRedirect(1200);
 
     const authErr = new Error("No authentication token found");
     authErr.isAuthError = true;
@@ -89,27 +120,29 @@ PrivateApi.interceptors.request.use(
   },
 );
 
+const isUserNotFoundPayload = (code, message) =>
+  code === "USER_NOT_FOUND" ||
+  (typeof message === "string" && message.toLowerCase().includes("user not found"));
+
+const handleUserNotFoundSession = (warnMessage, toastMessage) => {
+  console.warn(warnMessage);
+  clearAuthStorage();
+  stopTokenExpirationWatcher();
+  toast.error(toastMessage, { id: "user-not-found-toast" });
+  scheduleLoginRedirect(1000);
+};
+
 PrivateApi.interceptors.response.use(
   (response) => {
     // Check if backend returns 200 OK with success: false and USER_NOT_FOUND
     if (
       response?.data?.success === false &&
-      (response?.data?.code === "USER_NOT_FOUND" ||
-        response?.data?.message?.toLowerCase?.()?.includes("user not found"))
+      isUserNotFoundPayload(response?.data?.code, response?.data?.message)
     ) {
-      console.warn("[PrivateApi] USER_NOT_FOUND in response data. Logging out...");
-      clearAuthStorage();
-      stopTokenExpirationWatcher();
-      toast.error("User session expired or user not found. Please log in again.", {
-        id: "user-not-found-toast",
-      });
-      const redirectPath = getLoginRedirectPath();
-      if (redirectPath) {
-        setTimeout(() => {
-          window.location.replace(redirectPath);
-        }, 1000);
-      }
-      return response;
+      handleUserNotFoundSession(
+        "[PrivateApi] USER_NOT_FOUND in response data. Logging out...",
+        "User session expired or user not found. Please log in again.",
+      );
     }
     return response;
   },
@@ -119,22 +152,11 @@ PrivateApi.interceptors.response.use(
     const errMsg = error.response?.data?.message || error?.message;
 
     // Check for USER_NOT_FOUND in error response
-    if (
-      errCode === "USER_NOT_FOUND" ||
-      (typeof errMsg === "string" && errMsg.toLowerCase().includes("user not found"))
-    ) {
-      console.warn("[PrivateApi] USER_NOT_FOUND error response. Logging out...");
-      clearAuthStorage();
-      stopTokenExpirationWatcher();
-      toast.error("User account not found or session invalid. Please log in again.", {
-        id: "user-not-found-toast",
-      });
-      const redirectPath = getLoginRedirectPath();
-      if (redirectPath) {
-        setTimeout(() => {
-          window.location.replace(redirectPath);
-        }, 1000);
-      }
+    if (isUserNotFoundPayload(errCode, errMsg)) {
+      handleUserNotFoundSession(
+        "[PrivateApi] USER_NOT_FOUND error response. Logging out...",
+        "User account not found or session invalid. Please log in again.",
+      );
       throw error;
     }
 
@@ -167,12 +189,7 @@ PrivateApi.interceptors.response.use(
       stopTokenExpirationWatcher();
       clearAuthStorage();
 
-      const redirectPath = getLoginRedirectPath();
-      if (redirectPath) {
-        setTimeout(() => {
-          window.location.replace(redirectPath);
-        }, 1500);
-      }
+      scheduleLoginRedirect(1500);
 
       throw error;
     }
@@ -180,7 +197,7 @@ PrivateApi.interceptors.response.use(
     // Use global error handler for all other errors
     const isSkipToast =
       (isAuthError(error) && originalConfig._retry) ||
-      Boolean(originalConfig.skipToast);
+      Boolean(originalConfig.skipToast || originalConfig.suppressErrorToast);
 
     handleApiError(error, {
       showToast: !isSkipToast,

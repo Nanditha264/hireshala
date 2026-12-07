@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import LogoutModal from "../../Common_ui/Logout/LogoutModal";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -15,6 +15,10 @@ import {
 import logoImg from "../../../assets/icons/Company/hireshala_logo.svg";
 import { useLogout } from "../../../hooks/useLogout";
 import { ADMIN_SIDEBAR_PAGE_TITLES } from "../../../constants/adminNavigation";
+import { normalizeRole } from "../../../utils/helper/roleUtils";
+import PrivateApi from "../../../utils/privateApi";
+import { safeSetItem } from "../../../utils/helper/storageHelper";
+import { listSubAdmins } from "../../../services/admin/sub-admin.service";
 
 const getStoredUser = () => {
   try {
@@ -24,6 +28,45 @@ const getStoredUser = () => {
   } catch {
     return null;
   }
+};
+
+const getUserFullName = (user) => {
+  const profiles = [
+    user,
+    user?.profile,
+    user?.userProfile,
+    user?.subAdmin,
+    user?.user,
+  ];
+
+  for (const profile of profiles) {
+    if (!profile || typeof profile !== "object") continue;
+    const firstName = profile.firstName || profile.first_name || "";
+    const lastName = profile.lastName || profile.last_name || "";
+    const fullName =
+      profile.fullName ||
+      profile.full_name ||
+      profile.name ||
+      `${firstName} ${lastName}`.trim();
+    if (typeof fullName === "string" && fullName.trim()) {
+      return fullName.trim();
+    }
+  }
+
+  return "Default User";
+};
+
+const getHeaderRoleLabel = (user) => {
+  const role =
+    localStorage.getItem("userRole") ||
+    (typeof user?.role === "object" ? user.role?.name : user?.role) ||
+    user?.userRole ||
+    user?.roleName;
+  const normalizedRole = normalizeRole(role);
+
+  if (normalizedRole === "subadmin") return "Sub Admin";
+  if (normalizedRole === "superadmin") return "Super Admin";
+  return "Admin";
 };
 
 const PAGE_TITLES = {
@@ -48,6 +91,9 @@ const PAGE_TITLES = {
 export default function AdminHeader({ toggleSidebar }) {
   const location = useLocation();
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [profileName, setProfileName] = useState(() =>
+    getUserFullName(getStoredUser())
+  );
 
   const {
     isLogoutModalOpen,
@@ -58,11 +104,80 @@ export default function AdminHeader({ toggleSidebar }) {
 
   const pageTitle = PAGE_TITLES[location.pathname] || "Admin Dashboard";
   const storedUser = getStoredUser();
-
-  const displayName =
-    storedUser?.fullName || storedUser?.name || "Shekhar Malhotra";
+  const headerRoleLabel = getHeaderRoleLabel(storedUser);
+  const displayName = profileName || "—";
   const displayEmail =
     storedUser?.email || "shekharmalhotra21@gmail.com";
+
+  useEffect(() => {
+    if (
+      !storedUser?.email ||
+      normalizeRole(localStorage.getItem("userRole")) !== "subadmin"
+    ) {
+      return undefined;
+    }
+
+    let isMounted = true;
+
+    const loadProfileName = async () => {
+      let fullName = "";
+
+      try {
+        const response = await PrivateApi.get("/auth/me", {
+          skipToast: true,
+        });
+        const profileData =
+          response.data?.data?.user ||
+          response.data?.data ||
+          response.data?.user ||
+          response.data;
+        fullName = getUserFullName(profileData);
+      } catch (error) {
+        console.warn(
+          "Could not load sub-admin profile name:",
+          error?.message || error
+        );
+      }
+
+      if (!fullName) {
+        const result = await listSubAdmins({
+          search: storedUser.email,
+          page: 1,
+          limit: 100,
+        });
+        if (result.success) {
+          const payload = result.data?.data ?? result.data ?? {};
+          const account = Array.isArray(payload.subAdmins)
+            ? payload.subAdmins.find(
+                (subAdmin) =>
+                  String(subAdmin.email || "").toLowerCase() ===
+                  storedUser.email.toLowerCase()
+              )
+            : null;
+          fullName = getUserFullName(account);
+        } else {
+          console.warn(
+            "Could not retrieve sub-admin name from its account record:",
+            result.message
+          );
+        }
+      }
+
+      if (!fullName || !isMounted) return;
+
+      const currentUser = getStoredUser() || {};
+      safeSetItem(
+        "user",
+        JSON.stringify({ ...currentUser, fullName })
+      );
+      setProfileName(fullName);
+    };
+
+    void loadProfileName();
+    return () => {
+      isMounted = false;
+    };
+  }, [storedUser?.email]);
 
   const closeProfileDropdown = () => {
     setIsProfileDropdownOpen(false);
@@ -150,7 +265,7 @@ export default function AdminHeader({ toggleSidebar }) {
               <button
                 type="button"
                 onClick={() => setIsProfileDropdownOpen((prev) => !prev)}
-                className="flex h-[46px] items-center justify-center gap-1 rounded-full bg-[#FFFFFF1A] px-2 transition sm:h-[48px] sm:gap-2 sm:px-3 md:h-[44px] md:w-[135px] md:justify-between md:border md:border-[#C9D1DF] md:bg-[#F1F4F9] md:px-3 lg:h-[44px] lg:w-[134px]"
+                className="flex h-[46px] items-center justify-center gap-1 rounded-full bg-[#FFFFFF1A] px-2 transition sm:h-[48px] sm:gap-2 sm:px-3 md:h-[44px] md:w-[164px] md:justify-between md:border md:border-[#C9D1DF] md:bg-[#F1F4F9] md:px-3 lg:h-[44px] lg:w-[164px]"
               >
                 <div className="flex shrink-0 items-center justify-center">
                   <UserCircle
@@ -159,8 +274,8 @@ export default function AdminHeader({ toggleSidebar }) {
                   />
                 </div>
 
-                <span className="hidden text-[16px] font-semibold text-[#374151] md:block">
-                  Admin
+                <span className="hidden whitespace-nowrap text-[16px] font-semibold text-[#374151] md:block">
+                  {headerRoleLabel}
                 </span>
 
                 <ChevronDown

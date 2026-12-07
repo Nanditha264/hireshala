@@ -30,6 +30,13 @@ export const findUserByEmail = async(email , session=null) => {
 
 export const createUser = async(userData , session=null)=>{
 
+    if (["student", "candidate"].includes(userData.role)) {
+      return await User.createStudentAccount(
+        userData,
+        session ? { session } : undefined
+      );
+    }
+
     if (session) {
     const [user] = await User.create(
       [userData],
@@ -260,6 +267,10 @@ export const findUserByGoogleId = async(googleId)=>{
 // Create Google user
 
 export const createGoogleUser = async(userData)=>{
+
+    if (["student", "candidate"].includes(userData.role)) {
+        return await User.createStudentAccount(userData);
+    }
 
     return await User.create(
         userData

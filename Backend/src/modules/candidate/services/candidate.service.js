@@ -3,6 +3,7 @@ import candidateRepository from "../repositories/candidate.repository.js";
 import ApiError from "../../../utils/apiError.util.js";
 import { calculateProfileCompletion } from "../helper/profileCompletion.helper.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
+import { ROLES } from "../../../constants/roles.constant.js";
 
 // Register Candidate
 const registerCandidate = async (data) => {
@@ -25,7 +26,7 @@ const registerCandidate = async (data) => {
 
     // User exists but has no profile - update their details instead of creating new
     existingUser.password = password;
-    await existingUser.save();
+    await User.saveStudentAccount(existingUser);
 
     const candidate = await candidateRepository.createCandidate({
       userId: existingUser._id,
@@ -49,7 +50,7 @@ const registerCandidate = async (data) => {
     };
   }
 
-  const createdUser = await User.create({
+  const createdUser = await User.createStudentAccount({
     email,
     password,
     role: "candidate",
@@ -81,7 +82,7 @@ const registerCandidate = async (data) => {
 const safeDate = (d) => {
   if (!d) return null;
   const parsed = new Date(d);
-  return isNaN(parsed.getTime()) ? null : parsed;
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 // Get Profile
@@ -92,12 +93,27 @@ const getCandidateProfile = async (userId) => {
     throw new ApiError(404, "Candidate profile not found");
   }
 
+  let populatedUser = candidate.userId;
+  if (
+    populatedUser &&
+    [ROLES.STUDENT, ROLES.CANDIDATE].includes(populatedUser.role) &&
+    !populatedUser.studentId
+  ) {
+    populatedUser = await User.saveStudentAccount(populatedUser);
+  }
+
   const candidateObj = candidate.toObject ? candidate.toObject() : { ...candidate };
+  if (populatedUser) {
+    candidateObj.userId = populatedUser.toObject
+      ? populatedUser.toObject()
+      : { ...populatedUser };
+  }
 
   // Attach email from populated user
-  if (!candidateObj.email && candidate.userId?.email) {
-    candidateObj.email = candidate.userId.email;
+  if (!candidateObj.email && candidateObj.userId?.email) {
+    candidateObj.email = candidateObj.userId.email;
   }
+  candidateObj.studentId = candidateObj.userId?.studentId;
 
   // Ensure permanentAddress fields are easily accessible to frontend
   if (candidateObj.personal?.permanentAddress) {

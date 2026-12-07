@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 // import { X, ArrowRight, Loader2 } from "lucide-react";
 import {Loader2} from "lucide-react"
 import toast from "react-hot-toast";
-import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
+import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
 import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../../../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
@@ -23,9 +23,10 @@ const splitCandidateTypes = (value) => {
   return list.length > 0 ? list : DEFAULT_CANDIDATE_TYPES;
 };
 
-// The profiles the admin set up in Pricing Management.
+// The active profiles the admin set up on the Corporate Launchpad Profiles page.
 const readProfiles = (programData) =>
   (Array.isArray(programData?.profiles) ? programData.profiles : [])
+    .filter((profile) => profile?.isActive !== false)
     .map((profile) => ({
       name: String(profile?.profileName || "").trim(),
       locationAndWorkmode: String(profile?.locationAndWorkmode || "").trim(),
@@ -62,6 +63,9 @@ const isValidEmail = (value) => {
 
 export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile({
+    enabled: isOpen,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
@@ -112,17 +116,18 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
   };
 
   const selectedProfile = profiles.find((p) => p.name === form.profile);
-    const prefillName = tokenStorage.getUserName();
-  const prefillEmail = tokenStorage.getUserEmail();
+  const prefillName =
+    `${profile.firstName || ""} ${profile.lastName || ""}`.trim();
+  const prefillEmail = profile.email || "";
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isProfileLoading) return;
     setForm((prev) => ({
       ...prev,
       fullName: prev.fullName || prefillName,
       emailId: prev.emailId || prefillEmail,
     }));
-  }, [isOpen, prefillName, prefillEmail]);
+  }, [isOpen, isProfileLoading, prefillName, prefillEmail]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {

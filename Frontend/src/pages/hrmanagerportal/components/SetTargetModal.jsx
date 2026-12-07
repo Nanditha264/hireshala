@@ -136,9 +136,9 @@ export default function SetTargetModal({
           <div className="grid grid-cols-2 gap-3">
             {/* Previous Target (Read-Only) */}
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">
+              <span className="block text-xs font-medium text-slate-700 mb-1">
                 Previous Target
-              </label>
+              </span>
               <div className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 text-slate-600 font-semibold select-none">
                 {hr.target ?? 100} applications
               </div>
@@ -166,9 +166,9 @@ export default function SetTargetModal({
 
           {/* Changed By (Manager Name - Read-Only) */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <span className="block text-xs font-medium text-slate-700 mb-1">
               Changed By (Manager)
-            </label>
+            </span>
             <div className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 text-slate-700 font-medium select-none">
               {managerName}
             </div>

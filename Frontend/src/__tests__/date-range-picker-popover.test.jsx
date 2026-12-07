@@ -42,12 +42,12 @@ function openPicker() {
 
 function clickStartDateField() {
   const placeholder = screen.getByText("Select start date");
-  fireEvent.click(placeholder.parentElement.parentElement);
+  fireEvent.click(placeholder.closest("button"));
 }
 
 function clickEndDateField() {
   const placeholder = screen.getByText("Select end date");
-  fireEvent.click(placeholder.parentElement.parentElement);
+  fireEvent.click(placeholder.closest("button"));
 }
 
 function getCalendar() {

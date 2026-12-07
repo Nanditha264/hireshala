@@ -214,7 +214,7 @@ export default function ProfileCompletionCard({
       }
     };
 
-    fetchDashboard();
+    void fetchDashboard();
   }, [propDashboardData]);
 
   const displayPercentage = completionPercentage ?? 0;

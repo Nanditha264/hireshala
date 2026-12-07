@@ -120,18 +120,20 @@ const StatusConfirmModal = ({
   const candidateInitial = candidate?.name ? candidate.name.trim().charAt(0).toUpperCase() : "C";
   const currentStatusDisplay = candidate.joiningStatus || candidate.status || "Applied";
 
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget && !isLoading) {
-      onClose?.();
-    }
-  };
-
   return (
-    <div
-      onClick={handleBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
-    >
-      <div className="bg-white rounded-2xl max-w-md w-full border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <button
+        type="button"
+        aria-label="Close modal"
+        disabled={isLoading}
+        onClick={() => {
+          if (!isLoading) {
+            onClose?.();
+          }
+        }}
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
+      />
+      <div className="relative z-10 bg-white rounded-2xl max-w-md w-full border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Top Header Card */}
         <div className="relative px-6 pt-6 pb-4 border-b border-slate-100 flex items-start justify-between">
           <div className="flex items-center gap-3.5">

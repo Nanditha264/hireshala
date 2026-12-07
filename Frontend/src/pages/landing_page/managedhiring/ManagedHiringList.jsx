@@ -14,6 +14,8 @@ export default function ManagedHiringList() {
     visibleOpportunities,
     hasMore,
     loadMore,
+    isLoading,
+    error,
     isLoadingMore,
     MANAGED_TABS,
   } = useManagedHiringData();
@@ -55,10 +57,12 @@ export default function ManagedHiringList() {
         <OpportunityListingGrid
           items={visibleOpportunities}
           type={(item) => (item.opportunityType === "JOB" ? "job" : "internship")}
-          isLoading={false}
+          isLoading={isLoading}
+          error={error}
           isLoadingMore={isLoadingMore}
           hasMore={hasMore}
           sentryRef={sentryRef}
+          loadingText="Loading premium opportunities..."
           emptyTitle="No managed opportunities found"
           emptyMessage={emptyMessage}
         />

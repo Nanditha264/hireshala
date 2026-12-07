@@ -323,7 +323,7 @@ function AcademicCredentials() {
       );
     }
 
-    loadAcademicData();
+    void loadAcademicData();
 
     return () => {
       isMounted = false;

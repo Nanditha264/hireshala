@@ -48,6 +48,11 @@ const subAdminProfileSchema = new mongoose.Schema(
        type: Boolean,
         default: true 
       },
+    canExportCsv:
+    {
+      type: Boolean,
+      default: false
+    },
     createdBy: 
     { 
       type: mongoose.Schema.Types.ObjectId,

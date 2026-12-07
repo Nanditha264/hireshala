@@ -100,7 +100,6 @@ export const initialPricingData = {
   candidateWaitlist: 500,
   deploymentCommitment: 60,
   candidateType: "",
-  profiles: [],
   programName: "Corporate Launchpad",
   description: "",
   disabledDescription: "Corporate Launchpad registrations are currently paused for this cohort.",

@@ -16,6 +16,11 @@ vi.mock("react-hot-toast", () => ({
   },
 }));
 
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
+}));
+vi.mock("../../../../../../hooks/useCandidateProfile", () => candidateProfileHookMock);
+
 vi.mock("../../../../../../components/Common_ui/Select/Select", () => ({
   default: ({ label, value, onChange, options = [], error, placeholder }) => (
     <div>
@@ -46,6 +51,10 @@ describe("InternshipEnquiryModal Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: {},
+      isLoading: false,
+    });
   });
 
   afterEach(() => {
@@ -59,12 +68,16 @@ describe("InternshipEnquiryModal Component", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  describe("Local storage pre-filling", () => {
-    it("pre-fills fullName and email from localStorage user object (name format)", () => {
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ name: "Rahul Sharma", email: "rahul@example.com" })
-      );
+  describe("Profile API pre-filling", () => {
+    it("prefills fullName and email from the candidate profile", () => {
+      candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+        profile: {
+          firstName: "Rahul",
+          lastName: "Sharma",
+          email: "rahul@example.com",
+        },
+        isLoading: false,
+      });
 
       render(<InternshipEnquiryModal isOpen={true} onClose={vi.fn()} />);
 
@@ -76,55 +89,18 @@ describe("InternshipEnquiryModal Component", () => {
       );
     });
 
-    it("pre-fills fullName from firstName and lastName when user.name is absent", () => {
-      localStorage.setItem(
-        "user",
-        JSON.stringify({ firstName: "Priya", lastName: "Verma", email: "priya@example.com" })
-      );
-
-      render(<InternshipEnquiryModal isOpen={true} onClose={vi.fn()} />);
-
-      expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue(
-        "Priya Verma"
-      );
-    });
-
-    it("pre-fills from candidate-signup-info when user object has no email", () => {
+    it("does not use cached candidate identity when the profile has no values", () => {
+      localStorage.setItem("candidate-firstName", "Stale");
+      localStorage.setItem("candidate-lastName", "Name");
       localStorage.setItem(
         "candidate-signup-info",
-        JSON.stringify({ firstName: "Amit", lastName: "Kumar", email: "amit@example.com" })
+        JSON.stringify({ email: "stale@example.com" }),
       );
-
-      render(<InternshipEnquiryModal isOpen={true} onClose={vi.fn()} />);
-
-      expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue(
-        "Amit Kumar"
-      );
-      expect(screen.getByPlaceholderText("you@example.com")).toHaveValue(
-        "amit@example.com"
-      );
-    });
-
-    it("pre-fills from candidate-firstName and candidate-lastName when others are absent", () => {
-      localStorage.setItem("candidate-firstName", "Sunil");
-      localStorage.setItem("candidate-lastName", "Rao");
-
-      render(<InternshipEnquiryModal isOpen={true} onClose={vi.fn()} />);
-
-      expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue(
-        "Sunil Rao"
-      );
-    });
-
-    it("handles corrupted localStorage JSON gracefully", () => {
-      const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      localStorage.setItem("user", "{corrupted json");
 
       render(<InternshipEnquiryModal isOpen={true} onClose={vi.fn()} />);
 
       expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue("");
-      expect(consoleErrorSpy).toHaveBeenCalled();
-      consoleErrorSpy.mockRestore();
+      expect(screen.getByPlaceholderText("you@example.com")).toHaveValue("");
     });
   });
 

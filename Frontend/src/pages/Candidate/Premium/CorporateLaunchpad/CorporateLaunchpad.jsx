@@ -21,6 +21,8 @@ export default function CorporateLaunchpad() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [regOpen, setRegOpen] = useState(false);
   const [disabledModalOpen, setDisabledModalOpen] = useState(false);
+  // True once the student has registered; the register buttons are hidden then.
+  const [isRegistered, setIsRegistered] = useState(false);
 
   const isAvailable = corporateLaunchpad ? corporateLaunchpad.isActive !== false : true;
 
@@ -28,6 +30,7 @@ export default function CorporateLaunchpad() {
   const handleCloseHelp = () => setHelpOpen(false);
 
   const handleOpenReg = () => {
+    if (isRegistered) return;
     if (!isAvailable) {
       setDisabledModalOpen(true);
       return;
@@ -52,10 +55,11 @@ export default function CorporateLaunchpad() {
           onQuestion={handleOpenHelp}
           onApply={handleOpenReg}
           programData={corporateLaunchpad}
+          isRegistered={isRegistered}
         />
 
         {/* Registration status and history (only once the candidate has registered) */}
-        <LaunchpadStatusCard />
+        <LaunchpadStatusCard onRegisteredChange={setIsRegistered} />
 
         {/* 2. Deployment Commitment & Program Benefits */}
         <div id="program-benefits" className="scroll-mt-6">
@@ -72,6 +76,7 @@ export default function CorporateLaunchpad() {
           onEnroll={handleOpenReg}
           onAsk={handleOpenHelp}
           programData={corporateLaunchpad}
+          isRegistered={isRegistered}
         />
 
         {/* 5. Frequently Asked Questions */}
@@ -82,6 +87,7 @@ export default function CorporateLaunchpad() {
           onRegister={handleOpenReg}
           onTalk={handleOpenHelp}
           programData={corporateLaunchpad}
+          isRegistered={isRegistered}
         />
       </div>
 

@@ -136,7 +136,6 @@ export const FilterSelect = React.memo(function FilterSelect({
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search..."
                     className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-2.5 py-1 text-xs text-slate-700 placeholder-slate-400 outline-hidden focus:bg-white focus:border-[#0A58D0] transition-colors"
-                    autoFocus
                   />
                 </div>
               </div>

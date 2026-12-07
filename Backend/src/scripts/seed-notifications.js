@@ -28,7 +28,7 @@ const ensureDemoUser = async () => {
   let user = await User.findOne({ email: DEMO_EMAIL });
 
   if (!user) {
-    user = await User.create({
+    user = await User.createStudentAccount({
       email: DEMO_EMAIL,
       password: getDemoPassword(),
       role: ROLES.CANDIDATE,
@@ -45,7 +45,7 @@ const ensureRaviUser = async () => {
   let user = await User.findOne({ email: RAVI_EMAIL });
 
   if (!user) {
-    user = await User.create({
+    user = await User.createStudentAccount({
       email: RAVI_EMAIL,
       password: getDemoPassword(),
       role: ROLES.CANDIDATE,

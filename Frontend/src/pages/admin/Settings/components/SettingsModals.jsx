@@ -32,7 +32,7 @@ export const EditGeneralModal = ({
     }
 
     // Support Email
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
     if (!formData.supportEmail || !formData.supportEmail.trim()) {
       newErrors.supportEmail = "Support Email is required.";
     } else if (!emailRegex.test(formData.supportEmail.trim())) {
@@ -47,7 +47,7 @@ export const EditGeneralModal = ({
     }
 
     // Official Website
-    const websiteRegex = /^(https?:\/\/)?(www\.)?[\w-]+\.[\w{2,}]/;
+    const websiteRegex = /^(?:https?:\/\/)?(?:www\.)?[\w-]+\.[\w-]{2,}/;
     if (!formData.officialWebsite || !formData.officialWebsite.trim()) {
       newErrors.officialWebsite = "Official Website is required.";
     } else if (!websiteRegex.test(formData.officialWebsite.trim())) {
@@ -97,10 +97,11 @@ export const EditGeneralModal = ({
         <form onSubmit={handleSubmit} noValidate className="space-y-4 pt-4">
           {/* Platform Name */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-platform-name" className="block text-xs font-semibold text-gray-700 mb-1">
               Platform Name
             </label>
             <input
+              id="settings-platform-name"
               type="text"
               value={formData.platformName || ""}
               onChange={(e) => handleChange("platformName", e.target.value)}
@@ -118,10 +119,11 @@ export const EditGeneralModal = ({
 
           {/* Platform Tagline */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-platform-tagline" className="block text-xs font-semibold text-gray-700 mb-1">
               Platform Tagline
             </label>
             <input
+              id="settings-platform-tagline"
               type="text"
               value={formData.platformTagline || ""}
               onChange={(e) => handleChange("platformTagline", e.target.value)}
@@ -139,10 +141,11 @@ export const EditGeneralModal = ({
 
           {/* Support Email */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-support-email" className="block text-xs font-semibold text-gray-700 mb-1">
               Support Email
             </label>
             <input
+              id="settings-support-email"
               type="email"
               value={formData.supportEmail || ""}
               onChange={(e) => {
@@ -163,10 +166,11 @@ export const EditGeneralModal = ({
 
           {/* Contact Number */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-contact-number" className="block text-xs font-semibold text-gray-700 mb-1">
               Contact Number
             </label>
             <input
+              id="settings-contact-number"
               type="text"
               inputMode="numeric"
               maxLength={10}
@@ -189,10 +193,11 @@ export const EditGeneralModal = ({
 
           {/* Official Website */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-official-website" className="block text-xs font-semibold text-gray-700 mb-1">
               Official Website
             </label>
             <input
+              id="settings-official-website"
               type="text"
               value={formData.officialWebsite || ""}
               onChange={(e) => handleChange("officialWebsite", e.target.value)}
@@ -210,11 +215,12 @@ export const EditGeneralModal = ({
 
           {/* Default Pagination Limit */}
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-pagination-limit" className="block text-xs font-semibold text-gray-700 mb-1">
               Default Pagination Limit
             </label>
             <div className="relative">
               <select
+                id="settings-pagination-limit"
                 value={formData.defaultPaginationLimit || "25 items per page"}
                 onChange={(e) => handleChange("defaultPaginationLimit", e.target.value)}
                 className="w-full appearance-none border border-gray-300 rounded-lg pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:border-blue-500 bg-white cursor-pointer"
@@ -262,7 +268,7 @@ export const SendTestMailModal = ({
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
     if (!email || !email.trim()) {
       setError("Email address is required.");
       toast.error("Please enter an email address.");
@@ -296,10 +302,11 @@ export const SendTestMailModal = ({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 pt-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-test-email" className="block text-xs font-semibold text-gray-700 mb-1">
               Recipient Email Address
             </label>
             <input
+              id="settings-test-email"
               type="email"
               value={email || ""}
               onChange={(e) => {
@@ -366,7 +373,7 @@ export const UpdateProfileModal = ({
       newErrors.name = "Admin Name must be at least 2 characters.";
     }
 
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
     if (!profileData.email || !profileData.email.trim()) {
       newErrors.email = "Email address is required.";
     } else if (!emailRegex.test(profileData.email.trim())) {
@@ -420,10 +427,11 @@ export const UpdateProfileModal = ({
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 pt-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-admin-name" className="block text-xs font-semibold text-gray-700 mb-1">
               Admin Name
             </label>
             <input
+              id="settings-admin-name"
               type="text"
               value={profileData.name || ""}
               onChange={(e) => handleChange("name", e.target.value)}
@@ -439,10 +447,11 @@ export const UpdateProfileModal = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-admin-email" className="block text-xs font-semibold text-gray-700 mb-1">
               Email Address
             </label>
             <input
+              id="settings-admin-email"
               type="email"
               value={profileData.email || ""}
               onChange={(e) => handleChange("email", e.target.value)}
@@ -458,10 +467,11 @@ export const UpdateProfileModal = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">
+            <label htmlFor="settings-admin-phone" className="block text-xs font-semibold text-gray-700 mb-1">
               Phone Number
             </label>
             <input
+              id="settings-admin-phone"
               type="text"
               inputMode="numeric"
               maxLength={10}
@@ -516,6 +526,7 @@ export const ChangePasswordModal = ({
   return (
     <UpdatePasswordModal
       isOpen={isOpen}
+      portal="admin"
       onClose={onClose}
       onSubmit={(data) => {
         if (onSave) onSave(data);

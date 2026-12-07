@@ -84,7 +84,7 @@ const LogoOrbit = () => {
       }
     };
 
-    fetchLogos();
+    void fetchLogos();
 
     return () => {
       isMounted = false;

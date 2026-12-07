@@ -176,21 +176,23 @@ const JobDetails = ({ jobDetails }) => {
       ? getRecruiterPostedJobById
       : getRecruiterPostedInternshipById;
 
-    fetchPrimary(targetJobId).then((res) => {
-      if (!isMounted) return;
-      const d = res?.data?.data || res?.data;
-      if (res?.success && d && (d._id || d.title)) {
-        setLiveJob(d);
-      } else {
-        fetchSecondary(targetJobId).then((secRes) => {
-          if (!isMounted) return;
-          const secData = secRes?.data?.data || secRes?.data;
-          if (secRes?.success && secData && (secData._id || secData.title)) {
-            setLiveJob(secData);
-          }
-        });
-      }
-    });
+    void fetchPrimary(targetJobId)
+      .then((res) => {
+        if (!isMounted) return;
+        const d = res?.data?.data || res?.data;
+        if (res?.success && d && (d._id || d.title)) {
+          setLiveJob(d);
+        } else {
+          return fetchSecondary(targetJobId).then((secRes) => {
+            if (!isMounted) return;
+            const secData = secRes?.data?.data || secRes?.data;
+            if (secRes?.success && secData && (secData._id || secData.title)) {
+              setLiveJob(secData);
+            }
+          });
+        }
+      })
+      .catch(() => {});
 
     return () => {
       isMounted = false;

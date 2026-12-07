@@ -8,7 +8,7 @@ import bellIcon from "../../../../assets/icons/bell.svg";
 import HireshalaLogo from "../../../../assets/images/Hireshala_Logo.svg";
 import NotificationCard from "./NotificationCard.jsx";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 import {
   getCandidateProfile,
   getCandidateNotifications,
@@ -22,7 +22,7 @@ import notificationsMock from "../notificationData.js";
 function formatNotificationTime(dateStr) {
   if (!dateStr) return "Just now";
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
-  if (isNaN(diff)) return dateStr;
+  if (Number.isNaN(diff)) return dateStr;
   if (diff < 60) return "Just now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
@@ -101,7 +101,6 @@ export default function NotificationDrawer({
   isOpen,
   onClose,
   isApiDriven = true,
-  userName = "",
   customNotifications = null,
   fetchNotificationsFn = getCandidateNotifications,
   fetchUnreadCountFn = getUnreadNotificationCount,
@@ -124,54 +123,13 @@ export default function NotificationDrawer({
   // Controls drawer position
   const [isVisible, setIsVisible] = useState(isOpen);
 
-  // User Profile Name State
-  const [profileData, setProfileData] = useState(() => {
-    const fn =
-      typeof tokenStorage?.getCandidateFirstName === "function"
-        ? tokenStorage?.getCandidateFirstName()
-        : "";
-    const ln =
-      typeof tokenStorage?.getCandidateLastName === "function"
-        ? tokenStorage?.getCandidateLastName()
-        : "";
-    return { firstName: fn, lastName: ln };
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile({
+    fetchProfile: fetchProfileFn,
+    enabled: isApiDriven && isOpen,
   });
-
-  useEffect(() => {
-    if (!isApiDriven || typeof fetchProfileFn !== "function") return;
-    const fetchProfile = async () => {
-      try {
-        const res = await fetchProfileFn();
-        if (res?.success) {
-          const candidateObj = res.data?.data || res.data;
-          if (candidateObj) {
-            const fName = candidateObj.firstName || candidateObj.first || candidateObj.name || "";
-            const lName = candidateObj.lastName || candidateObj.last || "";
-            if (fName || lName) {
-              setProfileData({ firstName: fName, lastName: lName });
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Failed to fetch profile in notification drawer:", err);
-      }
-    };
-    fetchProfile();
-  }, [isApiDriven, fetchProfileFn]);
-
-  const candidateFirstName =
-    profileData.firstName ||
-    (typeof tokenStorage?.getCandidateFirstName === "function"
-      ? tokenStorage.getCandidateFirstName()
-      : "");
-  const storedName =
-    typeof tokenStorage?.getUserName === "function"
-      ? tokenStorage.getUserName()
-      : "";
-  const displayName =
-    userName ||
-    candidateFirstName ||
-    (storedName ? storedName.split(" ")[0] : "User");
+  const displayName = isProfileLoading
+    ? "Loading..."
+    : profile.firstName || "Unavailable";
 
   const fetchUnreadCount = useCallback(async () => {
     if (typeof fetchUnreadCountFn !== "function") return;
@@ -267,8 +225,8 @@ export default function NotificationDrawer({
       return;
     }
 
-    fetchNotifications(activeTab);
-    fetchUnreadCount();
+    void fetchNotifications(activeTab);
+    void fetchUnreadCount();
   }, [isOpen, activeTab, isApiDriven, customNotifications, fetchNotifications, fetchUnreadCount]);
 
   const handleCardClick = async (item) => {
@@ -370,9 +328,11 @@ export default function NotificationDrawer({
   return createPortal(
     <>
       {/* Backdrop overlay for closing drawer when clicking outside */}
-      <div
+      <button
+        type="button"
+        aria-label="Close notifications"
         className={`
-          fixed inset-0 z-[9998] bg-black/20 transition-opacity duration-300
+          fixed inset-0 z-[9998] bg-black/20 transition-opacity duration-300 border-0 cursor-default
           ${isVisible ? "opacity-100" : "opacity-0 pointer-events-none"}
         `}
         onClick={onClose}

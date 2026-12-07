@@ -1,26 +1,12 @@
 import PrivateApi from "../../utils/privateApi";
 import ApiResponseMessage from "../../utils/helper/apiResponseMessage";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
+import { changeEmail as changeCandidateEmail } from "./candidate-auth/candidate-change";
 
 // This page handles complete candidate services [APIs]
 async function getCandidateProfile() {
   try {
     const response = await PrivateApi.get("/candidate/profile");
-    if (response?.data) {
-      const candidateObj = response.data?.data || response.data;
-      if (candidateObj) {
-        const fName = candidateObj.firstName || candidateObj.first || "";
-        const lName = candidateObj.lastName || candidateObj.last || "";
-        const email = candidateObj.email || "";
-        const uid = candidateObj.uniqueId || candidateObj.studentId || "";
-        if (fName || lName) {
-          tokenStorage.setCandidateSignupInfo(fName, lName, email);
-        }
-        if (uid) {
-          tokenStorage.setCandidateUniqueId(uid);
-        }
-      }
-    }
     return ApiResponseMessage.success(response.data);
   } catch (err) {
     return ApiResponseMessage.err(err);
@@ -79,6 +65,15 @@ async function markNotificationAsRead(notificationId) {
     return ApiResponseMessage.err(err);
   }
 }
+async function lookupCandidatePincode(pincode) {
+  try {
+    const response = await PrivateApi.get(`/candidate/pincode/${pincode}`);
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
 async function updateCandidatePersonal(data) {
   try {
     const response = await PrivateApi.patch(
@@ -217,12 +212,9 @@ async function getCandidateEmail() {
   }
 }
 async function updateCandidateEmail(new_email) {
-  try {
-    const response = await PrivateApi.patch("/auth/change-email", new_email);
-    return ApiResponseMessage.success(response.data);
-  } catch (err) {
-    return ApiResponseMessage.err(err);
-  }
+  const emailValue =
+    typeof new_email === "string" ? new_email : new_email?.newEmail || "";
+  return changeCandidateEmail(emailValue);
 }
 
 async function getCandidateDashboard() {
@@ -275,6 +267,7 @@ export {
   candidateProfile,
   candidateLogout,
   getCandidateProfile,
+  lookupCandidatePincode,
   addPremiumApplication,
   updateCandidatePersonal,
   updateCandidateAcademics,

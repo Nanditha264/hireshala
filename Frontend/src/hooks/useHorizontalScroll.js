@@ -29,7 +29,7 @@ export function useHorizontalScroll(defaultCardWidth = 280) {
       if (container) {
         const cardElement = container.firstElementChild;
         const cardWidth = cardElement ? cardElement.offsetWidth : defaultCardWidth;
-        const computedGap = parseFloat(window.getComputedStyle(container).gap) || 24;
+        const computedGap = Number.parseFloat(window.getComputedStyle(container).gap) || 24;
         const scrollAmount = cardWidth + computedGap;
 
         container.scrollBy({

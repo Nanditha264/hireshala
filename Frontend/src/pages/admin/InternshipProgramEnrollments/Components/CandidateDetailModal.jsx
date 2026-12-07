@@ -51,7 +51,12 @@ export default function CandidateDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="fixed inset-0 cursor-default" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
 
       <div className="relative z-10 w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
         {/* HEADER */}
@@ -100,6 +105,14 @@ export default function CandidateDetailModal({
             </div>
             <div>
               <span className="text-[11px] text-slate-500 font-medium block">
+                Role
+              </span>
+              <span className="text-sm font-bold text-[#0F172A] mt-0.5 block truncate">
+                {candidate.selectedProfile || "—"}
+              </span>
+            </div>
+            <div>
+              <span className="text-[11px] text-slate-500 font-medium block">
                 Enrollment Date
               </span>
               <span className="text-sm font-semibold text-[#0F172A] mt-0.5 block">
@@ -115,7 +128,7 @@ export default function CandidateDetailModal({
                   isClosed
                     ? "text-slate-600"
                     : String(candidate.timeCycle).includes("-") ||
-                      parseInt(candidate.timeCycle, 10) <= 7
+                      Number.parseInt(candidate.timeCycle, 10) <= 7
                     ? "text-rose-600 font-bold"
                     : "text-[#165DF5]"
                 }`}

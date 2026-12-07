@@ -56,14 +56,14 @@ const CareerSupportEnrollBanner = ({ selectedPlan, onEnrollSuccess, onPriceChang
 
       {/* ================= ENROLLMENT MODAL ================= */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/60 px-4 py-6"
-          onClick={() => setShowModal(false)}
-        >
-          <div
-            className="relative w-full max-w-[700px] rounded-[24px] bg-white p-2 shadow-2xl transition-all"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto px-4 py-6">
+          <button
+            type="button"
+            aria-label="Dismiss modal"
+            onClick={() => setShowModal(false)}
+            className="fixed inset-0 bg-black/60 cursor-default border-0"
+          />
+          <div className="relative z-10 w-full max-w-[700px] rounded-[24px] bg-white p-2 shadow-2xl transition-all">
             {/* Close Button */}
             <button
               type="button"

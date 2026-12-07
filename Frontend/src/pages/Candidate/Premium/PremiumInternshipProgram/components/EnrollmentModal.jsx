@@ -1,20 +1,70 @@
 import PaymentApprovalModal from "../../../../../components/Common_ui/Modal/PaymentApprovalModal";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../../../utils/helper/loadRazorpay";
 import {
   createInternshipProgramPaymentOrder,
   verifyInternshipProgramPayment,
 } from "../../../../../services/student/internshipProgramPayment.service";
+import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
+import { tokenStorage } from "../../../../../utils/helper/tokenStorage";
+
+const CANDIDATE_TYPES = ["Student", "Fresher"];
+
+// The profiles the admin set up in Pricing Management.
+const readProfiles = (programData) =>
+  (Array.isArray(programData?.profiles) ? programData.profiles : [])
+    .filter((profile) => profile?.isActive !== false)
+    .map((profile) => ({
+      name: String(profile?.profileName || "").trim(),
+      locationAndWorkmode: String(profile?.locationAndWorkmode || "").trim(),
+      description: String(profile?.description || "").trim(),
+    }))
+    .filter((profile) => profile.name);
+
+// "Remote / Hybrid | Pan India" -> ["Remote / Hybrid", "Pan India"]
+const buildProfilePills = (profile) =>
+  profile.locationAndWorkmode
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 export default function EnrollmentModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
+  const { profile } = useCandidateProfile({ enabled: isOpen });
+  const [storedCandidate] = useState(() => ({
+    fullName: tokenStorage.getUserName(),
+    email: tokenStorage.getUserEmail(),
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
+
+  const [form, setForm] = useState({
+    fullName: null,
+    mobile: "",
+    email: null,
+    candidateType: "",
+    profile: "",
+    agreed: false,
+  });
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  };
+
+  const selectionTimeline = programData?.selectionTimeline || 30;
+  const profiles = useMemo(() => readProfiles(programData), [programData]);
+  const selectedProfile = profiles.find((profile) => profile.name === form.profile);
+  const profileFullName =
+    `${profile.firstName || ""} ${profile.lastName || ""}`.trim();
+  const fullName =
+    form.fullName ?? (storedCandidate.fullName || profileFullName);
+  const email = form.email ?? (storedCandidate.email || profile.email);
 
   const formattedPrice =
     programData?.price != null
@@ -52,7 +102,10 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
     setIsSubmitting(true);
 
     try {
-      const paymentResp = await createInternshipProgramPaymentOrder();
+      const paymentResp = await createInternshipProgramPaymentOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
       const order = paymentResp?.data?.data || paymentResp?.data;
 
       if (!paymentResp?.data?.success && !order?.id) {
@@ -164,7 +217,10 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
     try {
       let order = activeOrder;
       if (!order?.id) {
-        const paymentResp = await createInternshipProgramPaymentOrder();
+        const paymentResp = await createInternshipProgramPaymentOrder({
+        profile: form.profile,
+        candidateType: form.candidateType,
+      });
         order = paymentResp?.data?.data || paymentResp?.data;
       }
 
@@ -181,95 +237,245 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-sm"
-      onClick={(event) => {
-        if (
-          event.target === event.currentTarget &&
-          !isSubmitting
-        ) {
-          onClose();
-        }
-      }}
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+  >
+    <button
+      type="button"
+      aria-label="Close enrollment modal"
+      onClick={onClose}
+      disabled={isSubmitting}
+      className="absolute inset-0 h-full w-full border-0 bg-slate-950/65 p-0 backdrop-blur-sm disabled:cursor-not-allowed"
+    />
+    <dialog
+      open
+      className="relative z-10 m-0 w-full max-w-3xl max-h-[92vh] overflow-y-auto border-0 bg-white p-0 rounded-[24px] sm:rounded-[28px] shadow-[0_25px_70px_rgba(0,18,60,0.25)]"
+      aria-labelledby="enrollment-title"
     >
-      <div
-        className="relative w-full max-w-[520px] bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 shadow-[0_25px_70px_rgba(0,18,60,0.25)] border border-slate-150/70"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="enrollment-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-[#EEF4FF] border border-blue-100 text-[#0052CC] font-bold text-[11px] tracking-wider uppercase">
-            INTERNSHIP PROGRAM
-          </span>
+      {/* Header */}
+      <div className="relative bg-[#0A3A8F] text-white px-5 sm:px-8 py-5 sm:py-6">
+        <h2 id="enrollment-title" className="font-bold text-xl sm:text-2xl pr-24">
+          Internship Program Enrollment
+        </h2>
+        <p className="mt-1 text-xs sm:text-sm text-blue-100 pr-24">
+          {formattedPrice} One-Time Program Service Charge — Guaranteed 8-week
+          structured internship
+        </p>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isSubmitting}
+          className="absolute top-4 right-4 sm:top-5 sm:right-6 rounded-full bg-white/15 hover:bg-white/25 px-4 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
 
+      {/* Charge strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#EEF4FF] px-5 sm:px-8 py-3 text-xs sm:text-sm">
+        <span className="font-bold text-[#0052CC]">
+          Program Service Charge: {formattedPrice} (One-Time)
+        </span>
+        <span className="text-slate-600">
+          100% refundable if not selected within {selectionTimeline} days*
+        </span>
+      </div>
+
+      {/* Form */}
+      <div className="px-5 sm:px-8 py-5 sm:py-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="fullName" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            Full Name <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="fullName"
+            name="fullName"
+            value={fullName}
+            onChange={handleChange}
+            placeholder="Enter your full name"
+            className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="mobile" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            Mobile No <span className="text-red-500">*</span>
+          </label>
+          <div className="flex h-12 rounded-xl border border-slate-200 overflow-hidden focus-within:border-[#0052CC] focus-within:ring-2 focus-within:ring-blue-100">
+            <span className="flex items-center px-4 bg-slate-50 text-sm font-semibold border-r border-slate-200">
+              +91
+            </span>
+            <input
+              id="mobile"
+              name="mobile"
+              value={form.mobile}
+              onChange={handleChange}
+              inputMode="numeric"
+              maxLength={10}
+              placeholder="10-digit mobile number"
+              className="flex-1 min-w-0 px-4 text-sm outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="email" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            Email ID <span className="text-red-500">*</span>
+          </label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            value={email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+            className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] focus:ring-2 focus:ring-blue-100"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="candidateType" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            Candidate Type <span className="text-red-500">*</span>
+          </label>
+          <select
+            id="candidateType"
+            name="candidateType"
+            value={form.candidateType}
+            onChange={handleChange}
+            className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] bg-white"
+          >
+            <option value="">Select candidate type</option>
+            {/* paste the <option> list from your HTML file here */}
+            {CANDIDATE_TYPES.map((type) => (
+  <option key={type} value={type}>
+    {type}
+  </option>
+))}
+          </select>
+        </div>
+
+        {profiles.length > 0 && (
+          <div className="sm:col-span-2">
+            <label htmlFor="profile" className="block text-sm font-semibold text-slate-800 mb-1.5">
+              Profile <span className="text-red-500">*</span>
+            </label>
+            <select
+              id="profile"
+              name="profile"
+              value={form.profile}
+              onChange={handleChange}
+              className="w-full h-12 rounded-xl border border-slate-200 px-4 text-sm outline-none focus:border-[#0052CC] bg-white"
+            >
+              <option value="">Choose an internship profile to view track details</option>
+              {profiles.map((profile) => (
+                <option key={profile.name} value={profile.name}>
+                  {profile.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        {selectedProfile && (
+          <div className="sm:col-span-2 bg-[#F8FAFC] border border-slate-200 border-l-[3px] border-l-[#0B2E7A] rounded-r-2xl rounded-l-md px-4 sm:px-5 py-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                {selectedProfile.name}
+              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {buildProfilePills(selectedProfile).map((tag, index) => (
+                  <span
+                    key={tag}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-tight ${
+                      index === 0
+                        ? "bg-[#0B2E7A] text-white"
+                        : "bg-blue-100/80 text-[#0B2E7A] border border-blue-200/80"
+                    }`}
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {selectedProfile.description && (
+              <p className="text-[13px] text-slate-600 leading-relaxed whitespace-pre-line">
+                {selectedProfile.description}
+              </p>
+            )}
+          </div>
+        )}
+
+        <label className="sm:col-span-2 flex items-start gap-3 text-sm text-slate-600 cursor-pointer">
+          <input
+            type="checkbox"
+            name="agreed"
+            checked={form.agreed}
+            onChange={handleChange}
+            className="mt-1 h-4 w-4 shrink-0"
+          />
+          <span>
+            I agree to the Internship Program{" "}
+            <b className="text-slate-900">Terms &amp; Conditions</b> and understand
+            that the <b className="text-slate-900">{formattedPrice}</b> one-time
+            program service charge includes the {selectionTimeline}-Day Selection
+            Guarantee.
+          </span>
+        </label>
+      </div>
+
+      {/* Footer */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-100 px-5 sm:px-8 py-4">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            {formattedPrice} one-time program service charge
+          </p>
+          <p className="text-2xl font-extrabold text-slate-900">{formattedPrice}</p>
+        </div>
+        <div className="flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#64748B] flex items-center justify-center disabled:opacity-50"
-            aria-label="Close modal"
+            className="h-12 px-6 rounded-xl border border-slate-200 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
           >
-            <X className="w-4 h-4 stroke-[2.5]" />
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handlePayment}
+            disabled={isSubmitting}
+            className="h-12 flex-1 sm:flex-none px-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0052CC] hover:bg-[#0041a8] text-white text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="animate-spin" size={18} />
+                Processing...
+              </>
+            ) : (
+              <>
+                Proceed to Pay {formattedPrice}
+                <ArrowRight size={16} />
+              </>
+            )}
           </button>
         </div>
-
-        <h2
-          id="enrollment-title"
-          className="font-black text-2xl sm:text-[28px] text-[#0F172A] tracking-[-0.025em] leading-tight mt-5"
-        >
-          Complete Your Enrollment
-        </h2>
-
-        <p className="mt-3 text-sm text-[#475569] leading-relaxed">
-          Pay{" "}
-          <strong className="font-extrabold text-[#0052CC]">
-            {formattedPrice}
-          </strong>{" "}
-          to enroll in the {programName}.
-        </p>
-
-        <p className="mt-3 text-sm text-[#64748B] leading-relaxed">
-          After successful payment, you'll be redirected to
-          your internship application. Your available profile
-          information will be filled automatically, and you
-          can complete any missing details there.
-        </p>
-
-        <button
-          type="button"
-          onClick={handlePayment}
-          disabled={isSubmitting}
-          className="mt-6 w-full flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] text-white font-bold px-5 py-3 rounded-full disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="animate-spin" size={19} />
-              Processing...
-            </>
-          ) : (
-            <>
-              Proceed to Pay
-              <ArrowRight size={17} />
-            </>
-          )}
-        </button>
-
-        <PaymentApprovalModal
-          isOpen={showPaymentConfirm}
-          onClose={() => {
-            setShowPaymentConfirm(false);
-            setActiveOrder(null);
-          }}
-          formattedAmount={formattedPrice}
-          title={programName}
-          subtitle="HireShala Internship Program"
-          onConfirmPayment={handleConfirmPaymentYes}
-          isSubmitting={isSubmitting}
-        />
       </div>
-    </div>
-  );
+
+      <PaymentApprovalModal
+        isOpen={showPaymentConfirm}
+        onClose={() => {
+          setShowPaymentConfirm(false);
+          setActiveOrder(null);
+        }}
+        formattedAmount={formattedPrice}
+        title={programName}
+        subtitle="HireShala Internship Program"
+        onConfirmPayment={handleConfirmPaymentYes}
+        isSubmitting={isSubmitting}
+      />
+    </dialog>
+  </div>
+);
 }
 

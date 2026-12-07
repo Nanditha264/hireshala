@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import ResumeUpload, { sanitizeAndValidateUrl } from "./ResumeUpload";
+import ResumeUpload from "./ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 import ConfirmationCheckboxes from "./ConfirmationCheckboxes";
 import ActionButtons from "./ActionButtons";
 import ApplicationSuccessModal from "./ApplicationSuccessModal";
@@ -97,7 +98,7 @@ const ApplyOpportunityPage = ({
   const [profileProgress, setProfileProgress] = useState(null);
 
   useEffect(() => {
-    getCandidateProfile().then((res) => {
+    void getCandidateProfile().then((res) => {
       if (res?.success) {
         const p = res.data?.data || res.data;
         const pct = p?.profileCompletionPercentage ?? p?.completionPercentage;

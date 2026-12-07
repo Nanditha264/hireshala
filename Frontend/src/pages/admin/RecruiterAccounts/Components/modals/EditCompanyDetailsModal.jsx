@@ -29,8 +29,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 1: Company Name & Official Email */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Company Name</label>
+              <label htmlFor="company-name" className="block text-xs font-medium text-slate-600 mb-1">Company Name</label>
               <input
+                id="company-name"
                 type="text"
                 required
                 value={companyForm.company}
@@ -41,8 +42,9 @@ export default function EditCompanyDetailsModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Official Email</label>
+              <label htmlFor="company-official-email" className="block text-xs font-medium text-slate-600 mb-1">Official Email</label>
               <input
+                id="company-official-email"
                 type="email"
                 required
                 value={companyForm.officialEmail}
@@ -57,8 +59,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 2: Contact Number & WhatsApp Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Contact Number</label>
+              <label htmlFor="company-contact-number" className="block text-xs font-medium text-slate-600 mb-1">Contact Number</label>
               <input
+                id="company-contact-number"
                 type="text"
                 value={companyForm.contactNumber}
                 onChange={(e) =>
@@ -68,8 +71,9 @@ export default function EditCompanyDetailsModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
+              <label htmlFor="company-whatsapp-number" className="block text-xs font-medium text-slate-600 mb-1">WhatsApp Number</label>
               <input
+                id="company-whatsapp-number"
                 type="text"
                 placeholder="Enter WhatsApp number"
                 value={companyForm.whatsappNumber}
@@ -84,8 +88,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 3: Website URL & LinkedIn Company Page */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Website URL</label>
+              <label htmlFor="company-website-url" className="block text-xs font-medium text-slate-600 mb-1">Website URL</label>
               <input
+                id="company-website-url"
                 type="text"
                 value={companyForm.websiteUrl}
                 onChange={(e) =>
@@ -95,8 +100,9 @@ export default function EditCompanyDetailsModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">LinkedIn Company Page</label>
+              <label htmlFor="company-linkedin-page" className="block text-xs font-medium text-slate-600 mb-1">LinkedIn Company Page</label>
               <input
+                id="company-linkedin-page"
                 type="text"
                 value={companyForm.linkedinCompanyPage}
                 onChange={(e) =>
@@ -110,8 +116,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 4: Instagram Profile & Registration Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Instagram Profile</label>
+              <label htmlFor="company-instagram-profile" className="block text-xs font-medium text-slate-600 mb-1">Instagram Profile</label>
               <input
+                id="company-instagram-profile"
                 type="text"
                 placeholder="Enter Instagram URL"
                 value={companyForm.instagramProfile}
@@ -122,8 +129,9 @@ export default function EditCompanyDetailsModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Registration Number</label>
+              <label htmlFor="company-registration-number" className="block text-xs font-medium text-slate-600 mb-1">Registration Number</label>
               <input
+                id="company-registration-number"
                 type="text"
                 value={companyForm.registrationNumber}
                 onChange={(e) =>
@@ -137,8 +145,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 5: CIN Number & Year Founded */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">CIN Number</label>
+              <label htmlFor="company-cin-number" className="block text-xs font-medium text-slate-600 mb-1">CIN Number</label>
               <input
+                id="company-cin-number"
                 type="text"
                 placeholder="Enter CIN"
                 value={companyForm.cinNumber}
@@ -149,8 +158,9 @@ export default function EditCompanyDetailsModal({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Year Founded</label>
+              <label htmlFor="company-year-founded" className="block text-xs font-medium text-slate-600 mb-1">Year Founded</label>
               <input
+                id="company-year-founded"
                 type="text"
                 placeholder="Enter year"
                 value={companyForm.yearFounded}
@@ -165,8 +175,9 @@ export default function EditCompanyDetailsModal({
           {/* Row 6: Company Size & Headquarters / Work Mode */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Company Size</label>
+              <label htmlFor="company-size" className="block text-xs font-medium text-slate-600 mb-1">Company Size</label>
               <select
+                id="company-size"
                 value={companyForm.companySize}
                 onChange={(e) =>
                   setCompanyForm((prev) => ({ ...prev, companySize: e.target.value }))
@@ -182,8 +193,9 @@ export default function EditCompanyDetailsModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-600 mb-1">Headquarters / Work Mode</label>
+              <label htmlFor="company-headquarters" className="block text-xs font-medium text-slate-600 mb-1">Headquarters / Work Mode</label>
               <input
+                id="company-headquarters"
                 type="text"
                 value={companyForm.headquarters}
                 onChange={(e) =>
@@ -196,8 +208,9 @@ export default function EditCompanyDetailsModal({
 
           {/* Row 7: Full Company Address */}
           <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">Full Company Address</label>
+            <label htmlFor="company-full-address" className="block text-xs font-medium text-slate-600 mb-1">Full Company Address</label>
             <textarea
+              id="company-full-address"
               rows={3}
               value={companyForm.fullCompanyAddress}
               onChange={(e) =>

@@ -99,7 +99,7 @@ export default function CollegeEnquiriesTable({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             onClear={() => onSearchChange("")}
-            placeholder="Search college, TPO, email or city..."
+            placeholder="Search college, TPO, email, phone or city..."
           />
 
           {/* Status Dropdown */}

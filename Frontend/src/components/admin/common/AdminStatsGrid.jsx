@@ -28,19 +28,17 @@ function AdminStatCardComponent({
 }) {
   const displayTitle = title || label;
   const resolvedColor = valColor || TONE_COLOR_MAP[tone] || "text-blue-600";
+  const cardClasses = `flex flex-col justify-center rounded-2xl border p-4 sm:p-5 shadow-2xs transition-all duration-200 text-left w-full ${
+    onClick ? "cursor-pointer hover:border-blue-300 hover:shadow-xs" : "hover:shadow-xs"
+  } ${
+    isActive
+      ? "border-blue-500 bg-blue-50/20"
+      : "border-slate-200/80 bg-white"
+  } ${className}`;
 
-  return (
-    <div
-      onClick={onClick}
-      className={`flex flex-col justify-center rounded-2xl border p-4 sm:p-5 shadow-2xs transition-all duration-200 ${
-        onClick ? "cursor-pointer hover:border-blue-300 hover:shadow-xs" : "hover:shadow-xs"
-      } ${
-        isActive
-          ? "border-blue-500 bg-blue-50/20"
-          : "border-slate-200/80 bg-white"
-      } ${className}`}
-    >
-      <div className="flex items-center justify-between gap-2">
+  const cardContent = (
+    <>
+      <div className="flex items-center justify-between gap-2 w-full">
         <span
           className="text-[11px] sm:text-xs font-medium text-slate-500 truncate"
           title={displayTitle}
@@ -67,8 +65,18 @@ function AdminStatCardComponent({
           {subtext}
         </span>
       )}
-    </div>
+    </>
   );
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={cardClasses}>
+        {cardContent}
+      </button>
+    );
+  }
+
+  return <div className={cardClasses}>{cardContent}</div>;
 }
 
 export const AdminStatCard = memo(AdminStatCardComponent);

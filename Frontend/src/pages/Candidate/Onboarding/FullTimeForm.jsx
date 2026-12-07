@@ -12,7 +12,6 @@ const FullTimeForm = ({ experiences = [], setExperiences }) => {
       title="Full-Time Work Experience"
       items={experiences}
       setItems={setExperiences}
-      isInternship={false}
       idPrefix="fulltime"
       updateButtonText="+ Update Experience"
       addButtonText="+ Add Experience"

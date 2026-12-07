@@ -101,7 +101,7 @@ export default function ContactSupport({ isOpen, onClose }) {
     };
 
     if (isOpen) {
-      fetchProfile();
+      void fetchProfile();
     }
   }, [isOpen]);
 
@@ -346,10 +346,11 @@ export default function ContactSupport({ isOpen, onClose }) {
               {/* Row 1: Full Name + Email Address */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                  <label htmlFor="contact-fullName" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                     Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="contact-fullName"
                     type="text"
                     name="fullName"
                     value={form.fullName}
@@ -365,10 +366,11 @@ export default function ContactSupport({ isOpen, onClose }) {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                  <label htmlFor="contact-email" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                     Email Address <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     name="email"
                     value={form.email}
@@ -387,10 +389,11 @@ export default function ContactSupport({ isOpen, onClose }) {
               {/* Row 2: Contact Number + Support Subject */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                  <label htmlFor="contact-number" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                     Contact Number <span className="text-red-500">*</span>
                   </label>
                   <input
+                    id="contact-number"
                     type="text"
                     name="contactNumber"
                     value={form.contactNumber}
@@ -408,11 +411,12 @@ export default function ContactSupport({ isOpen, onClose }) {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                  <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                     Support Subject <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
                     <select
+                      id="contact-subject"
                       name="subject"
                       value={form.subject}
                       onChange={handleChange}
@@ -443,10 +447,11 @@ export default function ContactSupport({ isOpen, onClose }) {
 
               {/* Row 3: Query Summary */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                <label htmlFor="contact-summary" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                   Query Summary <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="contact-summary"
                   type="text"
                   name="summary"
                   value={form.summary}
@@ -463,10 +468,11 @@ export default function ContactSupport({ isOpen, onClose }) {
 
               {/* Row 4: Message / Description */}
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
+                <label htmlFor="contact-message" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-[#334155]">
                   Message / Description <span className="text-red-500">*</span>
                 </label>
                 <textarea
+                  id="contact-message"
                   name="message"
                   value={form.message}
                   onChange={handleChange}

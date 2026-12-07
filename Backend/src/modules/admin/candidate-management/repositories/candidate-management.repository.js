@@ -3,6 +3,8 @@ import Candidate from "../../../candidate/models/candidate.model.js";
 import InternshipProgram from "../../../premium/models/premiumApplication.model.js";
 import CorporateLaunchpad from "../../../premium/models/corporateLaunchpadApplication.model.js";
 import CareerGuidance from "../../../career-guidance/models/career-guidance.model.js";
+import InternshipEnrollment from "../../enrollment-management/models/internship-enrollment.model.js";
+import LaunchpadEnrollment from "../../enrollment-management/models/launchpad-enrollment.model.js";
 
 /* ACCOUNT STATISTICS */
 const getAccountStats = async (dateFilter = {}) => {
@@ -290,7 +292,11 @@ const buildDemographicConditions = ({ gender, passingYear, currentState, birthpl
   }
 
   if (degree) {
-    const degreePattern = escapeSearchTerm(String(degree).replace(/\.+$/, ""));
+    let rawDegree = String(degree);
+    while (rawDegree.endsWith(".")) {
+      rawDegree = rawDegree.slice(0, -1);
+    }
+    const degreePattern = escapeSearchTerm(rawDegree);
     conditions.push({
       $or: [
         { "academics.higherEducation.degree": { $regex: degreePattern, $options: "i" } },
@@ -603,19 +609,25 @@ const buildStudentPipeline = (filters = {}) => {
         },
         userEmail: { $ifNull: ["$user.email", ""] },
         computedUniqueId: {
-          $ifNull: [
-            "$uniqueId",
+          $cond: [
+            { $ne: [{ $ifNull: ["$user.studentId", ""] }, ""] },
+            "$user.studentId",
             {
-              $concat: [
-                "HS",
+              $ifNull: [
+                "$uniqueId",
                 {
-                  $toUpper: {
-                    $substrCP: [
-                      { $toString: { $ifNull: ["$userId", "$_id"] } },
-                      18,
-                      6,
-                    ],
-                  },
+                  $concat: [
+                    "HS",
+                    {
+                      $toUpper: {
+                        $substrCP: [
+                          { $toString: { $ifNull: ["$userId", "$_id"] } },
+                          18,
+                          6,
+                        ],
+                      },
+                    },
+                  ],
                 },
               ],
             },
@@ -804,6 +816,31 @@ const getStudentsForExport = async ({
   return Candidate.aggregate(pipeline);
 };
 
+const findCareerGuidanceEnrollment = async (candidateId) => {
+  return CareerGuidance.findOne({
+    candidateId,
+    paymentStatus: "SUCCESS",
+  }).lean();
+};
+
+const findInternshipEnrollment = async (candidateId) => {
+  return InternshipEnrollment.findOne({ candidateId })
+    .populate({
+      path: "applicationId",
+      select: "internshipProgramSelection",
+    })
+    .lean();
+};
+
+const findLaunchpadEnrollment = async (candidateId) => {
+  return LaunchpadEnrollment.findOne({ candidateId })
+    .populate({
+      path: "applicationId",
+      select: "selectedProfile selectedCandidateType careerPreferences.preferredJobRole",
+    })
+    .lean();
+};
+
 export default {
   getAccountStats,
   getStudentAnalytics,
@@ -811,4 +848,7 @@ export default {
   getStudentsForExport,
   escapeSearchTerm,
   buildSearchConditions,
+  findCareerGuidanceEnrollment,
+  findInternshipEnrollment,
+  findLaunchpadEnrollment,
 };

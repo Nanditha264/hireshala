@@ -3,7 +3,7 @@ import Modal from "../../../Common_ui/Modal/Modal";
 import Input from "../../../Common_ui/Input/Input";
 import Button from "../../../Common_ui/Button/Button";
 import { createApplication } from "../../../../services/candidate/applicationServices";
-import { sanitizeAndValidateUrl } from "../../../../pages/Candidate/components/ApplyShared/ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 
 const isMongoId = (id) => Boolean(id && /^[0-9a-fA-F]{24}$/.test(String(id)));
 
@@ -17,7 +17,7 @@ const saveAppliedIdToLocalStorage = (opportunityId) => {
       ids.push(oppIdStr);
       localStorage.setItem("Hireshala_applied_ids", JSON.stringify(ids));
     }
-  } catch (err) {
+  } catch {
     // Ignore localStorage access errors (e.g. disabled storage or private browsing mode)
   }
 };

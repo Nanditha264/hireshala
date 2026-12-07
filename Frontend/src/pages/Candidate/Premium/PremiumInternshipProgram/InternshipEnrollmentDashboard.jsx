@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 import { Check, AlertCircle, RefreshCw } from "lucide-react";
 import apiClient from "../../../../utils/api";
 import useProgramPricing from "../../../../hooks/useProgramPricing";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 import Loader from "../../../../components/Common_ui/Loader/Loader";
 
 const getVerificationErrorMessage = (err) => {
@@ -22,22 +22,7 @@ const getVerificationErrorMessage = (err) => {
 
 export default function InternshipEnrollmentDashboard() {
   const { internshipProgram } = useProgramPricing();
-
-  const user = (() => {
-    try {
-      return JSON.parse(localStorage.getItem("user") || "{}");
-    } catch {
-      return {};
-    }
-  })();
-
-  const studentId =
-    (typeof tokenStorage?.getCandidateUniqueId === "function" &&
-      tokenStorage.getCandidateUniqueId()) ||
-    user?.uniqueId ||
-    user?.studentId ||
-    user?.candidateId ||
-    (user?._id ? `HRS${String(user._id).slice(-5).toUpperCase()}` : "HRS1E84F");
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile();
 
   const storedEnrollment = (() => {
     try {
@@ -220,7 +205,9 @@ export default function InternshipEnrollmentDashboard() {
             Hireshala
           </h1>
           <span className="text-xs sm:text-sm font-semibold text-slate-600">
-            Student ID: {studentId}
+            Student ID: {isProfileLoading
+              ? "Loading..."
+              : profile.studentId || "Unavailable"}
           </span>
         </div>
 

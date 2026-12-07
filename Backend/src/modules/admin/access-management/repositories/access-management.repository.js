@@ -47,7 +47,7 @@ export const createProfile = (payload) => SubAdminProfile.create(payload);
 export const findProfileById = (id) => SubAdminProfile.findById(id).populate
 ("user", "email isActive lastLogin createdAt").populate("role", "name description");
 export const findProfileByUserId = (userId) => SubAdminProfile.findOne({ user: userId })
-  .select("isActive expiryDate role permissions")
+  .select("isActive expiryDate role permissions canExportCsv")
   .lean();
 export const updateProfileById = (id, payload) => SubAdminProfile.findByIdAndUpdate(id, payload,
   {

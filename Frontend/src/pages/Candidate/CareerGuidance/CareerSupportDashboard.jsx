@@ -505,14 +505,14 @@ export default function CareerSupportDashboard() {
           MODAL: RAISE A SUPPORT TICKET
       ======================================================== */}
       {showModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-          onClick={() => setShowModal(false)}
-        >
-          <div
-            className="w-full max-w-xl rounded-2xl bg-white p-6 sm:p-8 shadow-2xl transition-all"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close modal"
+            onClick={() => setShowModal(false)}
+            className="fixed inset-0 bg-black/60 cursor-default border-0"
+          />
+          <div className="relative z-10 w-full max-w-xl rounded-2xl bg-white p-6 sm:p-8 shadow-2xl transition-all">
             {/* Modal Header */}
             <div className="flex items-start justify-between">
               <div>
@@ -539,10 +539,11 @@ export default function CareerSupportDashboard() {
               {/* Availability */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-800">
+                  <label htmlFor="ticket-availability" className="block text-xs font-semibold text-slate-800">
                     Availability
                   </label>
                   <select
+                    id="ticket-availability"
                     required
                     value={ticketForm.availability}
                     onChange={(e) =>
@@ -564,10 +565,11 @@ export default function CareerSupportDashboard() {
 
               {/* Row 3: Subject */}
               <div>
-                <label className="block text-xs font-semibold text-slate-800">
+                <label htmlFor="ticket-subject" className="block text-xs font-semibold text-slate-800">
                   Subject
                 </label>
                 <input
+                  id="ticket-subject"
                   type="text"
                   required
                   value={ticketForm.subject}
@@ -581,10 +583,11 @@ export default function CareerSupportDashboard() {
 
               {/* Row 4: Summary */}
               <div>
-                <label className="block text-xs font-semibold text-slate-800">
+                <label htmlFor="ticket-summary" className="block text-xs font-semibold text-slate-800">
                   Summary
                 </label>
                 <textarea
+                  id="ticket-summary"
                   rows={4}
                   value={ticketForm.summary}
                   onChange={(e) =>

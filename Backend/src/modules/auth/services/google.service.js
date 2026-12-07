@@ -23,117 +23,114 @@ import { createWelcomeNotification } from "../../notification/services/welcome-n
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-export const googleLoginService = async (token) => {
-  // Verify Google token
-
-  let ticket;
+const verifyGoogleToken = async (token) => {
   try {
-    ticket = await client.verifyIdToken({
+    return await client.verifyIdToken({
       idToken: token,
-
       audience: process.env.GOOGLE_CLIENT_ID,
     });
   } catch (error) {
     throw new ApiError(400, "Invalid Google token");
   }
+};
 
-  const payload = ticket.getPayload();
+const saveGoogleLink = async (user, googleId) => {
+  user.googleId = googleId;
+  if ([ROLES.STUDENT, ROLES.CANDIDATE].includes(user.role) && !user.studentId) {
+    await User.saveStudentAccount(user);
+    return;
+  }
+  await user.save();
+};
 
-  const { sub, email, given_name, family_name, name } = payload;
-
-  // Check existing google user
-
+const findOrCreateGoogleUser = async ({ sub, email }) => {
   let user = await findUserByGoogleId(sub);
-
-  // If not found check email
-
-  if (!user) {
-    user = await findUserByEmail(email);
-
-    if (user?.provider === "LOCAL") {
-      user.googleId = sub;
-
-      await user.save();
+  if (user) {
+    if ([ROLES.STUDENT, ROLES.CANDIDATE].includes(user.role) && !user.studentId) {
+      user = await User.saveStudentAccount(user);
     }
+    return { user, isNewUser: false };
   }
 
-  // Create new user
-  let isNewUser = false;
+  user = await findUserByEmail(email);
+  if (user?.provider === "LOCAL") {
+    await saveGoogleLink(user, sub);
+  }
+  if (user) return { user, isNewUser: false };
 
-  if (!user) {
-    isNewUser = true;
-    user = await createGoogleUser({
+  return {
+    user: await createGoogleUser({
       email,
-
       googleId: sub,
-
       provider: "GOOGLE",
-
       role: ROLES.STUDENT,
-
       isEmailVerified: true,
+    }),
+    isNewUser: true,
+  };
+};
+
+const getCandidateNames = ({ given_name, family_name, name }) => {
+  let firstName = given_name || name?.split(" ")[0] || "User";
+  let lastName = family_name || name?.split(" ").slice(1).join(" ") || firstName;
+
+  if (firstName.length < 2) firstName += " ";
+  if (lastName.length < 2) lastName = firstName;
+
+  return { firstName, lastName };
+};
+
+const createGoogleCandidate = async (user, payload) => {
+  try {
+    const names = getCandidateNames(payload);
+    await candidateRepository.createCandidate({
+      userId: user._id,
+      firstName: names.firstName,
+      lastName: names.lastName,
+      personal: {},
+      academics: {
+        higherEducation: {},
+      },
+      experience: {
+        hasInternshipExperience: false,
+        internshipExperiences: [],
+        hasFullTimeExperience: false,
+        fullTimeExperiences: [],
+      },
+      preferences: {},
     });
+
+    await createWelcomeNotification(user, { source: "google-signup", provider: "GOOGLE" });
+    return names;
+  } catch (error) {
+    console.error("Error creating candidate profile:", error);
+    throw error;
   }
+};
 
-  // Create candidate profile if user is new
-  let firstName = "";
-  let lastName = "";
-  
-  if (isNewUser) {
-    try {
-      // Extract firstName and lastName from Google payload
-      firstName = given_name || name?.split(" ")[0] || "User";
-      lastName = family_name || name?.split(" ").slice(1).join(" ") || firstName;
-      
-      // Ensure minimum length for validation (minlength: 2)
-      if (firstName.length < 2) {
-        firstName = firstName + " ";
-      }
-      if (lastName.length < 2) {
-        lastName = firstName;
-      }
-
-      // Create candidate profile
-      await candidateRepository.createCandidate({
-        userId: user._id,
-        firstName: firstName,
-        lastName: lastName,
-        personal: {},
-        academics: {
-          higherEducation: {},
-        },
-        experience: {
-          hasInternshipExperience: false,
-          internshipExperiences: [],
-          hasFullTimeExperience: false,
-          fullTimeExperiences: [],
-        },
-        preferences: {},
-      });
-
-      await createWelcomeNotification(user, { source: "google-signup", provider: "GOOGLE" });
-    } catch (error) {
-      // Log the error but don't fail the login
-      console.error("Error creating candidate profile:", error);
-      throw error; // Re-throw so we know if profile creation really failed
-    }
-  } else {
-    // For existing users, fetch their candidate profile to get firstName/lastName
-    try {
-      const candidate = await candidateRepository.findCandidateByUserId(user._id);
-      if (candidate) {
-        firstName = candidate.firstName || "";
-        lastName = candidate.lastName || "";
-      }
-    } catch (error) {
-      console.error("Error fetching candidate profile:", error);
-    }
+const getExistingCandidateNames = async (userId) => {
+  try {
+    const candidate = await candidateRepository.findCandidateByUserId(userId);
+    return {
+      firstName: candidate?.firstName || "",
+      lastName: candidate?.lastName || "",
+    };
+  } catch (error) {
+    console.error("Error fetching candidate profile:", error);
+    return { firstName: "", lastName: "" };
   }
+};
 
-  // Generate tokens
+export const googleLoginService = async (token) => {
+  const ticket = await verifyGoogleToken(token);
+  const payload = ticket.getPayload();
+  const { sub, email } = payload;
+  const { user, isNewUser } = await findOrCreateGoogleUser({ sub, email });
+  const names = isNewUser
+    ? await createGoogleCandidate(user, payload)
+    : await getExistingCandidateNames(user._id);
 
   const accessToken = generateAccessToken(user);
-
   const refreshToken = generateRefreshToken(user);
 
   await Promise.all([
@@ -144,20 +141,13 @@ export const googleLoginService = async (token) => {
   return {
     user: {
       id: user._id,
-
       email: user.email,
-
       role: user.role,
-
       provider: user.provider,
-
-      firstName: firstName,
-
-      lastName: lastName,
+      firstName: names.firstName,
+      lastName: names.lastName,
     },
-
     accessToken,
-
     refreshToken,
   };
 };

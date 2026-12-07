@@ -273,14 +273,11 @@ const baseJobObject = z.object({
     .array(z.string().trim())
     .optional()
     .default([]),
-  additionalEmployeeBenefits: z.preprocess(
-    emptyStringToUndefined,
-    z
-      .string()
-      .trim()
-      .max(5000, "Additional employee benefits cannot exceed 5000 characters")
-      .optional(),
-  ),
+  additionalEmployeeBenefits: z
+    .string()
+    .trim()
+    .max(5000, "Additional employee benefits cannot exceed 5000 characters")
+    .optional(),
   hiringHighlights: z
     .array(z.string().trim())
     .optional()
@@ -300,37 +297,50 @@ const baseJobObject = z.object({
       "Application end date must be in the future",
     ),
 
-  additionalInfo: z.preprocess(
-    emptyStringToUndefined,
-    z
-      .string()
-      .trim()
-      .max(5000, "Additional information cannot exceed 5000 characters")
-      .optional(),
-  ),
+  additionalInfo: z
+    .string()
+    .trim()
+    .max(5000, "Additional information cannot exceed 5000 characters")
+    .optional(),
   employmentType: z.enum(Object.values(EMPLOYMENT_TYPES), "Employment type is required"),
-  additionalCompensation: z.preprocess(
-    emptyStringToUndefined,
-    z
-      .string()
-      .trim()
-      .max(5000, "Additional compensation cannot exceed 5000 characters")
-      .optional(),
-  ),
+  additionalCompensation: z
+    .string()
+    .trim()
+    .max(5000, "Additional compensation cannot exceed 5000 characters")
+    .optional(),
   contactEmail: z.preprocess(
     emptyStringToUndefined,
     z.string().trim().email().or(z.literal("")).optional(),
   ),
-  applicationInstructions: z.preprocess(
-    emptyStringToUndefined,
-    z.string().trim().max(4000).optional(),
-  ),
+  applicationInstructions: z.string().trim().max(4000).optional(),
   postingPlan: z.string().trim().optional(),
   plan: z.string().trim().optional(),
   isPaid: z.boolean().optional(),
   paymentId: z.string().trim().optional(),
 });
 
+
+const draftJobObject = baseJobObject
+  .partial()
+  .extend({
+    location: z
+      .object({
+        city: z.string().trim().max(100).optional(),
+        state: z.string().trim().max(100).optional(),
+        country: z.string().trim().max(100).optional(),
+      })
+      .optional(),
+    aboutTheRole: z
+      .string()
+      .trim()
+      .max(5000, "About the role cannot exceed 5000 characters")
+      .optional(),
+    roleResponsibilities: z.array(z.string().trim()).optional(),
+    eligibility: z.array(z.string().trim()).optional(),
+    requirements: z.array(z.string().trim()).optional(),
+    skills: z.array(z.string().trim()).optional(),
+    applicationEndDate: z.coerce.date().nullable().optional(),
+  });
 
 /* -------------------------------------------------------------------------- */
 /*                               Create Schema                                */
@@ -354,8 +364,7 @@ export const createJobSchema = z.preprocess(
     return data;
   },
   z.discriminatedUnion("status", [
-    baseJobObject
-      .partial()
+    draftJobObject
       .extend({ status: z.literal(JOB_STATUS.DRAFT) })
       .passthrough(),
     baseJobObject.extend({ status: z.literal(JOB_STATUS.PUBLISHED) }).passthrough(),
@@ -380,23 +389,33 @@ export const createJobSchema = z.preprocess(
 /* -------------------------------------------------------------------------- */
 /*                               Update Schema                                */
 /* -------------------------------------------------------------------------- */
-export const updateJobSchema = baseJobObject
-    .partial()
-    .refine(
-      (data) => {
-        if (!data.package) return true;
+const partialUpdateJobSchema = baseJobObject.partial().passthrough();
+const draftUpdateJobSchema = draftJobObject.passthrough();
 
-        const { minCTC, maxCTC } = data.package;
-        if (minCTC == null || maxCTC == null) return true;
+export const updateJobSchema = z
+  .preprocess((data) => {
+    if (data && typeof data === "object" && typeof data.status === "string") {
+      return { ...data, status: data.status.trim().toUpperCase() };
+    }
+    return data;
+  }, z.union([
+    draftUpdateJobSchema.extend({ status: z.literal(JOB_STATUS.DRAFT) }),
+    partialUpdateJobSchema,
+  ]))
+  .refine(
+    (data) => {
+      if (!data.package) return true;
 
-        return minCTC <= maxCTC;
-      },
-      {
-        path : ["package", "minCTC"],
-        message: "Package minCTC cannot be greater than maxCTC",
-      }
-    )
-    .passthrough()
+      const { minCTC, maxCTC } = data.package;
+      if (minCTC == null || maxCTC == null) return true;
+
+      return minCTC <= maxCTC;
+    },
+    {
+      path: ["package", "minCTC"],
+      message: "Package minCTC cannot be greater than maxCTC",
+    }
+  );
 
 /* -------------------------------------------------------------------------- */
 /*                               Export Middleware                            */

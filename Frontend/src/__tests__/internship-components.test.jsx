@@ -243,6 +243,7 @@ describe("EnrollmentModal", () => {
   afterEach(() => {
     delete window.Razorpay;
     delete window.__paymentFailed;
+    localStorage.clear(); 
   });
 
   it("renders nothing when closed and handles Escape when open", () => {
@@ -279,6 +280,117 @@ describe("EnrollmentModal", () => {
     fireEvent.keyDown(window, { key: "Escape" });
 
     expect(onClose).toHaveBeenCalled();
+  });
+
+    it("pre-fills name and email from the logged-in candidate", () => {
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ name: "Shrot Sagar", email: "shrot@example.com" })
+    );
+
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue("Shrot Sagar");
+    expect(screen.getByPlaceholderText("you@example.com")).toHaveValue("shrot@example.com");
+  });
+
+  it("leaves name and email empty when nobody is logged in", () => {
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    expect(screen.getByPlaceholderText("Enter your full name")).toHaveValue("");
+    expect(screen.getByPlaceholderText("you@example.com")).toHaveValue("");
+  });
+
+  describe("admin-managed profiles", () => {
+    const programWithProfiles = {
+      ...paymentProgram,
+      profiles: [
+        {
+          profileName: "Cyber Security",
+          locationAndWorkmode: "Remote / Hybrid | Pan India",
+          description: "Hands-on SOC work.\n\nEligibility: B.Tech or BCA",
+        },
+        { profileName: "Cloud Engineering", locationAndWorkmode: "Remote | Bengaluru", description: "" },
+      ],
+    };
+
+    const choose = (name) =>
+      fireEvent.change(screen.getByDisplayValue(/choose an internship profile/i), {
+        target: { value: name },
+      });
+
+    it("lists the profiles the admin set up, and nothing hardcoded", () => {
+      renderEnrollmentModal({ isOpen: true, onClose: vi.fn(), programData: programWithProfiles });
+
+      expect(screen.getByRole("option", { name: "Cyber Security" })).toBeInTheDocument();
+      expect(screen.getByRole("option", { name: "Cloud Engineering" })).toBeInTheDocument();
+      expect(screen.queryByRole("option", { name: "HR & Talent Acquisition" })).not.toBeInTheDocument();
+    });
+
+    it("does not offer a profile the admin has set inactive", () => {
+      renderEnrollmentModal({
+        isOpen: true,
+        onClose: vi.fn(),
+        programData: {
+          ...programWithProfiles,
+          profiles: [
+            ...programWithProfiles.profiles,
+            { profileName: "Hidden Role", locationAndWorkmode: "Remote | Pan India", description: "", isActive: false },
+          ],
+        },
+      });
+
+      expect(screen.getByRole("option", { name: "Cyber Security" })).toBeInTheDocument();
+      expect(screen.queryByRole("option", { name: "Hidden Role" })).not.toBeInTheDocument();
+    });
+
+    it("shows the chosen profile's workmode, places and description", () => {
+      renderEnrollmentModal({ isOpen: true, onClose: vi.fn(), programData: programWithProfiles });
+
+      expect(screen.queryByText(/Hands-on SOC work/i)).not.toBeInTheDocument();
+
+      choose("Cyber Security");
+
+      expect(screen.getByText("Remote / Hybrid")).toBeInTheDocument();
+      expect(screen.getByText("Pan India")).toBeInTheDocument();
+      expect(screen.getByText(/Hands-on SOC work/i)).toBeInTheDocument();
+      expect(screen.getByText(/Eligibility: B.Tech or BCA/i)).toBeInTheDocument();
+    });
+
+    it("hides the profile choice when the admin has not added any profile", () => {
+      renderEnrollmentModal({ isOpen: true, onClose: vi.fn(), programData: { ...paymentProgram, profiles: [] } });
+
+      expect(screen.queryByLabelText(/^Profile/i)).not.toBeInTheDocument();
+      expect(screen.queryByDisplayValue(/choose an internship profile/i)).not.toBeInTheDocument();
+    });
+
+    it("sends the chosen profile and candidate type when the order is created", async () => {
+      loadRazorpay.mockResolvedValueOnce(false);
+      createInternshipProgramPaymentOrder.mockResolvedValueOnce({
+        data: { success: true, data: { id: "order_profile", amount: 1000, keyId: "rzp_test_123" } },
+      });
+
+      renderEnrollmentModal({ isOpen: true, onClose: vi.fn(), programData: programWithProfiles });
+
+      choose("Cloud Engineering");
+      fireEvent.change(screen.getByLabelText(/candidate type/i), { target: { value: "Fresher" } });
+      fireEvent.click(screen.getByRole("button", { name: /proceed to pay/i }));
+
+      await waitFor(() => {
+        expect(createInternshipProgramPaymentOrder).toHaveBeenCalledWith({
+          profile: "Cloud Engineering",
+          candidateType: "Fresher",
+        });
+      });
+    });
   });
 
   it("handles SDK load failure", async () => {

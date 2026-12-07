@@ -46,7 +46,7 @@ useEffect(() => {
         }
     };
 
-    fetchTicketStats();
+    void fetchTicketStats();
 }, []);
 
    useEffect(() => {
@@ -117,7 +117,7 @@ setTotalPages(pagination?.totalPages || 1);
         }
     };
 
-    fetchTickets();
+    void fetchTickets();
 }, [currentPage, itemsPerPage]);
     // Reset pagination when filter, search or itemsPerPage changes
     useEffect(() => {

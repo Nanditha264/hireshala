@@ -133,7 +133,7 @@ router.patch(
   validate(personalUpdateSchema),
   (req, res, next) => {
     req.params.section = "personal";
-    candidateController.updateSection(req, res, next);
+    void candidateController.updateSection(req, res, next);
   },
 );
 /**
@@ -169,7 +169,7 @@ router.patch(
   validate(academicsUpdateSchema),
   (req, res, next) => {
     req.params.section = "academics";
-    candidateController.updateSection(req, res, next);
+    void candidateController.updateSection(req, res, next);
   },
 );
 /**
@@ -208,7 +208,7 @@ router.patch(
   validate(experienceUpdateSchema),
   (req, res, next) => {
     req.params.section = "experience";
-    candidateController.updateSection(req, res, next);
+    void candidateController.updateSection(req, res, next);
   },
 );
 /**
@@ -303,7 +303,7 @@ router.patch(
   validate(preferencesUpdateSchema),
   (req, res, next) => {
     req.params.section = "preferences";
-    candidateController.updateSection(req, res, next);
+    void candidateController.updateSection(req, res, next);
   },
 );
 /**

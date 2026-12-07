@@ -8,6 +8,118 @@ const isValidToken = (token) => {
   return jwtPattern.test(token) && token.length < 10000;
 };
 
+const readUserUniqueId = (user, userIdFields, formatDerivedId) => {
+  if (!user) return "";
+
+  const parsed = JSON.parse(user);
+  if (parsed.uniqueId) return parsed.uniqueId;
+  for (const field of userIdFields) {
+    if (parsed[field]) return parsed[field];
+  }
+  if (parsed.id || parsed._id) {
+    return formatDerivedId(String(parsed.id || parsed._id));
+  }
+  return "";
+};
+
+const readSignupUniqueId = (signupInfoKey) => {
+  const signupInfo = localStorage.getItem(signupInfoKey);
+  if (!signupInfo) return "";
+  return JSON.parse(signupInfo).uniqueId || "";
+};
+
+const readTokenUniqueId = (token, formatDerivedId) => {
+  if (!token) return "";
+
+  const { payload } = tokenStorage.getPayload(token);
+  if (payload?.uniqueId) return payload.uniqueId;
+  if (payload?.sub || payload?.id) {
+    return formatDerivedId(String(payload.sub || payload.id));
+  }
+  return "";
+};
+
+const getUniqueId = ({
+  storageKey,
+  userIdFields,
+  signupInfoKey,
+  formatDerivedId,
+  fallback,
+  errorMessage,
+}) => {
+  try {
+    const explicit = localStorage.getItem(storageKey);
+    if (explicit) return explicit;
+
+    const userUniqueId = readUserUniqueId(
+      localStorage.getItem("user"),
+      userIdFields,
+      formatDerivedId
+    );
+    if (userUniqueId) return userUniqueId;
+
+    const signupUniqueId = readSignupUniqueId(signupInfoKey);
+    if (signupUniqueId) return signupUniqueId;
+
+    const tokenUniqueId = readTokenUniqueId(
+      localStorage.getItem("token"),
+      formatDerivedId
+    );
+    return tokenUniqueId || fallback;
+  } catch (error) {
+    console.error(errorMessage, error);
+    return fallback;
+  }
+};
+
+const getCandidateFullNamePart = (name, part) =>
+  part === "first"
+    ? name.split(" ")[0]
+    : name.split(" ").slice(1).join(" ");
+
+const getCandidateNamePart = ({
+  signupField,
+  storageKey,
+  userField,
+  tokenField,
+  fullNamePart,
+  errorMessage,
+}) => {
+  try {
+    const signupInfo = localStorage.getItem("candidate-signup-info");
+    if (signupInfo) {
+      const parsed = JSON.parse(signupInfo);
+      if (parsed[signupField]) return parsed[signupField];
+    }
+
+    const storedName = localStorage.getItem(storageKey);
+    if (storedName) return storedName;
+
+    const user = localStorage.getItem("user");
+    if (user) {
+      const parsedUser = JSON.parse(user);
+      if (parsedUser[userField]) return parsedUser[userField];
+      if (parsedUser.name) {
+        return getCandidateFullNamePart(parsedUser.name, fullNamePart);
+      }
+    }
+
+    const token = localStorage.getItem("token");
+    if (token) {
+      const { payload } = tokenStorage.getPayload(token);
+      if (payload?.[tokenField]) return payload[tokenField];
+      if (payload?.name) {
+        return getCandidateFullNamePart(payload.name, fullNamePart);
+      }
+    }
+
+    return "";
+  } catch (error) {
+    console.error(errorMessage, error);
+    return "";
+  }
+};
+
 const tokenStorage = {
   setToken: (token) => {
     if (token && isValidToken(token)) {
@@ -74,38 +186,15 @@ const tokenStorage = {
   },
 
   // Get candidate firstName from localStorage
-  getCandidateFirstName: () => {
-    try {
-      const signupInfo = localStorage.getItem("candidate-signup-info");
-      if (signupInfo) {
-        const parsed = JSON.parse(signupInfo);
-        if (parsed.firstName) return parsed.firstName;
-      }
-      const firstName = localStorage.getItem("candidate-firstName");
-      if (firstName) return firstName;
-
-      const user = localStorage.getItem("user");
-      if (user) {
-        const parsedUser = JSON.parse(user);
-        if (parsedUser.firstName) return parsedUser.firstName;
-        if (parsedUser.name) return parsedUser.name.split(" ")[0];
-      }
-
-      const token = localStorage.getItem("token");
-      if (token) {
-        const { payload } = tokenStorage.getPayload(token);
-        if (payload) {
-          if (payload.firstName) return payload.firstName;
-          if (payload.name) return payload.name.split(" ")[0];
-        }
-      }
-
-      return "";
-    } catch (err) {
-      console.error("Failed to get candidate firstName:", err);
-      return "";
-    }
-  },
+  getCandidateFirstName: () =>
+    getCandidateNamePart({
+      signupField: "firstName",
+      storageKey: "candidate-firstName",
+      userField: "firstName",
+      tokenField: "firstName",
+      fullNamePart: "first",
+      errorMessage: "Failed to get candidate firstName:",
+    }),
 
   // Store candidate lastName from API response
   setCandidateLastName: (lastName) => {
@@ -119,39 +208,15 @@ const tokenStorage = {
   },
 
   // Get candidate lastName from localStorage
-  getCandidateLastName: () => {
-    try {
-      const signupInfo = localStorage.getItem("candidate-signup-info");
-      if (signupInfo) {
-        const parsed = JSON.parse(signupInfo);
-        if (parsed.lastName) return parsed.lastName;
-      }
-      const lastName = localStorage.getItem("candidate-lastName");
-      if (lastName) return lastName;
-
-      const user = localStorage.getItem("user");
-      if (user) {
-        const parsedUser = JSON.parse(user);
-        if (parsedUser.lastName) return parsedUser.lastName;
-        if (parsedUser.name)
-          return parsedUser.name.split(" ").slice(1).join(" ");
-      }
-
-      const token = localStorage.getItem("token");
-      if (token) {
-        const { payload } = tokenStorage.getPayload(token);
-        if (payload) {
-          if (payload.lastName) return payload.lastName;
-          if (payload.name) return payload.name.split(" ").slice(1).join(" ");
-        }
-      }
-
-      return "";
-    } catch (err) {
-      console.error("Failed to get candidate lastName:", err);
-      return "";
-    }
-  },
+  getCandidateLastName: () =>
+    getCandidateNamePart({
+      signupField: "lastName",
+      storageKey: "candidate-lastName",
+      userField: "lastName",
+      tokenField: "lastName",
+      fullNamePart: "last",
+      errorMessage: "Failed to get candidate lastName:",
+    }),
 
   // Store candidate signup info (firstName, lastName and email)
   setCandidateSignupInfo: (firstName, lastName, email) => {
@@ -205,7 +270,7 @@ const tokenStorage = {
       const token = localStorage.getItem("token");
       if (token) {
         const { payload } = tokenStorage.getPayload(token);
-        if (payload && payload.email) return payload.email;
+        if (payload?.email) return payload.email;
       }
       return "";
     } catch (err) {
@@ -255,46 +320,15 @@ const tokenStorage = {
     }
   },
 
-  // Get candidate uniqueId from storage or user object with fallback
-  getCandidateUniqueId: () => {
-    try {
-      const explicit = localStorage.getItem("candidate-unique-id");
-      if (explicit) return explicit;
-
-      const user = localStorage.getItem("user");
-      if (user) {
-        const parsed = JSON.parse(user);
-        if (parsed.uniqueId) return parsed.uniqueId;
-        if (parsed.studentId) return parsed.studentId;
-        if (parsed.candidateId) return parsed.candidateId;
-        if (parsed.id || parsed._id) {
-          const rawId = String(parsed.id || parsed._id);
-          return `HRS${rawId.slice(-5).toUpperCase()}`;
-        }
-      }
-
-      const signupInfo = localStorage.getItem("candidate-signup-info");
-      if (signupInfo) {
-        const parsed = JSON.parse(signupInfo);
-        if (parsed.uniqueId) return parsed.uniqueId;
-      }
-
-      const token = localStorage.getItem("token");
-      if (token) {
-        const { payload } = tokenStorage.getPayload(token);
-        if (payload?.uniqueId) return payload.uniqueId;
-        if (payload?.sub || payload?.id) {
-          const rawId = String(payload.sub || payload.id);
-          return `HRS${rawId.slice(-5).toUpperCase()}`;
-        }
-      }
-
-      return "HRS00123";
-    } catch (err) {
-      console.error("Failed to get candidate uniqueId:", err);
-      return "HRS00123";
-    }
-  },
+  getCandidateUniqueId: () =>
+    getUniqueId({
+      storageKey: "candidate-unique-id",
+      userIdFields: ["studentId", "candidateId"],
+      signupInfoKey: "candidate-signup-info",
+      formatDerivedId: (id) => `HRS${id.slice(-5).toUpperCase()}`,
+      fallback: "",
+      errorMessage: "Failed to get candidate uniqueId:",
+    }),
 
   // ========== RECRUITER METHODS ==========
 
@@ -424,45 +458,15 @@ const tokenStorage = {
     }
   },
 
-  // Get recruiter uniqueId from storage or user object with fallback
-  getRecruiterUniqueId: () => {
-    try {
-      const explicit = localStorage.getItem("recruiter-unique-id");
-      if (explicit) return explicit;
-
-      const user = localStorage.getItem("user");
-      if (user) {
-        const parsed = JSON.parse(user);
-        if (parsed.uniqueId) return parsed.uniqueId;
-        if (parsed.recruiterId) return parsed.recruiterId;
-        if (parsed.id || parsed._id) {
-          const rawId = String(parsed.id || parsed._id);
-          return `HSR-${rawId.slice(-3).toUpperCase()}`;
-        }
-      }
-
-      const signupInfo = localStorage.getItem("recruiter-signup-info");
-      if (signupInfo) {
-        const parsed = JSON.parse(signupInfo);
-        if (parsed.uniqueId) return parsed.uniqueId;
-      }
-
-      const token = localStorage.getItem("token");
-      if (token) {
-        const { payload } = tokenStorage.getPayload(token);
-        if (payload?.uniqueId) return payload.uniqueId;
-        if (payload?.sub || payload?.id) {
-          const rawId = String(payload.sub || payload.id);
-          return `HSR-${rawId.slice(-3).toUpperCase()}`;
-        }
-      }
-
-      return "HSR-001";
-    } catch (err) {
-      console.error("Failed to get recruiter uniqueId:", err);
-      return "HSR-001";
-    }
-  },
+  getRecruiterUniqueId: () =>
+    getUniqueId({
+      storageKey: "recruiter-unique-id",
+      userIdFields: ["recruiterId"],
+      signupInfoKey: "recruiter-signup-info",
+      formatDerivedId: (id) => `HSR-${id.slice(-3).toUpperCase()}`,
+      fallback: "HSR-001",
+      errorMessage: "Failed to get recruiter uniqueId:",
+    }),
 };
 
 export { tokenStorage };

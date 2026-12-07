@@ -57,7 +57,7 @@ const run = async () => {
         role: "recruiter",
         provider: "LOCAL",
       });
-      recruiter = await Recruiter.create({
+      recruiter = await Recruiter.createWithRecruiterUniqueId({
         userId: recruiterUser._id,
         firstName: "Recruiter",
         lastName: "Seeder",
@@ -79,7 +79,7 @@ const run = async () => {
 
     logger.info("Seeding students & enrollments...");
     for (const student of studentMockData) {
-      const user = await User.create({
+      const user = await User.createStudentAccount({
         email: student.email,
         password: "Password123",
         role: "student",
@@ -113,4 +113,4 @@ const run = async () => {
   }
 };
 
-run();
+void run();

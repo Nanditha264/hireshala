@@ -16,13 +16,17 @@ function AdminModalComponent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150 font-['Inter',sans-serif]"
-      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-150 font-['Inter',sans-serif]"
     >
-      <div
-        className={`bg-white rounded-2xl shadow-xl border border-slate-100 w-full ${maxWidth} overflow-hidden max-h-[90vh] flex flex-col ${className}`}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs cursor-default"
+      />
+      <div className={`relative z-10 bg-white rounded-2xl shadow-xl border border-slate-100 w-full ${maxWidth} overflow-hidden max-h-[90vh] flex flex-col ${className}`}>
         {/* Modal Header */}
         <div className="p-5 pb-4 flex items-start justify-between border-b border-slate-100">
           <div className="flex items-start gap-3">

@@ -43,6 +43,21 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       return;
     }
 
+    if (!/^\d{10}$/.test(formData.mobile.trim())) {
+      setError("Contact number must be a valid 10-digit number.");
+      return;
+    }
+
+    const postingLimitNum = Number(formData.jobPostingLimit);
+    if (
+      !Number.isInteger(postingLimitNum) ||
+      postingLimitNum < 1 ||
+      postingLimitNum > 9999
+    ) {
+      setError("Job posting limit must be a whole number between 1 and 9999.");
+      return;
+    }
+
     if (!formData.portalExpiry) {
   setError("Please select a portal expiry date.");
   return;
@@ -258,11 +273,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
               </label>
               <input
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 required
                 value={formData.mobile}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, mobile: e.target.value }))
-                }
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  setFormData((p) => ({ ...p, mobile: digits }));
+                }}
                 placeholder="Enter mobile number"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
@@ -293,16 +311,18 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                 Job Posting Limit <span className="text-rose-500">*</span>
               </label>
               <input
-                type="number"
-                min="1"
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
                 required
                 value={formData.jobPostingLimit}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
                   setFormData((p) => ({
                     ...p,
-                    jobPostingLimit: e.target.value,
-                  }))
-                }
+                    jobPostingLimit: digits,
+                  }));
+                }}
                 placeholder="e.g. 25 job posts"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />

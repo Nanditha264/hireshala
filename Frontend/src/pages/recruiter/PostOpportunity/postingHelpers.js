@@ -296,3 +296,30 @@ export const formatDeadlineDate = (deadlineVal) => {
     return String(deadlineVal).split("T")[0];
   }
 };
+
+const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i;
+
+export const isObjectIdString = (val) =>
+  typeof val === "string" && OBJECT_ID_PATTERN.test(val.trim());
+
+/**
+ * Resolves the MongoDB ObjectId for a job response/record without picking custom jobId codes like "HSPJ64".
+ */
+export const resolveJobObjectId = (editingJobId, rawData = {}) => {
+  const candidates = [
+    editingJobId,
+    rawData?.jobObjectId,
+    rawData?._id,
+    rawData?.id,
+    rawData?.job?._id,
+    rawData?.job?.id,
+  ];
+  const objectIdMatch = candidates.find(isObjectIdString);
+  if (objectIdMatch) {
+    return objectIdMatch.trim();
+  }
+  if (isObjectIdString(rawData?.jobId)) {
+    return rawData.jobId.trim();
+  }
+  return candidates.find((val) => typeof val === "string" && val.trim() !== "")?.trim() || null;
+};

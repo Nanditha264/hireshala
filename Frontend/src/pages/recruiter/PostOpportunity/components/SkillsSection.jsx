@@ -55,7 +55,7 @@ const SkillsSection = ({
     <div className="w-full">
       {/* Top Header with count & clear action */}
       <div className="flex items-center justify-between mb-1.5">
-        <label className="block text-xs font-semibold text-slate-700 select-none">
+        <label htmlFor="required-skills-input" className="block text-xs font-semibold text-slate-700 select-none">
           Required Skills <span className="text-red-500">*</span>
         </label>
         <div className="flex items-center gap-2">
@@ -97,6 +97,7 @@ const SkillsSection = ({
         {/* Input Field + Add Action */}
         <div className="flex items-center gap-2 flex-1 min-w-[180px]">
           <input
+            id="required-skills-input"
             type="text"
             value={skillInput}
             onChange={(e) => setSkillInput(e.target.value)}

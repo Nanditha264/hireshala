@@ -34,7 +34,11 @@ import {
   createRecruiterPaymentOrder,
   verifyRecruiterPayment,
 } from "../../../services/recuriter/recruiter-payment";
-import { createInternship, updateInternship } from '../../../services/recuriter/recruiter-internship';
+import {
+  createInternship,
+  getRecruiterPostedInternshipById,
+  updateInternship,
+} from '../../../services/recuriter/recruiter-internship';
 import toast from 'react-hot-toast';
 import usePostingQuota from '../../../hooks/usePostingQuota';
 import {
@@ -43,8 +47,7 @@ import {
   RECOMMENDED_SKILLS,
   safeParse,
   parseLocationString,
-  cleanItemStr,
-  joinArr,
+  cleanSingleText,
   formatDeadlineDate,
   INDIAN_CITIES,
 } from './postingHelpers';
@@ -122,15 +125,26 @@ const getInitialFormData = (editItem) => {
   const deadlineVal = editItem.applicationDeadline || editItem.applicationEndDate || editItem.deadline;
   const formattedDeadline = formatDeadlineDate(deadlineVal);
 
+  const rolesRespRaw = editItem.rolesAndResponsibilities ?? editItem.roleResponsibilities ?? '';
+  const rolesRespVal = Array.isArray(rolesRespRaw) ? rolesRespRaw.join('\n') : String(rolesRespRaw || '');
+  const eligRaw = editItem.eligibility ?? editItem.requirements ?? '';
+  const eligVal = Array.isArray(eligRaw) ? eligRaw.join('\n') : String(eligRaw || '');
+
   const formData = {
     title: editItem.title || '',
-    openings: (editItem.numberOfOpenings ?? editItem.openings ?? '').toString(),
+    openings:
+      editItem.numberOfOpenings != null && editItem.numberOfOpenings > 0
+        ? String(editItem.numberOfOpenings)
+        : editItem.openings != null
+        ? String(editItem.openings)
+        : '',
     duration: editItem.internshipDuration || editItem.duration || '',
     location: parseLocationString(editItem.location),
     deadline: formattedDeadline,
-    aboutRole: editItem.aboutTheRole || editItem.aboutRole || editItem.description || '',
-    rolesResp: joinArr(editItem.rolesAndResponsibilities, editItem.roleResponsibilities),
-    eligibility: joinArr(editItem.eligibility, editItem.requirements || ''),
+    aboutRole: editItem.aboutRole || editItem.aboutTheRole || editItem.description || '',
+    rolesResp: rolesRespVal,
+    eligibility: eligVal,
+    additionalBenefits: editItem.additionalPerks || editItem.additionalEmployeeBenefits || '',
     additionalInfo: editItem.additionalInfo || '',
     contactEmail: editItem.contactEmail || editItem.applicationContactEmail || '',
     applicationInstructions: editItem.applicationInstructions || '',
@@ -140,6 +154,7 @@ const getInitialFormData = (editItem) => {
   };
 
   return {
+    editingInternshipId: editItem._id || editItem.id || null,
     formData,
     workMode: wMode,
     department: editItem.department || '',
@@ -150,6 +165,7 @@ const getInitialFormData = (editItem) => {
 
 const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'free') => {
   const { formData, workMode, department, skills, perks } = stateData;
+  const isDraft = statusType === 'DRAFT';
   let mode = 'REMOTE';
   if (workMode === 'On-site' || workMode === 'ONSITE') mode = 'ONSITE';
   else if (workMode === 'Hybrid' || workMode === 'HYBRID') mode = 'HYBRID';
@@ -159,22 +175,29 @@ const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'fre
   const stipendMin = formData.internshipType === 'Unpaid' ? 0 : Number(formData.stipendMin) || 0;
   const stipendMax = formData.internshipType === 'Unpaid' ? 0 : Number(formData.stipendMax) || stipendMin || 0;
 
+  const cleanedAboutRole = cleanSingleText(formData.aboutRole);
+  const cleanedRolesResp = cleanSingleText(formData.rolesResp);
+  const trimmedElig = formData.eligibility.trim();
+
   return {
     title: formData.title.trim() || 'Internship Opportunity',
     workMode: mode,
     numberOfOpenings: Math.max(1, Number(formData.openings) || 1),
-    internshipDuration: formData.duration || '3 Months',
-    department: department || 'Engineering',
-    category: department || 'Engineering',
-    location: formData.location.trim() || 'India',
+    internshipDuration: formData.duration || (isDraft ? '' : '3 Months'),
+    department: department || (isDraft ? '' : 'Engineering'),
+    category: department || (isDraft ? '' : 'Engineering'),
+    location: formData.location.trim() || (isDraft ? '' : 'India'),
     applicationDeadline: formData.deadline
       ? new Date(formData.deadline).toISOString()
+      : isDraft
+      ? null
       : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    aboutRole: formData.aboutRole.trim() || 'Join our team as an intern to build scalable products.',
-    rolesAndResponsibilities: formData.rolesResp.trim() || 'Design, develop, and maintain components.',
-    requirements: formData.eligibility.trim() || 'Pursuing or completed a Bachelor degree in related field.',
-    eligibility: formData.eligibility.trim() || 'Open to all eligible candidates.',
+    aboutRole: isDraft ? cleanedAboutRole : (cleanedAboutRole || 'Join our team as an intern to build scalable products.'),
+    rolesAndResponsibilities: isDraft ? cleanedRolesResp : (cleanedRolesResp || 'Design, develop, and maintain components.'),
+    requirements: isDraft ? trimmedElig : (trimmedElig || 'Pursuing or completed a Bachelor degree in related field.'),
+    eligibility: isDraft ? trimmedElig : (trimmedElig || 'Open to all eligible candidates.'),
     additionalInfo: formData.additionalInfo.trim(),
+    additionalPerks: (formData.additionalBenefits || '').trim(),
     applicationInstructions: formData.applicationInstructions.trim(),
     contactEmail: formData.contactEmail?.trim() || (() => {
       try {
@@ -184,7 +207,7 @@ const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'fre
         return '';
       }
     })(),
-    skills: skills.length > 0 ? skills : ['Communication', 'Teamwork'],
+    skills: isDraft ? skills : (skills.length > 0 ? skills : ['Communication', 'Teamwork']),
     internshipType: formData.internshipType || 'Paid',
     stipend: {
       min: stipendMin,
@@ -197,9 +220,9 @@ const buildPayload = (stateData, statusType = 'UNDER_REVIEW', postingPlan = 'fre
   };
 };
 
-const saveInternshipOpportunity = async (editItem, isEditing, payload) => {
-  if (isEditing) {
-    return await updateInternship(editItem._id || editItem.id, payload);
+const saveInternshipOpportunity = async (targetInternshipId, payload) => {
+  if (targetInternshipId) {
+    return await updateInternship(targetInternshipId, payload);
   }
   return await createInternship(payload);
 };
@@ -212,7 +235,10 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
     ? (location.pathname.startsWith('/premium-hr-recruiter') ? '/premium-hr-recruiter' : '/recruiter-manage-hiring')
     : '/recruiter';
   const editItem = location.state?.editItem || null;
-  const isEditing = Boolean(editItem);
+  const editIdFromQuery = new URLSearchParams(location.search || '').get('edit');
+  const [editingInternshipId, setEditingInternshipId] = useState(
+    editItem?._id || editItem?.id || editIdFromQuery || null
+  );
   const postingQuota = usePostingQuota();
 
   const [activeTab, setActiveTab] = useState('internship');
@@ -234,6 +260,7 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
     aboutRole: '',
     rolesResp: '',
     eligibility: '',
+    additionalBenefits: '',
     additionalInfo: '',
     contactEmail: '',
     applicationInstructions: '',
@@ -257,22 +284,21 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
 
   const canEditListing = (item) => {
     const statusStr = String(item?.status || item?.rawStatus || "").toUpperCase().replace(/[-_]/g, " ");
-    return !statusStr || ["DRAFT", "REJECT", "REJECTED"].includes(statusStr);
+    return !statusStr || ["DRAFT", "REJECT", "REJECTED", "PENDING PAYMENT"].includes(statusStr);
   };
 
   // Populate form if editing
   useEffect(() => {
-    if (editItem && !canEditListing(editItem)) {
-      toast.error("Only draft or rejected listings can be edited.");
-      void navigate(isManagedHiring ? `${basePath}/internships` : "/recruiter/internships", { replace: true });
-      return;
-    }
-    const planValue = editItem?.postingPlan || editItem?.plan;
-    if (planValue) {
-      setPostingPlan(planValue.toLowerCase());
-    }
-    const initialData = getInitialFormData(editItem);
-    if (initialData) {
+    const applyInternshipData = (sourceItem) => {
+      const planValue = sourceItem?.postingPlan || sourceItem?.plan;
+      if (planValue) {
+        const p = String(planValue).toLowerCase();
+        setPostingPlan(p === 'premium' || p === 'starter' ? 'premium' : 'free');
+      }
+      const initialData = getInitialFormData(sourceItem);
+      if (!initialData) return;
+
+      setEditingInternshipId(initialData.editingInternshipId);
       setFormData(initialData.formData);
       setWorkMode(initialData.workMode);
       setDepartment(initialData.department);
@@ -287,14 +313,43 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
         setIsOtherDuration(false);
         setCustomDuration('');
       }
+    };
+
+    if (editItem && !canEditListing(editItem)) {
+      toast.error("Only draft or rejected listings can be edited.");
+      void navigate(isManagedHiring ? `${basePath}/internships` : "/recruiter/internships", { replace: true });
+      return;
     }
+
+    if (editItem) {
+      applyInternshipData(editItem);
+    }
+
     if (location.state?.plan) {
       const p = String(location.state.plan).toLowerCase();
       if (p === 'starter' || p === 'premium' || p === 'paid') {
         setPostingPlan('premium');
       }
     }
-  }, [editItem, location.state, navigate]);
+
+    const targetId = editItem?._id || editItem?.id || editIdFromQuery;
+    let isActive = true;
+    if (targetId) {
+      Promise.resolve(getRecruiterPostedInternshipById(targetId))
+        .then((res) => {
+          if (!isActive || !res?.success) return;
+          const fetched = res.data?.data || res.data;
+          if (!fetched || typeof fetched !== 'object') return;
+          if (!canEditListing(fetched)) return;
+          applyInternshipData(fetched);
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      isActive = false;
+    };
+  }, [editItem, editIdFromQuery, location.state, navigate, isManagedHiring, basePath]);
 
   // Handlers
   const handleInputChange = (field, value) => {
@@ -375,12 +430,20 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
   };
 
   const handleSaveDraft = async () => {
+    if (formData.title.trim().length < 3) {
+      toast.error('Please enter an Internship Title (at least 3 characters) to save a draft.');
+      return;
+    }
     if (isSavingDraft || submitting) return;
     setIsSavingDraft(true);
     const payload = formatPayload('DRAFT');
     try {
-      const res = await saveInternshipOpportunity(editItem, isEditing, payload);
+      const res = await saveInternshipOpportunity(editingInternshipId, payload);
       if (res.success) {
+        const createdId = res.data?.data?._id || res.data?._id;
+        if (createdId && !editingInternshipId) {
+          setEditingInternshipId(createdId);
+        }
         toast.success('Internship draft saved successfully!');
         navigate(isManagedHiring ? `${basePath}/internships` : '/recruiter/internships');
       } else {
@@ -410,11 +473,11 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
       toast.error('Number of Openings must be at least 1.');
       return false;
     }
-    if (!formData.aboutRole.trim()) {
+    if (!cleanSingleText(formData.aboutRole)) {
       toast.error('Please provide information in "About the Internship".');
       return false;
     }
-    if (!formData.rolesResp.trim()) {
+    if (!cleanSingleText(formData.rolesResp)) {
       toast.error('Please list "Roles & Responsibilities".');
       return false;
     }
@@ -516,6 +579,14 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
       },
     });
 
+    razorpay.on('payment.failed', (failureResponse) => {
+      setSubmitting(false);
+      toast.error(
+        failureResponse?.error?.description ||
+          'Payment failed. Your internship has not been published. Please try again.'
+      );
+    });
+
     razorpay.open();
   };
 
@@ -537,12 +608,12 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
       'UNDER_REVIEW',
       'free'
     );
-    const res = await saveInternshipOpportunity(editItem, isEditing, payload);
+    const res = await saveInternshipOpportunity(editingInternshipId, payload);
     if (res.success) {
       setIsPlanModalOpen(false);
       setIsModalOpen(true);
     } else {
-      const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
+      const errFallback = editingInternshipId ? 'Failed to update internship.' : 'Failed to post internship.';
       toast.error(res.message || errFallback);
     }
     setSubmitting(false);
@@ -554,22 +625,26 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
       'PENDING_PAYMENT',
       'premium'
     );
-    const res = await saveInternshipOpportunity(editItem, isEditing, payload);
+    const res = await saveInternshipOpportunity(editingInternshipId, payload);
 
     if (!res.success) {
-      const errFallback = isEditing ? 'Failed to update internship.' : 'Failed to post internship.';
+      const errFallback = editingInternshipId ? 'Failed to update internship.' : 'Failed to post internship.';
       toast.error(res.message || errFallback);
       setSubmitting(false);
       return;
     }
 
     const rawData = res.data?.data || res.data || {};
-    const targetInternshipId = (editItem && (editItem._id || editItem.id)) || rawData._id || rawData.id;
+    const targetInternshipId = editingInternshipId || rawData._id || rawData.id || rawData.internshipId;
 
     if (!targetInternshipId) {
       toast.error('Could not obtain internship reference for payment.');
       setSubmitting(false);
       return;
+    }
+
+    if (!editingInternshipId) {
+      setEditingInternshipId(targetInternshipId);
     }
 
     await executePaidInternshipCheckout(targetInternshipId);
@@ -685,7 +760,6 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
                           }}
                           className="w-full h-10 bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl px-3.5 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200"
                           required
-                          autoFocus
                         />
                       </div>
                     )}
@@ -966,7 +1040,7 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
               <div className="space-y-5">
                 {/* Perks & Benefits Checkboxes */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-2.5 select-none">Perks & Benefits</label>
+                  <p className="block text-xs font-semibold text-slate-700 mb-2.5 select-none">Perks & Benefits</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-3 gap-x-6">
                     {INTERNSHIP_PERKS.map((item) => {
                       const isChecked = Boolean(perks[item.key]);
@@ -987,6 +1061,25 @@ export default function PostInternship({ isManagedHiring: isManagedProp } = {}) 
                         </label>
                       );
                     })}
+                  </div>
+                </div>
+
+                {/* Additional Employee Benefits */}
+                <div>
+                  <label htmlFor="additionalBenefits" className="block text-xs font-semibold text-slate-700 mb-1 select-none">
+                    Additional Employee Benefits
+                  </label>
+                  <textarea
+                    id="additionalBenefits"
+                    rows={3}
+                    value={formData.additionalBenefits}
+                    maxLength={1000}
+                    onChange={(e) => handleInputChange('additionalBenefits', e.target.value)}
+                    placeholder="Describe additional benefits, travel allowance, bonuses, or perks you can provide..."
+                    className="w-full bg-white border border-[#D1D5DB] hover:border-[#9CA3AF] focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 rounded-xl p-3 text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 resize-none"
+                  />
+                  <div className="text-[11px] text-slate-400 mt-1">
+                    <span>{formData.additionalBenefits.length}/1000 characters</span>
                   </div>
                 </div>
               </div>

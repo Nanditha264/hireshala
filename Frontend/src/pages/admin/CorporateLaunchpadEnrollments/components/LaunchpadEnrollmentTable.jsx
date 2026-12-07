@@ -71,7 +71,7 @@ export const LaunchpadTableRow = memo(function LaunchpadTableRow({
   const totalFee = student.totalFee ?? student.fee ?? 120000;
   const totalPaid =
     student.totalPaid ??
-    (parseInt(String(student.paidAmount || "").replace(/[^0-9]/g, ""), 10) || 1000);
+    (Number.parseInt(String(student.paidAmount || "").replace(/[^0-9]/g, ""), 10) || 1000);
   const remainingDue =
     student.remainingDue ?? Math.max(0, totalFee - totalPaid);
   const lastOfflinePayment = student.lastOfflinePayment || null;

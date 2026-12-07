@@ -105,7 +105,12 @@ export default function CompanyDetailsViewModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 overflow-y-auto font-['Inter',sans-serif]">
-      <div className="fixed inset-0 cursor-default" onClick={onClose} />
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="fixed inset-0 cursor-default"
+        onClick={onClose}
+      />
 
       <div className="relative z-10 w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
         {/* HIDDEN FILE INPUT */}
@@ -262,10 +267,14 @@ export default function CompanyDetailsViewModal({
               {/* EDIT FIELDS */}
               <div className="grid grid-cols-2 gap-3 bg-slate-50/80 p-4 rounded-xl border border-slate-100">
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
+                  <label
+                    htmlFor="view-company-name"
+                    className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider"
+                  >
                     Company Name
                   </label>
                   <input
+                    id="view-company-name"
                     type="text"
                     value={formData.companyName}
                     onChange={(e) =>
@@ -280,10 +289,14 @@ export default function CompanyDetailsViewModal({
                 </div>
 
                 <div className="col-span-2 sm:col-span-1">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
+                  <label
+                    htmlFor="view-company-type"
+                    className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider"
+                  >
                     Company Type
                   </label>
                   <input
+                    id="view-company-type"
                     type="text"
                     value={formData.companyType}
                     onChange={(e) =>
@@ -298,10 +311,14 @@ export default function CompanyDetailsViewModal({
                 </div>
 
                 <div className="col-span-2">
-                  <label className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider">
+                  <label
+                    htmlFor="view-company-website"
+                    className="text-[10px] font-bold text-slate-400 block uppercase mb-1 tracking-wider"
+                  >
                     Website URL
                   </label>
                   <input
+                    id="view-company-website"
                     type="text"
                     value={formData.website}
                     onChange={(e) =>

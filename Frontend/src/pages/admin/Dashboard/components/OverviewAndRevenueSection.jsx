@@ -1,504 +1,578 @@
-import { memo, useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { Award } from "lucide-react";
+import { memo, useMemo, useState } from "react";
 import {
-  SectionHeader,
   KpiCard,
-  ProgressBar,
   DashboardCard,
-  DashboardDataTable,
+  SimpleKpiGrid,
 } from "./DashboardPrimitives";
 import {
-  PLATFORM_OVERVIEW_CARDS,
-  REVENUE_KPI_CARDS,
-  REVENUE_GROWTH_SERIES,
-  SERVICE_DONUT_SLICES,
-  SERVICE_REVENUE_BREAKDOWN,
-  MANAGED_HIRING_KPI_CARDS,
-  INTERVIEW_STATUS_METRICS,
-  HR_PERFORMANCE_RANKINGS,
+  buildModelMonthOptions,
+  createEmptyModelWiseCards,
+  createEmptyOverviewCards,
+  createEmptyRevenueAnalysis,
 } from "../data/masterDashboardData";
 
-const CHART_WIDTH = 560;
-const CHART_HEIGHT = 190;
-const PAD_X = 36;
-const PAD_TOP = 16;
-const PAD_BOTTOM = 28;
-const PLOT_W = CHART_WIDTH - PAD_X * 2;
-const PLOT_H = CHART_HEIGHT - PAD_TOP - PAD_BOTTOM;
-const MAX_VAL = 160;
+function MiniModelChart({ chart }) {
+  if (!chart) return null;
 
-const toChartPoints = (key) =>
-  REVENUE_GROWTH_SERIES.map((item, idx) => ({
-    x: PAD_X + (idx / (REVENUE_GROWTH_SERIES.length - 1)) * PLOT_W,
-    y: PAD_TOP + PLOT_H - (item[key] / MAX_VAL) * PLOT_H,
-    value: item[key],
-    month: item.month,
-  }));
+  if (chart.type === "donut") {
+    const r = 18;
+    const c = 2 * Math.PI * r;
+    const activeDash = ((chart.percent ?? 0) / 100) * c;
 
-const toPolylinePath = (pts) =>
-  pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+    return (
+      <div className="mt-auto pt-3">
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[10.5px] font-semibold text-slate-700 leading-snug">
+              {chart.title}
+            </span>
+            {chart.rightText && (
+              <span className="text-[10.5px] font-bold text-amber-600 text-right leading-snug shrink-0">
+                {chart.rightText}
+              </span>
+            )}
+          </div>
 
-const SERVICE_REVENUE_COLUMNS = [
-  { key: "service", label: "Service", cellClassName: "font-semibold text-slate-800" },
-  { key: "payments", label: "Successful Payments", cellClassName: "text-slate-600" },
-  { key: "revenue", label: "Revenue", cellClassName: "font-semibold text-slate-800" },
-  {
-    key: "share",
-    label: "Share",
-    headerClassName: "text-right sm:text-left",
-    cellClassName: "text-slate-600 text-right sm:text-left",
-  },
-];
-
-const MEDAL_TONES = {
-  gold: "text-amber-500",
-  silver: "text-slate-400",
-  bronze: "text-orange-500",
-};
-
-const HR_RANKING_COLUMNS = [
-  {
-    key: "rank",
-    label: "Rank",
-    cellClassName: "font-semibold text-slate-600",
-    render: (hr) => (
-      <span className="inline-flex items-center gap-1">
-        {hr.medal && <Award size={14} className={MEDAL_TONES[hr.medal]} />}
-        <span>{hr.rank}</span>
-      </span>
-    ),
-  },
-  {
-    key: "employee",
-    label: "HR Employee",
-    render: (hr) => (
-      <div>
-        <div className="font-semibold text-slate-800">{hr.name}</div>
-        <div className="text-[11px] text-slate-400">{hr.code}</div>
-      </div>
-    ),
-  },
-  { key: "today", label: "Today", cellClassName: "text-slate-700 font-medium" },
-  { key: "monthlyApps", label: "Monthly Applications", cellClassName: "text-slate-800 font-semibold" },
-  { key: "interviewsDone", label: "Interviews Done", cellClassName: "text-slate-700" },
-  { key: "pending", label: "Pending", cellClassName: "text-slate-700" },
-  { key: "target", label: "Target", cellClassName: "text-slate-700" },
-  {
-    key: "progress",
-    label: "Progress",
-    headerClassName: "w-40",
-    render: (hr) => (
-      <div className="flex items-center gap-2.5">
-        <span className="text-[11px] font-semibold text-slate-700 w-8 shrink-0">
-          {hr.progress}%
-        </span>
-        <ProgressBar percent={hr.progress} color="#1D63ED" height="h-1.5" />
-      </div>
-    ),
-  },
-];
-
-const RevenueGrowthChart = memo(function RevenueGrowthChart() {
-  const [hoveredIdx, setHoveredIdx] = useState(null);
-
-  const { currentPts, previousPts, currentPath, previousPath, areaPath } = useMemo(() => {
-    const curr = toChartPoints("current");
-    const prev = toChartPoints("previous");
-    const currLine = toPolylinePath(curr);
-    const prevLine = toPolylinePath(prev);
-    const area = `${currLine} L ${curr[curr.length - 1].x.toFixed(1)} ${(PAD_TOP + PLOT_H).toFixed(1)} L ${curr[0].x.toFixed(1)} ${(PAD_TOP + PLOT_H).toFixed(1)} Z`;
-    return {
-      currentPts: curr,
-      previousPts: prev,
-      currentPath: currLine,
-      previousPath: prevLine,
-      areaPath: area,
-    };
-  }, []);
-
-  return (
-    <DashboardCard
-      title="Revenue Growth"
-      subtitle="Illustrative monthly revenue · ₹ thousands"
-      className="flex flex-col justify-between h-full"
-    >
-      <div className="relative w-full overflow-hidden">
-        <svg viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`} className="w-full h-44 select-none">
-          <defs>
-            <linearGradient id="revGrowthGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1D63ED" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#1D63ED" stopOpacity="0.01" />
-            </linearGradient>
-          </defs>
-
-          {[
-            { ratio: 0.25, label: "40k" },
-            { ratio: 0.5, label: "80k" },
-            { ratio: 0.75, label: "120k" },
-            { ratio: 1, label: "160k" },
-          ].map(({ ratio, label }) => {
-            const y = PAD_TOP + PLOT_H * (1 - ratio);
-            return (
-              <g key={label}>
-                <text x={PAD_X - 6} y={y + 3} textAnchor="end" className="fill-slate-400 text-[10px]">
-                  {label}
-                </text>
-                <line
-                  x1={PAD_X}
-                  y1={y}
-                  x2={CHART_WIDTH - 16}
-                  y2={y}
-                  stroke="#F1F5F9"
-                  strokeWidth="1"
-                />
-              </g>
-            );
-          })}
-
-          <line
-            x1={PAD_X}
-            y1={PAD_TOP + PLOT_H}
-            x2={CHART_WIDTH - 16}
-            y2={PAD_TOP + PLOT_H}
-            stroke="#E2E8F0"
-            strokeWidth="1"
-          />
-
-          <path d={areaPath} fill="url(#revGrowthGrad)" />
-          <path
-            d={previousPath}
-            fill="none"
-            stroke="#CBD5E1"
-            strokeWidth="2"
-            strokeDasharray="4 4"
-          />
-          <path
-            d={currentPath}
-            fill="none"
-            stroke="#1D63ED"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-
-          {currentPts.map((pt, idx) => {
-            const prev = previousPts[idx];
-            const isHovered = hoveredIdx === idx;
-            return (
-              <g key={pt.month}>
-                <text
-                  x={pt.x}
-                  y={CHART_HEIGHT - 6}
-                  textAnchor="middle"
-                  className="fill-slate-400 text-[11px]"
-                >
-                  {pt.month}
-                </text>
-
-                {isHovered && (
-                  <line
-                    x1={pt.x}
-                    y1={PAD_TOP}
-                    x2={pt.x}
-                    y2={PAD_TOP + PLOT_H}
-                    stroke="#DBEAFE"
-                    strokeWidth="1.5"
+          <div className="flex items-center gap-3">
+            <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 44 44" className="w-full h-full -rotate-90" aria-hidden="true">
+                <circle cx="22" cy="22" r={r} fill="none" stroke="#E2E8F0" strokeWidth="5" />
+                {activeDash > 0 && (
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r={r}
+                    fill="none"
+                    stroke="#1D63ED"
+                    strokeWidth="5"
+                    strokeDasharray={`${activeDash} ${c - activeDash}`}
                   />
                 )}
+              </svg>
+              <span className="absolute text-[10px] font-bold text-slate-800">
+                {chart.percent ?? 0}%
+              </span>
+            </div>
 
-                <circle
-                  cx={prev.x}
-                  cy={prev.y}
-                  r={isHovered ? 4 : 3}
-                  fill="#FFFFFF"
-                  stroke="#94A3B8"
-                  strokeWidth="1.5"
-                />
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={isHovered ? 5 : 3.5}
-                  fill="#1D63ED"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
-                />
-
-                {isHovered && (
-                  <g
-                    transform={`translate(${Math.min(
-                      Math.max(pt.x - 44, PAD_X),
-                      CHART_WIDTH - 102
-                    )}, ${Math.max(pt.y - 42, 2)})`}
-                  >
-                    <rect width="88" height="32" rx="6" fill="#0F172A" />
-                    <text x="44" y="13" textAnchor="middle" fill="#94A3B8" fontSize="9.5">
-                      {pt.month}: Prev ₹{prev.value}k
-                    </text>
-                    <text x="44" y="25" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="600">
-                      Curr ₹{pt.value}k
-                    </text>
-                  </g>
-                )}
-
-                <rect
-                  x={pt.x - PLOT_W / 12}
-                  y={PAD_TOP}
-                  width={PLOT_W / 6}
-                  height={PLOT_H + 24}
-                  fill="transparent"
-                  className="cursor-pointer"
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                />
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-
-      <div className="flex items-center gap-5 pt-2 text-[11px] text-slate-500">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full border-2 border-slate-400 inline-block" />
-          Previous period
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#1D63ED] inline-block" />
-          Current period
-        </span>
-      </div>
-    </DashboardCard>
-  );
-});
-
-const DONUT_RADIUS = 54;
-const DONUT_STROKE = 18;
-const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
-
-const DONUT_SEGMENTS = SERVICE_DONUT_SLICES.reduce((acc, slice) => {
-  const startPercent = acc.reduce((sum, item) => sum + item.percent, 0);
-  const dashLength = (slice.percent / 100) * DONUT_CIRCUMFERENCE;
-  acc.push({
-    ...slice,
-    dashLength,
-    gapLength: DONUT_CIRCUMFERENCE - dashLength,
-    rotateDeg: -90 + (startPercent / 100) * 360,
-  });
-  return acc;
-}, []);
-
-const ServiceRevenueDonut = memo(function ServiceRevenueDonut() {
-  const [hoveredIdx, setHoveredIdx] = useState(null);
-  const activeSlice = hoveredIdx !== null ? DONUT_SEGMENTS[hoveredIdx] : null;
-
-  return (
-    <DashboardCard
-      title="Service-wise Revenue"
-      subtitle="Revenue distribution · Demo figures"
-      className="flex flex-col justify-between h-full"
-    >
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-6 my-auto py-2">
-        <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
-          <svg viewBox="0 0 140 140" className="w-full h-full">
-            {DONUT_SEGMENTS.map((seg, idx) => (
-              <circle
-                key={seg.label}
-                cx="70"
-                cy="70"
-                r={DONUT_RADIUS}
-                fill="none"
-                stroke={seg.color}
-                strokeWidth={hoveredIdx === idx ? DONUT_STROKE + 3 : DONUT_STROKE}
-                strokeDasharray={`${seg.dashLength} ${seg.gapLength}`}
-                transform={`rotate(${seg.rotateDeg} 70 70)`}
-                className="transition-all duration-200 cursor-pointer"
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-              />
-            ))}
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-2">
-            <span className="text-sm font-semibold text-slate-700 leading-tight">
-              {activeSlice ? `${activeSlice.percent}%` : "₹8.45L"}
-            </span>
-            <span className="text-[10px] text-slate-400 mt-0.5 leading-tight max-w-[74px] truncate">
-              {activeSlice ? activeSlice.label : "Total revenue"}
-            </span>
+            <div className="flex-1 space-y-1.5 text-[10px]">
+              {(chart.items || []).map((item) => (
+                <div key={item.label} className="space-y-0.5">
+                  <div className="flex justify-between font-medium text-slate-700">
+                    <span>{item.label}</span>
+                    <span className="tabular-nums">{item.valueText}</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${item.percent ?? 0}%`, backgroundColor: item.color }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
+      </div>
+    );
+  }
 
-        <div className="flex-1 w-full space-y-2.5">
-          {DONUT_SEGMENTS.map((seg, idx) => (
-            <div
-              key={seg.label}
-              onMouseEnter={() => setHoveredIdx(idx)}
-              onMouseLeave={() => setHoveredIdx(null)}
-              className={`flex items-center justify-between text-xs px-2 py-1 rounded-md transition-colors cursor-pointer ${
-                hoveredIdx === idx ? "bg-slate-50" : ""
-              }`}
-            >
-              <span className="inline-flex items-center gap-2 text-slate-600">
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: seg.color }}
-                />
-                <span>{seg.label}</span>
+  if (chart.type === "columns" || chart.type === "funnel") {
+    const items = chart.items || [];
+    const maxStepVal = Math.max(...items.map((i) => i.value ?? i.percent ?? 1), 1);
+
+    return (
+      <div className="mt-auto pt-3">
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 p-3">
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <span className="text-[10.5px] font-semibold text-slate-700 leading-snug">
+              {chart.title}
+            </span>
+            {chart.badge && (
+              <span className="text-[10.5px] font-bold text-[#1D4ED8] text-right leading-snug shrink-0">
+                {chart.badge}
               </span>
-              <span className="font-semibold text-slate-800">{seg.percent}%</span>
-            </div>
-          ))}
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 items-end h-24 pt-2">
+            {items.map((step, idx) => {
+              const rawVal = step.value ?? step.percent ?? 0;
+              const heightPct =
+                rawVal > 0 ? Math.max(14, Math.round((rawVal / maxStepVal) * 100)) : 8;
+              const fallbackColors = ["#1D4ED8", "#2563EB", "#0D9488"];
+              const barColor = step.color || fallbackColors[idx % fallbackColors.length];
+
+              return (
+                <div
+                  key={step.label}
+                  className="flex flex-col items-center justify-end h-full min-w-0"
+                >
+                  <div className="w-full max-w-[36px] h-16 flex flex-col items-center justify-end">
+                    <span className="text-[10px] font-bold text-slate-800 mb-1 tabular-nums leading-none">
+                      {step.valueText}
+                    </span>
+                    <div
+                      className="w-full rounded-t-md transition-all duration-300"
+                      style={{
+                        height: `${heightPct}%`,
+                        backgroundColor: rawVal > 0 ? barColor : "#E2E8F0",
+                      }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-slate-500 mt-1.5 truncate max-w-full">
+                    {step.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
-    </DashboardCard>
+    );
+  }
+
+  const items = chart.items || [];
+  const maxVal = Math.max(...items.map((i) => Number(i.value) || 0), 1);
+
+  return (
+    <div className="mt-auto pt-3 border-t border-slate-100">
+      <div className="flex items-center justify-between text-[10.5px] mb-2">
+        <span className="font-semibold text-slate-700">{chart.title}</span>
+        <span className="font-semibold text-blue-600">{chart.badge}</span>
+      </div>
+      <div className="flex items-end justify-between gap-2 h-20 pt-3 px-1">
+        {items.map((bar, idx) => {
+          const val = Number(bar.value) || 0;
+          const heightPct = val > 0 ? Math.max(12, Math.round((val / maxVal) * 100)) : 8;
+          return (
+            <div key={`${bar.label}-${idx}`} className="flex-1 flex flex-col items-center justify-end h-full">
+              <span className="text-[10px] font-semibold text-slate-700 mb-1 tabular-nums">
+                {bar.label}
+              </span>
+              <div
+                className="w-5 rounded-t-sm transition-all duration-300"
+                style={{
+                  height: `${heightPct * 0.45}px`,
+                  backgroundColor: val > 0 ? bar.color : "#E2E8F0",
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const BusinessModelCard = memo(function BusinessModelCard({ card }) {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs hover:border-slate-300/80 transition-colors flex flex-col">
+      <div className="flex items-start gap-2.5 mb-4">
+        <div className="min-w-0">
+          <h3 className="text-[13px] font-semibold text-slate-800 leading-snug">
+            {card.title}
+          </h3>
+          <p className="text-[11px] font-normal text-slate-400 mt-0.5 leading-snug">
+            {card.subtitle}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-3 mb-3.5">
+        {(card.metrics || []).map((metric) => (
+          <div key={metric.label} className="min-w-0">
+            <div className="text-[11px] font-normal text-slate-500 leading-snug">
+              {metric.label}
+            </div>
+            <div className="text-[16px] sm:text-[17px] font-semibold text-slate-800 tracking-tight mt-0.5 tabular-nums">
+              {metric.value}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {card.rulesBox && (
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200/70 px-3.5 py-2.5 mb-3.5">
+          <div className="text-[11px] font-semibold text-slate-700 mb-1">
+            {card.rulesBox.title}
+          </div>
+          <ul className="space-y-0.5 text-[10.5px] font-normal text-slate-500 leading-relaxed">
+            {(card.rulesBox.items || []).map((rule) => (
+              <li key={rule} className="flex items-start gap-1.5">
+                <span className="text-slate-400 select-none">•</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {card.revenue && (
+        <div className="mb-3.5 pt-0.5">
+          <div className="text-[11px] font-normal text-slate-500">
+            {card.revenue.label}
+          </div>
+          <div className="text-[16px] sm:text-[17px] font-semibold text-slate-800 tracking-tight mt-0.5 tabular-nums">
+            {card.revenue.value}
+          </div>
+        </div>
+      )}
+
+      {card.chart && <MiniModelChart chart={card.chart} />}
+
+      {(card.footer || card.footerSegments) && (
+        <p className="mt-auto pt-3 border-t border-slate-100 text-[10.5px] font-normal text-slate-400 leading-relaxed">
+          {card.footerSegments
+            ? card.footerSegments.map((seg) => (
+                <span key={seg.label}>
+                  <span className="font-medium text-slate-600">{seg.label}</span>
+                  {seg.text}
+                </span>
+              ))
+            : card.footer}
+        </p>
+      )}
+    </div>
   );
 });
 
-function OverviewAndRevenueSection() {
-  const navigate = useNavigate();
+function OverviewAndRevenueSection({
+  overview,
+  modelWiseBusiness,
+  revenueAnalysis,
+  availableMonths = [],
+  modelMonth: controlledMonth,
+  modelDate: controlledDate,
+  onModelMonthChange,
+  onModelDateChange,
+  onResetModelFilters,
+}) {
+  const [localMonth, setLocalMonth] = useState("ALL_MONTHS");
+  const [localDate, setLocalDate] = useState("");
+
+  const modelMonth = controlledMonth ?? localMonth;
+  const modelDate = controlledDate ?? localDate;
+  const isFiltered = modelMonth !== "ALL_MONTHS" || modelDate !== "";
+
+  const monthOptions = useMemo(
+    () => buildModelMonthOptions(availableMonths),
+    [availableMonths]
+  );
+
+  const periodLabel = useMemo(() => {
+    if (modelDate) return `Date: ${modelDate}`;
+    const found = monthOptions.find((m) => m.value === modelMonth);
+    return found?.label ?? "All Months";
+  }, [modelMonth, modelDate, monthOptions]);
+
+  const handleModelMonthChange = (value) => {
+    if (onModelMonthChange) {
+      onModelMonthChange(value);
+      return;
+    }
+    setLocalMonth(value);
+    setLocalDate("");
+  };
+
+  const handleModelDateChange = (value) => {
+    if (onModelDateChange) {
+      onModelDateChange(value);
+      return;
+    }
+    setLocalDate(value);
+    if (value) setLocalMonth("ALL_MONTHS");
+  };
+
+  const resetModelOverviewFilter = () => {
+    if (onResetModelFilters) {
+      onResetModelFilters();
+      return;
+    }
+    setLocalMonth("ALL_MONTHS");
+    setLocalDate("");
+  };
+
+  const overviewCards = overview?.length ? overview : createEmptyOverviewCards();
+  const modelCards = modelWiseBusiness?.length
+    ? modelWiseBusiness
+    : createEmptyModelWiseCards();
+  const rev = revenueAnalysis || createEmptyRevenueAnalysis();
+  const revenueKpis = rev.kpis?.length ? rev.kpis : createEmptyRevenueAnalysis().kpis;
+  const growthBars = Array.isArray(rev.monthlyGrowth) ? rev.monthlyGrowth : [];
+  const serviceItems = rev.serviceBreakdown?.length
+    ? rev.serviceBreakdown
+    : createEmptyRevenueAnalysis().serviceBreakdown;
+
+  const maxAmountLakhs = Math.max(...growthBars.map((b) => Number(b.amountLakhs) || 0), 1);
+  const growthSubtitle =
+    growthBars.length >= 2
+      ? `Collected revenue trajectory (${growthBars[0].month} – ${growthBars[growthBars.length - 1].fullMonth || growthBars[growthBars.length - 1].month})`
+      : "Collected revenue trajectory (Last 6 months)";
+
+  const r = 50;
+  const stroke = 16;
+  const circ = 2 * Math.PI * r;
+  const { segments } = serviceItems.reduce(
+    (acc, item) => {
+      const pct = Number(item.percent) || 0;
+      const dash = (pct / 100) * circ;
+      const rotateDeg = -90 + (acc.cumulativePercent / 100) * 360;
+      acc.segments.push({ ...item, dash, gap: circ - dash, rotateDeg });
+      return { segments: acc.segments, cumulativePercent: acc.cumulativePercent + pct };
+    },
+    { segments: [], cumulativePercent: 0 }
+  );
+  const hasAnyServiceRevenue = segments.some((s) => (Number(s.percent) || 0) > 0);
 
   return (
     <>
       {/* 01. Platform Overview */}
       <section className="space-y-4">
-        <SectionHeader
-          title="01. Platform Overview"
-          subtitle="Overall HireShala platform statistics"
-          rightText="All platform modules"
-        />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PLATFORM_OVERVIEW_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              01. Platform Overview
+            </h2>
+            <p className="text-xs font-normal text-slate-500 mt-0.5">
+              Overall HireShala platform statistics across students, recruiters, active listings, and internal teams
+            </p>
+          </div>
+          <span className="text-[11px] font-normal text-slate-500 shrink-0">
+            All platform modules
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          {overviewCards.map((card) => (
+            <KpiCard key={card.id} {...card} value={card.formattedValue ?? card.value} />
           ))}
         </div>
       </section>
 
-      {/* 02. Revenue & Payment Analytics */}
-      <section className="space-y-4">
-        <SectionHeader
-          title="02. Revenue & Payment Analytics"
-          subtitle="Successful payments and service-wise business revenue"
-          rightText="Successful payments only"
-          rightTone="emerald"
-        />
+      {/* 02. Model-wise Business Overview */}
+      <section id="sec-models" className="space-y-5">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                02. Model-wise Business Overview
+              </h2>
+              <span
+                id="modelPeriodBadge"
+                className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-blue-200 text-[#1D4ED8] text-[11px] font-bold"
+              >
+                {periodLabel}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Usage, customer activity and collected revenue across six business models
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {REVENUE_KPI_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} />
-          ))}
+          <div className="flex flex-col xl:items-end gap-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                id="modelMonthSelect"
+                value={modelMonth}
+                onChange={(e) => handleModelMonthChange(e.target.value)}
+                aria-label="Filter Model-wise Overview by Month"
+                className="ui-select px-3.5 py-1.5 pr-8 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1D4ED8] cursor-pointer"
+              >
+                {monthOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="date"
+                id="modelDateInput"
+                value={modelDate}
+                onChange={(e) => handleModelDateChange(e.target.value)}
+                aria-label="Filter Model-wise Overview by Specific Date"
+                className="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1D4ED8]"
+              />
+
+              {isFiltered && (
+                <button
+                  type="button"
+                  id="resetModelBtn"
+                  onClick={resetModelOverviewFilter}
+                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            <span className="text-[11px] text-slate-500">
+              Revenue includes successful / collected payments
+            </span>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-7">
-            <RevenueGrowthChart />
-          </div>
-          <div className="lg:col-span-5">
-            <ServiceRevenueDonut />
-          </div>
-        </div>
-
-        <DashboardCard
-          title="Service Revenue Breakdown"
-          footnote="Demo breakdown. Connect to Payment Management for reconciled totals. Do not add failed or refunded transactions to successful revenue."
+        <div
+          id="modelCardsGrid"
+          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch"
         >
-          <DashboardDataTable
-            columns={SERVICE_REVENUE_COLUMNS}
-            rows={SERVICE_REVENUE_BREAKDOWN}
-            rowKey={(row) => row.service}
-          />
-        </DashboardCard>
-      </section>
-
-      {/* 03. Managed Hiring Performance */}
-      <section className="space-y-4">
-        <SectionHeader
-          title="03. Managed Hiring Performance"
-          subtitle="Paid applications, HR team productivity and interview operations"
-          rightText="HR & Manager Operations"
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {MANAGED_HIRING_KPI_CARDS.map((card) => (
-            <KpiCard key={card.id} {...card} />
+          {modelCards.map((card) => (
+            <BusinessModelCard key={card.id} card={card} />
           ))}
         </div>
+      </section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <DashboardCard
-            title="HR Team Monthly Target"
-            subtitle="November 2026 · Illustrative data"
-            className="flex flex-col justify-between"
-          >
-            <div>
-              <div className="flex items-center justify-between text-xs font-semibold mt-2 mb-2">
-                <span className="text-slate-700">326 / 370 Applications</span>
-                <span className="text-blue-600">88%</span>
-              </div>
-              <ProgressBar percent={88} color="#1D63ED" height="h-2.5" />
-            </div>
+      {/* 03. Revenue & Payment Analysis */}
+      <section id="sec-revenue" className="space-y-4 min-w-0">
+        <div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            03.Revenue &amp; Payment Analysis
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Successful payments, monthly revenue growth bar graph, and service-wise revenue breakdown
+          </p>
+        </div>
 
-            <div className="grid grid-cols-3 gap-4 mt-6 pt-4 border-t border-slate-100">
-              <div>
-                <div className="text-[11px] text-slate-400">Team Target</div>
-                <div className="text-sm font-semibold text-slate-700 mt-0.5">370</div>
-              </div>
-              <div>
-                <div className="text-[11px] text-slate-400">Achieved</div>
-                <div className="text-sm font-semibold text-emerald-600 mt-0.5">326</div>
-              </div>
-              <div>
-                <div className="text-[11px] text-slate-400">Remaining</div>
-                <div className="text-sm font-semibold text-amber-600 mt-0.5">44</div>
-              </div>
-            </div>
-          </DashboardCard>
+        <SimpleKpiGrid
+          items={revenueKpis}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 min-w-0"
+        />
 
-          <DashboardCard title="Interview Status" subtitle="Current month">
-            <div className="space-y-3">
-              {INTERVIEW_STATUS_METRICS.map((item) => (
-                <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11.5px]">
-                    <span className="text-slate-600">{item.label}</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 min-w-0">
+          <div className="lg:col-span-7 min-w-0">
+            <DashboardCard
+              title="Monthly Revenue Growth"
+              subtitle={growthSubtitle}
+              action={
+                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#1D4ED8] text-[10.5px] font-bold shrink-0">
+                  INR (Lakhs)
+                </span>
+              }
+              className="flex flex-col justify-between h-full min-w-0"
+            >
+              <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-4 sm:p-5 min-w-0">
+                <div className="grid grid-cols-6 gap-2 sm:gap-3 items-end h-52 border-b border-slate-200/80 pb-2">
+                  {growthBars.map((bar) => {
+                    const val = Number(bar.amountLakhs) || 0;
+                    const heightPct =
+                      val > 0 ? Math.max(10, Math.round((val / maxAmountLakhs) * 100)) : 6;
+                    return (
+                      <div
+                        key={bar.fullMonth || bar.month}
+                        className="flex flex-col items-center justify-end h-full min-w-0"
+                      >
+                        <span
+                          className={`text-[10px] font-bold mb-1.5 tabular-nums truncate max-w-full ${
+                            bar.valueClassName || "text-[#1D4ED8]"
+                          }`}
+                        >
+                          {bar.label}
+                        </span>
+                        <div className="w-full max-w-[38px] h-36 flex items-end justify-center">
+                          <div
+                            className="w-full rounded-t-md transition-all duration-300"
+                            style={{
+                              height: `${heightPct}%`,
+                              backgroundColor: val > 0 ? bar.color : "#E2E8F0",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="grid grid-cols-6 gap-2 sm:gap-3 pt-2 text-center">
+                  {growthBars.map((bar) => (
                     <span
-                      className={`font-semibold ${
-                        item.tone === "emerald"
-                          ? "text-emerald-600"
-                          : item.tone === "amber"
-                          ? "text-amber-600"
-                          : "text-slate-700"
-                      }`}
+                      key={bar.fullMonth || bar.month}
+                      className="text-[11px] font-medium text-slate-500"
                     >
-                      {item.value}
+                      {bar.month}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </DashboardCard>
+          </div>
+
+          <div className="lg:col-span-5 min-w-0">
+            <DashboardCard
+              title="Service Revenue Breakdown"
+              subtitle="Revenue contribution by each service model"
+              className="flex flex-col justify-between h-full min-w-0"
+            >
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 my-auto py-1 min-w-0">
+                <div className="relative w-32 h-32 shrink-0 flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 140 140"
+                    className="w-full h-full"
+                    role="img"
+                    aria-label="Service revenue breakdown chart"
+                  >
+                    {!hasAnyServiceRevenue && (
+                      <circle
+                        cx="70"
+                        cy="70"
+                        r={r}
+                        fill="none"
+                        stroke="#E2E8F0"
+                        strokeWidth={stroke}
+                      />
+                    )}
+                    {segments.map((seg) =>
+                      seg.dash > 0 ? (
+                        <circle
+                          key={seg.label}
+                          cx="70"
+                          cy="70"
+                          r={r}
+                          fill="none"
+                          stroke={seg.color}
+                          strokeWidth={stroke}
+                          strokeDasharray={`${seg.dash} ${seg.gap}`}
+                          transform={`rotate(${seg.rotateDeg} 70 70)`}
+                        />
+                      ) : null
+                    )}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-1">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                      SERVICES
+                    </span>
+                    <span className="text-xs font-extrabold text-slate-900 mt-0.5">
+                      {segments.length} Models
                     </span>
                   </div>
-                  {typeof item.barPercent === "number" && (
-                    <ProgressBar percent={item.barPercent} color={item.barColor} height="h-1.5" />
-                  )}
                 </div>
-              ))}
-            </div>
-          </DashboardCard>
-        </div>
 
-        <DashboardCard
-          title="HR Performance Ranking"
-          subtitle="Monthly applications and target achievements"
-          action={
-            <button
-              type="button"
-              onClick={() => navigate("/admin/premium-jobs-hr-recruiter")}
-              className="text-xs font-medium text-blue-600 hover:text-blue-700 hover:underline cursor-pointer shrink-0"
-            >
-              View all HR →
-            </button>
-          }
-        >
-          <DashboardDataTable
-            columns={HR_RANKING_COLUMNS}
-            rows={HR_PERFORMANCE_RANKINGS}
-            rowKey={(hr) => hr.code}
-            minWidthClass="min-w-[680px]"
-          />
-        </DashboardCard>
+                <div className="flex-1 w-full min-w-0 space-y-2 text-[9px]">
+                  {segments.map((seg) => (
+                    <div
+                      key={seg.label}
+                      className="flex items-center justify-between gap-2 min-w-0"
+                    >
+                      <span className="inline-flex items-center gap-2 text-slate-700 min-w-0 flex-1">
+                        <span
+                          className="w-2.5 h-2.5 rounded-xs shrink-0"
+                          style={{ backgroundColor: seg.color }}
+                        />
+                        <span className="font-medium break-words">{seg.label}</span>
+                      </span>
+                      <span
+                        className={`font-bold tabular-nums shrink-0 whitespace-nowrap ${
+                          seg.amountClassName || "text-slate-900"
+                        }`}
+                      >
+                        {seg.amount}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </DashboardCard>
+          </div>
+        </div>
       </section>
     </>
   );

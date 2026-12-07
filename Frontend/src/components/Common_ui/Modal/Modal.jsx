@@ -91,25 +91,24 @@ export default function Modal({
 
   if (!shouldRender) return null;
 
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
   return (
     <div
-      onClick={handleBackdropClick}
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[2px] transition-opacity duration-200 ease-in-out ${
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 ease-in-out ${
         isAnimating ? "opacity-100" : "opacity-0"
       }`}
     >
+      <button
+        type="button"
+        aria-label="Close modal"
+        onClick={onClose}
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-[2px] cursor-default"
+      />
       <div
         ref={modalRef}
         role={role}
         aria-modal="true"
         aria-labelledby={ariaLabelledby}
-        className={`relative w-full ${maxWidth} bg-white ${rounded} shadow-2xl overflow-hidden transform transition-all duration-200 ease-in-out ${
+        className={`relative z-10 w-full ${maxWidth} bg-white ${rounded} shadow-2xl overflow-hidden transform transition-all duration-200 ease-in-out ${
           isAnimating ? "opacity-100 scale-100" : "opacity-0 scale-95"
         } ${className}`}
       >

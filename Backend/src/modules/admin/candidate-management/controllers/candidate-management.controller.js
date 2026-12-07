@@ -217,6 +217,69 @@ const getStudentResume = async (req, res, next) => {
 };
 
 /* -------------------------------------------------------------------------- */
+/*                    GET SUCCESSFUL PAYMENT HISTORY FOR STUDENT              */
+/* -------------------------------------------------------------------------- */
+
+const getStudentPaymentHistory = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const payments =
+      await candidateManagementService.getStudentPaymentHistory(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student payment history fetched successfully",
+      data: payments,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                    GET PROGRAM ENROLLMENTS FOR STUDENT                     */
+/* -------------------------------------------------------------------------- */
+
+const getStudentProgramEnrollments = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const enrollments =
+      await candidateManagementService.getStudentProgramEnrollments(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student program enrollments fetched successfully",
+      data: enrollments,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
+/*                    GET PAID SERVICES FOR STUDENT                           */
+/* -------------------------------------------------------------------------- */
+
+const getStudentPaidServices = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    const paidServices =
+      await candidateManagementService.getStudentPaidServices(id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Student paid services fetched successfully",
+      data: paidServices,
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/* -------------------------------------------------------------------------- */
 /*                         UPDATE STUDENT PROFILE                             */
 /* -------------------------------------------------------------------------- */
 
@@ -339,6 +402,9 @@ export default {
   getStudentsForExport,
   getStudentById,
   getStudentResume,
+  getStudentPaymentHistory,
+  getStudentProgramEnrollments,
+  getStudentPaidServices,
   updateStudent,
   toggleStudentStatus,
   deleteStudent,

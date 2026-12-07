@@ -132,10 +132,7 @@ const internshipBaseSchema = z
       .min(3, "Requirements must be at least 3 characters")
       .max(4000),
 
-    preferredQualification: z.preprocess(
-      emptyStringToUndefined,
-      z.string().trim().max(4000).optional().default(""),
-    ),
+    preferredQualification: z.string().trim().max(4000).optional().default(""),
 
     eligibility: z
       .string()
@@ -143,10 +140,7 @@ const internshipBaseSchema = z
       .min(3, "Eligibility must be at least 3 characters")
       .max(4000),
 
-    additionalInfo: z.preprocess(
-      emptyStringToUndefined,
-      z.string().trim().max(4000).optional(),
-    ),
+    additionalInfo: z.string().trim().max(4000).optional(),
 
     skills: z
       .array(
@@ -171,20 +165,14 @@ const internshipBaseSchema = z
       .max(MAX_PERKS, `You can add at most ${MAX_PERKS} perks`)
       .optional(),
 
-    additionalPerks: z.preprocess(
-      emptyStringToUndefined,
-      z.string().trim().max(1000).optional(),
-    ),
+    additionalPerks: z.string().trim().max(1000).optional(),
 
     contactEmail: z.preprocess(
       emptyStringToUndefined,
       z.string().trim().email().or(z.literal("")).optional(),
     ),
 
-    applicationInstructions: z.preprocess(
-      emptyStringToUndefined,
-      z.string().trim().max(4000).optional(),
-    ),
+    applicationInstructions: z.string().trim().max(4000).optional(),
 
     status: z.enum(Object.values(INTERNSHIP_STATUS)).optional(),
     postingPlan: z.string().trim().optional(),
@@ -194,6 +182,31 @@ const internshipBaseSchema = z
   });
 // Unknown keys (companyId, recruiterId, views, isActive, plan, ...) are
 // stripped on purpose: only the fields above may come from the client.
+
+const draftInternshipObject = internshipBaseSchema.partial().extend({
+  title: internshipBaseSchema.shape.title,
+  department: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(100).optional(),
+  location: z.string().trim().max(250).optional(),
+  internshipDuration: z.string().trim().max(50).optional(),
+  internshipType: z.string().trim().max(50).optional(),
+  applicationDeadline: z.preprocess(
+    (val) => (val === null || val === undefined || val === "" ? null : val),
+    z.coerce
+      .date()
+      .transform(normalizeInternshipDeadline)
+      .nullable()
+      .optional(),
+  ),
+  aboutRole: z.string().trim().max(4000).optional(),
+  rolesAndResponsibilities: z.string().trim().max(4000).optional(),
+  requirements: z.string().trim().max(4000).optional(),
+  eligibility: z.string().trim().max(4000).optional(),
+  skills: z
+    .array(z.string().trim().min(1, "Skill cannot be empty").max(50, "Skill is too long"))
+    .max(MAX_SKILLS, `You can add at most ${MAX_SKILLS} skills`)
+    .optional(),
+});
 
 /* -------------------------------------------------------------------------- */
 /*                               Create Schema                                */
@@ -229,12 +242,9 @@ export const createInternshipSchema = z
 
     z.discriminatedUnion("status", [
       // Draft → partial fields allowed
-      internshipBaseSchema
-        .partial()
-        .extend({
-          title: internshipBaseSchema.shape.title,
-          status: z.literal(INTERNSHIP_STATUS.DRAFT),
-        }),
+      draftInternshipObject.extend({
+        status: z.literal(INTERNSHIP_STATUS.DRAFT),
+      }),
 
       // Under_Review → all fields required
       internshipBaseSchema.extend({
@@ -360,8 +370,16 @@ export const publicInternshipQuerySchema = z
 /*                               Update Schema                                */
 /* -------------------------------------------------------------------------- */
 
-export const updateInternshipSchema = internshipBaseSchema
-  .partial()
+export const updateInternshipSchema = z
+  .preprocess((data) => {
+    if (data && typeof data === "object" && typeof data.status === "string") {
+      return { ...data, status: data.status.trim().toUpperCase() };
+    }
+    return data;
+  }, z.union([
+    draftInternshipObject.partial().extend({ status: z.literal(INTERNSHIP_STATUS.DRAFT) }),
+    internshipBaseSchema.partial(),
+  ]))
   .refine(
     (data) => {
       if (!data.stipend) return true;

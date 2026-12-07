@@ -127,6 +127,23 @@ describe("PricingControls", () => {
   ).not.toBeInTheDocument();
 });
 
+  it("saves the Internship Program without sending profiles, even when the server has some", async () => {
+    getAdminPricingModels.mockResolvedValue([
+      { ...models[0], profiles: [{ profileName: "Cyber Security", locationAndWorkmode: "Remote", description: "x" }] },
+      models[1],
+    ]);
+    updateAdminPricingModel.mockResolvedValueOnce({});
+
+    render(<PricingControls />);
+    await waitFor(() => screen.getByTestId("card-internshipProgram"));
+    fireEvent.click(screen.getByRole("button", { name: "edit internshipProgram" }));
+    expect(screen.queryByDisplayValue("Cyber Security")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => expect(updateAdminPricingModel).toHaveBeenCalled());
+    expect(updateAdminPricingModel.mock.calls[0][1]).not.toHaveProperty("profiles");
+  });
+
   it("toggles API-backed availability and handles a missing pricing id", async () => {
     const first = render(<PricingControls />);
     await waitFor(() => screen.getByTestId("card-corporateLaunchpad"));

@@ -1,23 +1,19 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown, LayoutDashboard } from "lucide-react";
 import logo from "../../../../assets/icons/Company/hireshala_logo.svg";
 import profileAvatar from "../../../../assets/images/avatar.png";
 import { MailIcon, UserIcon, SettingsIcon, LogoutIcon } from "./Icons";
 import ContactSupport from "../../Dashboard/component/ContactSupport";
-import { tokenStorage } from "../../../../utils/helper/tokenStorage";
 import { useLogout } from "../../../../hooks/useLogout";
 import LogoutModal from "../../../../components/Common_ui/Logout/LogoutModal";
 import UserAvatar from "../../../../components/Common_ui/Avatar/UserAvatar";
+import { useCandidateProfile } from "../../../../hooks/useCandidateProfile";
 
-function Header({
-  userName,
-  fullName,
-  email,
-  avatar = profileAvatar,
-}) {
+function Header({ avatar = profileAvatar }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const { profile, isLoading: isProfileLoading } = useCandidateProfile();
   const profileRef = useRef(null);
   const navigate = useNavigate();
 
@@ -28,13 +24,13 @@ function Header({
     handleSignOut,
   } = useLogout("candidate");
 
-  const resolvedFirstName = userName || tokenStorage.getCandidateFirstName() || "User";
-  const resolvedFullName =
-    fullName ||
-    `${tokenStorage.getCandidateFirstName()} ${tokenStorage.getCandidateLastName()}`.trim() ||
-    "User";
-  const resolvedEmail =
-    email || tokenStorage.getCandidateEmail() || tokenStorage.getUserEmail() || "user@email.com";
+  const resolvedFirstName = isProfileLoading
+    ? "Loading..."
+    : profile.firstName || "Unavailable";
+  const resolvedFullName = isProfileLoading
+    ? "Loading profile..."
+    : `${profile.firstName || ""} ${profile.lastName || ""}`.trim() ||
+      "Unavailable";
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
@@ -59,11 +55,17 @@ function Header({
     <>
       <header className="sticky top-0 z-30 w-full h-[64px] md:h-[79px] bg-[#012C95] flex items-center justify-between pl-2 pr-3 md:pr-5">
         <div className="flex items-center min-w-0 overflow-hidden">
-          <img
-            src={logo}
-            alt="Hireshala Logo"
-            className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
-          />
+          <Link
+            to="/student/dashboard"
+            aria-label="Go to candidate dashboard"
+            className="flex items-center shrink-0"
+          >
+            <img
+              src={logo}
+              alt="Hireshala Logo"
+              className="w-[7cm] h-auto md:w-[11cm] object-contain object-left md:object-center shrink-0 -ml-10 md:-ml-9"
+            />
+          </Link>
         </div>
 
         <div className="flex items-center gap-2 md:gap-5 shrink-0 pr-2 md:pr-6">
@@ -102,11 +104,13 @@ function Header({
                       {resolvedFullName}
                     </p>
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-[#005DF6] border border-blue-200 shrink-0 font-mono">
-                      ID: {tokenStorage.getCandidateUniqueId()}
+                      ID: {isProfileLoading
+                        ? "Loading..."
+                        : profile.studentId || "Unavailable"}
                     </span>
                   </div>
                   <p className="text-[14px] text-[#2D3748] mt-1 break-all truncate">
-                    {resolvedEmail}
+                    {profile.email}
                   </p>
                 </div>
 

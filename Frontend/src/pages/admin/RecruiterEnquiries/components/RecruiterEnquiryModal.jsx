@@ -8,10 +8,7 @@ const RecruiterEnquiryModal = ({ isOpen, onClose, enquiry, onToggleStatus }) => 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
-      <div
-        className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
           <div>
@@ -114,18 +111,18 @@ const RecruiterEnquiryModal = ({ isOpen, onClose, enquiry, onToggleStatus }) => 
 
           {/* Subject & Query */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <p className="text-xs font-semibold text-slate-700">
               Subject
-            </label>
+            </p>
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800">
               {enquiry.subject}
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700">
+            <p className="text-xs font-semibold text-slate-700">
               Enquiry Message / Description
-            </label>
+            </p>
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed min-h-[90px]">
               {enquiry.message || "No additional message provided."}
             </div>

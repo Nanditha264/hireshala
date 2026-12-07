@@ -27,6 +27,14 @@ export const EMPLOYMENT_TYPES = Object.freeze({
   CONTRACT: "CONTRACT",
 });
 
+// Drafts may be saved incomplete. Every other status needs the full listing.
+const requiredUnlessDraft = (message) => [
+  function () {
+    return this.status !== JOB_STATUS.DRAFT;
+  },
+  message,
+];
+
 const jobSchema = new mongoose.Schema(
   {
     companyId: {
@@ -52,7 +60,7 @@ const jobSchema = new mongoose.Schema(
 
     employmentType: {
       type: String,
-      required: [true, "Employment type is required"],
+      required: requiredUnlessDraft("Employment type is required"),
       enum: Object.values(EMPLOYMENT_TYPES),
       index: true,
     },
@@ -65,21 +73,21 @@ const jobSchema = new mongoose.Schema(
 
     experience: {
       type: String,
-      required: [true, "Experience is required"],
+      required: requiredUnlessDraft("Experience is required"),
       trim: true,
       maxlength: 60,
     },
 
     category: {
       type: String,
-      required: [true, "Category is required"],
+      required: requiredUnlessDraft("Category is required"),
       trim: true,
       maxlength: 100,
     },
 
     department: {
       type: String,
-      required: [true, "Department is required"],
+      required: requiredUnlessDraft("Department is required"),
       trim: true,
       maxlength: 100,
     },
@@ -87,12 +95,12 @@ const jobSchema = new mongoose.Schema(
     location: {
       city: {
         type: String,
-        required: [true, "City is required"],
+        required: requiredUnlessDraft("City is required"),
         trim: true,
       },
       state: {
         type: String,
-        required: [true, "State is required"],
+        required: requiredUnlessDraft("State is required"),
         trim: true,
       },
       country: {
@@ -105,7 +113,7 @@ const jobSchema = new mongoose.Schema(
     workMode: {
       type: String,
       enum: Object.values(JOB_WORK_MODES),
-      required: [true, "Work mode is required"],
+      required: requiredUnlessDraft("Work mode is required"),
       index: true,
     },
 
@@ -116,10 +124,11 @@ const jobSchema = new mongoose.Schema(
 
     aboutTheRole: {
       type: String,
-      required: [true, "About the role is required"],
+      required: requiredUnlessDraft("About the role is required"),
       trim: true,
       maxlength: 5000,
       index: true,
+      default: "",
     },
 
     roleResponsibilities: {

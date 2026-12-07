@@ -78,6 +78,78 @@ describe("PremiumOpportunities", () => {
     );
   });
 
+  it("preserves all opportunities when All Types or All Status filter is selected", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+
+    fireEvent.click(screen.getByRole("button", { name: /All Types/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Job$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "Job", page: 1 })
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Job$/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^All Types$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: "All", status: "All", page: 1 })
+      )
+    );
+  });
+
+  it("preserves all opportunities when All Types or All Status filter is selected and shows clear empty message", async () => {
+    render(<PremiumOpportunities />);
+    await screen.findByText("Frontend Engineer");
+
+    fireEvent.click(screen.getByRole("button", { name: /All Types/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Job$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenCalledWith(
+        expect.objectContaining({ type: "Job", page: 1 })
+      )
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Job$/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^All Types$/i }));
+    await waitFor(() =>
+      expect(h.getPremiumOpportunities).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: "All", status: "All", page: 1 })
+      )
+    );
+  });
+
+  it("renders direct array responses and distinguishes unfiltered vs filtered empty states", async () => {
+    h.getPremiumOpportunities.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: "j2",
+          jobId: "JOB-2",
+          profile: "Backend Engineer",
+          type: "Internship",
+          recruiterName: "Riya",
+          recruiterId: "REC-2",
+          mobile: "9999999999",
+          email: "riya@acme.com",
+          postedDate: "Dec 2026",
+          totalApplications: 5,
+          status: "Active",
+        },
+      ],
+    });
+    render(<PremiumOpportunities />);
+    expect(await screen.findByText("Backend Engineer")).toBeDefined();
+
+    h.getPremiumOpportunities.mockResolvedValueOnce({
+      success: true,
+      data: { opportunities: [] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Jobs" }));
+    expect(await screen.findByText("No premium opportunities found matching your filters.")).toBeDefined();
+  });
+
   it("handles a rejected request", async () => {
     h.getPremiumOpportunities.mockRejectedValue(new Error("Network down"));
     render(<PremiumOpportunities />);

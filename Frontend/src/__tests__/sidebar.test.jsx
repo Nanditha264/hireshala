@@ -1,12 +1,14 @@
 import "@testing-library/jest-dom/vitest";
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-vi.mock("../utils/helper/tokenStorage", () => ({
-  tokenStorage: { getCandidateUniqueId: vi.fn(() => "HS-123") },
+const candidateProfileHookMock = vi.hoisted(() => ({
+  useCandidateProfile: vi.fn(),
 }));
+
 vi.mock("../components/ProgramDisabledModal", () => ({ default: () => null }));
+vi.mock("../hooks/useCandidateProfile", () => candidateProfileHookMock);
 
 import PostLoginSidebar from "../pages/Candidate/Dashboard/component/PostLoginSidebar";
 
@@ -16,19 +18,25 @@ describe("PostLoginSidebar", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    localStorage.setItem("candidate-unique-id", "CACHED-ID");
     window.innerWidth = 1024;
+    candidateProfileHookMock.useCandidateProfile.mockReturnValue({
+      profile: { studentId: "HS-123" },
+      isLoading: false,
+    });
   });
 
-  it("renders navigation, active state, premium section and student id", () => {
+  it("renders navigation, active state, premium section and backend student id", async () => {
     render(
       <MemoryRouter initialEntries={["/student/go-premium/internship-program"]}>
         <PostLoginSidebar isOpen />
       </MemoryRouter>
     );
+    expect(await screen.findByText("HS-123")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /premium opportunities/i })).toBeInTheDocument();
     expect(screen.getByText("Premium Program")).toBeInTheDocument();
-    expect(screen.getByText("HS-123")).toBeInTheDocument();
+    expect(screen.queryByText("CACHED-ID")).not.toBeInTheDocument();
     const internshipProgramLink = screen.getByRole("link", { name: /internship program/i });
     expect(internshipProgramLink).toBeInTheDocument();
     expect(internshipProgramLink.className).toContain("text-[#FACC15]");
@@ -52,7 +60,7 @@ describe("PostLoginSidebar", () => {
     );
   });
 
-  it("supports internal toggle, custom toggle event and clipboard copy", () => {
+  it("supports internal toggle, custom toggle event and clipboard copy", async () => {
     render(
       <MemoryRouter initialEntries={["/student/dashboard"]}>
         <PostLoginSidebar />
@@ -68,6 +76,7 @@ describe("PostLoginSidebar", () => {
     });
 
     // Copy Student ID from the expanded sidebar.
+    await waitFor(() => expect(screen.getByText("HS-123")).toBeInTheDocument());
     fireEvent.click(screen.getByTitle("Copy Student ID"));
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith("HS-123");

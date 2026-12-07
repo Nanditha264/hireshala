@@ -49,6 +49,7 @@ const jobRow = {
   isInternship: false,
   views: 10,
   datePosted: "2026-05-01",
+  applicationDeadline: "2026-06-15",
   rawJob: { _id: "job1", status: "PUBLISHED" },
 };
 
@@ -103,6 +104,16 @@ describe("ListingsTable", () => {
     it("shows the application count for each row", () => {
       renderTable();
       expect(screen.getByText("3")).toBeDefined();
+    });
+
+    it("shows posted date and application deadline in DD/MM/YYYY format", () => {
+      renderTable();
+      expect(inTable().getByText("POSTED ON")).toBeDefined();
+      expect(inTable().getByText("DEADLINE")).toBeDefined();
+      expect(inTable().getByText("01/05/2026")).toBeDefined();
+      expect(inTable().getByText("15/06/2026")).toBeDefined();
+      expect(inTable().getByText("01/04/2026")).toBeDefined();
+      expect(inTable().getByText("—")).toBeDefined();
     });
   });
 
@@ -164,14 +175,14 @@ describe("ListingsTable", () => {
 
     it("filters with the Jobs stat card", () => {
       renderTable();
-      fireEvent.click(screen.getByText("Jobs").closest("[role=button]"));
+      fireEvent.click(screen.getByRole("button", { name: /^Jobs/ }));
       expect(inTable().getByText("Backend Developer")).toBeDefined();
       expect(inTable().queryByText("Design Intern")).toBeNull();
     });
 
     it("filters with the Internships stat card", () => {
       renderTable();
-      fireEvent.click(screen.getByText("Internships").closest("[role=button]"));
+      fireEvent.click(screen.getByRole("button", { name: /^Internships/ }));
       expect(inTable().queryByText("Backend Developer")).toBeNull();
       expect(inTable().getByText("Design Intern")).toBeDefined();
     });

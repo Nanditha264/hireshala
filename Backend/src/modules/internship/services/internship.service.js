@@ -22,6 +22,7 @@ import {
   toClientError,
   encodeCursor,
 } from "../utils/internship.utils.js";
+import { generateInternshipId } from "../utils/internshipId.util.js";
 
 import {
   getAllPublicInternships,
@@ -284,6 +285,9 @@ export const createInternshipService = async (
     // queue — their internships go straight to PUBLISHED immediately.
     const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
+    const isStarterPlan =
+      String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+      String(internshipData.plan || "").toUpperCase() === "PREMIUM";
     const isPaid = Boolean(internshipData.isPaid);
     const resolvedStatus = await resolveInternshipStatus(
       internshipData,
@@ -309,6 +313,7 @@ export const createInternshipService = async (
       isActive: resolvedStatus === INTERNSHIP_STATUS.PUBLISHED,
       publishedAt:
         resolvedStatus === INTERNSHIP_STATUS.PUBLISHED ? new Date() : null,
+      internshipId: await generateInternshipId(),
     };
 
     const createdInternship = await createInternship(payload);
@@ -420,6 +425,7 @@ export const updateInternshipService = async (
     }
 
     const { status: newStatus, ...fields } = internshipData;
+    delete fields.internshipId;
 
     // A recruiter can only keep it as a draft or send it for review.
     // PUBLISHED, REJECTED, CLOSED and ON_HOLD are admin decisions.

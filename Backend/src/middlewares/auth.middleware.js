@@ -42,7 +42,7 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, "Invalid access token", "ACCESS_TOKEN_INVALID");
   }
 
-  if (!decoded || !decoded.id) {
+  if (!decoded || typeof decoded.id !== "string" || !decoded.id) {
     throw new ApiError(401, "Invalid token claims", "ACCESS_TOKEN_INVALID");
   }
 
@@ -63,7 +63,7 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
 
   // For admin/sub-admin: Validate session
   if (user.role === ROLES.ADMIN || user.role === ROLES.SUB_ADMIN) {
-    if (!decoded.sessionId) {
+    if (!decoded.sessionId || typeof decoded.sessionId !== "string") {
       throw new ApiError(401, "Invalid session", "SESSION_INVALID");
     }
 
@@ -74,7 +74,7 @@ export const authMiddleware = asyncHandler(async (req, res, next) => {
 
 
     const session = await Session.findOne({
-      _id: decoded.sessionId,
+      _id: String(decoded.sessionId),
       isActive: true,
     });
 

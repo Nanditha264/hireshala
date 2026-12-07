@@ -65,7 +65,7 @@ const Shortlisted = () => {
       }
     };
 
-    fetchShortlisted();
+    void fetchShortlisted();
 
     return () => {
       isMounted = false;
@@ -206,9 +206,9 @@ const Shortlisted = () => {
   const handleConfirmStatusChange = () => {
     if (!statusToConfirm) return;
     if (statusToConfirm.statusCode === "ACCEPTED") {
-      handleSelectCandidate(statusToConfirm.candidate);
+      void handleSelectCandidate(statusToConfirm.candidate);
     } else if (statusToConfirm.statusCode === "REJECTED") {
-      handleRejectCandidate(statusToConfirm.candidate);
+      void handleRejectCandidate(statusToConfirm.candidate);
     }
     setStatusToConfirm(null);
   };

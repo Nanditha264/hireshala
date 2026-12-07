@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";
 import toast from "react-hot-toast";
 import SubAdminManagement from "../SubAdminManagement";
 import CreateSubAdminModal from "../components/CreateSubAdminModal";
 import { useSubAdmins } from "../hooks/useSubAdmins";
+import { clearPendingLoginRedirect } from "../../../../utils/privateApi";
 
 // Mock react-hot-toast
 vi.mock("react-hot-toast", () => ({
@@ -20,6 +21,10 @@ vi.mock("../../../components/admin/common", async (importOriginal) => {
     ...actual,
     exportToCsv: vi.fn(),
   };
+});
+
+afterEach(() => {
+  clearPendingLoginRedirect();
 });
 
 describe("SubAdminManagement Component", () => {

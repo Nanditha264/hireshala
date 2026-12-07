@@ -34,7 +34,7 @@ jobs:
           cache-dependency-path: Backend/package-lock.json
 
       - name: Install locked dependencies
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --legacy-peer-deps
 
       - name: Audit backend dependencies (report)
         run: npm audit --audit-level=critical || true
@@ -205,10 +205,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Scan repository with Gitleaks
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install and run Gitleaks CLI
+        run: |
+          set -euo pipefail
+          GITLEAKS_VERSION="8.24.2"
+          curl --proto '=https' --tlsv1.2 -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          rm -f /tmp/gitleaks.tar.gz
+          gitleaks git --redact --verbose
 
   trivy:
     name: Filesystem vulnerability and misconfiguration scan
@@ -236,6 +240,8 @@ jobs:
     needs: [backend, frontend, docker, gitleaks, trivy]
     continue-on-error: true
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork == false
+    # Non-blocking while SonarCloud free plan (50k LOC limit) is below repo size (~224k LOC)
+    continue-on-error: true
     timeout-minutes: 15
     permissions:
       contents: read
@@ -263,8 +269,8 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
-            -Dsonar.organization=wyreflowtechnologies
-            -Dsonar.projectKey=wyreflowtechnologies_HireShala_202
-            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**
+            -Dsonar.organization=wyreflow
+            -Dsonar.projectKey=Wyreflow_hireshala
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**,**/test/**,**/__tests__/**,**/*.test.js,**/*.test.jsx
             -Dsonar.javascript.lcov.reportPaths=Backend/coverage/lcov.info,Frontend/coverage/lcov.info
             -Dsonar.qualitygate.wait=false

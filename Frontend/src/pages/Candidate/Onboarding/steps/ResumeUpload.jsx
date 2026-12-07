@@ -6,7 +6,7 @@ import Stepper from "../Components/Stepper";
 import Header from "../Components/Header";
 import SaveAndContinue from "../Components/SaveAndContinue";
 import { uploadCandidateResume, getCandidateProfile } from "../../../../services/candidate/candidateServices";
-import { sanitizeAndValidateUrl } from "../../components/ApplyShared/ResumeUpload";
+import { sanitizeAndValidateUrl } from "../../../../utils/helper/resumeUrlValidator";
 import { useProfilePercentage } from "../hooks/useProfilePercentage";
 import { useSubmitHandler } from "../hooks/useSubmitHandler";
 
@@ -60,7 +60,7 @@ const ResumeUpload = () => {
       }
     };
 
-    loadResumeData();
+    void loadResumeData();
 
     return () => {
       isMounted = false;

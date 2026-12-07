@@ -1,41 +1,76 @@
-name: Sync frontend branch into main/Frontend
+
+name: Sync Frontend into Main
 
 on:
   push:
-    branches: [frontend]
+    branches:
+      - frontend
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-main
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Main
+        uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Fetch frontend branch
-        run: git fetch origin frontend
+      - name: Fetch Frontend
+        run: git fetch origin frontend main
 
-      - name: Verify Frontend folder exists on frontend branch
+      - name: Verify Frontend folder
         run: |
-          if ! git cat-file -e origin/frontend:Frontend 2>/dev/null; then
-            echo "::error::Frontend/ folder not found on 'frontend' branch. Aborting sync to avoid wiping main/Frontend."
+          git cat-file -e origin/frontend:Frontend || {
+            echo "::error::Frontend folder missing"
             exit 1
+          }
+
+      - name: Protect Docker and Nginx files
+        run: |
+          for file in Frontend/Dockerfile Frontend/.dockerignore; do
+            git cat-file -e "HEAD:$file" || {
+              echo "::error::$file missing in main"
+              exit 1
+            }
+          done
+
+      - name: Sync Frontend application
+        run: |
+          git ls-tree -r --name-only HEAD Frontend/ |
+          while IFS= read -r file; do
+            case "$file" in
+              Frontend/Dockerfile|Frontend/.dockerignore|Frontend/nginx/*)
+                continue
+                ;;
+            esac
+            git rm -f --ignore-unmatch -- "$file"
+          done
+
+          git archive origin/frontend Frontend |
+            tar -x -C . --strip-components=0
+
+          git checkout HEAD -- Frontend/Dockerfile Frontend/.dockerignore
+          if git cat-file -e HEAD:Frontend/nginx 2>/dev/null; then
+            git checkout HEAD -- Frontend/nginx
           fi
 
-      - name: Replace Frontend/ with latest Frontend/ from frontend branch
-        run: |
-          rm -rf Frontend
-          mkdir Frontend
-          git archive origin/frontend -- Frontend | tar -x -C Frontend --strip-components=1
-
-      - name: Commit and push to main
+      - name: Commit and Push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Frontend
-          git diff --staged --quiet || git commit -m "chore: sync frontend branch into Frontend/ [skip ci]"
-          git push origin main
+
+          git add -A -- Frontend
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync frontend into main [skip ci]"
+            git push origin HEAD:main
+          fi

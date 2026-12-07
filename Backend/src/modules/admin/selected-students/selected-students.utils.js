@@ -1,3 +1,4 @@
+import { buildStudentId as buildPersistedStudentId } from "../../auth/utils/student-id.util.js";
 import {
   JOINING_STATUS,
   JOINING_STATUS_BY_APPLICATION_STATUS,
@@ -93,7 +94,7 @@ const getCompensation = (opportunity, applicationType) => {
       };
 };
 
-const buildStudentId = (userId) => `HS${String(userId || "").slice(-6)}`;
+const buildStudentId = buildPersistedStudentId;
 
 const mapSelection = (application, candidateMap = {}) => {
   const candidate = application?.candidateId || {};
@@ -113,7 +114,9 @@ const mapSelection = (application, candidateMap = {}) => {
   return {
     id: String(application._id || ""),
     studentName: fullName || candidate.firstName || candidate.email || "Unknown student",
-    studentId: buildStudentId(application.candidateId?._id || application.candidateId),
+    studentId:
+      candidate.studentId ||
+      buildStudentId(application.candidateId?._id || application.candidateId),
     mobileNo:
       profile?.personal?.contactNumber ||
       profile?.personal?.whatsappNumber ||
@@ -160,7 +163,7 @@ const buildFilterOptions = (rows = []) =>
 
 const computeStats = (rows = [], type = "all", now = new Date()) => {
   const scopedRows = type === "all" ? rows : rows.filter((row) => row.selectionType === type);
-  const uniqueIds = (list) => new Set(list.map((row) => row.studentId)).size;
+  const uniqueIds = countUniqueStudents;
 
   const today = toIsoDate(now);
   const currentMonth = today.slice(0, 7);
@@ -186,6 +189,14 @@ const computeStats = (rows = [], type = "all", now = new Date()) => {
     avgOfferedBasis: useStipend ? "stipend" : "ctc",
   };
 };
+
+const countUniqueStudents = (rows = []) =>
+  new Set(
+    rows
+      .map((row) => row.studentId || row.candidateId || row.userId || row.id)
+      .filter(Boolean)
+      .map(String)
+  ).size;
 
 const matchesSelectionFilters = (row, filters = {}) => {
   const { search, company, location, workMode, joiningStatus, recruiter, dateFrom, dateTo } = filters;
@@ -220,6 +231,7 @@ const matchesSelectionFilters = (row, filters = {}) => {
 export {
   buildFilterOptions,
   buildStudentId,
+  countUniqueStudents,
   computeStats,
   formatDateDisplay,
   getCompensation,
@@ -232,3 +244,4 @@ export {
   matchesSelectionFilters,
   toIsoDate,
 };
+

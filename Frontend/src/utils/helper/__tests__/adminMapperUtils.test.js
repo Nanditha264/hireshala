@@ -101,16 +101,30 @@ describe('buildOpportunityTableColumns', () => {
 
     const internshipCols = buildOpportunityTableColumns({
       profileLabel: 'Internship Profile',
+      idLabel: 'Internship ID',
       compensationLabel: 'Stipend',
       includePostType: true,
     });
     expect(internshipCols.map((c) => c.label)).not.toContain('Job ID');
+    expect(internshipCols.map((c) => c.label)).toContain('Internship ID');
+    expect(internshipCols.slice(0, 3).map((c) => c.label)).toEqual([
+      'S.No',
+      'Internship Profile',
+      'Internship ID',
+    ]);
     expect(internshipCols.map((c) => c.label)).toContain('Post Type');
-    expect(internshipCols.slice(7, 10).map((c) => c.label)).toEqual([
+    expect(internshipCols.slice(8, 11).map((c) => c.label)).toEqual([
       'Stipend',
       'No. of Openings',
       'Work Mode',
     ]);
+
+    const withoutIdCols = buildOpportunityTableColumns({
+      profileLabel: 'Internship Profile',
+      compensationLabel: 'Stipend',
+    });
+    expect(withoutIdCols.map((c) => c.label)).not.toContain('Job ID');
+    expect(withoutIdCols.map((c) => c.label)).not.toContain('Internship ID');
   });
 });
 

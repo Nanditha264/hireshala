@@ -39,6 +39,13 @@ const internshipSchema = new mongoose.Schema(
       index: true,
     },
 
+    internshipId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
+    },
+
     companyId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Company",
