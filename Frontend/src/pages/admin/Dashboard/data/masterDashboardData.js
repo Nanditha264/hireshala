@@ -195,6 +195,7 @@ export const createEmptyRevenueAnalysis = () => ({
     { id: "this-year-revenue", label: "This Year Revenue", value: "₹0", numericValue: 0, subtext: "Calendar year total", labelClassName: "text-slate-600", valueClassName: "text-slate-900", subtextClassName: "text-slate-500" },
   ],
   monthlyGrowth: [],
+  monthlyGrowthWindows: [],
   serviceBreakdown: [
     { label: "Corporate Launchpad", amount: "₹0", rawAmount: 0, count: 0, percent: 0, color: "#1E3A8A", amountClassName: "text-slate-900" },
     { label: "Managed Hiring / Premium", amount: "₹0", rawAmount: 0, count: 0, percent: 0, color: "#1D4ED8", amountClassName: "text-[#1D4ED8]" },
@@ -267,16 +268,6 @@ export const createEmptyCandidateActivity = () => ({
   ],
 });
 
-export const createEmptyRecruiterCompany = () => ({
-  kpis: [
-    { id: "total-recruiter-accounts", label: "Total Recruiter Accounts", value: "0", valueClassName: "text-slate-900" },
-    { id: "verified-recruiters", label: "Verified Recruiters", value: "0", valueClassName: "text-[#059669]" },
-    { id: "under-verification", label: "Under Verification", value: "0", valueClassName: "text-[#D97706]" },
-    { id: "blocked-recruiters", label: "Blocked", value: "0", valueClassName: "text-[#E11D48]" },
-  ],
-  planRows: [],
-});
-
 export const createEmptyEnquiryManagement = () => ({
   kpis: [
     { id: "total-enquiries", label: "Total Enquiries", value: "0", valueClassName: "text-slate-900" },
@@ -343,7 +334,6 @@ export const createEmptyMasterDashboardData = () => ({
   jobsAndInternships: createEmptyJobsAndInternships(),
   liveVacancies: createEmptyLiveVacancies(),
   candidateActivity: createEmptyCandidateActivity(),
-  recruiterCompany: createEmptyRecruiterCompany(),
   enquiryManagement: createEmptyEnquiryManagement(),
   pendingActions: createEmptyPendingActions(),
 });

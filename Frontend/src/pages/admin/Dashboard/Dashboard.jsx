@@ -5,7 +5,6 @@ import OverviewAndRevenueSection from "./components/OverviewAndRevenueSection";
 import JobsVacanciesUsersSection from "./components/JobsVacanciesUsersSection";
 import LiveVacanciesSection from "./components/LiveVacanciesSection";
 import CandidateActivitySection from "./components/CandidateActivitySection";
-import RecruiterCompanySection from "./components/RecruiterCompanySection";
 import EnquiryManagementSection from "./components/EnquiryManagementSection";
 import PendingActionsSection from "./components/PendingActionsSection";
 import OperationsMonitoringSection from "./components/OperationsMonitoringSection";
@@ -111,7 +110,6 @@ const Dashboard = () => {
       <JobsVacanciesUsersSection data={data.jobsAndInternships} />
       <LiveVacanciesSection data={data.liveVacancies} />
       <CandidateActivitySection data={data.candidateActivity} />
-      <RecruiterCompanySection data={data.recruiterCompany} />
       <EnquiryManagementSection data={data.enquiryManagement} />
       <PendingActionsSection data={data.pendingActions} />
       <OperationsMonitoringSection />

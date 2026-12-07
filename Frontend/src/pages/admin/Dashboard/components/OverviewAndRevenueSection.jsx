@@ -1,4 +1,5 @@
 import { memo, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   KpiCard,
   DashboardCard,
@@ -249,6 +250,7 @@ function OverviewAndRevenueSection({
 }) {
   const [localMonth, setLocalMonth] = useState("ALL_MONTHS");
   const [localDate, setLocalDate] = useState("");
+  const [growthWindowIdx, setGrowthWindowIdx] = useState(0);
 
   const modelMonth = controlledMonth ?? localMonth;
   const modelDate = controlledDate ?? localDate;
@@ -298,16 +300,50 @@ function OverviewAndRevenueSection({
     : createEmptyModelWiseCards();
   const rev = revenueAnalysis || createEmptyRevenueAnalysis();
   const revenueKpis = rev.kpis?.length ? rev.kpis : createEmptyRevenueAnalysis().kpis;
-  const growthBars = Array.isArray(rev.monthlyGrowth) ? rev.monthlyGrowth : [];
+
+  const growthWindows = useMemo(() => {
+    if (Array.isArray(rev.monthlyGrowthWindows) && rev.monthlyGrowthWindows.length > 0) {
+      return rev.monthlyGrowthWindows;
+    }
+    const fallbackBars = Array.isArray(rev.monthlyGrowth) ? rev.monthlyGrowth : [];
+    if (fallbackBars.length === 0) return [];
+    const first = fallbackBars[0];
+    const last = fallbackBars[fallbackBars.length - 1];
+    const firstYear = first.fullMonth?.split(" ")[1] || "";
+    const lastYear = last.fullMonth?.split(" ")[1] || "";
+    const startText =
+      firstYear && firstYear === lastYear ? first.month : first.fullMonth || first.month;
+    const endText = last.fullMonth || last.month;
+    const label = fallbackBars.length >= 2 ? `${startText} – ${endText}` : endText;
+    return [{ id: "default", label, bars: fallbackBars }];
+  }, [rev.monthlyGrowthWindows, rev.monthlyGrowth]);
+
+  const activeWindowIdx =
+    growthWindows.length > 0 ? Math.min(growthWindowIdx, growthWindows.length - 1) : 0;
+  const activeWindow = growthWindows[activeWindowIdx];
+  const growthBars = useMemo(() => activeWindow?.bars || [], [activeWindow]);
   const serviceItems = rev.serviceBreakdown?.length
     ? rev.serviceBreakdown
     : createEmptyRevenueAnalysis().serviceBreakdown;
 
   const maxAmountLakhs = Math.max(...growthBars.map((b) => Number(b.amountLakhs) || 0), 1);
-  const growthSubtitle =
-    growthBars.length >= 2
-      ? `Collected revenue trajectory (${growthBars[0].month} – ${growthBars[growthBars.length - 1].fullMonth || growthBars[growthBars.length - 1].month})`
-      : "Collected revenue trajectory (Last 6 months)";
+  const growthSubtitle = activeWindow?.label
+    ? `Collected revenue trajectory (${activeWindow.label})`
+    : "Collected revenue trajectory (Last 6 months)";
+  const spansMultipleYears = useMemo(() => {
+    const years = new Set(
+      growthBars.map((b) => String(b.fullMonth || "").split(" ")[1]).filter(Boolean)
+    );
+    return years.size > 1;
+  }, [growthBars]);
+
+  const handlePrevGrowthWindow = () => {
+    setGrowthWindowIdx((idx) => Math.min(Math.max(0, growthWindows.length - 1), idx + 1));
+  };
+
+  const handleNextGrowthWindow = () => {
+    setGrowthWindowIdx((idx) => Math.max(0, idx - 1));
+  };
 
   const r = 50;
   const stroke = 16;
@@ -444,9 +480,47 @@ function OverviewAndRevenueSection({
               title="Monthly Revenue Growth"
               subtitle={growthSubtitle}
               action={
-                <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#1D4ED8] text-[10.5px] font-bold shrink-0">
-                  INR (Lakhs)
-                </span>
+                <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                  {growthWindows.length > 1 && (
+                    <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5">
+                      <button
+                        type="button"
+                        onClick={handlePrevGrowthWindow}
+                        disabled={activeWindowIdx >= growthWindows.length - 1}
+                        aria-label="Previous 6 months"
+                        title="Previous 6 months"
+                        className="p-1 rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                      <select
+                        value={activeWindowIdx}
+                        onChange={(e) => setGrowthWindowIdx(Number(e.target.value))}
+                        aria-label="Select 6-month revenue period"
+                        className="text-[11px] font-semibold text-slate-700 bg-transparent px-1 py-0.5 focus:outline-none cursor-pointer"
+                      >
+                        {growthWindows.map((win, idx) => (
+                          <option key={win.id || win.label || idx} value={idx}>
+                            {win.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={handleNextGrowthWindow}
+                        disabled={activeWindowIdx <= 0}
+                        aria-label="Next 6 months"
+                        title="Next 6 months"
+                        className="p-1 rounded-md text-slate-600 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[#1D4ED8] text-[10.5px] font-bold shrink-0">
+                    INR (Lakhs)
+                  </span>
+                </div>
               }
               className="flex flex-col justify-between h-full min-w-0"
             >
@@ -483,14 +557,22 @@ function OverviewAndRevenueSection({
                 </div>
 
                 <div className="grid grid-cols-6 gap-2 sm:gap-3 pt-2 text-center">
-                  {growthBars.map((bar) => (
-                    <span
-                      key={bar.fullMonth || bar.month}
-                      className="text-[11px] font-medium text-slate-500"
-                    >
-                      {bar.month}
-                    </span>
-                  ))}
+                  {growthBars.map((bar) => {
+                    const yearSuffix = String(bar.fullMonth || "").split(" ")[1];
+                    const axisLabel =
+                      spansMultipleYears && yearSuffix
+                        ? `${bar.month} '${yearSuffix.slice(-2)}`
+                        : bar.month;
+                    return (
+                      <span
+                        key={bar.fullMonth || bar.month}
+                        title={bar.fullMonth || bar.month}
+                        className="text-[11px] font-medium text-slate-500"
+                      >
+                        {axisLabel}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             </DashboardCard>
