@@ -9,6 +9,7 @@ import {
   validateEmail,
   validatePassword,
   setAuthMeta,
+  applyNoIndexMetaShield,
 } from "../utils/authValidators";
 import { recruiterLogin } from "../../../services/recuriter/recruiter-auth";
 import { safeSetItem } from "../../../utils/helper/storageHelper";
@@ -39,34 +40,7 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
 
   useEffect(() => {
     if (isManagedPortal) {
-      let metaRobots = document.querySelector('meta[name="robots"]');
-      if (!metaRobots) {
-        metaRobots = document.createElement("meta");
-        metaRobots.setAttribute("name", "robots");
-        document.head.appendChild(metaRobots);
-      }
-      metaRobots.setAttribute(
-        "content",
-        "noindex, nofollow, noarchive, nosnippet, noimageindex"
-      );
-
-      let metaGoogle = document.querySelector('meta[name="googlebot"]');
-      if (!metaGoogle) {
-        metaGoogle = document.createElement("meta");
-        metaGoogle.setAttribute("name", "googlebot");
-        document.head.appendChild(metaGoogle);
-      }
-      metaGoogle.setAttribute(
-        "content",
-        "noindex, nofollow, noarchive, nosnippet"
-      );
-
-      document.title = "Managed Hiring Portal | Hireshala";
-
-      return () => {
-        metaRobots?.remove();
-        metaGoogle?.remove();
-      };
+      return applyNoIndexMetaShield("Managed Hiring Portal | Hireshala");
     }
 
     setAuthMeta({

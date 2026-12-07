@@ -38,6 +38,11 @@ async function recruiterSignup({
   }
 }
 
+const denyRecruiterLogin = (message) => {
+  clearAuthStorage();
+  return ApiResponseMessage.err({ response: { data: { message } } });
+};
+
 // Login
 async function recruiterLogin({ email, password, portalType = "recruiter" }) {
   try {
@@ -110,27 +115,15 @@ async function recruiterLogin({ email, password, portalType = "recruiter" }) {
           );
 
           if (portalType === "managed" && !isManagedAccount) {
-            clearAuthStorage();
-            return ApiResponseMessage.err({
-              response: {
-                data: {
-                  message:
-                    "Access denied. This login is strictly restricted to admin-assigned recruiters.",
-                },
-              },
-            });
+            return denyRecruiterLogin(
+              "Access denied. This login is strictly restricted to admin-assigned recruiters."
+            );
           }
 
           if (portalType !== "managed" && isManagedAccount) {
-            clearAuthStorage();
-            return ApiResponseMessage.err({
-              response: {
-                data: {
-                  message:
-                    "Please sign in using the dedicated Managed Hiring login portal.",
-                },
-              },
-            });
+            return denyRecruiterLogin(
+              "Please sign in using the dedicated Managed Hiring login portal."
+            );
           }
 
           if (isManagedAccount) {
