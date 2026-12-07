@@ -11,7 +11,10 @@ import {
 
 const getLoginRedirectPath = () => {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
-  const role = String(localStorage.getItem("userRole") || "").toLowerCase();
+  const role =
+    typeof localStorage !== "undefined"
+      ? String(localStorage.getItem("userRole") || "").toLowerCase()
+      : "";
 
   if (
     path.startsWith("/admin") ||
@@ -45,6 +48,32 @@ const getLoginRedirectPath = () => {
   return "/";
 };
 
+let pendingRedirectTimer = null;
+
+export const clearPendingLoginRedirect = () => {
+  if (pendingRedirectTimer !== null) {
+    clearTimeout(pendingRedirectTimer);
+    pendingRedirectTimer = null;
+  }
+};
+
+const scheduleLoginRedirect = (delayMs) => {
+  const redirectPath = getLoginRedirectPath();
+  if (!redirectPath || typeof window === "undefined") {
+    return null;
+  }
+
+  clearPendingLoginRedirect();
+  pendingRedirectTimer = setTimeout(() => {
+    pendingRedirectTimer = null;
+    if (typeof window !== "undefined" && window.location?.replace) {
+      window.location.replace(redirectPath);
+    }
+  }, delayMs);
+
+  return pendingRedirectTimer;
+};
+
 const PrivateApi = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL || "http://localhost:5000/api/v1",
   withCredentials: true, // Automatically send cookies including refresh token
@@ -63,6 +92,7 @@ PrivateApi.interceptors.request.use(
       }
 
       // Start or reset the token expiration watcher
+      clearPendingLoginRedirect();
       startTokenExpirationWatcher(data.token);
 
       return config;
@@ -73,12 +103,7 @@ PrivateApi.interceptors.request.use(
     clearAuthStorage();
 
     // Redirect to relevant login page after brief pause
-    const redirectPath = getLoginRedirectPath();
-    if (redirectPath) {
-      setTimeout(() => {
-        window.location.replace(redirectPath);
-      }, 1200);
-    }
+    scheduleLoginRedirect(1200);
 
     const authErr = new Error("No authentication token found");
     authErr.isAuthError = true;
@@ -98,12 +123,7 @@ const handleUserNotFoundSession = (warnMessage, toastMessage) => {
   clearAuthStorage();
   stopTokenExpirationWatcher();
   toast.error(toastMessage, { id: "user-not-found-toast" });
-  const redirectPath = getLoginRedirectPath();
-  if (redirectPath) {
-    setTimeout(() => {
-      window.location.replace(redirectPath);
-    }, 1000);
-  }
+  scheduleLoginRedirect(1000);
 };
 
 PrivateApi.interceptors.response.use(
@@ -163,12 +183,7 @@ PrivateApi.interceptors.response.use(
       stopTokenExpirationWatcher();
       clearAuthStorage();
 
-      const redirectPath = getLoginRedirectPath();
-      if (redirectPath) {
-        setTimeout(() => {
-          window.location.replace(redirectPath);
-        }, 1500);
-      }
+      scheduleLoginRedirect(1500);
 
       throw error;
     }
