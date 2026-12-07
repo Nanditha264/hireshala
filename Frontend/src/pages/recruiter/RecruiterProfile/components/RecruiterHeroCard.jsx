@@ -5,6 +5,7 @@ const RecruiterHeroCard = ({
   companyData,
   verificationLabel,
   isVerified,
+  showVerification = true,
   onEdit,
 }) => {
   const firstName = recruiterData?.firstName || "";
@@ -62,20 +63,22 @@ const RecruiterHeroCard = ({
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
                 {recruiterData?.accountType || "Recruiter"} Account
               </span>
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
-                  isVerified
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
-                }`}
-              >
-                {isVerified ? (
-                  <ShieldCheck size={11} className="shrink-0 text-emerald-600" />
-                ) : (
-                  <AlertCircle size={11} className="shrink-0 text-amber-600" />
-                )}
-                <span>{verificationLabel || "Verification status unavailable"}</span>
-              </span>
+              {showVerification && (
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${
+                    isVerified
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : "bg-amber-50 text-amber-700 border-amber-200"
+                  }`}
+                >
+                  {isVerified ? (
+                    <ShieldCheck size={11} className="shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertCircle size={11} className="shrink-0 text-amber-600" />
+                  )}
+                  <span>{verificationLabel || "Verification status unavailable"}</span>
+                </span>
+              )}
             </div>
           </div>
         </div>

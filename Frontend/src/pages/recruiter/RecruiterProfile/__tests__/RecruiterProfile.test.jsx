@@ -163,4 +163,30 @@ describe("RecruiterProfile", () => {
       await screen.findByText(/Could not load your profile from the server/)
     ).toBeDefined();
   });
+
+  it("hides company info, identity verification, and profile verification for admin-created managed recruiters", async () => {
+    recruiterProfile.mockResolvedValue({
+      success: true,
+      data: {
+        data: {
+          ...recruiter,
+          isManagedHiringHr: true,
+          isAdminManaged: true,
+          portalMode: "managed_hiring",
+        },
+      },
+    });
+
+    render(<RecruiterProfile />);
+
+    expect((await screen.findAllByText("Asha Rao")).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Identity Verification/i)).toBeNull();
+    expect(screen.queryByText(/Profile Verification/i)).toBeNull();
+    expect(screen.queryByText(/Company Information/i)).toBeNull();
+    expect(screen.queryByText("MG Road, Bengaluru")).toBeNull();
+    expect(screen.queryByText("REG-123")).toBeNull();
+    expect(screen.queryByText("Pending")).toBeNull();
+    expect(screen.getByText(/Recruiter Information/i)).toBeDefined();
+    expect(screen.getByText("Account Details")).toBeDefined();
+  });
 });
