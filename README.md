@@ -13,6 +13,8 @@ Do not start coding immediately after cloning the repository.
 
 Every developer must follow this order:
 
+
+
 ```text
 Clone Repository
       ↓
