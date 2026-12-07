@@ -383,6 +383,16 @@ export default function CreateSubAdminModal({
     normalizePermissions(initialData?.permissions)
   );
 
+  // Roles are loaded asynchronously. In edit mode the account may already have
+  // a role name but no role id yet; resolve it from the loaded roles during
+  // render so saving does not fail with "Role is required".
+  const initialRoleName = initialData?.role || "";
+  const resolvedRoleId =
+    formData.roleId ||
+    (isEdit && initialRoleName && roles.length
+      ? roles.find((role) => role.name === initialRoleName)?.id || ""
+      : "");
+
   const { selectedPagesCount, viewAccessCount, editAccessCount } =
     useMemo(() => {
       let pages = 0;
@@ -459,7 +469,8 @@ export default function CreateSubAdminModal({
     e?.preventDefault();
     if (isSubmitting) return;
 
-    const newErrors = validateSubAdminForm(formData, permissions, isEdit);
+    const formWithRole = { ...formData, roleId: resolvedRoleId };
+    const newErrors = validateSubAdminForm(formWithRole, permissions, isEdit);
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -469,7 +480,7 @@ export default function CreateSubAdminModal({
     try {
       const ok = onSave
         ? await onSave({
-            ...formData,
+            ...formWithRole,
             id: initialData?.id,
             rawPermissions: initialData?.rawPermissions,
             permissions,
@@ -557,7 +568,7 @@ export default function CreateSubAdminModal({
             <FormField label="Role" htmlFor="subadmin-role" required error={errors.roleId}>
               <select
                 id="subadmin-role"
-                value={formData.roleId}
+                value={resolvedRoleId}
                 onChange={(e) => handleChange("roleId", e.target.value)}
                 disabled={rolesLoading && roles.length === 0}
                 className={`${getInputClass(errors.roleId)} cursor-pointer`}

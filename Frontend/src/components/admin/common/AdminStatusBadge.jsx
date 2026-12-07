@@ -7,6 +7,8 @@ const STATUS_THEMES = {
   approved: "bg-emerald-50 text-emerald-600 border-emerald-200/60",
 
   disabled: "bg-amber-50 text-amber-600 border-amber-200/60",
+  inactive: "bg-amber-50 text-amber-600 border-amber-200/60",
+  expired: "bg-rose-50 text-rose-600 border-rose-200/60",
   pending: "bg-amber-50 text-amber-600 border-amber-200/60",
   warning: "bg-amber-50 text-amber-600 border-amber-200/60",
 

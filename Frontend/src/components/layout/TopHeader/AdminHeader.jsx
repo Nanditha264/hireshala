@@ -53,7 +53,9 @@ const getUserFullName = (user) => {
     }
   }
 
-  return "Default User";
+  // Return an empty string (not a placeholder) so callers can distinguish
+  // "no name available" and fall back to the account record.
+  return "";
 };
 
 const getHeaderRoleLabel = (user) => {
