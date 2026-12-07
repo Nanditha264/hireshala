@@ -7,6 +7,7 @@ import logger from "./src/config/logger.config.js";
 import { connectRedis, disconnectRedis } from "./src/config/redis.config.js";
 import { syncManagedOpportunities } from "./src/modules/recruiter/services/managedSync.service.js";
 import { backfillLegacyJobIds } from "./src/modules/job/utils/jobId.util.js";
+import { backfillLegacyInternshipIds } from "./src/modules/internship/utils/internshipId.util.js";
 
 const dnsServers = (process.env.DNS_SERVERS || "")
   .split(",")
@@ -25,6 +26,7 @@ const startServer = async () => {
       await connectDB();
       await syncManagedOpportunities();
       await backfillLegacyJobIds();
+      await backfillLegacyInternshipIds();
     }
 
     await connectRedis();

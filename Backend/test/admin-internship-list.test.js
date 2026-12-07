@@ -8,6 +8,9 @@ process.env.JWT_SECRET = "test-secret";
 const { default: Internship } = await import(
   "../src/modules/internship/models/internship.model.js"
 );
+const { default: Company } = await import(
+  "../src/modules/company/models/company.model.js"
+);
 const { default: Application } = await import(
   "../src/modules/application/models/application.model.js"
 );
@@ -63,6 +66,7 @@ test("admin internship list returns the recruiter, location, plan and deadline t
 
   const selected = calls.select.split(" ");
   for (const field of [
+    "internshipId",
     "recruiterId",
     "location",
     "postedByType",
@@ -167,6 +171,32 @@ test("admin can open and update an internship that is not live yet", async () =>
   assert.equal(filter._id, "i1");
   assert.equal(filter.isActive, undefined, "must not require isActive");
   assert.equal(found.status, "UNDER_REVIEW");
+});
+
+test("admin internship detail selects internshipId and admin search matches internshipId", async () => {
+  const { q: detailQ, calls: detailCalls } = queryRecorder({
+    _id: "i1",
+    internshipId: "HSPI01",
+    status: "PUBLISHED",
+  });
+  const found = await withStubs(
+    [[Internship, "findOne", () => detailQ]],
+    () => getAdminInternshipById("i1"),
+  );
+  assert.ok(detailCalls.select.split(" ").includes("internshipId"));
+  assert.equal(found.internshipId, "HSPI01");
+
+  const { seen, find } = capturedFind([]);
+  await withStubs(
+    [
+      [Internship, "find", find],
+      [Company, "find", () => ({ select: () => ({ lean: async () => [] }) })],
+    ],
+    () => getAdminInternships({ search: "HSPI01" }),
+  );
+  assert.ok(
+    seen.query.$or.some((branch) => branch.internshipId instanceof RegExp && branch.internshipId.test("HSPI01")),
+  );
 });
 
 test("admin stats count under-review internships instead of ignoring them", async () => {
