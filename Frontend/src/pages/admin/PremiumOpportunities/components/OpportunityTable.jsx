@@ -13,7 +13,6 @@ const OpportunityTable = ({
   onPageChange,
   onRowsPerPageChange,
   onSelectOpportunity,
-  hasActiveFilters = false,
   onClearFilters,
 }) => {
   const totalPages =
