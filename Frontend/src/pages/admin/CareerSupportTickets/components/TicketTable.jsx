@@ -37,7 +37,7 @@ const TicketTable = ({
             <tr className="border-b border-[#F1F5F9] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider select-none">
               <th className="py-3 px-3.5 w-14">S.NO.</th>
               <th className="py-3 px-3.5">STUDENT NAME</th>
-              <th className="py-3 px-3.5">UNIQUE ID</th>
+              <th className="py-3 px-3.5">STUDENT ID</th>
               <th className="py-3 px-3.5">MOBILE NO.</th>
               <th className="py-3 px-3.5">EMAIL ID</th>
               <th className="py-3 px-3.5">AVAILABILITY</th>
@@ -84,9 +84,9 @@ const TicketTable = ({
                       {item.studentName}
                     </td>
 
-                    {/* Unique ID */}
+                    {/* Student ID */}
                     <td className="py-3.5 px-3.5 text-xs text-[#64748B] font-normal whitespace-nowrap">
-                      {item.uniqueId}
+                      {item.studentId || "—"}
                     </td>
 
                     {/* Mobile No */}

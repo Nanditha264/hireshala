@@ -28,6 +28,7 @@ const ticket = (over = {}) => ({
   id: "t1",
   ticketId: "HS-2026-4507",
   studentName: "Asha Rao",
+  studentId: "HS004011",
   uniqueId: "6b02d76841d84df9563e91ac",
   mobile: "9876543210",
   email: "asha@example.com",
@@ -93,7 +94,20 @@ describe("admin Career Support Tickets page", () => {
     expect(await screen.findByText("Asha Rao")).toBeInTheDocument();
     expect(screen.getByText("Vikram Nair")).toBeInTheDocument();
     expect(screen.getByText("Need help with my resume")).toBeInTheDocument();
+    expect(screen.getByText("STUDENT ID")).toBeInTheDocument();
+    expect(screen.getByText("Asha Rao").closest("tr").children[2]).toHaveTextContent("HS004011");
+    expect(screen.queryByText("6b02d76841d84df9563e91ac")).not.toBeInTheDocument();
     expect(mocks.getTickets).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a dash when a ticket has no student ID", async () => {
+    mocks.getTickets.mockResolvedValue(reply([ticket({ studentId: undefined })]));
+
+    await renderPage();
+
+    expect(screen.getByText("STUDENT ID")).toBeInTheDocument();
+    expect(screen.getByText("Asha Rao").closest("tr").children[2]).toHaveTextContent("—");
+    expect(screen.queryByText("6b02d76841d84df9563e91ac")).not.toBeInTheDocument();
   });
 
   it("never shows the old sample students or sample totals", async () => {
@@ -288,9 +302,12 @@ describe("admin Career Support Tickets page", () => {
     const [fileName, headers, rows] = mocks.exportToCsv.mock.calls[0];
     expect(fileName).toBe("career_support_tickets");
     expect(headers).toContain("Ticket ID");
+    const studentIdColumn = headers.indexOf("Student ID");
+    expect(studentIdColumn).toBeGreaterThanOrEqual(0);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toContain("HS-2026-4507");
     expect(rows[0]).toContain("Asha Rao");
+    expect(rows[0][studentIdColumn]).toBe("HS004011");
   });
 
   it("reloads when the refresh button is pressed", async () => {
