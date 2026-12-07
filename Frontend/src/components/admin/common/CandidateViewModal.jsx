@@ -6,6 +6,9 @@ import {
   updateStudentProfile,
   uploadStudentResumeFile,
   fetchStudentResumeBlob,
+  getStudentPaymentHistory,
+  getStudentProgramEnrollments,
+  getStudentPaidServices,
 } from "../../../services/admin/candidate-management";
 
 const formatYesNoFlag = (flag, fallback) => {
@@ -35,6 +38,37 @@ const formatDob = (dateOfBirth, fallbackDob) => {
     month: "short",
     year: "numeric",
   });
+};
+
+const formatRecordDate = (value) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const getProgramCardTone = (type) => {
+  if (type === "INTERNSHIP_PROGRAM") return "border-purple-200 bg-purple-50/30";
+  if (type === "CORPORATE_LAUNCHPAD") return "border-amber-200 bg-amber-50/30";
+  return "border-blue-200 bg-blue-50/30";
+};
+
+const getProgramStatusTone = (rawStatus) => {
+  const status = String(rawStatus || "").toUpperCase();
+  if (["ACTIVE", "COMPLETED", "SELECTED", "RUNNING", "ONBOARDED"].includes(status)) {
+    return "bg-emerald-50 text-emerald-700 border-emerald-200";
+  }
+  if (["PENDING", "ONGOING", "IN_PROGRESS"].includes(status)) {
+    return "bg-amber-50 text-amber-700 border-amber-200";
+  }
+  if (["EXPIRED", "REFUND", "REFUNDED", "REJECTED"].includes(status)) {
+    return "bg-rose-50 text-rose-700 border-rose-200";
+  }
+  return "bg-slate-50 text-slate-700 border-slate-200";
 };
 
 // Normalize a full backend Candidate document into flat view-modal fields
@@ -508,7 +542,7 @@ function OverviewTabContent({
           </div>
           <div>
             <span className="text-[11px] font-medium text-slate-400 block mb-0.5">Total Paid Amount</span>
-            <span className="text-xl font-bold text-slate-900 block">₹11,298</span>
+            <span className="text-xl font-bold text-slate-900 block">â‚¹11,298</span>
             <span className="text-[11px] text-slate-400 mt-0.5 block">Successful payments</span>
           </div>
           <div>
@@ -746,6 +780,18 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   const [sectionForm, setSectionForm] = useState({});
   const [savingSection, setSavingSection] = useState(false);
 
+  const [paymentHistory, setPaymentHistory] = useState([]);
+  const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false);
+  const [paymentHistoryError, setPaymentHistoryError] = useState("");
+
+  const [programEnrollments, setProgramEnrollments] = useState([]);
+  const [programEnrollmentsLoading, setProgramEnrollmentsLoading] = useState(false);
+  const [programEnrollmentsError, setProgramEnrollmentsError] = useState("");
+
+  const [paidServices, setPaidServices] = useState([]);
+  const [paidServicesLoading, setPaidServicesLoading] = useState(false);
+  const [paidServicesError, setPaidServicesError] = useState("");
+
   const [isReplacingResume, setIsReplacingResume] = useState(false);
   const [resumeDraftUrl, setResumeDraftUrl] = useState("");
   const [resumeDraftName, setResumeDraftName] = useState("");
@@ -765,6 +811,15 @@ export const CandidateViewModal = memo(function CandidateViewModal({
     setResumeDraftUrl("");
     setResumeDraftName("");
     setResumePreviewUrl("");
+    setPaymentHistory([]);
+    setPaymentHistoryLoading(activeTab === "Payment History");
+    setPaymentHistoryError("");
+    setProgramEnrollments([]);
+    setProgramEnrollmentsLoading(activeTab === "Program Enrollments");
+    setProgramEnrollmentsError("");
+    setPaidServices([]);
+    setPaidServicesLoading(activeTab === "Paid Services & Activities");
+    setPaidServicesError("");
   }
 
   const resolvedCandidateId =
@@ -800,6 +855,121 @@ export const CandidateViewModal = memo(function CandidateViewModal({
       URL.revokeObjectURL(resumePreviewUrl);
     }
   }, [resumePreviewUrl]);
+
+  const paymentCandidateId =
+    user?.candidateId || user?._id || user?.id;
+
+  useEffect(() => {
+    if (activeTab !== "Payment History" || !paymentCandidateId) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    getStudentPaymentHistory(paymentCandidateId)
+      .then((res) => {
+        if (cancelled) return;
+        if (!res?.success) {
+          setPaymentHistory([]);
+          setPaymentHistoryError(
+            res?.error?.message || "Failed to load payment history"
+          );
+          return;
+        }
+        const payload = res?.data?.data ?? res?.data?.payments ?? res?.data;
+        setPaymentHistory(Array.isArray(payload) ? payload : []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPaymentHistory([]);
+        setPaymentHistoryError(
+          err?.message || "Failed to load payment history"
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setPaymentHistoryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, paymentCandidateId]);
+
+  useEffect(() => {
+    if (activeTab !== "Program Enrollments" || !paymentCandidateId) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    getStudentProgramEnrollments(paymentCandidateId)
+      .then((res) => {
+        if (cancelled) return;
+        if (!res?.success) {
+          setProgramEnrollments([]);
+          setProgramEnrollmentsError(
+            res?.error?.message || "Failed to load program enrollments"
+          );
+          return;
+        }
+        const payload = res?.data?.data ?? res?.data;
+        setProgramEnrollments(Array.isArray(payload) ? payload : []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setProgramEnrollments([]);
+        setProgramEnrollmentsError(
+          err?.message || "Failed to load program enrollments"
+        );
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setProgramEnrollmentsLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, paymentCandidateId]);
+
+  useEffect(() => {
+    if (activeTab !== "Paid Services & Activities" || !paymentCandidateId) {
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    getStudentPaidServices(paymentCandidateId)
+      .then((res) => {
+        if (cancelled) return;
+        if (!res?.success) {
+          setPaidServices([]);
+          setPaidServicesError(
+            res?.error?.message || "Failed to load paid services"
+          );
+          return;
+        }
+        const payload = res?.data?.data ?? res?.data;
+        setPaidServices(Array.isArray(payload) ? payload : []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setPaidServices([]);
+        setPaidServicesError(err?.message || "Failed to load paid services");
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setPaidServicesLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, paymentCandidateId]);
 
   if (!user) return null;
 
@@ -1178,10 +1348,10 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                       {candidateName}
                     </h3>
                     <p className="text-xs text-slate-500 font-normal mt-1">
-                      Unique ID: <span className="font-mono font-medium text-slate-700">{uniqueId}</span> · Candidate · {city}, {state}
+                      Unique ID: <span className="font-mono font-medium text-slate-700">{uniqueId}</span> Â· Candidate Â· {city}, {state}
                     </p>
                     <p className="text-xs text-slate-400 font-normal mt-0.5">
-                      Account created: {accountCreated} · Last login: {lastLogin}
+                      Account created: {accountCreated} Â· Last login: {lastLogin}
                     </p>
 
                     {/* Status Badges */}
@@ -1388,6 +1558,18 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                         setActiveTab(tab);
                         setEditingSection(null);
                         setSectionForm({});
+                        if (tab === "Payment History") {
+                          setPaymentHistoryLoading(true);
+                          setPaymentHistoryError("");
+                        }
+                        if (tab === "Program Enrollments") {
+                          setProgramEnrollmentsLoading(true);
+                          setProgramEnrollmentsError("");
+                        }
+                        if (tab === "Paid Services & Activities") {
+                          setPaidServicesLoading(true);
+                          setPaidServicesError("");
+                        }
                       }}
                       className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer block ${isActive
                         ? "bg-blue-50/80 text-[#0A58D0] font-bold"
@@ -1604,41 +1786,59 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {[
-                            {
-                              id: "TXN-HS-90218",
-                              type: "Managed Hiring Application",
-                              amount: "₹299",
-                              status: "Success",
-                              date: "28 Oct 2026",
-                            },
-                            {
-                              id: "TXN-HS-88731",
-                              type: "Career Support — Annual",
-                              amount: "₹999",
-                              status: "Success",
-                              date: "10 Sep 2026",
-                            },
-                            {
-                              id: "TXN-HS-86109",
-                              type: "Internship Program Enrollment",
-                              amount: "₹10,000",
-                              status: "Success",
-                              date: "15 Aug 2026",
-                            },
-                          ].map((row) => (
-                            <tr key={row.id} className="hover:bg-slate-50/60">
-                              <td className="px-4 py-3 font-mono font-medium text-slate-800">{row.id}</td>
-                              <td className="px-4 py-3 text-slate-700">{row.type}</td>
-                              <td className="px-4 py-3 font-mono font-bold text-slate-900">{row.amount}</td>
-                              <td className="px-4 py-3">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                  {row.status}
-                                </span>
+                          {paymentHistoryLoading ? (
+                            <tr>
+                              <td
+                                colSpan={5}
+                                className="px-4 py-6 text-center text-slate-500"
+                              >
+                                Loading payment history...
                               </td>
-                              <td className="px-4 py-3 text-slate-600">{row.date}</td>
                             </tr>
-                          ))}
+                          ) : paymentHistoryError ? (
+                            <tr>
+                              <td
+                                colSpan={5}
+                                className="px-4 py-6 text-center text-rose-600"
+                              >
+                                {paymentHistoryError}
+                              </td>
+                            </tr>
+                          ) : paymentHistory.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={5}
+                                className="px-4 py-6 text-center text-slate-500"
+                              >
+                                No payment history available.
+                              </td>
+                            </tr>
+                          ) : (
+                            paymentHistory.map((row, index) => (
+                              <tr
+                                key={`${row.id || row.transactionId || "payment"}-${index}`}
+                                className="hover:bg-slate-50/60"
+                              >
+                                <td className="px-4 py-3 font-mono font-medium text-slate-800">
+                                  {row.transactionId || "â€”"}
+                                </td>
+                                <td className="px-4 py-3 text-slate-700">
+                                  {row.serviceName || row.enrollmentType || "â€”"}
+                                </td>
+                                <td className="px-4 py-3 font-mono font-bold text-slate-900">
+                                  {row.formattedAmount || "â€”"}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    {row.paymentStatus || row.status || "Success"}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3 text-slate-600">
+                                  {row.paymentDate || "â€”"}
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
@@ -1651,25 +1851,50 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                     <h4 className="text-sm font-bold text-slate-900">
                       Program Enrollments
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/30 space-y-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          Active Enrollment
-                        </span>
-                        <h5 className="text-sm font-bold text-slate-900">Career Support Program</h5>
-                        <p className="text-xs text-slate-500">Annual Plan · Valid till 09 Sep 2027</p>
-                        <p className="text-xs font-mono font-semibold text-slate-700">Paid: ₹999</p>
+                    {programEnrollmentsLoading ? (
+                      <p className="py-6 text-center text-slate-500">
+                        Loading program enrollments...
+                      </p>
+                    ) : programEnrollmentsError ? (
+                      <p className="py-6 text-center text-rose-600">
+                        {programEnrollmentsError}
+                      </p>
+                    ) : programEnrollments.length === 0 ? (
+                      <p className="py-6 text-center text-slate-500">
+                        No program enrollments available.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {programEnrollments.map((program) => (
+                          <div
+                            key={program.id}
+                            className={`p-4 rounded-xl border space-y-2 ${getProgramCardTone(program.type)}`}
+                          >
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${getProgramStatusTone(program.rawStatus)}`}
+                            >
+                              {program.statusLabel || program.status}
+                            </span>
+                            <h5 className="text-sm font-bold text-slate-900">
+                              {program.programName}
+                            </h5>
+                            <p className="text-xs text-slate-500">
+                              {program.planName || program.description}
+                            </p>
+                            {program.validUntil && (
+                              <p className="text-xs text-slate-500">
+                                Valid till {formatRecordDate(program.validUntil)}
+                              </p>
+                            )}
+                            <p className="text-xs font-mono font-semibold text-slate-700">
+                              {program.formattedAmountPaid
+                                ? `Paid: ${program.formattedAmountPaid}`
+                                : "Payment not recorded"}
+                            </p>
+                          </div>
+                        ))}
                       </div>
-
-                      <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/30 space-y-2">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          In Progress
-                        </span>
-                        <h5 className="text-sm font-bold text-slate-900">Internship Launchpad</h5>
-                        <p className="text-xs text-slate-500">Industry project & mentorship tracks</p>
-                        <p className="text-xs font-mono font-semibold text-slate-700">Paid: ₹10,000</p>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 )}
 
@@ -1679,18 +1904,65 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                     <h4 className="text-sm font-bold text-slate-900">
                       Paid Services & Platform Activities
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-2xs">
-                        <h5 className="text-xs font-bold text-slate-900">Managed Hiring Application</h5>
-                        <p className="text-[11px] text-slate-500">Amazon Software Developer Intern</p>
-                        <p className="text-xs font-semibold text-emerald-600">Fee: ₹299 (Paid)</p>
+                    {paidServicesLoading ? (
+                      <p className="py-6 text-center text-slate-500">
+                        Loading paid services...
+                      </p>
+                    ) : paidServicesError ? (
+                      <p className="py-6 text-center text-rose-600">
+                        {paidServicesError}
+                      </p>
+                    ) : paidServices.length === 0 ? (
+                      <p className="py-6 text-center text-slate-500">
+                        No paid services or activities available.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {paidServices.map((item) => (
+                          <div
+                            key={item.id}
+                            className="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-2xs"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <h5 className="text-xs font-bold text-slate-900">
+                                {item.title || item.serviceName}
+                              </h5>
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                  item.kind === "ACTIVITY"
+                                    ? "bg-blue-50 text-blue-700 border-blue-200"
+                                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                }`}
+                              >
+                                {item.statusLabel || item.status}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500">
+                              {item.description}
+                            </p>
+                            <p
+                              className={`text-xs font-semibold ${
+                                item.formattedAmount
+                                  ? "text-emerald-600"
+                                  : "text-blue-600"
+                              }`}
+                            >
+                              {item.formattedAmount
+                                ? `Fee: ${item.formattedAmount} (Paid)`
+                                : item.statusLabel || item.status}
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
+                              {item.dateLabel && <span>{item.dateLabel}</span>}
+                              {item.transactionId && (
+                                <span className="font-mono">
+                                  {item.transactionId}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-1.5 shadow-2xs">
-                        <h5 className="text-xs font-bold text-slate-900">Resume Review & ATS Check</h5>
-                        <p className="text-[11px] text-slate-500">Completed with 88% ATS Score</p>
-                        <p className="text-xs font-semibold text-blue-600">Included in Program</p>
-                      </div>
-                    </div>
+                    )}
                   </div>
                 )}
 
