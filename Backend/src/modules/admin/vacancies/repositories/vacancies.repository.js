@@ -130,7 +130,7 @@ const toLpaNumber = (value) => {
   const num = Number(value);
   if (!Number.isFinite(num) || num < 0) return null;
   const lpa = num >= 1000 ? num / 100000 : num;
-  return Number(lpa.toFixed(2).replace(/\.?0+$/, ""));
+  return Number(lpa.toFixed(2));
 };
 
 const formatJobCtc = (pkg) => {
