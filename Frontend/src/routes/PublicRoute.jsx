@@ -7,6 +7,7 @@ import { isTokenValid, getUserRole, getRoleDashboard } from "./authUtils";
 import Loader from "../components/Common_ui/Loader/Loader";
 import { tokenStorage } from "../utils/helper/tokenStorage";
 import { isManagerRole, normalizeRole } from "../utils/helper/roleUtils";
+import { MANAGED_RECRUITER_LOGIN_ROUTE } from "../utils/helper/recruiterBasePath";
 
 const CollageTpo = lazy(() => import("../pages/landing_page/collage&tpo/CollageTpo"));
 const GrievanceRedressal = lazy(() => import("../pages/landing_page/GrievanceRedressal/GrievanceRedressal"));
@@ -214,6 +215,10 @@ const PublicRoute = () => {
 
           {/* Recruiter Auth */}
           <Route path="/recruiter-login" element={<RecruiterLogin />} />
+          <Route
+            path={MANAGED_RECRUITER_LOGIN_ROUTE}
+            element={<RecruiterLogin isManagedPortal />}
+          />
           <Route path="/recruiter-signup" element={<RecruiterSignup />} />
           <Route
             path="/recruiter-email-verification"
