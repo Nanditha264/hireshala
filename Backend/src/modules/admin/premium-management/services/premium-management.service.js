@@ -224,47 +224,105 @@ const exportPremiumInternshipEnquiries = async () => {
   return exportEnquiries(PROGRAMS.PREMIUM_INTERNSHIP);
 };
 
-/* Corporate Launchpad */
+/* Corporate Launchpad
+ *
+ * Students send their Help & Enquiry form to the LaunchpadHelpEnquiry collection, while
+ * older enquiries sit in PremiumEnquiry. The admin sees both, in one shape. */
+
+const isObjectId = (value) => /^[a-f\d]{24}$/i.test(String(value));
+
+// Old (PremiumEnquiry) and new (LaunchpadHelpEnquiry) records, in the shape the admin page reads.
+const fromLegacyEnquiry = (item) => ({
+  _id: item._id,
+  enquiryId: item.enquiryId,
+  fullName: item.fullName,
+  email: item.email,
+  mobileNumber: item.whatsappNumber,
+  topic: item.supportSubject,
+  question: item.messageDescription || item.querySummary,
+  status: item.status,
+  createdAt: item.createdAt,
+});
+
+const fromHelpEnquiry = (item) => ({
+  ...item,
+  enquiryId: `CLP-${String(item._id).slice(-6).toUpperCase()}`,
+  // The help form starts at NEW; admins know that state as PENDING.
+  status: item.status === "NEW" ? "PENDING" : item.status,
+});
+
+const byNewest = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
 
 const getCorporateLaunchpadEnquiryStats = async () => {
-  return getEnquiryStats(PROGRAMS.CORPORATE_LAUNCHPAD);
+  const [legacy, help] = await Promise.all([
+    getEnquiryStats(PROGRAMS.CORPORATE_LAUNCHPAD),
+    premiumManagementRepository.getLaunchpadHelpEnquiryStats(),
+  ]);
+  return {
+    totalEnquiries: (legacy.totalEnquiries || 0) + help.totalEnquiries,
+    pendingEnquiries: (legacy.pendingEnquiries || 0) + help.pendingEnquiries,
+    resolvedEnquiries: (legacy.resolvedEnquiries || 0) + help.resolvedEnquiries,
+  };
 };
 
-const getCorporateLaunchpadEnquiries = async (
-  page = 1,
-  limit = 10
-) => {
-  return getEnquiries(
-    PROGRAMS.CORPORATE_LAUNCHPAD,
-    page,
-    limit
-  );
+const getCorporateLaunchpadEnquiries = async (page = 1, limit = 10) => {
+  const upTo = page * limit;
+  const [legacy, helpRecords, helpTotal] = await Promise.all([
+    premiumManagementRepository.findEnquiries(PROGRAMS.CORPORATE_LAUNCHPAD, { page: 1, limit: upTo }),
+    premiumManagementRepository.findLaunchpadHelpEnquiries({ limit: upTo }),
+    premiumManagementRepository.countLaunchpadHelpEnquiries(),
+  ]);
+
+  const merged = [...helpRecords.map(fromHelpEnquiry), ...legacy.enquiries.map(fromLegacyEnquiry)]
+    .sort(byNewest)
+    .slice((page - 1) * limit, upTo);
+  const total = legacy.total + helpTotal;
+
+  return {
+    enquiries: merged,
+    pagination: { page, limit, totalRecords: total, totalPages: Math.ceil(total / limit) },
+  };
 };
 
-const getCorporateLaunchpadEnquiryById = async (
-  enquiryId
-) => {
-  return getEnquiryById(
-    PROGRAMS.CORPORATE_LAUNCHPAD,
-    enquiryId,
-    "Corporate Launchpad"
-  );
+const getCorporateLaunchpadEnquiryById = async (enquiryId) => {
+  if (isObjectId(enquiryId)) {
+    const record = await premiumManagementRepository.findLaunchpadHelpEnquiryById(enquiryId);
+    if (record) return fromHelpEnquiry(record);
+  }
+  const legacy = await getEnquiryById(PROGRAMS.CORPORATE_LAUNCHPAD, enquiryId, "Corporate Launchpad");
+  return fromLegacyEnquiry(legacy);
 };
 
-const updateCorporateLaunchpadEnquiryStatus = async (
-  enquiryId,
-  status
-) => {
-  return updateEnquiryStatus(
-    PROGRAMS.CORPORATE_LAUNCHPAD,
-    enquiryId,
-    status,
-    "Corporate Launchpad"
-  );
+const updateCorporateLaunchpadEnquiryStatus = async (enquiryId, status) => {
+  if (isObjectId(enquiryId)) {
+    const updated = await premiumManagementRepository.updateLaunchpadHelpEnquiryStatus(
+      enquiryId,
+      // The help form has no PENDING; it calls that state NEW.
+      status === "PENDING" ? "NEW" : status
+    );
+    if (updated) return fromHelpEnquiry(updated);
+  }
+  return updateEnquiryStatus(PROGRAMS.CORPORATE_LAUNCHPAD, enquiryId, status, "Corporate Launchpad");
 };
 
 const exportCorporateLaunchpadEnquiries = async () => {
-  return exportEnquiries(PROGRAMS.CORPORATE_LAUNCHPAD);
+  const [legacy, helpRecords] = await Promise.all([
+    premiumManagementRepository.findAllEnquiriesForExport(PROGRAMS.CORPORATE_LAUNCHPAD),
+    premiumManagementRepository.findLaunchpadHelpEnquiries({ limit: 10000 }),
+  ]);
+
+  const rows = [...helpRecords.map(fromHelpEnquiry), ...legacy.map(fromLegacyEnquiry)].sort(byNewest);
+  const columns = [
+    { label: "Enquiry ID", value: (item) => item.enquiryId },
+    { label: "Full Name", value: (item) => item.fullName },
+    { label: "Email", value: (item) => item.email },
+    { label: "Mobile Number", value: (item) => item.mobileNumber },
+    { label: "Topic", value: (item) => item.topic },
+    { label: "Question", value: (item) => item.question },
+    { label: "Status", value: (item) => item.status || "PENDING" },
+    { label: "Created At", value: (item) => (item.createdAt ? new Date(item.createdAt).toISOString() : "") },
+  ];
+  return convertToCsv(rows, columns);
 };
 
 /* Contact Us (Student Enquiries - GENERAL) */

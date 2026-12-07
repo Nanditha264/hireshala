@@ -1,4 +1,5 @@
 import PremiumEnquiry from "../../../premium/models/premiumEnquiry.model.js";
+import LaunchpadHelpEnquiry from "../../../premium/models/launchpadHelpEnquiry.model.js";
 import PremiumApplication from "../../../premium/models/premiumApplication.model.js";
 
 const populatePremiumApplicationCandidate = (query) =>
@@ -190,6 +191,49 @@ const findAllEnquiriesForExport = async (program) => {
     .lean();
 };
 
+/* Corporate Launchpad "Help & Enquiry" form submissions (their own collection). */
+
+const LAUNCHPAD_HELP_FIELDS = "fullName email mobileNumber topic question status createdAt";
+
+const findLaunchpadHelpEnquiries = async ({ limit = 100 } = {}) =>
+  LaunchpadHelpEnquiry.find()
+    .select(LAUNCHPAD_HELP_FIELDS)
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .lean();
+
+const countLaunchpadHelpEnquiries = async () => LaunchpadHelpEnquiry.countDocuments();
+
+const getLaunchpadHelpEnquiryStats = async () => {
+  const [stats] = await LaunchpadHelpEnquiry.aggregate([
+    {
+      $group: {
+        _id: null,
+        totalEnquiries: { $sum: 1 },
+        pendingEnquiries: {
+          $sum: { $cond: [{ $in: ["$status", ["NEW", "IN_PROGRESS"]] }, 1, 0] },
+        },
+        resolvedEnquiries: {
+          $sum: { $cond: [{ $in: ["$status", ["RESOLVED", "CLOSED"]] }, 1, 0] },
+        },
+      },
+    },
+  ]);
+  return stats || { totalEnquiries: 0, pendingEnquiries: 0, resolvedEnquiries: 0 };
+};
+
+const findLaunchpadHelpEnquiryById = async (id) =>
+  LaunchpadHelpEnquiry.findById(id).select(LAUNCHPAD_HELP_FIELDS).lean();
+
+const updateLaunchpadHelpEnquiryStatus = async (id, status) =>
+  LaunchpadHelpEnquiry.findByIdAndUpdate(
+    id,
+    { $set: { status } },
+    { returnDocument: "after", runValidators: true }
+  )
+    .select(LAUNCHPAD_HELP_FIELDS)
+    .lean();
+
 export default {
   findPremiumApplications,
   findPremiumApplicationById,
@@ -199,4 +243,9 @@ export default {
   findEnquiryById,
   updateEnquiryStatus,
   findAllEnquiriesForExport,
+  findLaunchpadHelpEnquiries,
+  countLaunchpadHelpEnquiries,
+  getLaunchpadHelpEnquiryStats,
+  findLaunchpadHelpEnquiryById,
+  updateLaunchpadHelpEnquiryStatus,
 };

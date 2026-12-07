@@ -24,6 +24,13 @@ export const getProgramPricingController = asyncHandler(
       [PRICING_KEYS.JOB_POSTING]: 7,
     };
 
+    // Students only see profiles the admin has left active.
+    programs.forEach((program) => {
+      if (Array.isArray(program.profiles)) {
+        program.profiles = program.profiles.filter((profile) => profile.isActive !== false);
+      }
+    });
+
     programs.sort(
       (a, b) => (programOrder[a.key] || 99) - (programOrder[b.key] || 99)
     );
