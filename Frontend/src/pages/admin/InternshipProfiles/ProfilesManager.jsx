@@ -154,7 +154,6 @@ function ProfileFormModal({ profile, onClose, onSaved, api, config }) {
             value={form.description}
             onChange={set("description")}
             maxLength={1000}
-            autoFocus={isEdit}
             placeholder="What this profile involves."
           />
           <p className="mt-1 text-right text-[11px] text-slate-400">{form.description.length}/1000</p>
@@ -263,7 +262,7 @@ export default function ProfilesManager({ api, config }) {
       { id: "active", title: "Active Profiles", value: active, icon: CheckCircle2, tone: "emerald", subtext: `Shown to ${config.audience.toLowerCase()}` },
       { id: "inactive", title: "Inactive Profiles", value: profiles.length - active, icon: PowerOff, tone: "amber", subtext: `Hidden from ${config.audience.toLowerCase()}` },
     ];
-  }, [profiles, config.totalLabel]);
+  }, [profiles, config.totalLabel, config.audience]);
 
   const toggleActive = async (profile) => {
     const result = await api.update(profile.id, { isActive: !profile.isActive });
