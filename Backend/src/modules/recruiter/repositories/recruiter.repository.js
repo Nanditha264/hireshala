@@ -4,7 +4,7 @@
 // Create recruiter profile
 // Used during recruiter signup
 export const createRecruiter = async (data) => {
-  return await Recruiter.create(data);
+  return await Recruiter.createWithRecruiterUniqueId(data);
 };
 
 
@@ -13,6 +13,10 @@ export const findRecruiterByUserId = async (userId) => {
   return await Recruiter.findOne({
     userId,
   });
+};
+
+export const findRecruiterProfileByUserId = async (userId) => {
+  return await Recruiter.findOne({ userId }).select("+recruiterUniqueId");
 };
 
 

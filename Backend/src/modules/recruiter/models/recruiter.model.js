@@ -1,7 +1,59 @@
- import mongoose from "mongoose";
+import mongoose from "mongoose";
+import {
+  buildPrefixedId,
+  generatePrefixedId,
+  isDuplicateErrorForField,
+} from "../../auth/utils/student-id.util.js";
+
+const RECRUITER_UNIQUE_ID_PREFIX = "HSR";
+const MAX_RECRUITER_CREATE_ATTEMPTS = 5;
+
+const omitRecruiterUniqueId = (_document, value) => {
+  delete value.recruiterUniqueId;
+  return value;
+};
+
+export const assignRecruiterUniqueIdBeforeSave = function () {
+  if (this.isNew && !this.recruiterUniqueId) {
+    this.recruiterUniqueId = buildPrefixedId(
+      this._id,
+      RECRUITER_UNIQUE_ID_PREFIX
+    );
+  }
+};
+
+const withRecruiterUniqueIdRetry = async (recruiterObjectId, operation) => {
+  for (
+    let attempt = 0;
+    attempt < MAX_RECRUITER_CREATE_ATTEMPTS;
+    attempt += 1
+  ) {
+    const recruiterUniqueId =
+      attempt === 0
+        ? buildPrefixedId(recruiterObjectId, RECRUITER_UNIQUE_ID_PREFIX)
+        : generatePrefixedId(RECRUITER_UNIQUE_ID_PREFIX);
+
+    try {
+      return await operation(recruiterUniqueId);
+    } catch (error) {
+      if (
+        !isDuplicateErrorForField(error, "recruiterUniqueId") ||
+        attempt === MAX_RECRUITER_CREATE_ATTEMPTS - 1
+      ) {
+        throw error;
+      }
+    }
+  }
+};
 
 const recruiterSchema = new mongoose.Schema(
   {
+    recruiterUniqueId: {
+      type: String,
+      trim: true,
+      select: false,
+    },
+
     // ==========================================
     // AUTH USER CONNECTION
     // ==========================================
@@ -280,8 +332,56 @@ const recruiterSchema = new mongoose.Schema(
   {
     timestamps: true,
     versionKey: false,
+    toJSON: { transform: omitRecruiterUniqueId },
+    toObject: { transform: omitRecruiterUniqueId },
   }
 );
+
+recruiterSchema.index(
+  { recruiterUniqueId: 1 },
+  { unique: true, sparse: true }
+);
+
+recruiterSchema.pre("save", assignRecruiterUniqueIdBeforeSave);
+
+recruiterSchema.statics.createWithRecruiterUniqueId = async function (
+  data,
+  options
+) {
+  const recruiterObjectId = data._id || new mongoose.Types.ObjectId();
+  return withRecruiterUniqueIdRetry(recruiterObjectId, (recruiterUniqueId) =>
+    this.create(
+      {
+        ...data,
+        _id: recruiterObjectId,
+        recruiterUniqueId,
+      },
+      options
+    )
+  );
+};
+
+recruiterSchema.statics.findOneAndUpdateWithRecruiterUniqueId = async function (
+  filter,
+  update,
+  options
+) {
+  const recruiterObjectId = new mongoose.Types.ObjectId();
+  return withRecruiterUniqueIdRetry(recruiterObjectId, (recruiterUniqueId) =>
+    this.findOneAndUpdate(
+      filter,
+      {
+        ...update,
+        $setOnInsert: {
+          ...update.$setOnInsert,
+          _id: recruiterObjectId,
+          recruiterUniqueId,
+        },
+      },
+      options
+    )
+  );
+};
 
 const Recruiter = mongoose.model("Recruiter", recruiterSchema);
 
