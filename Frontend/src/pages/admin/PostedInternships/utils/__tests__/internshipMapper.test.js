@@ -8,6 +8,7 @@ import {
 
 const backendInternship = (overrides = {}) => ({
   _id: '64f0c0ffee0000000000abcd',
+  internshipId: 'HSPI01',
   title: 'Frontend Intern',
   status: 'UNDER_REVIEW',
   workMode: 'ONSITE',
@@ -71,7 +72,7 @@ describe('mapBackendInternship', () => {
 
     expect(item).toMatchObject({
       id: '64f0c0ffee0000000000abcd',
-      uniqueId: 'INT-00ABCD',
+      uniqueId: 'HSPI01',
       title: 'Frontend Intern',
       company: 'Acme',
       mode: 'on-site',
@@ -123,6 +124,15 @@ describe('mapBackendInternship', () => {
     expect(item.applicationEndDate).toBe('');
     expect(item.application).toBe(0);
     expect(item.openings).toBeNull();
+  });
+
+  it('never derives a fallback ID from the MongoDB _id when internshipId is absent', () => {
+    const missing = mapBackendInternship(backendInternship({ internshipId: undefined }));
+    const empty = mapBackendInternship(backendInternship({ internshipId: null }));
+
+    expect(missing.uniqueId).toBe('');
+    expect(empty.uniqueId).toBe('');
+    expect(missing.uniqueId).not.toContain('ABCD');
   });
 });
 

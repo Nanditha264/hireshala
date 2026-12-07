@@ -137,7 +137,7 @@ describe('ViewInternshipModal status actions', () => {
 describe('InternshipTable data source', () => {
   const internship = {
     id: 'i1',
-    uniqueId: 'INT-00ABCD',
+    uniqueId: 'HSPI01',
     title: 'Frontend Intern',
     company: 'Acme',
     stipend: '₹10,000 /month',
@@ -163,7 +163,7 @@ describe('InternshipTable data source', () => {
     ).toBeTruthy();
   });
 
-  it('renders the internships it is given with No. of Openings between Stipend and Work Mode', () => {
+  it('renders the Internship ID column immediately after Internship Profile and falls back gracefully', () => {
     render(
       <InternshipTable
         internships={[
@@ -171,11 +171,19 @@ describe('InternshipTable data source', () => {
           {
             ...internship,
             id: 'i2',
-            uniqueId: 'INT-00EFGH',
+            uniqueId: 'HSPI02',
             title: 'Design Intern',
             recruiterName: 'Rohan Mehta',
             recruiter: { name: 'Rohan Mehta', email: 'rohan@acme.com' },
             openings: null,
+          },
+          {
+            ...internship,
+            id: 'i3',
+            uniqueId: '',
+            title: 'Legacy Intern',
+            recruiterName: 'Meera Nair',
+            recruiter: { name: 'Meera Nair', email: 'meera@acme.com' },
           },
         ]}
       />
@@ -185,6 +193,20 @@ describe('InternshipTable data source', () => {
     expect(screen.getByText('Asha Rao')).toBeTruthy();
 
     const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
+    expect(headers.slice(0, 9)).toEqual([
+      'S.No',
+      'Internship Profile',
+      'Internship ID',
+      'Recruiter Name',
+      'Recruiter ID',
+      'Company Name',
+      'Mobile No.',
+      'Email ID',
+      'Stipend',
+    ]);
+    expect(headers[headers.length - 1]).toBe('Action');
+
+    const internshipIdIdx = headers.indexOf('Internship ID');
     const stipendIdx = headers.indexOf('Stipend');
     const openingsIdx = headers.indexOf('No. of Openings');
     const modeIdx = headers.indexOf('Work Mode');
@@ -193,8 +215,36 @@ describe('InternshipTable data source', () => {
     expect(modeIdx).toBe(openingsIdx + 1);
 
     const rows = screen.getAllByRole('row').slice(1);
+    expect(rows[0].querySelectorAll('td')[internshipIdIdx].textContent).toBe('HSPI01');
+    expect(rows[1].querySelectorAll('td')[internshipIdIdx].textContent).toBe('HSPI02');
+    expect(rows[2].querySelectorAll('td')[internshipIdIdx].textContent).toBe('-');
     expect(rows[0].querySelectorAll('td')[openingsIdx].textContent).toBe('6');
     expect(rows[1].querySelectorAll('td')[openingsIdx].textContent).toBe('-');
+  });
+
+  it('filters internships by Internship ID search term', () => {
+    render(
+      <InternshipTable
+        internships={[
+          internship,
+          {
+            ...internship,
+            id: 'i2',
+            uniqueId: 'HSPI02',
+            title: 'Design Intern',
+            recruiterName: 'Rohan Mehta',
+            recruiter: { name: 'Rohan Mehta', email: 'rohan@acme.com' },
+          },
+        ]}
+      />
+    );
+
+    const search = screen.getByPlaceholderText(/search internship/i);
+    fireEvent.change(search, { target: { value: 'HSPI02' } });
+
+    expect(screen.queryByText('Frontend Intern')).toBeNull();
+    expect(screen.getByText('Design Intern')).toBeTruthy();
+    expect(screen.getByText('HSPI02')).toBeTruthy();
   });
 
   it('defaults to an empty list when no internships prop is passed', () => {
