@@ -92,7 +92,7 @@ jobs:
 
       - name: Build frontend
         env:
-          VITE_BASE_URL: https://api.hireshala.com
+          VITE_BASE_URL: https://api.hireshala.com/api/v1
           VITE_GOOGLE_CLIENT_ID: ci-placeholder.apps.exampleusercontent.com
           VITE_RAZORPAY_KEY_ID: rzp_test_ci_placeholder
           VITE_SUPER_ADMIN_ROUTE: ci-admin-placeholder
