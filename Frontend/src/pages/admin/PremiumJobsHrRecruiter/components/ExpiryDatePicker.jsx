@@ -74,6 +74,7 @@ const dayClass = (isSelected, isPast, isToday) => {
 };
 
 const ExpiryDatePicker = memo(function ExpiryDatePicker({
+  id,
   value: rawValue,
   onChange,
   placement = "bottom", // preferred side: "bottom" | "top" (flips if there is no room)
@@ -366,6 +367,7 @@ const ExpiryDatePicker = memo(function ExpiryDatePicker({
     <div className="relative" ref={wrapRef}>
       {/* Trigger */}
       <button
+        id={id}
         ref={triggerRef}
         type="button"
         onClick={togglePicker}
