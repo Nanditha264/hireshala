@@ -73,12 +73,13 @@ export default function ShareApplyModal({
     targetItem?.type === "Job" ||
     Boolean(targetItem?.package || targetItem?.salary);
   const targetRouteType = isJob ? "job" : "internship";
-  const baseSection = isManaged ? "/student/premium-opportunities" : "/student/opportunities";
+  const baseSection = isManaged ? "/premium-opportunities" : isJob ? "/jobs" : "/internships";
+  const targetPath = isManaged ? `${baseSection}/${targetRouteType}` : baseSection;
 
   const resolvedUrl =
     shareUrl ||
     (currentId && typeof window !== "undefined"
-      ? `${window.location.origin}${baseSection}/${targetRouteType}/${currentId}`
+      ? `${window.location.origin}${targetPath}/${currentId}`
       : typeof window !== "undefined"
         ? window.location.href
         : "");

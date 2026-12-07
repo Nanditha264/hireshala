@@ -207,9 +207,13 @@ if (!opportunity || isDeadlineExpired(opportunity)) {
     const opportunityId = opportunity._id || opportunity.id;
     const opportunityType = type === "job" ? "job" : "internship";
     const isPremium = window.location.pathname.includes("premium-opportunities");
-    const basePath = isPremium ? "/premium-opportunities" : "/student/opportunities";
+    const basePath = isPremium
+      ? `/premium-opportunities/${opportunityType}`
+      : opportunityType === "job"
+        ? "/jobs"
+        : "/internships";
     shareUrl = opportunityId
-      ? `${window.location.origin}${basePath}/${opportunityType}/${opportunityId}`
+      ? `${window.location.origin}${basePath}/${opportunityId}`
       : window.location.href;
   }
 
