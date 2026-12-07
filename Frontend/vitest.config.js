@@ -30,6 +30,8 @@ export default defineConfig({
       'src/pages/admin/PremiumJobsHrRecruiter/components/HrAccountListTable.jsx',
       'src/pages/admin/PremiumJobsHrRecruiter/components/PerformanceAndLeaderboard.jsx',
       'src/pages/admin/PremiumJobsHrRecruiter/PremiumJobsHrRecruiter.jsx',
+      "src/pages/admin/PremiumJobsHrRecruiter/components/CreateHrAccountView.jsx",
+      "src/pages/admin/PremiumJobsHrRecruiter/components/EditHrModal.jsx",
       "src/components/Common_ui/Select/**",
 "src/pages/admin/InternshipProgramEnrollments/**",
 "src/services/admin/internship-program-enrollments.js",
