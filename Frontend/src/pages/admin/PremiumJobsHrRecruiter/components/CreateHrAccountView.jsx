@@ -381,12 +381,8 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Option 1: Active */}
-              <label
-                htmlFor="create-hr-status-active"
-                onClick={() =>
-                  setFormData((p) => ({ ...p, status: "Active" }))
-                }
-                className={`p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${formData.status === "Active"
+              <div
+                className={`p-4 rounded-xl border flex items-start gap-3 transition-all ${formData.status === "Active"
                   ? "border-[#005DF6] bg-blue-50/20 shadow-xs"
                   : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
@@ -402,23 +398,20 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }
                   className="mt-0.5 accent-[#005DF6] cursor-pointer"
                 />
-                <span className="block">
-                  <span className="text-xs font-medium text-slate-700 block">
-                    Active
-                  </span>
+                <label
+                  htmlFor="create-hr-status-active"
+                  className="flex-1 text-xs font-medium text-slate-700 block cursor-pointer"
+                >
+                  Active
                   <span className="text-xs text-slate-400 font-normal block mt-0.5">
                     HR can access the portal.
                   </span>
-                </span>
-              </label>
+                </label>
+              </div>
 
               {/* Option 2: Inactive */}
-              <label
-                htmlFor="create-hr-status-inactive"
-                onClick={() =>
-                  setFormData((p) => ({ ...p, status: "Inactive" }))
-                }
-                className={`p-4 rounded-xl border flex items-start gap-3 cursor-pointer transition-all ${formData.status === "Inactive"
+              <div
+                className={`p-4 rounded-xl border flex items-start gap-3 transition-all ${formData.status === "Inactive"
                   ? "border-[#005DF6] bg-blue-50/20 shadow-xs"
                   : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
@@ -434,15 +427,16 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                   }
                   className="mt-0.5 accent-[#005DF6] cursor-pointer"
                 />
-                <span className="block">
-                  <span className="text-xs font-medium text-slate-700 block">
-                    Inactive
-                  </span>
+                <label
+                  htmlFor="create-hr-status-inactive"
+                  className="flex-1 text-xs font-medium text-slate-700 block cursor-pointer"
+                >
+                  Inactive
                   <span className="text-xs text-slate-400 font-normal block mt-0.5">
                     HR access remains disabled.
                   </span>
-                </span>
-              </label>
+                </label>
+              </div>
             </div>
           </div>
         </div>
