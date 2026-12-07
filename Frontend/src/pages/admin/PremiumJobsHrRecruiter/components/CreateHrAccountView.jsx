@@ -184,10 +184,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Full Name */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-name"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Full Name <span className="text-rose-500">*</span>
               </label>
               <input
+                id="create-hr-name"
                 type="text"
                 required
                 value={formData.name}
@@ -201,10 +205,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
             {/* HR Role / Designation */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-role"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 HR Role / Designation <span className="text-rose-500">*</span>
               </label>
               <select
+                id="create-hr-role"
                 required
                 value={isCustomRole ? "Custom HR" : formData.role}
                 onChange={(e) => {
@@ -251,10 +259,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
             {/* Email ID */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-email"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Email ID <span className="text-rose-500">*</span>
               </label>
               <input
+                id="create-hr-email"
                 type="email"
                 required
                 value={formData.email}
@@ -268,10 +280,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
             {/* Contact Number */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-mobile"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Contact Number <span className="text-rose-500">*</span>
               </label>
               <input
+                id="create-hr-mobile"
                 type="tel"
                 inputMode="numeric"
                 maxLength={10}
@@ -307,10 +323,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Job Posting Limit */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-job-limit"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Job Posting Limit <span className="text-rose-500">*</span>
               </label>
               <input
+                id="create-hr-job-limit"
                 type="text"
                 inputMode="numeric"
                 maxLength={4}
@@ -333,10 +353,14 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
             {/* Portal Expiry Date - Selectable */}
 <div>
-  <label className="text-xs font-normal text-slate-600 block mb-1.5">
+  <label
+    htmlFor="create-hr-portal-expiry"
+    className="text-xs font-normal text-slate-600 block mb-1.5"
+  >
     Portal Expiry Date <span className="text-rose-500">*</span>
   </label>
   <ExpiryDatePicker
+    id="create-hr-portal-expiry"
     value={formData.portalExpiry}
     onChange={(date) =>
       setFormData((p) => ({ ...p, portalExpiry: date }))
@@ -352,9 +376,9 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
           {/* Account Status Radio Cards */}
           <div>
-            <label className="text-xs font-normal text-slate-600 block mb-2">
+            <span className="text-xs font-normal text-slate-600 block mb-2">
               Account Status <span className="text-rose-500">*</span>
-            </label>
+            </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Option 1: Active */}
               <label
@@ -438,11 +462,15 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Password */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-password"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Password <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
+                  id="create-hr-password"
                   type={showPassword ? "text" : "password"}
                   required
                   value={formData.password}
@@ -467,11 +495,15 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
             {/* Confirm Password */}
             <div>
-              <label className="text-xs font-normal text-slate-600 block mb-1.5">
+              <label
+                htmlFor="create-hr-confirm-password"
+                className="text-xs font-normal text-slate-600 block mb-1.5"
+              >
                 Confirm Password <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
+                  id="create-hr-confirm-password"
                   type={showConfirmPassword ? "text" : "password"}
                   required
                   value={formData.confirmPassword}
