@@ -8,10 +8,7 @@ import {
 const text = (label, max) =>
   z.string({ invalid_type_error: `${label} must be text` }).trim().max(max, `${label} cannot exceed ${max} characters`);
 
-const nameField = z.preprocess(
-  (value) => (typeof value === "string" ? value : value),
-  text("Profile name", 150).min(1, "Profile name is required")
-);
+const nameField = text("Profile name", 150).min(1, "Profile name is required");
 
 const candidateTypeField = z.enum(["FRESHER", "EXPERIENCED", "BOTH"], {
   errorMap: () => ({ message: "Choose Fresher, Experienced or Both" }),
