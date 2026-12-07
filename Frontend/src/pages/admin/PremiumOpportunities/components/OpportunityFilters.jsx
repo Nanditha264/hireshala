@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import CustomFilterSelect from "../../../../components/admin/common/CustomFilterSelect";
 
 const OpportunityFilters = ({
@@ -11,6 +11,8 @@ const OpportunityFilters = ({
   setTypeFilter,
   statusOptions = ["Active", "Inactive"],
   typeOptions = ["Job", "Internship"],
+  hasActiveFilters = false,
+  onClearFilters,
 }) => {
   return (
     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 font-['Inter',sans-serif]">
@@ -33,6 +35,7 @@ const OpportunityFilters = ({
           onChange={setStatusFilter}
           options={statusOptions}
           allLabel="All Status"
+          allValue="All"
         />
       </div>
 
@@ -43,11 +46,23 @@ const OpportunityFilters = ({
           onChange={setTypeFilter}
           options={typeOptions}
           allLabel="All Types"
+          allValue="All"
         />
       </div>
+
+      {/* Clear Filters Button */}
+      {hasActiveFilters && onClearFilters && (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-[#E2E8F0] bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-[#475569] transition cursor-pointer whitespace-nowrap"
+        >
+          <X className="w-3.5 h-3.5" />
+          <span>Clear Filters</span>
+        </button>
+      )}
     </div>
   );
 };
 
 export default memo(OpportunityFilters);
-
