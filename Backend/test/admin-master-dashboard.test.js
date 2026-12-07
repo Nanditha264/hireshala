@@ -465,6 +465,33 @@ test("buildMasterDashboardPayload computes live metrics across all 9 sections an
   const svcTotalPct = payload.revenueAnalysis.serviceBreakdown.reduce((a, i) => a + i.percent, 0);
   assert.equal(Number(svcTotalPct.toFixed(1)), 100);
   assert.equal(payload.revenueAnalysis.monthlyGrowth.length, 6);
+  assert.equal(payload.revenueAnalysis.monthlyGrowthWindows.length, 4);
+  assert.equal(payload.revenueAnalysis.monthlyGrowthWindows[0].label, "Jul – Dec 2026");
+  assert.equal(payload.revenueAnalysis.monthlyGrowthWindows[1].label, "Jan – Jun 2026");
+  assert.equal(payload.revenueAnalysis.monthlyGrowthWindows[2].label, "Jul – Dec 2025");
+  assert.equal(payload.revenueAnalysis.monthlyGrowthWindows[3].label, "Jan – Jun 2025");
+
+  const multiYearPayload = buildMasterDashboardPayload(
+    {
+      payments: [
+        ...raw.payments,
+        {
+          amount: 150000,
+          serviceName: "Corporate Launchpad",
+          rawStatus: "SUCCESS",
+          paidAtMs: new Date("2024-03-10T10:00:00.000Z").getTime(),
+        },
+      ],
+    },
+    { now }
+  );
+  assert.equal(multiYearPayload.revenueAnalysis.monthlyGrowthWindows.length, 6);
+  assert.equal(multiYearPayload.revenueAnalysis.monthlyGrowthWindows[5].label, "Jan – Jun 2024");
+  const mar2024Bar = multiYearPayload.revenueAnalysis.monthlyGrowthWindows[5].bars.find(
+    (b) => b.monthKey === "2024-03"
+  );
+  assert.equal(mar2024Bar.current, 150000);
+  assert.equal(mar2024Bar.label, "₹1.5L");
 
   // Section 04: Jobs & Internships Analysis (excludes DRAFT & PENDING_PAYMENT; true expired only)
   assert.equal(cardById(payload.jobsAndInternships.kpis, "total-jobs-posted").value, "4");

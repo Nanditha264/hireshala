@@ -191,10 +191,10 @@ export const resolvePeriodFilter = ({ month = "ALL_MONTHS", date = "" } = {}, no
   };
 };
 
-export const getLastNMonthsIst = (n, now = new Date()) => {
+export const getLastNMonthsIst = (n, now = new Date(), endOffsetMonths = 0) => {
   const current = getIstDateParts(now);
   const months = [];
-  for (let offset = n - 1; offset >= 0; offset -= 1) {
+  for (let offset = n - 1 + endOffsetMonths; offset >= endOffsetMonths; offset -= 1) {
     const ref = new Date(Date.UTC(current.year, current.monthIndex - offset, 1));
     const y = ref.getUTCFullYear();
     const m = ref.getUTCMonth();
@@ -203,6 +203,7 @@ export const getLastNMonthsIst = (n, now = new Date()) => {
       key,
       label: MONTH_SHORT[m],
       fullLabel: `${MONTH_SHORT[m]} ${y}`,
+      year: y,
       range: getIstMonthBounds(key),
     });
   }
@@ -1047,21 +1048,18 @@ const buildModelWiseCards = (ctx) => {
   ];
 };
 
-const buildRevenueSection = (ctx) => {
-  const lifetime = sumConfirmedRevenue(ctx.confirmedPayments);
-  const today = sumConfirmedRevenue(ctx.confirmedPayments, ctx.todayBounds);
-  const month = sumConfirmedRevenue(ctx.confirmedPayments, ctx.currentMonthBounds);
-  const year = sumConfirmedRevenue(ctx.confirmedPayments, ctx.yearBounds);
-  const currentMonthName = MONTH_FULL[ctx.istParts.monthIndex];
-  const currentYear = ctx.istParts.year;
+const MIN_GROWTH_WINDOWS = 4;
+const MAX_GROWTH_WINDOWS = 10;
 
-  const last6 = getLastNMonthsIst(6, ctx.now);
-  const monthlyGrowth = last6.map((m, idx) => {
+const buildGrowthWindowBars = (ctx, endOffsetMonths) => {
+  const months = getLastNMonthsIst(6, ctx.now, endOffsetMonths);
+  return months.map((m, idx) => {
     const rev = sumConfirmedRevenue(ctx.confirmedPayments, m.range);
     const style = GROWTH_BAR_STYLES[idx % GROWTH_BAR_STYLES.length];
     return {
       month: m.label,
       fullMonth: m.fullLabel,
+      monthKey: m.key,
       current: rev.total,
       amountLakhs: Number((rev.total / 100000).toFixed(2)),
       label: formatLakhsShort(rev.total),
@@ -1070,6 +1068,60 @@ const buildRevenueSection = (ctx) => {
       valueClassName: style.valueClassName,
     };
   });
+};
+
+const formatGrowthWindowLabel = (bars = []) => {
+  if (bars.length === 0) return "";
+  const first = bars[0];
+  const last = bars[bars.length - 1];
+  const firstYear = first.fullMonth?.split(" ")[1] || "";
+  const lastYear = last.fullMonth?.split(" ")[1] || "";
+  const startText =
+    firstYear && firstYear === lastYear ? first.month : first.fullMonth || first.month;
+  const endText = last.fullMonth || last.month;
+  return bars.length >= 2 ? `${startText} – ${endText}` : endText;
+};
+
+const buildMonthlyGrowthWindows = (ctx) => {
+  let maxDiffMonths = 0;
+  for (const payment of ctx.confirmedPayments) {
+    const parts = getIstDateParts(payment.paidAtMs);
+    if (!parts) continue;
+    const diffMonths =
+      (ctx.istParts.year - parts.year) * 12 + (ctx.istParts.monthIndex - parts.monthIndex);
+    if (diffMonths > maxDiffMonths) {
+      maxDiffMonths = diffMonths;
+    }
+  }
+
+  const neededWindows = Math.floor(maxDiffMonths / 6) + 1;
+  const windowCount = Math.min(
+    MAX_GROWTH_WINDOWS,
+    Math.max(MIN_GROWTH_WINDOWS, neededWindows)
+  );
+
+  const windows = [];
+  for (let w = 0; w < windowCount; w += 1) {
+    const bars = buildGrowthWindowBars(ctx, w * 6);
+    windows.push({
+      id: `${bars[0].monthKey}_${bars[bars.length - 1].monthKey}`,
+      label: formatGrowthWindowLabel(bars),
+      bars,
+    });
+  }
+  return windows;
+};
+
+const buildRevenueSection = (ctx) => {
+  const lifetime = sumConfirmedRevenue(ctx.confirmedPayments);
+  const today = sumConfirmedRevenue(ctx.confirmedPayments, ctx.todayBounds);
+  const month = sumConfirmedRevenue(ctx.confirmedPayments, ctx.currentMonthBounds);
+  const year = sumConfirmedRevenue(ctx.confirmedPayments, ctx.yearBounds);
+  const currentMonthName = MONTH_FULL[ctx.istParts.monthIndex];
+  const currentYear = ctx.istParts.year;
+
+  const monthlyGrowthWindows = buildMonthlyGrowthWindows(ctx);
+  const monthlyGrowth = monthlyGrowthWindows[0]?.bars || [];
 
   const serviceTotals = SERVICE_META.map((svc) => ({
     ...svc,
@@ -1121,6 +1173,7 @@ const buildRevenueSection = (ctx) => {
       },
     ],
     monthlyGrowth,
+    monthlyGrowthWindows,
     serviceBreakdown: serviceTotals.map((svc, idx) => ({
       label: svc.displayLabel,
       serviceName: svc.name,
