@@ -15,6 +15,75 @@ import {
 import toast from "react-hot-toast";
 import { StatusBadge, formatOpportunityCompensation, normalizeStatus } from "../common";
 
+const formatExperienceDuration = (experience) => {
+  if (!experience.startDate) {
+    return experience.duration || "Not specified";
+  }
+
+  const startDate = new Date(experience.startDate);
+  const isCurrent = experience.currentlyWorking || !experience.endDate;
+  const endDate = isCurrent
+    ? new Date()
+    : new Date(experience.endDate);
+
+  if (
+    Number.isNaN(startDate.getTime()) ||
+    !endDate ||
+    Number.isNaN(endDate.getTime())
+  ) {
+    return experience.duration || "Not specified";
+  }
+
+  if (endDate < startDate) {
+    return experience.duration || "Not specified";
+  }
+
+  let totalMonths =
+    (endDate.getUTCFullYear() - startDate.getUTCFullYear()) * 12 +
+    endDate.getUTCMonth() -
+    startDate.getUTCMonth();
+
+  if (endDate.getUTCDate() < startDate.getUTCDate()) {
+    totalMonths -= 1;
+  }
+
+  if (totalMonths <= 0) {
+    return "Less than 1 month";
+  }
+
+  const years = Math.floor(totalMonths / 12);
+  const months = totalMonths % 12;
+  const durationParts = [];
+
+  if (years > 0) durationParts.push(`${years} ${years === 1 ? "year" : "years"}`);
+  if (months > 0) durationParts.push(`${months} ${months === 1 ? "month" : "months"}`);
+
+  return durationParts.join(" ");
+};
+
+const formatExperiencePeriod = (experience) => {
+  const formatDate = (date) => {
+    if (!date) return "";
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) return "";
+    return parsedDate.toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  };
+
+  const startDate = formatDate(experience.startDate);
+  const endDate =
+    experience.currentlyWorking || !experience.endDate
+      ? "Present"
+      : formatDate(experience.endDate);
+
+  return startDate && endDate
+    ? `${startDate} - ${endDate}`
+    : startDate || endDate || "Not specified";
+};
+
 const CandidateProfilePanel = ({
   candidate,
   isOpen,
@@ -454,8 +523,17 @@ const CandidateProfilePanel = ({
                     key={idx}
                     className="border border-slate-100 rounded-lg p-3 bg-slate-50/50"
                   >
+                    <p className="text-[11px] font-medium text-blue-700">
+                      {exp.experienceType || "Work Experience"}
+                    </p>
                     <p className="text-xs sm:text-[13px] font-semibold text-slate-900">{exp.title}</p>
                     <p className="text-xs text-slate-500">{exp.company}</p>
+                    <p className="text-xs text-slate-500">
+                      Period: {formatExperiencePeriod(exp)}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Experience: {formatExperienceDuration(exp)}
+                    </p>
                   </div>
                 ))}
               </div>

@@ -175,14 +175,14 @@ describe("ListingsTable", () => {
 
     it("filters with the Jobs stat card", () => {
       renderTable();
-      fireEvent.click(screen.getByText("Jobs").closest("[role=button]"));
+      fireEvent.click(screen.getByRole("button", { name: /^Jobs/ }));
       expect(inTable().getByText("Backend Developer")).toBeDefined();
       expect(inTable().queryByText("Design Intern")).toBeNull();
     });
 
     it("filters with the Internships stat card", () => {
       renderTable();
-      fireEvent.click(screen.getByText("Internships").closest("[role=button]"));
+      fireEvent.click(screen.getByRole("button", { name: /^Internships/ }));
       expect(inTable().queryByText("Backend Developer")).toBeNull();
       expect(inTable().getByText("Design Intern")).toBeDefined();
     });

@@ -61,26 +61,43 @@ const WorkExperience = () => {
   const navigate = useNavigate();
   const { percentage, setPercentage } = useProfilePercentage();
   const { isLoading, handleSubmit } = useSubmitHandler();
+  const [savedExperienceData] = useState(() =>
+    formDataStorage.get("workExperience")
+  );
 
   // =========================================================
   // WORKING EXPERIENCE DROPDOWN
   // =========================================================
-  const [workingExperience, setWorkingExperience] = useState("");
+  const [workingExperience, setWorkingExperience] = useState(() =>
+    normalizeWorkingExperience(savedExperienceData?.workingExperience || "")
+  );
   const [workingExperienceError, setWorkingExperienceError] = useState("");
 
   // =========================================================
   // INTERNSHIP EXPERIENCE
   // =========================================================
-  const [hasInternship, setHasInternship] = useState(null);
+  const [hasInternship, setHasInternship] = useState(
+    savedExperienceData?.hasInternship ?? null
+  );
   const [internshipError, setInternshipError] = useState("");
-  const [internships, setInternships] = useState([]);
+  const [internships, setInternships] = useState(() =>
+    Array.isArray(savedExperienceData?.internships)
+      ? savedExperienceData.internships
+      : []
+  );
 
   // =========================================================
   // FULL TIME EXPERIENCE
   // =========================================================
-  const [hasWorkExperience, setHasWorkExperience] = useState(null);
+  const [hasWorkExperience, setHasWorkExperience] = useState(
+    savedExperienceData?.hasWorkExperience ?? null
+  );
   const [workExperienceError, setWorkExperienceError] = useState("");
-  const [experiences, setExperiences] = useState([]);
+  const [experiences, setExperiences] = useState(() =>
+    Array.isArray(savedExperienceData?.experiences)
+      ? savedExperienceData.experiences
+      : []
+  );
 
   // =========================================================
   // LOAD SAVED DATA
@@ -94,7 +111,6 @@ const WorkExperience = () => {
       joiningDate: item.startDate ? String(item.startDate).slice(0, 10) : item.joiningDate || "",
       lastWorkingDate: item.endDate ? String(item.endDate).slice(0, 10) : item.lastWorkingDate || "",
       currentlyWorking: Boolean(item.currentlyWorking),
-      duration: item.duration || "",
     });
 
     const loadExperienceData = async () => {
@@ -148,22 +164,6 @@ const WorkExperience = () => {
         console.error("Failed to load candidate work experience:", err);
       }
     };
-
-    const savedData = formDataStorage.get("workExperience");
-    if (savedData) {
-      try {
-        const data = savedData;
-        if (data.workingExperience) {
-          setWorkingExperience(normalizeWorkingExperience(data.workingExperience));
-        }
-        if (data.hasInternship !== undefined) setHasInternship(data.hasInternship);
-        if (data.hasWorkExperience !== undefined) setHasWorkExperience(data.hasWorkExperience);
-        if (data.internships?.length) setInternships(data.internships);
-        if (data.experiences?.length) setExperiences(data.experiences);
-      } catch (error) {
-        console.error("Failed to load work experience from localStorage:", error);
-      }
-    }
 
     void loadExperienceData();
 
