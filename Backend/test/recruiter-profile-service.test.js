@@ -13,6 +13,9 @@ const { default: Recruiter } = await import(
 const { default: Company } = await import(
   "../src/modules/company/models/company.model.js"
 );
+const { getProfile } = await import(
+  "../src/modules/recruiter/controllers/recruiter.controller.js"
+);
 
 const recruiterData = {
   firstName: "Asha",
@@ -38,14 +41,25 @@ const companyData = {
 test("getRecruiterProfile exposes completion metadata", async () => {
   const originalFindOne = Recruiter.findOne;
   const originalCompanyFindById = Company.findById;
-  Recruiter.findOne = async () => ({
-    ...recruiterData,
-    companyId: "company-id",
+  let selectedField;
+  Recruiter.findOne = () => ({
+    select(field) {
+      selectedField = field;
+      return {
+        ...recruiterData,
+        _id: "507f1f77bcf86cd799010203",
+        recruiterUniqueId: "HSRSTORED",
+        companyId: "company-id",
+      };
+    },
   });
   Company.findById = () => ({ lean: async () => companyData });
 
   try {
     const profile = await getRecruiterProfile("user-id");
+    assert.equal(selectedField, "+recruiterUniqueId");
+    assert.equal(profile.uniqueId, "HSRSTORED");
+    assert.equal(profile.recruiterUniqueId, undefined);
     assert.equal(profile.profileCompletion.completed, true);
     assert.equal(profile.companyCompletion.completed, true);
     assert.equal(profile.canPostOpportunities, true);
@@ -57,13 +71,65 @@ test("getRecruiterProfile exposes completion metadata", async () => {
 
 test("getRecruiterProfile handles a recruiter without a company", async () => {
   const originalFindOne = Recruiter.findOne;
-  Recruiter.findOne = async () => ({ ...recruiterData, companyId: null });
+  Recruiter.findOne = () => ({
+    select() {
+      return {
+        ...recruiterData,
+        _id: "507f1f77bcf86cd799010203",
+        companyId: null,
+      };
+    },
+  });
 
   try {
     const profile = await getRecruiterProfile("user-id");
+    assert.equal(profile.uniqueId, "HSR010203");
+    assert.equal(profile.recruiterUniqueId, undefined);
     assert.equal(profile.profileCompletion.completed, true);
     assert.equal(profile.companyCompletion.completed, false);
     assert.equal(profile.canPostOpportunities, false);
+  } finally {
+    Recruiter.findOne = originalFindOne;
+  }
+});
+
+test("GET recruiter profile exposes uniqueId without exposing recruiterUniqueId", async () => {
+  const originalFindOne = Recruiter.findOne;
+  Recruiter.findOne = () => ({
+    select() {
+      return {
+        ...recruiterData,
+        _id: "507f1f77bcf86cd799010203",
+        recruiterUniqueId: "HSRSTORED",
+        companyId: null,
+      };
+    },
+  });
+
+  const res = {
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(payload) {
+      this.body = payload;
+      return this;
+    },
+  };
+  let controllerError;
+
+  try {
+    await getProfile(
+      { user: { id: "user-id", email: "asha@acme.com" } },
+      res,
+      (error) => {
+        controllerError = error;
+      }
+    );
+    assert.equal(controllerError, undefined);
+    assert.equal(res.body.data.uniqueId, "HSRSTORED");
+    assert.equal(res.body.data.recruiterUniqueId, undefined);
   } finally {
     Recruiter.findOne = originalFindOne;
   }

@@ -57,7 +57,7 @@ const run = async () => {
         role: "recruiter",
         provider: "LOCAL",
       });
-      recruiter = await Recruiter.create({
+      recruiter = await Recruiter.createWithRecruiterUniqueId({
         userId: recruiterUser._id,
         firstName: "Recruiter",
         lastName: "Seeder",

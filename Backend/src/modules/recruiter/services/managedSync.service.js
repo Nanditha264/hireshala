@@ -80,7 +80,7 @@ export const seedManagedHrAccounts = async () => {
       });
 
       if (!recruiter) {
-        await Recruiter.create({
+        await Recruiter.createWithRecruiterUniqueId({
           userId: user._id,
           firstName: seed.firstName,
           lastName: seed.lastName,

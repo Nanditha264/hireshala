@@ -1,10 +1,12 @@
 import mongoose from "mongoose";
 import {
   findRecruiterByUserId,
+  findRecruiterProfileByUserId,
   updateRecruiterByUserId,
 } from "../repositories/recruiter.repository.js";
 
 import ApiError from "../../../utils/apiError.util.js";
+import { buildPrefixedId } from "../../auth/utils/student-id.util.js";
 import Company, {
   COMPANY_VERIFICATION_STATUS,
 } from "../../company/models/company.model.js";
@@ -18,7 +20,7 @@ import {
  * Get recruiter profile
  */
 export const getRecruiterProfile = async (userId) => {
-  const recruiter = await findRecruiterByUserId(userId);
+  const recruiter = await findRecruiterProfileByUserId(userId);
 
   if (!recruiter) {
     throw new ApiError(
@@ -33,8 +35,12 @@ export const getRecruiterProfile = async (userId) => {
   const eligibility = getPostingEligibility(recruiter, company);
 
   const recruiterObj = recruiter?.toObject ? recruiter.toObject() : { ...recruiter };
+  delete recruiterObj.recruiterUniqueId;
   return {
     ...recruiterObj,
+    uniqueId:
+      recruiter.recruiterUniqueId ||
+      buildPrefixedId(recruiter._id, "HSR"),
     profileCompletion: eligibility.recruiterCompletion,
     companyCompletion: eligibility.companyCompletion,
     canPostOpportunities: eligibility.canPost,
