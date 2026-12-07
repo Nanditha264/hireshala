@@ -96,6 +96,7 @@ jobs:
           src/pages/recruiter/PostOpportunity/__tests__/PostJobPayment.test.jsx
           src/pages/Candidate/Onboarding
           src/pages/admin/PremiumJobsHrRecruiter/components/__tests__/HrAccountForms.test.jsx
+          src/utils/__tests__/privateApi.test.js
 
       - name: Normalize LCOV paths for SonarQube
         run: sed -i 's#^SF:#SF:Frontend/#' Frontend/coverage/lcov.info
