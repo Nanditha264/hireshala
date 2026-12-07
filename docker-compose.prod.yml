@@ -33,7 +33,9 @@ services:
       # Persistent local storage (/opt/hireshala/storage/uploads -> container uploads path)
       - /opt/hireshala/storage/uploads:/app/uploads
     networks:
-      - hireshala-net
+      hireshala-net:
+        aliases:
+          - hireshala-backend
 
   frontend:
     image: ${DOCKERHUB_USERNAME}/hireshala-frontend:${IMAGE_TAG:-latest}
@@ -44,7 +46,9 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     networks:
-      - hireshala-net
+      hireshala-net:
+        aliases:
+          - hireshala-frontend
 
 volumes:
   hireshala_mongo_data:

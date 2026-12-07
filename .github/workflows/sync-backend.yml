@@ -1,4 +1,3 @@
-
 name: Sync Backend into Main
 
 on:
@@ -23,6 +22,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          token: ${{ secrets.SYNC_PAT }}
 
       - name: Fetch Backend
         run: git fetch origin backend main
@@ -68,6 +68,6 @@ jobs:
           git add -A -- Backend
 
           if ! git diff --cached --quiet; then
-            git commit -m "chore: sync backend into main [skip ci]"
+            git commit -m "chore: sync backend into main"
             git push origin HEAD:main
           fi
