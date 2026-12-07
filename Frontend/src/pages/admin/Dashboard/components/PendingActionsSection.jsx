@@ -1,55 +1,14 @@
 import { memo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useInRouterContext, useNavigate } from "react-router-dom";
+import { createEmptyPendingActions } from "../data/masterDashboardData";
 
-const PENDING_ADMIN_ALERTS = [
-  {
-    id: "pending-verifications",
-    badge: "Pending Verifications",
-    badgeClassName: "bg-amber-50 text-[#B45309]",
-    title: "164 Recruiter Accounts & 48 Postings Under Review",
-    description:
-      "Company KYC checks and recruiter job/internship postings awaiting moderation.",
-    actionLabel: "Verify",
-    actionVariant: "primary",
-    route: "/admin/recruiter-management",
-  },
-  {
-    id: "payment-approvals",
-    badge: "Payment Approvals",
-    badgeClassName: "bg-blue-50 text-[#1D4ED8]",
-    title: "34 Corporate Launchpad Enrollments Awaiting Approval",
-    description:
-      "₹1,000 portal registration paid; awaiting admin approval and offline fee ledger activation.",
-    actionLabel: "Review",
-    actionVariant: "primary",
-    route: "/admin/corporate-launchpad",
-  },
-  {
-    id: "career-support-sessions",
-    badge: "Career Support Sessions",
-    badgeClassName: "bg-amber-50 text-[#B45309]",
-    title: "214 Students Pending Mentorship Sessions",
-    description:
-      "Active Career Support enrollees waiting in queue for session slot allocation.",
-    actionLabel: "Schedule",
-    actionVariant: "secondary",
-    route: "/admin/career-support",
-  },
-  {
-    id: "unassigned-enquiries",
-    badge: "Unassigned Enquiries",
-    badgeClassName: "bg-rose-50 text-[#E11D48]",
-    title: "148 New / Pending Enquiries Across Channels",
-    description:
-      "Student, College/TPO, Company, and Program enquiries awaiting counselor assignment.",
-    actionLabel: "Assign",
-    actionVariant: "secondary",
-    route: "/admin/college-tpo-enquiries",
-  },
-];
-
-function PendingActionsSection() {
+function RouterNavigateBridge({ children }) {
   const navigate = useNavigate();
+  return children(navigate);
+}
+
+function PendingActionsContent({ data, onNavigate }) {
+  const alerts = Array.isArray(data) && data.length > 0 ? data : createEmptyPendingActions();
 
   return (
     <section id="sec-pending-actions" className="space-y-4 min-w-0">
@@ -62,9 +21,8 @@ function PendingActionsSection() {
         </p>
       </div>
 
-      {/* 2x2 Alert Cards Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {PENDING_ADMIN_ALERTS.map((alert) => {
+        {alerts.map((alert) => {
           const isPrimary = alert.actionVariant === "primary";
           return (
             <div
@@ -89,7 +47,7 @@ function PendingActionsSection() {
 
               <button
                 type="button"
-                onClick={() => navigate(alert.route)}
+                onClick={() => alert.route && onNavigate?.(alert.route)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shrink-0 ${
                   isPrimary
                     ? "bg-[#1D4ED8] hover:bg-[#1E40AF] text-white"
@@ -103,6 +61,20 @@ function PendingActionsSection() {
         })}
       </div>
     </section>
+  );
+}
+
+function PendingActionsSection({ data, onNavigate }) {
+  const inRouter = useInRouterContext();
+
+  if (onNavigate || !inRouter) {
+    return <PendingActionsContent data={data} onNavigate={onNavigate} />;
+  }
+
+  return (
+    <RouterNavigateBridge>
+      {(navigate) => <PendingActionsContent data={data} onNavigate={navigate} />}
+    </RouterNavigateBridge>
   );
 }
 

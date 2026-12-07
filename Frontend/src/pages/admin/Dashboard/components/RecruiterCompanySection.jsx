@@ -1,69 +1,12 @@
 import { memo } from "react";
 import { DashboardCard } from "./DashboardPrimitives";
+import { createEmptyRecruiterCompany } from "../data/masterDashboardData";
 
-const RECRUITER_ANALYSIS_KPIS = [
-  {
-    id: "total-recruiter-accounts",
-    label: "Total Recruiter Accounts",
-    value: "1,640",
-    valueClassName: "text-slate-900",
-  },
-  {
-    id: "verified-recruiters",
-    label: "Verified Recruiters",
-    value: "1,412",
-    valueClassName: "text-[#059669]",
-  },
-  {
-    id: "under-verification",
-    label: "Under Verification",
-    value: "164",
-    valueClassName: "text-[#D97706]",
-  },
-  {
-    id: "blocked-recruiters",
-    label: "Blocked",
-    value: "64",
-    valueClassName: "text-[#E11D48]",
-  },
-];
+function RecruiterCompanySection({ data }) {
+  const payload = data || createEmptyRecruiterCompany();
+  const kpis = payload.kpis || [];
+  const rows = payload.planRows || [];
 
-const RECRUITER_PLAN_ROWS = [
-  {
-    company: "PayPulse FinTech India Ltd.",
-    recruiters: "14",
-    totalPosts: "118",
-    freePosts: "52",
-    paidPosts: "66",
-    selected: "184",
-  },
-  {
-    company: "CloudScale Technologies Pvt. Ltd.",
-    recruiters: "11",
-    totalPosts: "94",
-    freePosts: "46",
-    paidPosts: "48",
-    selected: "142",
-  },
-  {
-    company: "Kaveri Retail Ventures",
-    recruiters: "9",
-    totalPosts: "81",
-    freePosts: "39",
-    paidPosts: "42",
-    selected: "119",
-  },
-  {
-    company: "NorthStar Logistics Corp.",
-    recruiters: "8",
-    totalPosts: "68",
-    freePosts: "40",
-    paidPosts: "28",
-    selected: "96",
-  },
-];
-
-function RecruiterCompanySection() {
   return (
     <section id="sec-recruiter-company" className="space-y-4 min-w-0">
       <div>
@@ -75,9 +18,8 @@ function RecruiterCompanySection() {
         </p>
       </div>
 
-      {/* 4-Column KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        {RECRUITER_ANALYSIS_KPIS.map((item) => (
+        {kpis.map((item) => (
           <div
             key={item.id}
             className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between min-w-0"
@@ -86,7 +28,7 @@ function RecruiterCompanySection() {
               {item.label}
             </div>
             <div
-              className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${item.valueClassName}`}
+              className={`text-lg sm:text-xl font-bold tracking-tight mt-2 tabular-nums ${item.valueClassName || "text-slate-900"}`}
             >
               {item.value}
             </div>
@@ -94,11 +36,7 @@ function RecruiterCompanySection() {
         ))}
       </div>
 
-      {/* Recruiter Plan Performance Table */}
-      <DashboardCard
-        title="Recruiter Plan Performance"
-        className="min-w-0"
-      >
+      <DashboardCard title="Recruiter Plan Performance" className="min-w-0">
         <div className="w-full overflow-x-auto">
           <table className="w-full min-w-[640px] text-left border-collapse">
             <thead>
@@ -112,28 +50,36 @@ function RecruiterCompanySection() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-[11.5px]">
-              {RECRUITER_PLAN_ROWS.map((row) => (
-                <tr key={row.company}>
-                  <td className="py-2.5 pr-4 font-semibold text-slate-800 whitespace-nowrap">
-                    {row.company}
-                  </td>
-                  <td className="py-2.5 px-3 text-slate-600 tabular-nums whitespace-nowrap">
-                    {row.recruiters}
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-slate-800 tabular-nums whitespace-nowrap">
-                    {row.totalPosts}
-                  </td>
-                  <td className="py-2.5 px-3 text-slate-600 tabular-nums whitespace-nowrap">
-                    {row.freePosts}
-                  </td>
-                  <td className="py-2.5 px-3 font-bold text-[#1D4ED8] tabular-nums whitespace-nowrap">
-                    {row.paidPosts}
-                  </td>
-                  <td className="py-2.5 pl-3 pr-2 font-bold text-[#059669] tabular-nums whitespace-nowrap">
-                    {row.selected}
+              {rows.length > 0 ? (
+                rows.map((row) => (
+                  <tr key={row.company}>
+                    <td className="py-2.5 pr-4 font-semibold text-slate-800 whitespace-nowrap">
+                      {row.company}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-600 tabular-nums whitespace-nowrap">
+                      {row.recruiters}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-slate-800 tabular-nums whitespace-nowrap">
+                      {row.totalPosts}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-600 tabular-nums whitespace-nowrap">
+                      {row.freePosts}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-[#1D4ED8] tabular-nums whitespace-nowrap">
+                      {row.paidPosts}
+                    </td>
+                    <td className="py-2.5 pl-3 pr-2 font-bold text-[#059669] tabular-nums whitespace-nowrap">
+                      {row.selected}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-400">
+                    No recruiter activity recorded yet.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>

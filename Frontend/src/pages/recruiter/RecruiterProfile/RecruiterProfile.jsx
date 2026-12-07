@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { getRecruiterBasePath } from "../../../utils/helper/recruiterBasePath";
+import {
+  getRecruiterBasePath,
+  isManagedHiringPortalPath,
+} from "../../../utils/helper/recruiterBasePath";
 import { Pencil } from "lucide-react";
 
 import RecruiterHeroCard from "./components/RecruiterHeroCard";
@@ -26,6 +29,7 @@ const emptyProfileData = {
     accountType: "Recruiter",
     accountStatus: "",
     isCompanyVerified: false,
+    isManagedHiring: false,
     verificationStatus: "",
     profileCompletion: null,
     companyCompletion: null,
@@ -83,6 +87,12 @@ const mapRecruiterDetails = (data = {}) => ({
   accountType: formatStatusLabel(data.accountType) || "Recruiter",
   accountStatus: data.accountStatus || "",
   isCompanyVerified: Boolean(data.isCompanyVerified),
+  isManagedHiring: Boolean(
+    data.isManagedHiring ||
+    data.isManagedHiringHr ||
+    data.isAdminManaged ||
+    data.portalMode === "managed_hiring"
+  ),
   verificationStatus: data.verificationStatus || "",
   profileCompletion: data.profileCompletion || null,
   companyCompletion: data.companyCompletion || null,
@@ -134,6 +144,7 @@ const RecruiterProfile = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const basePath = getRecruiterBasePath(location.pathname);
+  const isManagedPortal = isManagedHiringPortalPath(location.pathname);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -141,10 +152,10 @@ const RecruiterProfile = () => {
         setError(null);
         setLoading(true);
 
-        // Fetch both recruiter and company data from APIs
+        // Fetch recruiter profile (and company details only for non-managed portals)
         const [recruiterResponse, myCompanyResponse] = await Promise.allSettled([
           recruiterProfile(),
-          getMyCompany(),
+          isManagedPortal ? Promise.resolve(null) : getMyCompany(),
         ]);
 
         let recruiterData = null;
@@ -208,7 +219,7 @@ const RecruiterProfile = () => {
     };
 
     void fetchData();
-  }, []);
+  }, [isManagedPortal]);
 
   const handleEditRecruiterDetails = () => {
     void navigate(`${basePath}/info`);
@@ -229,6 +240,7 @@ const RecruiterProfile = () => {
 
   const recruiter = profileData.recruiterDetails;
   const company = profileData.companyDetails;
+  const isManagedRecruiter = isManagedPortal || recruiter.isManagedHiring;
   const isVerified =
     recruiter.accountStatus === "approved" ||
     recruiter.isCompanyVerified ||
@@ -246,7 +258,11 @@ const RecruiterProfile = () => {
       {/* Page Header */}
       <RecruiterPageHeader
         title="My Profile"
-        subtitle="View and manage your recruiter account and company information."
+        subtitle={
+          isManagedRecruiter
+            ? "View and manage your recruiter account information."
+            : "View and manage your recruiter account and company information."
+        }
         action={{
           onClick: handleEditRecruiterDetails,
           label: "Edit Profile",
@@ -274,6 +290,7 @@ const RecruiterProfile = () => {
             companyData={company}
             verificationLabel={verificationLabel}
             isVerified={isVerified}
+            showVerification={!isManagedRecruiter}
             onEdit={handleEditRecruiterDetails}
           />
 
@@ -285,27 +302,33 @@ const RecruiterProfile = () => {
                 data={profileData.recruiterDetails}
               />
 
-              <IdentityVerificationCard
-                data={profileData.recruiterDetails}
-              />
+              {!isManagedRecruiter && (
+                <IdentityVerificationCard
+                  data={profileData.recruiterDetails}
+                />
+              )}
 
-              <ProfileVerificationCard
-                recruiterCompletion={recruiter.profileCompletion}
-                companyCompletion={recruiter.companyCompletion}
-                accountStatusLabel={accountStatusLabel}
-                verificationLabel={verificationLabel}
-                canPostOpportunities={recruiter.canPostOpportunities}
-                onEditRecruiter={handleEditRecruiterDetails}
-                onEditCompany={handleEditCompanyDetails}
-              />
+              {!isManagedRecruiter && (
+                <ProfileVerificationCard
+                  recruiterCompletion={recruiter.profileCompletion}
+                  companyCompletion={recruiter.companyCompletion}
+                  accountStatusLabel={accountStatusLabel}
+                  verificationLabel={verificationLabel}
+                  canPostOpportunities={recruiter.canPostOpportunities}
+                  onEditRecruiter={handleEditRecruiterDetails}
+                  onEditCompany={handleEditCompanyDetails}
+                />
+              )}
             </div>
 
             {/* Right Column (Company Information & Account Details) */}
             <div className="lg:col-span-5 flex flex-col gap-6">
-              <CompanyDetails
-                data={profileData.companyDetails}
-                onEdit={handleEditCompanyDetails}
-              />
+              {!isManagedRecruiter && (
+                <CompanyDetails
+                  data={profileData.companyDetails}
+                  onEdit={handleEditCompanyDetails}
+                />
+              )}
 
               <AccountDetailsCard
                 data={recruiter}

@@ -23,14 +23,23 @@ const EditHrModal = memo(function EditHrModal({
 
   useEffect(() => {
     if (hr) {
+      const mobileDigits = String(hr.mobile || "").replace(/\D/g, "");
+      const normalizedMobile =
+        mobileDigits.length > 10 && mobileDigits.startsWith("91")
+          ? mobileDigits.slice(-10)
+          : mobileDigits.slice(0, 10);
+      const limitDigits = String(hr.jobPostingLimit ?? 25)
+        .replace(/\D/g, "")
+        .slice(0, 4);
+
       setFormData({
         name: hr.name || "",
         email: hr.email || "",
-        mobile: hr.mobile || "",
+        mobile: normalizedMobile,
         status: hr.status || "Active",
         role: hr.role || "",
         hrId: hr.hrId || "",
-        jobPostingLimit: hr.jobPostingLimit ?? 25,
+        jobPostingLimit: limitDigits || "25",
         portalExpiry: hr.portalExpiry || "",
       });
     }
@@ -43,6 +52,21 @@ const EditHrModal = memo(function EditHrModal({
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.mobile.trim()) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!/^\d{10}$/.test(formData.mobile.trim())) {
+      setError("Mobile number must be a valid 10-digit number.");
+      return;
+    }
+
+    const postingLimitNum = Number(formData.jobPostingLimit);
+    if (
+      !Number.isInteger(postingLimitNum) ||
+      postingLimitNum < 1 ||
+      postingLimitNum > 9999
+    ) {
+      setError("Job posting limit must be a whole number between 1 and 9999.");
       return;
     }
 
@@ -138,13 +162,16 @@ const EditHrModal = memo(function EditHrModal({
                 Mobile No.
               </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 required
                 value={formData.mobile}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, mobile: e.target.value }))
-                }
-                placeholder="98123 45670"
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  setFormData((p) => ({ ...p, mobile: digits }));
+                }}
+                placeholder="9812345670"
                 className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
             </div>
@@ -204,15 +231,17 @@ const EditHrModal = memo(function EditHrModal({
                 Job Posting Limit
               </label>
               <input
-                type="number"
-                min="1"
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
                 value={formData.jobPostingLimit}
-                onChange={(e) =>
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
                   setFormData((p) => ({
                     ...p,
-                    jobPostingLimit: e.target.value,
-                  }))
-                }
+                    jobPostingLimit: digits,
+                  }));
+                }}
                 placeholder="20"
                 className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
               />
