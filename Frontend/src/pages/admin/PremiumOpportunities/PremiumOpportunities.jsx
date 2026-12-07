@@ -74,14 +74,12 @@ export default function PremiumOpportunities() {
       setError(null);
       try {
         const isAllType = !typeFilter || typeFilter === "All" || typeFilter === "All Types";
-        const resolvedStatus =
-          !statusFilter || statusFilter === "All" || statusFilter === "All Status"
-            ? "All"
-            : statusFilter;
+        const isAllStatus = !statusFilter || statusFilter === "All" || statusFilter === "All Status";
+
         const result = await getPremiumOpportunities({
-          search: debouncedSearch,
+          search: debouncedSearch || "",
           type: isAllType ? activeTab : typeFilter,
-          status: resolvedStatus,
+          status: isAllStatus ? "All" : statusFilter,
           page: currentPage,
           limit: rowsPerPage,
         });

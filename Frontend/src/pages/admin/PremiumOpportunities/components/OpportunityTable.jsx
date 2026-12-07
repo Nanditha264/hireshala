@@ -13,6 +13,8 @@ const OpportunityTable = ({
   onPageChange,
   onRowsPerPageChange,
   onSelectOpportunity,
+  hasActiveFilters = false,
+  onClearFilters,
 }) => {
   const totalPages =
     propTotalPages || Math.max(1, Math.ceil(totalItems / rowsPerPage));
@@ -45,11 +47,22 @@ const OpportunityTable = ({
             {opportunities.length === 0 ? (
               <tr>
                 <td colSpan={15} className="py-12 text-center text-xs text-[#94A3B8]">
-                  {loading
-                    ? "Loading premium opportunities..."
-                    : hasActiveFilters
-                    ? "No premium opportunities found matching your filters."
-                    : "No premium opportunities found."}
+                  {loading ? (
+                    "Loading premium opportunities..."
+                  ) : (
+                    <div className="flex flex-col items-center gap-2">
+                      <span>No premium opportunities found matching your filters.</span>
+                      {hasActiveFilters && onClearFilters && (
+                        <button
+                          type="button"
+                          onClick={onClearFilters}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
+                        >
+                          Clear Filters
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </td>
               </tr>
             ) : (
