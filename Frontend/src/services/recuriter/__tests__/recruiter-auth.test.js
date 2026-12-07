@@ -1,13 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import API from "../../../utils/api";
+import PrivateApi from "../../../utils/privateApi";
+import { loginWithCredentials } from "../../constants/constantServices";
 import {
   getCompanyDirectory,
+  recruiterLogin,
   recruiterSignup,
 } from "../recruiter-auth";
 
 vi.mock("../../../utils/api", () => ({
   default: { get: vi.fn(), post: vi.fn() },
 }));
+
+vi.mock("../../../utils/privateApi", () => ({
+  default: { get: vi.fn() },
+}));
+
+vi.mock("../../constants/constantServices", async () => {
+  const actual = await vi.importActual("../../constants/constantServices");
+  return {
+    ...actual,
+    loginWithCredentials: vi.fn(),
+  };
+});
 
 describe("recruiter auth services", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -61,5 +76,59 @@ describe("recruiter auth services", () => {
       params: { search: "acme", limit: 20 },
     });
     expect(result.success).toBe(true);
+  });
+
+  it("blocks normal recruiters on the managed login portal", async () => {
+    loginWithCredentials.mockResolvedValue({
+      data: { data: { accessToken: "tok", user: { role: "recruiter" } } },
+    });
+    PrivateApi.get.mockResolvedValue({
+      data: { data: { email: "hr@acme.com", isManagedHiringHr: false } },
+    });
+
+    const result = await recruiterLogin({
+      email: "hr@acme.com",
+      password: "Password@123",
+      portalType: "managed",
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toMatch(/restricted to admin-assigned recruiters/i);
+  });
+
+  it("blocks managed recruiters on the normal recruiter login portal", async () => {
+    loginWithCredentials.mockResolvedValue({
+      data: { data: { accessToken: "tok", user: { role: "recruiter" } } },
+    });
+    PrivateApi.get.mockResolvedValue({
+      data: { data: { email: "managed@hireshala.com", isManagedHiringHr: true } },
+    });
+
+    const result = await recruiterLogin({
+      email: "managed@hireshala.com",
+      password: "Password@123",
+      portalType: "recruiter",
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toMatch(/Managed Hiring login portal/i);
+  });
+
+  it("allows managed recruiters on the managed login portal", async () => {
+    loginWithCredentials.mockResolvedValue({
+      data: { data: { accessToken: "tok", user: { role: "recruiter" } } },
+    });
+    PrivateApi.get.mockResolvedValue({
+      data: { data: { email: "managed@hireshala.com", isManagedHiringHr: true } },
+    });
+
+    const result = await recruiterLogin({
+      email: "managed@hireshala.com",
+      password: "Password@123",
+      portalType: "managed",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data.isManagedHiring).toBe(true);
   });
 });

@@ -170,3 +170,27 @@ export function setAuthMeta({ title, description, preventIndex = true }) {
     metaRobots.setAttribute("content", "noindex, nofollow");
   }
 }
+
+/**
+ * Applies strict noindex/nofollow/noarchive meta tags for restricted portals
+ * and returns a cleanup callback for React useEffect.
+ */
+export function applyNoIndexMetaShield(title) {
+  const tags = [
+    ["robots", "noindex, nofollow, noarchive, nosnippet, noimageindex"],
+    ["googlebot", "noindex, nofollow, noarchive, nosnippet"],
+  ].map(([name, content]) => {
+    let tag = document.querySelector(`meta[name="${name}"]`);
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute("name", name);
+      document.head.appendChild(tag);
+    }
+    tag.setAttribute("content", content);
+    return tag;
+  });
+
+  if (title) document.title = title;
+
+  return () => tags.forEach((tag) => tag?.remove());
+}

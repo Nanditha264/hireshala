@@ -3,6 +3,7 @@ import getTokenForPrivateApi from "./helper/getTokenForPrivateApi";
 import { handleApiError, isAuthError } from "./error/errorHandler";
 import { clearAuthStorage } from "./helper/storageHelper";
 import { normalizeRole, isManagerRole } from "./helper/roleUtils";
+import { MANAGED_RECRUITER_LOGIN_ROUTE } from "./helper/recruiterBasePath";
 import toast from "react-hot-toast";
 import {
   startTokenExpirationWatcher,
@@ -27,13 +28,18 @@ const getLoginRedirectPath = () => {
   }
 
   if (
-    path.startsWith("/recruiter") ||
     path.startsWith("/premium-hr-recruiter") ||
     path.startsWith("/recruiter-manage-hiring") ||
-    role === "recruiter" ||
-    role === "employer" ||
     role === "managed_hiring_recruiter" ||
     role === "managed_recruiter"
+  ) {
+    return MANAGED_RECRUITER_LOGIN_ROUTE;
+  }
+
+  if (
+    path.startsWith("/recruiter") ||
+    role === "recruiter" ||
+    role === "employer"
   ) {
     return "/recruiter-login";
   }
