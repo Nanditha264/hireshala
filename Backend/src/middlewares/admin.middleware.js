@@ -4,6 +4,10 @@ import { ROLES } from "../constants/roles.constant.js";
 import { requireAccessPermission } from "./sub-admin-access.middleware.js";
 
 const MODULE_ALIASES = {
+  // access-management is mounted through admin.routes.js which already applies
+  // requireAdminModulePermission; map it as well so the inner adminMiddleware
+  // does not reject sub-admins granted the roles-and-permissions module.
+  "access-management": "roles-and-permissions",
   payments: "payment-management",
   recruiters: "recruiter-account-status",
   "recruiter-management": "recruiter-account-management",

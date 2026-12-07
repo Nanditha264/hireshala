@@ -12,6 +12,7 @@ const {
   assertSubAdminPermission,
 } = await import("../src/modules/admin/access-management/services/access-management.service.js");
 const { requireAccessPermission } = await import("../src/middlewares/sub-admin-access.middleware.js");
+const { adminMiddleware } = await import("../src/middlewares/admin.middleware.js");
 const {
   createSubAdminSchema,
   updateSubAdminSchema,
@@ -46,6 +47,47 @@ test("sub-admin create payload validates roles and module permissions", () => {
 
   const mismatchedPasswords = createSubAdminSchema.safeParse({ ...parsed.data, confirmPassword: "other-password" });
   assert.equal(mismatchedPasswords.success, false);
+});
+
+test("sub-admin create and update payloads preserve the canExportCsv permission", () => {
+  const created = createSubAdminSchema.safeParse({
+    fullName: "Asha Sharma",
+    email: "asha@example.com",
+    password: "secure-password",
+    confirmPassword: "secure-password",
+    roleId: "507f1f77bcf86cd799439011",
+    canExportCsv: true,
+  });
+  assert.ok(created.success);
+  assert.equal(created.data.canExportCsv, true);
+
+  const updated = updateSubAdminSchema.safeParse({ canExportCsv: false });
+  assert.ok(updated.success);
+  assert.equal(updated.data.canExportCsv, false);
+});
+
+test("admin middleware maps access-management to the roles-and-permissions module", async () => {
+  const req = {
+    user: { role: "subadmin" },
+    baseUrl: "/api/v1/admin/access-management",
+    method: "GET",
+    subAdminProfile: {
+      isActive: true,
+      expiryDate: new Date("2099-01-01"),
+      permissions: [{ module: "roles-and-permissions", actions: ["view"] }],
+    },
+  };
+
+  await new Promise((resolve, reject) => {
+    adminMiddleware(req, {}, (err) => {
+      try {
+        assert.equal(err, undefined);
+        resolve();
+      } catch (e) {
+        reject(e);
+      }
+    });
+  });
 });
 
 test("sub-admin update payload accepts a status-only hold or activate request", () => {

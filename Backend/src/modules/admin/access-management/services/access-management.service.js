@@ -57,6 +57,17 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze(
   Object.fromEntries(DEFAULT_ROLES.map((name) => [name, DEFAULT_ROLE_TEMPLATES[name].map(rolePermission)])),
 );
 
+// Canonical form so two permission lists can be compared regardless of order.
+const permissionsKey = (permissions = []) =>
+  (Array.isArray(permissions) ? permissions : [])
+    .map(({ module, actions } = {}) =>
+      `${module}:${[...(actions || [])].sort().join(",")}`)
+    .sort()
+    .join("|");
+
+const hasCustomPermissions = (permissions, rolePermissions) =>
+  permissionsKey(permissions) !== permissionsKey(rolePermissions);
+
 const normalisePermissions = (permissions) => {
   const seen = new Set();
   return permissions.map(({ module, actions }) => {
@@ -76,13 +87,19 @@ const normalisePermissions = (permissions) => {
 };
 
 const ensureDefaultRoles = async () => Promise.all(DEFAULT_ROLES.map(async (name) => {
-  const permissions = DEFAULT_ROLE_TEMPLATES[name].map(rolePermission);
-  const role = await repository.findRoleByName(name);
-  if (!role) return repository.createRole({ name, isSystemRole: true, permissions });
-  if (role.isSystemRole !== true || !role.permissions?.length) {
-    return repository.updateRoleById(role._id, { isSystemRole: true, permissions });
+  const existing = await repository.findRoleByName(name);
+  if (existing) return existing;
+  try {
+    return await repository.createRole({
+      name,
+      isSystemRole: true,
+      permissions: DEFAULT_ROLE_TEMPLATES[name].map(rolePermission),
+    });
+  } catch (error) {
+    // Two cold requests can race to seed the same default role.
+    if (error?.code === 11000) return repository.findRoleByName(name);
+    throw error;
   }
-  return role;
 }));
 
 const ensureRole = async (roleId) => {
@@ -152,6 +169,10 @@ export const getAccessStats = async () => {
 };
 
 export const addRole = async (payload) => {
+  await ensureDefaultRoles();
+  if (DEFAULT_ROLES.includes(payload.name)) {
+    throw new ApiError(409, "A default role with this name already exists");
+  }
   if (await repository.findRoleByName(payload.name))
     throw new ApiError(409, "A role with this name already exists");
   return repository.createRole({
@@ -196,20 +217,35 @@ export const addSubAdmin = async (payload, createdBy) => {
   const email = String(payload.email || "").trim().toLowerCase();
   if (await repository.findUserByEmail(email))
     throw new ApiError(409, "An account with this email already exists");
-  const user = await repository.createUser({
-    email,
-    password: payload.password,
-    role: ROLES.SUB_ADMIN,
-    isActive: payload.isActive ?? true,
-    isEmailVerified: true
-  });
+  let user;
+  try {
+    user = await repository.createUser({
+      email,
+      password: payload.password,
+      role: ROLES.SUB_ADMIN,
+      isActive: payload.isActive ?? true,
+      isEmailVerified: true
+    });
+  } catch (error) {
+    // Concurrent creates can pass the findUserByEmail check together; the
+    // unique email index is the real guard.
+    if (error?.code === 11000)
+      throw new ApiError(409, "An account with this email already exists");
+    throw error;
+  }
 
   try {
+    const permissions = normalisePermissions(
+      payload.permissions !== undefined ? payload.permissions : role.permissions || []
+    );
     const profile = await repository.createProfile({
       fullName: payload.fullName,
       user: user._id,
       role: payload.roleId,
-      permissions: normalisePermissions(payload.permissions?.length ? payload.permissions : role.permissions || []),
+      permissions,
+      // Only a permissions list that differs from the role is an override;
+      // otherwise future role edits should still propagate to this account.
+      permissionsOverridden: hasCustomPermissions(permissions, role.permissions || []),
       expiryDate: payload.expiryDate || null,
       isActive: payload.isActive ?? true,
       canExportCsv: Boolean(payload.canExportCsv),
@@ -240,27 +276,46 @@ export const getSubAdmin = async (id) => {
     throw new ApiError(404, "Sub-admin not found");
   return formatProfile(profile);
 };
-export const editSubAdmin = async (id, payload) => {
+
+const assertNotSelf = (profile, actorId) => {
+  if (actorId && profile.user && String(profile.user._id || profile.user) === String(actorId)) {
+    throw new ApiError(400, "You cannot modify your own sub-admin account");
+  }
+};
+
+export const editSubAdmin = async (id, payload, actorId) => {
   const profile = await repository.findProfileById(id);
   if (!profile)
     throw new ApiError(404, "Sub-admin not found");
-  if (payload.roleId) await ensureRole(payload.roleId);
-  if (payload.email) {
+  assertNotSelf(profile, actorId);
+  const nextRole = payload.roleId ? await ensureRole(payload.roleId) : null;
+  // Apply all user-level changes in one write. Multiple independent
+  // find/save calls can lose updates when two admins edit the same account.
+  const userUpdates = {};
+  let revokeSessions = false;
+
+  if (payload.email && profile.user) {
     const email = String(payload.email).trim().toLowerCase();
     if (email !== profile.user.email) {
       if (await repository.findUserByEmail(email))
         throw new ApiError(409, "An account with this email already exists");
-      await repository.updateUserById(profile.user._id, { email });
+      userUpdates.email = email;
     }
   }
   if (payload.password) {
-    await repository.updateUserById(profile.user._id, { password: payload.password });
-    await revokeUserSessions(profile.user._id);
+    userUpdates.password = payload.password;
+    revokeSessions = true;
   }
   if (payload.isActive !== undefined) {
-    await repository.updateUserById(profile.user._id, { isActive: payload.isActive });
-    if (!payload.isActive) await revokeUserSessions(profile.user._id);
+    userUpdates.isActive = payload.isActive;
+    if (!payload.isActive) revokeSessions = true;
   }
+  const userId = profile.user?._id || profile.user;
+  if (Object.keys(userUpdates).length > 0 && userId) {
+    await repository.updateUserById(userId, userUpdates);
+  }
+  if (revokeSessions && userId) await revokeUserSessions(userId);
+
   const updates = {};
 
   ["fullName", "expiryDate", "isActive", "canExportCsv"].forEach((key) => {
@@ -269,16 +324,33 @@ export const editSubAdmin = async (id, payload) => {
   });
 
   if (payload.roleId) updates.role = payload.roleId;
-  if (payload.permissions) updates.permissions = normalisePermissions(payload.permissions);
+  // Moving an account to another role carries that role's permissions along
+  // unless the account's permissions were customised independently.
+  if (payload.roleId && payload.permissions === undefined && !profile.permissionsOverridden) {
+    updates.permissions = normalisePermissions(nextRole.permissions || []);
+  }
+  if (payload.permissions !== undefined) {
+    updates.permissions = normalisePermissions(payload.permissions);
+    // Re-evaluate the override flag against the role the account will have,
+    // so saving unrelated fields does not silently detach it from its role.
+    const roleForPermissions =
+      nextRole || await ensureRole(profile.role?._id || profile.role);
+    updates.permissionsOverridden = hasCustomPermissions(
+      updates.permissions,
+      roleForPermissions.permissions || []
+    );
+  }
   return formatProfile(await repository.updateProfileById(id, updates));
 };
-export const setSubAdminStatus = (id, isActive) =>
-  editSubAdmin(id, { isActive });
-export const removeSubAdmin = async (id) => {
+export const setSubAdminStatus = (id, isActive, actorId) =>
+  editSubAdmin(id, { isActive }, actorId);
+export const removeSubAdmin = async (id, actorId) => {
   const profile = await repository.findProfileById(id);
   if (!profile) throw new ApiError(404, "Sub-admin not found");
+  assertNotSelf(profile, actorId);
 
-  await revokeUserSessions(profile.user._id);
+  const userId = profile.user?._id || profile.user;
+  if (userId) await revokeUserSessions(userId);
   await repository.deleteProfileById(id);
-  await repository.deleteUserById(profile.user._id);
+  if (userId) await repository.deleteUserById(userId);
 };
