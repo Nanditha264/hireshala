@@ -30,7 +30,7 @@ const hexAt = (iso) => Math.floor(new Date(iso).getTime() / 1000).toString(16).p
 
 const candidateDoc = (over = {}) => ({
   _id: oid(),
-  userId: oid(),
+  userId: { _id: oid(), studentId: "HS000001" },
   firstName: "Asha",
   lastName: "Rao",
   personal: {
@@ -96,7 +96,8 @@ test("a row carries the student's profile details next to the ticket", () => {
 
   assert.equal(row.ticketId, "HS-2026-4507");
   assert.equal(row.studentName, "Asha Rao");
-  assert.equal(row.uniqueId, String(candidate.userId));
+  assert.equal(row.studentId, "HS000001");
+  assert.equal(row.uniqueId, "HS000001");
   assert.equal(row.mobile, "9876543210");
   assert.equal(row.email, "asha@example.com");
   assert.equal(row.availability, "10 AM–12 PM");
@@ -124,13 +125,22 @@ test("details the profile does not have are dashes, not made-up values", () => {
   });
 
   for (const key of [
-    "studentName", "mobile", "email", "availability", "lookingFor", "lookingForRole", "passingYear",
+    "studentName", "studentId", "uniqueId", "mobile", "email", "availability", "lookingFor", "lookingForRole", "passingYear",
     "currentState", "currentCity", "birthplaceState", "collegeState", "degree", "description",
   ]) {
     assert.equal(row[key], "—", key);
   }
   // The raised date falls back to the time in the ticket's id.
   assert.match(row.submittedOn, /2026/);
+});
+
+test("a missing studentId is not replaced with the Mongo user id", () => {
+  const candidate = candidateDoc({ userId: { _id: oid() } });
+  const ticket = ticketDoc();
+  const row = buildTicketRow({ booking: bookingDoc(candidate, [ticket]), ticket, candidate });
+
+  assert.equal(row.studentId, "—");
+  assert.equal(row.uniqueId, "—");
 });
 
 test("a closed ticket keeps its completion time", () => {
@@ -186,7 +196,9 @@ test("the list service returns only paid students' tickets, with profile details
     filterUsed = filter;
     return { lean: async () => [bookingDoc(candidate, [older, newer])] };
   };
-  Candidate.find = () => ({ select: () => ({ lean: async () => [candidate] }) });
+  Candidate.find = () => ({
+    select: () => ({ populate: () => ({ lean: async () => [candidate] }) }),
+  });
 
   try {
     const result = await getCareerSupportTicketsService();
@@ -195,6 +207,7 @@ test("the list service returns only paid students' tickets, with profile details
     assert.deepEqual(filterUsed["tickets.0"], { $exists: true });
     assert.deepEqual(result.tickets.map((row) => row.ticketId), ["HS-2026-4507", "HS-2026-1111"]);
     assert.equal(result.tickets[0].degree, "B.Tech");
+    assert.equal(result.tickets[0].studentId, "HS000001");
     assert.equal(result.stats.totalTickets, 2);
     assert.equal(result.stats.closed, 1);
     assert.equal(result.stats.pending, 1);
@@ -240,7 +253,9 @@ const fakeBooking = (candidate, tickets) => {
 const withBooking = async (booking, candidate, run) => {
   const originals = { findOne: CareerGuidance.findOne, candidateFind: Candidate.find };
   CareerGuidance.findOne = async () => booking;
-  Candidate.find = () => ({ select: () => ({ lean: async () => [candidate] }) });
+  Candidate.find = () => ({
+    select: () => ({ populate: () => ({ lean: async () => [candidate] }) }),
+  });
   try {
     return await run();
   } finally {

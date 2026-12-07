@@ -19,7 +19,9 @@ export const getCareerSupportTicketsService = async () => {
     "tickets.0": { $exists: true },
   }).lean();
 
-  const candidates = await loadCandidatesById(bookings.map((booking) => booking.candidateId), CANDIDATE_FIELDS);
+  const candidates = await loadCandidatesById(bookings.map((booking) => booking.candidateId), CANDIDATE_FIELDS, {
+    populateUserStudentId: true,
+  });
 
   const rows = bookings.flatMap((booking) =>
     (booking.tickets || []).map((ticket) =>
@@ -60,7 +62,9 @@ export const updateCareerSupportTicketStatusService = async (ticketObjectId, uiS
   ticket.completedAt = nextStatus === "Completed" ? new Date() : null;
   await booking.save();
 
-  const candidates = await loadCandidatesById([booking.candidateId], CANDIDATE_FIELDS);
+  const candidates = await loadCandidatesById([booking.candidateId], CANDIDATE_FIELDS, {
+    populateUserStudentId: true,
+  });
   return buildTicketRow({
     booking: booking.toObject(),
     ticket: ticket.toObject(),
