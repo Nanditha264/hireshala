@@ -8,18 +8,22 @@ process.env.JWT_SECRET = "test-secret";
 
 const { default: Job } = await import("../src/modules/job/models/job.model.js");
 const { default: Internship } = await import("../src/modules/internship/models/internship.model.js");
+const { default: Application } = await import("../src/modules/application/models/application.model.js");
 const {
   buildJobVacancyPipeline,
   buildInternshipVacancyPipeline,
   getVacancySummary,
+  getVacanciesList,
 } = await import("../src/modules/admin/vacancies/repositories/vacancies.repository.js");
-const { getVacancySummaryService } = await import(
-  "../src/modules/admin/vacancies/services/vacancies.service.js"
-);
+const {
+  getVacancySummaryService,
+  getVacanciesListService,
+} = await import("../src/modules/admin/vacancies/services/vacancies.service.js");
 const { adminMiddleware } = await import("../src/middlewares/admin.middleware.js");
-const { getVacancySummaryController } = await import(
-  "../src/modules/admin/vacancies/controllers/vacancies.controller.js"
-);
+const {
+  getVacancySummaryController,
+  getVacanciesListController,
+} = await import("../src/modules/admin/vacancies/controllers/vacancies.controller.js");
 const vacanciesRouter = (await import(
   "../src/modules/admin/vacancies/routes/vacancies.routes.js"
 )).default;
@@ -305,5 +309,153 @@ test("vacancy service forwards repository errors", async () => {
       () => getVacancySummaryService(),
     ),
     /service repository failed/,
+  );
+});
+
+const makePopulateChain = (rows) => ({
+  populate: () => makePopulateChain(rows),
+  lean: async () => rows,
+});
+
+test("getVacanciesList maps live jobs, internships, and premium opportunities accurately", async () => {
+  const jobRegularId = "67a000000000000000000101";
+  const jobPremiumId = "67a000000000000000000102";
+  const internId = "67a000000000000000000201";
+
+  const mockJobs = [
+    {
+      _id: jobRegularId,
+      jobId: "JOB-LIVE-101",
+      title: "Backend Engineer",
+      experience: "2-4 Years",
+      numberOfOpenings: 3,
+      package: { isNotDisclosed: false, minCTC: 800000, maxCTC: 1200000 },
+      workMode: "WORK_FROM_OFFICE",
+      location: { city: "Pune", state: "Maharashtra" },
+      preferredQualifications: [],
+      eligibility: ["B.Tech CS"],
+      skills: ["Node.js", "MongoDB"],
+      isPaid: false,
+      plan: "FREE",
+      postingPlan: "free",
+      publishedAt: new Date("2026-12-03T10:00:00.000Z"),
+      applicationEndDate: new Date("2026-12-25T00:00:00.000Z"),
+      companyId: {
+        organizationName: "Acme Soft",
+        companyType: "Startup",
+        officialEmail: "hr@acme.example",
+        website: "https://acme.example",
+      },
+      recruiterId: {
+        firstName: "Riya",
+        lastName: "Sen",
+        employeeId: "EMP-11",
+        personalEmail: "riya@acme.example",
+        contactNumber: "+91 90000 11111",
+      },
+    },
+    {
+      _id: jobPremiumId,
+      jobId: "JOB-LIVE-102",
+      title: "Lead Architect",
+      experience: "5+ Years",
+      numberOfOpenings: 2,
+      package: { isNotDisclosed: false, minCTC: 24, maxCTC: 30 },
+      workMode: "HYBRID",
+      location: { city: "Bengaluru", state: "Karnataka" },
+      isPaid: true,
+      postingPlan: "premium",
+      publishedAt: new Date("2026-12-04T10:00:00.000Z"),
+      companyId: { organizationName: "Cloud Nine" },
+      recruiterId: { firstName: "Arjun", lastName: "Rao" },
+    },
+  ];
+
+  const mockInternships = [
+    {
+      _id: internId,
+      title: "Product Design Intern",
+      numberOfOpenings: 4,
+      stipend: { min: 15000, max: 20000 },
+      internshipType: "Paid",
+      workMode: "REMOTE",
+      location: "Remote",
+      isPaid: false,
+      plan: "FREE",
+      publishedAt: new Date("2026-12-02T10:00:00.000Z"),
+      applicationDeadline: new Date("2026-12-20T00:00:00.000Z"),
+      companyId: { organizationName: "Design Hub", industry: "Design" },
+      recruiterId: { firstName: "Meera", lastName: "Joshi" },
+    },
+  ];
+
+  await withStubs(
+    [
+      [Job, "find", () => makePopulateChain(mockJobs)],
+      [Internship, "find", () => makePopulateChain(mockInternships)],
+      [
+        Application,
+        "aggregate",
+        async () => [
+          { _id: jobRegularId, count: 14 },
+          { _id: internId, count: 9 },
+        ],
+      ],
+    ],
+    async () => {
+      const result = await getVacanciesList(new Date("2026-12-05T00:00:00.000Z"));
+      assert.deepEqual(result.summary, { totalOpenings: 9, totalVacancies: 3 });
+      assert.deepEqual(result.stats, {
+        totalOpenings: 9,
+        totalVacancies: 3,
+        jobOpenings: 3,
+        internshipOpenings: 4,
+        premiumOpenings: 2,
+        activeJobs: 1,
+        activeInternships: 1,
+        activePremium: 1,
+      });
+
+      assert.equal(result.vacancies.length, 3);
+      assert.equal(result.vacancies[0].jobId, "JOB-LIVE-102");
+      assert.equal(result.vacancies[0].category, "Premium Opportunity");
+      assert.equal(result.vacancies[0].ctc, "24 - 30 LPA");
+
+      assert.equal(result.vacancies[1].jobId, "JOB-LIVE-101");
+      assert.equal(result.vacancies[1].ctc, "8 - 12 LPA");
+      assert.equal(result.vacancies[1].ctcVal, 8);
+      assert.equal(result.vacancies[1].freshersOrExperienced, "Only experienced");
+      assert.equal(result.vacancies[1].minExpNum, 2);
+      assert.equal(result.vacancies[1].maxExpNum, 4);
+      assert.equal(result.vacancies[1].totalApplications, 14);
+      assert.equal(result.vacancies[1].qualification, "B.Tech CS");
+
+      assert.equal(result.vacancies[2].category, "Internship");
+      assert.equal(result.vacancies[2].opportunityKind, "INTERNSHIP");
+      assert.equal(result.vacancies[2].ctcVal, null);
+      assert.equal(result.vacancies[2].freshersOrExperienced, "Freshers can apply");
+      assert.equal(result.vacancies[2].totalApplications, 9);
+    },
+  );
+});
+
+test("getVacanciesListService and getVacanciesListController return empty state cleanly", async () => {
+  await withStubs(
+    [
+      [Job, "find", () => makePopulateChain([])],
+      [Internship, "find", () => makePopulateChain([])],
+      [Application, "aggregate", async () => []],
+    ],
+    async () => {
+      const servicePayload = await getVacanciesListService();
+      assert.deepEqual(servicePayload.summary, { totalOpenings: 0, totalVacancies: 0 });
+      assert.deepEqual(servicePayload.vacancies, []);
+
+      const response = { body: null, json(payload) { this.body = payload; return this; } };
+      await getVacanciesListController({}, response, (err) => { throw err; });
+      assert.equal(response.body.success, true);
+      assert.equal(response.body.statusCode, 200);
+      assert.deepEqual(response.body.data.vacancies, []);
+    },
   );
 });

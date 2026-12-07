@@ -1,6 +1,6 @@
 import Banner from "../models/banner.model.js";
 import PlatformCommunication, { COMMUNICATION_TYPES } from "../models/platform-communication.model.js";
-import PricingModel from "../models/pricing-model.model.js";
+import PricingModel, { PRICING_KEYS } from "../models/pricing-model.model.js";
 import ApiResponse from "../../../../utils/apiResponse.util.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import asyncHandler from "../../../../utils/asyncHandler.util.js";
@@ -239,9 +239,18 @@ export const createPricingModelController = asyncHandler(async (req, res) => {
 
 export const updatePricingModelController = asyncHandler(async (req, res) => {
   const { pricingId } = req.validatedParams;
+  const changes = { ...req.validatedBody };
+
+  // Internship and Launchpad profiles are managed on their own pages; a pricing save never rewrites them.
+  if (changes.profiles !== undefined) {
+    const existing = await PricingModel.findById(pricingId).select("key").lean();
+    const profileKeys = [PRICING_KEYS.INTERNSHIP_PROGRAM, PRICING_KEYS.CAREER_LAUNCHPAD];
+    if (profileKeys.includes(existing?.key)) delete changes.profiles;
+  }
+
   const updatedPricing = await PricingModel.findByIdAndUpdate(
     pricingId,
-    { $set: req.validatedBody },
+    { $set: changes },
     { new: true, runValidators: true }
   );
 

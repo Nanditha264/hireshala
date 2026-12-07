@@ -10,6 +10,8 @@ import {
 } from "../controllers/dashboard.controller.js";
 import { allowAdminOrSubAdmin } from "../middleware/dashboard.middleware.js";
 import { validatePeriodQuery, validateNewUsersQuery } from "../validations/dashboard.validation.js";
+import { validateMasterDashboardQuery } from "../validations/master-dashboard.validation.js";
+import { getMasterDashboardController } from "../controllers/master-dashboard.controller.js";
 import employerRouter from "../../../Employer/routes/employer.routes.js";
 
 const router = express.Router();
@@ -200,6 +202,37 @@ router.get("/support-tickets", getSupportTicketsController);
  *         description: Internal server error.
  */
 router.get("/new-users", validateNewUsersQuery, getNewUsersController);
+
+/**
+ * @swagger
+ * /api/v1/admin/dashboard/master:
+ *   get:
+ *     summary: Get unified live metrics across all 9 Admin Master Dashboard sections
+ *     tags: [Admin Dashboard]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: month
+ *         schema:
+ *           type: string
+ *         description: Filter Section 02 by ALL_MONTHS or YYYY-MM
+ *       - in: query
+ *         name: date
+ *         schema:
+ *           type: string
+ *         description: Optional exact IST date YYYY-MM-DD (overrides month for Section 02)
+ *     responses:
+ *       200:
+ *         description: Master admin dashboard fetched successfully.
+ *       400:
+ *         description: Invalid query parameters.
+ *       401:
+ *         description: Unauthorized.
+ *       403:
+ *         description: Access denied.
+ */
+router.get("/master", validateMasterDashboardQuery, getMasterDashboardController);
 
 
 export default router;
