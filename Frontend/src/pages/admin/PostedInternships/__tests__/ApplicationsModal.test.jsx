@@ -251,7 +251,7 @@ describe('Internship ApplicationsModal (live data)', () => {
 describe('Posted Internships application counts', () => {
   const live = {
     id: 'i1',
-    uniqueId: 'INT-00ABCD',
+    uniqueId: 'HSPI01',
     title: 'Frontend Intern',
     company: 'Acme',
     mode: 'remote',
