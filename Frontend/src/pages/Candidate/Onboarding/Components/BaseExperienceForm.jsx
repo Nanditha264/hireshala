@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Trash2, Edit2 } from "lucide-react";
 import DobPicker from "./DobPicker";
-import Select from "../../../../components/Common_ui/Select/Select";
 /**
  * BaseExperienceForm Component
  * Shared implementation for InternshipForm and FullTimeForm to eliminate code duplication for SonarQube quality gates.
@@ -10,7 +9,6 @@ const BaseExperienceForm = ({
   title,
   items = [],
   setItems,
-  isInternship = false,
   idPrefix = "exp",
   updateButtonText,
   addButtonText,
@@ -19,7 +17,6 @@ const BaseExperienceForm = ({
     company: "",
     role: "",
     joiningDate: "",
-    duration: "",
     lastWorkingDate: "",
     currentlyWorking: false,
   });
@@ -36,18 +33,7 @@ const today = new Date().toISOString().split("T")[0];
       if (field === "currentlyWorking" && value === true) {
         updated.lastWorkingDate = "";
       }
-      
-      if (isInternship && (field === "joiningDate" || field === "duration")) {
-        if (updated.joiningDate && updated.duration) {
-          const months = Number.parseInt(updated.duration, 10);
-          if (!Number.isNaN(months)) {
-            const date = new Date(updated.joiningDate);
-            date.setMonth(date.getMonth() + months);
-            updated.lastWorkingDate = date.toISOString().split("T")[0];
-          }
-        }
-      }
-      
+
       return updated;
     });
 
@@ -97,10 +83,6 @@ const today = new Date().toISOString().split("T")[0];
       newErrors.joiningDate = "Joining Date is required";
     }
 
-    if (isInternship && !formData.duration) {
-      newErrors.duration = "Duration is required";
-    }
-
     if (!formData.currentlyWorking && !formData.lastWorkingDate.trim()) {
       newErrors.lastWorkingDate = "Last Working Date is required";
     } else if (!formData.currentlyWorking && formData.lastWorkingDate && formData.joiningDate) {
@@ -129,7 +111,6 @@ const today = new Date().toISOString().split("T")[0];
       company: "",
       role: "",
       joiningDate: "",
-      duration: "",
       lastWorkingDate: "",
       currentlyWorking: false,
     });
@@ -138,7 +119,14 @@ const today = new Date().toISOString().split("T")[0];
   };
 
   const handleEdit = (index) => {
-    setFormData(items[index]);
+    const experience = items[index];
+    setFormData({
+      company: experience.company || "",
+      role: experience.role || "",
+      joiningDate: experience.joiningDate || "",
+      lastWorkingDate: experience.lastWorkingDate || "",
+      currentlyWorking: Boolean(experience.currentlyWorking),
+    });
     setEditingIndex(index);
     setErrors({});
   };
@@ -152,7 +140,6 @@ const today = new Date().toISOString().split("T")[0];
         company: "",
         role: "",
         joiningDate: "",
-        duration: "",
         lastWorkingDate: "",
         currentlyWorking: false,
       });
@@ -163,14 +150,7 @@ const today = new Date().toISOString().split("T")[0];
   let minLastWorkingDate = "1970-01-01";
   if (formData.joiningDate) {
     const minDate = new Date(formData.joiningDate);
-    if (isInternship && formData.duration) {
-      const months = Number.parseInt(formData.duration, 10);
-      if (!Number.isNaN(months)) {
-        minDate.setMonth(minDate.getMonth() + months);
-      }
-    } else {
-      minDate.setDate(minDate.getDate() + 1);
-    }
+    minDate.setDate(minDate.getDate() + 1);
     minLastWorkingDate = minDate.toISOString().split("T")[0];
   }
 
@@ -198,7 +178,6 @@ const today = new Date().toISOString().split("T")[0];
 
                   <span className="text-[13px] font-medium text-[#64748B]">
                     {exp.joiningDate} - {exp.currentlyWorking ? "Present" : exp.lastWorkingDate}
-                    {isInternship && exp.duration ? ` • ${exp.duration}` : ""}
                   </span>
                 </div>
 
@@ -297,20 +276,6 @@ const today = new Date().toISOString().split("T")[0];
             </span>
           )}
         </div>
-
-        {/* Duration (Only for Internship) */}
-        {/* {isInternship && (
-          <div className="flex flex-col min-w-0">
-            <Select
-              label="Duration"
-              value={formData.duration}
-              onChange={(val) => handleInputChange("duration", val)}
-              options={["2 Months", "3 Months", "6 Months"]}
-              placeholder="Select duration"
-              error={errors.duration}
-            />
-          </div>
-        )} */}
 
         {/* Last Working Date */}
         <div className="flex flex-col min-w-0">
