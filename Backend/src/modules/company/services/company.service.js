@@ -406,6 +406,14 @@ export const isCompanyDetailsLocked = (company) => {
   return calculateCompanyCompletion(effective).completed;
 };
 
+const isManagedPremiumRecruiter = (recruiter) =>
+  Boolean(
+    recruiter &&
+      (recruiter.isManagedHiringHr === true ||
+        recruiter.isAdminManaged === true ||
+        recruiter.managedHiringHrId)
+  );
+
 const isCompanyCreator = (company, recruiter) =>
   company.createdByModel === "Recruiter" &&
   Boolean(company.createdBy) &&
@@ -417,7 +425,7 @@ const isCompanyCreator = (company, recruiter) =>
  * already holds a real value is locked for them. The creator is not restricted here.
  */
 export const getLockedCompanyFields = (company, recruiter) => {
-  if (!company || !recruiter || isCompanyCreator(company, recruiter)) return [];
+  if (!company || !recruiter || isCompanyCreator(company, recruiter) || isManagedPremiumRecruiter(recruiter)) return [];
 
   const filled = FILLABLE_COMPANY_FIELDS.filter((field) => !isBlank(company[field], field));
 
@@ -427,7 +435,7 @@ export const getLockedCompanyFields = (company, recruiter) => {
 const findViewingRecruiter = async (recruiterIdOrUserId) => {
   const { default: Recruiter } = await import("../../recruiter/models/recruiter.model.js");
 
-  return Recruiter.findOne({ userId: recruiterIdOrUserId }).select("_id").lean();
+  return Recruiter.findOne({ userId: recruiterIdOrUserId }).select("_id isManagedHiringHr isAdminManaged managedHiringHrId").lean();
 };
 
 /*
