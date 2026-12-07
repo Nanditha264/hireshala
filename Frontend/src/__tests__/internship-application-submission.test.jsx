@@ -6,6 +6,7 @@ import {
   fireEvent,
   waitFor,
   act,
+  cleanup,
 } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 
@@ -19,28 +20,6 @@ vi.mock("react-router-dom", async () => {
   };
 });
 
-vi.mock("react-hot-toast", () => ({
-  default: Object.assign(vi.fn(), {
-    success: vi.fn(),
-    error: vi.fn(),
-  }),
-}));
-
-vi.mock("../services/candidate/candidateServices", () => ({
-  getCandidateEmail: vi.fn(),
-  getCandidateProfile: vi.fn(),
-  updateCandidateEmail: vi.fn(),
-  updateCandidatePersonal: vi.fn(),
-  addPremiumApplication: vi.fn(),
-  uploadCandidateResume: vi.fn(),
-}));
-
-vi.mock("../utils/api", () => ({
-  default: {
-    get: vi.fn(),
-  },
-}));
-
 vi.mock("../hooks/useProgramPricing", () => ({
   default: () => ({
     internshipProgram: {
@@ -51,9 +30,13 @@ vi.mock("../hooks/useProgramPricing", () => ({
   }),
 }));
 
-vi.mock("../utils/helper/tokenStorage", () => ({
-  tokenStorage: {
-    getCandidateUniqueId: vi.fn(() => "HRS12345"),
+vi.mock("../services/candidate/candidateServices", () => ({
+  getCandidateProfile: vi.fn().mockResolvedValue({ success: true, data: {} }),
+}));
+
+vi.mock("../utils/api", () => ({
+  default: {
+    get: vi.fn(),
   },
 }));
 
@@ -79,7 +62,9 @@ function renderEnrollmentDashboard() {
 
 describe("InternshipEnrollmentDashboard live verification", () => {
   beforeEach(() => {
+    cleanup();
     vi.clearAllMocks();
+    apiClient.get.mockResolvedValue({ data: { data: {} } });
     localStorage.clear();
   });
 

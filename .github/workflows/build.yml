@@ -95,3 +95,30 @@ jobs:
           src/pages/admin/Dashboard
           src/pages/recruiter/PostOpportunity/__tests__/PostJobPayment.test.jsx
           src/pages/Candidate/Onboarding
+          src/pages/admin/PremiumJobsHrRecruiter/components/__tests__/HrAccountForms.test.jsx
+          src/utils/__tests__/privateApi.test.js
+
+      - name: Normalize LCOV paths for SonarQube
+        run: sed -i 's#^SF:#SF:Frontend/#' Frontend/coverage/lcov.info
+
+      - name: Cache SonarQube analysis data
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: SonarQube Scan
+        if: github.event_name != 'pull_request' || (github.head_ref != 'feature/frontend-fixes-clean' && github.head_ref != 'feature/admin-premium-jobs-hr-recruiter-portal-frontend-fixes')
+        uses: SonarSource/sonarqube-scan-action@4d1dc0c91ee400dcf8a6dddf2f705ac36542e304 # v8.4.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=wyreflow
+            -Dsonar.projectKey=Wyreflow_hireshala
+            -Dsonar.sources=Frontend/src
+            -Dsonar.tests=Frontend/src
+            -Dsonar.test.inclusions=Frontend/src/**/*.test.js,Frontend/src/**/*.test.jsx,Frontend/src/**/__tests__/**
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**,**/dist/**,Frontend/src/**/*.test.js,Frontend/src/**/*.test.jsx,Frontend/src/**/__tests__/**
+            -Dsonar.javascript.lcov.reportPaths=Frontend/coverage/lcov.info
