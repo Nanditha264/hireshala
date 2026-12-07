@@ -70,6 +70,7 @@ const buildAdminInternshipQuery = async ({ search, workMode, status } = {}) => {
      * - Company name
      */
     query.$or = [
+      { internshipId: pattern },
       { title: pattern },
       { department: pattern },
       { category: pattern },
@@ -140,6 +141,7 @@ export const getAdminInternships = async ({
     })
     .select(
       [
+        "internshipId",
         "title",
         "companyId",
         "recruiterId",
@@ -376,6 +378,7 @@ export const getAdminInternshipById = async (internshipId) => {
     })
     .select(
       [
+        "internshipId",
         "title",
         "companyId",
         "recruiterId",
