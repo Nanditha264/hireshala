@@ -72,4 +72,89 @@ describe("OverviewAndRevenueSection (exact UI layout with live data)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(onReset).toHaveBeenCalledTimes(1);
   });
+
+  it("navigates across every 6-month revenue window via buttons and dropdown", () => {
+    const sample = createEmptyMasterDashboardData();
+    sample.revenueAnalysis.monthlyGrowthWindows = [
+      {
+        id: "2026-07_2026-12",
+        label: "Jul – Dec 2026",
+        bars: [
+          { month: "Jul", fullMonth: "Jul 2026", amountLakhs: 0, label: "₹0", color: "#344164" },
+          { month: "Aug", fullMonth: "Aug 2026", amountLakhs: 0, label: "₹0", color: "#77d1a5" },
+          { month: "Sep", fullMonth: "Sep 2026", amountLakhs: 0, label: "₹0", color: "#a9d41a" },
+          { month: "Oct", fullMonth: "Oct 2026", amountLakhs: 0, label: "₹0", color: "#8a8810" },
+          { month: "Nov", fullMonth: "Nov 2026", amountLakhs: 1.2, label: "₹1.2L", color: "#2f1a2a" },
+          { month: "Dec", fullMonth: "Dec 2026", amountLakhs: 2.5, label: "₹2.5L", color: "#3B82F6" },
+        ],
+      },
+      {
+        id: "2026-01_2026-06",
+        label: "Jan – Jun 2026",
+        bars: [
+          { month: "Jan", fullMonth: "Jan 2026", amountLakhs: 0.9, label: "₹90.0K", color: "#344164" },
+          { month: "Feb", fullMonth: "Feb 2026", amountLakhs: 0, label: "₹0", color: "#77d1a5" },
+          { month: "Mar", fullMonth: "Mar 2026", amountLakhs: 0, label: "₹0", color: "#a9d41a" },
+          { month: "Apr", fullMonth: "Apr 2026", amountLakhs: 0, label: "₹0", color: "#8a8810" },
+          { month: "May", fullMonth: "May 2026", amountLakhs: 0, label: "₹0", color: "#2f1a2a" },
+          { month: "Jun", fullMonth: "Jun 2026", amountLakhs: 0, label: "₹0", color: "#3B82F6" },
+        ],
+      },
+      {
+        id: "2025-07_2025-12",
+        label: "Jul – Dec 2025",
+        bars: [
+          { month: "Jul", fullMonth: "Jul 2025", amountLakhs: 0, label: "₹0", color: "#344164" },
+          { month: "Aug", fullMonth: "Aug 2025", amountLakhs: 0, label: "₹0", color: "#77d1a5" },
+          { month: "Sep", fullMonth: "Sep 2025", amountLakhs: 0, label: "₹0", color: "#a9d41a" },
+          { month: "Oct", fullMonth: "Oct 2025", amountLakhs: 3.1, label: "₹3.1L", color: "#8a8810" },
+          { month: "Nov", fullMonth: "Nov 2025", amountLakhs: 0, label: "₹0", color: "#2f1a2a" },
+          { month: "Dec", fullMonth: "Dec 2025", amountLakhs: 0, label: "₹0", color: "#3B82F6" },
+        ],
+      },
+      {
+        id: "2024-10_2025-03",
+        label: "Oct 2024 – Mar 2025",
+        bars: [
+          { month: "Oct", fullMonth: "Oct 2024", amountLakhs: 0.5, label: "₹50.0K", color: "#344164" },
+          { month: "Nov", fullMonth: "Nov 2024", amountLakhs: 0, label: "₹0", color: "#77d1a5" },
+          { month: "Dec", fullMonth: "Dec 2024", amountLakhs: 0, label: "₹0", color: "#a9d41a" },
+          { month: "Jan", fullMonth: "Jan 2025", amountLakhs: 0, label: "₹0", color: "#8a8810" },
+          { month: "Feb", fullMonth: "Feb 2025", amountLakhs: 0, label: "₹0", color: "#2f1a2a" },
+          { month: "Mar", fullMonth: "Mar 2025", amountLakhs: 0, label: "₹0", color: "#3B82F6" },
+        ],
+      },
+    ];
+    sample.revenueAnalysis.monthlyGrowth = sample.revenueAnalysis.monthlyGrowthWindows[0].bars;
+
+    render(<OverviewAndRevenueSection revenueAnalysis={sample.revenueAnalysis} />);
+
+    const prevBtn = screen.getByRole("button", { name: "Previous 6 months" });
+    const nextBtn = screen.getByRole("button", { name: "Next 6 months" });
+    const periodSelect = screen.getByLabelText("Select 6-month revenue period");
+
+    expect(screen.getByText("Collected revenue trajectory (Jul – Dec 2026)")).toBeTruthy();
+    expect(screen.getByText("₹2.5L")).toBeTruthy();
+    expect(nextBtn.disabled).toBe(true);
+    expect(prevBtn.disabled).toBe(false);
+
+    fireEvent.click(prevBtn);
+    expect(screen.getByText("Collected revenue trajectory (Jan – Jun 2026)")).toBeTruthy();
+    expect(screen.getByText("₹90.0K")).toBeTruthy();
+    expect(nextBtn.disabled).toBe(false);
+
+    fireEvent.click(prevBtn);
+    expect(screen.getByText("Collected revenue trajectory (Jul – Dec 2025)")).toBeTruthy();
+    expect(screen.getByText("₹3.1L")).toBeTruthy();
+
+    fireEvent.change(periodSelect, { target: { value: "3" } });
+    expect(screen.getByText("Collected revenue trajectory (Oct 2024 – Mar 2025)")).toBeTruthy();
+    expect(screen.getByText("₹50.0K")).toBeTruthy();
+    expect(screen.getByText("Oct '24")).toBeTruthy();
+    expect(screen.getByText("Mar '25")).toBeTruthy();
+    expect(prevBtn.disabled).toBe(true);
+
+    fireEvent.click(nextBtn);
+    expect(screen.getByText("Collected revenue trajectory (Jul – Dec 2025)")).toBeTruthy();
+  });
 });

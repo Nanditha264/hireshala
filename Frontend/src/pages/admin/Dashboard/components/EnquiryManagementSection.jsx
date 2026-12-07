@@ -2,10 +2,19 @@ import { memo } from "react";
 import { DashboardCard, SimpleKpiGrid } from "./DashboardPrimitives";
 import { createEmptyEnquiryManagement } from "../data/masterDashboardData";
 
-const STATUS_STYLES = {
-  Pending: "bg-amber-50 text-[#B45309]",
-  Active: "bg-emerald-50 text-[#059669]",
-  "In Progress": "bg-blue-50 text-[#1D4ED8]",
+const getPendingCount = (row) => {
+  if (typeof row?.numericPending === "number" && Number.isFinite(row.numericPending)) {
+    return row.numericPending;
+  }
+  const parsed = Number(String(row?.pending ?? "").replaceAll(",", ""));
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
+const formatPendingCount = (row, count) => {
+  if (typeof row?.pending === "string" && row.pending.trim() !== "") {
+    return row.pending;
+  }
+  return count.toLocaleString("en-IN");
 };
 
 function EnquiryManagementSection({ data }) {
@@ -17,7 +26,7 @@ function EnquiryManagementSection({ data }) {
     <section id="sec-enquiry-management" className="space-y-4 min-w-0">
       <div>
         <h2 className="text-base sm:text-lg font-bold text-slate-900">
-          08. Enquiry Management
+          07. Enquiry Management
         </h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Inbound query volume and category-wise source breakdown
@@ -38,36 +47,42 @@ function EnquiryManagementSection({ data }) {
                 <th className="py-2 px-3">Today</th>
                 <th className="py-2 px-3">This Month</th>
                 <th className="py-2 px-3">Total</th>
-                <th className="py-2 pl-3">Status</th>
+                <th className="py-2 pl-3">Pending Enquiries</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-[11.5px]">
               {rows.length > 0 ? (
-                rows.map((row) => (
-                  <tr key={row.category}>
-                    <td className="py-2.5 pr-4 font-semibold text-slate-800 whitespace-nowrap">
-                      {row.category}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 tabular-nums">
-                      {row.today}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-600 tabular-nums">
-                      {row.thisMonth}
-                    </td>
-                    <td className="py-2.5 px-3 font-bold text-slate-800 tabular-nums">
-                      {row.total}
-                    </td>
-                    <td className="py-2.5 pl-3">
-                      <span
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap ${
-                          STATUS_STYLES[row.status] ?? "bg-slate-100 text-slate-700"
-                        }`}
-                      >
-                        {row.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))
+                rows.map((row) => {
+                  const pendingCount = getPendingCount(row);
+                  const pendingDisplay = formatPendingCount(row, pendingCount);
+                  return (
+                    <tr key={row.category}>
+                      <td className="py-2.5 pr-4 font-semibold text-slate-800 whitespace-nowrap">
+                        {row.category}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600 tabular-nums">
+                        {row.today}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-600 tabular-nums">
+                        {row.thisMonth}
+                      </td>
+                      <td className="py-2.5 px-3 font-bold text-slate-800 tabular-nums">
+                        {row.total}
+                      </td>
+                      <td className="py-2.5 pl-3">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold whitespace-nowrap tabular-nums ${
+                            pendingCount > 0
+                              ? "bg-amber-50 text-[#B45309]"
+                              : "bg-emerald-50 text-[#059669]"
+                          }`}
+                        >
+                          {pendingDisplay}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={5} className="py-6 text-center text-slate-400">

@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import JobsVacanciesUsersSection from "../JobsVacanciesUsersSection";
-import RecruiterCompanySection from "../RecruiterCompanySection";
 import PendingActionsSection from "../PendingActionsSection";
 import Dashboard from "../../Dashboard";
 import { createEmptyMasterDashboardData } from "../../data/masterDashboardData";
@@ -15,7 +14,7 @@ vi.mock("../../../../../services/admin/admin-dashboard", () => ({
   getMasterAdminDashboard: mockGetMasterAdminDashboard,
 }));
 
-describe("JobsVacanciesUsersSection, RecruiterCompanySection, and PendingActionsSection", () => {
+describe("JobsVacanciesUsersSection and PendingActionsSection", () => {
   it("renders exact Section 04 status breakdown and stacked free/paid bars", () => {
     render(
       <JobsVacanciesUsersSection
@@ -42,39 +41,11 @@ describe("JobsVacanciesUsersSection, RecruiterCompanySection, and PendingActions
     expect(screen.getByText("900")).toBeTruthy();
   });
 
-  it("renders RecruiterCompanySection empty state and real company plan performance rows", () => {
-    const { rerender } = render(<RecruiterCompanySection />);
-    expect(screen.getByText("07.Recruiter & Company Analysis")).toBeTruthy();
-    expect(screen.getByText("No recruiter activity recorded yet.")).toBeTruthy();
-
-    rerender(
-      <RecruiterCompanySection
-        data={{
-          kpis: [{ id: "total-recruiter-accounts", label: "Total Recruiter Accounts", value: "15" }],
-          planRows: [
-            {
-              company: "HireShala Partner Corp",
-              recruiters: "4",
-              totalPosts: "18",
-              freePosts: "10",
-              paidPosts: "8",
-              selected: "12",
-            },
-          ],
-        }}
-      />
-    );
-
-    expect(screen.getByText("HireShala Partner Corp")).toBeTruthy();
-    expect(screen.getByText("18")).toBeTruthy();
-    expect(screen.getByText("12")).toBeTruthy();
-  });
-
-  it("triggers verified route navigation from exact Section 09 action buttons", () => {
+  it("triggers verified route navigation from Pending Actions action buttons", () => {
     const onNavigate = vi.fn();
     render(<PendingActionsSection onNavigate={onNavigate} />);
 
-    expect(screen.getByText("09. Pending Actions & Admin Alerts")).toBeTruthy();
+    expect(screen.getByText("08. Pending Actions & Admin Alerts")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Verify" }));
     expect(onNavigate).toHaveBeenCalledWith("/admin/under-review");
 
@@ -88,7 +59,7 @@ describe("Dashboard page integration", () => {
     mockGetMasterAdminDashboard.mockReset();
   });
 
-  it("fetches master dashboard data, updates Section 01-09, refetches on filter change, and handles errors with retry", async () => {
+  it("fetches master dashboard data, hides removed Recruiter & Company Analysis section, refetches on filter change, and handles errors with retry", async () => {
     const livePayload = createEmptyMasterDashboardData();
     livePayload.availableMonths = [{ value: "2026-11", label: "November 2026" }];
     livePayload.overview[0].value = "512";
@@ -107,6 +78,9 @@ describe("Dashboard page integration", () => {
     await waitFor(() => {
       expect(screen.getByText("512")).toBeTruthy();
     });
+    expect(screen.queryByText(/Recruiter & Company Analysis/i)).toBeNull();
+    expect(screen.getByText("07. Enquiry Management")).toBeTruthy();
+    expect(screen.getByText("08. Pending Actions & Admin Alerts")).toBeTruthy();
     expect(mockGetMasterAdminDashboard).toHaveBeenCalledWith({
       month: "ALL_MONTHS",
       date: "",
