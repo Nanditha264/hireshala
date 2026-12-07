@@ -37,7 +37,7 @@ describe("masterDashboardData formatters and original UI structural defaults", (
     }
   });
 
-  it("creates all 6 model cards and all 9 section defaults without hardcoded demo numbers", () => {
+  it("creates all 6 model cards and all 8 section defaults without hardcoded demo numbers", () => {
     const models = createEmptyModelWiseCards();
     expect(models).toHaveLength(6);
     expect(models.map((m) => m.id)).toEqual([
@@ -53,7 +53,7 @@ describe("masterDashboardData formatters and original UI structural defaults", (
     expect(empty.jobsAndInternships.kpis).toHaveLength(4);
     expect(empty.liveVacancies.kpis).toHaveLength(6);
     expect(empty.candidateActivity.preferenceRows).toHaveLength(4);
-    expect(empty.recruiterCompany.kpis).toHaveLength(4);
+    expect(empty.recruiterCompany).toBeUndefined();
     expect(empty.enquiryManagement.kpis).toHaveLength(3);
     expect(empty.pendingActions).toHaveLength(4);
     for (const alert of empty.pendingActions) {
