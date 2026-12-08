@@ -134,6 +134,20 @@ const getCandidateProfile = async (userId) => {
   return candidateObj;
 };
 
+const normalizeSkillsList = (skills) => {
+  if (!Array.isArray(skills)) return [];
+  const seenSkills = new Set();
+  return skills
+    .map((skill) => String(skill || "").trim())
+    .filter((skill) => {
+      if (!skill) return false;
+      const key = skill.toLowerCase();
+      if (seenSkills.has(key)) return false;
+      seenSkills.add(key);
+      return true;
+    });
+};
+
 // Update Profile Section
 export const updateCandidateSection = async (userId, section, data) => {
   let profile = await candidateRepository.getProfile(userId);
@@ -249,6 +263,33 @@ export const updateCandidateSection = async (userId, section, data) => {
       else if (wmLower.includes("onsite") || wmLower.includes("on-site")) data.workMode = "On-site";
       else if (wmLower.includes("remote")) data.workMode = "Remote";
     }
+
+    // Normalize skills (trim, filter blanks, deduplicate case-insensitively)
+    if (Array.isArray(data.skills)) {
+      data.skills = normalizeSkillsList(data.skills);
+    }
+
+    // Standardize availabilityToJoin aliases while preserving custom strings
+    if (data.availabilityToJoin !== undefined && typeof data.availabilityToJoin === "string") {
+      const availTrimmed = data.availabilityToJoin.trim();
+      const availLower = availTrimmed.toLowerCase();
+      if (availLower === "immediate" || availLower === "immediately") {
+        data.availabilityToJoin = "Immediate";
+      } else if (
+        availLower === "within 15 days" ||
+        availLower === "within 15 day" ||
+        availLower === "15-days" ||
+        availLower === "15 days"
+      ) {
+        data.availabilityToJoin = "Within 15 Days";
+      } else if (availLower === "1-month" || availLower === "within a month" || availLower === "within 1 month") {
+        data.availabilityToJoin = "Within a Month";
+      } else if (availLower === "2-months" || availLower === "3-months" || availLower === "2-3 months") {
+        data.availabilityToJoin = "2-3 Months";
+      } else if (availTrimmed) {
+        data.availabilityToJoin = availTrimmed;
+      }
+    }
   }
 
   // Update profile
@@ -259,6 +300,27 @@ export const updateCandidateSection = async (userId, section, data) => {
   }
 
   // Recalculate profile completion
+  const completion = calculateProfileCompletion(profile);
+
+  return await candidateRepository.updateProfileStatus(
+    userId,
+    completion.percentage,
+    completion.incomplete.length === 0,
+  );
+};
+
+// Update Candidate Skills (stored canonically at preferences.skills)
+export const updateCandidateSkills = async (userId, rawSkills) => {
+  const skills = normalizeSkillsList(rawSkills);
+
+  const profile = await candidateRepository.updateSection(userId, "preferences", {
+    skills,
+  });
+
+  if (!profile) {
+    throw new ApiError(404, "Candidate profile not found");
+  }
+
   const completion = calculateProfileCompletion(profile);
 
   return await candidateRepository.updateProfileStatus(
@@ -482,9 +544,8 @@ export default {
   registerCandidate,
   getCandidateProfile,
   updateCandidateSection,
-
+  updateCandidateSkills,
   updateCandidateResume,
-
   deleteCandidateResume,
   getCandidateDashboard,
   lookupPincode,

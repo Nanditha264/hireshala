@@ -204,28 +204,54 @@ export const preferencesUpdateSchema = z.preprocess(
       }, z.array(z.string().trim()).min(1, "Please add at least one preferred location")),
 
       preferredRoles: z.preprocess((val) => {
+        if (val === undefined) return undefined;
         if (typeof val === "string") return val.trim() ? [val.trim()] : [];
         if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
-        return [];
-      }, z.array(z.string().trim()).default([])),
+        return val;
+      }, z.array(z.string().trim()).optional()),
 
       preferredDomains: z.preprocess((val) => {
+        if (val === undefined) return undefined;
         if (typeof val === "string") return val.trim() ? [val.trim()] : [];
         if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
-        return [];
-      }, z.array(z.string().trim()).default([])),
+        return val;
+      }, z.array(z.string().trim()).optional()),
 
       skills: z.preprocess((val) => {
-        if (typeof val === "string") return val.trim() ? [val.trim()] : [];
+        if (val === undefined) return undefined;
+        if (typeof val === "string") {
+          return val
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        }
         if (Array.isArray(val)) return val.map((s) => String(s || "").trim()).filter(Boolean);
-        return [];
-      }, z.array(z.string().trim()).default([])),
+        return val;
+      }, z.array(z.string().trim().max(50, "Skill cannot exceed 50 characters")).optional()),
 
       workMode: z.string().trim().min(1, "Please select your preferred work mode"),
 
-      availabilityToJoin: z.string().optional().default("Immediate"),
+      availabilityToJoin: z.string().trim().min(1, "Please select your availability to join").optional(),
 
-      willingToRelocate: z.boolean().optional().default(false),
+      willingToRelocate: z.boolean().optional(),
+
+      openToWork: z.boolean().optional(),
     })
     .passthrough()
 );
+
+// SKILLS (managed from Resume/CV Link section; stored canonically at candidate.preferences.skills)
+export const skillsUpdateSchema = z.object({
+  skills: z.preprocess((val) => {
+    if (typeof val === "string") {
+      return val
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (Array.isArray(val)) {
+      return val.map((s) => String(s || "").trim()).filter(Boolean);
+    }
+    return val;
+  }, z.array(z.string().trim().max(50, "Skill cannot exceed 50 characters"))),
+});
