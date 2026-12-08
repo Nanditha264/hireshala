@@ -2,6 +2,19 @@ import Recruiter from "../../../recruiter/models/recruiter.model.js";
 import User from "../../../auth/models/user.model.js";
 import { ROLES } from "../../../../constants/roles.constant.js";
 import { findDeletedRecruiterIds } from "../../recruiter-management/repositories/recruiter-access.repository.js";
+import { KNOWN_MANAGED_HIRING_EMAILS } from "../../../recruiter/services/managedHiringLimits.service.js";
+
+// Managed hiring HRs are listed under Premium Jobs Controls, not Recruiter Accounts.
+// Mirrors isManagedHiringRecruiter(): the DB flags plus the legacy emails.
+const NOT_MANAGED_HIRING = {
+  $nor: [
+    { isManagedHiringHr: true },
+    { isAdminManaged: true },
+    { managedHiringHrId: { $exists: true, $nin: [null, ""] } },
+    { personalEmail: { $in: KNOWN_MANAGED_HIRING_EMAILS } },
+    { companyEmail: { $in: KNOWN_MANAGED_HIRING_EMAILS } },
+  ],
+};
 
 export const ensureRecruiterProfilesForUsers = async () => {
   const recruiterUsers = await User.find({ role: ROLES.RECRUITER })
@@ -46,7 +59,7 @@ export const getRecruiterStats = async () => {
   const deletedIds = await findDeletedRecruiterIds();
 
   const stats = await Recruiter.aggregate([
-    { $match: { _id: { $nin: deletedIds } } },
+    { $match: { _id: { $nin: deletedIds }, ...NOT_MANAGED_HIRING } },
     {
       $group: {
         _id: "$accountStatus",
@@ -83,7 +96,10 @@ export const getRecruiterStats = async () => {
     }
   });
 
-  result.total = await Recruiter.countDocuments({ _id: { $nin: deletedIds } });
+  result.total = await Recruiter.countDocuments({
+    _id: { $nin: deletedIds },
+    ...NOT_MANAGED_HIRING,
+  });
 
   return result;
 };
@@ -98,7 +114,10 @@ export const findRecruiters = async ({
   await ensureRecruiterProfilesForUsers();
   const skip = (page - 1) * limit;
 
-  const query = { _id: { $nin: await findDeletedRecruiterIds() } };
+  const query = {
+    _id: { $nin: await findDeletedRecruiterIds() },
+    ...NOT_MANAGED_HIRING,
+  };
 
   // Search recruiter name or company name
   if (search) {
