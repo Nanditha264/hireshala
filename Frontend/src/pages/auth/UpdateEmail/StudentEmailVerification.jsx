@@ -2,6 +2,7 @@ import {useState} from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import BaseEmailVerificationView from "../components/BaseEmailVerificationView";
+import { clearAuthStorage } from "../../../utils/helper/storageHelper";
 import {
   changeEmail,
   verifyEmailOtp,
@@ -57,9 +58,13 @@ export default function StudentEmailVerification() {
         "Email update failed"
       );
     }
-    toast.success("Email updated successfully!");
+    // toast.success("Email updated successfully!");
 
-    navigate("/student/settings");
+    // navigate("/student/settings");
+
+    toast.success("Email updated successfully! Please log in with your new email.");
+    clearAuthStorage();
+    navigate("/student-login");
 
   } catch (error) {
     const errorMessage = error?.message || "Email verification failed";

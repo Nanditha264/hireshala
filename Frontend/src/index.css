@@ -359,6 +359,18 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 }
 
+/* Expiry date picker popup: no slide/animation */
+/* .expiry-popup {
+  transition: none !important;
+  animation: none !important;
+} */
+
+*, *::before, *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
 
 
 

@@ -249,7 +249,7 @@ async function candidateSignup({
       email: normalizedEmail,
       password,
       confirmPassword,
-    });
+    }, { suppressErrorToast: true });
     // Signup does not return token - user must verify email via OTP first
     return ApiResponseMessage.success(response.data);
   } catch (err) {

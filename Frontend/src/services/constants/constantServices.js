@@ -49,7 +49,9 @@ async function sendOtpHandler(email, purpose) {
     const response = await API.post("/auth/send-otp", {
       email: email.trim().toLowerCase(),
       purpose,
-    });
+    },
+    { suppressErrorToast: true },
+  );
     return ApiResponseMessage.success({
       message: response.data?.message || "OTP sent successfully",
     });
@@ -64,7 +66,9 @@ async function verifyOtpHandler(email, otp, purpose) {
       email: email.trim().toLowerCase(),
       otp,
       purpose,
-    });
+    },
+     { suppressErrorToast: true },
+  );
     return ApiResponseMessage.success({
       message: response.data?.message || "OTP verified successfully",
     });
