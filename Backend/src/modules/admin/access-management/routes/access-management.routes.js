@@ -136,7 +136,7 @@ router.route("/roles/:roleId").patch(controller.updateRole).delete(controller.de
  *     parameters:
  *       - { in: query, name: search, schema: { type: string } }
  *       - { in: query, name: role, schema: { type: string } }
- *       - { in: query, name: status, schema: { type: boolean } }
+ *       - { in: query, name: status, schema: { type: boolean }, description: "Effective account status: true = enabled and not expired, false = disabled or expired" }
  *       - { in: query, name: page, schema: { type: integer, default: 1 } }
  *       - { in: query, name: limit, schema: { type: integer, default: 10 } }
  *     responses:
@@ -160,6 +160,7 @@ router.route("/roles/:roleId").patch(controller.updateRole).delete(controller.de
  *               roleId: { type: string }
  *               expiryDate: { type: string, format: date-time, nullable: true }
  *               isActive: { type: boolean, default: true }
+ *               canExportCsv: { type: boolean, default: false }
  *               permissions:
  *                 type: array
  *                 items:
@@ -201,6 +202,7 @@ router.route("/sub-admins").get(controller.listSubAdmins).post(controller.create
  *               roleId: { type: string, example: 6aa8e06d873f268ddd1baf6f }
  *               expiryDate: { type: string, format: date-time, nullable: true }
  *               isActive: { type: boolean }
+ *               canExportCsv: { type: boolean }
  *               permissions:
  *                 type: array
  *                 items:

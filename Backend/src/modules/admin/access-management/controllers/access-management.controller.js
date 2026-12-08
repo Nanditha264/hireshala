@@ -11,11 +11,20 @@ import {
   updateSubAdminSchema,
 } from "../validations/access-management.validation.js";
 
-const validate = (schema, value) => 
-  {
+const validate = (schema, value) => {
   const result = schema.safeParse(value);
-  if (!result.success) 
-  throw new ApiError(400, "Validation failed", result.error.issues);
+  if (!result.success) {
+    throw new ApiError(
+      400,
+      "Validation failed",
+      "VALIDATION_FAILED",
+      result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+        code: issue.code,
+      }))
+    );
+  }
   return result.data;
 };
 
@@ -86,9 +95,14 @@ export const listSubAdmins = asyncHandler(async (req, res) => {
   }
   
   if (status === null) throw new ApiError(400, "Status must be true or false");
-  if (req.query.role) roleId(req.query.role);
-  return response(res, 200, await service.getSubAdmins({ 
-    search: req.query.search?.trim(), 
+  if (req.query.search !== undefined && typeof req.query.search !== "string") {
+    throw new ApiError(400, "Search must be a string", "INVALID_SEARCH");
+  }
+  if (req.query.role !== undefined && !/^[a-f\d]{24}$/i.test(req.query.role)) {
+    throw new ApiError(400, "Invalid role ID", "INVALID_ROLE_ID");
+  }
+  return response(res, 200, await service.getSubAdmins({
+    search: typeof req.query.search === "string" ? req.query.search.trim() : undefined,
     role: req.query.role, status, page, limit }),
      "Sub-admins fetched successfully");
 });
@@ -109,7 +123,7 @@ export const getSubAdmin = asyncHandler(async (req, res) =>
 export const updateSubAdmin = asyncHandler(async (req, res) => 
   {
   const subAdmin = await service.editSubAdmin(profileId(req.params.subAdminId), 
-  validate(updateSubAdminSchema, req.body));
+  validate(updateSubAdminSchema, req.body), req.user.id);
   return response(res, 200, subAdmin, "Sub-admin updated successfully");
 });
 
@@ -119,11 +133,11 @@ export const updateSubAdminStatus = asyncHandler(async (req, res) =>
   throw new ApiError(400, "isActive must be a boolean");
   return response(res, 200, 
   await service.setSubAdminStatus(profileId(req.params.subAdminId), 
-  req.body.isActive), "Sub-admin status updated successfully");
+  req.body.isActive, req.user.id), "Sub-admin status updated successfully");
 });
 
 export const deleteSubAdmin = asyncHandler(async (req, res) =>
    {
-  await service.removeSubAdmin(profileId(req.params.subAdminId));
+  await service.removeSubAdmin(profileId(req.params.subAdminId), req.user.id);
   return response(res, 200, null, "Sub-admin deleted successfully");
 });

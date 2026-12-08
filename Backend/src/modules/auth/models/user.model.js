@@ -66,7 +66,6 @@ googleId: {
         default: true,
     },
 
-
     lastLogin: {
         type: Date,
         default: null,
