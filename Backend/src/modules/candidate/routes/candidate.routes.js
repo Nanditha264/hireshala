@@ -9,6 +9,7 @@ import {
   academicsUpdateSchema,
   experienceUpdateSchema,
   preferencesUpdateSchema,
+  skillsUpdateSchema,
 } from "../validations/candidate.validation.js";
 import { uploadSingle } from "../../../middlewares/upload.middleware.js";
 const router = Router();
@@ -280,6 +281,7 @@ router.patch(
  *                 type: string
  *                 enum:
  *                   - Immediate
+ *                   - Within 15 Days
  *                   - Within a Month
  *                   - 2-3 Months
  *                 example: Immediate
@@ -305,6 +307,49 @@ router.patch(
     req.params.section = "preferences";
     void candidateController.updateSection(req, res, next);
   },
+);
+/**
+ * @swagger
+ * /api/v1/candidate/profile/skills:
+ *   patch:
+ *     summary: Update candidate skills
+ *     description: Updates the logged-in candidate's skills array stored in preferences.skills.
+ *     tags:
+ *       - Candidate Profile
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - skills
+ *             properties:
+ *               skills:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 example:
+ *                   - React
+ *                   - Node.js
+ *     responses:
+ *       200:
+ *         description: Candidate skills updated successfully.
+ *       400:
+ *         description: Validation failed.
+ *       401:
+ *         description: Unauthorized.
+ *       404:
+ *         description: Candidate profile not found.
+ */
+// Skills
+router.patch(
+  "/profile/skills",
+  authMiddleware,
+  validate(skillsUpdateSchema),
+  candidateController.updateSkills,
 );
 /**
  * @swagger

@@ -53,6 +53,22 @@ const updateSection = asyncHandler(async (req, res) => {
   );
 });
 
+// Update Skills
+const updateSkills = asyncHandler(async (req, res) => {
+  const updatedProfile = await candidateService.updateCandidateSkills(
+    req.user.id,
+    req.body.skills,
+  );
+
+  return res.status(200).json(
+    new ApiResponse(
+      200,
+      updatedProfile,
+      "Candidate skills updated successfully",
+    ),
+  );
+});
+
 // Get Resume
 const getResume = asyncHandler(async (req, res) => {
   const profile = await candidateService.getCandidateProfile(req.user.id);
@@ -134,6 +150,7 @@ export default {
   signupCandidate,
   getProfile,
   updateSection,
+  updateSkills,
   getResume,
   updateResume,
   deleteResume,
