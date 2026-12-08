@@ -71,6 +71,21 @@ const parseDate = (dStr) => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
+const digitsOnly = (value) => String(value || '').replace(/\D/g, '');
+
+const matchesPhoneSearch = (phone, queryLower) => {
+  if (!phone) return false;
+  if (phone.toLowerCase().includes(queryLower)) return true;
+  if (/[a-z]/i.test(queryLower)) return false;
+  const queryDigits = digitsOnly(queryLower);
+  const phoneDigits = digitsOnly(phone);
+  if (!queryDigits || !phoneDigits) return false;
+  return (
+    phoneDigits.includes(queryDigits) ||
+    (phoneDigits.length >= 10 && queryDigits.length > 10 && queryDigits.endsWith(phoneDigits))
+  );
+};
+
 export default function JobsTable({
   jobs = [],
   onStatusChange,
@@ -141,6 +156,8 @@ export default function JobsTable({
       const company = item.company || '';
       const recruiterName = item.recruiter?.name || item.recruiterName || '';
       const email = item.recruiter?.email || item.email || '';
+      const recruiterPhone =
+        item.recruiter?.phone || item.recruiterPhone || item.mobile || item.phone || '';
       const uniqueId = item.uniqueId || (item.job_id ? `JOB-${item.job_id}` : '');
       const mode = (item.mode || '').toLowerCase();
       const location = item.location || '';
@@ -154,7 +171,8 @@ export default function JobsTable({
           company.toLowerCase().includes(q) ||
           recruiterName.toLowerCase().includes(q) ||
           email.toLowerCase().includes(q) ||
-          uniqueId.toLowerCase().includes(q);
+          uniqueId.toLowerCase().includes(q) ||
+          matchesPhoneSearch(recruiterPhone, q);
         if (!matches) return false;
       }
 
