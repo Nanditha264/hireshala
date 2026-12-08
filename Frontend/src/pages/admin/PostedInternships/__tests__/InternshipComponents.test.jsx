@@ -127,7 +127,7 @@ describe('ViewInternshipModal status actions', () => {
   it('does not throw when no status handler is provided', async () => {
     const { onClose } = setup(undefined);
 
-    fireEvent.click(screen.getByText('On hold'));
+    fireEvent.click(screen.getByText('Reject'));
 
     await Promise.resolve();
     expect(onClose).not.toHaveBeenCalled();

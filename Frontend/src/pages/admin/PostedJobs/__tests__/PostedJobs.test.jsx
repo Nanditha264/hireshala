@@ -28,6 +28,7 @@ vi.mock('../components/JobsTable', () => ({
       ))}
       <button onClick={() => onStatusChange('j1', 'Live')}>approve</button>
       <button onClick={() => onStatusChange('j1', 'Recheck')}>recheck</button>
+      <button onClick={() => onStatusChange('j1', 'Deleted')}>deleted</button>
     </div>
   ),
 }));
@@ -108,16 +109,33 @@ describe('PostedJobs page', () => {
     expect(screen.getByTestId('status-j1').textContent).toBe('On Hold');
   });
 
-  it('rejects labels the backend does not support without calling the API', async () => {
+  it('saves a recheck status update through the API and moves the job to the review queue', async () => {
     getAdminJobs.mockResolvedValue({ success: true, data: { data: [backendJob()] } });
+    updateAdminJobStatus.mockResolvedValue({
+      success: true,
+      data: { data: { status: 'RECHECK' } },
+    });
 
     render(<PostedJobs />);
     await screen.findByTestId('status-j1');
 
     fireEvent.click(screen.getByText('recheck'));
 
+    await waitFor(() => expect(screen.queryByTestId('status-j1')).toBeNull());
+    expect(updateAdminJobStatus).toHaveBeenCalledWith('j1', 'RECHECK');
+    expect(toast.success).toHaveBeenCalledWith('Job status updated to "Recheck"');
+  });
+
+  it('rejects labels the backend does not support without calling the API', async () => {
+    getAdminJobs.mockResolvedValue({ success: true, data: { data: [backendJob()] } });
+
+    render(<PostedJobs />);
+    await screen.findByTestId('status-j1');
+
+    fireEvent.click(screen.getByText('deleted'));
+
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('"Recheck" is not supported yet')
+      expect(toast.error).toHaveBeenCalledWith('"Deleted" is not supported yet')
     );
     expect(updateAdminJobStatus).not.toHaveBeenCalled();
   });
