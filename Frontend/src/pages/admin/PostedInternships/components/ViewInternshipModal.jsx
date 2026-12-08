@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { OpportunityDetailSections, normalizeResponsibilities } from '../../../../components/Common_ui/RichTextContent';
 
@@ -18,6 +18,8 @@ export default function ViewInternshipModal({
       'Research audience and competitors',
     ]);
   }, [internship]);
+
+  const [isUpdating, setIsUpdating] = useState(false);
 
   if (!isOpen || !internship) return null;
 
@@ -81,14 +83,26 @@ export default function ViewInternshipModal({
   // The parent persists the change and shows its own success/error toast;
   // close the modal only once the change was actually saved.
   const handleUpdateStatus = async (newStatus) => {
-    const saved = await onStatusChange?.(internship.id, newStatus);
-    if (saved) onClose();
+    if (isUpdating) return;
+    setIsUpdating(true);
+    try {
+      const saved = await onStatusChange?.(internship.id, newStatus);
+      if (saved) onClose();
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const handleDeletePost = async () => {
+    if (isUpdating) return;
     if (window.confirm('Are you sure you want to delete this internship post?')) {
-      const saved = await onStatusChange?.(internship.id, 'Deleted');
-      if (saved) onClose();
+      setIsUpdating(true);
+      try {
+        const saved = await onStatusChange?.(internship.id, 'Deleted');
+        if (saved) onClose();
+      } finally {
+        setIsUpdating(false);
+      }
     }
   };
 
@@ -369,41 +383,38 @@ export default function ViewInternshipModal({
             {!isLive && (
               <button
                 type="button"
+                disabled={isUpdating}
                 onClick={() => handleUpdateStatus('Live')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <span>✓ Approve / Live</span>
               </button>
             )}
             <button
               type="button"
+              disabled={isUpdating}
               onClick={() => handleUpdateStatus('Rejected')}
-              className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Reject
             </button>
             <button
               type="button"
+              disabled={isUpdating}
               onClick={() => handleUpdateStatus('Recheck')}
-              className="px-4 py-2 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-amber-200 text-xs font-semibold shadow-2xs transition-all cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-amber-200 text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Recheck / Need improvement
             </button>
           </div>
 
-          {/* Right Buttons: On hold, Delete post */}
+          {/* Right Button: Delete post */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => handleUpdateStatus('On Hold')}
-              className="px-4 py-2 rounded-lg bg-[#E2E8F0] hover:bg-slate-300 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
-            >
-              On hold
-            </button>
-            <button
-              type="button"
+              disabled={isUpdating}
               onClick={handleDeletePost}
-              className="px-4 py-2 rounded-lg bg-[#E2E8F0] hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-[#E2E8F0] hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Delete post
             </button>
