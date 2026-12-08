@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { X } from 'lucide-react';
 import { OpportunityDetailSections, normalizeResponsibilities } from '../../../../components/Common_ui/RichTextContent';
+import OpportunityModalFooter from '../../../../components/admin/common/OpportunityModalFooter';
 
 export default function ViewJobModal({
   isOpen,
@@ -9,8 +10,6 @@ export default function ViewJobModal({
   onStatusChange,
   onOpenApplications,
 }) {
-  const [isUpdating, setIsUpdating] = useState(false);
-
   // Normalize responsibilities: preserve HTML strings intact; otherwise normalize plain-text bullets
   const normalizedResponsibilities = useMemo(() => {
     if (!job) return [];
@@ -94,32 +93,6 @@ export default function ViewJobModal({
   const additionalInfo =
     job.additionalInfo ||
     'Candidates are encouraged to link their GitHub, portfolio, or past live projects.';
-
-  // The parent persists the change and shows its own success/error toast;
-  // close the modal only once the change was actually saved.
-  const handleUpdateStatus = async (newStatus) => {
-    if (isUpdating) return;
-    setIsUpdating(true);
-    try {
-      const saved = await onStatusChange?.(job.job_id || job.id, newStatus);
-      if (saved) onClose();
-    } finally {
-      setIsUpdating(false);
-    }
-  };
-
-  const handleDeletePost = async () => {
-    if (isUpdating) return;
-    if (window.confirm('Are you sure you want to delete this job post?')) {
-      setIsUpdating(true);
-      try {
-        const saved = await onStatusChange?.(job.job_id || job.id, 'Deleted');
-        if (saved) onClose();
-      } finally {
-        setIsUpdating(false);
-      }
-    }
-  };
 
   // Status Badge Pill matching Screenshots 2 & 4
   const getStatusBadge = (st) => {
@@ -392,49 +365,13 @@ export default function ViewJobModal({
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="shrink-0 p-4 sm:p-5 border-t border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3 z-10">
-          {/* Left Buttons: Approve / Live (only if not already live), Reject, Recheck */}
-          <div className="flex items-center gap-2.5">
-            {!isLive && (
-              <button
-                type="button"
-                disabled={isUpdating}
-                onClick={() => handleUpdateStatus('Live')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                <span>✓ Approve / Live</span>
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => handleUpdateStatus('Rejected')}
-              className="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Reject
-            </button>
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={() => handleUpdateStatus('Recheck')}
-              className="px-4 py-2 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border border-amber-200 text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Recheck / Need improvement
-            </button>
-          </div>
-
-          {/* Right Button: Delete post */}
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              disabled={isUpdating}
-              onClick={handleDeletePost}
-              className="px-4 py-2 rounded-lg bg-[#E2E8F0] hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Delete post
-            </button>
-          </div>
-        </div>
+        <OpportunityModalFooter
+          itemId={job.job_id || job.id}
+          isLive={isLive}
+          deleteConfirmMessage="Are you sure you want to delete this job post?"
+          onStatusChange={onStatusChange}
+          onClose={onClose}
+        />
       </div>
     </div>
   );
