@@ -81,13 +81,6 @@ const getPagination = (page = 1, limit = 10) => {
   };
 };
 
-/* SEARCH */
-const escapeRegex = (value) =>
-  value.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    String.raw`\$&`,
-  );
-
 /* STUDENT FILTER VALIDATION */
 const buildStudentFilter = ({
   search,
@@ -109,7 +102,7 @@ const buildStudentFilter = ({
   const result = {};
 
   if (search?.trim()) {
-    result.search = escapeRegex(search.trim());
+    result.search = search.trim();
   }
 
   if (gender?.trim() && gender !== "All") {
