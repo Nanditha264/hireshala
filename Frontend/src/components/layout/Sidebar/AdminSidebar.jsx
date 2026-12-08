@@ -6,6 +6,14 @@ import {
   ADMIN_SETTINGS_NAV,
   ADMIN_MANAGEMENT_GROUPS,
 } from "../../../constants/adminNavigation";
+import PrivateApi from "../../../utils/privateApi";
+import { safeSetItem } from "../../../utils/helper/storageHelper";
+import {
+  getGrantedFrontendModuleIds,
+  getStoredAuthUser,
+  hasKnownPermissions,
+  isStoredSubAdmin,
+} from "../../../utils/helper/subAdminAccess";
 
 const isItemActive = (item, pathname) => {
   const paths = item.matchPaths || [item.path];
@@ -25,6 +33,58 @@ const AdminSidebar = ({ closeSidebar }) => {
 
   const [openGroupId, setOpenGroupId] = useState(() => findGroupForPath(pathname));
   const [prevPathname, setPrevPathname] = useState(pathname);
+
+  // Sub-admins only see the sidebar sections they were granted access to.
+  // Older sessions may not carry permissions yet; fetch /auth/me once and
+  // merge them into storage. Until known, stay fail-closed (show nothing).
+  const storedUser = getStoredAuthUser();
+  const isSubAdmin = isStoredSubAdmin(storedUser);
+  const [grantedModuleIds, setGrantedModuleIds] = useState(() =>
+    isSubAdmin ? getGrantedFrontendModuleIds(storedUser) : new Set()
+  );
+  const [accessKnown, setAccessKnown] = useState(
+    () => !isSubAdmin || hasKnownPermissions(storedUser)
+  );
+
+  useEffect(() => {
+    if (!isSubAdmin || hasKnownPermissions(getStoredAuthUser())) return undefined;
+
+    let cancelled = false;
+    const loadAccess = async () => {
+      try {
+        const response = await PrivateApi.get("/auth/me", { skipToast: true });
+        const profileData =
+          response.data?.data?.user ||
+          response.data?.data ||
+          response.data?.user ||
+          response.data;
+        if (cancelled) return;
+        const mergedUser = {
+          ...(getStoredAuthUser() || {}),
+          ...(profileData && typeof profileData === "object" ? profileData : {}),
+        };
+        safeSetItem("user", JSON.stringify(mergedUser));
+        setGrantedModuleIds(getGrantedFrontendModuleIds(mergedUser));
+      } catch {
+        // Fail closed: without a permissions payload no sections are shown.
+      } finally {
+        if (!cancelled) setAccessKnown(true);
+      }
+    };
+
+    void loadAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [isSubAdmin]);
+
+  const canSeeModule = (moduleId) =>
+    !isSubAdmin || (accessKnown && grantedModuleIds.has(moduleId));
+
+  const visibleGroups = ADMIN_MANAGEMENT_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => canSeeModule(item.id)),
+  })).filter((group) => group.items.length > 0);
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -72,6 +132,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       className="w-full lg:w-[310px] h-full bg-white border-r border-slate-200 overflow-y-auto custom-scrollbar shrink-0 flex flex-col select-none"
     >
       {/* Top Dashboard Link */}
+      {canSeeModule(ADMIN_DASHBOARD_NAV.id) && (
       <div className="px-4 pt-4 pb-3">
         <NavLink
           to={ADMIN_DASHBOARD_NAV.path}
@@ -94,9 +155,12 @@ const AdminSidebar = ({ closeSidebar }) => {
           <span className="truncate">{ADMIN_DASHBOARD_NAV.name}</span>
         </NavLink>
       </div>
+      )}
 
       {/* Divider */}
-      <div className="mx-4 border-b border-slate-100" />
+      {canSeeModule(ADMIN_DASHBOARD_NAV.id) && (
+        <div className="mx-4 border-b border-slate-100" />
+      )}
 
       {/* Management Section */}
       <nav aria-label="Admin navigation" className="flex-1 px-4 pt-4 pb-4 flex flex-col">
@@ -104,8 +168,14 @@ const AdminSidebar = ({ closeSidebar }) => {
           Management
         </div>
 
+        {isSubAdmin && !accessKnown && (
+          <p className="px-3 py-2 text-[12px] text-slate-400">
+            Loading your accessible sections…
+          </p>
+        )}
+
         <div className="flex flex-col gap-0.5">
-          {ADMIN_MANAGEMENT_GROUPS.map((group) => {
+          {visibleGroups.map((group) => {
             const Icon = group.icon;
             const isOpen = openGroupId === group.id;
             const hasActiveChild = group.items.some((item) =>
@@ -192,6 +262,7 @@ const AdminSidebar = ({ closeSidebar }) => {
       </nav>
 
       {/* Settings */}
+      {canSeeModule(ADMIN_SETTINGS_NAV.id) && (
       <div className="mt-auto px-4 py-3 border-t border-slate-100">
         <NavLink
           to={ADMIN_SETTINGS_NAV.path}
@@ -220,6 +291,7 @@ const AdminSidebar = ({ closeSidebar }) => {
           )}
         </NavLink>
       </div>
+      )}
     </aside>
   );
 };

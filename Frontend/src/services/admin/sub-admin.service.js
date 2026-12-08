@@ -107,7 +107,7 @@ export async function setSubAdminStatus(id, isActive) {
   try {
     const response = await PrivateApi.patch(
       `${BASE_URL}/sub-admins/${id}/status`,
-      { isActive: Boolean(isActive) },
+      { isActive: isActive === true },
       { skipToast: true }
     );
     return ApiResponseMessage.success(response.data);

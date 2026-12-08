@@ -23,7 +23,7 @@ describe('adaptSubAdminFromApi', () => {
       lastLogin: '2026-11-01T08:00:00.000Z',
       permissions: [
         { module: 'dashboard', actions: ['view', 'create', 'edit', 'delete'] },
-        { module: 'industry-partners', actions: ['view', 'create'] },
+        { module: 'audit-logs', actions: ['view', 'create'] },
       ],
     };
 
@@ -43,7 +43,7 @@ describe('adaptSubAdminFromApi', () => {
     expect(result.createdBy).toBeNull();
     expect(result.rawPermissions).toEqual([
       { module: 'dashboard', actions: ['view', 'create', 'edit', 'delete'] },
-      { module: 'industry-partners', actions: ['view', 'create'] },
+      { module: 'audit-logs', actions: ['view', 'create'] },
     ]);
     expect(result.permissions.dashboard).toEqual({
       page: true,
@@ -157,7 +157,7 @@ describe('apiPermissionsToUi and uiPermissionsToApi', () => {
   it('omits unmapped frontend modules in create mode', () => {
     const ui = createEmptyPermissions();
     ui.dashboard = { page: true, view: true, edit: false };
-    ui.company_list = { page: true, view: true, edit: true };
+    ui.not_a_real_module = { page: true, view: true, edit: true };
 
     expect(uiPermissionsToApi(ui)).toEqual([
       { module: 'dashboard', actions: ['view'] },
@@ -200,6 +200,7 @@ describe('adaptSubAdminToApi', () => {
       confirmPassword: 'Password@123',
       permissions: [
         { module: 'dashboard', actions: ['view', 'edit'] },
+        { module: 'industry-partner-management', actions: ['view', 'edit'] },
         { module: 'settings', actions: ['view'] },
       ],
     });
@@ -245,7 +246,7 @@ describe('adaptSubAdminToApi', () => {
       canExportCsv: false,
       permissions: [
         { module: 'dashboard', actions: ['view', 'create', 'delete'] },
-        { module: 'industry-partners', actions: ['view', 'create', 'delete'] },
+        { module: 'industry-partners', actions: ['create', 'delete'] },
         { module: 'settings', actions: ['view'] },
       ],
     });

@@ -1,0 +1,172 @@
+import {
+  ADMIN_DASHBOARD_NAV,
+  ADMIN_MANAGEMENT_GROUPS,
+  ADMIN_SETTINGS_NAV,
+} from "../../constants/adminNavigation";
+import { normalizeRole } from "./roleUtils";
+
+/**
+ * Single source of truth for which backend permission module unlocks each
+ * admin sidebar section. Every ADMIN_PORTAL_MODULES / sidebar item id must
+ * appear here; an unmapped item can be ticked in the create/edit modal but
+ * would then be silently dropped before reaching the API.
+ *
+ * Several sidebar items intentionally share one backend module because the
+ * backend mounts those APIs under a single gated router (for example all
+ * contact-us enquiries live under premium-management). Visibility follows
+ * the same mapping, so a shared grant shows/hides those items together.
+ */
+export const FRONTEND_TO_BACKEND_MODULE_MAP = {
+  dashboard: "dashboard",
+  user_management: "student-account-status",
+  selected_students_tracker: "job-posted-list",
+  career_support: "career-guidance",
+  "Career Support Tickets": "career-guidance",
+  student_contact_us_enquiry: "premium-internship-program",
+  tpo_college_list: "premium-internship-program",
+  managed_hiring_enquiry: "premium-internship-program",
+  internship_program_enquiry: "premium-internship-program",
+  internship_program_enrolls: "enroll-internship-program",
+  internship_profiles: "content-management",
+  corporate_launchpad_enquiry: "corporate-launchpad-program",
+  corporate_launchpad_enrolls: "enroll-launchpad-program",
+  corporate_launchpad_profiles: "content-management",
+  managed_hiring_control: "recruiter-account-management",
+  manager_control: "manager-management",
+  premium_opportunity: "job-posted-list",
+  recruiter_accounts_status: "recruiter-account-status",
+  recruiter_plan_management: "recruiter-account-management",
+  recruiter_enquiry: "support-management",
+  total_vacancies: "total-vacancies",
+  jobs_posted_list: "job-posted-list",
+  internships_posted_list: "internship-posted-list",
+  under_review: "job-posted-list",
+  company_list: "industry-partner-management",
+  payment_management: "payment-management",
+  pricing_control: "content-management",
+  sub_admin_control: "roles-and-permissions",
+  settings: "settings",
+};
+
+// Backend module key -> every frontend module id it unlocks (1-to-many,
+// because several sidebar items share one backend module).
+export const BACKEND_TO_FRONTEND_MODULES_MAP = Object.entries(
+  FRONTEND_TO_BACKEND_MODULE_MAP
+).reduce((acc, [frontendId, backendKey]) => {
+  acc[backendKey] = [...(acc[backendKey] || []), frontendId];
+  return acc;
+}, {});
+
+// Legacy role templates granted "industry-partners" before the partner APIs
+// moved under "industry-partner-management"; keep those grants working.
+if (BACKEND_TO_FRONTEND_MODULES_MAP["industry-partner-management"]) {
+  BACKEND_TO_FRONTEND_MODULES_MAP["industry-partners"] = [
+    ...BACKEND_TO_FRONTEND_MODULES_MAP["industry-partner-management"],
+  ];
+}
+
+/** Ordered sidebar items (dashboard, management items, settings). */
+export const ADMIN_MODULE_ITEMS = [
+  ADMIN_DASHBOARD_NAV,
+  ...ADMIN_MANAGEMENT_GROUPS.flatMap((group) => group.items),
+  ADMIN_SETTINGS_NAV,
+];
+
+/** Admin URL path (and its legacy aliases) -> frontend module id. */
+export const ADMIN_PATH_TO_FRONTEND_MODULE_ID = ADMIN_MODULE_ITEMS.reduce(
+  (acc, item) => {
+    const paths = item.matchPaths || [item.path];
+    paths.forEach((path) => {
+      acc[path] = item.id;
+    });
+    return acc;
+  },
+  {}
+);
+
+export function getStoredAuthUser() {
+  if (typeof window === "undefined" || typeof localStorage === "undefined") {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(localStorage.getItem("user") || "null");
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isStoredSubAdmin(user = getStoredAuthUser()) {
+  const storedRole =
+    (typeof localStorage !== "undefined" && localStorage.getItem("userRole")) ||
+    (typeof user?.role === "object" ? user?.role?.name : user?.role);
+  return normalizeRole(storedRole) === "subadmin";
+}
+
+/** True when the stored user actually carries a permissions payload. */
+export function hasKnownPermissions(user) {
+  const permissions = user?.permissions;
+  return Array.isArray(permissions) || Boolean(permissions && typeof permissions === "object");
+}
+
+/**
+ * Frontend module ids granted to the given user, derived from the backend
+ * permission entries stored on the user (`[{ module, actions }]`). Also
+ * tolerates the UI-shaped permissions map (`{ id: { page, view, edit } }`).
+ */
+export function getGrantedFrontendModuleIds(user) {
+  const granted = new Set();
+  const permissions = user?.permissions;
+
+  if (Array.isArray(permissions)) {
+    permissions.forEach((entry) => {
+      if (!entry?.module) return;
+      if (Array.isArray(entry.actions) && entry.actions.length === 0) return;
+      const frontendIds = BACKEND_TO_FRONTEND_MODULES_MAP[entry.module];
+      if (frontendIds) {
+        frontendIds.forEach((id) => granted.add(id));
+      } else if (Object.hasOwn(FRONTEND_TO_BACKEND_MODULE_MAP, entry.module)) {
+        granted.add(entry.module);
+      }
+    });
+    return granted;
+  }
+
+  if (permissions && typeof permissions === "object") {
+    Object.entries(permissions).forEach(([id, perm]) => {
+      if (perm && (perm.page || perm.view || perm.edit)) {
+        granted.add(id);
+      }
+    });
+  }
+
+  return granted;
+}
+
+/** Frontend module id responsible for a path, or null when unmapped. */
+export function getFrontendModuleIdForAdminPath(pathname) {
+  if (!pathname) return null;
+  let bestMatch = null;
+  Object.entries(ADMIN_PATH_TO_FRONTEND_MODULE_ID).forEach(([path, id]) => {
+    if (pathname === path || pathname.startsWith(`${path}/`)) {
+      if (!bestMatch || path.length > bestMatch.path.length) {
+        bestMatch = { path, id };
+      }
+    }
+  });
+  return bestMatch?.id || null;
+}
+
+export function canSubAdminAccessAdminPath(grantedModuleIds, pathname) {
+  const moduleId = getFrontendModuleIdForAdminPath(pathname);
+  if (!moduleId) return true;
+  return grantedModuleIds?.has(moduleId) || false;
+}
+
+/** First sidebar path the sub-admin may open, falling back to My Profile. */
+export function getFirstAllowedAdminPath(grantedModuleIds) {
+  const item = ADMIN_MODULE_ITEMS.find((candidate) =>
+    grantedModuleIds?.has(candidate.id)
+  );
+  return item?.path || "/admin/profile";
+}

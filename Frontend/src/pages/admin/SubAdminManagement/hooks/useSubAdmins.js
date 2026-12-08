@@ -41,6 +41,11 @@ export function useSubAdmins() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [reloadKey, setReloadKey] = useState(0);
 
+  // A filter change or a shrink in the result set can leave the page state
+  // past the last available page. Derive the page actually in use instead of
+  // syncing it back into state from an effect.
+  const effectivePage = Math.min(currentPage, totalPages);
+
   // Debounce search input before hitting backend
   useEffect(() => {
     const trimmed = searchTerm.trim();
@@ -104,7 +109,7 @@ export function useSubAdmins() {
       setError("");
 
       const queryParams = {
-        page: currentPage,
+        page: effectivePage,
         limit: clampPageSize(rowsPerPage),
       };
       if (debouncedSearch) {
@@ -151,7 +156,41 @@ export function useSubAdmins() {
     return () => {
       cancelled = true;
     };
-  }, [currentPage, rowsPerPage, debouncedSearch, statusFilter, reloadKey]);
+  }, [effectivePage, rowsPerPage, debouncedSearch, statusFilter, reloadKey]);
+
+  const buildListQuery = useCallback(
+    (page) => {
+      const queryParams = { page, limit: 100 };
+      if (debouncedSearch) queryParams.search = debouncedSearch;
+      if (statusFilter === "Active") queryParams.status = true;
+      else if (statusFilter === "Inactive") queryParams.status = false;
+      return queryParams;
+    },
+    [debouncedSearch, statusFilter]
+  );
+
+  // CSV export must cover every matching account, not just the visible page.
+  const fetchAllSubAdmins = useCallback(async () => {
+    const first = await listSubAdmins(buildListQuery(1));
+    if (!first.success) {
+      throw new Error(first.message || "Failed to load sub-admin accounts.");
+    }
+    const firstPayload = first.data?.data ?? first.data ?? {};
+    const collected = (Array.isArray(firstPayload.subAdmins) ? firstPayload.subAdmins : [])
+      .map(adaptSubAdminFromApi);
+    const pages = Math.max(1, Number(firstPayload.pagination?.totalPages) || 1);
+
+    for (let page = 2; page <= pages; page += 1) {
+      const res = await listSubAdmins(buildListQuery(page));
+      if (!res.success) {
+        throw new Error(res.message || "Failed to load sub-admin accounts.");
+      }
+      const payload = res.data?.data ?? res.data ?? {};
+      (Array.isArray(payload.subAdmins) ? payload.subAdmins : [])
+        .forEach((item) => collected.push(adaptSubAdminFromApi(item)));
+    }
+    return collected;
+  }, [buildListQuery]);
 
   const retryFetch = useCallback(() => {
     setReloadKey((prev) => prev + 1);
@@ -219,7 +258,7 @@ export function useSubAdmins() {
     error,
     totalItems,
     totalPages,
-    currentPage,
+    currentPage: effectivePage,
     rowsPerPage,
     searchTerm,
     statusFilter,
@@ -229,5 +268,6 @@ export function useSubAdmins() {
     handleRowsPerPageChange,
     saveSubAdmin,
     retryFetch,
+    fetchAllSubAdmins,
   };
 }
