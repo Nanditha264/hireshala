@@ -158,6 +158,24 @@ export const loginUser = async (data, requestMeta = {}) => {
   const user = await findUserByEmail(normalizedEmail);
   await validateLocalCredentials(user, password);
 
+  // A sub-admin whose profile was disabled or has expired must not receive
+  // tokens at all, even if the underlying user document is still active.
+  let subAdminProfile = null;
+  if (user.role === ROLES.SUB_ADMIN) {
+    subAdminProfile = await SubAdminProfile.findOne({ user: user._id })
+      .select("canExportCsv permissions expiryDate fullName isActive")
+      .lean();
+    if (subAdminProfile && !subAdminProfile.isActive) {
+      throw new ApiError(403, "Sub-admin account is disabled");
+    }
+    if (
+      subAdminProfile?.expiryDate &&
+      new Date(subAdminProfile.expiryDate) <= new Date()
+    ) {
+      throw new ApiError(403, "Sub-admin account has expired");
+    }
+  }
+
   const session = await createAdminSession(user, requestMeta);
   const accessToken = generateAccessToken(user, session?._id);
   const refreshToken = generateRefreshToken(user, session?._id);
@@ -174,10 +192,14 @@ export const loginUser = async (data, requestMeta = {}) => {
   };
 
   if (user.role === ROLES.SUB_ADMIN) {
-    const subAdminProfile = await SubAdminProfile.findOne({ user: user._id })
-      .select("canExportCsv")
-      .lean();
     userResponse.canExportCsv = Boolean(subAdminProfile?.canExportCsv);
+    if (subAdminProfile) {
+      // The portal uses these to show only the sections this sub-admin was
+      // granted; without them the sidebar cannot scope itself.
+      userResponse.fullName = subAdminProfile.fullName;
+      userResponse.permissions = subAdminProfile.permissions || [];
+      userResponse.expiryDate = subAdminProfile.expiryDate || null;
+    }
   }
 
   await attachRecruiterLoginMeta(user, normalizedEmail, userResponse);

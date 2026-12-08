@@ -38,6 +38,12 @@ const subAdminProfileSchema = new mongoose.Schema(
        type: [permissionSchema], 
        default: []
        },
+    // True when an admin customised this account's permissions independently
+    // of its role, so role edits must not overwrite them.
+    permissionsOverridden: {
+       type: Boolean,
+       default: false
+       },
     expiryDate:
      { 
       type: Date, 
@@ -66,6 +72,7 @@ const subAdminProfileSchema = new mongoose.Schema(
 );
 
 subAdminProfileSchema.index({ role: 1, isActive: 1 });
+subAdminProfileSchema.index({ isActive: 1, expiryDate: 1 });
 
 // Preserve the existing collection name so renaming the model does not split current data.
 export default mongoose.model(

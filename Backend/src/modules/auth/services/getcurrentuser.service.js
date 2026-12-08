@@ -30,9 +30,10 @@ export const getCurrentUser = async(userId)=>{
 
 
     let canExportCsv;
+    let subAdminProfile = null;
     if (user.role === ROLES.SUB_ADMIN) {
-        const subAdminProfile = await SubAdminProfile.findOne({ user: user._id })
-            .select("canExportCsv")
+        subAdminProfile = await SubAdminProfile.findOne({ user: user._id })
+            .select("canExportCsv permissions expiryDate fullName")
             .lean();
         canExportCsv = Boolean(subAdminProfile?.canExportCsv);
     }
@@ -50,6 +51,14 @@ export const getCurrentUser = async(userId)=>{
         isActive:user.isActive,
 
         ...(canExportCsv !== undefined ? { canExportCsv } : {}),
+
+        // Sub-admins rely on these fields to render only the sidebar
+        // sections they were granted (see the admin portal layout).
+        ...(subAdminProfile ? {
+            fullName: subAdminProfile.fullName,
+            permissions: subAdminProfile.permissions || [],
+            expiryDate: subAdminProfile.expiryDate || null,
+        } : {}),
 
         createdAt:user.createdAt
 

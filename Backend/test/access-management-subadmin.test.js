@@ -1,0 +1,241 @@
+import assert from "node:assert/strict";
+import test, { mock } from "node:test";
+
+process.env.SKIP_DB_CONNECTION = "true";
+process.env.JWT_SECRET = "test-secret";
+
+const state = {};
+const resetState = () => {
+  state.roleById = new Map();
+  state.profilesById = new Map();
+  state.createdProfile = null;
+  state.userUpdates = [];
+  state.profileUpdates = [];
+  state.userByEmail = null;
+  state.sessionRevocations = [];
+};
+
+resetState();
+
+const roleDoc = ({ id, name = "Operations Admin", permissions = [] }) => ({
+  _id: id,
+  name,
+  permissions,
+});
+
+mock.module(
+  new URL(
+    "../src/modules/admin/access-management/repositories/access-management.repository.js",
+    import.meta.url
+  ).href,
+  {
+    namedExports: {
+      findRoleByName: async () => null,
+      createRole: async (payload) => ({ _id: `role-${payload.name}`, ...payload }),
+      findRoleById: async (id) => state.roleById.get(String(id)) || null,
+      updateRoleById: async (id, payload) => ({
+        ...(state.roleById.get(String(id)) || { _id: id }),
+        ...payload,
+      }),
+      deleteRoleById: async () => {},
+      countProfilesByRole: async () => 0,
+      getAccessStats: async () => ({}),
+      createUser: async (payload) => ({ _id: "user-new", ...payload }),
+      findUserByEmail: async () => state.userByEmail,
+      updateUserById: async (id, payload) => {
+        state.userUpdates.push({ id: String(id), payload });
+        return { _id: id, ...payload };
+      },
+      deleteUserById: async () => {},
+      createProfile: async (payload) => {
+        state.createdProfile = payload;
+        const stored = {
+          _id: "profile-new",
+          ...payload,
+          user: {
+            _id: "user-new",
+            email: "created@example.com",
+            isActive: true,
+            canExportCsv: true,
+          },
+          role: { _id: payload.role, name: "Operations Admin" },
+        };
+        state.profilesById.set("profile-new", stored);
+        return stored;
+      },
+      findProfileById: async (id) => state.profilesById.get(String(id)) || null,
+      findProfileByUserId: async () => null,
+      updateProfileById: async (id, payload) => {
+        state.profileUpdates.push(payload);
+        const base = state.profilesById.get(String(id)) || { _id: id };
+        return { ...base, ...payload };
+      },
+      deleteProfileById: async () => {},
+      findProfiles: async () => ({ profiles: [], total: 0 }),
+      updateProfilesPermissionsByRole: async () => ({ modifiedCount: 0 }),
+    },
+  }
+);
+
+mock.module(
+  new URL(
+    "../src/modules/admin/settings/models/session.model.js",
+    import.meta.url
+  ).href,
+  {
+    defaultExport: {
+      updateMany: async (filter, update) => {
+        state.sessionRevocations.push({ filter, update });
+        return { modifiedCount: 1 };
+      },
+    },
+  }
+);
+
+const { addSubAdmin, editSubAdmin } = await import(
+  "../src/modules/admin/access-management/services/access-management.service.js"
+);
+
+const baseCreatePayload = {
+  fullName: "Asha Sharma",
+  email: "asha@example.com",
+  password: "secure-password",
+  confirmPassword: "secure-password",
+  roleId: "role-1",
+};
+
+test.beforeEach(() => {
+  resetState();
+  state.roleById.set(
+    "role-1",
+    roleDoc({
+      id: "role-1",
+      permissions: [
+        { module: "dashboard", actions: ["view"] },
+        { module: "payment-management", actions: ["view", "edit"] },
+      ],
+    })
+  );
+});
+
+test("creating a sub-admin without permissions inherits the role template", async () => {
+  const created = await addSubAdmin(
+    { ...baseCreatePayload, canExportCsv: true },
+    "admin-1"
+  );
+
+  assert.deepEqual(state.createdProfile.permissions, [
+    { module: "dashboard", actions: ["view"] },
+    { module: "payment-management", actions: ["view", "edit"] },
+  ]);
+  assert.equal(state.createdProfile.permissionsOverridden, false);
+  // canExportCsv lives on the profile and must survive formatting.
+  assert.equal(state.createdProfile.canExportCsv, true);
+  assert.equal(created.canExportCsv, true);
+});
+
+test("creating a sub-admin with custom permissions marks them as overridden", async () => {
+  await addSubAdmin(
+    {
+      ...baseCreatePayload,
+      permissions: [{ module: "dashboard", actions: ["view", "edit"] }],
+    },
+    "admin-1"
+  );
+
+  assert.deepEqual(state.createdProfile.permissions, [
+    { module: "dashboard", actions: ["view", "edit"] },
+  ]);
+  assert.equal(state.createdProfile.permissionsOverridden, true);
+});
+
+test("saving a sub-admin with permissions equal to its role keeps the role inheritance", async () => {
+  state.profilesById.set("profile-1", {
+    _id: "profile-1",
+    fullName: "Asha Sharma",
+    user: { _id: "user-1", email: "asha@example.com" },
+    role: { _id: "role-1", name: "Operations Admin" },
+    permissions: [{ module: "dashboard", actions: ["view"] }],
+    permissionsOverridden: false,
+    isActive: true,
+  });
+
+  await editSubAdmin(
+    "profile-1",
+    {
+      permissions: [
+        { module: "payment-management", actions: ["edit", "view"] },
+        { module: "dashboard", actions: ["view"] },
+      ],
+    },
+    "admin-1"
+  );
+
+  assert.equal(state.profileUpdates.at(-1).permissionsOverridden, false);
+});
+
+test("saving a sub-admin with permissions that differ from its role keeps them overridden", async () => {
+  state.profilesById.set("profile-1", {
+    _id: "profile-1",
+    fullName: "Asha Sharma",
+    user: { _id: "user-1", email: "asha@example.com" },
+    role: { _id: "role-1", name: "Operations Admin" },
+    permissions: [],
+    permissionsOverridden: false,
+    isActive: true,
+  });
+
+  await editSubAdmin(
+    "profile-1",
+    { permissions: [{ module: "dashboard", actions: ["view"] }] },
+    "admin-1"
+  );
+
+  assert.equal(state.profileUpdates.at(-1).permissionsOverridden, true);
+});
+
+test("editing a sub-admin writes all user-level changes in a single update", async () => {
+  state.profilesById.set("profile-1", {
+    _id: "profile-1",
+    fullName: "Asha Sharma",
+    user: { _id: "user-1", email: "asha@example.com" },
+    role: { _id: "role-1", name: "Operations Admin" },
+    permissions: [],
+    permissionsOverridden: true,
+    isActive: true,
+  });
+
+  await editSubAdmin(
+    "profile-1",
+    { password: "new-password-123", isActive: false, canExportCsv: true },
+    "admin-1"
+  );
+
+  assert.equal(state.userUpdates.length, 1);
+  assert.deepEqual(state.userUpdates[0].payload, {
+    password: "new-password-123",
+    isActive: false,
+  });
+  assert.equal(state.sessionRevocations.length, 1);
+  assert.equal(state.profileUpdates.at(-1).isActive, false);
+  // canExportCsv is a profile field, not a user field.
+  assert.equal(state.profileUpdates.at(-1).canExportCsv, true);
+});
+
+test("a sub-admin cannot edit or disable their own account", async () => {
+  state.profilesById.set("profile-1", {
+    _id: "profile-1",
+    fullName: "Asha Sharma",
+    user: { _id: "user-1", email: "asha@example.com" },
+    role: { _id: "role-1", name: "Operations Admin" },
+    permissions: [],
+    permissionsOverridden: false,
+    isActive: true,
+  });
+
+  await assert.rejects(
+    () => editSubAdmin("profile-1", { isActive: false }, "user-1"),
+    { statusCode: 400, message: "You cannot modify your own sub-admin account" }
+  );
+  assert.equal(state.userUpdates.length, 0);
+});
