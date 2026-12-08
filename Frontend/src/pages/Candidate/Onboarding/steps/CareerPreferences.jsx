@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BriefcaseBusiness, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
@@ -30,82 +30,159 @@ const WORK_MODE_OPTIONS = [
   "Open to all",
 ];
 
+const AVAILABILITY_OPTIONS = [
+  "Immediate",
+  "Within 15 Days",
+  "Within a Month",
+  "2-3 Months",
+];
+
+const parseRelocateFlag = (val) => {
+  if (typeof val === "boolean") return val;
+  if (typeof val === "string") {
+    const lower = val.trim().toLowerCase();
+    if (lower === "true" || lower === "yes") return true;
+    if (lower === "false" || lower === "no") return false;
+  }
+  return null;
+};
+
+const mapJobTypeToOption = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (OPPORTUNITY_OPTIONS.includes(str)) return str;
+
+  const lower = str.toLowerCase();
+  if (lower.includes("internship +") || lower.includes("both")) {
+    return "Internship + Fresher Job";
+  }
+  if (lower.includes("experienced")) {
+    return "Experienced Job only";
+  }
+  if (lower.includes("fresher")) {
+    return "Fresher Job only";
+  }
+  if (lower.includes("internship")) {
+    return "Internship only";
+  }
+  if (lower.includes("full-time") || lower.includes("job")) {
+    return "Fresher Job only";
+  }
+  return str;
+};
+
+const mapWorkModeToOption = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (WORK_MODE_OPTIONS.includes(str)) return str;
+
+  const lower = str.toLowerCase();
+  if (lower.includes("open to all") || lower.includes("all")) return "Open to all";
+  if (lower.includes("hybrid")) return "Hybrid";
+  if (lower.includes("onsite") || lower.includes("on-site")) return "On-site";
+  if (lower.includes("remote")) return "Remote";
+  return str;
+};
+
+const mapAvailabilityToOption = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (!str) return "";
+  if (AVAILABILITY_OPTIONS.includes(str)) return str;
+
+  const lower = str.toLowerCase();
+  if (lower === "immediate" || lower === "immediately") return "Immediate";
+  if (
+    lower === "15-days" ||
+    lower === "within 15 days" ||
+    lower === "within 15 day" ||
+    lower.includes("15 day")
+  ) {
+    return "Within 15 Days";
+  }
+  if (
+    lower === "1-month" ||
+    lower === "within a month" ||
+    lower === "within 1 month" ||
+    lower.includes("within a month") ||
+    lower.includes("1 month")
+  ) {
+    return "Within a Month";
+  }
+  if (
+    lower === "2-months" ||
+    lower === "3-months" ||
+    lower === "2-3 months" ||
+    lower.includes("2-3") ||
+    lower.includes("2 months") ||
+    lower.includes("3 months")
+  ) {
+    return "2-3 Months";
+  }
+  return str;
+};
+
+const mapCityToOption = (val) => {
+  if (!val) return "";
+  const str = String(val).trim();
+  if (INDIAN_CITIES.includes(str)) return str;
+
+  const lower = str.toLowerCase();
+  const found = INDIAN_CITIES.find((c) => {
+    const cLower = c.toLowerCase();
+    return (
+      cLower === lower ||
+      cLower.startsWith(lower) ||
+      lower.includes(cLower.split(" ")[0].toLowerCase())
+    );
+  });
+  return found || str;
+};
+
 const CareerPreferences = () => {
   const navigate = useNavigate();
   const { percentage, setPercentage } = useProfilePercentage();
   const { isLoading, handleSubmit } = useSubmitHandler();
 
-  const [openToWork, setOpenToWork] = useState(true);
-  const [opportunity, setOpportunity] = useState("");
-  const [workMode, setWorkMode] = useState("");
-  const [role, setRole] = useState("");
-  const [location, setLocation] = useState("");
-  const [customCity, setCustomCity] = useState("");
+  const [savedDraft] = useState(() => formDataStorage.get("careerPreferences"));
+
+  const [openToWork, setOpenToWork] = useState(() =>
+    typeof savedDraft?.openToWork === "boolean" ? savedDraft.openToWork : true
+  );
+  const [opportunity, setOpportunity] = useState(() => savedDraft?.opportunity || "");
+  const [workMode, setWorkMode] = useState(() => savedDraft?.workMode || "");
+  const [role, setRole] = useState(() => savedDraft?.role || "");
+  const [location, setLocation] = useState(() =>
+    savedDraft?.location ? mapCityToOption(savedDraft.location) : ""
+  );
+  const [customCity, setCustomCity] = useState(() => savedDraft?.customCity || "");
+  const [availabilityToJoin, setAvailabilityToJoin] = useState(() => {
+    const savedAvail = savedDraft?.availabilityToJoin ?? savedDraft?.availability;
+    return savedAvail ? mapAvailabilityToOption(savedAvail) : "";
+  });
+  const [willingToRelocate, setWillingToRelocate] = useState(() =>
+    parseRelocateFlag(savedDraft?.willingToRelocate ?? savedDraft?.relocate)
+  );
 
   const [errors, setErrors] = useState({
     opportunity: "",
     workMode: "",
     role: "",
     location: "",
+    availabilityToJoin: "",
+    willingToRelocate: "",
   });
 
   const clearError = (field) => {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: "" } : prev));
   };
 
-  const mapJobTypeToOption = (val) => {
-    if (!val) return "";
-    const str = String(val).trim();
-    if (OPPORTUNITY_OPTIONS.includes(str)) return str;
-
-    const lower = str.toLowerCase();
-    if (lower.includes("internship +") || lower.includes("both")) {
-      return "Internship + Fresher Job";
+  const availabilityOptions = useMemo(() => {
+    if (availabilityToJoin && !AVAILABILITY_OPTIONS.includes(availabilityToJoin)) {
+      return [...AVAILABILITY_OPTIONS, availabilityToJoin];
     }
-    if (lower.includes("experienced")) {
-      return "Experienced Job only";
-    }
-    if (lower.includes("fresher")) {
-      return "Fresher Job only";
-    }
-    if (lower.includes("internship")) {
-      return "Internship only";
-    }
-    if (lower.includes("full-time") || lower.includes("job")) {
-      return "Fresher Job only";
-    }
-    return str;
-  };
-
-  const mapWorkModeToOption = (val) => {
-    if (!val) return "";
-    const str = String(val).trim();
-    if (WORK_MODE_OPTIONS.includes(str)) return str;
-
-    const lower = str.toLowerCase();
-    if (lower.includes("open to all") || lower.includes("all")) return "Open to all";
-    if (lower.includes("hybrid")) return "Hybrid";
-    if (lower.includes("onsite") || lower.includes("on-site")) return "On-site";
-    if (lower.includes("remote")) return "Remote";
-    return str;
-  };
-
-  const mapCityToOption = (val) => {
-    if (!val) return "";
-    const str = String(val).trim();
-    if (INDIAN_CITIES.includes(str)) return str;
-
-    const lower = str.toLowerCase();
-    const found = INDIAN_CITIES.find((c) => {
-      const cLower = c.toLowerCase();
-      return (
-        cLower === lower ||
-        cLower.startsWith(lower) ||
-        lower.includes(cLower.split(" ")[0].toLowerCase())
-      );
-    });
-    return found || str;
-  };
+    return AVAILABILITY_OPTIONS;
+  }, [availabilityToJoin]);
 
   // =========================================================
   // LOAD SAVED PREFERENCES
@@ -151,28 +228,27 @@ const CareerPreferences = () => {
           if (locVal) {
             setLocation(mapCityToOption(locVal));
           }
-          if (prefs.openToWork !== undefined) {
-            setOpenToWork(Boolean(prefs.openToWork));
+          if (typeof prefs.openToWork === "boolean") {
+            setOpenToWork(prefs.openToWork);
           }
+
+          const rawAvailability = prefs.availabilityToJoin ?? prefs.availability;
+          if (
+            rawAvailability !== undefined &&
+            rawAvailability !== null &&
+            String(rawAvailability).trim()
+          ) {
+            setAvailabilityToJoin(mapAvailabilityToOption(rawAvailability));
+          } else {
+            setAvailabilityToJoin("");
+          }
+
+          setWillingToRelocate(parseRelocateFlag(prefs.willingToRelocate));
         }
       } catch (err) {
         console.error("Failed to load candidate preferences from DB:", err);
       }
     };
-
-    const savedData = formDataStorage.get("careerPreferences");
-    if (savedData) {
-      try {
-        if (savedData.opportunity) setOpportunity(savedData.opportunity);
-        if (savedData.workMode) setWorkMode(savedData.workMode);
-        if (savedData.role) setRole(savedData.role);
-        if (savedData.location) setLocation(mapCityToOption(savedData.location));
-        if (savedData.customCity) setCustomCity(savedData.customCity);
-        if (savedData.openToWork !== undefined) setOpenToWork(savedData.openToWork);
-      } catch (error) {
-        console.error("Failed to load career preferences from localStorage:", error);
-      }
-    }
 
     void loadPreferencesData();
 
@@ -191,6 +267,8 @@ const CareerPreferences = () => {
     location,
     customCity,
     openToWork,
+    availabilityToJoin,
+    willingToRelocate,
   });
 
   // =========================================================
@@ -205,6 +283,8 @@ const CareerPreferences = () => {
       workMode: workMode ? "" : "Please select your preferred work mode.",
       role: role.trim() ? "" : "Please specify which role you are looking for.",
       location: effectiveLocation ? "" : "Please select or type your current city.",
+      availabilityToJoin: "",
+      willingToRelocate: "",
     };
 
     setErrors(newErrors);
@@ -238,9 +318,8 @@ const CareerPreferences = () => {
       preferredRoles: roleArr.length ? roleArr : [role.trim()],
       preferredDomains: roleArr.length ? roleArr : [role.trim()],
       preferredLocations: locationArr,
-      skills: roleArr.length ? roleArr : ["Communication"],
-      availabilityToJoin: "Immediate",
-      willingToRelocate: false,
+      ...(availabilityToJoin ? { availabilityToJoin } : {}),
+      ...(typeof willingToRelocate === "boolean" ? { willingToRelocate } : {}),
       openToWork,
     };
 
@@ -388,6 +467,87 @@ const CareerPreferences = () => {
                     City list me nahi mil rahi to yahan apna city name type karein.
                   </p>
                 </div>
+              )}
+            </div>
+
+            {/* ROW 3 LEFT: AVAILABILITY TO JOIN */}
+            <Select
+              label="Availability to Join"
+              value={availabilityToJoin}
+              onChange={(val) => {
+                setAvailabilityToJoin(val);
+                clearError("availabilityToJoin");
+              }}
+              options={availabilityOptions}
+              placeholder="Select availability"
+              error={errors.availabilityToJoin}
+              labelClassName="text-sm font-semibold text-[#20242A]"
+            />
+
+            {/* ROW 3 RIGHT: WILLING TO RELOCATE */}
+            <div>
+              <span className="mb-2 block text-sm font-semibold text-[#20242A]">
+                Willing to Relocate
+              </span>
+
+              <div
+                role="radiogroup"
+                aria-label="Willing to Relocate"
+                className="grid grid-cols-2 gap-3"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={willingToRelocate === true}
+                  onClick={() => {
+                    setWillingToRelocate(true);
+                    clearError("willingToRelocate");
+                  }}
+                  className={`h-12 px-4 rounded-xl border text-sm flex items-center gap-2.5 transition-all cursor-pointer ${
+                    willingToRelocate === true
+                      ? "border-2 border-[#1D61E7] bg-blue-50/50 text-[#1D61E7] font-semibold shadow-2xs"
+                      : "border-[#D5DAE3] bg-white hover:bg-slate-50 text-[#475467] font-medium"
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                      willingToRelocate === true
+                        ? "border-4 border-[#1D61E7] bg-white"
+                        : "border border-slate-300 bg-white"
+                    }`}
+                  />
+                  <span>Yes</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={willingToRelocate === false}
+                  onClick={() => {
+                    setWillingToRelocate(false);
+                    clearError("willingToRelocate");
+                  }}
+                  className={`h-12 px-4 rounded-xl border text-sm flex items-center gap-2.5 transition-all cursor-pointer ${
+                    willingToRelocate === false
+                      ? "border-2 border-[#1D61E7] bg-blue-50/50 text-[#1D61E7] font-semibold shadow-2xs"
+                      : "border-[#D5DAE3] bg-white hover:bg-slate-50 text-[#475467] font-medium"
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
+                      willingToRelocate === false
+                        ? "border-4 border-[#1D61E7] bg-white"
+                        : "border border-slate-300 bg-white"
+                    }`}
+                  />
+                  <span>No</span>
+                </button>
+              </div>
+
+              {errors.willingToRelocate && (
+                <p className="mt-1.5 text-xs font-medium text-red-600">
+                  {errors.willingToRelocate}
+                </p>
               )}
             </div>
           </div>

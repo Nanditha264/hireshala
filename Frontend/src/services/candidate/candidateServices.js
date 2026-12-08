@@ -122,6 +122,17 @@ async function updateCandidatePreferences(data) {
   }
 }
 
+async function updateCandidateSkills(skills) {
+  try {
+    const response = await PrivateApi.patch("/candidate/profile/skills", {
+      skills,
+    });
+    return ApiResponseMessage.success(response.data);
+  } catch (err) {
+    return ApiResponseMessage.err(err);
+  }
+}
+
 
 async function uploadCandidateResume(resumeInput) {
   try {
@@ -273,6 +284,7 @@ export {
   updateCandidateAcademics,
   updateCandidateExperience,
   updateCandidatePreferences,
+  updateCandidateSkills,
   uploadCandidateResume,
   getCandidateResume,
   deleteCandidateResume,
