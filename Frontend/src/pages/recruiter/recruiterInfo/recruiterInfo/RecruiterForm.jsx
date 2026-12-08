@@ -26,7 +26,7 @@ const sanitizePhoneNumber = (value, maxLength) =>
 
 const sanitizeName = (value) => value.replace(/\d/g, "");
 
-const RecruiterForm = ({ onSubmitSuccess }) => {
+const RecruiterForm = ({ onSubmitSuccess, isManagedPortal = false }) => {
   const {
     register,
     handleSubmit,
@@ -168,7 +168,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
         </div>
 
         <span className="self-start sm:self-auto px-2.5 py-1 rounded-md bg-[#EFF4FF] border border-[#D1E0FF] text-[#155EEF] text-[11px] font-bold tracking-wide uppercase shrink-0">
-          STEP 1 OF 2
+          {isManagedPortal ? "STEP 1 OF 1" : "STEP 1 OF 2"}
         </span>
       </div>
 
@@ -531,7 +531,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
             </>
           ) : (
             <>
-              <span>Save & Continue</span>
+              <span>{isManagedPortal ? "Save & Finish" : "Save & Continue"}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </>
           )}
