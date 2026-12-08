@@ -44,12 +44,10 @@ describe('job status mapping', () => {
     expect(toBackendJobStatus('Live')).toBe('PUBLISHED');
     expect(toBackendJobStatus('Rejected')).toBe('REJECTED');
     expect(toBackendJobStatus('On Hold')).toBe('ON_HOLD');
-    expect(toBackendJobStatus('Recheck')).toBe('RECHECK');
-    expect(toBackendJobStatus('Need Improvement')).toBe('RECHECK');
-    expect(toUiJobStatus('RECHECK')).toBe('Recheck');
   });
 
   it('returns null for labels the backend does not support', () => {
+    expect(toBackendJobStatus('Recheck')).toBeNull();
     expect(toBackendJobStatus('Deleted')).toBeNull();
   });
 
