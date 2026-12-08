@@ -19,6 +19,7 @@ import { normalizeRole } from "../../../utils/helper/roleUtils";
 import PrivateApi from "../../../utils/privateApi";
 import { safeSetItem } from "../../../utils/helper/storageHelper";
 import { listSubAdmins } from "../../../services/admin/sub-admin.service";
+import { getGrantedFrontendModuleIds } from "../../../utils/helper/subAdminAccess";
 
 const getStoredUser = () => {
   try {
@@ -96,6 +97,9 @@ export default function AdminHeader({ toggleSidebar }) {
   const [profileName, setProfileName] = useState(() =>
     getUserFullName(getStoredUser())
   );
+  const [grantedModuleIds, setGrantedModuleIds] = useState(() =>
+    getGrantedFrontendModuleIds(getStoredUser())
+  );
 
   const {
     isLogoutModalOpen,
@@ -110,6 +114,10 @@ export default function AdminHeader({ toggleSidebar }) {
   const displayName = profileName || "—";
   const displayEmail =
     storedUser?.email || "shekharmalhotra21@gmail.com";
+  const isSubAdmin =
+    normalizeRole(localStorage.getItem("userRole")) === "subadmin";
+  const canSeeHeaderLink = (moduleId) =>
+    !isSubAdmin || grantedModuleIds.has(moduleId);
 
   useEffect(() => {
     if (
@@ -123,6 +131,7 @@ export default function AdminHeader({ toggleSidebar }) {
 
     const loadProfileName = async () => {
       let fullName = "";
+      let fetchedProfile = null;
 
       try {
         const response = await PrivateApi.get("/auth/me", {
@@ -133,6 +142,8 @@ export default function AdminHeader({ toggleSidebar }) {
           response.data?.data ||
           response.data?.user ||
           response.data;
+        fetchedProfile =
+          profileData && typeof profileData === "object" ? profileData : null;
         fullName = getUserFullName(profileData);
       } catch (error) {
         console.warn(
@@ -156,6 +167,7 @@ export default function AdminHeader({ toggleSidebar }) {
                   storedUser.email.toLowerCase()
               )
             : null;
+          fetchedProfile = account || fetchedProfile;
           fullName = getUserFullName(account);
         } else {
           console.warn(
@@ -165,14 +177,22 @@ export default function AdminHeader({ toggleSidebar }) {
         }
       }
 
-      if (!fullName || !isMounted) return;
+      if (!isMounted) return;
 
+      // Merge everything the profile payload carries (permissions,
+      // canExportCsv, expiryDate, ...) so the sidebar and route guard can
+      // scope this sub-admin without another request.
       const currentUser = getStoredUser() || {};
-      safeSetItem(
-        "user",
-        JSON.stringify({ ...currentUser, fullName })
-      );
-      setProfileName(fullName);
+      const mergedUser = {
+        ...currentUser,
+        ...(fetchedProfile || {}),
+        fullName: fullName || currentUser.fullName,
+      };
+      safeSetItem("user", JSON.stringify(mergedUser));
+      setGrantedModuleIds(getGrantedFrontendModuleIds(mergedUser));
+      if (fullName) {
+        setProfileName(fullName);
+      }
     };
 
     void loadProfileName();
@@ -325,6 +345,7 @@ export default function AdminHeader({ toggleSidebar }) {
                           <span>Your Profile</span>
                         </Link>
 
+                        {canSeeHeaderLink("sub_admin_control") && (
                         <Link
                           to="/admin/sub-admin-management"
                           onClick={closeProfileDropdown}
@@ -333,7 +354,9 @@ export default function AdminHeader({ toggleSidebar }) {
                           <UserRound size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
                           <span>Sub-admin Management</span>
                         </Link>
+                        )}
 
+                        {canSeeHeaderLink("pricing_control") && (
                         <Link
                           to="/admin/pricing-management"
                           onClick={closeProfileDropdown}
@@ -342,7 +365,9 @@ export default function AdminHeader({ toggleSidebar }) {
                           <SlidersHorizontal size={20} strokeWidth={2.2} className="shrink-0 text-[#6B7480]" />
                           <span>Pricing Management</span>
                         </Link>
+                        )}
 
+                        {canSeeHeaderLink("settings") && (
                         <Link
                           to="/admin/settings"
                           onClick={closeProfileDropdown}
@@ -351,6 +376,7 @@ export default function AdminHeader({ toggleSidebar }) {
                           <Settings size={21} strokeWidth={2.5} className="shrink-0 text-[#6B7480]" />
                           <span>Settings</span>
                         </Link>
+                        )}
                       </div>
 
                     {/* Sign Out */}

@@ -6,6 +6,14 @@ import {
   getRoleDashboard,
   hasRequiredRole,
 } from "./authUtils";
+import {
+  canSubAdminAccessAdminPath,
+  getFirstAllowedAdminPath,
+  getGrantedFrontendModuleIds,
+  getStoredAuthUser,
+  hasKnownPermissions,
+  isStoredSubAdmin,
+} from "../utils/helper/subAdminAccess";
 
 /**
  * ProtectedRoute Component
@@ -41,6 +49,20 @@ export default function ProtectedRoute({
     const userRole = getUserRole();
     const targetDashboard = getRoleDashboard(userRole);
     return <Navigate to={targetDashboard || redirectTo} replace />;
+  }
+
+  // 4. Sub-admins may only open the admin sections they were granted.
+  // When the stored user carries no permissions payload yet (older
+  // session), fall through and let the API enforce access; the sidebar
+  // fetches /auth/me and populates storage for subsequent navigations.
+  if (location.pathname.startsWith("/admin")) {
+    const storedUser = getStoredAuthUser();
+    if (isStoredSubAdmin(storedUser) && hasKnownPermissions(storedUser)) {
+      const grantedModuleIds = getGrantedFrontendModuleIds(storedUser);
+      if (!canSubAdminAccessAdminPath(grantedModuleIds, location.pathname)) {
+        return <Navigate to={getFirstAllowedAdminPath(grantedModuleIds)} replace />;
+      }
+    }
   }
 
   return children || <Outlet />;
