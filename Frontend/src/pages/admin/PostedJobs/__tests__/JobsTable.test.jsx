@@ -97,4 +97,46 @@ describe('JobsTable data source', () => {
       clickSpy.mockRestore();
     }
   });
+
+  it('filters jobs by complete recruiter mobile number including formatted numbers while preserving name and email search', () => {
+    const jobsList = [
+      {
+        ...job,
+        id: 'j1',
+        job_id: 'j1',
+        jobTitle: 'Backend Engineer',
+        recruiter: { name: 'Asha Rao', email: 'asha@acme.com', phone: '9876543210' },
+      },
+      {
+        ...job,
+        id: 'j2',
+        job_id: 'j2',
+        jobTitle: 'QA Engineer',
+        recruiter: { name: 'Rohan Mehta', email: 'rohan@acme.com', phone: '+91 91234 56789' },
+      },
+    ];
+
+    render(<JobsTable jobs={jobsList} />);
+    const searchInput = screen.getByRole('textbox');
+
+    // Complete mobile number match
+    fireEvent.change(searchInput, { target: { value: '9876543210' } });
+    expect(screen.getByText('Backend Engineer')).toBeTruthy();
+    expect(screen.queryByText('QA Engineer')).toBeNull();
+
+    // Formatted mobile number with country code & spaces
+    fireEvent.change(searchInput, { target: { value: '+91 98765 43210' } });
+    expect(screen.getByText('Backend Engineer')).toBeTruthy();
+    expect(screen.queryByText('QA Engineer')).toBeNull();
+
+    // Stored formatted number matched by plain digits
+    fireEvent.change(searchInput, { target: { value: '9123456789' } });
+    expect(screen.getByText('QA Engineer')).toBeTruthy();
+    expect(screen.queryByText('Backend Engineer')).toBeNull();
+
+    // Existing recruiter name & email search preserved
+    fireEvent.change(searchInput, { target: { value: 'asha@acme.com' } });
+    expect(screen.getByText('Backend Engineer')).toBeTruthy();
+    expect(screen.queryByText('QA Engineer')).toBeNull();
+  });
 });
