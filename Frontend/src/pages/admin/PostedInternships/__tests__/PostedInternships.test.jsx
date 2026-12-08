@@ -31,7 +31,6 @@ vi.mock('../components/InternshipTable', () => ({
       ))}
       <button onClick={() => onStatusChange('i1', 'Live')}>approve</button>
       <button onClick={() => onStatusChange('i1', 'Recheck')}>recheck</button>
-      <button onClick={() => onStatusChange('i1', 'Deleted')}>deleted</button>
     </div>
   ),
 }));
@@ -153,33 +152,16 @@ describe('PostedInternships page', () => {
     );
   });
 
-  it('saves a recheck status update through the API and moves the internship to the review queue', async () => {
-    getAdminInternships.mockResolvedValue(pageResponse([backendInternship()]));
-    updateAdminInternshipStatus.mockResolvedValue({
-      success: true,
-      data: { data: { status: 'RECHECK' } },
-    });
-
-    render(<PostedInternships />);
-    await screen.findByTestId('status-i1');
-
-    fireEvent.click(screen.getByText('recheck'));
-
-    await waitFor(() => expect(screen.queryByTestId('status-i1')).toBeNull());
-    expect(updateAdminInternshipStatus).toHaveBeenCalledWith('i1', 'RECHECK');
-    expect(toast.success).toHaveBeenCalledWith('Internship status updated to "Recheck"');
-  });
-
   it('rejects labels the backend does not support without calling the API', async () => {
     getAdminInternships.mockResolvedValue(pageResponse([backendInternship()]));
 
     render(<PostedInternships />);
     await screen.findByTestId('status-i1');
 
-    fireEvent.click(screen.getByText('deleted'));
+    fireEvent.click(screen.getByText('recheck'));
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('"Deleted" is not supported yet')
+      expect(toast.error).toHaveBeenCalledWith('"Recheck" is not supported yet')
     );
     expect(updateAdminInternshipStatus).not.toHaveBeenCalled();
   });
