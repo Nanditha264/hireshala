@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 
 import { clearAuthStorage } from "../utils/helper/storageHelper";
 import {
-  MANAGED_RECRUITER_LOGIN_ROUTE,
+  ADMIN_LOGIN_ROUTE,
   isManagedHiringPortalPath,
 } from "../utils/helper/recruiterBasePath";
 import { tokenStorage } from "../utils/helper/tokenStorage";
@@ -59,7 +59,7 @@ export function useLogout(role = "recruiter") {
     tokenStorage.removeToken();
     clearAuthStorage();
     toast.success(config.message);
-    navigate(isManagedPortalLogout ? MANAGED_RECRUITER_LOGIN_ROUTE : config.redirect, {
+    navigate(isManagedPortalLogout ? ADMIN_LOGIN_ROUTE : config.redirect, {
       replace: true,
     });
   }, [role, navigate]);
