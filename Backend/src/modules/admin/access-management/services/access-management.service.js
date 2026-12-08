@@ -26,6 +26,8 @@ export const ACCESS_MODULES = [
   ["interview-management", "Interview Management"],
   ["industry-partner-management", "Industry Partner Management"],
   ["subscription-management", "Subscription Management"],
+  ["manager-management", "Manager Management"],
+  ["total-vacancies", "Total Vacancies"],
 ].map(([key, label]) => (
   {
     key, label,
@@ -141,6 +143,14 @@ export const assertSubAdminAccessState = (profile) => {
 export const getSubAdminAuthState = async (userId) =>
   assertSubAdminAccessState(await repository.findProfileByUserId(userId));
 
+// Legacy role templates granted "industry-partners" while the partner APIs
+// are mounted under "industry-partner-management". Treat the pair as one
+// module so existing grants keep working instead of silently losing access.
+const EQUIVALENT_MODULES = {
+  "industry-partners": "industry-partner-management",
+  "industry-partner-management": "industry-partners",
+};
+
 export const assertSubAdminPermission = (profile, module, action) => {
   if (!moduleKeys.has(module)) {
     throw new ApiError(400, `Unsupported permission module: ${module}`);
@@ -150,7 +160,10 @@ export const assertSubAdminPermission = (profile, module, action) => {
   }
 
   assertSubAdminAccessState(profile);
-  const permission = profile.permissions?.find((item) => item.module === module);
+  const acceptedModules = [module, EQUIVALENT_MODULES[module]].filter(Boolean);
+  const permission = profile.permissions?.find((item) =>
+    acceptedModules.includes(item.module)
+  );
   if (!permission?.actions?.includes(action)) {
     throw new ApiError(403, "You do not have permission to perform this action");
   }

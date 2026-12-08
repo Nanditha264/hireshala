@@ -27,7 +27,7 @@ test("access-management exposes all guarded UI permission modules", () => {
   ]);
   assert.ok(ACCESS_MODULES.length >= 22);
   const keys = ACCESS_MODULES.map(({ key }) => key);
-  ["audit-logs", "reports", "support-management", "interview-management", "industry-partner-management", "subscription-management"]
+  ["audit-logs", "reports", "support-management", "interview-management", "industry-partner-management", "subscription-management", "manager-management", "total-vacancies"]
     .forEach((key) => assert.ok(keys.includes(key), `missing ${key}`));
   assert.ok(ACCESS_MODULES.every(({ actions }) =>
     JSON.stringify(actions) === JSON.stringify(["view", "create", "edit", "delete"])
@@ -125,6 +125,18 @@ test("sub-admin authorization allows granted permissions and rejects missing or 
   assert.throws(
     () => assertSubAdminPermission(profile, "dashboard", "approve"),
     { statusCode: 400, message: "Unsupported permission action: approve" },
+  );
+});
+
+test("legacy industry-partners grants satisfy industry-partner-management checks", () => {
+  const profile = {
+    isActive: true,
+    expiryDate: new Date("2099-01-01"),
+    permissions: [{ module: "industry-partners", actions: ["view"] }],
+  };
+  assert.equal(
+    assertSubAdminPermission(profile, "industry-partner-management", "view"),
+    profile
   );
 });
 

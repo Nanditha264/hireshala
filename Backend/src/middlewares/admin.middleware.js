@@ -33,6 +33,11 @@ const MODULE_ALIASES = {
   "company-logos": "industry-partner-management",
   subscriptions: "subscription-management",
   "subscription-management": "subscription-management",
+  managers: "manager-management",
+  "manager-management": "manager-management",
+  "hrmanager-management": "manager-management",
+  vacancies: "total-vacancies",
+  "total-vacancies": "total-vacancies",
 };
 
 const actionForMethod = (method) => ({
