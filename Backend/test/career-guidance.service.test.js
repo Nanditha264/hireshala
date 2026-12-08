@@ -20,6 +20,12 @@ const {
   default: CareerGuidance,
   PAYMENT_STATUSES,
 } = await import("../src/modules/career-guidance/models/career-guidance.model.js");
+const { default: CareerSupportTicketCounter } = await import(
+  "../src/modules/career-guidance/models/career-support-ticket-counter.model.js"
+);
+const { backfillLegacyTicketIds } = await import(
+  "../src/modules/career-guidance/career-support-ticket-id.util.js"
+);
 const { default: Payment } = await import(
   "../src/modules/payment/models/payment.model.js"
 );
@@ -262,6 +268,7 @@ test("career guidance dashboard returns paid-plan activity and usage", async (t)
   assert.equal(result.sessionUsage.remaining, 4);
   assert.equal(result.activeTicket.ticketId, "active");
   assert.equal(result.sessionHistory[0].id, "done");
+  assert.equal(result.sessionHistory[0].ticketId, "done");
 });
 
 test("career guidance ticket creation enforces expiry, sessions, and active-ticket rules", async (t) => {
@@ -322,6 +329,13 @@ test("career guidance ticket creation enforces expiry, sessions, and active-tick
     "getMyBooking",
     async () => activeBooking(),
   );
+  let seq = 0;
+  stub(
+    t,
+    CareerSupportTicketCounter,
+    "findOneAndUpdate",
+    async () => ({ sequence: ++seq }),
+  );
   stub(
     t,
     careerGuidanceRepository.default,
@@ -333,6 +347,7 @@ test("career guidance ticket creation enforces expiry, sessions, and active-tick
     (error) => error.statusCode === 409,
   );
 
+  seq = 0;
   let inserted;
   stub(
     t,
@@ -348,7 +363,8 @@ test("career guidance ticket creation enforces expiry, sessions, and active-tick
     availability: "2 PM–4 PM",
     summary: "Review experience",
   });
-  assert.match(ticket.ticketId, /^HS-\d{4}-\d{4}$/);
+  const currentYear = new Date().getFullYear();
+  assert.equal(ticket.ticketId, `HS-${currentYear}-0001`);
   assert.deepEqual(inserted, ticket);
 
   stub(
@@ -367,6 +383,55 @@ test("career guidance ticket creation enforces expiry, sessions, and active-tick
     availability: "4 PM–6 PM",
   });
   assert.equal(fallbackTicket.topic, "Portfolio");
+  assert.equal(fallbackTicket.ticketId, `HS-${currentYear}-0002`);
+});
+
+test("legacy career support ticket backfill arranges existing tickets sequentially by creation time", async (t) => {
+  stub(t, CareerSupportTicketCounter, "findOne", () => ({ lean: async () => null }));
+
+  const bookingsData = [
+    {
+      _id: "b1",
+      tickets: [
+        { _id: "692f00000000000000000002", ticketId: "HS-2026-9812", topic: "Second", status: "In Progress" },
+      ],
+    },
+    {
+      _id: "b2",
+      tickets: [
+        { _id: "692e00000000000000000001", ticketId: "HS-2026-4410", topic: "First", status: "Completed" },
+        { _id: "692f50000000000000000003", ticketId: "HS-2026-1200", topic: "Third", status: "In Progress" },
+      ],
+    },
+  ];
+
+  stub(t, CareerGuidance, "find", () => ({
+    select: () => ({ lean: async () => bookingsData }),
+  }));
+
+  const bookingUpdates = new Map();
+  stub(t, CareerGuidance, "updateOne", async (filter, update) => {
+    bookingUpdates.set(filter._id, update.$set.tickets);
+    return { acknowledged: true };
+  });
+
+  const counterUpdates = [];
+  stub(t, CareerSupportTicketCounter, "updateOne", async (filter, update) => {
+    counterUpdates.push({ filter, update });
+    return { acknowledged: true };
+  });
+
+  const result = await backfillLegacyTicketIds();
+  assert.equal(result.skipped, false);
+  assert.equal(result.updatedCount, 3);
+  assert.equal(bookingUpdates.get("b2")[0].ticketId, "HS-2026-0001");
+  assert.equal(bookingUpdates.get("b1")[0].ticketId, "HS-2026-0002");
+  assert.equal(bookingUpdates.get("b2")[1].ticketId, "HS-2026-0003");
+
+  const yearCounterUpdate = counterUpdates.find((u) => u.filter.key === "career_support_ticket_2026");
+  assert.equal(yearCounterUpdate.update.$max.sequence, 3);
+  const markerUpdate = counterUpdates.find((u) => u.filter.key === "career_support_ticket_backfill_v1");
+  assert.equal(markerUpdate.update.$set.sequence, 1);
 });
 
 test("career guidance repository writes pricing, orders, plans, and tickets", async (t) => {

@@ -1,4 +1,5 @@
 import CareerGuidance, { PAYMENT_STATUSES } from "../../../career-guidance/models/career-guidance.model.js";
+import { ensureLegacyTicketsBackfilled } from "../../../career-guidance/career-support-ticket-id.util.js";
 import { loadCandidatesById } from "./candidate-lookup.service.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import {
@@ -14,6 +15,7 @@ const CANDIDATE_FIELDS =
 
 /** Every ticket raised by a student with a paid plan, newest first, with the screen's numbers. */
 export const getCareerSupportTicketsService = async () => {
+  await ensureLegacyTicketsBackfilled();
   const bookings = await CareerGuidance.find({
     paymentStatus: PAYMENT_STATUSES.SUCCESS,
     "tickets.0": { $exists: true },

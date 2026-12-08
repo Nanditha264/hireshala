@@ -10,6 +10,10 @@ import {
   getPlanDurationMonths,
   getPlanSessionLimit,
 } from "../career-guidance-plans.util.js";
+import {
+  ensureLegacyTicketsBackfilled,
+  generateNextTicketId,
+} from "../career-support-ticket-id.util.js";
 
 const getCandidateProfile = async (userId) => {
   const candidate = await findCandidateByUserId(userId);
@@ -130,6 +134,7 @@ const getCandidateDashboardData = async (userId) => {
   if (!candidate) {
     return null;
   }
+  await ensureLegacyTicketsBackfilled();
   const booking = await careerGuidanceRepository.getMyBooking(candidate._id);
 
   if (booking?.paymentStatus !== PAYMENT_STATUSES.SUCCESS) {
@@ -165,6 +170,7 @@ const getCandidateDashboardData = async (userId) => {
     .filter((t) => t.status === "Completed")
     .map((t) => ({
       id: t._id ? String(t._id) : t.ticketId,
+      ticketId: t.ticketId || null,
       date:
         t.raisedDate ||
         (t.completedAt
@@ -176,6 +182,7 @@ const getCandidateDashboardData = async (userId) => {
           : "Today"),
       time: t.availability || "11:00 AM",
       topic: t.topic,
+      summary: t.summary || "",
       status: "Completed",
     }))
     .reverse();
@@ -246,7 +253,7 @@ const createTicket = async (userId, { topic, availability, summary }) => {
     throw new ApiError(403, "You have used all sessions in your plan.");
   }
 
-  const ticketId = `HS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ticketId = await generateNextTicketId();
   const raisedDate = new Date().toLocaleDateString("en-IN", {
     day: "2-digit",
     month: "short",
