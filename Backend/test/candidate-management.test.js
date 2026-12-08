@@ -355,6 +355,33 @@ test("candidateManagementService.getStudentsForExport forwards filters cleanly",
   }
 });
 
+test("candidateManagementService.getStudents forwards complete email search without double-escaping", async () => {
+  const originalGetStudents = candidateManagementRepository.getStudents;
+  let capturedFilters = null;
+
+  try {
+    candidateManagementRepository.getStudents = async (filters) => {
+      capturedFilters = filters;
+      return { students: [], total: 0 };
+    };
+
+    await candidateManagementService.getStudents({
+      page: 1,
+      limit: 10,
+      search: "  First.Last+1@Example.COM  ",
+    });
+
+    assert.strictEqual(capturedFilters.search, "First.Last+1@Example.COM");
+
+    const conditions = candidateManagementRepository.buildSearchConditions(capturedFilters.search);
+    const emailClause = conditions[0].$or.find((c) => c.email);
+    const regex = new RegExp(emailClause.email.$regex, emailClause.email.$options);
+    assert.strictEqual(regex.test("first.last+1@example.com"), true);
+  } finally {
+    candidateManagementRepository.getStudents = originalGetStudents;
+  }
+});
+
 test("candidateManagementService.toggleStudentStatus toggles active state and handles errors", async () => {
   const originalFindById = Candidate.findById;
   const originalFindOne = Candidate.findOne;
