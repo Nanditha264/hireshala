@@ -81,17 +81,6 @@ describe('ViewJobModal status actions', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('supports Recheck / Need improvement and omits On hold', async () => {
-    const onStatusChange = vi.fn().mockResolvedValue(true);
-    const { onClose } = setup(onStatusChange);
-
-    expect(screen.queryByRole('button', { name: /^On hold$/i })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Recheck \/ Need improvement/i }));
-
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(onStatusChange).toHaveBeenCalledWith('j1', 'Recheck');
-  });
-
   it('renders HTML description and responsibilities as formatted elements instead of raw tags', () => {
     const htmlJob = {
       ...job,

@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import OpportunityModalFooter from '../OpportunityModalFooter';
+import ViewJobModal from '../../../../pages/admin/PostedJobs/components/ViewJobModal';
+import ViewInternshipModal from '../../../../pages/admin/PostedInternships/components/ViewInternshipModal';
 
 describe('OpportunityModalFooter', () => {
   beforeEach(() => {
@@ -63,5 +65,21 @@ describe('OpportunityModalFooter', () => {
 
     resolveUpdate(true);
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it.each([
+    { label: 'ViewJobModal', Component: ViewJobModal, propKey: 'job', id: 'j1' },
+    { label: 'ViewInternshipModal', Component: ViewInternshipModal, propKey: 'internship', id: 'i1' },
+  ])('$label supports Recheck and omits On hold', async ({ Component, propKey, id }) => {
+    const onStatusChange = vi.fn().mockResolvedValue(true);
+    const onClose = vi.fn();
+    const props = { isOpen: true, onClose, onStatusChange, onOpenApplications: vi.fn(), [propKey]: { id, status: 'Under Review' } };
+
+    render(<Component {...props} />);
+    expect(screen.queryByRole('button', { name: /^On hold$/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Recheck \/ Need improvement/i }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onStatusChange).toHaveBeenCalledWith(id, 'Recheck');
   });
 });
