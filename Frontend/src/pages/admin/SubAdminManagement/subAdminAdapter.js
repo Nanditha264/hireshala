@@ -1,31 +1,29 @@
 import { createEmptyPermissions } from "./subAdminModules";
+import {
+  FRONTEND_TO_BACKEND_MODULE_MAP,
+  BACKEND_TO_FRONTEND_MODULES_MAP,
+} from "../../../utils/helper/subAdminAccess";
+
+// Re-exported for existing importers (CreateSubAdminModal, tests). The map
+// itself lives in utils/helper/subAdminAccess so the sidebar, route guard
+// and this adapter can never drift apart.
+export { FRONTEND_TO_BACKEND_MODULE_MAP };
 
 /**
- * Explicit 1-to-1 mapping from frontend ADMIN_PORTAL_MODULES IDs to backend module keys.
- * Frontend IDs without an unambiguous backend equivalent are intentionally omitted.
+ * Several frontend module ids can share one backend module. Their UI state
+ * is combined with union semantics: granting any of them grants the module.
  */
-export const FRONTEND_TO_BACKEND_MODULE_MAP = {
-  dashboard: "dashboard",
-  user_management: "student-account-status",
-  career_support: "career-guidance",
-  internship_program_enquiry: "premium-internship-program",
-  internship_program_enrolls: "enroll-internship-program",
-  corporate_launchpad_enquiry: "corporate-launchpad-program",
-  corporate_launchpad_enrolls: "enroll-launchpad-program",
-  recruiter_accounts_status: "recruiter-account-status",
-  jobs_posted_list: "job-posted-list",
-  internships_posted_list: "internship-posted-list",
-  payment_management: "payment-management",
-  sub_admin_control: "roles-and-permissions",
-  settings: "settings",
+const combineUiPermissions = (frontendIds, uiPermissions = {}) => {
+  const combined = { page: false, view: false, edit: false };
+  (frontendIds || []).forEach((id) => {
+    const perm = uiPermissions?.[id];
+    if (!perm) return;
+    combined.page = combined.page || Boolean(perm.page || perm.view || perm.edit);
+    combined.view = combined.view || Boolean(perm.view);
+    combined.edit = combined.edit || Boolean(perm.edit);
+  });
+  return combined;
 };
-
-const BACKEND_TO_FRONTEND_MODULE_MAP = Object.entries(
-  FRONTEND_TO_BACKEND_MODULE_MAP
-).reduce((acc, [frontendId, backendKey]) => {
-  acc[backendKey] = frontendId;
-  return acc;
-}, {});
 
 const formatDateOnly = (value) => {
   if (!value) return "";
@@ -125,18 +123,23 @@ export function apiPermissionsToUi(apiPermissions = []) {
   if (!Array.isArray(apiPermissions)) return uiPermissions;
 
   apiPermissions.forEach((entry) => {
-    const frontendId = BACKEND_TO_FRONTEND_MODULE_MAP[entry?.module];
-    if (!frontendId || !uiPermissions[frontendId]) return;
+    const frontendIds = BACKEND_TO_FRONTEND_MODULES_MAP[entry?.module];
+    if (!frontendIds?.length) return;
 
     const actions = Array.isArray(entry.actions) ? entry.actions : [];
     const actionSet = new Set(actions);
 
     // TODO: Backend "create" and "delete" actions have no UI control yet.
-    uiPermissions[frontendId] = {
+    const mapped = {
       page: actionSet.size > 0,
       view: actionSet.has("view"),
       edit: actionSet.has("edit"),
     };
+    frontendIds.forEach((frontendId) => {
+      if (uiPermissions[frontendId]) {
+        uiPermissions[frontendId] = { ...mapped };
+      }
+    });
   });
 
   return uiPermissions;
@@ -156,8 +159,8 @@ export function uiPermissionsToApi(uiPermissions = {}, rawPermissions = []) {
       const backendModule = entry?.module;
       if (!backendModule) return;
 
-      const frontendId = BACKEND_TO_FRONTEND_MODULE_MAP[backendModule];
-      if (!frontendId) {
+      const frontendIds = BACKEND_TO_FRONTEND_MODULES_MAP[backendModule];
+      if (!frontendIds?.length) {
         merged.push({
           module: backendModule,
           actions: Array.isArray(entry.actions) ? [...entry.actions] : [],
@@ -167,7 +170,7 @@ export function uiPermissionsToApi(uiPermissions = {}, rawPermissions = []) {
 
       handledMappedModules.add(backendModule);
       const actions = mergeActionsWithUi(
-        uiPermissions?.[frontendId],
+        combineUiPermissions(frontendIds, uiPermissions),
         entry.actions
       );
       if (actions.length > 0) {
@@ -176,10 +179,17 @@ export function uiPermissionsToApi(uiPermissions = {}, rawPermissions = []) {
     });
   }
 
+  const emittedModules = new Set(handledMappedModules);
   Object.entries(FRONTEND_TO_BACKEND_MODULE_MAP).forEach(
     ([frontendId, backendModule]) => {
-      if (handledMappedModules.has(backendModule)) return;
-      const actions = uiPermToBackendActions(uiPermissions?.[frontendId]);
+      if (emittedModules.has(backendModule)) return;
+      emittedModules.add(backendModule);
+      const frontendIds = BACKEND_TO_FRONTEND_MODULES_MAP[backendModule] || [
+        frontendId,
+      ];
+      const actions = uiPermToBackendActions(
+        combineUiPermissions(frontendIds, uiPermissions)
+      );
       if (actions.length > 0) {
         merged.push({ module: backendModule, actions });
       }

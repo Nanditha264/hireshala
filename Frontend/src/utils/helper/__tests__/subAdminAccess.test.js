@@ -1,0 +1,83 @@
+import { describe, it, expect } from "vitest";
+import {
+  FRONTEND_TO_BACKEND_MODULE_MAP,
+  canSubAdminAccessAdminPath,
+  getFirstAllowedAdminPath,
+  getFrontendModuleIdForAdminPath,
+  getGrantedFrontendModuleIds,
+} from "../subAdminAccess";
+import { ADMIN_PORTAL_MODULES } from "../../../pages/admin/SubAdminManagement/subAdminModules";
+
+describe("FRONTEND_TO_BACKEND_MODULE_MAP", () => {
+  it("covers every sidebar module so no ticked permission is dropped", () => {
+    ADMIN_PORTAL_MODULES.forEach((mod) => {
+      expect(
+        FRONTEND_TO_BACKEND_MODULE_MAP[mod.id],
+        `missing mapping for ${mod.id}`
+      ).toBeTruthy();
+    });
+  });
+});
+
+describe("getGrantedFrontendModuleIds", () => {
+  it("expands a shared backend module to every frontend item it unlocks", () => {
+    const granted = getGrantedFrontendModuleIds({
+      permissions: [{ module: "job-posted-list", actions: ["view"] }],
+    });
+    expect(granted.has("jobs_posted_list")).toBe(true);
+    expect(granted.has("under_review")).toBe(true);
+    expect(granted.has("premium_opportunity")).toBe(true);
+    expect(granted.has("selected_students_tracker")).toBe(true);
+  });
+
+  it("ignores entries with no actions and maps the legacy industry-partners grant", () => {
+    const granted = getGrantedFrontendModuleIds({
+      permissions: [
+        { module: "dashboard", actions: [] },
+        { module: "industry-partners", actions: ["view"] },
+      ],
+    });
+    expect(granted.has("dashboard")).toBe(false);
+    expect(granted.has("company_list")).toBe(true);
+  });
+
+  it("accepts the UI-shaped permissions map", () => {
+    const granted = getGrantedFrontendModuleIds({
+      permissions: {
+        dashboard: { page: true, view: true, edit: false },
+        settings: { page: false, view: false, edit: false },
+      },
+    });
+    expect(granted.has("dashboard")).toBe(true);
+    expect(granted.has("settings")).toBe(false);
+  });
+});
+
+describe("admin path access", () => {
+  const granted = new Set(["dashboard", "payment_management"]);
+
+  it("resolves legacy aliases to their module id", () => {
+    expect(getFrontendModuleIdForAdminPath("/admin/total-sub-admin")).toBe(
+      "sub_admin_control"
+    );
+    expect(getFrontendModuleIdForAdminPath("/admin/dashboard/refunds")).toBe(
+      "dashboard"
+    );
+  });
+
+  it("allows granted sections, unmapped pages, and blocks the rest", () => {
+    expect(canSubAdminAccessAdminPath(granted, "/admin/dashboard")).toBe(true);
+    expect(canSubAdminAccessAdminPath(granted, "/admin/payment-management")).toBe(true);
+    expect(canSubAdminAccessAdminPath(granted, "/admin/profile")).toBe(true);
+    expect(canSubAdminAccessAdminPath(granted, "/admin/sub-admin-management")).toBe(false);
+    expect(canSubAdminAccessAdminPath(granted, "/admin/student-accounts")).toBe(false);
+  });
+
+  it("picks the first granted section, falling back to My Profile", () => {
+    expect(getFirstAllowedAdminPath(granted)).toBe("/admin/dashboard");
+    expect(getFirstAllowedAdminPath(new Set(["payment_management"]))).toBe(
+      "/admin/payment-management"
+    );
+    expect(getFirstAllowedAdminPath(new Set())).toBe("/admin/profile");
+  });
+});

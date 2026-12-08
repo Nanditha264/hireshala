@@ -120,7 +120,6 @@ const SubAdminRow = memo(function SubAdminRow({
 export default function SubAdminManagement() {
   const {
     admins = [],
-    filteredAdmins = [],
     stats,
     roles = [],
     rolesLoading = false,
@@ -138,6 +137,7 @@ export default function SubAdminManagement() {
     handleRowsPerPageChange,
     saveSubAdmin,
     retryFetch,
+    fetchAllSubAdmins,
   } = useSubAdmins();
 
   const [modalState, setModalState] = useState({
@@ -163,25 +163,29 @@ export default function SubAdminManagement() {
     [saveSubAdmin, modalState.mode]
   );
 
-  const handleExportCsv = useCallback(() => {
+  const handleExportCsv = useCallback(async () => {
     if (!canCurrentUserExportCsv()) return;
-    const dataToExport = (filteredAdmins && filteredAdmins.length ? filteredAdmins : admins) || [];
-    if (!dataToExport.length) {
-      toast.error("No sub admin accounts to export");
-      return;
+    try {
+      const dataToExport = await fetchAllSubAdmins();
+      if (!dataToExport.length) {
+        toast.error("No sub admin accounts to export");
+        return;
+      }
+      const headers = ["S.No", "Name", "Email", "Role", "Granted Pages", "Status"];
+      const rows = dataToExport.map((a, idx) => [
+        idx + 1,
+        a.name || "",
+        a.email || "",
+        a.role || "",
+        countGrantedPages(a.permissions),
+        a.status || "Active",
+      ]);
+      exportToCsv("sub-admin-accounts", headers, rows);
+      toast.success("Sub admin accounts exported successfully");
+    } catch (err) {
+      toast.error(err?.message || "Failed to export sub admin accounts");
     }
-    const headers = ["S.No", "Name", "Email", "Role", "Granted Pages", "Status"];
-    const rows = dataToExport.map((a, idx) => [
-      idx + 1,
-      a.name || "",
-      a.email || "",
-      a.department || a.role || "",
-      countGrantedPages(a.permissions),
-      a.status || "Active",
-    ]);
-    exportToCsv("sub-admin-accounts", headers, rows);
-    toast.success("Sub admin accounts exported successfully");
-  }, [filteredAdmins, admins]);
+  }, [fetchAllSubAdmins]);
 
   return (
     <div className="min-h-screen space-y-5 font-['Inter',sans-serif]">
