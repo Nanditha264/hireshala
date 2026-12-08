@@ -10,10 +10,7 @@ vi.mock("../../../utils/privateApi", () => ({
 
 vi.mock("../../constants/constantServices", async () => {
   const actual = await vi.importActual("../../constants/constantServices");
-  return {
-    ...actual,
-    loginWithCredentials: vi.fn(),
-  };
+  return { ...actual, loginWithCredentials: vi.fn() };
 });
 
 describe("adminLogin role-based authentication", () => {
@@ -22,118 +19,75 @@ describe("adminLogin role-based authentication", () => {
     localStorage.clear();
   });
 
-  it("authenticates admin and resolves /admin/dashboard", async () => {
+  it.each([
+    {
+      label: "admin",
+      user: { email: "admin@hireshala.com", role: "admin" },
+      expectedRole: "admin",
+      expectedDashboard: "/admin/dashboard",
+    },
+    {
+      label: "manager",
+      user: { email: "manager@hireshala.com", role: "manager" },
+      expectedRole: "manager",
+      expectedDashboard: "/premium-job-manager",
+    },
+    {
+      label: "managed/premium recruiter",
+      user: { email: "premium@hireshala.com", role: "recruiter", isManagedHiring: true },
+      profile: { email: "premium@hireshala.com", isManagedHiringHr: true },
+      expectedRole: "recruiter",
+      expectedDashboard: "/premium-hr-recruiter/dashboard",
+      expectedPortalMode: "managed_hiring",
+    },
+  ])("authenticates $label and resolves $expectedDashboard", async ({
+    user,
+    profile,
+    expectedRole,
+    expectedDashboard,
+    expectedPortalMode,
+  }) => {
     loginWithCredentials.mockResolvedValue({
-      data: {
-        data: {
-          accessToken: "admin-tok",
-          user: { email: "admin@hireshala.com", role: "admin" },
-        },
-      },
+      data: { data: { accessToken: `${expectedRole}-tok`, user } },
     });
+    if (profile) {
+      PrivateApi.get.mockResolvedValue({ data: { data: profile } });
+    }
 
-    const result = await adminLogin({
-      email: "admin@hireshala.com",
-      password: "Password@123",
-    });
+    const result = await adminLogin({ email: user.email, password: "Password@123" });
 
     expect(result.success).toBe(true);
-    expect(getUserRole()).toBe("admin");
-    expect(getRoleDashboard(getUserRole())).toBe("/admin/dashboard");
+    expect(getUserRole()).toBe(expectedRole);
+    expect(getRoleDashboard(getUserRole())).toBe(expectedDashboard);
+    if (expectedPortalMode) {
+      expect(localStorage.getItem("recruiterPortalMode")).toBe(expectedPortalMode);
+    }
   });
 
-  it("authenticates manager and resolves /premium-job-manager", async () => {
+  it.each([
+    {
+      label: "regular non-managed recruiters",
+      user: { email: "hr@acme.com", role: "recruiter" },
+      profile: { email: "hr@acme.com", isManagedHiringHr: false },
+      expectedMessage: /Recruiter Login portal/i,
+    },
+    {
+      label: "candidate accounts",
+      user: { email: "student@example.com", role: "candidate" },
+      expectedMessage: /restricted to administrator, manager, and premium recruiter/i,
+    },
+  ])("blocks $label on admin login", async ({ user, profile, expectedMessage }) => {
     loginWithCredentials.mockResolvedValue({
-      data: {
-        data: {
-          accessToken: "mgr-tok",
-          user: { email: "manager@hireshala.com", role: "manager" },
-        },
-      },
+      data: { data: { accessToken: "blocked-tok", user } },
     });
+    if (profile) {
+      PrivateApi.get.mockResolvedValue({ data: { data: profile } });
+    }
 
-    const result = await adminLogin({
-      email: "manager@hireshala.com",
-      password: "Password@123",
-    });
-
-    expect(result.success).toBe(true);
-    expect(getUserRole()).toBe("manager");
-    expect(getRoleDashboard(getUserRole())).toBe("/premium-job-manager");
-  });
-
-  it("authenticates managed/premium recruiter and resolves /premium-hr-recruiter/dashboard", async () => {
-    loginWithCredentials.mockResolvedValue({
-      data: {
-        data: {
-          accessToken: "rec-tok",
-          user: { email: "premium@hireshala.com", role: "recruiter", isManagedHiring: true },
-        },
-      },
-    });
-    PrivateApi.get.mockResolvedValue({
-      data: {
-        data: {
-          email: "premium@hireshala.com",
-          isManagedHiringHr: true,
-        },
-      },
-    });
-
-    const result = await adminLogin({
-      email: "premium@hireshala.com",
-      password: "Password@123",
-    });
-
-    expect(result.success).toBe(true);
-    expect(localStorage.getItem("recruiterPortalMode")).toBe("managed_hiring");
-    expect(getRoleDashboard(getUserRole())).toBe("/premium-hr-recruiter/dashboard");
-  });
-
-  it("blocks regular non-managed recruiters on admin login", async () => {
-    loginWithCredentials.mockResolvedValue({
-      data: {
-        data: {
-          accessToken: "rec-tok",
-          user: { email: "hr@acme.com", role: "recruiter" },
-        },
-      },
-    });
-    PrivateApi.get.mockResolvedValue({
-      data: {
-        data: {
-          email: "hr@acme.com",
-          isManagedHiringHr: false,
-        },
-      },
-    });
-
-    const result = await adminLogin({
-      email: "hr@acme.com",
-      password: "Password@123",
-    });
+    const result = await adminLogin({ email: user.email, password: "Password@123" });
 
     expect(result.success).toBe(false);
-    expect(result.message).toMatch(/Recruiter Login portal/i);
+    expect(result.message).toMatch(expectedMessage);
     expect(localStorage.getItem("userRole")).toBeNull();
-  });
-
-  it("blocks candidate accounts on admin login", async () => {
-    loginWithCredentials.mockResolvedValue({
-      data: {
-        data: {
-          accessToken: "cand-tok",
-          user: { email: "student@example.com", role: "candidate" },
-        },
-      },
-    });
-
-    const result = await adminLogin({
-      email: "student@example.com",
-      password: "Password@123",
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.message).toMatch(/restricted to administrator, manager, and premium recruiter/i);
   });
 });
