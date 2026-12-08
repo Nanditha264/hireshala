@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import toast from 'react-hot-toast';
 import {
   REVIEW_QUEUE_STATUSES,
+  REVIEW_JOB_QUEUE_STATUSES,
   isInReviewQueue,
   loadReviewJobs,
   loadReviewInternships,
@@ -18,8 +19,9 @@ const job = (id, status) => ({ _id: id, title: `Job ${id}`, status, workMode: 'R
 const internship = (id, status) => ({ _id: id, title: `Intern ${id}`, status, workMode: 'REMOTE' });
 
 describe('review queue statuses', () => {
-  it('only covers under review and rejected on the backend', () => {
-    expect(REVIEW_QUEUE_STATUSES).toEqual(['UNDER_REVIEW', 'REJECTED']);
+  it('covers under review, rejected and recheck for jobs and internships', () => {
+    expect(REVIEW_QUEUE_STATUSES).toEqual(['UNDER_REVIEW', 'REJECTED', 'RECHECK']);
+    expect(REVIEW_JOB_QUEUE_STATUSES).toEqual(['UNDER_REVIEW', 'REJECTED', 'RECHECK']);
   });
 
   it('keeps under review, rejected and recheck items and drops everything else', () => {
@@ -38,15 +40,27 @@ describe('loadReviewJobs', () => {
   it('asks for each queue status and merges the results', async () => {
     getAdminJobs.mockImplementation(async ({ status }) => ({
       success: true,
-      data: { data: [job(status === 'UNDER_REVIEW' ? 'a' : 'b', status)] },
+      data: {
+        data: [
+          job(
+            status === 'UNDER_REVIEW' ? 'a' : status === 'REJECTED' ? 'b' : 'c',
+            status
+          ),
+        ],
+      },
     }));
 
     const { items, error } = await loadReviewJobs();
 
     expect(getAdminJobs).toHaveBeenCalledWith({ status: 'UNDER_REVIEW' });
     expect(getAdminJobs).toHaveBeenCalledWith({ status: 'REJECTED' });
+    expect(getAdminJobs).toHaveBeenCalledWith({ status: 'RECHECK' });
     expect(error).toBe('');
-    expect(items.map((item) => item.status).sort()).toEqual(['Rejected', 'Under Review']);
+    expect(items.map((item) => item.status).sort()).toEqual([
+      'Recheck',
+      'Rejected',
+      'Under Review',
+    ]);
   });
 
   it('handles a response without data', async () => {
@@ -86,9 +100,10 @@ describe('loadReviewInternships', () => {
     const { items, error } = await loadReviewInternships();
 
     expect(error).toBe('');
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(4);
     expect(getAdminInternships).toHaveBeenCalledWith({ page: 1, limit: 50, status: 'UNDER_REVIEW' });
     expect(getAdminInternships).toHaveBeenCalledWith({ page: 2, limit: 50, status: 'REJECTED' });
+    expect(getAdminInternships).toHaveBeenCalledWith({ page: 1, limit: 50, status: 'RECHECK' });
   });
 
   it('handles a response without data', async () => {
