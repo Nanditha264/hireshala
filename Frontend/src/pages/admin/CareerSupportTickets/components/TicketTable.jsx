@@ -36,6 +36,7 @@ const TicketTable = ({
           <thead>
             <tr className="border-b border-[#F1F5F9] text-[11px] font-semibold text-[#64748B] uppercase tracking-wider select-none">
               <th className="py-3 px-3.5 w-14">S.NO.</th>
+              <th className="py-3 px-3.5">TICKET ID</th>
               <th className="py-3 px-3.5">STUDENT NAME</th>
               <th className="py-3 px-3.5">STUDENT ID</th>
               <th className="py-3 px-3.5">MOBILE NO.</th>
@@ -57,7 +58,7 @@ const TicketTable = ({
           <tbody className="divide-y divide-[#F8FAFC]">
             {tickets.length === 0 ? (
               <tr>
-                <td colSpan={17} className="py-12 text-center text-xs text-[#94A3B8]">
+                <td colSpan={18} className="py-12 text-center text-xs text-[#94A3B8]">
                   {emptyMessage}
                 </td>
               </tr>
@@ -77,6 +78,11 @@ const TicketTable = ({
                     {/* S.NO */}
                     <td className="py-3.5 px-3.5 text-xs text-[#64748B] font-normal">
                       {sNoDisplay}
+                    </td>
+
+                    {/* Ticket ID */}
+                    <td className="py-3.5 px-3.5 text-xs font-semibold text-[#2563EB] whitespace-nowrap">
+                      {item.ticketId || "—"}
                     </td>
 
                     {/* Student Name */}

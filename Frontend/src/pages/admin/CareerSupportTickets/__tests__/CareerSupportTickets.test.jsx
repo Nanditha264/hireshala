@@ -93,6 +93,9 @@ describe("admin Career Support Tickets page", () => {
 
     expect(await screen.findByText("Asha Rao")).toBeInTheDocument();
     expect(screen.getByText("Vikram Nair")).toBeInTheDocument();
+    expect(screen.getByText("TICKET ID")).toBeInTheDocument();
+    expect(screen.getByText("HS-2026-4507")).toBeInTheDocument();
+    expect(screen.getByText("HS-2026-1111")).toBeInTheDocument();
     expect(screen.getByText("Need help with my resume")).toBeInTheDocument();
     expect(screen.getByText("STUDENT ID")).toBeInTheDocument();
     expect(screen.getByText("Asha Rao").closest("tr").children[2]).toHaveTextContent("HS004011");
