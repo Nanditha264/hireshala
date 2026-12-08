@@ -60,11 +60,13 @@ export const DEFAULT_ROLE_PERMISSIONS = Object.freeze(
 );
 
 // Canonical form so two permission lists can be compared regardless of order.
+const compareStrings = (a, b) => a.localeCompare(b);
+
 const permissionsKey = (permissions = []) =>
   (Array.isArray(permissions) ? permissions : [])
     .map(({ module, actions } = {}) =>
-      `${module}:${[...(actions || [])].sort().join(",")}`)
-    .sort()
+      `${module}:${[...(actions || [])].sort(compareStrings).join(",")}`)
+    .sort(compareStrings)
     .join("|");
 
 const hasCustomPermissions = (permissions, rolePermissions) =>
