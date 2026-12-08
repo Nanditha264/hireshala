@@ -150,7 +150,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
     }`;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} autoComplete="off">
       {/* Hidden fields to preserve legacy data safely */}
       <input type="hidden" {...register("companyName")} />
       <input type="hidden" {...register("companyEmail")} />
@@ -260,6 +260,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
               id="personalEmail"
               type="email"
               placeholder="you@example.com"
+              autoComplete="email"
               className={getInputClass(errors.personalEmail)}
               {...register("personalEmail", {
                 required: FIELD_ERROR_MESSAGES.required(
@@ -413,6 +414,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
               id="workLocation"
               type="text"
               placeholder="City, State, Country"
+              autoComplete="address-level2"
               className={getInputClass(errors.workLocation)}
               {...register("workLocation", {
                 required: FIELD_ERROR_MESSAGES.required("Work Location"),
@@ -456,6 +458,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
             </label>
             <select
               id="governmentIdType"
+              autoComplete="off"
               className={`${getInputClass(errors.governmentIdType)} cursor-pointer`}
               {...register("governmentIdType")}
             >
@@ -481,6 +484,7 @@ const RecruiterForm = ({ onSubmitSuccess }) => {
                 id="idNumber"
                 type={showIdNumber ? "text" : "password"}
                 placeholder="Enter ID number"
+                autoComplete="new-password"
                 className={`${getInputClass(errors.idNumber)} pr-10`}
                 {...register("idNumber")}
               />
