@@ -32,6 +32,7 @@ import {
 const success = (data) => ({ success: true, data: { data } });
 const makeHistory = (count) => Array.from({ length: count }, (_, index) => ({
   id: `session-${index + 1}`,
+  ticketId: `HS-2026-${String(index + 1).padStart(4, "0")}`,
   date: `2026-01-${String(index + 1).padStart(2, "0")}`,
   time: "2 PM",
   topic: `Session topic ${index + 1}`,
@@ -100,6 +101,7 @@ describe("CareerSupportDashboard", () => {
 
     expect(await screen.findByText("Plan Details")).toBeInTheDocument();
     expect(screen.getByText("50% used")).toBeInTheDocument();
+    expect(screen.getByText("Ticket ID: HS-2026-0001")).toBeInTheDocument();
     expect(screen.getByText("Session topic 1")).toBeInTheDocument();
     expect(screen.queryByText("Session topic 6")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));

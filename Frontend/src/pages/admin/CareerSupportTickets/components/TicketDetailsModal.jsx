@@ -22,7 +22,7 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
               Career Support Ticket — {ticket.studentName}
             </h2>
             <p className="text-xs text-[#64748B] mt-1">
-              Ticket received on {ticket.submittedOn || "—"} · {ticket.uniqueId}
+              {ticket.ticketId ? `Ticket ID: ${ticket.ticketId} · ` : ""}Ticket received on {ticket.submittedOn || "—"} · {ticket.uniqueId}
             </p>
           </div>
           <button
@@ -43,7 +43,17 @@ const TicketDetailsModal = ({ isOpen, onClose, ticket, onToggleStatus, isUpdatin
               <div className="w-1 h-3.5 bg-[#2563EB] rounded-full" />
               <h3 className="text-xs font-bold text-[#0F172A]">Ticket Information</h3>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Ticket ID */}
+              <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
+                <span className="block text-[10px] font-medium text-[#64748B] mb-1">
+                  Ticket ID
+                </span>
+                <p className="text-xs font-semibold text-[#2563EB]">
+                  {ticket.ticketId || "—"}
+                </p>
+              </div>
+
               {/* Ticket Subject */}
               <div className="bg-[#F8FAFC] border border-[#F1F5F9] rounded-xl p-3.5">
                 <span className="block text-[10px] font-medium text-[#64748B] mb-1">

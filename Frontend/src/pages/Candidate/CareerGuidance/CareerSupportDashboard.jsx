@@ -460,8 +460,13 @@ export default function CareerSupportDashboard() {
                     </div>
                   </div>
 
-                  {/* Middle: Topic */}
+                  {/* Middle: Ticket ID & Topic */}
                   <div className="min-w-0 flex-1">
+                    {item.ticketId && (
+                      <span className="inline-block text-[11px] font-semibold text-[#2563EB] mb-0.5">
+                        Ticket ID: {item.ticketId}
+                      </span>
+                    )}
                     <p className="text-sm font-semibold text-slate-800">
                       {item.topic}
                     </p>
