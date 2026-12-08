@@ -6,7 +6,6 @@ import {
   Monitor,
   Clock,
   Navigation,
-  Sparkles,
 } from "lucide-react";
 import CandidateProfileSection from "./CandidateProfileSection";
 import ProfileFieldIcon from "./ProfileFieldIcon";
@@ -66,14 +65,11 @@ const CareerPreferences = ({ profileData }) => {
     ? preferences.preferredLocations.join(", ")
     : preferences.location || "-";
 
-  const skillsList = Array.isArray(preferences.skills) && preferences.skills.length
-    ? preferences.skills.join(", ")
-    : "-";
-
   const workMode = preferences.workMode || "-";
   const availability = preferences.availabilityToJoin || "-";
   const willingToRelocate =
-    preferences.willingToRelocate === undefined
+    preferences.willingToRelocate === undefined ||
+    preferences.willingToRelocate === null
       ? "-"
       : preferences.willingToRelocate
         ? "Yes"
@@ -91,11 +87,6 @@ const CareerPreferences = ({ profileData }) => {
       icon: Layers3,
       label: "Domain / Role",
       value: domainRole,
-    },
-    {
-      icon: Sparkles,
-      label: "Skills",
-      value: skillsList,
     },
     {
       icon: Briefcase,

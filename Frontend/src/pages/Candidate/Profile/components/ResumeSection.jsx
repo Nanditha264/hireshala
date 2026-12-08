@@ -1,9 +1,12 @@
-import { FileText, Upload, ExternalLink, Link2 } from "lucide-react";
+import { FileText, Upload, ExternalLink, Link2, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import CandidateProfileSection from "./CandidateProfileSection";
 
 const ResumeSection = ({ profileData }) => {
   const resume = profileData?.resume;
+  const savedSkills = Array.isArray(profileData?.preferences?.skills)
+    ? profileData.preferences.skills.map((s) => String(s || "").trim()).filter(Boolean)
+    : [];
 
   let savedStorageUrl = "";
   if (typeof window !== "undefined") {
@@ -131,6 +134,31 @@ const ResumeSection = ({ profileData }) => {
             </Link>
           </div>
         )}
+
+        {/* Skills (moved from Career Preferences) */}
+        <div className="mt-3.5 pt-3.5 border-t border-[#E2E8F0]">
+          <div className="flex items-center gap-1.5 text-[11px] sm:text-[12px] text-gray-400 mb-2">
+            <Sparkles size={13} className="text-[#2563EB]" />
+            <span>Skills</span>
+          </div>
+
+          {savedSkills.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {savedSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="inline-flex items-center px-2.5 py-1 rounded-lg bg-blue-50 text-[#155EEF] border border-blue-200/80 text-xs font-medium"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[12px] sm:text-[13px] font-medium text-slate-500">
+              No skills added yet
+            </p>
+          )}
+        </div>
       </div>
     </CandidateProfileSection>
   );
