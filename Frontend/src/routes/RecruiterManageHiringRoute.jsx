@@ -4,7 +4,7 @@ import { Route, Routes, Navigate } from "react-router-dom";
 import RecruiterManageHiringLayout from "../layouts/RecruiterManageHiringLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import Loader from "../components/Common_ui/Loader/Loader";
-import { MANAGED_RECRUITER_LOGIN_ROUTE } from "../utils/helper/recruiterBasePath";
+import { ADMIN_LOGIN_ROUTE } from "../utils/helper/recruiterBasePath";
 
 // Lazy-loaded pages
 const Selected = lazy(() => import("../pages/recruiter-manage-hiring/selected/Selected"));
@@ -63,7 +63,7 @@ const RecruiterManageHiringRoute = () => {
         <Route
           element={
             <ProtectedRoute
-              redirectTo={MANAGED_RECRUITER_LOGIN_ROUTE}
+              redirectTo={ADMIN_LOGIN_ROUTE}
               allowedRoles={[
                 "recruiter",
                 "employer",
