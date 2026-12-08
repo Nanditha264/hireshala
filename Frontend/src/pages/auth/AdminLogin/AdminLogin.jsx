@@ -93,7 +93,7 @@ export default function AdminLogin() {
       if (result.success) {
         const targetDashboard =
           getRoleDashboard(getUserRole()) || "/admin/dashboard";
-        toast.success("Login successful! Welcome to Admin Portal.");
+        toast.success("Login successful! Welcome back.");
         await navigate(targetDashboard);
       } else {
         const errorMsg =

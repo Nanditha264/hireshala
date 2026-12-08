@@ -9,7 +9,6 @@ import {
   validateEmail,
   validatePassword,
   setAuthMeta,
-  applyNoIndexMetaShield,
 } from "../utils/authValidators";
 import { recruiterLogin } from "../../../services/recuriter/recruiter-auth";
 import { safeSetItem } from "../../../utils/helper/storageHelper";
@@ -25,7 +24,7 @@ import {
 const EMAIL_MAX = 100;
 const PASSWORD_MAX = 50;
 
-export default function RecruiterLogin({ isManagedPortal = false }) {
+export default function RecruiterLogin() {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -39,10 +38,6 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
   const [touched, setTouched] = useState({ email: false, password: false });
 
   useEffect(() => {
-    if (isManagedPortal) {
-      return applyNoIndexMetaShield("Managed Hiring Portal | Hireshala");
-    }
-
     setAuthMeta({
       title: "Recruiter Login | Hireshala",
       description:
@@ -62,7 +57,7 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
       window.history.replaceState({}, document.title);
     }
     return undefined;
-  }, [location, isManagedPortal]);
+  }, [location]);
 
   const validateLoginEmail = (val) =>
     validateEmail(val, { isCorporate: true, maxLength: EMAIL_MAX });
@@ -100,7 +95,7 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
       const result = await recruiterLogin({
         email,
         password,
-        portalType: isManagedPortal ? "managed" : "recruiter",
+        portalType: "recruiter",
       });
 
       if (result.success) {
@@ -259,7 +254,7 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
               lg:text-4xl
             "
           >
-            {isManagedPortal ? "Welcome Managed HR" : "Welcome Recruiter"}
+            Welcome Recruiter
           </h1>
   
           {/* DESCRIPTION */}
@@ -588,34 +583,32 @@ export default function RecruiterLogin({ isManagedPortal = false }) {
           </form>
   
           {/* CREATE ACCOUNT */}
-          {!isManagedPortal && (
-            <p
+          <p
+            className="
+              mt-4
+              text-center
+              text-sm
+              font-normal
+              text-[#434655]
+              font-inter
+  
+              sm:mt-5
+              sm:text-base
+            "
+          >
+            Don't have an account?{" "}
+            <Link
+              to="/recruiter-signup"
               className="
-                mt-4
-                text-center
-                text-sm
-                font-normal
-                text-[#434655]
+                font-semibold
+                text-[#004AC6]
+                hover:underline
                 font-inter
-    
-                sm:mt-5
-                sm:text-base
               "
             >
-              Don't have an account?{" "}
-              <Link
-                to="/recruiter-signup"
-                className="
-                  font-semibold
-                  text-[#004AC6]
-                  hover:underline
-                  font-inter
-                "
-              >
-                Create Account
-              </Link>
-            </p>
-          )}
+              Create Account
+            </Link>
+          </p>
         </div>
       </main>
   

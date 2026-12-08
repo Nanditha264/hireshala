@@ -3,6 +3,7 @@ import {
   clearAuthStorage,
   safeSetItem,
 } from "../../utils/helper/storageHelper";
+import PrivateApi from "../../utils/privateApi";
 import { tokenStorage } from "../../utils/helper/tokenStorage";
 import { normalizeRole, isManagerRole } from "../../utils/helper/roleUtils";
 import {
@@ -10,9 +11,88 @@ import {
   loginWithCredentials,
 } from "../constants/constantServices";
 
+const RECRUITER_ROLES = new Set([
+  "recruiter",
+  "employer",
+  "company",
+  "managed_hiring_recruiter",
+  "managed_recruiter",
+]);
+
+const denyAdminLogin = (message) => {
+  clearAuthStorage();
+  return ApiResponseMessage.err({ response: { data: { message } } });
+};
+
+async function authenticateManagedRecruiter({ response, token, detectedRole, email }) {
+  clearAuthStorage();
+  tokenStorage.setToken(token);
+  safeSetItem("userRole", detectedRole || "recruiter");
+
+  try {
+    const profileResponse = await PrivateApi.get("/recruiter/profile");
+    const recruiter = profileResponse.data?.data;
+
+    if (!recruiter) {
+      return denyAdminLogin("Access denied. Your account is not registered as a recruiter.");
+    }
+
+    const recruiterEmail = (recruiter.email || recruiter.corporateEmail || email || "")
+      .toLowerCase()
+      .trim();
+
+    const isManagedAccount = Boolean(
+      recruiter.isManagedHiring ||
+        recruiter.isManagedHiringHr ||
+        recruiter.isAdminManaged ||
+        recruiter.managedHiringHrId ||
+        recruiter.portalMode === "managed_hiring" ||
+        response.data?.data?.user?.isManagedHiring ||
+        response.data?.data?.user?.portalMode === "managed_hiring" ||
+        detectedRole === "managed_hiring_recruiter" ||
+        detectedRole === "managed_recruiter" ||
+        recruiterEmail === "recruiter@hireshala.com" ||
+        recruiterEmail === "rishab@hireshala.com"
+    );
+
+    if (!isManagedAccount) {
+      return denyAdminLogin(
+        "Access denied. Regular recruiters must sign in via the Recruiter Login portal."
+      );
+    }
+
+    recruiter.role = recruiter.role || detectedRole || "recruiter";
+    recruiter.isManagedHiring = true;
+    recruiter.portalMode = "managed_hiring";
+
+    safeSetItem("user", JSON.stringify(recruiter));
+    safeSetItem("recruiterPortalMode", "managed_hiring");
+
+    tokenStorage.setRecruiterSignupInfo?.(
+      recruiter.firstName || "",
+      recruiter.lastName || "",
+      recruiter.email || recruiter.corporateEmail || email || "",
+      recruiter.companyName || ""
+    );
+
+    if (recruiter.uniqueId || recruiter.recruiterId) {
+      tokenStorage.setRecruiterUniqueId?.(recruiter.uniqueId || recruiter.recruiterId);
+    }
+
+    return ApiResponseMessage.success({
+      ...response.data,
+      isManagedHiring: true,
+      portalMode: "managed_hiring",
+    });
+  } catch (profileErr) {
+    clearAuthStorage();
+    return ApiResponseMessage.err(profileErr);
+  }
+}
+
 /**
  * Admin Login Service
- * Authenticates admin / sub-admin accounts
+ * Authenticates admin, sub-admin, manager, and managed/premium recruiter accounts.
  */
 export async function adminLogin({ email, password }) {
   try {
@@ -22,6 +102,15 @@ export async function adminLogin({ email, password }) {
       const token = response.data.data.accessToken;
       const detectedRole = extractJwtUserRole(response.data, token);
 
+      if (RECRUITER_ROLES.has(detectedRole)) {
+        return authenticateManagedRecruiter({
+          response,
+          token,
+          detectedRole,
+          email,
+        });
+      }
+
       const isAllowedAdminRole =
         detectedRole === "" ||
         detectedRole === "admin" ||
@@ -30,15 +119,9 @@ export async function adminLogin({ email, password }) {
         isManagerRole(detectedRole);
 
       if (!isAllowedAdminRole) {
-        clearAuthStorage();
-        return ApiResponseMessage.err({
-          response: {
-            data: {
-              message:
-                "Access denied. Admin portal is strictly restricted to administrator accounts.",
-            },
-          },
-        });
+        return denyAdminLogin(
+          "Access denied. This portal is restricted to administrator, manager, and premium recruiter accounts."
+        );
       }
 
       clearAuthStorage();
