@@ -43,9 +43,6 @@ const RecruiterProfile = lazy(
 const RecruiterInfo = lazy(
   () => import("../pages/recruiter-manage-hiring/recruiterInfo/recruiterInfo/RecruiterInfo"),
 );
-const CompanyInfo = lazy(
-  () => import("../pages/recruiter-manage-hiring/recruiterInfo/companyInfo/CompanyInfo"),
-);
 const UnderReviewListings = lazy(
   () => import("../pages/recruiter-manage-hiring/Jobs/UnderReviewListings"),
 );
@@ -76,7 +73,7 @@ const RecruiterManageHiringRoute = () => {
         >
           {/* Recruiter Details Routes */}
           <Route path="info" element={<RecruiterInfo />} />
-          <Route path="company-info" element={<CompanyInfo />} />
+          <Route path="company-info" element={<Navigate to="../profile" replace />} />
 
           {/* Post-opportunity pages - Outside Main Layout */}
           <Route path="post-job" element={<PostJob />} />

@@ -14,6 +14,32 @@ import {
   hasKnownPermissions,
   isStoredSubAdmin,
 } from "../utils/helper/subAdminAccess";
+import { isManagedHiringPortalPath } from "../utils/helper/recruiterBasePath";
+
+const MANAGED_RECRUITER_ROLES = new Set([
+  "managed_hiring_recruiter",
+  "managed-hiring",
+  "managed_recruiter",
+]);
+
+const isManagedRecruiterSession = (userRole, storedUser) => {
+  const roleLower = String(userRole || "").toLowerCase();
+  if (MANAGED_RECRUITER_ROLES.has(roleLower)) {
+    return true;
+  }
+  if (
+    typeof localStorage !== "undefined" &&
+    localStorage.getItem("recruiterPortalMode") === "managed_hiring"
+  ) {
+    return true;
+  }
+  return Boolean(
+    storedUser?.isManagedHiring ||
+      storedUser?.isManagedHiringHr ||
+      storedUser?.isAdminManaged ||
+      storedUser?.portalMode === "managed_hiring"
+  );
+};
 
 /**
  * ProtectedRoute Component
@@ -51,7 +77,22 @@ export default function ProtectedRoute({
     return <Navigate to={targetDashboard || redirectTo} replace />;
   }
 
-  // 4. Sub-admins may only open the admin sections they were granted.
+  // 4. Isolate normal recruiter (/recruiter/*) and managed recruiter (/premium-hr-recruiter/*) portals
+  const isStandardRecruiterPath =
+    location.pathname === "/recruiter" || location.pathname.startsWith("/recruiter/");
+  const isManagedPortalPath = isManagedHiringPortalPath(location.pathname);
+  if (isStandardRecruiterPath || isManagedPortalPath) {
+    const storedUser = getStoredAuthUser();
+    const isManagedSession = isManagedRecruiterSession(getUserRole(), storedUser);
+    if (isStandardRecruiterPath && isManagedSession) {
+      return <Navigate to="/premium-hr-recruiter/dashboard" replace />;
+    }
+    if (isManagedPortalPath && !isManagedSession) {
+      return <Navigate to="/recruiter/dashboard" replace />;
+    }
+  }
+
+  // 5. Sub-admins may only open the admin sections they were granted.
   // When the stored user carries no permissions payload yet (older
   // session), fall through and let the API enforce access; the sidebar
   // fetches /auth/me and populates storage for subsequent navigations.

@@ -4,6 +4,10 @@ import { useNavigate, useLocation } from "react-router-dom";
 import RecuriterNavbar from "../../Navbar/RecuriterNavbar";
 import BackgroundDesign from "./BackgroundDesign";
 import RecruiterForm from "./RecruiterForm";
+import {
+  getRecruiterBasePath,
+  isManagedHiringPortalPath,
+} from "../../../../utils/helper/recruiterBasePath";
 
 /**
  * RecruiterInfo Page
@@ -13,11 +17,8 @@ import RecruiterForm from "./RecruiterForm";
 const RecruiterInfo = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const basePath = location.pathname.startsWith('/premium-hr-recruiter')
-    ? '/premium-hr-recruiter'
-    : location.pathname.startsWith('/recruiter-manage-hiring')
-    ? '/recruiter-manage-hiring'
-    : '/recruiter';
+  const basePath = getRecruiterBasePath(location.pathname);
+  const isManagedPortal = isManagedHiringPortalPath(location.pathname);
 
   const formContainerRef = useRef(null);
 
@@ -26,6 +27,10 @@ const RecruiterInfo = () => {
       sessionStorage.setItem("recruiterFormData", JSON.stringify(data));
     } catch {
       // ignore storage errors
+    }
+    if (isManagedPortal) {
+      navigate(`${basePath}/profile`, { state: { recruiterData: data } });
+      return;
     }
     navigate(`${basePath}/company-info`, { state: { recruiterData: data } });
   };
@@ -53,7 +58,9 @@ const RecruiterInfo = () => {
               Complete your profile
             </h1>
             <p className="mt-0.5 text-xs sm:text-sm text-[#475467]">
-              Add your details and company information to continue setting up your recruiter account.
+              {isManagedPortal
+                ? "Add your recruiter details to continue setting up your account."
+                : "Add your details and company information to continue setting up your recruiter account."}
             </p>
           </div>
 
@@ -85,23 +92,27 @@ const RecruiterInfo = () => {
                   </div>
                 </div>
 
-                {/* Connecting Line */}
-                <div className="w-[2px] h-6 bg-[#E2E8F0] ml-3.5 my-1.5" />
+                {!isManagedPortal && (
+                  <>
+                    {/* Connecting Line */}
+                    <div className="w-[2px] h-6 bg-[#E2E8F0] ml-3.5 my-1.5" />
 
-                {/* Step 2: Inactive */}
-                <div className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-full border border-[#CBD5E1] text-[#94A3B8] bg-white flex items-center justify-center font-semibold text-xs shrink-0">
-                    2
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-medium text-[#64748B] leading-tight">
-                      Company details
-                    </h3>
-                    <p className="text-xs text-[#94A3B8] mt-0.5 leading-snug">
-                      Organization and business information
-                    </p>
-                  </div>
-                </div>
+                    {/* Step 2: Inactive */}
+                    <div className="flex items-start gap-3">
+                      <div className="w-7 h-7 rounded-full border border-[#CBD5E1] text-[#94A3B8] bg-white flex items-center justify-center font-semibold text-xs shrink-0">
+                        2
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-medium text-[#64748B] leading-tight">
+                          Company details
+                        </h3>
+                        <p className="text-xs text-[#94A3B8] mt-0.5 leading-snug">
+                          Organization and business information
+                        </p>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Helper Card */}
@@ -110,7 +121,9 @@ const RecruiterInfo = () => {
                   Why is this needed?
                 </h4>
                 <p className="text-xs text-[#64748B] mt-1.5 leading-relaxed">
-                  Accurate recruiter and company details help Hireshala review your account.
+                  {isManagedPortal
+                    ? "Accurate recruiter details help Hireshala review your account."
+                    : "Accurate recruiter and company details help Hireshala review your account."}
                 </p>
               </div>
             </aside>
@@ -120,7 +133,10 @@ const RecruiterInfo = () => {
               ref={formContainerRef}
               className="lg:col-span-8 xl:col-span-9 bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 md:p-9 shadow-xs lg:h-full lg:max-h-full lg:overflow-y-auto [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent]"
             >
-              <RecruiterForm onSubmitSuccess={handleSuccess} />
+              <RecruiterForm
+                onSubmitSuccess={handleSuccess}
+                isManagedPortal={isManagedPortal}
+              />
             </div>
           </div>
         </div>
