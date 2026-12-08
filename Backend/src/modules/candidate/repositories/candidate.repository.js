@@ -43,7 +43,15 @@ const updateSection = async (userId, section, data) => {
     }
   }
 
-  Object.assign(candidate[section], data);
+  if (!candidate[section] || typeof candidate[section] !== "object") {
+    candidate[section] = {};
+  }
+
+  const sanitizedData = Object.fromEntries(
+    Object.entries(data || {}).filter(([, value]) => value !== undefined),
+  );
+
+  Object.assign(candidate[section], sanitizedData);
 
   await candidate.save();
 

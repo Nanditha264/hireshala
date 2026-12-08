@@ -330,3 +330,260 @@ test("resume deletion keeps the existing not-found behavior when no resume exist
     candidateRepository.removeResume = originalRemoveResume;
   }
 });
+
+const { preferencesUpdateSchema, skillsUpdateSchema } = await import(
+  "../src/modules/candidate/validations/candidate.validation.js"
+);
+
+test("preferencesUpdateSchema validates skills, availabilityToJoin (including Within 15 Days), and willingToRelocate including false", () => {
+  const parsedFalse = preferencesUpdateSchema.parse({
+    preferredJobTypes: ["Internship"],
+    preferredLocations: ["Pune"],
+    workMode: "Remote",
+    skills: [" React ", "Node.js", ""],
+    availabilityToJoin: "Within a Month",
+    willingToRelocate: false,
+    openToWork: true,
+  });
+
+  assert.deepEqual(parsedFalse.skills, ["React", "Node.js"]);
+  assert.equal(parsedFalse.availabilityToJoin, "Within a Month");
+  assert.equal(parsedFalse.willingToRelocate, false);
+  assert.equal(parsedFalse.openToWork, true);
+
+  const parsedFifteenDays = preferencesUpdateSchema.parse({
+    preferredJobTypes: ["Full-Time Job"],
+    preferredLocations: ["Bengaluru"],
+    workMode: "Hybrid",
+    availabilityToJoin: "Within 15 Days",
+    willingToRelocate: true,
+  });
+
+  assert.equal(parsedFifteenDays.availabilityToJoin, "Within 15 Days");
+  assert.equal(parsedFifteenDays.willingToRelocate, true);
+  assert.equal("skills" in parsedFifteenDays, false);
+});
+
+test("updateCandidateSection preserves Within 15 Days and legacy availability values", async () => {
+  const originals = {
+    getProfile: candidateRepository.getProfile,
+    updateSection: candidateRepository.updateSection,
+    updateProfileStatus: candidateRepository.updateProfileStatus,
+  };
+
+  const existingProfile = {
+    userId: "user-avail-1",
+    firstName: "Asha",
+    lastName: "Rao",
+    personal: {},
+    academics: {},
+    experience: {},
+    preferences: {
+      preferredJobTypes: ["Internship"],
+      preferredLocations: ["Pune"],
+      workMode: "Remote",
+      skills: ["React"],
+      availabilityToJoin: "Immediate",
+      willingToRelocate: false,
+    },
+    resume: null,
+  };
+
+  let savedSectionPayload;
+  candidateRepository.getProfile = async () => existingProfile;
+  candidateRepository.updateSection = async (_userId, _section, data) => {
+    savedSectionPayload = data;
+    Object.assign(existingProfile.preferences, data);
+    return existingProfile;
+  };
+  candidateRepository.updateProfileStatus = async (_userId, percentage, completed) => ({
+    ...existingProfile,
+    profileCompletionPercentage: percentage,
+    profileCompleted: completed,
+  });
+
+  try {
+    const updated = await candidateService.updateCandidateSection(
+      "user-avail-1",
+      "preferences",
+      {
+        preferredJobTypes: ["Internship"],
+        preferredLocations: ["Pune"],
+        workMode: "Remote",
+        availabilityToJoin: "Within 15 Days",
+        willingToRelocate: true,
+      },
+    );
+
+    assert.equal(savedSectionPayload.availabilityToJoin, "Within 15 Days");
+    assert.equal(updated.preferences.availabilityToJoin, "Within 15 Days");
+    assert.deepEqual(updated.preferences.skills, ["React"]);
+  } finally {
+    Object.assign(candidateRepository, originals);
+  }
+});
+
+test("skillsUpdateSchema and updateCandidateSkills persist skills canonically at preferences.skills without overwriting other fields", async () => {
+  const parsed = skillsUpdateSchema.parse({
+    skills: [" React ", "TypeScript", ""],
+  });
+  assert.deepEqual(parsed.skills, ["React", "TypeScript"]);
+
+  const originals = {
+    updateSection: candidateRepository.updateSection,
+    updateProfileStatus: candidateRepository.updateProfileStatus,
+  };
+
+  const existingProfile = {
+    userId: "user-skills-1",
+    firstName: "Asha",
+    lastName: "Rao",
+    personal: {},
+    academics: {},
+    experience: {},
+    preferences: {
+      preferredJobTypes: ["Internship"],
+      preferredLocations: ["Pune"],
+      workMode: "Remote",
+      availabilityToJoin: "Within 15 Days",
+      willingToRelocate: true,
+      skills: ["OldSkill"],
+    },
+    resume: { url: "https://drive.google.com/file/d/abc/view" },
+  };
+
+  candidateRepository.updateSection = async (_userId, section, data) => {
+    assert.equal(section, "preferences");
+    Object.assign(existingProfile.preferences, data);
+    return existingProfile;
+  };
+  candidateRepository.updateProfileStatus = async (_userId, percentage, completed) => ({
+    ...existingProfile,
+    profileCompletionPercentage: percentage,
+    profileCompleted: completed,
+  });
+
+  try {
+    const updated = await candidateService.updateCandidateSkills("user-skills-1", [
+      "React",
+      "react",
+      "Node.js",
+    ]);
+
+    assert.deepEqual(updated.preferences.skills, ["React", "Node.js"]);
+    assert.equal(updated.preferences.availabilityToJoin, "Within 15 Days");
+    assert.equal(updated.preferences.willingToRelocate, true);
+    assert.equal(updated.resume.url, "https://drive.google.com/file/d/abc/view");
+  } finally {
+    Object.assign(candidateRepository, originals);
+  }
+});
+
+test("preferencesUpdateSchema does not overwrite omitted optional fields with defaults", () => {
+  const parsedPartial = preferencesUpdateSchema.parse({
+    preferredJobTypes: ["Internship"],
+    preferredLocations: ["Mumbai"],
+    workMode: "On-site",
+  });
+
+  assert.equal("skills" in parsedPartial, false);
+  assert.equal("availabilityToJoin" in parsedPartial, false);
+  assert.equal("willingToRelocate" in parsedPartial, false);
+  assert.equal("preferredRoles" in parsedPartial, false);
+  assert.equal("preferredDomains" in parsedPartial, false);
+});
+
+test("updateCandidateSection for preferences persists skills, availabilityToJoin, and willingToRelocate without erasing omitted fields", async () => {
+  const originals = {
+    getProfile: candidateRepository.getProfile,
+    updateSection: candidateRepository.updateSection,
+    updateProfileStatus: candidateRepository.updateProfileStatus,
+  };
+
+  const existingProfile = {
+    userId: "user-pref-1",
+    firstName: "Asha",
+    lastName: "Rao",
+    personal: {},
+    academics: {},
+    experience: {},
+    preferences: {
+      preferredJobTypes: ["Internship"],
+      preferredLocations: ["Pune"],
+      preferredRoles: ["Frontend Developer"],
+      preferredDomains: ["Frontend Developer"],
+      workMode: "Remote",
+      skills: ["React", "CSS"],
+      availabilityToJoin: "Within a Month",
+      willingToRelocate: true,
+      openToWork: true,
+    },
+    resume: null,
+  };
+
+  let savedSectionPayload;
+  candidateRepository.getProfile = async () => existingProfile;
+  candidateRepository.updateSection = async (_userId, section, data) => {
+    assert.equal(section, "preferences");
+    savedSectionPayload = data;
+    Object.assign(existingProfile.preferences, data);
+    return existingProfile;
+  };
+  candidateRepository.updateProfileStatus = async (_userId, percentage, completed) => ({
+    ...existingProfile,
+    profileCompletionPercentage: percentage,
+    profileCompleted: completed,
+  });
+
+  try {
+    const updated = await candidateService.updateCandidateSection(
+      "user-pref-1",
+      "preferences",
+      {
+        preferredJobTypes: ["Internship"],
+        preferredLocations: ["Pune"],
+        workMode: "Remote",
+        skills: ["React", "react", " TypeScript "],
+        availabilityToJoin: "2-months",
+        willingToRelocate: false,
+      },
+    );
+
+    assert.deepEqual(savedSectionPayload.skills, ["React", "TypeScript"]);
+    assert.equal(savedSectionPayload.availabilityToJoin, "2-3 Months");
+    assert.equal(savedSectionPayload.willingToRelocate, false);
+    assert.deepEqual(updated.preferences.skills, ["React", "TypeScript"]);
+    assert.equal(updated.preferences.availabilityToJoin, "2-3 Months");
+    assert.equal(updated.preferences.willingToRelocate, false);
+    assert.equal(updated.preferences.openToWork, true);
+  } finally {
+    Object.assign(candidateRepository, originals);
+  }
+});
+
+test("candidateRepository.updateSection initializes missing section and ignores undefined keys", async () => {
+  const originalFindOne = Candidate.findOne;
+  let savedDoc;
+  Candidate.findOne = async () => ({
+    preferences: undefined,
+    async save() {
+      savedDoc = this;
+      return this;
+    },
+  });
+
+  try {
+    const result = await candidateRepository.updateSection("user-pref-2", "preferences", {
+      workMode: "Hybrid",
+      skills: undefined,
+      willingToRelocate: false,
+    });
+
+    assert.equal(result.preferences.workMode, "Hybrid");
+    assert.equal("skills" in result.preferences, false);
+    assert.equal(result.preferences.willingToRelocate, false);
+    assert.ok(savedDoc);
+  } finally {
+    Candidate.findOne = originalFindOne;
+  }
+});
