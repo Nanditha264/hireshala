@@ -39,7 +39,6 @@ describe('internship status mapping', () => {
   it('maps backend statuses to UI labels', () => {
     expect(toUiInternshipStatus('UNDER_REVIEW')).toBe('Under Review');
     expect(toUiInternshipStatus('PUBLISHED')).toBe('Live');
-    expect(toUiInternshipStatus('RECHECK')).toBe('Recheck');
     expect(toUiInternshipStatus('ON_HOLD')).toBe('On Hold');
     expect(toUiInternshipStatus('CLOSED')).toBe('Closed');
     expect(toUiInternshipStatus('DRAFT')).toBeNull();
@@ -49,12 +48,11 @@ describe('internship status mapping', () => {
     expect(toBackendInternshipStatus('Live')).toBe('PUBLISHED');
     expect(toBackendInternshipStatus('Approved')).toBe('PUBLISHED');
     expect(toBackendInternshipStatus('Rejected')).toBe('REJECTED');
-    expect(toBackendInternshipStatus('Recheck')).toBe('RECHECK');
-    expect(toBackendInternshipStatus('Need Improvement')).toBe('RECHECK');
     expect(toBackendInternshipStatus('On Hold')).toBe('ON_HOLD');
   });
 
   it('returns null for labels the backend does not support', () => {
+    expect(toBackendInternshipStatus('Recheck')).toBeNull();
     expect(toBackendInternshipStatus('Closed')).toBeNull();
     expect(toBackendInternshipStatus('Deleted')).toBeNull();
     expect(toBackendInternshipStatus(undefined)).toBeNull();

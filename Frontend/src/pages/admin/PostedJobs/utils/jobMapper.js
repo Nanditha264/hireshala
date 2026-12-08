@@ -8,7 +8,6 @@ import { lookup, toDateOnly } from "../../../../utils/helper/adminMapperUtils";
  */
 const BACKEND_TO_UI_STATUS = {
   UNDER_REVIEW: "Under Review",
-  RECHECK: "Recheck",
   PUBLISHED: "Live",
   REJECTED: "Rejected",
   ON_HOLD: "On Hold",
@@ -19,15 +18,12 @@ const BACKEND_TO_UI_STATUS = {
 /**
  * Status label chosen in the UI -> backend status accepted by
  * PATCH /admin/jobs/:jobId. Labels with no backend equivalent
- * ("Deleted") are not listed and resolve to null.
+ * ("Recheck", "Deleted") are not listed and resolve to null.
  */
 const UI_TO_BACKEND_STATUS = {
   live: "PUBLISHED",
   approved: "PUBLISHED",
   rejected: "REJECTED",
-  recheck: "RECHECK",
-  "recheck / need improvement": "RECHECK",
-  "need improvement": "RECHECK",
   "on hold": "ON_HOLD",
   closed: "CLOSED",
 };

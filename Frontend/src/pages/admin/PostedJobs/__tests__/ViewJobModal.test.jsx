@@ -75,7 +75,7 @@ describe('ViewJobModal status actions', () => {
   it('does not throw when no status handler is provided', async () => {
     const { onClose } = setup(undefined);
 
-    fireEvent.click(screen.getByText('Reject'));
+    fireEvent.click(screen.getByText('On hold'));
 
     await Promise.resolve();
     expect(onClose).not.toHaveBeenCalled();

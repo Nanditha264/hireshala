@@ -13,16 +13,14 @@ export {
  * Backend statuses of opportunities that are waiting on, or were turned down
  * by, the admin. Approved, closed, expired and on-hold items are not included.
  */
-export const REVIEW_QUEUE_STATUSES = ["UNDER_REVIEW", "REJECTED", "RECHECK"];
-
-export const REVIEW_JOB_QUEUE_STATUSES = ["UNDER_REVIEW", "REJECTED", "RECHECK"];
+export const REVIEW_QUEUE_STATUSES = ["UNDER_REVIEW", "REJECTED"];
 
 const PAGE_SIZE = 50; // backend maximum per request
 
 /** All jobs in the review queue, or an error message. */
 export const loadReviewJobs = async () => {
   const results = await Promise.all(
-    REVIEW_JOB_QUEUE_STATUSES.map((status) => getAdminJobs({ status }))
+    REVIEW_QUEUE_STATUSES.map((status) => getAdminJobs({ status }))
   );
 
   const failed = results.find((result) => !result.success);

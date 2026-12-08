@@ -10,23 +10,19 @@ const BACKEND_TO_UI_STATUS = {
   UNDER_REVIEW: "Under Review",
   PUBLISHED: "Live",
   REJECTED: "Rejected",
-  RECHECK: "Recheck",
   ON_HOLD: "On Hold",
   CLOSED: "Closed",
 };
 
 /**
  * Status label chosen in the UI -> status accepted by
- * PATCH /admin/internship-list/:id/status (PUBLISHED, REJECTED, ON_HOLD or RECHECK).
- * Labels with no backend equivalent ("Closed", "Deleted") resolve to null.
+ * PATCH /admin/internship-list/:id/status (PUBLISHED, REJECTED or ON_HOLD only).
+ * Labels with no backend equivalent ("Recheck", "Closed", "Deleted") resolve to null.
  */
 const UI_TO_BACKEND_STATUS = {
   live: "PUBLISHED",
   approved: "PUBLISHED",
   rejected: "REJECTED",
-  recheck: "RECHECK",
-  "recheck / need improvement": "RECHECK",
-  "need improvement": "RECHECK",
   "on hold": "ON_HOLD",
 };
 
