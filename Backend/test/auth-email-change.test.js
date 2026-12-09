@@ -102,8 +102,13 @@ const { verifyOtpSchema } = await import("../src/modules/auth/validations/verify
 const responseStub = () => ({
   statusCode: null,
   body: null,
+  clearedCookies: [],
   status(code) {
     this.statusCode = code;
+    return this;
+  },
+  clearCookie(name, options) {
+    this.clearedCookies.push({ name, options });
     return this;
   },
   json(body) {
