@@ -205,6 +205,20 @@ export function mapRecruiterToPlanDto(rec, counts, freePricing, now) {
     customValidFrom: toIsoDateString(cfg.customValidFrom),
     customValidTo: toIsoDateString(cfg.customValidTo),
     customStatus: eff.effectiveCustomStatus || cfg.customStatus || "Active",
+    customVisibilityDays: cfg.customVisibilityDays ?? null,
+    customPlanPrice: cfg.customPlanPrice ?? null,
+    autoDowngrade: cfg.autoDowngrade !== false,
+    hasCustomPlan: Boolean(
+      cfg.planType === "Custom" ||
+        cfg.customValidFrom ||
+        cfg.customValidTo ||
+        cfg.customVisibilityDays != null ||
+        cfg.customPlanPrice != null
+    ),
+    defaultFreeLimit: freePricing?.jobPostsPerMonth ?? 5,
+    defaultAppLimit: freePricing?.applicationsPerJob ?? 50,
+    defaultVisibilityDays: freePricing?.postLiveDuration ?? 30,
+    defaultPlanPrice: freePricing?.price ?? 0,
     totalFreeJobsPosted: counts?.freeTotal || 0,
     paidJobsTotal: counts?.paidTotal || 0,
     paidJobsThisMonth: counts?.paidThisMonth || 0,
@@ -367,6 +381,10 @@ export const updateRecruiterPlanById = async (recruiterId, payload) => {
     "planConfig.planType": payload.planType,
   };
 
+  if (payload.autoDowngrade !== undefined) {
+    updateFields["planConfig.autoDowngrade"] = Boolean(payload.autoDowngrade);
+  }
+
   if (payload.planType === "Custom") {
     updateFields["planConfig.customFreeLimit"] = Number(payload.customFreeLimit);
     updateFields["planConfig.customValidFrom"] = new Date(
@@ -378,6 +396,16 @@ export const updateRecruiterPlanById = async (recruiterId, payload) => {
     if ((payload.customAppLimitType || "Number") === "Number") {
       updateFields["planConfig.customAppLimitNumber"] = Number(
         payload.customAppLimitNumber
+      );
+    }
+    if (payload.customVisibilityDays !== undefined) {
+      updateFields["planConfig.customVisibilityDays"] = Number(
+        payload.customVisibilityDays
+      );
+    }
+    if (payload.customPlanPrice !== undefined) {
+      updateFields["planConfig.customPlanPrice"] = Number(
+        payload.customPlanPrice
       );
     }
     updateFields["planConfig.customStatus"] = payload.customStatus || "Active";
