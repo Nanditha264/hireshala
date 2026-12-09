@@ -239,7 +239,7 @@ const populateJobRelations = (query) =>
   query
     .populate({
       path: "companyId",
-      select: "organizationName logo location website",
+      select: "organizationName logo location website companyDescription",
     })
     .populate({
       path: "recruiterId",

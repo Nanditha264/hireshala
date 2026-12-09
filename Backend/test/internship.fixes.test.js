@@ -111,6 +111,7 @@ test("H2: public list and detail never populate or select the recruiter", async 
   assert.ok(q.calls.select[0].includes("internshipDuration") && q.calls.select[0].includes("skills")); // M1
   const pop = JSON.stringify(q.calls.populate);
   assert.ok(!pop.includes("recruiterId"));
+  assert.ok(pop.includes("companyDescription"));
   const dq = chain({ _id: oid() });
   Internship.findOne = () => dq; Internship.updateOne = () => Promise.resolve();
   await getPublicInternshipByIdService(String(oid()));
