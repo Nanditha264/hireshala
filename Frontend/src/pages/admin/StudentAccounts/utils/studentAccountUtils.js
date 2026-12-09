@@ -52,6 +52,102 @@ export const formatLastLogin = (value) => {
   });
 };
 
+export const RECENT_LOGIN_ALL = "All Students";
+export const RECENT_LOGIN_1_DAY = "Last 1 Day";
+export const RECENT_LOGIN_2_DAYS = "Last 2 Days";
+export const RECENT_LOGIN_3_DAYS = "Last 3 Days";
+export const RECENT_LOGIN_7_DAYS = "Last 7 Days";
+export const RECENT_LOGIN_15_DAYS = "Last 15 Days";
+export const RECENT_LOGIN_30_DAYS = "Last 30 Days";
+export const RECENT_LOGIN_NEVER = "Never Logged In";
+
+export const RECENT_LOGIN_OPTIONS = [
+  RECENT_LOGIN_1_DAY,
+  RECENT_LOGIN_2_DAYS,
+  RECENT_LOGIN_3_DAYS,
+  RECENT_LOGIN_7_DAYS,
+  RECENT_LOGIN_15_DAYS,
+  RECENT_LOGIN_30_DAYS,
+  RECENT_LOGIN_NEVER,
+];
+
+export const RECENT_LOGIN_API_VALUE_MAP = new Map([
+  [RECENT_LOGIN_1_DAY, "1d"],
+  [RECENT_LOGIN_2_DAYS, "2d"],
+  [RECENT_LOGIN_3_DAYS, "3d"],
+  [RECENT_LOGIN_7_DAYS, "7d"],
+  [RECENT_LOGIN_15_DAYS, "15d"],
+  [RECENT_LOGIN_30_DAYS, "30d"],
+  [RECENT_LOGIN_NEVER, "never"],
+]);
+
+const RECENT_LOGIN_WINDOW_MS = new Map([
+  [RECENT_LOGIN_1_DAY, 24 * 60 * 60 * 1000],
+  [RECENT_LOGIN_2_DAYS, 2 * 24 * 60 * 60 * 1000],
+  [RECENT_LOGIN_3_DAYS, 3 * 24 * 60 * 60 * 1000],
+  [RECENT_LOGIN_7_DAYS, 7 * 24 * 60 * 60 * 1000],
+  [RECENT_LOGIN_15_DAYS, 15 * 24 * 60 * 60 * 1000],
+  [RECENT_LOGIN_30_DAYS, 30 * 24 * 60 * 60 * 1000],
+]);
+
+const MISSING_LOGIN_STRINGS = new Set(["", "never", "n/a", "null", "undefined"]);
+
+/**
+ * Returns true only when a raw last-login value is genuinely missing or null.
+ */
+export const isMissingLastLogin = (value) => {
+  if (value === null || value === undefined) return true;
+  if (typeof value === "string") {
+    return MISSING_LOGIN_STRINGS.has(value.trim().toLowerCase());
+  }
+  return false;
+};
+
+/**
+ * Parses a raw lastLogin value into UTC epoch milliseconds, or null if missing/invalid.
+ */
+export const parseLastLoginTimestamp = (value) => {
+  if (isMissingLastLogin(value)) return null;
+  if (value instanceof Date) {
+    const ms = value.getTime();
+    return Number.isFinite(ms) ? ms : null;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : null;
+};
+
+/**
+ * Evaluates whether a student record matches the selected Recent Login filter.
+ * Uses a rolling 48-hour window for the 2-day option and UTC epoch comparisons.
+ */
+export const matchesRecentLogin = (student, filterValue, now = new Date()) => {
+  if (!filterValue || filterValue === RECENT_LOGIN_ALL) return true;
+
+  const rawValue =
+    student?.rawLastLogin !== undefined
+      ? student.rawLastLogin
+      : student?.lastLogin ?? student?.lastActive ?? null;
+
+  if (filterValue === RECENT_LOGIN_NEVER) {
+    return isMissingLastLogin(rawValue);
+  }
+
+  const windowMs = RECENT_LOGIN_WINDOW_MS.get(filterValue);
+  if (!windowMs) return true;
+
+  const loginMs = parseLastLoginTimestamp(rawValue);
+  if (loginMs === null) return false;
+
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) return false;
+
+  const elapsedMs = nowMs - loginMs;
+  return elapsedMs >= 0 && elapsedMs <= windowMs;
+};
+
 /**
  * Resolves profile completion percentage (20% per section across 5 profile pages = 100%).
  */
@@ -163,9 +259,28 @@ export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10)
     s.profileCompleted || s.status === "Complete Profile" || s.status === "Completed"
   ),
   profilePercentage: resolveProfilePercentage(s),
+  rawLastLogin: s.lastLogin ?? s.lastActive ?? null,
   lastLogin: formatLastLogin(s.lastLogin || s.lastActive),
   createdAt: s.createdAt ? String(s.createdAt).slice(0, 10) : "N/A",
 });
+
+const triggerBlobDownload = (blob, filename, fallbackDataUri) => {
+  const link = document.createElement("a");
+  const canUseObjectUrl = typeof URL?.createObjectURL === "function";
+  const href = canUseObjectUrl ? URL.createObjectURL(blob) : fallbackDataUri;
+
+  try {
+    link.setAttribute("href", href);
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  } finally {
+    if (canUseObjectUrl && typeof URL?.revokeObjectURL === "function") {
+      URL.revokeObjectURL(href);
+    }
+  }
+};
 
 /**
  * Generates and triggers a CSV download from headers and row arrays,
@@ -179,21 +294,196 @@ export const downloadCsvFile = (headers, rows, filename) => {
   ];
   const csvBody = csvLines.join("\n");
   const blob = new Blob([csvBody], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  const canUseObjectUrl = typeof URL?.createObjectURL === "function";
-  const href = canUseObjectUrl
-    ? URL.createObjectURL(blob)
-    : `data:text/csv;charset=utf-8,${encodeURIComponent(csvBody)}`;
+  triggerBlobDownload(
+    blob,
+    filename,
+    `data:text/csv;charset=utf-8,${encodeURIComponent(csvBody)}`
+  );
+};
 
-  try {
-    link.setAttribute("href", href);
-    link.setAttribute("download", filename);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  } finally {
-    if (canUseObjectUrl && typeof URL?.revokeObjectURL === "function") {
-      URL.revokeObjectURL(href);
+const escapeXml = (val) =>
+  String(val ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
+
+const toColumnRef = (colIdx) => {
+  let n = colIdx + 1;
+  let ref = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    ref = String.fromCharCode(65 + rem) + ref;
+    n = Math.floor((n - 1) / 26);
+  }
+  return ref;
+};
+
+const crc32 = (bytes) => {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i += 1) {
+    crc ^= bytes[i];
+    for (let bit = 0; bit < 8; bit += 1) {
+      crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
     }
   }
+  return (crc ^ 0xffffffff) >>> 0;
+};
+
+const createZipBytes = (entries) => {
+  const encoder = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  entries.forEach(({ name, content }) => {
+    const nameBytes = encoder.encode(name);
+    const dataBytes = encoder.encode(content);
+    const checksum = crc32(dataBytes);
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(localHeader.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8
+    lv.setUint16(8, 0, true); // STORE
+    lv.setUint32(14, checksum, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    localHeader.set(nameBytes, 30);
+
+    const centralHeader = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(centralHeader.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(16, checksum, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    centralHeader.set(nameBytes, 46);
+
+    localParts.push(localHeader, dataBytes);
+    centralParts.push(centralHeader);
+    offset += localHeader.length + dataBytes.length;
+  });
+
+  const centralSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+  const endRecord = new Uint8Array(22);
+  const ev = new DataView(endRecord.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+
+  const totalLength = offset + centralSize + endRecord.length;
+  const archive = new Uint8Array(totalLength);
+  let cursor = 0;
+  [...localParts, ...centralParts, endRecord].forEach((part) => {
+    archive.set(part, cursor);
+    cursor += part.length;
+  });
+  return archive;
+};
+
+/**
+ * Builds a genuine OOXML (.xlsx) Blob from headers and row arrays without external dependencies.
+ */
+export const buildXlsxBlob = (headers, rows, sheetName = "Candidates") => {
+  const allRows = [headers, ...rows];
+  const sheetRowsXml = allRows
+    .map((row, rIdx) => {
+      const cellsXml = row
+        .map((val, cIdx) => {
+          const ref = `${toColumnRef(cIdx)}${rIdx + 1}`;
+          const styleAttr = rIdx === 0 ? ' s="1"' : "";
+          return `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${escapeXml(val)}</t></is></c>`;
+        })
+        .join("");
+      return `<row r="${rIdx + 1}">${cellsXml}</row>`;
+    })
+    .join("");
+
+  const entries = [
+    {
+      name: "[Content_Types].xml",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        "</Types>",
+    },
+    {
+      name: "_rels/.rels",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        "</Relationships>",
+    },
+    {
+      name: "xl/workbook.xml",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        `<sheets><sheet name="${escapeXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets>` +
+        "</workbook>",
+    },
+    {
+      name: "xl/_rels/workbook.xml.rels",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        "</Relationships>",
+    },
+    {
+      name: "xl/styles.xml",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="1"><fill><patternFill patternType="none"/></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+        "</styleSheet>",
+    },
+    {
+      name: "xl/worksheets/sheet1.xml",
+      content:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        `<sheetData>${sheetRowsXml}</sheetData>` +
+        "</worksheet>",
+    },
+  ];
+
+  return new Blob([createZipBytes(entries)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+};
+
+/**
+ * Generates and triggers a genuine .xlsx Excel download from headers and row arrays.
+ */
+export const downloadExcelFile = (headers, rows, filename) => {
+  const safeName = filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`;
+  const blob = buildXlsxBlob(headers, rows);
+  triggerBlobDownload(
+    blob,
+    safeName,
+    "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,"
+  );
 };
