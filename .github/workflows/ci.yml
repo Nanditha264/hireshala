@@ -148,7 +148,7 @@ jobs:
           DH_USER: ${{ secrets.DOCKERHUB_USERNAME }}
           DH_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
+          if { [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; } && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$DH_USER" ] && [ -n "$DH_TOKEN" ]; then
             echo "push_enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "push_enabled=false" >> "$GITHUB_OUTPUT"
