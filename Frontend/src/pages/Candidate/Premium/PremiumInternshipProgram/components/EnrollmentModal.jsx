@@ -98,7 +98,7 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
   if (!isOpen) return null;
 
   const handlePayment = async () => {
-    if (isSubmitting) return;
+    if (isSubmitting || !form.agreed) return;
     setIsSubmitting(true);
 
     try {
@@ -444,7 +444,7 @@ export default function EnrollmentModal({ isOpen, onClose, programData }) {
           <button
             type="button"
             onClick={handlePayment}
-            disabled={isSubmitting}
+            disabled={isSubmitting || !form.agreed}
             className="h-12 flex-1 sm:flex-none px-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0052CC] hover:bg-[#0041a8] text-white text-sm font-bold disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? (
