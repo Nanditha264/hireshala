@@ -144,19 +144,28 @@ describe("Corporate presentational components", () => {
     );
 
     expect(screen.getByText("Corporate Launchpad")).toBeInTheDocument();
-    expect(screen.getByText("₹1,20,000")).toBeInTheDocument();
+    expect(
+      screen.getAllByText(/Pricing is not available right now/i).length
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText("₹0")).not.toBeInTheDocument();
 
     cleanup();
 
     render(<ProgramInvestment onEnroll={vi.fn()} onAsk={vi.fn()} />);
 
-    expect(screen.getAllByText(/₹1,000/).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/Pricing is not available right now/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText("₹0")).not.toBeInTheDocument();
 
     cleanup();
 
     render(<TwelveMonthJourney />);
 
     expect(screen.getAllByText(/60 days/i).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/complete the registration payment once the fee is published/i)
+    ).toBeInTheDocument();
 
     cleanup();
 
@@ -234,6 +243,7 @@ vi.mock("../utils/helper/loadRazorpay", async (importOriginal) => {
 });
 
 vi.mock("../services/student/corporateLaunchpadPayment.service", () => ({
+  getCareerLaunchpadQuote: vi.fn(),
   createCareerLaunchpadOrder: vi.fn(),
   verifyCareerLaunchpadPayment: vi.fn(),
 }));

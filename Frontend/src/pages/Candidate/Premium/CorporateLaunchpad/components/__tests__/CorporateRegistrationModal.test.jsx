@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   loadRazorpay: vi.fn(),
   dismissRazorpayCheckout: vi.fn(),
   shouldUseApprovalBypass: vi.fn(),
+  getQuote: vi.fn(),
   createOrder: vi.fn(),
   verifyPayment: vi.fn(),
   profile: { firstName: "", lastName: "", email: "" },
@@ -31,6 +32,7 @@ vi.mock("../../../../../../utils/helper/loadRazorpay", () => ({
   shouldUseApprovalBypass: mocks.shouldUseApprovalBypass,
 }));
 vi.mock("../../../../../../services/student/corporateLaunchpadPayment.service", () => ({
+  getCareerLaunchpadQuote: mocks.getQuote,
   createCareerLaunchpadOrder: mocks.createOrder,
   verifyCareerLaunchpadPayment: mocks.verifyPayment,
 }));
@@ -58,6 +60,20 @@ const programData = {
     { profileName: "Full-Stack Software Engineer", locationAndWorkmode: "Hybrid, On-site | Bengaluru, Pune", description: "Build web products end to end." },
     { profileName: "Backend & Cloud Engineer", locationAndWorkmode: "On-site | Bengaluru, Hyderabad", description: "Scalable APIs and cloud deployment." },
   ],
+};
+const quoteResponse = {
+  data: {
+    success: true,
+    data: {
+      programFee: 120000,
+      registrationCharge: 1000,
+      amount: 1000,
+      remainingFee: 119000,
+      currency: "INR",
+      paymentRequired: true,
+      alreadyPaid: false,
+    },
+  },
 };
 const orderResponse = {
   data: {
@@ -98,6 +114,7 @@ describe("CorporateRegistrationModal", () => {
     mocks.profileLoading = false;
     mocks.shouldUseApprovalBypass.mockReturnValue(false);
     mocks.loadRazorpay.mockResolvedValue(true);
+    mocks.getQuote.mockResolvedValue(quoteResponse);
     mocks.createOrder.mockResolvedValue(orderResponse);
     mocks.verifyPayment.mockResolvedValue({ data: { success: true } });
     document.body.style.overflow = "";
@@ -122,9 +139,49 @@ describe("CorporateRegistrationModal", () => {
     expect(screen.getByRole("button", { name: /proceed to pay/i })).toBeInTheDocument();
   });
 
-  it("uses default fees when no program data is given", () => {
+  it("uses the server quote when no program data is given", async () => {
     render(<CorporateRegistrationModal isOpen onClose={vi.fn()} />);
-    expect(screen.getByText(/Remaining Fee: ₹1,19,000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Remaining Fee: ₹1,19,000/)).toBeInTheDocument();
+    expect(mocks.getQuote).toHaveBeenCalled();
+  });
+
+  it("falls back to the admin price when the quote request fails", async () => {
+    mocks.getQuote.mockRejectedValueOnce(new Error("offline"));
+    renderModal();
+
+    expect(await screen.findByText(/Registration charge: ₹1,000/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /proceed to pay ₹1,000/i })).toBeEnabled();
+  });
+
+  it("disables payment instead of showing ₹0 when no pricing is available", async () => {
+    mocks.getQuote.mockRejectedValueOnce(new Error("offline"));
+    render(<CorporateRegistrationModal isOpen onClose={vi.fn()} />);
+
+    const button = await screen.findByRole("button", { name: /pricing unavailable/i });
+    expect(button).toBeDisabled();
+    expect(screen.queryByText("₹0")).not.toBeInTheDocument();
+  });
+
+  it("does not open the approval screen when the backend rejects missing pricing", async () => {
+    mocks.createOrder.mockRejectedValueOnce({
+      response: {
+        status: 503,
+        data: {
+          code: "PRICING_NOT_CONFIGURED",
+          message: "Corporate Launchpad pricing has not been configured by the admin.",
+        },
+      },
+    });
+    renderModal();
+    fillValidForm();
+    clickProceed();
+
+    await waitFor(() =>
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        "Corporate Launchpad pricing has not been configured by the admin."
+      )
+    );
+    expect(screen.queryByText("approval-open")).not.toBeInTheDocument();
   });
 
   it("prefills name and email from the logged-in user", () => {
