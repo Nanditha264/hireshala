@@ -4,6 +4,14 @@ import candidateManagementRepository from "../repositories/candidate-management.
 import getDateRange from "../../../../utils/dateRange.util.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
+import CareerGuidance, {
+  PAYMENT_STATUSES as CAREER_GUIDANCE_PAYMENT_STATUSES,
+} from "../../../career-guidance/models/career-guidance.model.js";
+import InternshipEnrollment from "../../enrollment-management/models/internship-enrollment.model.js";
+import Payment, {
+  PAYMENT_MODULES,
+  PAYMENT_STATUSES,
+} from "../../../payment/models/payment.model.js";
 import ApiError from "../../../../utils/apiError.util.js";
 import cloudinary, { isCloudinaryConfigured } from "../../../../config/cloudinary.config.js";
 import { deleteFromCloudinary } from "../../../../services/upload.service.js";
@@ -478,6 +486,13 @@ const deleteStudentAccount = async (candidateId) => {
   };
 };
 
+const formatEnrollmentStatus = (status) =>
+  String(status || "")
+    .toLowerCase()
+    .replace(/(^|_)([a-z])/g, (_, separator, letter) =>
+      `${separator ? " " : ""}${letter.toUpperCase()}`
+    );
+
 /* GET FULL CANDIDATE PROFILE */
 const getStudentFullProfile = async (candidateId) => {
   const candidate = await Candidate.findById(candidateId).populate(
@@ -489,6 +504,121 @@ const getStudentFullProfile = async (candidateId) => {
   }
 
   const plain = typeof candidate.toObject === "function" ? candidate.toObject() : { ...candidate };
+  const userId =
+    plain.userId && typeof plain.userId === "object"
+      ? plain.userId._id
+      : plain.userId;
+  const successfulPaymentsQuery = userId
+    ? Payment.find({
+        userId,
+        paymentStatus: PAYMENT_STATUSES.SUCCESS,
+      })
+        .sort({ paymentDate: -1, createdAt: -1 })
+        .lean()
+    : Promise.resolve([]);
+  const [careerGuidance, internshipEnrollment, successfulPayments] =
+    await Promise.all([
+      CareerGuidance.findOne({
+        candidateId: plain._id,
+        paymentStatus: CAREER_GUIDANCE_PAYMENT_STATUSES.SUCCESS,
+      }).lean(),
+      InternshipEnrollment.findOne({ candidateId: plain._id }).lean(),
+      successfulPaymentsQuery,
+    ]);
+
+  const programEnrollments = [];
+  if (careerGuidance) {
+    const rawStatus = careerGuidance.bookingStatus || "ACTIVE";
+    programEnrollments.push({
+      id: String(careerGuidance._id),
+      type: "CAREER_SUPPORT",
+      programName: "Career Support Program",
+      planName:
+        careerGuidance.planName ||
+        careerGuidance.planDuration ||
+        "Career Support",
+      status: rawStatus,
+      statusLabel: formatEnrollmentStatus(rawStatus),
+      rawStatus,
+      enrolledAt: careerGuidance.paymentDate || careerGuidance.createdAt,
+      formattedAmountPaid:
+        careerGuidance.planPrice !== null &&
+        careerGuidance.planPrice !== undefined &&
+        Number.isFinite(Number(careerGuidance.planPrice))
+          ? `₹${Number(careerGuidance.planPrice).toLocaleString("en-IN")}`
+          : null,
+    });
+  }
+
+  if (internshipEnrollment) {
+    const rawStatus = internshipEnrollment.status || "PENDING";
+    programEnrollments.push({
+      id: String(internshipEnrollment._id),
+      type: "INTERNSHIP_PROGRAM",
+      programName: "Internship Program",
+      planName: internshipEnrollment.timeCycle
+        ? `${internshipEnrollment.timeCycle} days`
+        : "Internship Program",
+      status: rawStatus,
+      statusLabel: formatEnrollmentStatus(rawStatus),
+      rawStatus,
+      enrolledAt: internshipEnrollment.createdAt,
+    });
+  }
+
+  plain.programEnrollments = programEnrollments;
+  plain.paidServices = successfulPayments.map((payment) => {
+    const managedHiringPayment = [
+      PAYMENT_MODULES.JOB,
+      PAYMENT_MODULES.INTERNSHIP,
+    ].includes(payment.moduleType);
+    const serviceName = managedHiringPayment
+      ? "Managed Hiring"
+      : {
+          [PAYMENT_MODULES.CAREER_GUIDANCE]: "Career Support",
+          [PAYMENT_MODULES.CORPORATE_LAUNCHPAD]: "Corporate Launchpad",
+          [PAYMENT_MODULES.INTERNSHIP_PROGRAM]: "Internship Program",
+          [PAYMENT_MODULES.RECRUITER_POSTING]: "Recruiter Job Post",
+          [PAYMENT_MODULES.PREMIUM_OPPORTUNITY]: "Premium Opportunities",
+        }[payment.moduleType] || payment.moduleType;
+    const parsedAmount = Number(payment.amount);
+    const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
+    const paidAt = payment.paymentDate || payment.createdAt;
+    const paidDate = paidAt ? new Date(paidAt) : null;
+
+    return {
+      id: String(payment._id),
+      kind: "PAYMENT",
+      moduleType: payment.moduleType,
+      referenceId: String(payment.referenceId),
+      title: managedHiringPayment
+        ? "Managed Hiring Application"
+        : serviceName,
+      serviceName,
+      description: managedHiringPayment
+        ? `Paid managed ${payment.moduleType === PAYMENT_MODULES.JOB ? "job" : "internship"} application`
+        : `${serviceName} payment`,
+      amount,
+      formattedAmount: `₹${amount.toLocaleString("en-IN")}`,
+      status: "Paid",
+      statusLabel: "Paid",
+      rawStatus: PAYMENT_STATUSES.SUCCESS,
+      dateLabel:
+        paidDate && !Number.isNaN(paidDate.getTime())
+          ? paidDate.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "",
+      transactionId:
+        payment.transactionId ||
+        payment.razorpayPaymentId ||
+        payment.razorpayOrderId ||
+        "",
+    };
+  });
+
   if (!plain.uniqueId) {
     const rawUserId = plain.userId && typeof plain.userId === "object" ? plain.userId._id : plain.userId;
     const refId = rawUserId || plain._id;

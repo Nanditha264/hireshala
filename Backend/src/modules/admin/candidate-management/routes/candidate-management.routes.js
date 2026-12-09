@@ -461,7 +461,7 @@ router.get(
  *         description: Candidate ID or User ID or Unique ID
  *     responses:
  *       200:
- *         description: Student profile fetched successfully
+ *         description: Student profile fetched successfully, including program enrollments and successful payment services
  *       404:
  *         description: Student not found
  *       500:
