@@ -310,17 +310,14 @@ const experienceSchema = new Schema(
 
     availabilityToJoin: {
       type: String,
-      default: "Immediate",
     },
 
     willingToRelocate: {
       type: Boolean,
-      default: false,
     },
 
     openToWork: {
       type: Boolean,
-      default: true,
     },
   },
   {
