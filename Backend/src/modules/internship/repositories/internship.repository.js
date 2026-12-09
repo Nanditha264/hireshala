@@ -188,7 +188,7 @@ const buildRecruiterInternshipQuery = async ({
 export const populateCompany = (query) =>
   query.populate({
     path: "companyId",
-    select: "organizationName logo location website",
+    select: "organizationName logo location website companyDescription",
   });
 
 const populateInternshipRelations = (query) =>
