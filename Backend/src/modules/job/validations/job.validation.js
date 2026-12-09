@@ -1,7 +1,16 @@
 import mongoose from "mongoose";
 import { z } from "zod";
 import ApiError from "../../../utils/apiError.util.js";
-import { JOB_WORK_MODES, JOB_STATUS , EMPLOYMENT_TYPES } from "../models/job.model.js";
+import {
+  JOB_WORK_MODES,
+  JOB_STATUS,
+  EMPLOYMENT_TYPES,
+  JOB_POSTED_BY_TYPES,
+} from "../models/job.model.js";
+import {
+  optionalBooleanSchema,
+  optionalAllableEnumSchema,
+} from "../../../utils/validation.util.js";
 
 
 /* -------------------------------------------------------------------------- */
@@ -103,13 +112,11 @@ export const publicJobQuerySchema = z
       z.string().max(100).optional(),
     ),
 
-    status: z.preprocess((value) => {
-      if (typeof value === "string") {
-        const upper = value.trim().toUpperCase();
-        return upper === "" || upper === "ALL" ? undefined : upper;
-      }
-      return value;
-    }, z.enum(Object.values(JOB_STATUS)).optional())
+    status: optionalAllableEnumSchema(Object.values(JOB_STATUS)),
+
+    isManaged: optionalBooleanSchema(),
+
+    postedByType: optionalAllableEnumSchema(Object.values(JOB_POSTED_BY_TYPES)),
   })
   .refine(
     (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
