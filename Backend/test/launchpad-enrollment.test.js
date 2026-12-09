@@ -605,6 +605,9 @@ test("corporateLaunchpadPaymentService.getPaymentQuote charges registrationCharg
 
     const quote = await corporateLaunchpadPaymentService.getPaymentQuote(userId);
     assert.strictEqual(quote.amount, 1000);
+    assert.strictEqual(quote.programFee, 120000);
+    assert.strictEqual(quote.registrationCharge, 1000);
+    assert.strictEqual(quote.remainingFee, 119000);
     assert.strictEqual(quote.currency, "INR");
     assert.strictEqual(quote.paymentRequired, true);
 
@@ -618,6 +621,21 @@ test("corporateLaunchpadPaymentService.getPaymentQuote charges registrationCharg
     });
     const fallbackQuote = await corporateLaunchpadPaymentService.getPaymentQuote(userId);
     assert.strictEqual(fallbackQuote.amount, 120000);
+    assert.strictEqual(fallbackQuote.registrationCharge, 0);
+    assert.strictEqual(fallbackQuote.remainingFee, 0);
+
+    PricingModel.findOne = () => ({
+      lean: async () => ({
+        key: "CAREER_LAUNCHPAD",
+        price: 120000,
+        registrationCharge: 130000,
+        currency: "INR",
+      }),
+    });
+    await assert.rejects(
+      () => corporateLaunchpadPaymentService.getPaymentQuote(userId),
+      (error) => error.statusCode === 503 && error.code === "PRICING_INVALID"
+    );
   } finally {
     Candidate.findOne = origCandFindOne;
     PricingModel.findOne = origPricingFindOne;
