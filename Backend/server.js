@@ -9,6 +9,7 @@ import { syncManagedOpportunities } from "./src/modules/recruiter/services/manag
 import { backfillLegacyJobIds } from "./src/modules/job/utils/jobId.util.js";
 import { backfillLegacyInternshipIds } from "./src/modules/internship/utils/internshipId.util.js";
 
+
 const dnsServers = (process.env.DNS_SERVERS || "")
   .split(",")
   .map((s) => s.trim())
