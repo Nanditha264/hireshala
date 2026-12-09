@@ -18,7 +18,6 @@ import { deleteFromCloudinary } from "../../../../services/upload.service.js";
 import logger from "../../../../config/logger.config.js";
 import env from "../../../../config/env.config.js";
 import paymentRepository from "../../../payment/repositories/payment.repository.js";
-import { PAYMENT_MODULES } from "../../../payment/models/payment.model.js";
 import {
   formatInrCurrency,
   formatPaymentDateDisplay,
