@@ -1,7 +1,5 @@
-import React from "react";
-
-export default function PasswordRulesList({ password }) {
-  if (!password) return null;
+export default function PasswordRulesList({ password = "", alwaysShow = false }) {
+  if (!password && !alwaysShow) return null;
 
   const rules = [
     { label: "At least 8 characters", ok: password.length >= 8 },
