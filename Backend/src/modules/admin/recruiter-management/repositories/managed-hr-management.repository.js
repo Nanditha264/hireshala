@@ -6,6 +6,7 @@ import User from "../../../auth/models/user.model.js";
 import Job from "../../../job/models/job.model.js";
 import Internship from "../../../internship/models/internship.model.js";
 import Application from "../../../application/models/application.model.js";
+import Interview from "../../../interview/models/interview.model.js";
 import Company, { COMPANY_VERIFICATION_STATUS } from "../../../company/models/company.model.js";
 import ROLES from "../../../../constants/roles.constant.js";
 import ApiError from "../../../../utils/apiError.util.js";
@@ -171,47 +172,59 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
     recruiterInternshipsMap.get(key).push(i);
   });
 
-  // 2. Batch aggregate applications per target job / internship
+  // 2. Batch aggregate applications and interviews per target job / internship
   const targetMetricsMap = new Map();
+  const interviewMetricsMap = new Map();
 
   if (allJobIds.length > 0 || allInternshipIds.length > 0) {
-    const appAggregates = await Application.aggregate([
-      {
-        $match: {
-          $or: [
-            { jobId: { $in: allJobIds } },
-            { internshipId: { $in: allInternshipIds } },
-          ],
-        },
-      },
-      {
-        $project: {
-          targetId: { $ifNull: ["$jobId", "$internshipId"] },
-          status: 1,
-          createdAt: 1,
-          isToday: { $gte: ["$createdAt", startOfDay] },
-          isThisMonth: { $gte: ["$createdAt", startOfMonth] },
-          isThisYear: { $gte: ["$createdAt", startOfYear] },
-          isCompleted: {
-            $in: ["$status", ["INTERVIEW_SCHEDULED", "SELECTED", "ACCEPTED", "JOINED"]],
+    const targetMatch = {
+      $or: [
+        ...(allJobIds.length ? [{ jobId: { $in: allJobIds } }] : []),
+        ...(allInternshipIds.length ? [{ internshipId: { $in: allInternshipIds } }] : []),
+      ],
+    };
+
+    const [appAggregates, interviewAggregates] = await Promise.all([
+      Application.aggregate([
+        { $match: targetMatch },
+        {
+          $project: {
+            targetId: { $ifNull: ["$jobId", "$internshipId"] },
+            status: 1,
+            createdAt: 1,
+            isToday: { $gte: ["$createdAt", startOfDay] },
+            isThisMonth: { $gte: ["$createdAt", startOfMonth] },
+            isThisYear: { $gte: ["$createdAt", startOfYear] },
+            isSelected: {
+              $in: ["$status", ["SELECTED", "ACCEPTED", "JOINED"]],
+            },
           },
-          isSelected: {
-            $in: ["$status", ["SELECTED", "ACCEPTED", "JOINED"]],
+        },
+        {
+          $group: {
+            _id: "$targetId",
+            total: { $sum: 1 },
+            today: { $sum: { $cond: ["$isToday", 1, 0] } },
+            thisMonth: { $sum: { $cond: ["$isThisMonth", 1, 0] } },
+            thisYear: { $sum: { $cond: ["$isThisYear", 1, 0] } },
+            selected: { $sum: { $cond: ["$isSelected", 1, 0] } },
           },
         },
-      },
-      {
-        $group: {
-          _id: "$targetId",
-          total: { $sum: 1 },
-          today: { $sum: { $cond: ["$isToday", 1, 0] } },
-          thisMonth: { $sum: { $cond: ["$isThisMonth", 1, 0] } },
-          thisYear: { $sum: { $cond: ["$isThisYear", 1, 0] } },
-          completed: { $sum: { $cond: ["$isCompleted", 1, 0] } },
-          pending: { $sum: { $cond: ["$isCompleted", 0, 1] } },
-          selected: { $sum: { $cond: ["$isSelected", 1, 0] } },
+      ]),
+      Interview.aggregate([
+        { $match: targetMatch },
+        {
+          $group: {
+            _id: { $ifNull: ["$jobId", "$internshipId"] },
+            pending: {
+              $sum: { $cond: [{ $in: ["$status", ["UPCOMING", "RESCHEDULED"]] }, 1, 0] },
+            },
+            completed: {
+              $sum: { $cond: [{ $eq: ["$status", "COMPLETED"] }, 1, 0] },
+            },
+          },
         },
-      },
+      ]),
     ]);
 
     appAggregates.forEach((agg) => {
@@ -221,9 +234,16 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
           today: agg.today || 0,
           thisMonth: agg.thisMonth || 0,
           thisYear: agg.thisYear || 0,
-          completed: agg.completed || 0,
-          pending: agg.pending || 0,
           selected: agg.selected || 0,
+        });
+      }
+    });
+
+    interviewAggregates.forEach((agg) => {
+      if (agg._id) {
+        interviewMetricsMap.set(agg._id.toString(), {
+          pending: agg.pending || 0,
+          completed: agg.completed || 0,
         });
       }
     });
@@ -247,6 +267,9 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
         today: 0,
         thisMonth: 0,
         thisYear: 0,
+        selected: 0,
+      };
+      const interviewMetrics = interviewMetricsMap.get(itemIdStr) || {
         completed: 0,
         pending: 0,
       };
@@ -265,8 +288,8 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
         jobStatus: item.status || "Active",
         openings: item.openings || 1,
         applicationsReceived: metrics.total,
-        interviewCompleted: metrics.completed,
-        pendingInterview: metrics.pending,
+        interviewCompleted: interviewMetrics.completed,
+        pendingInterview: interviewMetrics.pending,
         candidatesSelected: metrics.selected || 0,
         salary: item.salary || "",
         stipend: item.stipend || "",
@@ -363,7 +386,7 @@ export const createManagedHrAccount = async (data = {}) => {
   // regardless of isModified() state (e.g. when re-saving an existing user).
   const hashedPassword = await bcrypt.hash(plainPassword, 12);
 
-  // Find or create user — write the pre-hashed password directly via native
+  // Find or create user Ã¢â‚¬â€ write the pre-hashed password directly via native
   // MongoDB driver to avoid any Mongoose validator / hook interference.
   let user = await User.findOne({ email: normalizedEmail });
 
@@ -555,7 +578,7 @@ export const updateManagedHrAccount = async (recruiterId, data = {}) => {
     }
   }
 
-  // Update password if provided — pre-hash via bcrypt to guarantee a proper
+  // Update password if provided Ã¢â‚¬â€ pre-hash via bcrypt to guarantee a proper
   // 60-char hash stored in MongoDB, bypassing Mongoose pre-save hook issues.
   if (data.password && String(data.password).trim().length >= 6) {
     const plain = String(data.password).trim();
@@ -747,15 +770,38 @@ export const findManagedHrActivity = async () => {
 
   if (!jobIds.length && !internshipIds.length) return [];
 
-  const applications = await Application.find({
+  const opportunityMatch = {
     $or: [
-      { jobId: { $in: jobIds } },
-      { internshipId: { $in: internshipIds } },
+      ...(jobIds.length ? [{ jobId: { $in: jobIds } }] : []),
+      ...(internshipIds.length ? [{ internshipId: { $in: internshipIds } }] : []),
     ],
-  })
-    .populate("candidateId", "email firstName lastName")
-    .sort({ createdAt: -1 })
-    .lean();
+  };
+
+  const [applications, interviews] = await Promise.all([
+    Application.find(opportunityMatch)
+      .populate("candidateId", "email firstName lastName")
+      .sort({ createdAt: -1 })
+      .lean(),
+    Interview.find(opportunityMatch)
+      .select("jobId internshipId candidateId applicationId status")
+      .lean(),
+  ]);
+
+  const interviewStatusMap = new Map();
+  interviews.forEach((iv) => {
+    const oppId = (iv.jobId || iv.internshipId)?.toString();
+    const candId = iv.candidateId?.toString();
+    const appId = iv.applicationId?.toString();
+    const mapped = ["UPCOMING", "RESCHEDULED"].includes(iv.status)
+      ? "Pending"
+      : iv.status === "COMPLETED"
+      ? "Completed"
+      : null;
+    if (mapped) {
+      if (appId) interviewStatusMap.set(appId, mapped);
+      if (oppId && candId) interviewStatusMap.set(`${oppId}:${candId}`, mapped);
+    }
+  });
 
   return applications.map((app, idx) => {
     const jobInfo = app.jobId
@@ -770,7 +816,12 @@ export const findManagedHrActivity = async () => {
       candidate.email?.split("@")[0] ||
       `Student-${app._id.toString().slice(-4)}`;
 
-    const isCompleted = ["INTERVIEW_SCHEDULED", "SELECTED", "ACCEPTED", "JOINED"].includes(app.status);
+    const oppId = (app.jobId || app.internshipId)?.toString();
+    const candId = (app.candidateId?._id || app.candidateId)?.toString();
+    const resolvedInterviewStatus =
+      interviewStatusMap.get(app._id.toString()) ||
+      (oppId && candId ? interviewStatusMap.get(`${oppId}:${candId}`) : null) ||
+      "Not Scheduled";
 
     return {
       id: app._id.toString(),
@@ -781,11 +832,11 @@ export const findManagedHrActivity = async () => {
       category: jobInfo?.category || (app.applicationType === "JOB" ? "Fresher jobs" : "Internships"),
       assignedHr: jobInfo?.hrName || "HR Recruiter",
       payment: 299,
-      formattedPayment: "₹299",
+      formattedPayment: "Ã¢â€šÂ¹299",
       dateTime: app.createdAt ? new Date(app.createdAt).toISOString().replace("T", " ").slice(0, 16) : "",
       upiId: candidate.email ? `${candidate.email.split("@")[0]}@upi` : `user${idx + 1}@upi`,
       paymentMethod: "UPI",
-      interviewStatus: isCompleted ? "Completed" : "Pending",
+      interviewStatus: resolvedInterviewStatus,
     };
   });
 };
