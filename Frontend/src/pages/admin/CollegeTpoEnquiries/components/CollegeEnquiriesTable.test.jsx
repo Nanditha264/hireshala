@@ -63,6 +63,17 @@ test("changing status dropdown calls onStatusFilterChange", () => {
   expect(props.onStatusFilterChange).toHaveBeenCalledWith("Contacted");
 });
 
+test("renders requirement and state options provided by the enquiries", () => {
+  const props = makeProps({
+    requirements: ["Career Program"],
+    states: ["Madhya Pradesh"],
+  });
+  render(<CollegeEnquiriesTable {...props} />);
+
+  expect(screen.getByRole("option", { name: "Career Program" })).toBeInTheDocument();
+  expect(screen.getByRole("option", { name: "Madhya Pradesh" })).toBeInTheDocument();
+});
+
 test("renders every status badge, including unknown status", () => {
   const rows = [
     makeRow(1, "New"),
