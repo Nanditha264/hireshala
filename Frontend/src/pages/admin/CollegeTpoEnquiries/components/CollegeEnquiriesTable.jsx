@@ -8,13 +8,6 @@ import {
 import { formatSubmittedDate } from "../utils/enquiryDateUtils";
 
 const STATUS_OPTIONS = ["New", "In Progress", "Contacted"];
-const REQUIREMENT_OPTIONS = [
-  "Campus Placement",
-  "Internship",
-  "Career Program",
-  "Industry Workshop",
-  "Other",
-];
 
 export default function CollegeEnquiriesTable({
   enquiries = [],
@@ -32,6 +25,7 @@ export default function CollegeEnquiriesTable({
   stateFilter,
   onStateFilterChange,
   states = [],
+  requirements = [],
   onViewDetails,
   onExportCSV,
 }) {
@@ -119,7 +113,7 @@ export default function CollegeEnquiriesTable({
             onChange={onRequirementFilterChange}
             placeholder="All requirements"
             placeholderValue="All"
-            options={REQUIREMENT_OPTIONS}
+            options={requirements}
           />
 
           {/* States Dropdown */}

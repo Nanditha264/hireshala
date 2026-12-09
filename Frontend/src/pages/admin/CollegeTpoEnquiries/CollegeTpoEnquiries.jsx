@@ -8,10 +8,38 @@ import CollegeStatsCards from "./components/CollegeStatsCards";
 import CollegeEnquiriesTable from "./components/CollegeEnquiriesTable";
 import CollegeDetailModal from "./components/CollegeDetailModal";
 import CollegeEnquiryModal from "../../../services/admin/CollegeEnquiryModal";
-import {getAllCollegeEnquiries} from "../../../services/college/collegeEnquiry";
+import {
+  getAllCollegeEnquiries,
+  updateCollegeEnquiry,
+} from "../../../services/college/collegeEnquiry";
+
+const ENQUIRY_STATUS_LABELS = {
+  NEW: "New",
+  IN_PROGRESS: "In Progress",
+  CONTACTED: "Contacted",
+  COMPLETED: "Completed",
+  CLOSED: "Closed",
+};
+
+const ENQUIRY_STATUS_VALUES = {
+  New: "NEW",
+  "In Progress": "IN_PROGRESS",
+  Contacted: "CONTACTED",
+};
+
+const normalizeEnquiryStatus = (status) => {
+  const statusKey = String(status ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+  return ENQUIRY_STATUS_LABELS[statusKey] ?? status;
+};
+
 const normalizeCollegeEnquiry = (item) => ({
   ...item,
   id: item.id ?? item._id,
+  status: normalizeEnquiryStatus(item.status),
+  notes: item.internalNotes ?? item.notes ?? "",
 
   // Contact numbers
   collegeContact:
@@ -111,14 +139,24 @@ export default function CollegeEnquiries() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
-  // State options
-  const [statesList] = useState([
-    "Madhya Pradesh",
-    "Maharashtra",
-    "Delhi",
-    "Karnataka",
-    "Uttar Pradesh",
-  ]);
+  const statesList = useMemo(
+    () =>
+      [...new Set(enquiries.map((item) => String(item.state ?? "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b)),
+    [enquiries]
+  );
+  const requirementsList = useMemo(
+    () =>
+      [
+        ...new Set(
+          enquiries
+            .flatMap((item) => item.requirements)
+            .map((requirement) => String(requirement ?? "").trim())
+            .filter(Boolean)
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [enquiries]
+  );
 
   // Modals state
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
@@ -186,14 +224,30 @@ export default function CollegeEnquiries() {
     setSelectedEnquiry(null);
   }, []);
 
-  const handleUpdateStatus = useCallback((id, newStatus, newNotes) => {
+  const handleUpdateStatus = useCallback(async (id, newStatus, newNotes) => {
+    const status = ENQUIRY_STATUS_VALUES[newStatus];
+    if (!status) {
+      throw new Error(`Unsupported enquiry status: ${newStatus}`);
+    }
+
+    const payload = { status };
+    if (newNotes !== undefined) {
+      payload.internalNotes = newNotes;
+    }
+
+    const response = await updateCollegeEnquiry(id, payload);
+    const updatedEnquiry = response?.data?.enquiry;
+    if (!updatedEnquiry?.status) {
+      throw new Error("The server did not return the updated enquiry.");
+    }
+
     setEnquiries((prev) =>
       prev.map((item) =>
         item.id === id
           ? {
             ...item,
-            status: newStatus,
-            notes: newNotes !== undefined ? newNotes : item.notes,
+            status: normalizeEnquiryStatus(updatedEnquiry.status),
+            notes: updatedEnquiry.internalNotes ?? item.notes,
           }
           : item
       )
@@ -315,6 +369,7 @@ const handleRowsPerPageChange = useCallback((newSize) => {
         stateFilter={stateFilter}
         onStateFilterChange={handleStateFilterChange}
         states={statesList}
+        requirements={requirementsList}
         onViewDetails={handleOpenDetailModal}
         onExportCSV={handleExportCSV}
       />
