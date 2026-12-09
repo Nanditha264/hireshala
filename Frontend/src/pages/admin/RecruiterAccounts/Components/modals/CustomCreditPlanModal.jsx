@@ -6,6 +6,8 @@ export default function CustomCreditPlanModal({
   customPlanForm,
   setCustomPlanForm,
   onSave,
+  isSaving = false,
+  errorMessage = "",
 }) {
   if (!isOpen) return null;
 
@@ -30,6 +32,14 @@ export default function CustomCreditPlanModal({
 
         {/* Form */}
         <form onSubmit={onSave} className="p-5 space-y-3">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="px-3 py-2 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg"
+            >
+              {errorMessage}
+            </div>
+          )}
           {/* Row 1: Monthly Job Post Limit & Applications Per Job */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -141,15 +151,17 @@ export default function CustomCreditPlanModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-normal text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
+              disabled={isSaving}
+              className="px-4 py-2 text-xs font-normal text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4.5 py-2 text-xs font-medium text-white bg-[#0066FF] hover:bg-blue-600 rounded-lg transition-colors cursor-pointer"
+              disabled={isSaving}
+              className="px-4.5 py-2 text-xs font-medium text-white bg-[#0066FF] hover:bg-blue-600 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             >
-              Save Custom Plan
+              {isSaving ? "Saving..." : "Save Custom Plan"}
             </button>
           </div>
         </form>

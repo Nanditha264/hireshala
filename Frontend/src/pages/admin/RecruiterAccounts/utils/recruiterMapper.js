@@ -127,15 +127,25 @@ export const mergeRecruiterDetails = (recruiter, details) => {
     location && typeof location === "object"
       ? [location.city, location.state].filter(Boolean).join(", ")
       : location || "";
+  const nextPlan = details.plan || recruiter.plan || null;
 
   return {
     ...recruiter,
+    ...(nextPlan ? { plan: nextPlan } : {}),
     industry: details.industry || recruiter.industry || "",
     companySize: details.companySize || recruiter.companySize || "",
     website: details.website || recruiter.website || "",
     websiteUrl: details.website || recruiter.websiteUrl || "",
     location: locationText || recruiter.location || "",
     workLocation: locationText || recruiter.workLocation || "",
+  };
+};
+
+export const mergeRecruiterPlan = (recruiter, plan) => {
+  if (!recruiter || !plan) return recruiter;
+  return {
+    ...recruiter,
+    plan,
   };
 };
 
@@ -146,10 +156,18 @@ export const mergeRecruiterDetails = (recruiter, details) => {
  */
 export const mergeRecruiterOverview = (recruiter, overview) => {
   if (!overview) return recruiter;
-  const { profile = {}, company = {}, stats = null, hiredCandidates = [] } = overview;
+  const {
+    profile = {},
+    company = {},
+    stats = null,
+    hiredCandidates = [],
+    plan = null,
+  } = overview;
+  const nextPlan = plan || recruiter.plan || null;
 
   return {
     ...recruiter,
+    ...(nextPlan ? { plan: nextPlan } : {}),
     firstName: profile.firstName || "",
     lastName: profile.lastName || "",
     designation: profile.designation || "",
