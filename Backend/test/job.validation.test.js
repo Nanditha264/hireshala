@@ -244,3 +244,38 @@ test("public job queries exclude expired deadlines without losing location filte
     Job.find = originalFind;
   }
 });
+
+test("public job query validation and repository support isManaged and postedByType", async () => {
+  const parsed = publicJobQuerySchema.safeParse({
+    isManaged: "true",
+    postedByType: "managed_by_hireshala",
+  });
+  assert.equal(parsed.success, true);
+  assert.equal(parsed.data.isManaged, true);
+  assert.equal(parsed.data.postedByType, "MANAGED_BY_HIRESHALA");
+
+  const originalFind = Job.find;
+  let capturedQuery;
+  const query = {
+    sort() { return this; },
+    skip() { return this; },
+    limit() { return this; },
+    select() { return this; },
+    populate() { return this; },
+    lean: async () => [],
+  };
+  Job.find = (filter) => {
+    capturedQuery = filter;
+    return query;
+  };
+  try {
+    await findPublicJobs({ page: 1, limit: 10, isManaged: true });
+    assert.ok(
+      capturedQuery.$and.some(
+        (cond) => Array.isArray(cond.$or) && cond.$or.some((branch) => branch.isManaged === true),
+      ),
+    );
+  } finally {
+    Job.find = originalFind;
+  }
+});
