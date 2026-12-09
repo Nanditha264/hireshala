@@ -1,4 +1,7 @@
-import Internship, { INTERNSHIP_STATUS } from "../models/internship.model.js";
+import Internship, {
+  INTERNSHIP_STATUS,
+  INTERNSHIP_POSTED_BY_TYPES,
+} from "../models/internship.model.js";
 import SavedInternship from "../models/saved-internship.model.js";
 import InternshipReport from "../models/internship-report.model.js";
 import InternshipEvent from "../models/internship-event.model.js";
@@ -8,6 +11,7 @@ import mongoose from "mongoose";
 import Application from "../../application/models/application.model.js";
 import { escapeRegex, decodeCursor } from "../utils/internship.utils.js";
 import logger from "../../../config/logger.config.js";
+import { buildManagedOpportunityCondition } from "../../../utils/managedOpportunity.util.js";
 
 /* -------------------------------------------------------------------------- */
 /*                               Select Fields                                */
@@ -81,6 +85,8 @@ export const buildPublicInternshipQuery = async ({
   minStipend,
   duration,
   featured,
+  isManaged,
+  postedByType,
 } = {}) => {
   const query = {
     isActive: true,
@@ -119,6 +125,16 @@ export const buildPublicInternshipQuery = async ({
     query.isFeatured = true;
   } else if (featured === false) {
     query.isFeatured = { $ne: true };
+  }
+
+  const managedCondition = buildManagedOpportunityCondition({
+    isManaged,
+    postedByType,
+    managedValue: INTERNSHIP_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA,
+    directValue: INTERNSHIP_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
+  });
+  if (managedCondition) {
+    query.$and = [...(query.$and || []), managedCondition];
   }
 
   return query;
@@ -196,6 +212,8 @@ export const getAllPublicInternships = async ({
   minStipend,
   duration,
   featured,
+  isManaged,
+  postedByType,
   sort = "newest",
   cursor,
 } = {}) => {
@@ -208,6 +226,8 @@ export const getAllPublicInternships = async ({
     minStipend,
     duration,
     featured,
+    isManaged,
+    postedByType,
   });
 
   // Cursor paging (newest first): continue after the last item of the previous
@@ -248,6 +268,8 @@ export const getPublicInternshipsCount = async ({
   minStipend,
   duration,
   featured,
+  isManaged,
+  postedByType,
 } = {}) => {
   const query = await buildPublicInternshipQuery({
     search,
@@ -258,6 +280,8 @@ export const getPublicInternshipsCount = async ({
     minStipend,
     duration,
     featured,
+    isManaged,
+    postedByType,
   });
 
   return await Internship.countDocuments(query);

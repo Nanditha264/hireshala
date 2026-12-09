@@ -25,6 +25,28 @@ export const normalizeEnum = (value) => {
   return value;
 };
 
+/** Parse string/boolean query parameters ("true"/"false"/"") into an optional boolean. */
+export const optionalBooleanSchema = () =>
+  z.preprocess((value) => {
+    if (typeof value === "string") {
+      const lower = value.trim().toLowerCase();
+      if (lower === "true") return true;
+      if (lower === "false") return false;
+      if (lower === "") return undefined;
+    }
+    return value;
+  }, z.boolean().optional());
+
+/** Parse an optional uppercase enum query parameter, treating "" and "ALL" as omitted. */
+export const optionalAllableEnumSchema = (values) =>
+  z.preprocess((value) => {
+    if (typeof value === "string") {
+      const upper = value.trim().toUpperCase();
+      return upper === "" || upper === "ALL" ? undefined : upper;
+    }
+    return value;
+  }, z.enum(values).optional());
+
 export const objectIdSchema = z.string().refine((value) => mongoose.Types.ObjectId.isValid(value), {
   message: "Invalid ObjectId",
 });
