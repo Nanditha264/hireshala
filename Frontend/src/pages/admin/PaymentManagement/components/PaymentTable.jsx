@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { RotateCcw, Calendar as CalendarIcon, AlertCircle } from "lucide-react";
+import { Calendar as CalendarIcon, AlertCircle } from "lucide-react";
 import PaymentDetailModal from "./PaymentDetailModal";
 import {
   ViewButton,
@@ -178,26 +178,6 @@ const PaymentTable = ({
     setCurrentPage(1);
   };
 
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() !== "" ||
-    selectedService !== "All" ||
-    dateRangePreset !== "All Time" ||
-    paymentStatus !== "All Payments" ||
-    fromDate !== "" ||
-    toDate !== ""
-  );
-
-  const handleReset = () => {
-    setSelectedService("All");
-    setDateRangePreset("All Time");
-    setPaymentStatus("All Payments");
-    setFromDate("");
-    setToDate("");
-    setSearchQuery("");
-    setDebouncedSearch("");
-    setPageState({ service: "All", page: 1 });
-  };
-
   const handleExport = async () => {
     if (!totalEntries || isExporting) return;
     setIsExporting(true);
@@ -362,7 +342,7 @@ const PaymentTable = ({
 
         {/* Filters Toolbar */}
         <div className="p-3 sm:p-4 bg-slate-50/50 border-b border-slate-100">
-          <div className="flex flex-wrap lg:flex-nowrap items-end gap-2.5">
+          <div className="flex flex-wrap items-end gap-2.5">
             <div className="flex-1 min-w-[200px]">
               <span className="block text-[10px] font-normal text-slate-400 mb-1">
                 Search Transactions
@@ -451,26 +431,7 @@ const PaymentTable = ({
               }}
             />
 
-            <div className="shrink-0">
-              <button
-                type="button"
-                onClick={handleReset}
-                title="Reset all filters"
-                disabled={!hasActiveFilters}
-                className={`h-9 px-3 rounded-lg text-xs font-normal flex items-center justify-center gap-1.5 transition-all shadow-2xs ${
-                  hasActiveFilters
-                    ? "bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 hover:border-slate-300 cursor-pointer"
-                    : "bg-white text-slate-400 border border-slate-200 opacity-50 cursor-not-allowed"
-                }`}
-              >
-                <RotateCcw
-                  className={`w-3.5 h-3.5 ${hasActiveFilters ? "text-slate-500" : "text-slate-400"}`}
-                />
-                <span>Reset Filters</span>
-              </button>
-            </div>
-
-            <div className="shrink-0">
+            <div className="shrink-0 ml-auto">
               <ExportButton
                 onClick={handleExport}
                 label={isExporting ? "Exporting..." : "Export CSV"}
