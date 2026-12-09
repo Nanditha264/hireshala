@@ -35,7 +35,13 @@ vi.mock("../pages/Candidate/Premium/PremiumInternshipProgram/components/FaqSecti
 import CorporateLaunchpad from "../pages/Candidate/Premium/CorporateLaunchpad/CorporateLaunchpad";
 import StudentInternshipProgram from "../pages/Candidate/Premium/PremiumInternshipProgram/StudentInternshipProgram";
 
-const corp = { name: "Launchpad", isActive: true, disabledDescription: "Paused" };
+const corp = {
+  name: "Launchpad",
+  price: 120000,
+  registrationCharge: 1000,
+  isActive: true,
+  disabledDescription: "Paused",
+};
 const intern = { name: "Internship", isActive: true, disabledDescription: "Closed" };
 
 describe("CorporateLaunchpad page", () => {
@@ -64,6 +70,18 @@ describe("CorporateLaunchpad page", () => {
     render(<CorporateLaunchpad />);
     fireEvent.click(screen.getByRole("button", { name: "hero apply" }));
     expect(screen.getByTestId("disabled-modal")).toHaveTextContent("Paused");
+  });
+
+  it("shows a notice instead of registration when pricing is missing", () => {
+    hookMock.mockReturnValue({
+      corporateLaunchpad: { ...corp, price: 0, registrationCharge: 0 },
+    });
+    render(<CorporateLaunchpad />);
+    fireEvent.click(screen.getByRole("button", { name: "hero apply" }));
+    expect(screen.getByTestId("disabled-modal")).toHaveTextContent(
+      /pricing is not available/i
+    );
+    expect(screen.queryByText("Registration Modal")).not.toBeInTheDocument();
   });
 });
 

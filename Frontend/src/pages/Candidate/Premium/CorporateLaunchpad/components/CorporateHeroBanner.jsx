@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { formatRupees, readLaunchpadPricing } from "../utils/launchpadPricing";
 
 export default function CorporateHeroBanner({
   onQuestion,
@@ -6,17 +7,18 @@ export default function CorporateHeroBanner({
   programData,
   isRegistered = false,
 }) {
-  const totalAmount = programData?.price ?? 120000;
-  const registrationCharge = programData?.registrationCharge ?? 1000;
-  const remainingFee = Math.max(0, totalAmount - registrationCharge);
+  const pricing = readLaunchpadPricing(programData);
+  const { isConfigured, programFee, registrationCharge, amount, remainingFee } = pricing;
   const programDuration = programData?.programDuration ?? 12;
   const candidateWaitlist = programData?.candidateWaitlist ?? 500;
   const programName = programData?.name || "Corporate Launchpad";
   const isAvailable = programData ? programData.isActive !== false : true;
+  const canRegister = isAvailable && isConfigured;
 
-  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
-  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
+  const formattedTotal = isConfigured ? formatRupees(programFee) : "—";
+  const formattedReg = isConfigured ? formatRupees(registrationCharge) : "—";
+  const formattedAmount = isConfigured ? formatRupees(amount) : "—";
+  const formattedRemaining = isConfigured ? formatRupees(remainingFee) : "—";
 
   return (
     <div className="w-full">
@@ -95,7 +97,7 @@ export default function CorporateHeroBanner({
                   onClick={onApply}
                   className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-[#0052CC] font-bold text-sm sm:text-base px-6 sm:px-7 rounded-full shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
                 >
-                  <span>{isAvailable ? "Register Now" : "View Notice"}</span>
+                  <span>{canRegister ? "Register Now" : "View Notice"}</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
                 </button>
               )}
@@ -130,46 +132,58 @@ export default function CorporateHeroBanner({
             {/* Divider */}
             <div className="border-t border-slate-100 my-4" />
 
-            {/* Checklist items */}
-            <div className="space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
-              <div className="flex items-center gap-2.5">
-                <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                </span>
-                <span>Register first for {formattedReg}</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                </span>
-                <span>{formattedReg} deducted from the total fee</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
-                  <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                </span>
-                <span>Remaining program fee: {formattedRemaining}</span>
-              </div>
-            </div>
+            {isConfigured ? (
+              <>
+                {/* Checklist items */}
+                <div className="space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span>Register first for {formattedAmount}</span>
+                  </div>
+                  {registrationCharge > 0 && (
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                      <span>{formattedReg} deducted from the total fee</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                      <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                    <span>Remaining program fee: {formattedRemaining}</span>
+                  </div>
+                </div>
 
-            {/* Start Your Registration Inner Card */}
-            <div className="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/60 p-3.5 sm:p-4">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                START YOUR REGISTRATION
-              </span>
-              <div className="mt-1 font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
-                {formattedReg}
+                {/* Start Your Registration Inner Card */}
+                <div className="mt-4 rounded-xl bg-[#F8FAFC] border border-slate-200/60 p-3.5 sm:p-4">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                    START YOUR REGISTRATION
+                  </span>
+                  <div className="mt-1 font-bold text-xl sm:text-2xl text-slate-900 tracking-tight">
+                    {formattedAmount}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-500 font-normal">
+                    {registrationCharge > 0
+                      ? `Registration charge: ${formattedReg} · Adjusted against the total program fee`
+                      : "Full program fee payable at registration"}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800 leading-relaxed font-medium">
+                Pricing is not available right now. Please check back later or contact the admissions team.
               </div>
-              <p className="mt-0.5 text-[11px] text-slate-500 font-normal">
-                Paid first · Adjusted against the total program fee
-              </p>
-            </div>
+            )}
 
             {/* Begin Registration Button (hidden once the candidate has registered) */}
             {!isRegistered && (
@@ -178,7 +192,7 @@ export default function CorporateHeroBanner({
                 onClick={onApply}
                 className="mt-4 sm:mt-5 w-full h-11 sm:h-12 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-sm sm:text-base px-6 rounded-2xl shadow-[0_8px_20px_rgba(0,82,204,0.25)] hover:shadow-[0_10px_25px_rgba(0,82,204,0.35)] transition-all cursor-pointer"
               >
-                <span>{isAvailable ? "Begin Registration" : "View Registration Notice"}</span>
+                <span>{canRegister ? "Begin Registration" : "View Registration Notice"}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </button>
             )}

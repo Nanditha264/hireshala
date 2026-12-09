@@ -1,33 +1,56 @@
 import { ArrowRight } from "lucide-react";
+import { formatRupees, readLaunchpadPricing } from "../utils/launchpadPricing";
 
 export default function ProgramInvestment({ onEnroll, onAsk, programData, isRegistered = false }) {
-  const totalAmount = programData?.price ?? 120000;
-  const registrationCharge = programData?.registrationCharge ?? 1000;
-  const remainingFee = Math.max(0, totalAmount - registrationCharge);
+  const pricing = readLaunchpadPricing(programData);
+  const { isConfigured, programFee, registrationCharge, amount, remainingFee } = pricing;
   const deploymentCommitment = programData?.deploymentCommitment ?? 60;
   const isAvailable = programData ? programData.isActive !== false : true;
+  const canRegister = isAvailable && isConfigured;
 
-  const formattedTotal = `₹${Number(totalAmount).toLocaleString("en-IN")}`;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
-  const formattedRemaining = `₹${Number(remainingFee).toLocaleString("en-IN")}`;
+  const formattedTotal = isConfigured ? formatRupees(programFee) : "—";
+  const formattedReg = isConfigured ? formatRupees(registrationCharge) : "—";
+  const formattedAmount = isConfigured ? formatRupees(amount) : "—";
+  const formattedRemaining = isConfigured ? formatRupees(remainingFee) : "—";
 
-  const steps = [
-    {
-      num: "1",
-      title: `Pay ${formattedReg} to register`,
-      desc: "This starts your registration process under the published terms.",
-    },
-    {
-      num: "2",
-      title: `${formattedRemaining} remaining`,
-      desc: `The ${formattedReg} registration fee is deducted from the ${formattedTotal} total program fee.`,
-    },
-    {
-      num: "3",
-      title: "Review payment terms before proceeding",
-      desc: "The timing of the remaining fee, refund process and eligibility must be provided in writing before payment.",
-    },
-  ];
+  const steps = isConfigured
+    ? [
+        {
+          num: "1",
+          title: `Pay ${formattedAmount} to register`,
+          desc: "This starts your registration process under the published terms.",
+        },
+        {
+          num: "2",
+          title: `${formattedRemaining} remaining`,
+          desc:
+            registrationCharge > 0
+              ? `The ${formattedReg} registration fee is deducted from the ${formattedTotal} total program fee.`
+              : `The full ${formattedTotal} program fee is payable at registration.`,
+        },
+        {
+          num: "3",
+          title: "Review payment terms before proceeding",
+          desc: "The timing of the remaining fee, refund process and eligibility must be provided in writing before payment.",
+        },
+      ]
+    : [
+        {
+          num: "1",
+          title: "Registration fee",
+          desc: "The amount payable at registration will be shown as soon as the admin publishes the pricing.",
+        },
+        {
+          num: "2",
+          title: "Total program fee",
+          desc: "The full fee and any remaining balance will be shown before payment.",
+        },
+        {
+          num: "3",
+          title: "Review payment terms before proceeding",
+          desc: "The timing of the remaining fee, refund process and eligibility must be provided in writing before payment.",
+        },
+      ];
 
   return (
     <div className="w-full">
@@ -74,31 +97,41 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData, isRegi
               Your Fee Summary
             </h3>
 
-            <div className="mt-4 space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
-              <div className="flex items-center justify-between">
-                <span>Total program fee</span>
-                <span className="font-bold text-slate-900">{formattedTotal}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Pay at registration</span>
-                <span className="font-bold text-slate-900">{formattedReg}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Registration fee adjustment</span>
-                <span className="font-bold text-emerald-700">− {formattedReg}</span>
-              </div>
-            </div>
+            {isConfigured ? (
+              <>
+                <div className="mt-4 space-y-2.5 text-xs sm:text-[13px] text-slate-600 font-normal">
+                  <div className="flex items-center justify-between">
+                    <span>Total program fee</span>
+                    <span className="font-bold text-slate-900">{formattedTotal}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Pay at registration</span>
+                    <span className="font-bold text-slate-900">{formattedAmount}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span>Registration fee adjustment</span>
+                    <span className="font-bold text-emerald-700">
+                      {registrationCharge > 0 ? `− ${formattedReg}` : "—"}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="border-t border-slate-200/80 my-4" />
+                <div className="border-t border-slate-200/80 my-4" />
 
-            <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-50 to-slate-50 px-4 py-3 ring-1 ring-inset ring-blue-100">
-              <span className="font-bold text-xs sm:text-sm text-slate-900">
-                Remaining fee
-              </span>
-              <span className="font-bold text-xl sm:text-2xl text-[#0B2E7A] tracking-tight tabular-nums">
-                {formattedRemaining}
-              </span>
-            </div>
+                <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-50 to-slate-50 px-4 py-3 ring-1 ring-inset ring-blue-100">
+                  <span className="font-bold text-xs sm:text-sm text-slate-900">
+                    Remaining fee
+                  </span>
+                  <span className="font-bold text-xl sm:text-2xl text-[#0B2E7A] tracking-tight tabular-nums">
+                    {formattedRemaining}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-800 leading-relaxed font-medium">
+                Pricing is not available right now. Please check back later or contact the admissions team.
+              </div>
+            )}
 
             {/* Refund Commitment Note */}
             <div className="mt-4 rounded-lg bg-emerald-50/60 border border-emerald-200/70 border-l-[3px] border-l-emerald-500 p-3 text-[11px] text-slate-600 leading-relaxed font-normal">
@@ -113,7 +146,7 @@ export default function ProgramInvestment({ onEnroll, onAsk, programData, isRegi
                   onClick={onEnroll}
                   className="w-full h-10 sm:h-11 inline-flex items-center justify-center gap-2 bg-[#0052CC] hover:bg-[#0041a8] active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-5 rounded-xl shadow-[0_4px_12px_rgba(0,82,204,0.2)] hover:shadow-[0_6px_16px_rgba(0,82,204,0.3)] transition-all cursor-pointer"
                 >
-                  <span>{isAvailable ? `Register for ${formattedReg}` : "View Notice"}</span>
+                  <span>{canRegister ? `Register for ${formattedAmount}` : "View Notice"}</span>
                   <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                 </button>
               )}

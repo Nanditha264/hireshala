@@ -8,8 +8,13 @@ import { useCandidateProfile } from "../../../../../hooks/useCandidateProfile";
 import { loadRazorpay, dismissRazorpayCheckout, shouldUseApprovalBypass } from "../../../../../utils/helper/loadRazorpay";
 import {
   createCareerLaunchpadOrder,
+  getCareerLaunchpadQuote,
   verifyCareerLaunchpadPayment,
 } from "../../../../../services/student/corporateLaunchpadPayment.service";
+import {
+  formatRupees,
+  mergeLaunchpadQuote,
+} from "../utils/launchpadPricing";
 
 // Used only when the admin has not set a candidate type yet.
 const DEFAULT_CANDIDATE_TYPES = ["Student", "Fresher", "Experienced"];
@@ -61,6 +66,17 @@ const isValidEmail = (value) => {
   );
 };
 
+const isPricingError = (error) => {
+  const status = error?.response?.status;
+  const code = error?.response?.data?.code;
+  return (
+    status === 503 ||
+    code === "PRICING_NOT_CONFIGURED" ||
+    code === "PRICING_UNAVAILABLE" ||
+    code === "PRICING_INVALID"
+  );
+};
+
 export default function CorporateRegistrationModal({ isOpen, onClose, programData }) {
   const navigate = useNavigate();
   const { profile, isLoading: isProfileLoading } = useCandidateProfile({
@@ -69,18 +85,18 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
   const [activeOrder, setActiveOrder] = useState(null);
+  const [quote, setQuote] = useState(null);
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  const [loadingQuote, setLoadingQuote] = useState(false);
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
 
-  const price = programData?.price != null ? Number(programData.price) : 120000;
-  const regFee = programData?.registrationCharge != null ? Number(programData.registrationCharge) : 1000;
-  
-    // Only the registration charge is payable now; it is adjusted against the program fee
-  const totalAmount = regFee;
-  const remainingFee = Math.max(0, price - regFee);
+  const pricing = mergeLaunchpadQuote(quote, programData);
+  const isPricingReady = pricing.isConfigured && pricing.amount > 0;
 
-  const formattedTotal = `₹${totalAmount.toLocaleString("en-IN")}`;
-  const formattedPrice = `₹${price.toLocaleString("en-IN")}`;
-  const formattedReg = `₹${regFee.toLocaleString("en-IN")}`;
-  const formattedRemaining = `₹${remainingFee.toLocaleString("en-IN")}`;
+  const formattedProgramFee = pricing.isConfigured ? formatRupees(pricing.programFee) : "—";
+  const formattedReg = pricing.isConfigured ? formatRupees(pricing.registrationCharge) : "—";
+  const formattedAmount = pricing.isConfigured ? formatRupees(pricing.amount) : "—";
+  const formattedRemaining = pricing.isConfigured ? formatRupees(pricing.remainingFee) : "—";
   const programName = programData?.name || "Corporate Launchpad";
   const profiles = useMemo(() => readProfiles(programData), [programData]);
   const candidateTypes = useMemo(
@@ -151,6 +167,44 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    let cancelled = false;
+
+    void Promise.resolve()
+      .then(async () => {
+        if (cancelled) return;
+        setActiveOrder(null);
+        setShowPaymentConfirm(false);
+        setQuote(null);
+        setQuoteFailed(false);
+        setLoadingQuote(true);
+
+        const response = await getCareerLaunchpadQuote();
+        if (cancelled) return;
+
+        const data = response?.data?.data;
+        if (data) {
+          setQuote(data);
+        } else {
+          setQuoteFailed(true);
+        }
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        console.error("Failed to fetch Corporate Launchpad quote:", error);
+        setQuoteFailed(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingQuote(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, quoteAttempt]);
+
   if (!isOpen) return null;
 
   const handlePayment = async () => {
@@ -168,6 +222,17 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
         throw new Error(
           paymentResp?.data?.message || "Could not start the payment. Please try again."
         );
+      }
+
+      const orderAmount = Number(order?.amount);
+      if (!Number.isFinite(orderAmount) || orderAmount <= 0) {
+        setIsSubmitting(false);
+        setQuote(null);
+        setQuoteFailed(true);
+        toast.error(
+          "The Corporate Launchpad payment amount is not available right now. Please try again later."
+        );
+        return;
       }
 
       setActiveOrder(order);
@@ -225,12 +290,29 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
     } catch (error) {
       console.error("Corporate Launchpad payment error:", error);
       setIsSubmitting(false);
+
+      if (isPricingError(error)) {
+        setQuote(null);
+        setQuoteFailed(true);
+        toast.error(
+          error?.response?.data?.message ||
+            "Corporate Launchpad pricing is not available right now. Please try again later."
+        );
+        return;
+      }
+
       setShowPaymentConfirm(true);
     }
   };
 
-    const handleProceed = () => {
+  const handleProceed = () => {
     if (!validateForm()) return;
+    if (!isPricingReady) {
+      toast.error(
+        "Corporate Launchpad pricing is not available right now. Please try again later."
+      );
+      return;
+    }
     void handlePayment();
   };
 
@@ -331,26 +413,55 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
           </button>
         </div>
 
-                {/* Fee strip */}
+        {/* Fee strip */}
         <div className="bg-blue-50/90 border-b border-blue-100 px-6 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-              REGISTRATION FEE (PAYABLE NOW)
+              PROGRAM FEE
             </p>
             <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
-              <span className="text-base sm:text-lg font-extrabold text-[#083D9B]">{formattedReg}</span>
+              <span className="text-base sm:text-lg font-extrabold text-[#083D9B]">
+                {formattedProgramFee}
+              </span>
               <span className="text-xs font-medium text-slate-600">
-                Adjusted against {formattedPrice} total program fee
+                Registration charge: {formattedReg}
+                {pricing.isConfigured && pricing.registrationCharge > 0
+                  ? ` · Adjusted against ${formattedProgramFee} total program fee`
+                  : ""}
               </span>
             </div>
           </div>
 
           <div className="text-left sm:text-right">
             <span className="inline-block px-3 py-1 rounded-full bg-white border border-blue-200 text-[11.5px] font-semibold text-slate-700">
-              Remaining Fee: {formattedRemaining} (Payable post-selection)
+              Payable now: {formattedAmount}
             </span>
+            <p className="mt-1 text-[11px] font-medium text-slate-500">
+              Remaining Fee: {formattedRemaining} (Payable post-selection)
+            </p>
           </div>
         </div>
+
+        {!isPricingReady && (
+          <div className="bg-amber-50 border-b border-amber-200 px-6 sm:px-8 py-3 text-xs text-amber-800 leading-relaxed font-medium">
+            {loadingQuote ? (
+              "Loading the latest Corporate Launchpad fee..."
+            ) : (
+              <>
+                {quoteFailed
+                  ? "We could not load the fee. "
+                  : "The fee is not available right now. "}
+                <button
+                  type="button"
+                  onClick={() => setQuoteAttempt((attempt) => attempt + 1)}
+                  className="font-semibold text-[#083D9B] underline cursor-pointer"
+                >
+                  Try again
+                </button>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Form */}
         <div className="px-6 sm:px-8 py-6 space-y-5 max-h-[55vh] overflow-y-auto">
@@ -495,9 +606,16 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
                 className="mt-0.5 w-4 h-4 rounded border-slate-300 accent-[#083D9B] cursor-pointer shrink-0"
               />
               <span className="text-xs text-slate-600 leading-relaxed">
-                I agree to the Corporate Launchpad <strong className="font-semibold text-slate-800">Terms &amp; Conditions</strong> and
-                understand that <strong className="font-semibold text-slate-800">{formattedReg}</strong> is an adjustable registration
-                charge towards the <strong className="font-semibold text-slate-800">{formattedPrice}</strong> total program fee.
+                I agree to the Corporate Launchpad <strong className="font-semibold text-slate-800">Terms &amp; Conditions</strong>
+                {isPricingReady ? (
+                  pricing.registrationCharge > 0 ? (
+                    <> and understand that <strong className="font-semibold text-slate-800">{formattedReg}</strong> is an adjustable registration charge towards the <strong className="font-semibold text-slate-800">{formattedProgramFee}</strong> total program fee.</>
+                  ) : (
+                    <> and understand that the full <strong className="font-semibold text-slate-800">{formattedAmount}</strong> program fee is payable at registration.</>
+                  )
+                ) : (
+                  <> and understand that the registration charge and total program fee will be shown before payment.</>
+                )}
               </span>
             </label>
             {errors.terms && <p className={errCls}>{errors.terms}</p>}
@@ -509,7 +627,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Due Today</p>
             <p className="text-sm sm:text-base font-extrabold text-slate-950">
-              Registration Charge: <span className="text-[#083D9B]">{formattedTotal}</span>
+              Amount payable: <span className="text-[#083D9B]">{formattedAmount}</span>
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -524,7 +642,7 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
             <button
               type="button"
               onClick={handleProceed}
-              disabled={isSubmitting}
+              disabled={isSubmitting || !isPricingReady}
               className="px-6 py-2.5 rounded-xl bg-[#083D9B] hover:bg-[#062f7a] text-white font-bold text-xs sm:text-sm shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer inline-flex items-center gap-2"
             >
               {isSubmitting ? (
@@ -532,8 +650,10 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
                   <Loader2 className="animate-spin" size={16} />
                   Processing Payment...
                 </>
+              ) : !isPricingReady ? (
+                loadingQuote ? "Checking Fee..." : "Pricing Unavailable"
               ) : (
-                <>Proceed to Pay {formattedTotal}</>
+                <>Proceed to Pay {formattedAmount}</>
               )}
             </button>
           </div>
@@ -545,7 +665,8 @@ export default function CorporateRegistrationModal({ isOpen, onClose, programDat
             setShowPaymentConfirm(false);
             setActiveOrder(null);
           }}
-          amount={totalAmount}
+          amount={pricing.amount}
+          formattedAmount={formattedAmount}
           title={programName}
           subtitle="HireShala Corporate Launchpad"
           onConfirmPayment={handleConfirmPaymentYes}
