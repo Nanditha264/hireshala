@@ -281,9 +281,12 @@ export const createInternshipService = async (
     await enforceManagedHiringHrAccess(recruiter, user.email);
 
     // Admin-managed recruiters (HireShala-managed portal) bypass the review
-    // queue — their internships go straight to PUBLISHED immediately.
+    // queue â€” their internships go straight to PUBLISHED immediately.
     const isAdminManaged = isManagedHiringRecruiter(recruiter, user.email);
 
+    const isStarterPlan =
+      String(internshipData.postingPlan || "").toUpperCase() === "PREMIUM" ||
+      String(internshipData.plan || "").toUpperCase() === "PREMIUM";
     const isPaid = Boolean(internshipData.isPaid);
     const resolvedStatus = await resolveInternshipStatus(
       internshipData,
