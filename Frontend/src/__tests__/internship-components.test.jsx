@@ -382,6 +382,7 @@ describe("EnrollmentModal", () => {
 
       choose("Cloud Engineering");
       fireEvent.change(screen.getByLabelText(/candidate type/i), { target: { value: "Fresher" } });
+      fireEvent.click(screen.getByRole("checkbox"));
       fireEvent.click(screen.getByRole("button", { name: /proceed to pay/i }));
 
       await waitFor(() => {
@@ -404,6 +405,8 @@ describe("EnrollmentModal", () => {
       onClose: vi.fn(),
       programData: paymentProgram,
     });
+
+    fireEvent.click(screen.getByRole("checkbox"));
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -437,6 +440,8 @@ describe("EnrollmentModal", () => {
       onClose: vi.fn(),
       programData: paymentProgram,
     });
+
+    fireEvent.click(screen.getByRole("checkbox"));
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -474,6 +479,8 @@ describe("EnrollmentModal", () => {
       onClose: vi.fn(),
       programData: paymentProgram,
     });
+
+    fireEvent.click(screen.getByRole("checkbox"));
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -519,6 +526,8 @@ describe("EnrollmentModal", () => {
       onClose,
       programData: paymentProgram,
     });
+
+    fireEvent.click(screen.getByRole("checkbox"));
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -584,6 +593,8 @@ describe("EnrollmentModal", () => {
       programData: paymentProgram,
     });
 
+    fireEvent.click(screen.getByRole("checkbox"));
+
     fireEvent.click(
       screen.getByRole("button", {
         name: /proceed to pay/i,
@@ -636,6 +647,7 @@ describe("EnrollmentModal", () => {
       name: /proceed to pay/i,
     });
 
+    fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.click(payButton);
 
     await waitFor(() => {
@@ -663,6 +675,29 @@ describe("EnrollmentModal", () => {
     });
 
     expect(openMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables Proceed to Pay until Terms & Conditions are accepted", () => {
+    renderEnrollmentModal({
+      isOpen: true,
+      onClose: vi.fn(),
+      programData: paymentProgram,
+    });
+
+    const payButton = screen.getByRole("button", {
+      name: /proceed to pay/i,
+    });
+    const termsCheckbox = screen.getByRole("checkbox");
+
+    expect(termsCheckbox).not.toBeChecked();
+    expect(payButton).toBeDisabled();
+
+    fireEvent.click(payButton);
+    expect(createInternshipProgramPaymentOrder).not.toHaveBeenCalled();
+
+    fireEvent.click(termsCheckbox);
+    expect(termsCheckbox).toBeChecked();
+    expect(payButton).not.toBeDisabled();
   });
 });
 
