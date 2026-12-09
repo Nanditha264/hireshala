@@ -81,6 +81,19 @@ describe('loadReviewJobs', () => {
 
     expect((await loadReviewJobs()).error).toBe('Failed to load jobs');
   });
+
+  it('ignores 400 validation errors for RECHECK while keeping under review and rejected jobs', async () => {
+    getAdminJobs.mockImplementation(async ({ status }) =>
+      status === 'RECHECK'
+        ? { success: false, message: 'Validation failed', error: { status: 400 } }
+        : { success: true, data: { data: [job(status, status)] } }
+    );
+
+    const { items, error } = await loadReviewJobs();
+
+    expect(error).toBe('');
+    expect(items.map((item) => item.status).sort()).toEqual(['Rejected', 'Under Review']);
+  });
 });
 
 describe('loadReviewInternships', () => {
@@ -122,6 +135,27 @@ describe('loadReviewInternships', () => {
     getAdminInternships.mockResolvedValue({ success: false });
 
     expect((await loadReviewInternships()).error).toBe('Failed to load internships');
+  });
+
+  it('ignores 400 validation errors for RECHECK while keeping under review and rejected internships', async () => {
+    getAdminInternships.mockImplementation(async ({ status }) =>
+      status === 'RECHECK'
+        ? { success: false, message: 'Validation failed', error: { status: 400 } }
+        : {
+            success: true,
+            data: {
+              data: {
+                internships: [internship(status, status)],
+                pagination: { totalPages: 1 },
+              },
+            },
+          }
+    );
+
+    const { items, error } = await loadReviewInternships();
+
+    expect(error).toBe('');
+    expect(items.map((item) => item.status).sort()).toEqual(['Rejected', 'Under Review']);
   });
 });
 
