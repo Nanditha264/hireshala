@@ -61,6 +61,8 @@ jobs:
           git checkout HEAD -- Backend/Dockerfile Backend/.dockerignore
 
       - name: Commit and Push
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_PAT }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -70,4 +72,6 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync backend into main"
             git push origin HEAD:main
+            sleep 2
+            gh workflow run ci.yml --ref main
           fi
