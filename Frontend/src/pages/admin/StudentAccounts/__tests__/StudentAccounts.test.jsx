@@ -121,78 +121,25 @@ describe("StudentAccounts - Recent Login filter", () => {
     render(<StudentAccounts />);
     await waitFor(() => expect(screen.getByText("Aarav Recent")).toBeInTheDocument());
 
-    // 1 day (rolling 24 hours)
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 1 Day" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.queryByText("Bhavna Week")).not.toBeInTheDocument();
-      expect(screen.queryByText("Esha Never")).not.toBeInTheDocument();
-    });
+    const filterCases = [
+      ["Last 1 Day", ["Aarav Recent"], ["Bhavna Week", "Esha Never"]],
+      ["Last 2 Days", ["Aarav Recent"], ["Bhavna Week", "Esha Never", "Farhan Invalid"]],
+      ["Last 3 Days", ["Aarav Recent"], ["Bhavna Week", "Esha Never"]],
+      ["Last 7 Days", ["Aarav Recent", "Bhavna Week"], ["Chirag Month"]],
+      ["Last 15 Days", ["Aarav Recent", "Bhavna Week"], ["Chirag Month"]],
+      ["Last 30 Days", ["Aarav Recent", "Bhavna Week", "Chirag Month"], ["Divya Old"]],
+      ["Never Logged In", ["Esha Never"], ["Aarav Recent", "Farhan Invalid"]],
+      ["All Students", ["Divya Old", "Esha Never"], []],
+    ];
 
-    // 2 days (rolling 48 hours)
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 2 Days" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.queryByText("Bhavna Week")).not.toBeInTheDocument();
-      expect(screen.queryByText("Esha Never")).not.toBeInTheDocument();
-      expect(screen.queryByText("Farhan Invalid")).not.toBeInTheDocument();
-    });
-
-    // 3 days (rolling 72 hours)
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 3 Days" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.queryByText("Bhavna Week")).not.toBeInTheDocument();
-      expect(screen.queryByText("Esha Never")).not.toBeInTheDocument();
-    });
-
-    // 7 days
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 7 Days" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.getByText("Bhavna Week")).toBeInTheDocument();
-      expect(screen.queryByText("Chirag Month")).not.toBeInTheDocument();
-    });
-
-    // 15 days
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 15 Days" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.getByText("Bhavna Week")).toBeInTheDocument();
-      expect(screen.queryByText("Chirag Month")).not.toBeInTheDocument();
-    });
-
-    // 30 days
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Last 30 Days" }));
-    await waitFor(() => {
-      expect(screen.getByText("Aarav Recent")).toBeInTheDocument();
-      expect(screen.getByText("Bhavna Week")).toBeInTheDocument();
-      expect(screen.getByText("Chirag Month")).toBeInTheDocument();
-      expect(screen.queryByText("Divya Old")).not.toBeInTheDocument();
-    });
-
-    // Never Logged In
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "Never Logged In" }));
-    await waitFor(() => {
-      expect(screen.getByText("Esha Never")).toBeInTheDocument();
-      expect(screen.queryByText("Aarav Recent")).not.toBeInTheDocument();
-      expect(screen.queryByText("Farhan Invalid")).not.toBeInTheDocument();
-    });
-
-    // Back to All Students
-    openRecentLoginDropdown();
-    fireEvent.click(screen.getByRole("button", { name: "All Students" }));
-    await waitFor(() => {
-      expect(screen.getByText("Divya Old")).toBeInTheDocument();
-      expect(screen.getByText("Esha Never")).toBeInTheDocument();
-    });
+    for (const [option, visibleNames, hiddenNames] of filterCases) {
+      openRecentLoginDropdown();
+      fireEvent.click(screen.getByRole("button", { name: option }));
+      await waitFor(() => {
+        visibleNames.forEach((name) => expect(screen.getByText(name)).toBeInTheDocument());
+        hiddenNames.forEach((name) => expect(screen.queryByText(name)).not.toBeInTheDocument());
+      });
+    }
   }, 15000);
 
   it("combines search and existing filters with Recent Login and resets all filters", async () => {
