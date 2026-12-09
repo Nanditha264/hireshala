@@ -1,14 +1,19 @@
 
+import { formatRupees, readLaunchpadPricing } from "../utils/launchpadPricing";
+
 export default function TwelveMonthJourney({ programData }) {
-  const registrationCharge = programData?.registrationCharge ?? 1000;
+  const pricing = readLaunchpadPricing(programData);
   const deploymentCommitment = programData?.deploymentCommitment ?? 60;
-  const formattedReg = `₹${Number(registrationCharge).toLocaleString("en-IN")}`;
 
   const steps = [
     {
       step: "STEP 01",
       title: "Complete Registration",
-      desc: `Submit your details and pay the ${formattedReg} registration fee.`,
+      desc: pricing.isConfigured
+        ? pricing.registrationCharge > 0
+          ? `Submit your details and pay the ${formatRupees(pricing.registrationCharge)} registration fee.`
+          : `Submit your details and pay the ${formatRupees(pricing.amount)} program fee.`
+        : "Submit your details and complete the registration payment once the fee is published.",
       tag: "Start here",
     },
     {
