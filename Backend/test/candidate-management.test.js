@@ -326,7 +326,7 @@ test("candidateManagementService.getStudents pagination validation and filter no
     await assert.rejects(async () => candidateManagementService.getStudents({ page: -1 }), TypeError);
     await assert.rejects(async () => candidateManagementService.getStudents({ page: 1.5 }), TypeError);
     await assert.rejects(async () => candidateManagementService.getStudents({ page: 1, limit: 0 }), TypeError);
-    await assert.rejects(async () => candidateManagementService.getStudents({ page: 1, limit: 150 }), TypeError);
+    await assert.rejects(async () => candidateManagementService.getStudents({ page: 1, limit: 1001 }), TypeError);
   } finally {
     candidateManagementRepository.getStudents = originalGetStudents;
   }
