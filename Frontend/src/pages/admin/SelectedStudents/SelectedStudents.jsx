@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { exportToCsv } from "../../../components/admin/common";
 import LoadErrorBanner from "../../../components/admin/common/LoadErrorBanner";
@@ -74,18 +74,22 @@ export default function SelectionTracker() {
   const [selectedRecord, setSelectedRecord] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const searchDebounceRef = useRef(null);
+  const requestIdRef = useRef(0);
+
   const currentTab = useMemo(
     () => SELECTION_TABS.find((tab) => tab.id === activeTab) || SELECTION_TABS[0],
     [activeTab]
   );
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(filters.search.trim());
-      setCurrentPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [filters.search]);
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+        searchDebounceRef.current = null;
+      }
+    };
+  }, []);
 
   const apiParams = useMemo(
     () => ({
@@ -101,17 +105,30 @@ export default function SelectionTracker() {
       page: currentPage,
       limit: rowsPerPage,
     }),
-    [activeTab, debouncedSearch, filters, currentPage, rowsPerPage]
+    [
+      activeTab,
+      debouncedSearch,
+      filters.company,
+      filters.location,
+      filters.workMode,
+      filters.joiningStatus,
+      filters.recruiter,
+      filters.dateFrom,
+      filters.dateTo,
+      currentPage,
+      rowsPerPage,
+    ]
   );
 
   useEffect(() => {
     let isActive = true;
+    const requestId = ++requestIdRef.current;
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
         const result = await getSelectedStudents(apiParams);
-        if (!isActive) return;
+        if (!isActive || requestId !== requestIdRef.current) return;
         if (!result?.success) {
           setError(result?.message || "Could not load selected students.");
           return;
@@ -122,9 +139,13 @@ export default function SelectionTracker() {
         setFilterOptions({ ...EMPTY_FILTER_OPTIONS, ...(data.filters || {}) });
         setPagination(data.pagination || EMPTY_PAGINATION);
       } catch (err) {
-        if (isActive) setError(err?.message || "Could not load selected students.");
+        if (isActive && requestId === requestIdRef.current) {
+          setError(err?.message || "Could not load selected students.");
+        }
       } finally {
-        if (isActive) setLoading(false);
+        if (isActive && requestId === requestIdRef.current) {
+          setLoading(false);
+        }
       }
     };
     void load();
@@ -154,7 +175,31 @@ export default function SelectionTracker() {
 
   const handleFilterChange = useCallback((key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
+
+    if (key === "search") {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+      searchDebounceRef.current = setTimeout(() => {
+        searchDebounceRef.current = null;
+        setDebouncedSearch(String(value || "").trim());
+        setCurrentPage(1);
+      }, 300);
+      return;
+    }
+
     setCurrentPage(1);
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+      searchDebounceRef.current = null;
+    }
+    setFilters({ ...INITIAL_FILTER_STATE });
+    setDebouncedSearch("");
+    setCurrentPage(1);
+    setReloadKey((key) => key + 1);
   }, []);
 
   const handleTabChange = useCallback((tabId) => {
@@ -232,6 +277,7 @@ export default function SelectionTracker() {
           filters={filters}
           filterOptions={filterOptions}
           onFilterChange={handleFilterChange}
+          onResetFilters={handleResetFilters}
           onExportFiltered={handleExportFiltered}
           loading={loading}
         />

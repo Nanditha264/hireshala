@@ -199,4 +199,140 @@ describe("SelectedStudents", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByText("₹0 / year")).toBeNull());
   });
+
+  it("resets all active filters, cancels pending search debounce, resets page to 1, and triggers unfiltered API fetch", async () => {
+    const pagedResponse = liveResponse();
+    pagedResponse.data.data.pagination = {
+      page: 2,
+      limit: 10,
+      total: 20,
+      totalPages: 2,
+    };
+    h.getSelectedStudents.mockResolvedValue(pagedResponse);
+
+    render(<SelectionTracker />);
+    await screen.findByText("Aarav Sharma");
+
+    // Navigate to page 2 first
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    await waitFor(() =>
+      expect(h.getSelectedStudents).toHaveBeenCalledWith(
+        expect.objectContaining({ page: 2 })
+      )
+    );
+
+    // Activate all non-search filters
+    fireEvent.change(screen.getByLabelText("Company"), {
+      target: { value: "Acme Technologies" },
+    });
+    fireEvent.change(screen.getByLabelText("Location"), {
+      target: { value: "Bhopal" },
+    });
+    fireEvent.change(screen.getByLabelText("Work mode"), {
+      target: { value: "Hybrid" },
+    });
+    fireEvent.change(screen.getByLabelText("Joining status"), {
+      target: { value: "Selected" },
+    });
+    fireEvent.change(screen.getByLabelText("Selection date from"), {
+      target: { value: "2026-10-01" },
+    });
+    fireEvent.change(screen.getByLabelText("Selection date to"), {
+      target: { value: "2026-10-31" },
+    });
+    fireEvent.change(screen.getByLabelText("Recruiter"), {
+      target: { value: "Priya Mehta" },
+    });
+
+    await waitFor(() =>
+      expect(h.getSelectedStudents).toHaveBeenCalledWith(
+        expect.objectContaining({
+          company: "Acme Technologies",
+          location: "Bhopal",
+          workMode: "Hybrid",
+          joiningStatus: "Selected",
+          dateFrom: "2026-10-01",
+          dateTo: "2026-10-31",
+          recruiter: "Priya Mehta",
+          page: 1,
+        })
+      )
+    );
+
+    // Type search without waiting for 300ms debounce, then click Reset Filters immediately
+    const searchInput = screen.getByPlaceholderText(/Student, ID, mobile/);
+    const callsBeforeSearch = h.getSelectedStudents.mock.calls.length;
+    fireEvent.change(searchInput, { target: { value: "pending-query" } });
+    // Search debounce must not fire an extra request synchronously on keystroke
+    expect(h.getSelectedStudents).toHaveBeenCalledTimes(callsBeforeSearch);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filters" }));
+
+    expect(searchInput.value).toBe("");
+    expect(screen.getByLabelText("Company").value).toBe("All companies");
+    expect(screen.getByLabelText("Location").value).toBe("All locations");
+    expect(screen.getByLabelText("Work mode").value).toBe("All work modes");
+    expect(screen.getByLabelText("Joining status").value).toBe("All statuses");
+    expect(screen.getByLabelText("Selection date from").value).toBe("");
+    expect(screen.getByLabelText("Selection date to").value).toBe("");
+    expect(screen.getByLabelText("Recruiter").value).toBe("All recruiters");
+
+    await waitFor(() =>
+      expect(h.getSelectedStudents).toHaveBeenLastCalledWith({
+        type: "all",
+        search: "",
+        company: "",
+        location: "",
+        workMode: "",
+        joiningStatus: "",
+        recruiter: "",
+        dateFrom: "",
+        dateTo: "",
+        page: 1,
+        limit: 10,
+      })
+    );
+
+    // Wait past the 300ms debounce window to confirm pending search never fires
+    const callsAfterReset = h.getSelectedStudents.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    expect(h.getSelectedStudents).toHaveBeenCalledTimes(callsAfterReset);
+  });
+
+  it("prevents stale filtered responses from overwriting Reset Filters results", async () => {
+    let resolveStaleFilter;
+    const staleFilterPromise = new Promise((resolve) => {
+      resolveStaleFilter = resolve;
+    });
+
+    const unfilteredResponse = liveResponse();
+    unfilteredResponse.data.data.selections[0].studentName = "Reset Student";
+
+    const staleFilteredResponse = liveResponse();
+    staleFilteredResponse.data.data.selections[0].studentName = "Stale Filtered Student";
+
+    h.getSelectedStudents
+      .mockResolvedValueOnce(liveResponse())
+      .mockImplementationOnce(() => staleFilterPromise)
+      .mockResolvedValueOnce(unfilteredResponse);
+
+    render(<SelectionTracker />);
+    await screen.findByText("Aarav Sharma");
+
+    // Trigger a slow filtered request
+    fireEvent.change(screen.getByLabelText("Company"), {
+      target: { value: "Acme Technologies" },
+    });
+
+    // Click Reset Filters before the filtered request resolves
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filters" }));
+    expect(await screen.findByText("Reset Student")).toBeDefined();
+
+    // Now resolve the stale filtered request out of order
+    resolveStaleFilter(staleFilteredResponse);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(screen.getByText("Reset Student")).toBeDefined();
+    expect(screen.queryByText("Stale Filtered Student")).toBeNull();
+  });
 });
