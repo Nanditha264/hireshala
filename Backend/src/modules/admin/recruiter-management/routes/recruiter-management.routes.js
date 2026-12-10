@@ -41,6 +41,11 @@ const router = express.Router();
    MANAGED HIRING HR PORTAL ENDPOINTS
    ========================================================================= */
 
+// These admin endpoints manage HR accounts (including password resets), so
+// they must never be reachable anonymously. adminMiddleware also lets
+// sub-admins holding recruiter-account-management through.
+router.use("/managed-hr", authMiddleware, adminMiddleware);
+
 router.get("/managed-hr/accounts", getManagedHrAccountsController);
 router.get("/managed-hr/activity", getManagedHrActivityController);
 router.get("/managed-hr/overview", getManagedHrOverviewController);
