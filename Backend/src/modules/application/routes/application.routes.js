@@ -43,7 +43,7 @@ const router = express.Router();
  *                 example: "65b2a1f8c1234567890abcd0"
  *     responses:
  *       201:
- *         description: Application created successfully
+ *         description: Application created successfully. The response includes a generated applicationCode in APP-YY-NN format; the sequence expands after 99.
  *       400:
  *         description: Validation error
  *       401:

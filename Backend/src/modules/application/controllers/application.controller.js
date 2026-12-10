@@ -28,6 +28,7 @@ export const createApplicationController = asyncHandler(
         201,
         {
           applicationId: application._id,
+          applicationCode: application.applicationCode,
           status: application.status,
         },
         `Successfully applied for ${application.applicationType.toLowerCase()}`

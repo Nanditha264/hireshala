@@ -1,13 +1,19 @@
 import mongoose from "mongoose";
 import Application from "../models/application.model.js";
+import { generateApplicationCode } from "../utils/applicationCode.util.js";
 import Candidate from "../../candidate/models/candidate.model.js";
 import Recruiter from "../../recruiter/models/recruiter.model.js";
 import ApiError from "../../../utils/apiError.util.js";
 
 // Create Application
 const createApplication = async (data) => {
+  const applicationCode = await generateApplicationCode(
+    data.appliedAt || new Date(),
+  );
+
   return await Application.create({
     ...data,
+    applicationCode,
 
     statusHistory: [
       {

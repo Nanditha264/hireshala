@@ -43,6 +43,12 @@ const statusHistorySchema = new mongoose.Schema(
 
 const applicationSchema = new mongoose.Schema(
   {
+    applicationCode: {
+      type: String,
+      trim: true,
+      match: /^APP-\d{2}-\d{2,}$/,
+    },
+
     candidateId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -158,6 +164,14 @@ applicationSchema.index({
   candidateId: 1,
   createdAt: -1,
 });
+
+applicationSchema.index(
+  { applicationCode: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { applicationCode: { $type: "string" } },
+  },
+);
 
 
 const Application = mongoose.model(

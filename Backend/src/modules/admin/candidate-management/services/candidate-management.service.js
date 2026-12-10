@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import mongoose from "mongoose";
 import candidateManagementRepository from "../repositories/candidate-management.repository.js";
 import getDateRange from "../../../../utils/dateRange.util.js";
+import Application from "../../../application/models/application.model.js";
 import Candidate from "../../../candidate/models/candidate.model.js";
 import User from "../../../auth/models/user.model.js";
 import CareerGuidance, {
@@ -497,6 +498,13 @@ const formatEnrollmentStatus = (status) =>
       `${separator ? " " : ""}${letter.toUpperCase()}`
     );
 
+const getApplicationChannel = (opportunity) => {
+  const postedByType = String(opportunity?.postedByType || "").toUpperCase();
+  if (postedByType === "MANAGED_BY_HIRESHALA") return "Premium Opportunity";
+  if (opportunity?.isManaged === true) return "Managed Hiring";
+  return "Direct Application";
+};
+
 /* GET FULL CANDIDATE PROFILE */
 const getStudentFullProfile = async (candidateId) => {
   const candidate = await Candidate.findById(candidateId).populate(
@@ -520,7 +528,28 @@ const getStudentFullProfile = async (candidateId) => {
         .sort({ paymentDate: -1, createdAt: -1 })
         .lean()
     : Promise.resolve([]);
-  const [careerGuidance, internshipEnrollment, successfulPayments] =
+  const applicationsQuery = userId
+    ? Application.find({ candidateId: userId })
+        .sort({ appliedAt: -1, createdAt: -1 })
+        .populate({
+          path: "jobId",
+          select: "title companyId isManaged postedByType",
+          populate: {
+            path: "companyId",
+            select: "organizationName",
+          },
+        })
+        .populate({
+          path: "internshipId",
+          select: "title companyId isManaged postedByType",
+          populate: {
+            path: "companyId",
+            select: "organizationName",
+          },
+        })
+        .lean()
+    : Promise.resolve([]);
+  const [careerGuidance, internshipEnrollment, successfulPayments, applications] =
     await Promise.all([
       CareerGuidance.findOne({
         candidateId: plain._id,
@@ -528,6 +557,7 @@ const getStudentFullProfile = async (candidateId) => {
       }).lean(),
       InternshipEnrollment.findOne({ candidateId: plain._id }).lean(),
       successfulPaymentsQuery,
+      applicationsQuery,
     ]);
 
   const programEnrollments = [];
@@ -571,6 +601,23 @@ const getStudentFullProfile = async (candidateId) => {
   }
 
   plain.programEnrollments = programEnrollments;
+  plain.applications = applications.map((application) => {
+    const opportunity =
+      application.applicationType === "INTERNSHIP"
+        ? application.internshipId
+        : application.jobId;
+    const company = opportunity?.companyId;
+
+    return {
+      applicationId: application.applicationCode || String(application._id),
+      applicationType: application.applicationType,
+      role: opportunity?.title || "N/A",
+      company: company?.organizationName || "N/A",
+      channel: getApplicationChannel(opportunity),
+      appliedAt: application.appliedAt || application.createdAt || null,
+      statusLabel: formatEnrollmentStatus(application.status || "APPLIED"),
+    };
+  });
   plain.paidServices = successfulPayments.map((payment) => {
     const managedHiringPayment = [
       PAYMENT_MODULES.JOB,
