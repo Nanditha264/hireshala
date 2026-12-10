@@ -30,6 +30,19 @@ describe("getGrantedFrontendModuleIds", () => {
     expect(granted.has("selected_students_tracker")).toBe(true);
   });
 
+  it("maps sections to the module that actually gates their APIs", () => {
+    expect(
+      getGrantedFrontendModuleIds({
+        permissions: [{ module: "recruiter-account-management", actions: ["view"] }],
+      }).has("managed_hiring_enquiry")
+    ).toBe(true);
+    expect(
+      getGrantedFrontendModuleIds({
+        permissions: [{ module: "premium-internship-program", actions: ["view"] }],
+      }).has("corporate_launchpad_enquiry")
+    ).toBe(true);
+  });
+
   it("ignores entries with no actions and maps the legacy industry-partners grant", () => {
     const granted = getGrantedFrontendModuleIds({
       permissions: [
