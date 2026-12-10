@@ -174,32 +174,26 @@ const RecuriterDashboard = () => {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial async load
+    void fetchDashboardData(false);
   }, [fetchDashboardData]);
 
   // Handlers
   const handleApplicationsClick = useCallback(
     (item) => {
-      if (item?.id || item?._id) {
-        navigate(`/recruiter/applications?jobId=${item.id || item._id}`);
+      const jobId = item?.id || item?._id;
+      if (jobId) {
+        navigate(`${basePath}/applications?jobId=${jobId}`);
       } else {
-        void navigate(`${basePath}/applications`);
+        navigate(`${basePath}/applications`);
       }
     },
-    [navigate]
+    [navigate, basePath]
   );
 
   // Dynamic Modal Trigger Handlers
-  const handleOpenEdit = useCallback((item) => {
-    setActiveModal({ type: "edit", item });
-  }, []);
-
   const handleOpenClose = useCallback((item) => {
     setActiveModal({ type: "close", item });
-  }, []);
-
-  const handleOpenReopen = useCallback((item) => {
-    setActiveModal({ type: "reopen", item });
   }, []);
 
   const handleOpenDelete = useCallback((item) => {
