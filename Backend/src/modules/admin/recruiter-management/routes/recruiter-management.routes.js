@@ -16,7 +16,10 @@ import {
 } from "../controllers/recruiter-plan.controller.js";
 import { validate } from "../../../../middlewares/validate.middleware.js";
 import { updateRecruiterPlanSchema } from "../validations/recruiter-plan.validation.js";
-import { createManagedHrAccountSchema } from "../validations/managed-hr-management.validation.js";
+import {
+  createManagedHrAccountSchema,
+  updateManagedHrAccountSchema,
+} from "../validations/managed-hr-management.validation.js";
 
 import {
   getManagedHrAccountsController,
@@ -47,8 +50,16 @@ router.post(
   validate(createManagedHrAccountSchema),
   createManagedHrAccountController
 );
-router.put("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
-router.patch("/managed-hr/accounts/:recruiterId", updateManagedHrAccountController);
+router.put(
+  "/managed-hr/accounts/:recruiterId",
+  validate(updateManagedHrAccountSchema),
+  updateManagedHrAccountController
+);
+router.patch(
+  "/managed-hr/accounts/:recruiterId",
+  validate(updateManagedHrAccountSchema),
+  updateManagedHrAccountController
+);
 router.delete("/managed-hr/accounts/:recruiterId", disableManagedHrAccountController);
 // Reset password for a managed HR account
 router.post("/managed-hr/accounts/:recruiterId/reset-password", resetManagedHrPasswordController);
