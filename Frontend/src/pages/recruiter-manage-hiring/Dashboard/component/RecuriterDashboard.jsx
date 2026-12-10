@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+﻿import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 
@@ -40,6 +40,7 @@ const RecuriterDashboard = () => {
   const [opportunities, setOpportunities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const fetchInFlightRef = useRef(false);
 
   const [stats, setStats] = useState({
     activeOpportunities: 0,
@@ -54,13 +55,16 @@ const RecuriterDashboard = () => {
 
   // Fetch real recruiter data
   const fetchDashboardData = useCallback(async (isManual = false) => {
-    try {
-      if (isManual) {
-        setIsRefreshing(true);
-      } else {
-        setLoading(true);
-      }
+    if (fetchInFlightRef.current) return;
+    fetchInFlightRef.current = true;
 
+    if (isManual) {
+      setIsRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+
+    try {
       const [jobsRes, internshipsRes, appStatsRes] = await Promise.allSettled([
         getRecruiterPostedJobs({ limit: 20 }),
         getRecruiterPostedInternships({ limit: 20 }),
@@ -97,63 +101,47 @@ const RecuriterDashboard = () => {
         return "Active";
       };
 
-      const mappedJobs = jobsList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.jobTitle,
-            "Software Developer"
-          ),
-          type: "Job",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            "Engineering"
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicationCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
-          isInternship: false,
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
-      });
+      const mappedJobs = jobsList.map((item) => ({
+        id: item._id || item.id,
+        _id: item._id || item.id,
+        title: parseFieldString(item.title || item.jobTitle, "Software Developer"),
+        type: "Job",
+        status: getOpportunityStatus(item),
+        rawStatus: String(item.status || "").toUpperCase(),
+        department: parseFieldString(item.department || item.category, "Engineering"),
+        location: parseLocationString(item.location),
+        workMode: parseFieldString(item.workMode || item.mode, "Hybrid"),
+        applicationsCount:
+          item.applicationsCount ??
+          item.applicationCount ??
+          item.applicantsCount ??
+          item.totalApplicants ??
+          0,
+        isInternship: false,
+        rawItem: item,
+        createdAt: item.createdAt || item.datePosted || item.updatedAt,
+      }));
 
-      const mappedInternships = internList.map((item) => {
-        return {
-          id: item._id || item.id,
-          _id: item._id || item.id,
-          title: parseFieldString(
-            item.title || item.internshipTitle,
-            "Product Intern"
-          ),
-          type: "Internship",
-          status: getOpportunityStatus(item),
-          rawStatus: String(item.status || "").toUpperCase(),
-          department: parseFieldString(
-            item.department || item.category,
-            "Product"
-          ),
-          location: parseLocationString(item.location),
-          workMode: parseFieldString(item.workMode || item.mode, "Remote"),
-          applicationsCount:
-            item.applicationsCount ??
-            item.applicationCount ??
-            item.applicantsCount ??
-            item.totalApplicants ??
-            0,
-          isInternship: true,
-          rawItem: item,
-          createdAt: item.createdAt || item.datePosted || item.updatedAt,
-        };
-      });
+      const mappedInternships = internList.map((item) => ({
+        id: item._id || item.id,
+        _id: item._id || item.id,
+        title: parseFieldString(item.title || item.internshipTitle, "Product Intern"),
+        type: "Internship",
+        status: getOpportunityStatus(item),
+        rawStatus: String(item.status || "").toUpperCase(),
+        department: parseFieldString(item.department || item.category, "Product"),
+        location: parseLocationString(item.location),
+        workMode: parseFieldString(item.workMode || item.mode, "Remote"),
+        applicationsCount:
+          item.applicationsCount ??
+          item.applicationCount ??
+          item.applicantsCount ??
+          item.totalApplicants ??
+          0,
+        isInternship: true,
+        rawItem: item,
+        createdAt: item.createdAt || item.datePosted || item.updatedAt,
+      }));
 
       const combined = [...mappedJobs, ...mappedInternships].sort(
         (a, b) => getItemTimestamp(b) - getItemTimestamp(a)
@@ -163,10 +151,7 @@ const RecuriterDashboard = () => {
       const closedIds = getStoredClosedIds();
 
       const filteredList = combined
-        .filter(
-          (item) =>
-            !deletedIds.includes(item.id) && !deletedIds.includes(item._id)
-        )
+        .filter((item) => !deletedIds.includes(item.id) && !deletedIds.includes(item._id))
         .map((item) => {
           if (closedIds.includes(item.id) || closedIds.includes(item._id)) {
             return { ...item, status: "Closed" };
@@ -197,11 +182,19 @@ const RecuriterDashboard = () => {
         shortlisted: shortCount,
         selected: selCount,
       });
+
+      if (isManual) {
+        toast.success("Dashboard data updated");
+      }
     } catch (err) {
       console.error("Dashboard fetch error:", err);
+      if (isManual) {
+        toast.error("Failed to refresh data");
+      }
     } finally {
       setLoading(false);
       setIsRefreshing(false);
+      fetchInFlightRef.current = false;
     }
   }, []);
 
@@ -327,7 +320,7 @@ navigate(`${basePath}/internship-post`, {
     } finally {
       setIsModalLoading(false);
     }
-  }, [activeModal, navigate]);
+  }, [activeModal, navigate, basePath]);
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6 w-full max-w-7xl mx-auto pb-8 sm:pb-12">
@@ -367,3 +360,4 @@ navigate(`${basePath}/internship-post`, {
 };
 
 export default RecuriterDashboard;
+
