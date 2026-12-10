@@ -30,6 +30,13 @@ const setup = (onStatusChange) => {
   return { onClose };
 };
 
+const expectActivityOverview = ({ total, selected, rejected, pending }) => {
+  expect(screen.getByText('Total applications').nextSibling.textContent).toBe(String(total));
+  expect(screen.getByText('Selected').nextSibling.textContent).toBe(String(selected));
+  expect(screen.getByText('Rejected').nextSibling.textContent).toBe(String(rejected));
+  expect(screen.getByText('Pending interview').nextSibling.textContent).toBe(String(pending));
+};
+
 describe('ViewJobModal status actions', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -138,10 +145,7 @@ describe('ViewJobModal status actions', () => {
     expect(screen.queryByText('5')).toBeNull();
     expect(screen.queryByText('22')).toBeNull();
     expect(screen.queryByText('12')).toBeNull();
-    expect(screen.getByText('Total applications').nextSibling.textContent).toBe('2');
-    expect(screen.getByText('Selected').nextSibling.textContent).toBe('0');
-    expect(screen.getByText('Rejected').nextSibling.textContent).toBe('1');
-    expect(screen.getByText('Pending interview').nextSibling.textContent).toBe('1');
+    expectActivityOverview({ total: 2, selected: 0, rejected: 1, pending: 1 });
   });
 
   it('fetches live applicant breakdown for Live jobs when job.activity is missing and never shows 58 for 0 apps', async () => {
@@ -170,9 +174,6 @@ describe('ViewJobModal status actions', () => {
     expect(screen.queryByText('22')).toBeNull();
 
     await waitFor(() => expect(getAdminJobApplicants).toHaveBeenCalledWith('j1'));
-    expect(screen.getByText('Total applications').nextSibling.textContent).toBe('2');
-    expect(screen.getByText('Selected').nextSibling.textContent).toBe('1');
-    expect(screen.getByText('Rejected').nextSibling.textContent).toBe('0');
-    expect(screen.getByText('Pending interview').nextSibling.textContent).toBe('1');
+    expectActivityOverview({ total: 2, selected: 1, rejected: 0, pending: 1 });
   });
 });
