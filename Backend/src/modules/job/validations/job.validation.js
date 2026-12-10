@@ -2,6 +2,10 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import ApiError from "../../../utils/apiError.util.js";
 import { JOB_WORK_MODES, JOB_STATUS , EMPLOYMENT_TYPES } from "../models/job.model.js";
+import {
+  recruiterStatusQuerySchema,
+  formatZodValidationIssues,
+} from "../../../helpers/recruiterListingQuery.helper.js";
 
 
 /* -------------------------------------------------------------------------- */
@@ -57,8 +61,8 @@ export const jobIdParamSchema = z.object({
 /* -------------------------------------------------------------------------- */
 /*                               Public Query                                 */
 /* -------------------------------------------------------------------------- */
-export const publicJobQuerySchema = z
-  .object({
+const buildJobQueryBaseObject = (maxLimit = 50) =>
+  z.object({
     page: z.preprocess(
       emptyStringToUndefined,
       z.coerce
@@ -74,7 +78,7 @@ export const publicJobQuerySchema = z
         .number()
         .int("Limit must be an integer")
         .min(1, "Limit must be at least 1")
-        .max(50, "Limit cannot exceed 50")
+        .max(maxLimit, `Limit cannot exceed ${maxLimit}`)
         .default(10),
     ),
 
@@ -103,23 +107,43 @@ export const publicJobQuerySchema = z
       z.string().max(100).optional(),
     ),
 
-    status: z.preprocess((value) => {
-      if (typeof value === "string") {
-        const upper = value.trim().toUpperCase();
-        return upper === "" || upper === "ALL" ? undefined : upper;
-      }
-      return value;
-    }, z.enum(Object.values(JOB_STATUS)).optional())
-  })
+    status: recruiterStatusQuerySchema,
+  });
+
+const stripUndefinedEntries = (query) =>
+  Object.fromEntries(
+    Object.entries(query).filter(([, value]) => value !== undefined),
+  );
+
+const RECRUITER_JOB_QUERY_KEYS = new Set([
+  "page",
+  "limit",
+  "search",
+  "workMode",
+  "department",
+  "category",
+  "location",
+  "experience",
+  "minSalary",
+  "maxSalary",
+  "sort",
+  "status",
+]);
+
+export const publicJobQuerySchema = buildJobQueryBaseObject(50)
   .refine(
     (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
     { message: "Minimum salary cannot exceed maximum salary", path: ["minSalary"] },
   )
-  .transform((query) =>
-    Object.fromEntries(
-      Object.entries(query).filter(([, value]) => value !== undefined),
-    ),
-  );
+  .transform(stripUndefinedEntries);
+
+export const recruiterJobQuerySchema = buildJobQueryBaseObject(100)
+  .strict()
+  .refine(
+    (query) => query.minSalary === undefined || query.maxSalary === undefined || query.minSalary <= query.maxSalary,
+    { message: "Minimum salary cannot exceed maximum salary", path: ["minSalary"] },
+  )
+  .transform(stripUndefinedEntries);
 
 export const jobSuggestionQuerySchema = z.object({
   q: z.preprocess(
@@ -131,13 +155,13 @@ export const jobSuggestionQuerySchema = z.object({
 /* -------------------------------------------------------------------------- */
 /*                            Validation Middleware                           */
 /* -------------------------------------------------------------------------- */
-const parseRequestPart = (schema, key) => (req, res, next) => {
+const parseRequestPart = (schema, key, allowedKeys = null) => (req, res, next) => {
   const result = schema.safeParse(req[key]);
 
   if (!result.success) {
-    const errors = result.error.issues.map((issue) => issue.message);
+    const errors = formatZodValidationIssues(result.error.issues, key, allowedKeys);
 
-    return next(new ApiError(400, "Validation failed", errors));
+    return next(new ApiError(400, "Validation failed", "VALIDATION_ERROR", errors));
   }
 
   switch (key) {
@@ -433,6 +457,12 @@ export const validateUpdateJobBody = parseRequestPart(
 export const validatePublicJobQuery = parseRequestPart(
   publicJobQuerySchema,
   "query",
+);
+
+export const validateRecruiterJobQuery = parseRequestPart(
+  recruiterJobQuerySchema,
+  "query",
+  RECRUITER_JOB_QUERY_KEYS,
 );
 
 export const validateJobSuggestionQuery = parseRequestPart(
