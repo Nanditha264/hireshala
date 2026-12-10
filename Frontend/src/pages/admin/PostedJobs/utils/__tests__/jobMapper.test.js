@@ -89,6 +89,11 @@ describe('mapBackendJob', () => {
     expect(mapBackendJob(backendJob({ isPaid: true, plan: 'PREMIUM' })).postType).toBe('Paid');
   });
 
+  it('preserves backend activity breakdown counts when present', () => {
+    const activity = { totalApplications: 2, selected: 1, rejected: 0, pendingInterview: 1 };
+    expect(mapBackendJob(backendJob({ activity })).activity).toEqual(activity);
+  });
+
   it('tolerates unpopulated company and recruiter references', () => {
     const job = mapBackendJob(backendJob({ companyId: 'c1', recruiterId: 'r1', numberOfOpenings: undefined }));
     expect(job.company).toBe('');
