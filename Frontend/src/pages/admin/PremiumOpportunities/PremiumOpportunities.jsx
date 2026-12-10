@@ -153,6 +153,7 @@ export default function PremiumOpportunities() {
     <div className="space-y-6 max-w-[1600px] mx-auto min-h-screen bg-[#F8FAFC] font-['Inter',sans-serif]">
       <OpportunityTabs activeTab={activeTab} onTabChange={(value) => {
         setActiveTab(value);
+        setTypeFilter(value);
         setCurrentPage(1);
       }} />
       <OpportunityKpiCards stats={stats} loading={loading} />
@@ -173,7 +174,7 @@ export default function PremiumOpportunities() {
               statusFilter={statusFilter}
               setStatusFilter={(value) => { setStatusFilter(value); setCurrentPage(1); }}
               typeFilter={typeFilter}
-              setTypeFilter={(value) => { setTypeFilter(value); setCurrentPage(1); }}
+              setTypeFilter={(value) => { const normalized = !value || value === "All Types" ? "All" : value; setTypeFilter(normalized); setActiveTab(normalized); setCurrentPage(1); }}
               statusOptions={["Active", "Inactive"]}
               typeOptions={["Job", "Internship"]}
             />
