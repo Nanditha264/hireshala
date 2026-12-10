@@ -15,7 +15,7 @@ const ApplicationFilters = ({
     <RecruiterFilters
       searchTerm={searchTerm}
       onSearchChange={onSearchChange}
-      searchPlaceholder="Search by candidate name, role, email or skills..."
+      searchPlaceholder="Search by name, role, email, skills or mobile number..."
       opportunityType={filterType}
       onOpportunityChange={setFilterType}
       position={position}

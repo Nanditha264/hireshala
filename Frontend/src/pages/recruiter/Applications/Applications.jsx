@@ -26,6 +26,51 @@ const pickNumberOr = (...values) => {
   return null;
 };
 
+const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
+
+const isPhoneLikeSearch = (value) => {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  const digits = normalizePhone(raw);
+  const hasLetters = /[a-z]/i.test(raw);
+  return !hasLetters && digits.length >= 3;
+};
+
+const phoneMatchesSearch = (candidatePhone, searchTerm) => {
+  const searchDigits = normalizePhone(searchTerm);
+  if (searchDigits.length < 3) return false;
+  const phoneDigits = normalizePhone(candidatePhone);
+  if (!phoneDigits) return false;
+  if (phoneDigits.includes(searchDigits) || searchDigits.includes(phoneDigits)) return true;
+  const trimLeadingCountry = (digits) => {
+    if (digits.length > 10 && digits.startsWith("91")) return digits.slice(-10);
+    if (digits.length > 10 && digits.startsWith("0")) return digits.slice(-10);
+    return digits;
+  };
+  const a = trimLeadingCountry(phoneDigits);
+  const b = trimLeadingCountry(searchDigits);
+  return a.includes(b) || b.includes(a) || a.endsWith(b) || b.endsWith(a);
+};
+
+const matchesCandidateSearch = (candidate, searchTerm) => {
+  const q = String(searchTerm || "").trim().toLowerCase();
+  if (!q) return true;
+
+  const fields = [
+    candidate?.name,
+    candidate?.role,
+    candidate?.email,
+    candidate?.skills,
+    candidate?.phone,
+    candidate?.mobile,
+  ];
+
+  const textMatch = fields.some((field) => String(field || "").toLowerCase().includes(q));
+  if (textMatch) return true;
+
+  return phoneMatchesSearch(candidate?.phone || candidate?.mobile, q);
+};
+
 const Applications = () => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -135,10 +180,11 @@ const Applications = () => {
     queueMicrotask(() => {
       if (isMounted) setTableLoading(true);
     });
+    const phoneSearch = isPhoneLikeSearch(debouncedSearch);
     const apiParams = {
-      page: pagination.page,
-      limit: pagination.limit,
-      search: debouncedSearch,
+      page: phoneSearch ? 1 : pagination.page,
+      limit: phoneSearch ? 100 : pagination.limit,
+      search: phoneSearch ? "" : debouncedSearch,
       status: toBackendStatus(status),
     };
 
@@ -175,21 +221,34 @@ const Applications = () => {
           mapRecruiterApplication(item, index, "New")
         );
         setAllCandidatesPool(normalized);
-        setCandidates(normalized);
 
-        // Totals come from the server pagination envelope when provided
+        const filtered = phoneSearch
+          ? normalized.filter((candidate) => matchesCandidateSearch(candidate, debouncedSearch))
+          : normalized;
+        setCandidates(filtered);
+
         const serverPagination = payload.pagination || res.data?.pagination || null;
-        const total =
-          pickNumberOr(serverPagination?.total, serverPagination?.totalItems, serverPagination?.count, apps.length);
-        const totalPages =
-          pickNumberOr(serverPagination?.totalPages, serverPagination?.pages, null) ??
-          Math.max(1, Math.ceil(total / pagination.limit));
+        if (phoneSearch) {
+          const total = filtered.length;
+          setPagination((prev) => ({
+            ...prev,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / prev.limit)),
+          }));
+        } else {
+          // Totals come from the server pagination envelope when provided
+          const total =
+            pickNumberOr(serverPagination?.total, serverPagination?.totalItems, serverPagination?.count, apps.length);
+          const totalPages =
+            pickNumberOr(serverPagination?.totalPages, serverPagination?.pages, null) ??
+            Math.max(1, Math.ceil(total / pagination.limit));
 
-        setPagination((prev) => ({
-          ...prev,
-          total,
-          totalPages,
-        }));
+          setPagination((prev) => ({
+            ...prev,
+            total,
+            totalPages,
+          }));
+        }
       })
       .catch((err) => {
         if (!isMounted) return;
@@ -216,6 +275,12 @@ const Applications = () => {
         : candidates,
     [candidates, position]
   );
+
+  const paginatedCandidates = useMemo(() => {
+    if (!isPhoneLikeSearch(debouncedSearch)) return visibleCandidates;
+    const start = (pagination.page - 1) * pagination.limit;
+    return visibleCandidates.slice(start, start + pagination.limit);
+  }, [visibleCandidates, debouncedSearch, pagination.page, pagination.limit]);
 
   const handleViewProfile = async (candidate) => {
     setSelectedCandidate(candidate);
@@ -447,7 +512,7 @@ const Applications = () => {
       {/* Applications Table */}
       <div className="w-full min-w-0">
         <ApplicationTable
-          candidates={visibleCandidates}
+          candidates={paginatedCandidates}
           loading={tableLoading}
           searchTerm={searchTerm}
           filterType={filterType}
