@@ -20,8 +20,28 @@ const isPremiumRecord = (record) => {
   );
 };
 
-const recruiterDisplayId = (recruiter) =>
-  recruiter?.employeeId || recruiter?.idNumber || String(recruiter?._id || "");
+const recruiterDisplayId = (recruiter) => {
+  const candidates = [
+    recruiter?.recruiterUniqueId,
+    recruiter?.managedHiringHrId,
+    recruiter?.employeeId,
+    recruiter?.idNumber,
+  ];
+  const validId = candidates.find(
+    (val) => typeof val === "string" && val.trim() !== "" && !val.includes("@")
+  );
+  if (validId) return validId.trim();
+
+  const rawId = String(recruiter?._id || "");
+  if (!rawId) return "";
+  if (
+    recruiter?.isManagedHiringHr === true ||
+    recruiter?.isAdminManaged === true
+  ) {
+    return `HR-${rawId.slice(-4).toUpperCase()}`;
+  }
+  return rawId;
+};
 
 const formatDate = (date) => {
   if (!date) return "";
