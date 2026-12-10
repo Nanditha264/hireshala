@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const mockNavigate = vi.fn();
 let mockPathname = "/premium-hr-recruiter/jobs";
@@ -355,6 +355,8 @@ describe("premium hr recruiter PostOpportunity", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getJobs.mockReset();
+    getInternships.mockReset();
     localStorage.clear();
     mockPathname = "/premium-hr-recruiter/jobs";
     getJobs.mockResolvedValue({
@@ -471,5 +473,40 @@ describe("premium hr recruiter PostOpportunity", () => {
     if (refreshBtn) {
       fireEvent.click(refreshBtn);
     }
+  });
+
+  it("filters Jobs, Internships, Active, and Closed via dropdown without sending invalid status params", async () => {
+    render(<PostOpportunity listType="all" />);
+
+    expect((await screen.findAllByText("Senior Frontend Engineer")).length).toBeGreaterThan(0);
+    expect(getJobs).toHaveBeenCalledWith({ page: 1, limit: 50 });
+    expect(getInternships).toHaveBeenCalledWith({ page: 1, limit: 50 });
+
+    const table = within(screen.getByRole("table"));
+
+    // Select "Internships" from dropdown -> client-side filter only, no status="Internships" API call
+    fireEvent.click(screen.getByRole("button", { name: "All Opportunities" }));
+    fireEvent.click(screen.getByRole("button", { name: "Internships" }));
+    expect(table.queryByText("Senior Frontend Engineer")).not.toBeInTheDocument();
+    expect(table.getByText("UI/UX Intern")).toBeInTheDocument();
+
+    // Select "Jobs" from dropdown -> client-side filter only, no status="Jobs" API call
+    fireEvent.click(screen.getByRole("button", { name: "Internships" }));
+    fireEvent.click(screen.getByRole("button", { name: "Jobs" }));
+    expect(table.getByText("Senior Frontend Engineer")).toBeInTheDocument();
+    expect(table.queryByText("UI/UX Intern")).not.toBeInTheDocument();
+
+    // Select "Active" and "Closed" from dropdown -> no status="Active" / status="CLOSED" API calls
+    fireEvent.click(screen.getByRole("button", { name: "Jobs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Active" }));
+    expect(table.getByText("Senior Frontend Engineer")).toBeInTheDocument();
+    expect(table.queryByText("Draft Backend Engineer")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Active" }));
+    fireEvent.click(screen.getByRole("button", { name: "Closed" }));
+    expect(table.queryByText("Senior Frontend Engineer")).not.toBeInTheDocument();
+
+    expect(getJobs).toHaveBeenCalledTimes(1);
+    expect(getInternships).toHaveBeenCalledTimes(1);
   });
 });
