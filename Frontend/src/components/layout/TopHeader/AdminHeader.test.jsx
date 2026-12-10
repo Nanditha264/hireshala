@@ -62,4 +62,19 @@ describe("AdminHeader role label", () => {
             "Onkar Pawar"
         );
     });
+
+    it("does not render the notification button while keeping the profile trigger intact", () => {
+        localStorage.setItem("userRole", "admin");
+
+        render(
+            <MemoryRouter>
+                <AdminHeader />
+            </MemoryRouter>
+        );
+
+        expect(
+            screen.queryByRole("button", { name: /notifications/i })
+        ).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: /admin/i })).toBeInTheDocument();
+    });
 });
