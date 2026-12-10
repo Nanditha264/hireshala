@@ -12,6 +12,14 @@ import candidateManagementRepository from "../src/modules/admin/candidate-manage
 import candidateManagementController from "../src/modules/admin/candidate-management/controllers/candidate-management.controller.js";
 import Candidate from "../src/modules/candidate/models/candidate.model.js";
 import User from "../src/modules/auth/models/user.model.js";
+import Application from "../src/modules/application/models/application.model.js";
+import ApplicationCounter from "../src/modules/application/models/applicationCounter.model.js";
+import applicationRepository from "../src/modules/application/repositories/application.repository.js";
+import {
+  formatApplicationCode,
+  generateApplicationCode,
+  resetApplicationCodeBackfillForTests,
+} from "../src/modules/application/utils/applicationCode.util.js";
 import CareerGuidance from "../src/modules/career-guidance/models/career-guidance.model.js";
 import InternshipEnrollment from "../src/modules/admin/enrollment-management/models/internship-enrollment.model.js";
 import Payment, { PAYMENT_MODULES, PAYMENT_STATUSES } from "../src/modules/payment/models/payment.model.js";
@@ -490,6 +498,7 @@ test("candidateManagementService.deleteStudentAccount deletes both candidate and
 test("candidateManagementService.getStudentFullProfile fetches populated candidate profile", async () => {
   const originals = {
     candidateFindById: Candidate.findById,
+    applicationFind: Application.find,
     careerGuidanceFindOne: CareerGuidance.findOne,
     internshipEnrollmentFindOne: InternshipEnrollment.findOne,
     paymentFind: Payment.find,
@@ -542,10 +551,67 @@ test("candidateManagementService.getStudentFullProfile fetches populated candida
         razorpayPaymentId: "pay-2",
       },
     ];
+    const applications = [
+      {
+        _id: "application-job-1",
+        applicationCode: "APP-26-01",
+        applicationType: "JOB",
+        appliedAt: "2026-10-28T10:00:00.000Z",
+        status: "INTERVIEW_SCHEDULED",
+        jobId: {
+          title: "Software Developer",
+          companyId: { organizationName: "Example Corp" },
+          isManaged: false,
+          postedByType: "POSTED_DIRECTLY_BY_COMPANY",
+        },
+      },
+      {
+        _id: "application-internship-1",
+        applicationCode: "APP-26-02",
+        applicationType: "INTERNSHIP",
+        appliedAt: "2026-10-20T10:00:00.000Z",
+        status: "APPLIED",
+        internshipId: {
+          title: "Software Intern",
+          companyId: { organizationName: "Managed Corp" },
+          isManaged: true,
+          postedByType: "POSTED_DIRECTLY_BY_COMPANY",
+        },
+      },
+      {
+        _id: "application-premium-1",
+        applicationCode: "APP-26-03",
+        applicationType: "JOB",
+        createdAt: "2026-10-02T10:00:00.000Z",
+        status: "UNDER_REVIEW",
+        jobId: {
+          title: "Junior Software Engineer",
+          companyId: { organizationName: "Premium Corp" },
+          isManaged: true,
+          postedByType: "MANAGED_BY_HIRESHALA",
+        },
+      },
+    ];
+    const populatedPaths = [];
 
     Candidate.findById = () => ({
       populate: async () => dummyProfile,
     });
+    Application.find = (filter) => {
+      assert.strictEqual(String(filter.candidateId), "u1");
+      const query = {
+        sort: (sort) => {
+          assert.deepStrictEqual(sort, { appliedAt: -1, createdAt: -1 });
+          return query;
+        },
+        populate: (options) => {
+          populatedPaths.push(options.path);
+          return query;
+        },
+        lean: async () => applications,
+      };
+      return query;
+    };
     CareerGuidance.findOne = (filter) => {
       assert.strictEqual(String(filter.candidateId), "c1");
       assert.strictEqual(filter.paymentStatus, "SUCCESS");
@@ -573,11 +639,45 @@ test("candidateManagementService.getStudentFullProfile fetches populated candida
     );
     assert.strictEqual(profile.programEnrollments[0].formattedAmountPaid, "₹599");
     assert.strictEqual(profile.programEnrollments[1].rawStatus, "ONGOING");
+    assert.deepStrictEqual(
+      profile.applications.map(({ applicationId, role, company, channel, statusLabel }) => ({
+        applicationId,
+        role,
+        company,
+        channel,
+        statusLabel,
+      })),
+      [
+        {
+          applicationId: "APP-26-01",
+          role: "Software Developer",
+          company: "Example Corp",
+          channel: "Direct Application",
+          statusLabel: "Interview Scheduled",
+        },
+        {
+          applicationId: "APP-26-02",
+          role: "Software Intern",
+          company: "Managed Corp",
+          channel: "Managed Hiring",
+          statusLabel: "Applied",
+        },
+        {
+          applicationId: "APP-26-03",
+          role: "Junior Software Engineer",
+          company: "Premium Corp",
+          channel: "Premium Opportunity",
+          statusLabel: "Under Review",
+        },
+      ]
+    );
+    assert.deepStrictEqual(populatedPaths, ["jobId", "internshipId"]);
     assert.strictEqual(profile.paidServices.length, 2);
     assert.strictEqual(profile.paidServices[0].title, "Managed Hiring Application");
     assert.strictEqual(profile.paidServices[0].formattedAmount, "₹1,299");
   } finally {
     Candidate.findById = originals.candidateFindById;
+    Application.find = originals.applicationFind;
     CareerGuidance.findOne = originals.careerGuidanceFindOne;
     InternshipEnrollment.findOne = originals.internshipEnrollmentFindOne;
     Payment.find = originals.paymentFind;
@@ -752,6 +852,7 @@ test("candidateManagementController handlers invoke service and handle successes
 
 test("candidateManagementService.updateStudentProfile updates profile blocks and persists", async () => {
   const originalFindById = Candidate.findById;
+  const originalApplicationFind = Application.find;
   const originalUserFindById = User.findById;
   const originalUserFindOne = User.findOne;
   const originalCareerGuidanceFindOne = CareerGuidance.findOne;
@@ -814,6 +915,15 @@ test("candidateManagementService.updateStudentProfile updates profile blocks and
     };
     User.findById = async () => mockUserDoc;
     User.findOne = async () => null;
+    Application.find = () => ({
+      sort() {
+        return this;
+      },
+      populate() {
+        return this;
+      },
+      lean: async () => [],
+    });
     CareerGuidance.findOne = () => ({ lean: async () => null });
     InternshipEnrollment.findOne = () => ({ lean: async () => null });
     Payment.find = () => ({ sort: () => ({ lean: async () => [] }) });
@@ -861,6 +971,7 @@ test("candidateManagementService.updateStudentProfile updates profile blocks and
     assert.strictEqual(updated.resume.url, "https://res.cloudinary.com/demo/image/upload/v1/hireshala/resume.pdf");
   } finally {
     Candidate.findById = originalFindById;
+    Application.find = originalApplicationFind;
     User.findById = originalUserFindById;
     User.findOne = originalUserFindOne;
     CareerGuidance.findOne = originalCareerGuidanceFindOne;
@@ -1154,6 +1265,7 @@ test("candidateManagementController.getStudentResume pipes streams and handles s
 
 test("candidateManagementService.updateStudentProfile handles direct names, invalid flags, and SSRF host variants", async () => {
   const originalFindById = Candidate.findById;
+  const originalApplicationFind = Application.find;
   const originalUserFindById = User.findById;
   const originalCareerGuidanceFindOne = CareerGuidance.findOne;
   const originalInternshipEnrollmentFindOne = InternshipEnrollment.findOne;
@@ -1191,6 +1303,15 @@ test("candidateManagementService.updateStudentProfile handles direct names, inva
       then: (resolve) => Promise.resolve(mockCandidateDoc).then(resolve),
     });
     User.findById = async () => ({ _id: mockCandidateDoc.userId, email: "old@example.com" });
+    Application.find = () => ({
+      sort() {
+        return this;
+      },
+      populate() {
+        return this;
+      },
+      lean: async () => [],
+    });
     CareerGuidance.findOne = () => ({ lean: async () => null });
     InternshipEnrollment.findOne = () => ({ lean: async () => null });
     Payment.find = () => ({ sort: () => ({ lean: async () => [] }) });
@@ -1227,6 +1348,7 @@ test("candidateManagementService.updateStudentProfile handles direct names, inva
     }
   } finally {
     Candidate.findById = originalFindById;
+    Application.find = originalApplicationFind;
     User.findById = originalUserFindById;
     CareerGuidance.findOne = originalCareerGuidanceFindOne;
     InternshipEnrollment.findOne = originalInternshipEnrollmentFindOne;
@@ -1848,4 +1970,147 @@ test("candidateManagementService.getStudents supports large page sizes and fewer
   }
 });
 
+test("formatApplicationCode validates year and sequence bounds", () => {
+  assert.strictEqual(formatApplicationCode(2026, 1), "APP-26-01");
+  assert.strictEqual(formatApplicationCode(2026, 99), "APP-26-99");
+  assert.strictEqual(formatApplicationCode(2026, 100), "APP-26-100");
+  assert.throws(() => formatApplicationCode(999, 1), RangeError);
+  assert.throws(() => formatApplicationCode(2026, 0), RangeError);
+});
+
+test("application creation backfills legacy records and assigns unique yearly codes", async () => {
+  const originalApplicationFind = Application.find;
+  const originalApplicationUpdateOne = Application.updateOne;
+  const originalApplicationCreate = Application.create;
+  const originalCounterFindOne = ApplicationCounter.findOne;
+  const originalCounterUpdateOne = ApplicationCounter.updateOne;
+  const originalCounterFindOneAndUpdate = ApplicationCounter.findOneAndUpdate;
+  const legacyApplications = [
+    {
+      _id: "legacy-application-1",
+      appliedAt: new Date("2026-01-15T10:00:00.000Z"),
+      createdAt: new Date("2026-01-15T10:00:00.000Z"),
+    },
+    {
+      _id: "legacy-application-2",
+      appliedAt: new Date("2026-04-15T10:00:00.000Z"),
+      createdAt: new Date("2026-04-15T10:00:00.000Z"),
+    },
+    {
+      _id: "legacy-application-3",
+      applicationCode: "APP-2026-00007",
+      appliedAt: new Date("2026-07-15T10:00:00.000Z"),
+      createdAt: new Date("2026-07-15T10:00:00.000Z"),
+    },
+  ];
+  const counters = new Map();
+  let backfillCompleted = false;
+  let createdApplication;
+
+  resetApplicationCodeBackfillForTests();
+
+  try {
+    Application.find = () => ({
+      select() {
+        return this;
+      },
+      sort() {
+        return this;
+      },
+      lean: async () => legacyApplications,
+    });
+    Application.updateOne = async (filter, update) => {
+      const application = legacyApplications.find(
+        (record) => record._id === filter._id,
+      );
+      if (!application) {
+        return { modifiedCount: 0 };
+      }
+      if (
+        filter.applicationCode !== undefined &&
+        application.applicationCode !== filter.applicationCode
+      ) {
+        return { modifiedCount: 0 };
+      }
+      if (filter.$or && application.applicationCode) {
+        return { modifiedCount: 0 };
+      }
+
+      application.applicationCode = update.$set.applicationCode;
+      return { modifiedCount: 1 };
+    };
+    Application.create = async (data) => {
+      createdApplication = data;
+      return { _id: "new-application", ...data };
+    };
+    ApplicationCounter.findOne = (filter) => ({
+      lean: async () =>
+        filter.key === "application_code_backfill_v2" && backfillCompleted
+          ? { sequence: 1 }
+          : filter.key === "application_code_2026"
+            ? { sequence: 7 }
+          : null,
+    });
+    ApplicationCounter.updateOne = async (filter, update) => {
+      if (filter.key === "application_code_backfill_v2") {
+        backfillCompleted = true;
+      } else if (update.$max) {
+        counters.set(
+          filter.key,
+          Math.max(counters.get(filter.key) || 0, update.$max.sequence),
+        );
+      }
+      return { acknowledged: true };
+    };
+    ApplicationCounter.findOneAndUpdate = async (filter) => {
+      const sequence = (counters.get(filter.key) || 0) + 1;
+      counters.set(filter.key, sequence);
+      return { sequence };
+    };
+
+    await applicationRepository.createApplication({
+      applicationCode: "CLIENT-PROVIDED-VALUE",
+      appliedAt: new Date("2026-10-28T10:00:00.000Z"),
+    });
+
+    assert.deepStrictEqual(
+      legacyApplications.map((application) => application.applicationCode),
+      ["APP-26-08", "APP-26-09", "APP-26-07"],
+    );
+    assert.strictEqual(createdApplication.applicationCode, "APP-26-10");
+
+    const additionalCodes = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        generateApplicationCode(new Date("2026-10-29T10:00:00.000Z")),
+      ),
+    );
+    assert.deepStrictEqual(additionalCodes, [
+      "APP-26-11",
+      "APP-26-12",
+      "APP-26-13",
+      "APP-26-14",
+      "APP-26-15",
+    ]);
+    assert.strictEqual(
+      await generateApplicationCode(new Date("2027-01-01T00:00:00.000Z")),
+      "APP-27-01",
+    );
+    assert.strictEqual(
+      new Set([
+        ...additionalCodes,
+        createdApplication.applicationCode,
+        legacyApplications[2].applicationCode,
+      ]).size,
+      7,
+    );
+  } finally {
+    Application.find = originalApplicationFind;
+    Application.updateOne = originalApplicationUpdateOne;
+    Application.create = originalApplicationCreate;
+    ApplicationCounter.findOne = originalCounterFindOne;
+    ApplicationCounter.updateOne = originalCounterUpdateOne;
+    ApplicationCounter.findOneAndUpdate = originalCounterFindOneAndUpdate;
+    resetApplicationCodeBackfillForTests();
+  }
+});
 
