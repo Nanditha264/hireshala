@@ -111,8 +111,7 @@ export default function AdminHeader({ toggleSidebar }) {
   const storedUser = getStoredUser();
   const headerRoleLabel = getHeaderRoleLabel(storedUser);
   const displayName = profileName || "—";
-  const displayEmail =
-    storedUser?.email || "shekharmalhotra21@gmail.com";
+  const displayEmail = storedUser?.email || "";
   const isSubAdmin =
     normalizeRole(localStorage.getItem("userRole")) === "subadmin";
   const canSeeHeaderLink = (moduleId) =>
