@@ -22,13 +22,22 @@ import {
   parseFieldString,
 } from "../Dashboard/component/dashboardHelpers";
 
+const CLIENT_SIDE_FILTERS = new Set([
+  "All",
+  "Jobs",
+  "Internships",
+  "Active",
+  "Closed",
+  "Expired",
+]);
+
 const STATUS_FILTER_MAP = {
   "Under Review": "UNDER_REVIEW",
   Onhold: "ON_HOLD",
   Accepted: "PUBLISHED",
   Published: "PUBLISHED",
   Draft: "DRAFT",
-  Closed: "EXPIRED",
+  Closed: "CLOSED",
   Expired: "EXPIRED",
   Rejected: "REJECTED",
 };
@@ -136,6 +145,11 @@ const PostOpportunity = ({ listType = "all" }) => {
     totalPages: 1,
   });
 
+  const serverStatusFilter =
+    statusFilter && !CLIENT_SIDE_FILTERS.has(statusFilter)
+      ? STATUS_FILTER_MAP[statusFilter] || statusFilter.toUpperCase()
+      : null;
+
   const fetchJobs = useCallback(async () => {
     try {
       setLoading(true);
@@ -145,8 +159,8 @@ const PostOpportunity = ({ listType = "all" }) => {
         limit: 50,
       };
 
-      if (statusFilter && statusFilter !== "All") {
-        params.status = STATUS_FILTER_MAP[statusFilter] || statusFilter;
+      if (serverStatusFilter) {
+        params.status = serverStatusFilter;
       }
 
       const deletedSet = new Set(getStoredDeletedIds().map(String));
@@ -196,10 +210,19 @@ const PostOpportunity = ({ listType = "all" }) => {
     } finally {
       setLoading(false);
     }
-  }, [currentPage, statusFilter, listType]);
+  }, [currentPage, serverStatusFilter, listType]);
 
   useEffect(() => {
-    fetchJobs();
+    let active = true;
+    void Promise.resolve().then(() => {
+      if (active) {
+        return fetchJobs();
+      }
+      return undefined;
+    });
+    return () => {
+      active = false;
+    };
   }, [fetchJobs]);
 
   const handleDeleteJob = async (id, isInternship) => {
