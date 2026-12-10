@@ -200,6 +200,16 @@ describe("CandidateViewModal", () => {
                 statusLabel: "Paid",
               },
             ],
+            applications: [
+              {
+                applicationId: "APP-26-01",
+                role: "Software Developer Intern",
+                company: "Amazon",
+                channel: "Managed Hiring",
+                appliedAt: "2026-10-28T10:00:00.000Z",
+                statusLabel: "Interview Scheduled",
+              },
+            ],
           },
         },
       });
@@ -271,7 +281,7 @@ describe("CandidateViewModal", () => {
     // Applications tab disables Edit and keeps Application IDs read-only
     fireEvent.click(screen.getByRole("button", { name: "Applications" }));
     expect(screen.getByRole("button", { name: /^edit$/i })).toBeDisabled();
-    expect(screen.getByText("APP-2026-00412")).toBeInTheDocument();
+    expect(screen.getByText("APP-26-01")).toBeInTheDocument();
   });
 
   it("uploads and replaces resume file via Cloudinary and opens View Resume securely", async () => {
@@ -615,6 +625,41 @@ describe("CandidateViewModal", () => {
     );
   });
 
+  it("renders applications from the candidate profile", async () => {
+    render(<CandidateViewModal user={baseStudent} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Applications" }));
+
+    expect(await screen.findByText("APP-26-01")).toBeInTheDocument();
+    expect(await screen.findByText("Software Developer Intern")).toBeInTheDocument();
+    expect(screen.getByText("Amazon")).toBeInTheDocument();
+    expect(screen.getByText("Managed Hiring")).toBeInTheDocument();
+    expect(screen.getByText("28 Oct 2026")).toBeInTheDocument();
+    expect(screen.getByText("Interview Scheduled")).toBeInTheDocument();
+  });
+
+  it("shows an empty state when the candidate has no applications", async () => {
+    apiMocks.get.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: {
+          _id: "cand-empty",
+          applications: [],
+        },
+      },
+    });
+
+    render(
+      <CandidateViewModal
+        user={{ ...baseStudent, _id: "cand-empty", candidateId: "cand-empty" }}
+        onClose={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Applications" }));
+    expect(
+      await screen.findByText("No job or internship applications found.")
+    ).toBeInTheDocument();
+  });
+
   it("updates Total Experience from live student profile even when fallback has stale value", async () => {
     apiMocks.get.mockImplementation((url) => {
       if (url === "/admin/candidate-management/students/cand-1") {
@@ -646,7 +691,9 @@ describe("CandidateViewModal", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Work Experience & Resume" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Work Experience & Resume" })
+    );
 
     expect(await screen.findByText("2 years")).toBeInTheDocument();
     expect(screen.queryByText("1 year")).not.toBeInTheDocument();
