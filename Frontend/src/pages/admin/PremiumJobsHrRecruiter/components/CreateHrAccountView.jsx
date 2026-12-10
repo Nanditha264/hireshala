@@ -1,6 +1,11 @@
-import { memo, useState } from "react";
+import { memo, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { ArrowLeft } from "lucide-react";
 import ExpiryDatePicker from "./ExpiryDatePicker";
+import {
+  isValidManagedHrEmail,
+  normalizeEmail,
+} from "../../../../utils/helper/validation";
 
 const getDefaultExpiry = () => {
   const d = new Date();
@@ -25,7 +30,10 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const emailInputRef = useRef(null);
+  const isSubmittingRef = useRef(false);
 
   // Custom role and expiry states
   const [isCustomRole, setIsCustomRole] = useState(false);
@@ -33,6 +41,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmittingRef.current) return;
     if (
       !formData.name.trim() ||
       !formData.role.trim() ||
@@ -40,6 +49,16 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       !formData.mobile.trim()
     ) {
       setError("Please fill in all required personal and contact details.");
+      return;
+    }
+
+    const normalizedEmail = normalizeEmail(formData.email);
+    if (!isValidManagedHrEmail(normalizedEmail)) {
+      const invalidEmailMsg = "Please enter a valid email address.";
+      setEmailError(invalidEmailMsg);
+      setError(invalidEmailMsg);
+      toast.error(invalidEmailMsg);
+      emailInputRef.current?.focus();
       return;
     }
 
@@ -88,7 +107,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       id: `hr_${Date.now()}`,
       hrId: `HR-${randomId}`,
       name: formData.name.trim(),
-      email: formData.email.trim().toLowerCase(),
+      email: normalizedEmail,
       mobile: formData.mobile.trim(),
       role: formData.role.trim(),
       password: formData.password,
@@ -108,6 +127,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       postedJobs: [],
     };
 
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     setError("");
     try {
@@ -118,6 +138,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
     } catch (err) {
       setError(err?.message || "Failed to create HR account on server. Please try again.");
     } finally {
+      isSubmittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -164,7 +185,7 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
       )}
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
         {/* Card 01: Personal & Contact Details */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-6">
           <div className="flex items-start gap-3.5">
@@ -266,16 +287,47 @@ const CreateHrAccountView = memo(function CreateHrAccountView({
                 Email ID <span className="text-rose-500">*</span>
               </label>
               <input
+                ref={emailInputRef}
                 id="create-hr-email"
                 type="email"
                 required
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-invalid={emailError ? "true" : "false"}
+                aria-describedby={emailError ? "create-hr-email-error" : undefined}
                 value={formData.email}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, email: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setFormData((p) => ({ ...p, email: nextVal }));
+                  if (emailError && (!nextVal.trim() || isValidManagedHrEmail(nextVal))) {
+                    setEmailError("");
+                    if (error === "Please enter a valid email address.") {
+                      setError("");
+                    }
+                  }
+                }}
+                onBlur={(e) => {
+                  const raw = e.target.value;
+                  if (raw.trim() && !isValidManagedHrEmail(raw)) {
+                    setEmailError("Please enter a valid email address.");
+                  } else {
+                    setEmailError("");
+                  }
+                }}
                 placeholder="hr@company.com"
-                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className={`w-full h-11 px-3.5 rounded-xl border text-xs text-slate-700 font-normal outline-none transition-all ${
+                  emailError
+                    ? "border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                    : "border-slate-200 hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15"
+                }`}
               />
+              {emailError && (
+                <p id="create-hr-email-error" className="text-[11px] text-rose-600 mt-1.5">
+                  {emailError}
+                </p>
+              )}
             </div>
 
             {/* Contact Number */}

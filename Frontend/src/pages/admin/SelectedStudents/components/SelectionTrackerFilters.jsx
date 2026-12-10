@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { RotateCcw } from "lucide-react";
 import { AdminSelect, ExportButton } from "../../../../components/admin/common";
 import { ALL_FILTERS } from "../data/selectionConstants";
 
@@ -9,6 +10,7 @@ export default function SelectionTrackerFilters({
   filters,
   filterOptions = {},
   onFilterChange,
+  onResetFilters,
   onExportFiltered,
   loading = false,
 }) {
@@ -53,11 +55,22 @@ export default function SelectionTrackerFilters({
           </p>
         </div>
 
-        <ExportButton
-          onClick={onExportFiltered}
-          label="Export filtered"
-          disabled={loading}
-        />
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="h-9 px-3.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer shrink-0"
+          >
+            <RotateCcw size={13} className="text-slate-500 shrink-0" />
+            <span className="select-none whitespace-nowrap">Reset Filters</span>
+          </button>
+
+          <ExportButton
+            onClick={onExportFiltered}
+            label="Export filtered"
+            disabled={loading}
+          />
+        </div>
       </div>
 
       {/* Filter Controls Grid */}

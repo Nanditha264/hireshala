@@ -8,6 +8,105 @@ const ALLOWED_TLDS = new Set(["com", "in"]);
 // dots, which made failing inputs backtrack heavily.
 const EMAIL_RE = /^[^\s@.]+(?:\.[^\s@.]+)*@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
+// Strict syntactic email validation shared across Managed HR forms:
+// requires valid local-part, single @, valid domain labels, and 2-63 letter TLD.
+const STRICT_EMAIL_REGEX =
+  /^[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
+
+const MANAGED_HR_LOCAL_PART_REGEX = /^[a-z0-9_%+-]+(?:\.[a-z0-9_%+-]+)*$/;
+const DOMAIN_LABEL_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+
+const damerauLevenshteinDistance = (a, b) => {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i += 1) dp[i][0] = i;
+  for (let j = 0; j <= n; j += 1) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i += 1) {
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + cost);
+      }
+    }
+  }
+  return dp[m][n];
+};
+
+const isMisspelledGmailLabel = (label) => {
+  if (!label || label === "gmail") return false;
+  if (label === "gmailcom") return true;
+  // Catch single-edit/transposition Gmail domain typos (e.g. gmial, gmai, gmal, gamil, gnail, gmaill)
+  // without rejecting non-g domains like mail.com or email.com.
+  return label.startsWith("g") && damerauLevenshteinDistance(label, "gmail") <= 1;
+};
+
+/**
+ * Trims surrounding whitespace and normalizes email casing.
+ * @param {string} email - Raw email input
+ * @returns {string} Normalized email string
+ */
+export const normalizeEmail = (email) =>
+  typeof email === "string" ? email.trim().toLowerCase() : "";
+
+/**
+ * Checks syntactic validity of an email address (does not verify mailbox existence).
+ * @param {string} email - Email to check
+ * @returns {boolean} True when syntactically valid
+ */
+export const isValidEmailSyntax = (email) => {
+  const normalized = normalizeEmail(email);
+  if (!normalized || normalized.length > 254) return false;
+  const atIndex = normalized.indexOf("@");
+  if (atIndex <= 0 || atIndex > 64) return false;
+  return STRICT_EMAIL_REGEX.test(normalized);
+};
+
+/**
+ * Strict validator for Managed HR Add Account emails:
+ * requires exact gmail.com for Gmail or a valid .com domain, rejecting typos and other TLDs.
+ * @param {string} email - Email to validate
+ * @returns {boolean} True when accepted
+ */
+export const isValidManagedHrEmail = (email) => {
+  const normalized = normalizeEmail(email);
+  if (!normalized || normalized.length > 254) return false;
+
+  const parts = normalized.split("@");
+  if (parts.length !== 2) return false;
+
+  const [localPart, domain] = parts;
+  if (!localPart || localPart.length > 64) return false;
+  if (!MANAGED_HR_LOCAL_PART_REGEX.test(localPart)) return false;
+
+  if (!domain || domain.length > 253) return false;
+  const labels = domain.split(".");
+  if (labels.length < 2) return false;
+  if (labels.some((label) => !DOMAIN_LABEL_REGEX.test(label))) return false;
+
+  if (labels[labels.length - 1] !== "com") return false;
+
+  // Require the primary company/domain label before .com to start with a letter and have >= 2 chars
+  // (rejects digits-only and digit-prefixed garbage domains like 12345.com or 123sdasd.com).
+  const primaryLabel = labels[labels.length - 2];
+  if (primaryLabel.length < 2 || !/^[a-z]/.test(primaryLabel)) return false;
+
+  if (labels.some((label) => label === "gmail") && domain !== "gmail.com") {
+    return false;
+  }
+  if (labels.some((label) => isMisspelledGmailLabel(label))) {
+    return false;
+  }
+
+  return true;
+};
+
 /**
  * Validates email format
  * @param {string} email - Email to validate

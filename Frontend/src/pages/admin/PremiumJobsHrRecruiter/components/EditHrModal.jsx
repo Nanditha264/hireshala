@@ -1,6 +1,11 @@
-import { memo, useState, useEffect } from "react";
+import { memo, useState, useEffect, useRef } from "react";
+import toast from "react-hot-toast";
 import { X, Trash2 } from "lucide-react";
 import ExpiryDatePicker from "./ExpiryDatePicker";
+import {
+  isValidEmailSyntax,
+  normalizeEmail,
+} from "../../../../utils/helper/validation";
 
 const EditHrModal = memo(function EditHrModal({
   isOpen,
@@ -20,6 +25,8 @@ const EditHrModal = memo(function EditHrModal({
     portalExpiry: "",
   });
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const emailInputRef = useRef(null);
 
   useEffect(() => {
     if (hr) {
@@ -44,6 +51,7 @@ const EditHrModal = memo(function EditHrModal({
       });
     }
     setError("");
+    setEmailError("");
   }, [hr, isOpen]);
 
   if (!isOpen || !hr) return null;
@@ -52,6 +60,16 @@ const EditHrModal = memo(function EditHrModal({
     e.preventDefault();
     if (!formData.name.trim() || !formData.email.trim() || !formData.mobile.trim()) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    const normalizedEmail = normalizeEmail(formData.email);
+    if (!isValidEmailSyntax(normalizedEmail)) {
+      const invalidEmailMsg = "Please enter a valid email address.";
+      setEmailError(invalidEmailMsg);
+      setError(invalidEmailMsg);
+      toast.error(invalidEmailMsg);
+      emailInputRef.current?.focus();
       return;
     }
 
@@ -73,7 +91,7 @@ const EditHrModal = memo(function EditHrModal({
     const updatedRecord = {
       ...hr,
       name: formData.name.trim(),
-      email: formData.email.trim(),
+      email: normalizedEmail,
       mobile: formData.mobile.trim(),
       status: formData.status,
       role: formData.role.trim(),
@@ -114,7 +132,7 @@ const EditHrModal = memo(function EditHrModal({
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
           {error && (
             <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-600 font-normal">
               {error}
@@ -152,16 +170,47 @@ const EditHrModal = memo(function EditHrModal({
                 Work Email
               </label>
               <input
+                ref={emailInputRef}
                 id="edit-hr-email"
                 type="email"
                 required
+                autoComplete="email"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-invalid={emailError ? "true" : "false"}
+                aria-describedby={emailError ? "edit-hr-email-error" : undefined}
                 value={formData.email}
-                onChange={(e) =>
-                  setFormData((p) => ({ ...p, email: e.target.value }))
-                }
+                onChange={(e) => {
+                  const nextVal = e.target.value;
+                  setFormData((p) => ({ ...p, email: nextVal }));
+                  if (emailError && (!nextVal.trim() || isValidEmailSyntax(nextVal))) {
+                    setEmailError("");
+                    if (error === "Please enter a valid email address.") {
+                      setError("");
+                    }
+                  }
+                }}
+                onBlur={(e) => {
+                  const raw = e.target.value;
+                  if (raw.trim() && !isValidEmailSyntax(raw)) {
+                    setEmailError("Please enter a valid email address.");
+                  } else {
+                    setEmailError("");
+                  }
+                }}
                 placeholder="rahul.verma@hireshala.in"
-                className="w-full h-11 px-3.5 rounded-lg border border-slate-200 text-xs text-slate-700 font-normal outline-none hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15 transition-all"
+                className={`w-full h-11 px-3.5 rounded-lg border text-xs text-slate-700 font-normal outline-none transition-all ${
+                  emailError
+                    ? "border-rose-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500/20"
+                    : "border-slate-200 hover:border-slate-300 focus:border-[#005DF6] focus:ring-1 focus:ring-[#005DF6]/15"
+                }`}
               />
+              {emailError && (
+                <p id="edit-hr-email-error" className="text-[11px] text-rose-600 mt-1.5">
+                  {emailError}
+                </p>
+              )}
             </div>
 
             {/* Mobile No. */}
