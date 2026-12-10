@@ -31,6 +31,7 @@ import {
   fetchStudentResumeBlob,
 } from "../services/admin/candidate-management";
 import CandidateViewModal from "../components/admin/common/CandidateViewModal";
+import { normalizeCandidateRecord } from "../pages/admin/StudentAccounts/utils/studentAccountUtils";
 
 const baseStudent = {
   _id: "cand-1",
@@ -612,5 +613,62 @@ describe("CandidateViewModal", () => {
     expect(apiMocks.get).toHaveBeenCalledWith(
       "/admin/candidate-management/students/cand-2"
     );
+  });
+
+  it("updates Total Experience from live student profile even when fallback has stale value", async () => {
+    apiMocks.get.mockImplementation((url) => {
+      if (url === "/admin/candidate-management/students/cand-1") {
+        return Promise.resolve({
+          data: {
+            success: true,
+            data: {
+              _id: "cand-1",
+              userId: { _id: "user-1", email: "aditi@example.com" },
+              firstName: "Aditi",
+              lastName: "Sharma",
+              experience: {
+                hasInternshipExperience: false,
+                hasFullTimeExperience: true,
+                workingExperience: "2 years",
+                totalExperience: "2 years",
+              },
+            },
+          },
+        });
+      }
+      return Promise.resolve({ data: { success: true, data: [] } });
+    });
+
+    render(
+      <CandidateViewModal
+        user={{ ...baseStudent, totalExp: "1 year" }}
+        onClose={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Work Experience & Resume" }));
+
+    expect(await screen.findByText("2 years")).toBeInTheDocument();
+    expect(screen.queryByText("1 year")).not.toBeInTheDocument();
+  });
+
+  it("normalizeCandidateRecord resolves totalExp and experience flags from nested experience fields", () => {
+    const normalized = normalizeCandidateRecord(
+      {
+        _id: "cand-1",
+        firstName: "Aditi",
+        lastName: "Sharma",
+        experience: {
+          hasInternshipExperience: true,
+          hasFullTimeExperience: true,
+          workingExperience: "2 years",
+        },
+      },
+      0
+    );
+
+    expect(normalized.totalExp).toBe("2 years");
+    expect(normalized.internshipExp).toBe("Yes");
+    expect(normalized.fullTimeExp).toBe("Yes");
   });
 });
