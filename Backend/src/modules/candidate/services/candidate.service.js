@@ -79,6 +79,36 @@ const registerCandidate = async (data) => {
   };
 };
 
+const normalizeExperienceSummary = (exp = {}, legacyCandidate = {}) => {
+  const rawWorking = typeof exp.workingExperience === "string" ? exp.workingExperience.trim() : "";
+  const rawTotal = typeof exp.totalExperience === "string" ? exp.totalExperience.trim() : "";
+  const resolvedExp =
+    [rawWorking, rawTotal, legacyCandidate.workingExperience, legacyCandidate.totalExp, legacyCandidate.totalExperience]
+      .map((val) => (typeof val === "string" ? val.trim() : ""))
+      .find((val) => val.length > 0) || "";
+
+  return {
+    ...exp,
+    workingExperience: rawWorking || resolvedExp,
+    totalExperience: rawTotal || resolvedExp,
+    hasInternshipExperience: Boolean(exp.hasInternshipExperience),
+    internshipExperiences: Array.isArray(exp.internshipExperiences) ? exp.internshipExperiences : [],
+    hasFullTimeExperience: Boolean(exp.hasFullTimeExperience),
+    fullTimeExperiences: Array.isArray(exp.fullTimeExperiences) ? exp.fullTimeExperiences : [],
+  };
+};
+
+const normalizeExperienceItems = (items) =>
+  items.map((exp) => {
+    const currentlyWorking = Boolean(exp.currentlyWorking);
+    return {
+      ...exp,
+      currentlyWorking,
+      startDate: safeDate(exp.startDate),
+      endDate: currentlyWorking ? null : safeDate(exp.endDate),
+    };
+  });
+
 const safeDate = (d) => {
   if (!d) return null;
   const parsed = new Date(d);
@@ -114,6 +144,9 @@ const getCandidateProfile = async (userId) => {
     candidateObj.email = candidateObj.userId.email;
   }
   candidateObj.studentId = candidateObj.userId?.studentId;
+
+  // Ensure full experience subdocument is always returned with synced working/total fields
+  candidateObj.experience = normalizeExperienceSummary(candidateObj.experience, candidateObj);
 
   // Ensure permanentAddress fields are easily accessible to frontend
   if (candidateObj.personal?.permanentAddress) {
@@ -186,6 +219,22 @@ export const updateCandidateSection = async (userId, section, data) => {
 
   // Experience section business logic
   if (section === "experience") {
+    const hasSummaryInput =
+      data.workingExperience !== undefined ||
+      data.totalExperience !== undefined ||
+      data.totalExp !== undefined;
+
+    if (hasSummaryInput) {
+      const resolvedExp =
+        [data.workingExperience, data.totalExperience, data.totalExp]
+          .map((val) => (val === undefined || val === null ? "" : String(val).trim()))
+          .find((val) => val.length > 0) ?? "";
+
+      data.workingExperience = resolvedExp;
+      data.totalExperience = resolvedExp;
+      delete data.totalExp;
+    }
+
     if (data.hasInternshipExperience === false) {
       data.internshipExperiences = [];
     }
@@ -194,28 +243,20 @@ export const updateCandidateSection = async (userId, section, data) => {
       data.fullTimeExperiences = [];
     }
 
-    // Convert ISO date strings to Date objects for internships
+    // Convert ISO date strings to Date objects and clear endDate when currentlyWorking is true
     if (
       data.internshipExperiences &&
       Array.isArray(data.internshipExperiences)
     ) {
-      data.internshipExperiences = data.internshipExperiences.map((exp) => ({
-        ...exp,
-        startDate: safeDate(exp.startDate),
-        endDate: safeDate(exp.endDate),
-      }));
+      data.internshipExperiences = normalizeExperienceItems(data.internshipExperiences);
     }
 
-    // Convert ISO date strings to Date objects for full-time experiences
+    // Convert ISO date strings to Date objects and clear endDate when currentlyWorking is true
     if (
       data.fullTimeExperiences &&
       Array.isArray(data.fullTimeExperiences)
     ) {
-      data.fullTimeExperiences = data.fullTimeExperiences.map((exp) => ({
-        ...exp,
-        startDate: safeDate(exp.startDate),
-        endDate: safeDate(exp.endDate),
-      }));
+      data.fullTimeExperiences = normalizeExperienceItems(data.fullTimeExperiences);
     }
   }
 

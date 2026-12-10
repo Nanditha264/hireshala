@@ -23,6 +23,10 @@ const signupCandidate = asyncHandler(async (req, res) => {
 const getProfile = asyncHandler(async (req, res) => {
   const profile = await candidateService.getCandidateProfile(req.user.id);
 
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+
   return res.status(200).json(
     new ApiResponse(
       200,

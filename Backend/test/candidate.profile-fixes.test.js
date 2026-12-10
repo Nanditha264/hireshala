@@ -587,3 +587,203 @@ test("candidateRepository.updateSection initializes missing section and ignores 
     Candidate.findOne = originalFindOne;
   }
 });
+
+const { experienceUpdateSchema } = await import(
+  "../src/modules/candidate/validations/candidate.validation.js"
+);
+
+test("Candidate schema defines experience.workingExperience and experience.totalExperience as String paths", () => {
+  const expSchema = Candidate.schema.path("experience").schema;
+  assert.equal(expSchema.path("workingExperience")?.instance, "String");
+  assert.equal(expSchema.path("totalExperience")?.instance, "String");
+
+  const doc = new Candidate({
+    userId: "507f1f77bcf86cd799439011",
+    firstName: "Asha",
+    lastName: "Rao",
+    experience: {
+      workingExperience: "1-2 yrs",
+      totalExperience: "1-2 yrs",
+      hasFullTimeExperience: true,
+    },
+  });
+
+  assert.equal(doc.experience.workingExperience, "1-2 yrs");
+  assert.equal(doc.experience.totalExperience, "1-2 yrs");
+});
+
+test("experienceUpdateSchema accepts workingExperience and totalExperience", () => {
+  const parsed = experienceUpdateSchema.parse({
+    workingExperience: " 2-3 yrs ",
+    totalExperience: "2-3 yrs",
+    hasFullTimeExperience: true,
+    fullTimeExperiences: [{ companyName: "Acme", jobTitle: "Engineer" }],
+  });
+
+  assert.equal(parsed.workingExperience, "2-3 yrs");
+  assert.equal(parsed.totalExperience, "2-3 yrs");
+
+  const parsedNullable = experienceUpdateSchema.parse({
+    workingExperience: null,
+    totalExperience: "",
+    hasInternshipExperience: false,
+    internshipExperiences: [{ companyName: "", jobTitle: "" }],
+    hasFullTimeExperience: true,
+    fullTimeExperiences: [
+      {
+        companyName: "Acme",
+        jobTitle: "Engineer",
+        startDate: "2024-01-01",
+        endDate: null,
+        currentlyWorking: true,
+      },
+      {
+        companyName: "Beta",
+        jobTitle: "Intern",
+        startDate: "2023-01-01",
+        currentlyWorking: true,
+      },
+    ],
+  });
+  assert.equal(parsedNullable.workingExperience, null);
+  assert.equal(parsedNullable.totalExperience, "");
+  assert.deepEqual(parsedNullable.internshipExperiences, []);
+  assert.equal(parsedNullable.fullTimeExperiences[0].endDate, null);
+  assert.equal(parsedNullable.fullTimeExperiences[1].endDate, undefined);
+});
+
+test("updateCandidateSection for experience persists synced workingExperience/totalExperience, clears legacy top-level fields, handles currentlyWorking endDate, and returns recalculated completion", async () => {
+  const originalFindOne = Candidate.findOne;
+  const originalFindOneAndUpdate = Candidate.findOneAndUpdate;
+
+  const unsetCalls = [];
+  const doc = {
+    userId: "507f1f77bcf86cd799439055",
+    firstName: "Asha",
+    lastName: "Rao",
+    personal: {},
+    academics: {},
+    experience: {
+      hasInternshipExperience: false,
+      internshipExperiences: [],
+      hasFullTimeExperience: false,
+      fullTimeExperiences: [],
+    },
+    preferences: {},
+    resume: null,
+    set(key, val, opts) {
+      unsetCalls.push({ key, val, opts });
+    },
+    markModified() {},
+    async save() {
+      return this;
+    },
+  };
+
+  Candidate.findOne = (filter) => {
+    const queryResult = {
+      ...doc,
+      populate: async () => ({
+        ...doc,
+        userId: { _id: filter.userId, email: "asha@example.com", role: "student", studentId: "HS123456" },
+      }),
+      then: (resolve, reject) => Promise.resolve(doc).then(resolve, reject),
+    };
+    return queryResult;
+  };
+
+  Candidate.findOneAndUpdate = async (_filter, update) => ({
+    ...doc,
+    profileCompletionPercentage: update.$set.profileCompletionPercentage,
+    profileCompleted: update.$set.profileCompleted,
+  });
+
+  try {
+    const updated = await candidateService.updateCandidateSection(
+      "507f1f77bcf86cd799439055",
+      "experience",
+      {
+        workingExperience: "2-3 yrs",
+        hasFullTimeExperience: true,
+        fullTimeExperiences: [
+          {
+            companyName: "Acme",
+            jobTitle: "Developer",
+            startDate: "2024-02-01",
+            endDate: "2025-01-01",
+            currentlyWorking: true,
+          },
+        ],
+      },
+    );
+
+    assert.equal(updated.experience.workingExperience, "2-3 yrs");
+    assert.equal(updated.experience.totalExperience, "2-3 yrs");
+    assert.equal(updated.experience.fullTimeExperiences[0].currentlyWorking, true);
+    assert.equal(updated.experience.fullTimeExperiences[0].endDate, null);
+    assert.equal(updated.profileCompletionPercentage, 20);
+    assert.deepEqual(unsetCalls, [
+      { key: "totalExp", val: undefined, opts: { strict: false } },
+      { key: "workingExperience", val: undefined, opts: { strict: false } },
+      { key: "totalExperience", val: undefined, opts: { strict: false } },
+    ]);
+
+    const fetched = await candidateService.getCandidateProfile("507f1f77bcf86cd799439055");
+    assert.equal(fetched.experience.workingExperience, "2-3 yrs");
+    assert.equal(fetched.experience.totalExperience, "2-3 yrs");
+    assert.equal(fetched.experience.hasInternshipExperience, false);
+    assert.deepEqual(fetched.experience.internshipExperiences, []);
+    assert.equal(fetched.experience.hasFullTimeExperience, true);
+    assert.equal(fetched.experience.fullTimeExperiences.length, 1);
+  } finally {
+    Candidate.findOne = originalFindOne;
+    Candidate.findOneAndUpdate = originalFindOneAndUpdate;
+  }
+});
+
+const { default: candidateController } = await import(
+  "../src/modules/candidate/controllers/candidate.controller.js"
+);
+
+test("candidateController.getProfile sets Cache-Control: no-store and returns full experience subdocument", async () => {
+  const originalGetCandidateProfile = candidateService.getCandidateProfile;
+  candidateService.getCandidateProfile = async () => ({
+    _id: "cand-1",
+    experience: {
+      workingExperience: "1-2 yrs",
+      totalExperience: "1-2 yrs",
+      hasInternshipExperience: false,
+      internshipExperiences: [],
+      hasFullTimeExperience: true,
+      fullTimeExperiences: [{ companyName: "Acme", jobTitle: "Dev", currentlyWorking: true, endDate: null }],
+    },
+  });
+
+  const headers = {};
+  let statusCode = null;
+  let body = null;
+  const res = {
+    setHeader(name, value) {
+      headers[name] = value;
+    },
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    json(payload) {
+      body = payload;
+      return this;
+    },
+  };
+
+  try {
+    await candidateController.getProfile({ user: { id: "user-1" } }, res, () => {});
+    assert.equal(statusCode, 200);
+    assert.match(headers["Cache-Control"], /no-store/);
+    assert.equal(headers.Pragma, "no-cache");
+    assert.equal(body.data.experience.workingExperience, "1-2 yrs");
+    assert.equal(body.data.experience.totalExperience, "1-2 yrs");
+  } finally {
+    candidateService.getCandidateProfile = originalGetCandidateProfile;
+  }
+});
