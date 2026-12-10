@@ -97,8 +97,11 @@ const uiPermToBackendActions = (perm) => {
 
 // Start from existing backend actions, update only "view" and "edit" from UI,
 // and preserve all other actions (e.g. "create", "delete") unchanged.
+// When the admin cleared every UI control for the module, drop it entirely -
+// otherwise invisible create/delete actions would keep the section granted.
 const mergeActionsWithUi = (perm, rawActions = []) => {
   const actionSet = new Set(Array.isArray(rawActions) ? rawActions : []);
+  if (!(perm?.page || perm?.view || perm?.edit)) return [];
 
   if (perm?.view) {
     actionSet.add("view");
@@ -153,11 +156,13 @@ export function apiPermissionsToUi(apiPermissions = []) {
 export function uiPermissionsToApi(uiPermissions = {}, rawPermissions = []) {
   const merged = [];
   const handledMappedModules = new Set();
+  const seenRawModules = new Set();
 
   if (Array.isArray(rawPermissions)) {
     rawPermissions.forEach((entry) => {
       const backendModule = entry?.module;
-      if (!backendModule) return;
+      if (!backendModule || seenRawModules.has(backendModule)) return;
+      seenRawModules.add(backendModule);
 
       const frontendIds = BACKEND_TO_FRONTEND_MODULES_MAP[backendModule];
       if (!frontendIds?.length) {
