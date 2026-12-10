@@ -119,6 +119,10 @@ function normalizeProfileResponse(profile, fallback = {}) {
       profile.experience?.hasFullTimeExperience,
       fallback.fullTimeExp
     ),
+    totalExp:
+      profile.experience?.totalExperience ||
+      profile.experience?.workingExperience ||
+      fallback.totalExp,
     whichRoleLookingFor: joinArrayField(
       profile.preferences?.preferredRoles,
       fallback.whichRoleLookingFor

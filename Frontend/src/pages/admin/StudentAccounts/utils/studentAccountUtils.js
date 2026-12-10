@@ -128,6 +128,20 @@ export const resolveUniqueId = (s = {}) => {
   return "N/A";
 };
 
+const resolveExperienceFlag = (nestedValue, flatValue) => {
+  if (nestedValue === undefined || nestedValue === null) {
+    return flatValue || "No";
+  }
+
+  if (typeof nestedValue === "string") {
+    const normalized = nestedValue.trim().toLowerCase();
+    if (normalized === "yes" || normalized === "true") return "Yes";
+    if (normalized === "no" || normalized === "false") return "No";
+  }
+
+  return nestedValue ? "Yes" : "No";
+};
+
 export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10) => ({
   id: s._id || s.candidateId || idx + 1,
   _id: s._id || s.candidateId,
@@ -149,9 +163,19 @@ export const normalizeCandidateRecord = (s, idx, currentPage = 1, pageSize = 10)
   collegeName: s.collegeName || s.college || "N/A",
   degree: s.degree || s.course || "N/A",
   branch: s.branch || "N/A",
-  internshipExp: s.internshipExp || "No",
-  fullTimeExp: s.fullTimeExp || "No",
-  totalExp: s.totalExp || "0-1 yrs",
+  internshipExp: resolveExperienceFlag(
+    s.experience?.hasInternshipExperience,
+    s.internshipExp
+  ),
+  fullTimeExp: resolveExperienceFlag(
+    s.experience?.hasFullTimeExperience,
+    s.fullTimeExp
+  ),
+  totalExp:
+    s.experience?.totalExperience ||
+    s.experience?.workingExperience ||
+    s.totalExp ||
+    "0-1 yrs",
   preferredProfile: s.preferredProfile || s.lookingFor || "N/A",
   whichRoleLookingFor: resolveRoleLookingFor(s),
   opportunities: resolveOpportunities(s),
