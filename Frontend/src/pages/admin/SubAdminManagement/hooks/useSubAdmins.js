@@ -146,7 +146,7 @@ export function useSubAdmins() {
         setError(errMsg);
         setAdminsList([]);
         setTotalItems(0);
-        setTotalPages(1);
+        // Keep totalPages so Retry re-fetches the page the user was on.
       }
 
       setLoading(false);

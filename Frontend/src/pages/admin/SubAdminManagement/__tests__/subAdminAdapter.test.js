@@ -154,6 +154,30 @@ describe('apiPermissionsToUi and uiPermissionsToApi', () => {
     expect(apiPermissionsToUi(null)).toEqual(createEmptyPermissions());
   });
 
+  it('drops a module when every UI control is cleared, ignoring hidden actions', () => {
+    const ui = createEmptyPermissions();
+    expect(
+      uiPermissionsToApi(ui, [{ module: 'settings', actions: ['create', 'delete'] }])
+    ).toEqual([]);
+
+    ui.settings = { page: true, view: false, edit: false };
+    expect(
+      uiPermissionsToApi(ui, [{ module: 'settings', actions: ['create', 'delete'] }])
+    ).toEqual([{ module: 'settings', actions: ['create', 'delete'] }]);
+  });
+
+  it('emits a backend module only once even if raw permissions contain duplicates', () => {
+    const ui = createEmptyPermissions();
+    ui.dashboard = { page: true, view: true, edit: false };
+
+    expect(
+      uiPermissionsToApi(ui, [
+        { module: 'dashboard', actions: ['view'] },
+        { module: 'dashboard', actions: ['edit'] },
+      ])
+    ).toEqual([{ module: 'dashboard', actions: ['view'] }]);
+  });
+
   it('omits unmapped frontend modules in create mode', () => {
     const ui = createEmptyPermissions();
     ui.dashboard = { page: true, view: true, edit: false };
@@ -246,7 +270,8 @@ describe('adaptSubAdminToApi', () => {
       canExportCsv: false,
       permissions: [
         { module: 'dashboard', actions: ['view', 'create', 'delete'] },
-        { module: 'industry-partners', actions: ['create', 'delete'] },
+        // company_list was unticked in the UI, so its hidden create/delete
+        // actions must not keep the module granted.
         { module: 'settings', actions: ['view'] },
       ],
     });

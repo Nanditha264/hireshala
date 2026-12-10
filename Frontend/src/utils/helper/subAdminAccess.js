@@ -24,11 +24,13 @@ export const FRONTEND_TO_BACKEND_MODULE_MAP = {
   "Career Support Tickets": "career-guidance",
   student_contact_us_enquiry: "premium-internship-program",
   tpo_college_list: "premium-internship-program",
-  managed_hiring_enquiry: "premium-internship-program",
+  // Managed-hiring enquiry APIs are gated by the recruiter-management module.
+  managed_hiring_enquiry: "recruiter-account-management",
   internship_program_enquiry: "premium-internship-program",
   internship_program_enrolls: "enroll-internship-program",
   internship_profiles: "content-management",
-  corporate_launchpad_enquiry: "corporate-launchpad-program",
+  // Enquiry pages live under the premium-management router.
+  corporate_launchpad_enquiry: "premium-internship-program",
   corporate_launchpad_enrolls: "enroll-launchpad-program",
   corporate_launchpad_profiles: "content-management",
   managed_hiring_control: "recruiter-account-management",
