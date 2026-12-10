@@ -10,6 +10,11 @@ import Interview from "../../../interview/models/interview.model.js";
 import Company, { COMPANY_VERIFICATION_STATUS } from "../../../company/models/company.model.js";
 import ROLES from "../../../../constants/roles.constant.js";
 import ApiError from "../../../../utils/apiError.util.js";
+import {
+  isValidEmailSyntax,
+  isValidManagedHrEmail,
+  normalizeEmail,
+} from "../../../../utils/validation.util.js";
 import { KNOWN_MANAGED_HIRING_EMAILS } from "../../../recruiter/services/managedHiringLimits.service.js";
 
 export const formatHrRecord = (recruiter, stats = {}, jobsList = []) => {
@@ -371,11 +376,11 @@ export const createManagedHrAccount = async (data = {}) => {
     status = "Active",
   } = data;
 
-  if (!email || !String(email).trim()) {
-    throw new Error("Email is required for creating an HR account");
+  if (!isValidManagedHrEmail(email)) {
+    throw new ApiError(400, "Enter a valid email address");
   }
 
-  const normalizedEmail = String(email).toLowerCase().trim();
+  const normalizedEmail = normalizeEmail(email);
   const isActive = String(status || "Active").toLowerCase() === "active";
   const plainPassword =
     password && String(password).trim().length >= 6
@@ -391,42 +396,41 @@ export const createManagedHrAccount = async (data = {}) => {
   // MongoDB driver to avoid any Mongoose validator / hook interference.
   let user = await User.findOne({ email: normalizedEmail });
 
-  if (!user) {
-    const inserted = await mongoose.connection.db.collection("users").insertOne({
-      email: normalizedEmail,
-      password: hashedPassword,
-      role: ROLES.RECRUITER,
-      provider: "LOCAL",
-      isEmailVerified: true,
-      isActive,
-      emailPreferences: {},
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-    user = await User.findById(inserted.insertedId);
-  } else {
+  if (user) {
     if (user.role !== ROLES.RECRUITER) {
       throw new ApiError(
         409,
         `Cannot create HR account: email ${normalizedEmail} is already registered with role '${user.role}'.`
       );
     }
-
-    await mongoose.connection.db.collection("users").updateOne(
-      { _id: user._id },
-      {
-        $set: {
-          password: hashedPassword,
-          role: ROLES.RECRUITER,
-          provider: "LOCAL",
-          isEmailVerified: true,
-          isActive,
-          updatedAt: new Date(),
-        },
-      }
+    throw new ApiError(
+      409,
+      `Cannot create HR account: email ${normalizedEmail} is already registered.`
     );
-    user = await User.findById(user._id);
   }
+
+  const existingRecruiterByEmail = await Recruiter.findOne({
+    personalEmail: normalizedEmail,
+  });
+  if (existingRecruiterByEmail) {
+    throw new ApiError(
+      409,
+      `Cannot create HR account: email ${normalizedEmail} is already registered.`
+    );
+  }
+
+  const inserted = await mongoose.connection.db.collection("users").insertOne({
+    email: normalizedEmail,
+    password: hashedPassword,
+    role: ROLES.RECRUITER,
+    provider: "LOCAL",
+    isEmailVerified: true,
+    isActive,
+    emailPreferences: {},
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  user = await User.findById(inserted.insertedId);
 
   // Parse name
   const nameParts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -530,6 +534,10 @@ export const createManagedHrAccount = async (data = {}) => {
  * Update an existing Managed Hiring HR Account.
  */
 export const updateManagedHrAccount = async (recruiterId, data = {}) => {
+  if (data.email !== undefined && !isValidEmailSyntax(data.email)) {
+    throw new ApiError(400, "Enter a valid email address");
+  }
+
   let recruiter = null;
   if (mongoose.isValidObjectId(recruiterId)) {
     recruiter = await Recruiter.findById(recruiterId);
@@ -548,6 +556,30 @@ export const updateManagedHrAccount = async (recruiterId, data = {}) => {
     const parts = String(data.name).trim().split(/\s+/).filter(Boolean);
     recruiter.firstName = parts[0] || recruiter.firstName;
     recruiter.lastName = parts.slice(1).join(" ") || recruiter.lastName;
+  }
+
+  if (data.email !== undefined) {
+    if (!isValidEmailSyntax(data.email)) {
+      throw new ApiError(400, "Enter a valid email address");
+    }
+    const normalizedEmail = normalizeEmail(data.email);
+    const currentEmail = normalizeEmail(recruiter.personalEmail);
+    if (normalizedEmail !== currentEmail) {
+      const existingUser = await User.findOne({
+        email: normalizedEmail,
+        ...(recruiter.userId ? { _id: { $ne: recruiter.userId } } : {}),
+      });
+      if (existingUser) {
+        throw new ApiError(
+          409,
+          `Cannot update HR account: email ${normalizedEmail} is already registered.`
+        );
+      }
+      recruiter.personalEmail = normalizedEmail;
+      if (recruiter.userId) {
+        await User.findByIdAndUpdate(recruiter.userId, { email: normalizedEmail });
+      }
+    }
   }
 
   if (data.mobile) {
