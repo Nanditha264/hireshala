@@ -151,6 +151,9 @@ function normalizeProfileResponse(profile, fallback = {}) {
     paidServices: Array.isArray(profile.paidServices)
       ? profile.paidServices
       : fallback.paidServices || [],
+    applications: Array.isArray(profile.applications)
+      ? profile.applications
+      : fallback.applications || [],
   };
 }
 
@@ -855,6 +858,14 @@ export const CandidateViewModal = memo(function CandidateViewModal({
   );
   const [paidServicesError, setPaidServicesError] = useState("");
 
+  const [applications, setApplications] = useState(
+    () => user?.applications || []
+  );
+  const [applicationsLoading, setApplicationsLoading] = useState(
+    Boolean(user?.candidateId || user?._id || user?.id)
+  );
+  const [applicationsError, setApplicationsError] = useState("");
+
   const [isReplacingResume, setIsReplacingResume] = useState(false);
   const [resumeDraftUrl, setResumeDraftUrl] = useState("");
   const [resumeDraftName, setResumeDraftName] = useState("");
@@ -886,6 +897,9 @@ export const CandidateViewModal = memo(function CandidateViewModal({
     setPaidServices([]);
     setPaidServicesLoading(Boolean(user.candidateId || user._id || user.id));
     setPaidServicesError("");
+    setApplications(user.applications || []);
+    setApplicationsLoading(Boolean(user.candidateId || user._id || user.id));
+    setApplicationsError("");
   }
 
   const resolvedCandidateId =
@@ -909,6 +923,9 @@ export const CandidateViewModal = memo(function CandidateViewModal({
           setPaidServices([]);
           setPaidServicesError(res?.error?.message || "Failed to load paid services");
           setPaidServicesLoading(false);
+          setApplications([]);
+          setApplicationsError(res?.error?.message || "Failed to load applications");
+          setApplicationsLoading(false);
           return;
         }
         const fullProfile = res.data?.data;
@@ -932,14 +949,24 @@ export const CandidateViewModal = memo(function CandidateViewModal({
               ? ""
               : "Paid services are unavailable in the profile response"
           );
+          const hasApplications = Array.isArray(fullProfile.applications);
+          setApplications(hasApplications ? fullProfile.applications : []);
+          setApplicationsError(
+            hasApplications
+              ? ""
+              : "Applications are unavailable in the profile response"
+          );
         } else {
           setProgramEnrollments([]);
           setProgramEnrollmentsError("Failed to load program enrollments");
           setPaidServices([]);
           setPaidServicesError("Failed to load paid services");
+          setApplications([]);
+          setApplicationsError("Failed to load applications");
         }
         setProgramEnrollmentsLoading(false);
         setPaidServicesLoading(false);
+        setApplicationsLoading(false);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -952,6 +979,9 @@ export const CandidateViewModal = memo(function CandidateViewModal({
           setPaidServices([]);
           setPaidServicesError(err?.message || "Failed to load paid services");
           setPaidServicesLoading(false);
+          setApplications([]);
+          setApplicationsError(err?.message || "Failed to load applications");
+          setApplicationsLoading(false);
         }
       });
 
@@ -1763,45 +1793,40 @@ export const CandidateViewModal = memo(function CandidateViewModal({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
-                          {[
-                            {
-                              id: "APP-2026-00412",
-                              role: "Software Developer Intern",
-                              company: "Amazon",
-                              channel: "Managed Hiring",
-                              date: "28 Oct 2026",
-                              status: "Interview Scheduled",
-                            },
-                            {
-                              id: "APP-2026-00376",
-                              role: "Frontend Developer",
-                              company: "Microsoft",
-                              channel: "Direct Application",
-                              date: "18 Oct 2026",
-                              status: "Under Review",
-                            },
-                            {
-                              id: "APP-2026-00295",
-                              role: "Junior Software Engineer",
-                              company: "Google",
-                              channel: "Premium Opportunity",
-                              date: "02 Oct 2026",
-                              status: "Applied",
-                            },
-                          ].map((row) => (
-                            <tr key={row.id} className="hover:bg-slate-50/60">
-                              <td className="px-4 py-3 font-mono font-medium text-slate-800">{row.id}</td>
-                              <td className="px-4 py-3 font-medium text-slate-800">{row.role}</td>
-                              <td className="px-4 py-3 text-slate-700">{row.company}</td>
-                              <td className="px-4 py-3 text-slate-600">{row.channel}</td>
-                              <td className="px-4 py-3 text-slate-600">{row.date}</td>
-                              <td className="px-4 py-3">
-                                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                                  {row.status}
-                                </span>
+                          {applicationsLoading ? (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                                Loading applications...
                               </td>
                             </tr>
-                          ))}
+                          ) : applicationsError ? (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-6 text-center text-rose-600">
+                                {applicationsError}
+                              </td>
+                            </tr>
+                          ) : applications.length === 0 ? (
+                            <tr>
+                              <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
+                                No job or internship applications found.
+                              </td>
+                            </tr>
+                          ) : (
+                            applications.map((row) => (
+                              <tr key={row.applicationId} className="hover:bg-slate-50/60">
+                                <td className="px-4 py-3 font-mono font-medium text-slate-800">{row.applicationId || "N/A"}</td>
+                                <td className="px-4 py-3 font-medium text-slate-800">{row.role || "N/A"}</td>
+                                <td className="px-4 py-3 text-slate-700">{row.company || "N/A"}</td>
+                                <td className="px-4 py-3 text-slate-600">{row.channel || "N/A"}</td>
+                                <td className="px-4 py-3 text-slate-600">{formatRecordDate(row.appliedAt) || "N/A"}</td>
+                                <td className="px-4 py-3">
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                    {row.statusLabel || "N/A"}
+                                  </span>
+                                </td>
+                              </tr>
+                            ))
+                          )}
                         </tbody>
                       </table>
                     </div>
