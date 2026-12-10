@@ -27,9 +27,9 @@ import {
 const getJobActivity = (item) =>
   item.activity || {
     totalApplications: item.application ?? 0,
-    selected: 4,
-    rejected: 14,
-    pendingInterview: 8,
+    selected: 0,
+    rejected: 0,
+    pendingInterview: 0,
   };
 
 const JOB_TABLE_COLUMNS = buildOpportunityTableColumns({

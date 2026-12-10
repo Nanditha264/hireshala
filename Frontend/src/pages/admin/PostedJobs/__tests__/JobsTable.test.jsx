@@ -15,6 +15,31 @@ const job = {
   recruiter: { name: 'Asha Rao', email: 'asha@acme.com' },
 };
 
+const captureCsvExport = (jobs) => {
+  const createSpy = vi.fn(() => 'blob:mock');
+  const revokeSpy = vi.fn();
+  Object.defineProperty(URL, 'createObjectURL', { value: createSpy, configurable: true });
+  Object.defineProperty(URL, 'revokeObjectURL', { value: revokeSpy, configurable: true });
+  const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  const origBlob = globalThis.Blob;
+  let csvContent = '';
+  globalThis.Blob = class MockBlob extends origBlob {
+    constructor(parts, opts) {
+      super(parts, opts);
+      csvContent = parts.join('');
+    }
+  };
+
+  try {
+    render(<JobsTable jobs={jobs} />);
+    fireEvent.click(screen.getByRole('button', { name: /export data/i }));
+    return csvContent;
+  } finally {
+    globalThis.Blob = origBlob;
+    clickSpy.mockRestore();
+  }
+};
+
 describe('JobsTable data source', () => {
   it('shows a loading message while jobs are being fetched', () => {
     render(<JobsTable jobs={[]} isLoading />);
@@ -73,29 +98,21 @@ describe('JobsTable data source', () => {
   });
 
   it('includes NO. OF OPENINGS between PACKAGE and WORK MODE in CSV export', () => {
-    const createSpy = vi.fn(() => 'blob:mock');
-    const revokeSpy = vi.fn();
-    Object.defineProperty(URL, 'createObjectURL', { value: createSpy, configurable: true });
-    Object.defineProperty(URL, 'revokeObjectURL', { value: revokeSpy, configurable: true });
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const origBlob = globalThis.Blob;
-    let csvContent = '';
-    globalThis.Blob = class MockBlob extends origBlob {
-      constructor(parts, opts) {
-        super(parts, opts);
-        csvContent = parts.join('');
-      }
-    };
+    const csvContent = captureCsvExport([job]);
+    expect(csvContent).toContain('"PACKAGE","NO. OF OPENINGS","WORK MODE"');
+    expect(csvContent).toContain('"12 LPA","4","Remote"');
+    expect(csvContent).not.toContain('"4","14","8"');
+  });
 
-    try {
-      render(<JobsTable jobs={[job]} />);
-      fireEvent.click(screen.getByRole('button', { name: /export data/i }));
-      expect(csvContent).toContain('"PACKAGE","NO. OF OPENINGS","WORK MODE"');
-      expect(csvContent).toContain('"12 LPA","4","Remote"');
-    } finally {
-      globalThis.Blob = origBlob;
-      clickSpy.mockRestore();
-    }
+  it('exports real activity counts in CSV instead of hardcoded 4/14/8', () => {
+    const csvContent = captureCsvExport([
+      {
+        ...job,
+        application: 3,
+        activity: { totalApplications: 3, selected: 1, rejected: 1, pendingInterview: 1 },
+      },
+    ]);
+    expect(csvContent).toContain('"3","1","1","1"');
   });
 
   it('filters jobs by complete recruiter mobile number including formatted numbers while preserving name and email search', () => {

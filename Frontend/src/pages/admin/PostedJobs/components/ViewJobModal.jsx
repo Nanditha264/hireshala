@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { X } from 'lucide-react';
 import { OpportunityDetailSections, normalizeResponsibilities } from '../../../../components/Common_ui/RichTextContent';
 import OpportunityModalFooter from '../../../../components/admin/common/OpportunityModalFooter';
+import useAdminApplicants from '../../../../hooks/useAdminApplicants';
+import { getAdminJobApplicants } from '../../../../services/admin/admin-jobs';
 
 export default function ViewJobModal({
   isOpen,
@@ -27,6 +29,17 @@ export default function ViewJobModal({
         ];
     return normalizeResponsibilities(job.responsibilities, fallback);
   }, [job]);
+
+  const rawStatus = (job?.status || 'Under Review');
+  const status = rawStatus === 'Pending' ? 'Under Review' : rawStatus;
+  const isLive = status?.toLowerCase() === 'live' || status?.toLowerCase() === 'approved';
+  const jobId = job?.job_id || job?.id;
+
+  const { summary: fetchedSummary } = useAdminApplicants({
+    isOpen: Boolean(isOpen && job && isLive && !job.activity),
+    id: jobId,
+    fetcher: getAdminJobApplicants,
+  });
 
   if (!isOpen || !job) return null;
 
@@ -61,16 +74,14 @@ export default function ViewJobModal({
   const openings = job.openings ?? job.numberOfOpenings ?? 0;
   const applicationEndDate = job.deadline || job.applicationEndDate || '15 Nov 2026';
   const postType = job.postType || 'Paid';
-  const rawStatus = (job.status || 'Under Review');
-  const status = rawStatus === 'Pending' ? 'Under Review' : rawStatus;
   const mobile = job.recruiter?.phone || job.mobile || '+91 98765 43210';
   const email = job.recruiter?.email || job.email || 'recruiter@company.example';
 
   const activity = job.activity || {
-    totalApplications: job.application || 58,
-    selected: 5,
-    rejected: 22,
-    pendingInterview: 12,
+    totalApplications: fetchedSummary?.total ?? job.application ?? 0,
+    selected: fetchedSummary?.selected ?? '—',
+    rejected: fetchedSummary?.rejected ?? '—',
+    pendingInterview: fetchedSummary?.pending ?? '—',
   };
 
   const about =
@@ -140,8 +151,6 @@ export default function ViewJobModal({
       </span>
     );
   };
-
-  const isLive = status?.toLowerCase() === 'live' || status?.toLowerCase() === 'approved';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-xs font-['Inter',sans-serif] animate-in fade-in duration-150">
