@@ -30,9 +30,41 @@ export const getAllJobsService = async (query) => {
 
   const jobIds = jobs.map((job) => job._id);
 
-  const counts = await applicationRepository.countApplicationPerJobId(jobIds);
+  const emptyActivity = {
+    totalApplications: 0,
+    selected: 0,
+    rejected: 0,
+    pendingInterview: 0,
+  };
 
-  const countsMap = new Map(counts.map((c) => [String(c._id), c.count]));
+  let activityMap = new Map();
+  if (typeof applicationRepository.getJobApplicationActivityStats === "function") {
+    const stats = await applicationRepository.getJobApplicationActivityStats(jobIds);
+    activityMap = new Map(
+      stats.map((s) => [
+        String(s._id),
+        {
+          totalApplications: s.totalApplications || 0,
+          selected: s.selected || 0,
+          rejected: s.rejected || 0,
+          pendingInterview: s.pendingInterview || 0,
+        },
+      ])
+    );
+  } else {
+    const counts = await applicationRepository.countApplicationPerJobId(jobIds);
+    activityMap = new Map(
+      counts.map((c) => [
+        String(c._id),
+        {
+          totalApplications: c.count || 0,
+          selected: 0,
+          rejected: 0,
+          pendingInterview: 0,
+        },
+      ])
+    );
+  }
 
   const result = jobs.map((job) => {
     const jobObj = job.toObject ? job.toObject() : job;
@@ -41,6 +73,7 @@ export const getAllJobsService = async (query) => {
       jobObj.companyId?.name ||
       jobObj.company ||
       "";
+    const activity = activityMap.get(String(jobObj._id)) || { ...emptyActivity };
     return {
       ...jobObj,
       job_id: String(jobObj._id),
@@ -50,8 +83,9 @@ export const getAllJobsService = async (query) => {
       postedDate: jobObj.createdAt
         ? new Date(jobObj.createdAt).toISOString().split("T")[0]
         : "",
-      application: countsMap.get(String(jobObj._id)) || 0,
-      applicationCount: countsMap.get(String(jobObj._id)) || 0,
+      application: activity.totalApplications,
+      applicationCount: activity.totalApplications,
+      activity,
     };
   });
 
