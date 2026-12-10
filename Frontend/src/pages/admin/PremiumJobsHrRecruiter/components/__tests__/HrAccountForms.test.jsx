@@ -1,9 +1,26 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
+
+const { mockToastError, mockToastSuccess } = vi.hoisted(() => ({
+  mockToastError: vi.fn(),
+  mockToastSuccess: vi.fn(),
+}));
+
+vi.mock("react-hot-toast", () => ({
+  default: {
+    error: mockToastError,
+    success: mockToastSuccess,
+  },
+}));
+
 import CreateHrAccountView from "../CreateHrAccountView";
 import EditHrModal from "../EditHrModal";
 
 describe("CreateHrAccountView", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   afterEach(() => {
     cleanup();
   });
@@ -99,9 +116,119 @@ describe("CreateHrAccountView", () => {
     ).toBeInTheDocument();
     expect(onCreateHr).not.toHaveBeenCalled();
   });
+
+  it("accepts valid Gmail and company .com emails while trimming whitespace and normalizing casing", async () => {
+    const validEmails = [
+      { input: "user@gmail.com", expected: "user@gmail.com" },
+      { input: "firstname.lastname@gmail.com", expected: "firstname.lastname@gmail.com" },
+      { input: "  User.Name+hr@Gmail.COM  ", expected: "user.name+hr@gmail.com" },
+      { input: "hr@company.com", expected: "hr@company.com" },
+      { input: "recruiter@anothercompany.com", expected: "recruiter@anothercompany.com" },
+      { input: "hr.department@company.com", expected: "hr.department@company.com" },
+      { input: "  HR.Department@Company.COM ", expected: "hr.department@company.com" },
+    ];
+
+    for (const { input, expected } of validEmails) {
+      const onCreateHr = vi.fn().mockResolvedValue({});
+      const onBack = vi.fn();
+      render(<CreateHrAccountView onBack={onBack} onCreateHr={onCreateHr} />);
+
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "HR Specialist" },
+      });
+      fillBaseFields({ email: input });
+      fireEvent.click(screen.getByRole("button", { name: /\+ Create HR Account/i }));
+
+      await waitFor(() => {
+        expect(onCreateHr).toHaveBeenCalledTimes(1);
+      });
+      expect(onCreateHr.mock.calls[0][0].email).toBe(expected);
+      expect(mockToastError).not.toHaveBeenCalled();
+      cleanup();
+      vi.clearAllMocks();
+    }
+  });
+
+  it("shows exact popup and blocks submission for invalid, typo, or unsupported-TLD emails when Create HR Account is clicked", () => {
+    const invalidEmails = [
+      "nanditha",
+      "123456789",
+      "nanditha@mail.cam",
+      "nanditha@gmail",
+      "nanditha@gmail.con",
+      "nanditha@gmial.com",
+      "nanditha@gmai.com",
+      "nanditha@gmal.com",
+      "nanditha@gamil.com",
+      "nanditha@company.cmo",
+      "nanditha@company.co",
+      "nanditha@company.in",
+      "nanditha@company.org",
+      "nanditha@company.net",
+      "@company.com",
+      "nanditha@",
+      "nanditha@@gmail.com",
+      "nanditha@.com",
+      "nanditha@company..com",
+      "nanditha @gmail.com",
+      "nanditha@sub.gmail.com",
+      "nanditha@12345.com",
+      "nanditha@sadasd.cam",
+      "nanditha@123sdasd.com",
+    ];
+
+    for (const badEmail of invalidEmails) {
+      const onCreateHr = vi.fn();
+      render(<CreateHrAccountView onBack={vi.fn()} onCreateHr={onCreateHr} />);
+
+      fireEvent.change(screen.getByRole("combobox"), {
+        target: { value: "HR Specialist" },
+      });
+      fillBaseFields({ email: badEmail });
+      fireEvent.click(screen.getByRole("button", { name: /\+ Create HR Account/i }));
+
+      expect(mockToastError, `expected popup for "${badEmail}"`).toHaveBeenCalledWith(
+        "Please enter a valid email address."
+      );
+      expect(screen.getAllByText("Please enter a valid email address.").length).toBeGreaterThan(0);
+      expect(onCreateHr, `expected "${badEmail}" to block creation`).not.toHaveBeenCalled();
+      cleanup();
+      vi.clearAllMocks();
+    }
+  });
+
+  it("prevents duplicate API submission when Create HR Account is double-clicked rapidly", async () => {
+    let resolveCreate;
+    const onCreateHr = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveCreate = resolve;
+        })
+    );
+    const onBack = vi.fn();
+    render(<CreateHrAccountView onBack={onBack} onCreateHr={onCreateHr} />);
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "HR Specialist" },
+    });
+    fillBaseFields({ email: "user@gmail.com" });
+
+    const submitBtn = screen.getByRole("button", { name: /\+ Create HR Account/i });
+    const form = submitBtn.closest("form");
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(onCreateHr).toHaveBeenCalledTimes(1);
+    resolveCreate({});
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
+  });
 });
 
 describe("EditHrModal", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   afterEach(() => {
     cleanup();
   });
@@ -173,5 +300,25 @@ describe("EditHrModal", () => {
 
     expect(screen.getByPlaceholderText("9812345670").value).toBe("1234567890");
     expect(screen.getByPlaceholderText("20").value).toBe("25");
+  });
+
+  it("validates and normalizes email in EditHrModal", () => {
+    const onSave = vi.fn();
+    const onClose = vi.fn();
+    render(<EditHrModal isOpen={true} onClose={onClose} onSave={onSave} hr={baseHr} />);
+
+    const emailInput = screen.getByLabelText("Work Email");
+    fireEvent.change(emailInput, { target: { value: "bad@@domain" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(mockToastError).toHaveBeenCalledWith("Please enter a valid email address.");
+    expect(onSave).not.toHaveBeenCalled();
+
+    fireEvent.change(emailInput, { target: { value: "  HR.Updated@Company.COM  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0].email).toBe("hr.updated@company.com");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

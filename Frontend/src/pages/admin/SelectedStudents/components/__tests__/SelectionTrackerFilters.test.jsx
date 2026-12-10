@@ -25,10 +25,25 @@ describe("SelectionTrackerFilters", () => {
       recruiters: ["Priya Mehta"],
     },
     onFilterChange: vi.fn(),
+    onResetFilters: vi.fn(),
     onExportFiltered: vi.fn(),
   });
 
   beforeEach(() => vi.clearAllMocks());
+
+  it("renders Reset Filters immediately before Export filtered and calls onResetFilters", () => {
+    const p = props();
+    render(<SelectionTrackerFilters {...p} />);
+
+    const resetBtn = screen.getByRole("button", { name: "Reset Filters" });
+    const exportBtn = screen.getByRole("button", { name: "Export filtered" });
+    expect(resetBtn).toBeDefined();
+    expect(exportBtn).toBeDefined();
+    expect(resetBtn.nextElementSibling).toBe(exportBtn);
+
+    fireEvent.click(resetBtn);
+    expect(p.onResetFilters).toHaveBeenCalledOnce();
+  });
 
   it("renders live options and reports every filter change", () => {
     const p = props();
