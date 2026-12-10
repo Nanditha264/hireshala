@@ -282,6 +282,7 @@ export const findManagedHrAccounts = async ({ search = "", status = "All statuse
       return {
         jobId: itemIdStr,
         jobTitle: item.title,
+        createdAt: item.createdAt || null,
         companyName: item.companyName || "Managed Hiring",
         category: item.category || defaultCat,
         status: item.status || "Active",
