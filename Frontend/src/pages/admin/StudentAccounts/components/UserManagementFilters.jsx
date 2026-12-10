@@ -341,7 +341,10 @@ const UserManagementFilters = React.memo(function UserManagementFilters({
       degree: getMergedList(STANDARD_DEGREES, "degree"),
       internshipExp: ["Yes", "No"],
       fullTimeExp: ["Yes", "No"],
-      totalExp: ["0-1 yrs", "1+ yrs", "1-2 yrs", "2-3 yrs", "3+ yrs"],
+      totalExp: getMergedList(
+        ["0-1 yrs", "1+ yrs", "1-2 yrs", "2-3 yrs", "3+ yrs"],
+        "totalExp"
+      ),
       opportunities: (() => {
         const set = new Set([
           "Internship",

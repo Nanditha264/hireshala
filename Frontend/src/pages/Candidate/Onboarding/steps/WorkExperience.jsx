@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BriefcaseBusiness } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import InternshipForm from "../InternshipForm";
 import FullTimeForm from "../FullTimeForm";
 import Stepper from "../Components/Stepper";
@@ -59,6 +59,9 @@ const ExperienceChoice = ({
 
 const WorkExperience = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const internshipCommitRef = useRef(null);
+  const fullTimeCommitRef = useRef(null);
   const { percentage, setPercentage } = useProfilePercentage();
   const { isLoading, handleSubmit } = useSubmitHandler();
   const [savedExperienceData] = useState(() =>
@@ -153,10 +156,21 @@ const WorkExperience = () => {
           if (hasIntern !== null) setHasInternship(hasIntern);
           if (hasWork !== null) setHasWorkExperience(hasWork);
 
-          if (rawInternships.length > 0) {
+          if (hasIntern === false) {
+            setInternships([]);
+          } else if (
+            rawInternships.length > 0 ||
+            expObj.hasInternshipExperience !== undefined
+          ) {
             setInternships(rawInternships.map(mapExpFromBackend));
           }
-          if (rawFullTimes.length > 0) {
+
+          if (hasWork === false) {
+            setExperiences([]);
+          } else if (
+            rawFullTimes.length > 0 ||
+            expObj.hasFullTimeExperience !== undefined
+          ) {
             setExperiences(rawFullTimes.map(mapExpFromBackend));
           }
         }
@@ -210,7 +224,10 @@ const WorkExperience = () => {
   // =========================================================
   // VALIDATE
   // =========================================================
-  const validateForm = () => {
+  const validateForm = (
+    resolvedInternships = internships,
+    resolvedExperiences = experiences,
+  ) => {
     let valid = true;
 
     if (!workingExperience) {
@@ -223,7 +240,7 @@ const WorkExperience = () => {
     if (hasInternship === null) {
       setInternshipError("Please select Yes or No.");
       valid = false;
-    } else if (hasInternship === true && internships.length === 0) {
+    } else if (hasInternship === true && resolvedInternships.length === 0) {
       setInternshipError("Please add at least one internship experience.");
       valid = false;
     } else {
@@ -233,7 +250,7 @@ const WorkExperience = () => {
     if (hasWorkExperience === null) {
       setWorkExperienceError("Please select Yes or No.");
       valid = false;
-    } else if (hasWorkExperience === true && experiences.length === 0) {
+    } else if (hasWorkExperience === true && resolvedExperiences.length === 0) {
       setWorkExperienceError(
         "Please add at least one full-time work experience.",
       );
@@ -249,7 +266,25 @@ const WorkExperience = () => {
   // SAVE + CONTINUE
   // =========================================================
   const onSubmit = async () => {
-    const isValid = validateForm();
+    const internshipCommit =
+      hasInternship === true && internshipCommitRef.current
+        ? internshipCommitRef.current()
+        : { ok: true, items: internships };
+    const fullTimeCommit =
+      hasWorkExperience === true && fullTimeCommitRef.current
+        ? fullTimeCommitRef.current()
+        : { ok: true, items: experiences };
+
+    if (!internshipCommit.ok || !fullTimeCommit.ok) {
+      return;
+    }
+
+    const resolvedInternships =
+      hasInternship === true ? internshipCommit.items : [];
+    const resolvedExperiences =
+      hasWorkExperience === true ? fullTimeCommit.items : [];
+
+    const isValid = validateForm(resolvedInternships, resolvedExperiences);
     if (!isValid) return;
 
     const parseDate = (dateString) => {
@@ -294,10 +329,14 @@ const WorkExperience = () => {
       totalExperience: workingExperience || "",
       hasInternshipExperience: hasInternship === true,
       internshipExperiences:
-        hasInternship === true ? internships.map(transformExperience) : [],
+        hasInternship === true
+          ? resolvedInternships.map(transformExperience)
+          : [],
       hasFullTimeExperience: hasWorkExperience === true,
       fullTimeExperiences:
-        hasWorkExperience === true ? experiences.map(transformExperience) : [],
+        hasWorkExperience === true
+          ? resolvedExperiences.map(transformExperience)
+          : [],
     };
 
     console.log(
@@ -308,10 +347,21 @@ const WorkExperience = () => {
     await handleSubmit(() => updateCandidateExperience(experienceData), {
       message: "Work experience updated successfully!",
       callback: (data) => {
+        formDataStorage.save("workExperience", {
+          workingExperience,
+          hasInternship,
+          hasWorkExperience,
+          internships: resolvedInternships,
+          experiences: resolvedExperiences,
+        });
         const updatedPercentage =
           data?.profileCompletionPercentage || percentage;
         setPercentage(updatedPercentage);
-        navigate("/career-preferences");
+        navigate(
+          location.state?.from === "/profile"
+            ? "/student/profile"
+            : "/career-preferences",
+        );
       },
     });
   };
@@ -371,6 +421,7 @@ const WorkExperience = () => {
             <InternshipForm
               internships={internships}
               setInternships={setInternships}
+              commitPendingRef={internshipCommitRef}
             />
           </ExperienceChoice>
 
@@ -385,6 +436,7 @@ const WorkExperience = () => {
             <FullTimeForm
               experiences={experiences}
               setExperiences={setExperiences}
+              commitPendingRef={fullTimeCommitRef}
             />
           </ExperienceChoice>
 
