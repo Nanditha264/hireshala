@@ -4,6 +4,12 @@ import ApiError from "../../../utils/apiError.util.js";
 import { calculateProfileCompletion } from "../helper/profileCompletion.helper.js";
 import { createWelcomeNotification } from "../../notification/services/welcome-notification.service.js";
 import { ROLES } from "../../../constants/roles.constant.js";
+import {
+  assertSafeExternalUrl,
+  extractGoogleDriveFileInfo,
+  isGoogleDriveHost,
+  verifyGoogleDriveResumeAccessible,
+} from "../../../utils/resumeUrl.util.js";
 
 // Register Candidate
 const registerCandidate = async (data) => {
@@ -79,6 +85,36 @@ const registerCandidate = async (data) => {
   };
 };
 
+const normalizeExperienceSummary = (exp = {}, legacyCandidate = {}) => {
+  const rawWorking = typeof exp.workingExperience === "string" ? exp.workingExperience.trim() : "";
+  const rawTotal = typeof exp.totalExperience === "string" ? exp.totalExperience.trim() : "";
+  const resolvedExp =
+    [rawWorking, rawTotal, legacyCandidate.workingExperience, legacyCandidate.totalExp, legacyCandidate.totalExperience]
+      .map((val) => (typeof val === "string" ? val.trim() : ""))
+      .find((val) => val.length > 0) || "";
+
+  return {
+    ...exp,
+    workingExperience: rawWorking || resolvedExp,
+    totalExperience: rawTotal || resolvedExp,
+    hasInternshipExperience: Boolean(exp.hasInternshipExperience),
+    internshipExperiences: Array.isArray(exp.internshipExperiences) ? exp.internshipExperiences : [],
+    hasFullTimeExperience: Boolean(exp.hasFullTimeExperience),
+    fullTimeExperiences: Array.isArray(exp.fullTimeExperiences) ? exp.fullTimeExperiences : [],
+  };
+};
+
+const normalizeExperienceItems = (items) =>
+  items.map((exp) => {
+    const currentlyWorking = Boolean(exp.currentlyWorking);
+    return {
+      ...exp,
+      currentlyWorking,
+      startDate: safeDate(exp.startDate),
+      endDate: currentlyWorking ? null : safeDate(exp.endDate),
+    };
+  });
+
 const safeDate = (d) => {
   if (!d) return null;
   const parsed = new Date(d);
@@ -114,6 +150,9 @@ const getCandidateProfile = async (userId) => {
     candidateObj.email = candidateObj.userId.email;
   }
   candidateObj.studentId = candidateObj.userId?.studentId;
+
+  // Ensure full experience subdocument is always returned with synced working/total fields
+  candidateObj.experience = normalizeExperienceSummary(candidateObj.experience, candidateObj);
 
   // Ensure permanentAddress fields are easily accessible to frontend
   if (candidateObj.personal?.permanentAddress) {
@@ -186,6 +225,22 @@ export const updateCandidateSection = async (userId, section, data) => {
 
   // Experience section business logic
   if (section === "experience") {
+    const hasSummaryInput =
+      data.workingExperience !== undefined ||
+      data.totalExperience !== undefined ||
+      data.totalExp !== undefined;
+
+    if (hasSummaryInput) {
+      const resolvedExp =
+        [data.workingExperience, data.totalExperience, data.totalExp]
+          .map((val) => (val === undefined || val === null ? "" : String(val).trim()))
+          .find((val) => val.length > 0) ?? "";
+
+      data.workingExperience = resolvedExp;
+      data.totalExperience = resolvedExp;
+      delete data.totalExp;
+    }
+
     if (data.hasInternshipExperience === false) {
       data.internshipExperiences = [];
     }
@@ -194,28 +249,20 @@ export const updateCandidateSection = async (userId, section, data) => {
       data.fullTimeExperiences = [];
     }
 
-    // Convert ISO date strings to Date objects for internships
+    // Convert ISO date strings to Date objects and clear endDate when currentlyWorking is true
     if (
       data.internshipExperiences &&
       Array.isArray(data.internshipExperiences)
     ) {
-      data.internshipExperiences = data.internshipExperiences.map((exp) => ({
-        ...exp,
-        startDate: safeDate(exp.startDate),
-        endDate: safeDate(exp.endDate),
-      }));
+      data.internshipExperiences = normalizeExperienceItems(data.internshipExperiences);
     }
 
-    // Convert ISO date strings to Date objects for full-time experiences
+    // Convert ISO date strings to Date objects and clear endDate when currentlyWorking is true
     if (
       data.fullTimeExperiences &&
       Array.isArray(data.fullTimeExperiences)
     ) {
-      data.fullTimeExperiences = data.fullTimeExperiences.map((exp) => ({
-        ...exp,
-        startDate: safeDate(exp.startDate),
-        endDate: safeDate(exp.endDate),
-      }));
+      data.fullTimeExperiences = normalizeExperienceItems(data.fullTimeExperiences);
     }
   }
 
@@ -361,17 +408,11 @@ const validateAndFormatResumeUrl = (urlStr) => {
   }
 
   try {
-    const parsed = new URL(trimmed);
-    const isHttp = parsed.protocol === "http:" || parsed.protocol === "https:";
+    const parsed = assertSafeExternalUrl(
+      trimmed,
+      "Please enter a valid resume URL (e.g. https://drive.google.com/...)"
+    );
     const hostname = parsed.hostname.toLowerCase();
-
-    if (!isHttp) {
-      throw new ApiError(400, "Only http:// or https:// URLs are accepted");
-    }
-
-    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(hostname) || /^(\d{1,3}\.){3}\d{1,3}(:\d+)?(\/.*)?$/i.test(hostname)) {
-      throw new ApiError(400, "IP addresses and localhost URLs are not allowed. Please enter a public URL.");
-    }
 
     const hostParts = hostname.split(".");
     if (hostParts.length < 2) {
@@ -387,6 +428,10 @@ const validateAndFormatResumeUrl = (urlStr) => {
       throw new ApiError(400, "Please enter a valid website URL.");
     }
 
+    if (isGoogleDriveHost(hostname)) {
+      extractGoogleDriveFileInfo(parsed);
+    }
+
     return parsed.href;
   } catch (err) {
     if (err instanceof ApiError) throw err;
@@ -395,8 +440,13 @@ const validateAndFormatResumeUrl = (urlStr) => {
 };
 
 // Update Resume Link
-const updateCandidateResume = async (userId, resumeUrl) => {
+const updateCandidateResume = async (userId, resumeUrl, options = {}) => {
   const formattedUrl = validateAndFormatResumeUrl(resumeUrl);
+  const parsedUrl = new URL(formattedUrl);
+
+  if (isGoogleDriveHost(parsedUrl.hostname)) {
+    await verifyGoogleDriveResumeAccessible(parsedUrl, options);
+  }
 
   const profile = await candidateRepository.getProfile(userId);
 

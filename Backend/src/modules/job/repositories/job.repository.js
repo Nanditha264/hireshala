@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 
-import Job, { JOB_STATUS } from "../models/job.model.js";
+import Job, { JOB_STATUS, JOB_POSTED_BY_TYPES } from "../models/job.model.js";
 import Application from "../../application/models/application.model.js";
+import { buildManagedOpportunityCondition } from "../../../utils/managedOpportunity.util.js";
 
 import logger from "../../../config/logger.config.js";
 
@@ -111,6 +112,8 @@ const buildPublicJobQuery = ({
   experience,
   minSalary,
   maxSalary,
+  isManaged,
+  postedByType,
 } = {}) => {
   const query = {
     status: JOB_STATUS.PUBLISHED,
@@ -123,6 +126,16 @@ const buildPublicJobQuery = ({
       ],
     },
   ];
+
+  const managedCondition = buildManagedOpportunityCondition({
+    isManaged,
+    postedByType,
+    managedValue: JOB_POSTED_BY_TYPES.MANAGED_BY_HIRESHALA,
+    directValue: JOB_POSTED_BY_TYPES.POSTED_DIRECTLY_BY_COMPANY,
+  });
+  if (managedCondition) {
+    andConditions.push(managedCondition);
+  }
 
   if (search) {
     query.$text = { $search: search };
@@ -239,7 +252,7 @@ const populateJobRelations = (query) =>
   query
     .populate({
       path: "companyId",
-      select: "organizationName logo location website",
+      select: "organizationName logo location website companyDescription",
     })
     .populate({
       path: "recruiterId",
@@ -261,10 +274,21 @@ export const findPublicJobs = async ({
   experience,
   minSalary,
   maxSalary,
+  isManaged,
+  postedByType,
   sort,
 } = {}) => {
   const query = buildPublicJobQuery({
-    search, workMode, department, category, location, experience, minSalary, maxSalary,
+    search,
+    workMode,
+    department,
+    category,
+    location,
+    experience,
+    minSalary,
+    maxSalary,
+    isManaged,
+    postedByType,
   });
 
   return await populateJobRelations(
@@ -289,9 +313,20 @@ export const countPublicJobs = async ({
   experience,
   minSalary,
   maxSalary,
+  isManaged,
+  postedByType,
 } = {}) => {
   const query = buildPublicJobQuery({
-    search, workMode, department, category, location, experience, minSalary, maxSalary,
+    search,
+    workMode,
+    department,
+    category,
+    location,
+    experience,
+    minSalary,
+    maxSalary,
+    isManaged,
+    postedByType,
   });
 
   return await Job.countDocuments(query);

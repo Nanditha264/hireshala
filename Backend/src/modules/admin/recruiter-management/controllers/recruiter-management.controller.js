@@ -10,6 +10,8 @@ import {
   provisionManagedRecruiterService,
 } from "../services/recruiter-management.service.js";
 import { recordRecruiterRejection } from "../services/recruiter-access.service.js";
+import { findFreeJobPricing } from "../repositories/recruiter-overview.repository.js";
+import { mapRecruiterToPlanDto } from "../repositories/recruiter-plan.repository.js";
 
 export const updateRecruiterStatusController = asyncHandler(
   async (req, res) => {
@@ -100,6 +102,9 @@ export const getRecruiterDetailsController = asyncHandler(
       );
     }
 
+    const freePricing = await findFreeJobPricing();
+    const plan = mapRecruiterToPlanDto(recruiter, null, freePricing, new Date());
+
     const formattedRecruiter = {
       id: recruiter._id,
 
@@ -135,6 +140,10 @@ export const getRecruiterDetailsController = asyncHandler(
       location: recruiter.location || null,
 
       joiningDate: recruiter.joiningDate || null,
+
+      planConfig: recruiter.planConfig || { planType: "Default" },
+
+      plan,
     };
 
     return res.status(200).json(

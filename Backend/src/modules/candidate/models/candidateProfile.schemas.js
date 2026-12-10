@@ -245,6 +245,18 @@ const experienceItemSchema = new Schema(
 
 const experienceSchema = new Schema(
   {
+    workingExperience: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    totalExperience: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     hasInternshipExperience: {
       type: Boolean,
       default: false,
@@ -310,17 +322,14 @@ const experienceSchema = new Schema(
 
     availabilityToJoin: {
       type: String,
-      default: "Immediate",
     },
 
     willingToRelocate: {
       type: Boolean,
-      default: false,
     },
 
     openToWork: {
       type: Boolean,
-      default: true,
     },
   },
   {

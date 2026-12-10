@@ -448,6 +448,14 @@ export const updateInternshipService = async (
 
     if (newStatus !== undefined) {
       internship.status = newStatus;
+      if (newStatus === INTERNSHIP_STATUS.PUBLISHED) {
+        internship.isActive = true;
+        if (!internship.publishedAt) {
+          internship.publishedAt = new Date();
+        }
+      } else if (newStatus === INTERNSHIP_STATUS.CLOSED) {
+        internship.isActive = false;
+      }
     }
 
     const isPremiumPlanValue = (val) =>
@@ -504,7 +512,14 @@ export const updateInternshipService = async (
 
     // save() runs the full model validation, so a listing sent for review
     // must have every required field filled in.
-    return await saveInternship(internship);
+    const savedInternship = await saveInternship(internship);
+    if (
+      previousStatus === INTERNSHIP_STATUS.PUBLISHED ||
+      savedInternship.status === INTERNSHIP_STATUS.PUBLISHED
+    ) {
+      await invalidatePublicListCache();
+    }
+    return savedInternship;
   } catch (error) {
     logUnexpected("Failed to update internship", error);
 

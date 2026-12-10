@@ -63,11 +63,32 @@ const getCorporateLaunchpadFee = async () => {
     );
   }
 
+  const programPrice = Number(pricing.price);
   const regCharge = Number(pricing.registrationCharge || 0);
-  const programPrice = Number(pricing.price || 0);
+
+  if (!Number.isFinite(regCharge) || regCharge < 0) {
+    throw new ApiError(
+      503,
+      "Corporate Launchpad pricing is invalid. Please contact support.",
+      "PRICING_INVALID"
+    );
+  }
+
+  if (regCharge > programPrice) {
+    throw new ApiError(
+      503,
+      "Corporate Launchpad pricing is invalid. Please contact support.",
+      "PRICING_INVALID"
+    );
+  }
+
+  const amount = regCharge > 0 ? regCharge : programPrice;
 
   return {
-    amount: regCharge > 0 ? regCharge : programPrice,
+    programFee: programPrice,
+    registrationCharge: regCharge,
+    amount,
+    remainingFee: Math.max(0, programPrice - amount),
     currency: pricing.currency || "INR",
   };
 };
@@ -102,8 +123,7 @@ const getPaymentQuote = async (userId) => {
     );
   }
 
-  const { amount, currency } =
-    await getCorporateLaunchpadFee();
+  const fee = await getCorporateLaunchpadFee();
 
   const existingPayment =
     await paymentRepository.findSuccessfulPayment({
@@ -115,8 +135,7 @@ const getPaymentQuote = async (userId) => {
   return {
     paymentRequired: !existingPayment,
     alreadyPaid: Boolean(existingPayment),
-    amount,
-    currency,
+    ...fee,
   };
 };
 

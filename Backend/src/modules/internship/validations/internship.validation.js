@@ -5,6 +5,7 @@ import ApiError from "../../../utils/apiError.util.js";
 import {
   INTERNSHIP_STATUS,
   INTERNSHIP_WORK_MODES,
+  INTERNSHIP_POSTED_BY_TYPES,
 } from "../models/internship.model.js";
 import { INTERNSHIP_REPORT_REASONS } from "../models/internship-report.model.js";
 import { INTERNSHIP_EVENT_TYPES } from "../models/internship-event.model.js";
@@ -13,6 +14,10 @@ import {
   normalizeInternshipDeadline,
   decodeCursor,
 } from "../utils/internship.utils.js";
+import {
+  optionalBooleanSchema,
+  optionalAllableEnumSchema,
+} from "../../../utils/validation.util.js";
 
 /* Input limits */
 const MAX_OPENINGS = 1000;
@@ -317,15 +322,11 @@ export const publicInternshipQuerySchema = z
       z.coerce.number().min(0).max(MAX_STIPEND).optional(),
     ),
 
-    featured: z.preprocess((value) => {
-      if (typeof value === "string") {
-        const lower = value.trim().toLowerCase();
-        if (lower === "true") return true;
-        if (lower === "false") return false;
-        if (lower === "") return undefined;
-      }
-      return value;
-    }, z.boolean().optional()),
+    featured: optionalBooleanSchema(),
+
+    isManaged: optionalBooleanSchema(),
+
+    postedByType: optionalAllableEnumSchema(Object.values(INTERNSHIP_POSTED_BY_TYPES)),
 
     sort: z.preprocess((value) => {
       if (typeof value === "string") {

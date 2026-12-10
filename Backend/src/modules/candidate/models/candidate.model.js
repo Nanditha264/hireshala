@@ -46,10 +46,7 @@ const candidateSchema = new mongoose.Schema(
 
     experience: {
       type: experienceSchema,
-      default: {
-        hasExperience: false,
-        experiences: [],
-      },
+      default: () => ({}),
     },
 
     preferences: {
