@@ -6,7 +6,6 @@ import {
   ChevronDown,
   LogOut,
   Menu,
-  Bell,
   UserCircle,
   UserRound,
   Settings,
@@ -268,20 +267,6 @@ export default function AdminHeader({ toggleSidebar }) {
 
           {/* Right Section */}
           <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3 md:gap-4 lg:gap-5 xl:gap-6">
-            {/* Notification */}
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="relative flex shrink-0 items-center justify-center text-white transition hover:opacity-80 md:text-[#4B5563]"
-            >
-              <span className="absolute right-0 top-0 h-[7px] w-[7px] rounded-full bg-[#C53030] sm:h-[8px] sm:w-[8px] md:right-[1px] md:top-[1px]" />
-
-              <Bell
-                className="h-[25px] w-[25px] sm:h-[27px] sm:w-[27px] md:h-[22px] md:w-[22px]"
-                strokeWidth={1.8}
-              />
-            </button>
-
             {/* Admin Profile */}
             <div className="relative">
               <button
